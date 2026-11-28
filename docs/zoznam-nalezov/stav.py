@@ -37,6 +37,24 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('28. 11. 2026',
+      'Vetva K64, kolo pripomienok na PR #346 (CodeRabbit: 3 vlákna a 1 pripomienka mimo diffu, kontrola commitu `20c650d6` z '
+      '28. 11. 2026 o 18:06 UTC, 1 zahrnutá kontrola za hodinu; Codex: 1 vlákno P2); každá bola overená voči kódu a dátam a '
+      'všetky boli platné. (1) CodeRabbit, `register.py:74` a `ZOZNAM.md:970`: 28. 11. 2026 je dátum správy majiteľa, nie '
+      'dátum ručného testu K62; opravené v `REG_CLOSED` (OW-11), v zázname nálezu 380, v riadku OW-11 v '
+      '`docs/testing/findings-register.md` a vo vete tohto denníka („dátum testu neuvedený“; dátum testu sa doplní po '
+      'potvrdení majiteľom). (2) CodeRabbit, `ZOZNAM.md:226`: poľské tvary slova „rok“ v nálezoch 382 mali hranice 1, 2 až 4 '
+      'a 5 a viac, no poľské pravidlo ide podľa poslednej číslice (22 lata, 12 lat); pravidlá som overil nad '
+      '`Intl.PluralRules` v Node a nález 382 aj text jeho záznamu vo fronte ich teraz uvádzajú (rovnaké zjednodušenie ostalo '
+      'v `karty/K63_vysledok.md`, kandidát 1, zlúčenom v PR #344; ten súbor tu meniť nesmiem). (3) CodeRabbit, `ZOZNAM.md:79` '
+      '(mimo diffu): text vlny 2 uvádzal 380 a OW-11 medzi prácami a tvrdil, že 380 opraví K62; upravené podľa README (Ako '
+      'aktualizovať, bod 2), no čísla som neodstránil, ale označil ako hotové v K62 (PR #343), rovnako ako ten istý text '
+      'vedie ostatné hotové nálezy. (4) Codex, `fronta.py:137-138`: po označení čakajúcich položiek zlyhávali 4 testy skriptu '
+      '(750 prešlo, 4 zlyhali; potvrdené spustením); opravená len príprava testov (`bez_cakania` v `pomocky.py` a '
+      '`_bez_cakania` v `test_model_polia.py`), tvrdenia ostali, skript ani produkčné dáta sa nemenili; karta K64 zakazovala '
+      'meniť testy, robím to na výslovný pokyn majiteľa v samostatnom commite. Neriešené: dve šumové upozornenia LanguageTool '
+      '(čiarky v zátvorkách s kódom, „ako“). Ďalšia kontrola Rabbitom: netreba (všetko boli drobné nepresnosti textu a '
+      'príprava testov, opravy sú malé a overené: `build.py --check`, celá sada testov skriptu a `Intl.PluralRules`).'),
+    ('28. 11. 2026',
       'Vetva K64 (z `main` `efdf136a`, teda po PR #345; PR vetvy K64 ešte nie je otvorený; len zoznam, kód aplikácie sa '
       'nemení; jednorazová výnimka majiteľa z 28. 11. 2026: zápis K62 a K63 robí kolega a prvýkrát používa `zapis.py`). (1) '
       'K62 (PR #343, merge `38971af9`, 26. 11. 2026 o 16:19 UTC; údaje z karty overené v gite a na GitHube, PR nemá vlákna '
