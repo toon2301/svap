@@ -4,9 +4,9 @@ Hlavný zoznam nálezov projektu Svaply je v súbore [`ZOZNAM.md`](ZOZNAM.md). S
 neupravuje ručne. Generátor pri každom spustení overí úplnosť (čísla nálezov a ID z registra sú práve raz, súčty sedia), takže zoznam
 nemôže ticho prestať sedieť.
 
-**Skúšobný postup pre dvoch agentov** (pripravené 26. 11. 2026, zatiaľ neplatí; začne po K62 a K63, keď to potvrdí majiteľ): [`POSTUP.md`](POSTUP.md).
+**Skúšobný postup pre dvoch agentov** (pripravené 26. 11. 2026; skúška začala 28. 11. 2026 po zápise K62 a K63 a trvá dve kolá): [`POSTUP.md`](POSTUP.md).
 Zápisy do zoznamu v ňom robí skript `python docs/zoznam-nalezov/zapis.py` (nahrádza ručné upravovanie dátových súborov z časti „Ako
-aktualizovať“; vzory vstupov sú v `sablony/zapis/`, testy v `testy/`). Dovtedy platí všetko nižšie.
+aktualizovať“; vzory vstupov sú v `sablony/zapis/`, testy v `testy/`). Čo skript nevie a čo sa dovtedy robilo ručne, opisuje všetko nižšie.
 
 ## Súbory
 
