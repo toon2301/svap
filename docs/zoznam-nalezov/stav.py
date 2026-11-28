@@ -17,19 +17,19 @@ STAV = dict(
         'pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: kolo 3a redizajnu komentárov, nálezy 343 a 369) a '
         'PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva K65 (kolo 1 skúšky: nález 381, premenovanie '
         'komponentu `FeedKeyboardDiagnostics` na `FeedKeyboardDiagnosticsPanel` a poistka názvov súborov, začiatok skúšky; '
-        'správanie aplikácie sa nemení) čaká na PR, PR #346 je vetva K64 (zápis K62 a K63 do zoznamu; len zoznam; merge '
-        '`0ebd8ff5`), PR #345 je vetva 215 (pomocný skript zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, '
-        'kód aplikácie sa nemení; merge `efdf136a`), PR #344 je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 '
-        '(zápis K61, opravy A a E2E do zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva '
-        'e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR '
-        '#337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie '
-        'agenta a zápis do zoznamu), PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je '
-        'vetva 208, PR #332 je K59, PR #331 je vetva 207, PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR '
-        '#327 je zoznam 203, PR #326 je K58, PR #325 je zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge '
-        '`3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR '
-        '#318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR '
-        '#312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je '
-        'K48, PR #305 zoznam 192)',
+        'správanie aplikácie sa nemení) má otvorený PR #347 a čaká na zlúčenie, PR #346 je vetva K64 (zápis K62 a K63 do '
+        'zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 (pomocný skript zapis.py, postup pre dvoch agentov a '
+        'testy; len zoznam a nástroje, kód aplikácie sa nemení; merge `efdf136a`), PR #344 je K63 (merge `6b1419d5`), PR #343 '
+        'je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge '
+        '`e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je '
+        'vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov '
+        'výsledok mapovania K60, overenie agenta a zápis do zoznamu), PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je '
+        'karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR #331 je vetva 207, PR #330 je vetva 206, PR #329 je '
+        'vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je K58, PR #325 je zoznam 202 s kartou K58, PR #324 je '
+        'zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam '
+        '199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR '
+        '#314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 '
+        'zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
     register='21. 10. 2026 + PR #193',
 )
 
@@ -39,6 +39,28 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('28. 11. 2026',
+      'Vetva K65, kolo pripomienok na PR #347 (CodeRabbit: 1 vlákno Minor, kontrola commitu `fa880467` z 28. 11. 2026 o 20:00 '
+      'UTC, zahrnutá kontrola za hodinu je tým vyčerpaná; Codex: kontrola toho istého commitu o 20:04 UTC bez nálezov; CI: '
+      '`checks` aj `backend-postgres` zelené). Pripomienka bola overená voči kódu a je platná. (1) CodeRabbit, '
+      '`NazvySuborov.guard.test.ts:48`: poistka nezachytila dva súbory, ktorých celé názvy sa líšia len veľkosťou písmen v '
+      'prípone (`Foo.ts` a `Foo.TS`): `stemOf` vráti pre oba `Foo`, a filter preto skupinu s jedným názvom bez prípony '
+      'vyradil. Na Windows a macOS je to jedna cesta, teda rovnaký druh kolízie ako v náleze 381. REPRODUKCIA: nový test s '
+      'dvojicou `a/Foo.ts` a `a/Foo.TS` zlyhal na pôvodnej poistke (vrátila prázdny zoznam), po oprave prechádza. OPRAVA '
+      '(commit `77b554ec`, len `NazvySuborov.guard.test.ts`): nová funkcia `isCollision`; skupina je kolízia, ak sa v nej '
+      'líšia názvy bez prípony ALEBO ak sa dva celé názvy po zmenšení písmen rovnajú; povolená dvojica `Foo.ts` a `Foo.tsx` '
+      'ostáva povolená; pribudli dva testy (`Foo.ts` a `Foo.TS` sa hlási, `Foo.ts` a `Foo.TSX` nie), súbor má 7 testov '
+      'namiesto 5. Skutočný strom `src` kolíziu nemá. OVERENIE: `tsc --noEmit` a ESLint bez chýb, celý Jest 702 sád a 10 247 '
+      'testov bez pádu, zásahy do kódu 6 zo 6 zachytených (chýbajúca podmienka pre celé názvy, hlásenie každej skupiny, `<=` '
+      'namiesto `<`, bez rozlíšenia názvov bez prípony, kľúč bez zmenšenia písmen a kľúč bez priečinka). Text hotovej položky '
+      'nálezu 381 (`zaznamy_hotove_01.py`) uvádzal 5 testov; doplnený o túto opravu. Hlavička stavu kódu uvádza PR #347. '
+      'NERIEŠENÉ: CodeRabbit (Title check, výsledok „nejasné“): názov PR „K65“ nepopisuje zmenu; názov PR volí majiteľ. MIMO '
+      'NÁLEZU (len nahlásené, nezapísané ako nález): poistka nehľadá priečinky, ktoré sa líšia len veľkosťou písmen (`Feed/` '
+      'a `feed/`); v strome `src` je ich 0 zo 136 priečinkov, takže dnes bez dopadu. SKRIPT (`POSTUP.md`, časť 10): oprava '
+      'textu už zapísanej hotovej položky po pripomienke bota ostáva ručná (skript na to nemá príkaz), `zmena` sa dala použiť '
+      'na hlavičku aj denník. Ďalšia kontrola Rabbitom: odporúčam (oprava je v logike testu, podľa R81 jedna ďalšia kontrola; '
+      'riziko je nízke, lebo je overená reprodukciou, zásahmi do kódu a celým Jestom; CodeRabbit ju dovolí najskôr po 21:00 '
+      'UTC, rozhoduje majiteľ).'),
     ('28. 11. 2026',
       'Vetva K65 (kolo 1 skúšky nového postupu, agent; z `main` `0ebd8ff5`, po PR #346). ŠTART podľa `POSTUP.md` (časť 2): '
       '`git fetch`, vetva z čerstvého `main`, na GitHube len starý diagnostický PR #191, `zapis.py stav` ukázal, že nič '
