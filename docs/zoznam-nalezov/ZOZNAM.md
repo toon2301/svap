@@ -8,12 +8,12 @@ Posledná aktualizácia: **28. 11. 2026**. Stav kódu: `main` `6b1419d5` (po PR 
 
 ## V skratke
 
-- Nálezy 1–381: hotové 167, zatvorené 14, informačné 20; otvorené: **HNEĎ 0**, **PRED NASADENÍM 48**, **PO NASADENÍ 132**.
+- Nálezy 1–381: hotové 168, zatvorené 14, informačné 20; otvorené: **HNEĎ 0**, **PRED NASADENÍM 47**, **PO NASADENÍ 132**.
 - Z pôvodných 101 otvorených položiek je dnes otvorených 86 (7 pred nasadením, 79 po nasadení, 0 hneď). Pri vzniku dokumentu (26. 10. 2026) nebola žiadna z nich kritická.
 - **Hneď** (časť 3): nič nie je otvorené.
-- **Pred nasadením** (časť 4): 48 nálezov, 19 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
+- **Pred nasadením** (časť 4): 47 nálezov, 18 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 132 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
-- **Poradie prác** (časť 2): v poradí 16 nálezov v dávkach K62, oprava po K62 (agent), K60, dopyt po K60, po redizajne, K32, K34, PO-A, PO-B; prvý voľný v poradí: č. 380. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
+- **Poradie prác** (časť 2): v poradí 15 nálezov v dávkach oprava po K62 (agent), K60, dopyt po K60, po redizajne, K32, K34, PO-A, PO-B; prvý voľný v poradí: č. 381. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
 - **Rozhodnutia** (časť 6): čaká 9 z 84; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
@@ -55,11 +55,11 @@ Očíslované nálezy 1–381:
 
 | Skupina | Počet | Poznámka |
 | --- | --- | --- |
-| Hotové (zlúčené do `main`) | 167 | tabuľka v časti 7 |
+| Hotové (zlúčené do `main`) | 168 | tabuľka v časti 7 |
 | Zatvorené rozhodnutím | 14 | časť 8 |
 | Informačné bez akcie | 20 | časť 8 |
 | **HNEĎ** | 0 | časť 3 (–) |
-| **PRED NASADENÍM** | 48 | časť 4 |
+| **PRED NASADENÍM** | 47 | časť 4 |
 | **PO NASADENÍ** | 132 | časť 5 |
 | **Spolu** | 381 | 172 pôvodných + 209 nových (173–381) |
 
@@ -68,7 +68,7 @@ Okrem toho (mimo číslovania 1–381):
 | Zdroj | HNEĎ | PRED | PO | Zlúčené, čaká živé overenie (N16) | Zatvorené alebo pokryté nálezom |
 | --- | --- | --- | --- | --- | --- |
 | Úlohy na prípravu nasadenia N1–N16 | 0 | 16 | 0 | – | – |
-| Register: 68 ID (OW- / TEST- / APP- / TECH- / TOOL- / ENV- / DOC- / RET- / REG-) | 0 | 19 | 19 | 7 | 23 |
+| Register: 68 ID (OW- / TEST- / APP- / TECH- / TOOL- / ENV- / DOC- / RET- / REG-) | 0 | 18 | 19 | 7 | 24 |
 
 ## 2. Odporúčané poradie práce
 
@@ -87,22 +87,21 @@ Poradie navrhol agent (malé, lokálne zmeny s nízkym rizikom, ktoré nemenia s
 
 | Poradie | Dávka | Č. | Skupina | Čo | Prečo v tejto dávke | Stav |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | K62 | 380 | PRED NASADENÍM | Na stránke výsledkov vyhľadávania (`/search`) sa na počítači nedá otvoriť panel upozornení; rovnakú príčinu majú aj Správy a Štatistiky v ľavom menu tej istej stránky. | JASNÉ (karta `karty/K62.md` pripravená 26. 11. 2026 na pokyn majiteľa; podklady `karty/K62_podklady.md`: návrh opravy overený prototypom v kópii mimo repozitára, len `SearchLayout.tsx`; vzhľad sa nemení, R49 sa netýka; dopad na E2E žiadny teraz, po zlúčení pridá Codex jeden desktopový scenár; po nej ide malá oprava 381, R84). | nesleduje sa |
-| 2 | oprava po K62 (agent) | 381 | PRED NASADENÍM | Windows a macOS: komponent `FeedKeyboardDiagnostics.tsx` a modul `feedKeyboardDiagnostics.ts` (aj dva súbory testov) sa líšia len veľkosťou písmen, takže `tsc` hlási chyby a čerstvý checkout nie je čistý. | JASNÉ (malé premenovanie komponentu a jeho testu a dva importy; píše agent po zlúčení K62 a jej ručnom teste, R84; dopad na E2E žiadny). | nesleduje sa |
-| 3 | K60 | 358 | PRED NASADENÍM | Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec. | NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno zdieľanie ponuky s textom na produkcii; kód sa nemení). | nesleduje sa |
-| 4 | dopyt po K60 | 379 | PO NASADENÍ | Ponuka s fotkou zo starého nahrávania (schválená, ale bez `approved_key`) sa zdieľa bez náhľadu. | NEJASNÉ (najprv dopyt len na čítanie v prostredí s dátami: koľko fotiek ponúk je schválených s prázdnym `approved_key`; dopyt spúšťa majiteľ alebo agent; kód sa nemení, kým majiteľ nepovie). | nesleduje sa |
-| 5 | po redizajne | 359 | PRED NASADENÍM | Označení používatelia sú fialové bubliny `@Meno`; majiteľ chce obyčajný text bez bubliny (podmnožina 261, skupina 8). | NEJASNÉ (ide spolu s redizajnom tagov v 261, ktorý píše kolega podľa presnej karty po 100 % dohode o vzhľade, R49 a R67; kto píše kód tagov, určí majiteľ osobitne, R76; ručný test majiteľa po K51). | nesleduje sa |
-| 6 | po redizajne | 372 | PRED NASADENÍM | Označení používatelia: v detaile príspevku na mobile a vo fotoprehliadači sa nezobrazujú; pri príspevku s fotkou majú byť nad fotkou (mobil aj počítač), dnes sú pod ňou. | NEJASNÉ (najprv návrh vzhľadu s možnosťami a odporúčaním od agenta a schválenie majiteľom, R49; súvisí s 359, 368 a skupinou 8 v 261, preto jedným návrhom; kto píše kód, určí majiteľ osobitne, R76; ručný test majiteľa po K58). | nesleduje sa |
-| 7 | K32 | 176 | PRED NASADENÍM | Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom). | NEJASNÉ (najprv mapovanie po jazykoch, kód nemeň: oddeliť legitímne rovnaké slová od nepreložených textov; meranie z 6. 11. 2026: cs 247, pl 49, de 3 a hu 1 hodnôt zhodných so slovenčinou). R2 je zodpovedané (13. 11. 2026). Zahŕňa 175 a APP-03 a maďarské pomenovanie sekcie Žiadosti (Kérelmek a Kérések); veľká práca (L), po jazykoch. | nesleduje sa |
-| 8 | K34 | 262 | PRED NASADENÍM | Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú obrazovku; text pri skrytých lajkujúcich). | NEJASNÉ (najprv mapovanie etapy A podľa R51 a R56, kód nemeň, kým majiteľ nepovie; plán etáp je v nálezu 262). Vzhľad je schválený (R51 a R56, obrázky v `navrhy/`), takže R49 je splnené. Etapa B (príspevok a detail príspevku) ide až po delení `FeedPostCard.tsx` a `FeedPostMobileDetail.tsx` (hotové, K55) a po opravách 355 a 356 (hotové, K56), etapa C (komentáre s redizajnom 261) až po delení `FeedPostComments.tsx` (R47); súbory nad 500 riadkov sa nemenia. | nesleduje sa |
-| 9 | PO-A | 24 | PO NASADENÍ | `setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto `clearHighlighting()`). | NEJASNÉ (najprv overiť, ktoré volania nulujú surový setter). Zoznam majiteľa ho vedie ako pravdepodobne reálnu chybu; hook `useDashboardHighlighting.tsx` má 346 riadkov. Najprv overiť, ktoré volania nulujú surový setter, a doplniť test. | nesleduje sa |
-| 10 | PO-A | 22 | PO NASADENÍ | `useDashboardHighlighting` prijíma 0, −3 a 1,5 ako ID zvýraznenia; handler upozornení vyžaduje celé číslo od 1. | JASNÉ. Malá validácia v tom istom hooku ako 24, jeden súbor a test. | nesleduje sa |
-| 11 | PO-A | 23 | PO NASADENÍ | Nedosiahnuteľná vetva `null` v `parseRequestsTargetUrl`. | JASNÉ. Odstránenie mŕtveho kódu v krátkom súbore `requestsRouting.ts` (56 riadkov); správanie stráži existujúci test. | nesleduje sa |
-| 12 | PO-A | 26 | PO NASADENÍ | Nadbytočný alebo nedosiahnuteľný kód na viacerých miestach (napr. `setIsSearchOpen(false)`, zdvojené `?? null`, zbytočné `Number.isFinite`; konkrétne miesta si kolega overí). | NEJASNÉ (kolega najprv vyberie konkrétne miesta). Upratanie malých miest v navigačných hookoch; každé miesto vo vlastnom commite, súbory nad 500 riadkov sa nemenia (`DashboardContent.tsx` má 711). | nesleduje sa |
-| 13 | PO-B | 247 | PO NASADENÍ | Klik na položku histórie sa pri písaní ruší až po odoslaní hľadania, nie hneď. | JASNÉ. Dohrávka po APP-05 (K4): zrušiť rozbehnutý klik hneď pri zmene textu, test do `useRecentSearches.race.test.tsx`. | nesleduje sa |
-| 14 | PO-B | 248 | PO NASADENÍ | Zrušené textové hľadanie nezresetuje `isRevalidating` (v UI nedosiahnuteľné). | JASNÉ. Ten istý súbor `useSearchApi.tsx` (223 riadkov) ako 247; riešiť spolu. | nesleduje sa |
-| 15 | PO-B | 250 | PO NASADENÍ | Chýba test resetu súhrnu profilu pri otvorení profilu z vyhľadávania (`useDashboardNavigation.tsx:289`). | JASNÉ. Len test; `useDashboardNavigation.tsx` má 514 riadkov, takže sa súbor nemení. | nesleduje sa |
-| 16 | PO-B | 256 | PO NASADENÍ | `FeedLikersDialog.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`. | JASNÉ. Jeden malý súbor (209 riadkov), vzor je v `feedProfileNavigation.ts`; doplniť test rovnako ako pri ostatných miestach. | nesleduje sa |
+| 1 | oprava po K62 (agent) | 381 | PRED NASADENÍM | Windows a macOS: komponent `FeedKeyboardDiagnostics.tsx` a modul `feedKeyboardDiagnostics.ts` (aj dva súbory testov) sa líšia len veľkosťou písmen, takže `tsc` hlási chyby a čerstvý checkout nie je čistý. | JASNÉ (malé premenovanie komponentu a jeho testu a dva importy; píše agent po zlúčení K62 a jej ručnom teste, R84; dopad na E2E žiadny). | nesleduje sa |
+| 2 | K60 | 358 | PRED NASADENÍM | Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec. | NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno zdieľanie ponuky s textom na produkcii; kód sa nemení). | nesleduje sa |
+| 3 | dopyt po K60 | 379 | PO NASADENÍ | Ponuka s fotkou zo starého nahrávania (schválená, ale bez `approved_key`) sa zdieľa bez náhľadu. | NEJASNÉ (najprv dopyt len na čítanie v prostredí s dátami: koľko fotiek ponúk je schválených s prázdnym `approved_key`; dopyt spúšťa majiteľ alebo agent; kód sa nemení, kým majiteľ nepovie). | nesleduje sa |
+| 4 | po redizajne | 359 | PRED NASADENÍM | Označení používatelia sú fialové bubliny `@Meno`; majiteľ chce obyčajný text bez bubliny (podmnožina 261, skupina 8). | NEJASNÉ (ide spolu s redizajnom tagov v 261, ktorý píše kolega podľa presnej karty po 100 % dohode o vzhľade, R49 a R67; kto píše kód tagov, určí majiteľ osobitne, R76; ručný test majiteľa po K51). | nesleduje sa |
+| 5 | po redizajne | 372 | PRED NASADENÍM | Označení používatelia: v detaile príspevku na mobile a vo fotoprehliadači sa nezobrazujú; pri príspevku s fotkou majú byť nad fotkou (mobil aj počítač), dnes sú pod ňou. | NEJASNÉ (najprv návrh vzhľadu s možnosťami a odporúčaním od agenta a schválenie majiteľom, R49; súvisí s 359, 368 a skupinou 8 v 261, preto jedným návrhom; kto píše kód, určí majiteľ osobitne, R76; ručný test majiteľa po K58). | nesleduje sa |
+| 6 | K32 | 176 | PRED NASADENÍM | Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom). | NEJASNÉ (najprv mapovanie po jazykoch, kód nemeň: oddeliť legitímne rovnaké slová od nepreložených textov; meranie z 6. 11. 2026: cs 247, pl 49, de 3 a hu 1 hodnôt zhodných so slovenčinou). R2 je zodpovedané (13. 11. 2026). Zahŕňa 175 a APP-03 a maďarské pomenovanie sekcie Žiadosti (Kérelmek a Kérések); veľká práca (L), po jazykoch. | nesleduje sa |
+| 7 | K34 | 262 | PRED NASADENÍM | Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú obrazovku; text pri skrytých lajkujúcich). | NEJASNÉ (najprv mapovanie etapy A podľa R51 a R56, kód nemeň, kým majiteľ nepovie; plán etáp je v nálezu 262). Vzhľad je schválený (R51 a R56, obrázky v `navrhy/`), takže R49 je splnené. Etapa B (príspevok a detail príspevku) ide až po delení `FeedPostCard.tsx` a `FeedPostMobileDetail.tsx` (hotové, K55) a po opravách 355 a 356 (hotové, K56), etapa C (komentáre s redizajnom 261) až po delení `FeedPostComments.tsx` (R47); súbory nad 500 riadkov sa nemenia. | nesleduje sa |
+| 8 | PO-A | 24 | PO NASADENÍ | `setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto `clearHighlighting()`). | NEJASNÉ (najprv overiť, ktoré volania nulujú surový setter). Zoznam majiteľa ho vedie ako pravdepodobne reálnu chybu; hook `useDashboardHighlighting.tsx` má 346 riadkov. Najprv overiť, ktoré volania nulujú surový setter, a doplniť test. | nesleduje sa |
+| 9 | PO-A | 22 | PO NASADENÍ | `useDashboardHighlighting` prijíma 0, −3 a 1,5 ako ID zvýraznenia; handler upozornení vyžaduje celé číslo od 1. | JASNÉ. Malá validácia v tom istom hooku ako 24, jeden súbor a test. | nesleduje sa |
+| 10 | PO-A | 23 | PO NASADENÍ | Nedosiahnuteľná vetva `null` v `parseRequestsTargetUrl`. | JASNÉ. Odstránenie mŕtveho kódu v krátkom súbore `requestsRouting.ts` (56 riadkov); správanie stráži existujúci test. | nesleduje sa |
+| 11 | PO-A | 26 | PO NASADENÍ | Nadbytočný alebo nedosiahnuteľný kód na viacerých miestach (napr. `setIsSearchOpen(false)`, zdvojené `?? null`, zbytočné `Number.isFinite`; konkrétne miesta si kolega overí). | NEJASNÉ (kolega najprv vyberie konkrétne miesta). Upratanie malých miest v navigačných hookoch; každé miesto vo vlastnom commite, súbory nad 500 riadkov sa nemenia (`DashboardContent.tsx` má 711). | nesleduje sa |
+| 12 | PO-B | 247 | PO NASADENÍ | Klik na položku histórie sa pri písaní ruší až po odoslaní hľadania, nie hneď. | JASNÉ. Dohrávka po APP-05 (K4): zrušiť rozbehnutý klik hneď pri zmene textu, test do `useRecentSearches.race.test.tsx`. | nesleduje sa |
+| 13 | PO-B | 248 | PO NASADENÍ | Zrušené textové hľadanie nezresetuje `isRevalidating` (v UI nedosiahnuteľné). | JASNÉ. Ten istý súbor `useSearchApi.tsx` (223 riadkov) ako 247; riešiť spolu. | nesleduje sa |
+| 14 | PO-B | 250 | PO NASADENÍ | Chýba test resetu súhrnu profilu pri otvorení profilu z vyhľadávania (`useDashboardNavigation.tsx:289`). | JASNÉ. Len test; `useDashboardNavigation.tsx` má 514 riadkov, takže sa súbor nemení. | nesleduje sa |
+| 15 | PO-B | 256 | PO NASADENÍ | `FeedLikersDialog.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`. | JASNÉ. Jeden malý súbor (209 riadkov), vzor je v `feedProfileNavigation.ts`; doplniť test rovnako ako pri ostatných miestach. | nesleduje sa |
 
 ## 3. HNEĎ
 
@@ -110,7 +109,7 @@ Nič nie je otvorené.
 
 ## 4. PRED NASADENÍM
 
-75 riadkov v 18 balíkoch (jeden riadok registra môže spájať viac ID). Balík „Príprava ostrého nasadenia“ sa robí až keď bude aplikácia hotová. Každý balík je jedna alebo dve vetvy z `main` (číslo vetvy sa pridelí pri štarte).
+73 riadkov v 18 balíkoch (jeden riadok registra môže spájať viac ID). Balík „Príprava ostrého nasadenia“ sa robí až keď bude aplikácia hotová. Každý balík je jedna alebo dve vetvy z `main` (číslo vetvy sa pridelí pri štarte).
 
 ### Bezpečnosť a produkčná odolnosť
 
@@ -210,9 +209,7 @@ Nič nie je otvorené.
 
 | Č. | Čo | Poznámka / prečo | Dopad · Zl. |
 | --- | --- | --- | --- |
-| 380 | Zistil majiteľ pri ručnom teste vetvy 213 (26. 11. 2026), počítač. Postup: otvoriť vyhľadávanie, zadať výraz (napríklad „ap“), kliknúť na „Zobraziť všetko“ a na samostatnej stránke výsledkov (`/search?q=ap`) kliknúť v ľavom navigačnom paneli na „Upozornenia“. Skutočný výsledok: panel upozornení sa neotvorí. Očakávaný výsledok: panel sa otvorí rovnako ako v ostatných sekciách aplikácie. S opravou A (vetvy 212 a 213) to nesúvisí, ide o staršie správanie samostatnej stránky `/search`. PRÍČINA (agent, čítanie kódu a prototyp, 26. 11. 2026): stránka `/search` má vlastné rozloženie `components/search/SearchLayout.tsx` (181 riadkov), nie `DashboardLayout.tsx`. Do ľavého menu (`Sidebar`) podáva `onItemClick`, `onLogout` a `onSearchClick`, ale nie `onNotificationsClick`; `Sidebar` preto pri ťuku na Upozornenia zavolá `onItemClick` s hodnotou `notifications`, ktorú `SearchLayout.handleItemClick` nepozná a skončí bez akcie. To isté platí pre `messages` a `statistics`: sú v menu, no `handleItemClick` v `SearchLayout` ich nemá, takže nefungujú ani Správy a Štatistiky. `SearchLayout` navyše panel upozornení vôbec nemá (druhý stĺpec mriežky patrí len vyhľadávaciemu panelu) a `RequestsNotificationsProvider` nedostáva `acknowledgeNotificationsBadge`. Ľavé menu sa kreslí len v týchto dvoch rozloženiach, takže `/search` je jediné miesto s touto chybou. DRUHÝ DRUH UPOZORNENÍ (pripomienka CodeRabbitu k PR #342, overená v kóde): upozornenie na zhodu so sledovaním ponuky (`offer_watch_match`) neotvára cieľ cez `onNavigate`, ale oknovou udalosťou `goToUserProfile` (`NotificationItem.tsx`, r. 330 až 339), ktorú počúva len dashboard (`useProfileWindowEvents.ts`), takže by na `/search` nerobilo nič ani po oprave panela. REPRODUKCIA (prototyp v kópii mimo repozitára, zloženej z `main` `8afe1fd6`): nový súbor testov s 28 testami pred opravou padá 19, medzi nimi otvorenie panela upozornení, prechod Správ na `/dashboard/messages` a Štatistík na `/dashboard/statistics` a otvorenie profilu z upozornenia na zhodu so sledovaním ponuky. | JASNÉ (karta `karty/K62.md`, podklady `karty/K62_podklady.md`, pripravená 26. 11. 2026 pre kolegu; vzhľad sa nemení: panel je ten istý `NotificationsFeed variant="panel"` ako v dashboarde a stĺpec je ten istý ako pri vyhľadávaní, R49 sa netýka). NÁVRH OPRAVY (overený prototypom, len `SearchLayout.tsx`, 181 → asi 236 riadkov): nový stav `isNotificationsPanelOpen`; vyhľadávanie a upozornenia sa v jednom stĺpci striedajú (`SearchModule` ostáva namontovaný, len skrytý, aby sa zachoval napísaný dopyt); preklik z panela volá `router.push` len pre adresy `/dashboard` a `/dashboard/…`; upozornenie na zhodu so sledovaním ponuky zachytí `SearchLayout` ako udalosť `goToUserProfile`, kým je panel otvorený, a otvorí profil so zvýraznením ponuky ako výsledok vyhľadávania (`openUserProfileFromSearch`); zatvorenie klikom mimo a klávesom Escape platí pre oba panely; Správy a Štatistiky vedú na `/dashboard/messages` a `/dashboard/statistics`; poskytovateľ upozornení dostane potvrdenie odznaku, kým je panel otvorený. PROTOTYP: 28 testov (pred opravou padá 19, po oprave prechádza všetkých 28), zásahy do kódu 21 z 21 zachytených, `components/search` a `app/search` (22 sád, 350 testov) bez pádu, `tsc` čisté, ESLint 0 chýb. Dopad na E2E: žiadny teraz; po zlúčení pridá Codex jeden desktopový scenár (otvorenie a zatvorenie panela upozornení na stránke výsledkov, len čítanie). Odhad: stredný · M. | stredný · M |
 | OW-05 | Vstup do výsledkov Sledovaní v iOS PWA chýba (v Safari prešlo). | Súvisí s plánom mobilných výsledkov. **Rozhodnutie R6** (časť 6). | stredný · M |
-| OW-11 | Rozloženie `/search` nemá obsluhu Správ, Upozornení a Štatistík: kliknutie v ľavom menu nič nerobí. | Pre používateľa je to „rozbité“ menu na stránke vyhľadávania; rozsah dohodnúť. | stredný · M |
 | OW-14 | Otváracie hodiny pri firemnej ponuke vo výsledkoch sú nefunkčné (tlačidlo bez obsluhy). | Buď doplniť popover, alebo ovládač nezobraziť. **Rozhodnutie R5** (časť 6). | stredný · S |
 | OW-17 | Desktop vyhľadávanie: otvorený panel pohltí prvý klik na otočenie karty. | Potvrdené na Railway; každý desktopový používateľ s otvoreným panelom to zažije. | stredný · M |
 | N16 | Živé overenie zlúčených opráv vyhľadávania a Sledovaní: OW-16 (mobilné karty), OW-18 (krajina), OW-19 (scroll), OW-20 (cache), OW-23 (viac ľudí / ponúk), TEST-01, TEST-02 a PR #193 (opisy a výsledky); vrátane migrácií 0124 / 0125. | Všetko je zlúčené v `main` a nasadené na Railway, takže sa dá urobiť už teraz (ručne alebo cieleným E2E); register výslovne vedie nasadený retest ako otvorený. Pred štartom stačí krátko zopakovať na novom serveri (N14). | – · M |
@@ -610,7 +607,7 @@ Pri každom čakajúcom rozhodnutí je odporúčanie agenta. Odpovedať stačí 
 
 ## 7. Hotové
 
-167 položiek. Pri položkách 159–172 a novších platí: opravené a zlúčené (alebo označené ako čakajúce na zlúčenie). Ručný test sa eviduje len pri položkách s poľom `rucny_test` (od nového postupu): kým má stav „caka“ alebo „neprešiel“, text začína značkou a položka nie je uzavretá; pri starších položkách ho zoznam neeviduje.
+168 položiek. Pri položkách 159–172 a novších platí: opravené a zlúčené (alebo označené ako čakajúce na zlúčenie). Ručný test sa eviduje len pri položkách s poľom `rucny_test` (od nového postupu): kým má stav „caka“ alebo „neprešiel“, text začína značkou a položka nie je uzavretá; pri starších položkách ho zoznam neeviduje.
 
 | PR | Vetva | Položky |
 | --- | --- | --- |
@@ -689,6 +686,7 @@ Pri každom čakajúcom rozhodnutí je odporúčanie agenta. Odpovedať stačí 
 | #335 | 210 | 362 |
 | #338 | K61 | 371, 91, 378 |
 | #340 | 213 | 360, 13, 70 |
+| #343 | K62 | 380 |
 | #257 | K19 | 321 (etapy 1 a 2: server) |
 | #258 | K20 | 321 (etapa 3a: rozhranie kategórií a hlavný vypínač), 319 (kód; čaká na ručný test) |
 | #266 | K23 | 321 (etapa 3b: výzva na povolenie push pre Správy) |
@@ -890,6 +888,7 @@ Všetky hotové položky:
 | 376 | HOTOVÉ (vetva 208, PR #333, zlúčené 25. 11. 2026 o 18:56 UTC, merge `029e65c1`; commit kódu a testov `11423f8d`; 11 commitov, 29 súborov, +2 762 a −58 riadkov: 9 produkčných súborov (5 upravených a 4 nové), 11 nových súborov testov a dokumentácia; kolo 3c redizajnu komentárov (K44) podľa R79, písal ho agent podľa R76, nie kolega; kontrola PR je pri nálezoch 375). HLÁSENIE (majiteľ po ručnom teste kola 3b, 25. 11. 2026, iPhone): pri ťahu prstom hore a dole v paneli komentárov nad otvorenou fotkou sa pohybovala aj fotka za panelom, pri krátkych aj dlhých komentároch; odpoveď majiteľa: len pri otvorenej klávesnici. Očakávanie: pri krátkych komentároch sa nehýbe nič, pri dlhých len zoznam komentárov. PRÍČINA (hypotéza, na iPhone neoverená): pri otvorenej klávesnici je rozloženie stránky vyššie než viditeľná plocha, takže iPhone dovolí viditeľnú plochu ťahom posúvať a pripnutá vrstva ju dobiehala až po udalosti. OPRAVA: nový `useLightboxTouchPanLock.ts` (85 riadkov) a vlastnosť `lockTouchPan` v `ImageLightbox.tsx` (348 → 379 riadkov spolu s 377): nepasívny `touchmove` na vrstve zruší predvolenú akciu ťahu všade, kde sa v danom smere nedá posúvať (mimo posuvných prvkov a na okraji zoznamu, tolerancia 1 px), viacprstové gesto sa nechá; `FeedPhotoViewer.tsx` ho zapína len kým je panel otvorený; plán z 25. 11. 2026 (CSS `touch-action` a zmrazenie pripnutia počas ťahu) sa nepoužil. ZNÁME OBMEDZENIE (CodeRabbit, PR #333): zrušenie prvého `touchmove` platí pre celý dotyk, takže keď dotyk na okraji zoznamu začne opačným smerom, zoznam sa po zmene smeru bez zdvihnutia prsta nemusí posunúť; kód sa nemenil, do manuálu pribudol krok a pri ručnom teste sa to nehlásilo. OVERENIE (podľa výsledku): `useLightboxTouchPanLock.test.tsx` (13 testov), `ImageLightbox.tahPrstom.test.tsx` (4) a `FeedPhotoViewer.tahPrstom.test.tsx` (7); rozhodovanie v reálnom Chromiu vychádza podľa návrhu. RUČNÝ TEST MAJITEĽA (25. 11. 2026, iPhone po nasadení): bez nových nálezov. Dopad na E2E: žiadny. |
 | 377 | HOTOVÉ (vetva 208, PR #333, zlúčené 25. 11. 2026 o 18:56 UTC, merge `029e65c1`; commit kódu a testov `aabdd808`; 11 commitov, 29 súborov, +2 762 a −58 riadkov: 9 produkčných súborov (5 upravených a 4 nové), 11 nových súborov testov a dokumentácia; kolo 3c redizajnu komentárov (K44) podľa R79, písal ho agent podľa R76, nie kolega; kontrola PR je pri nálezoch 375). HLÁSENIE (majiteľ po ručnom teste kola 3b, 25. 11. 2026, iPhone): pri otvorenej klávesnici bolo v oblasti líšt nad klávesnicou (šípky a fajka, plávajúca lišta s adresou) vidieť obsah Nástenky; odpoveď majiteľa: len v paneli komentárov nad fotkou, v detaile príspevku nie. PRÍČINA (hypotéza z kódu a fotky): vrstva aj s čiernym pozadím je pripnutá na viditeľnú plochu nad lištami a priesvitné lišty ležia nad stránkou. OPRAVA: `ImageLightbox.tsx` má vlastnosť `fullBleedBackdrop`: koreň vrstvy je priehľadný a čierne pozadie `fixed inset-0 -z-10 bg-black/95` je jeho samostatný prvok na celú plochu; `FeedPhotoViewer.tsx` (243 → 257 riadkov) ju zapína len pri pripnutí; vzhľad sa nemení. OVERENIE (podľa výsledku): v reálnom Chromiu (okno 393×852 px, plocha nad klávesnicou 392 px) bolo pred opravou na 520 px vidieť Nástenku, po oprave pozadie vrstvy (0 až 852 px), kým koreň, panel a pole ostali na rovnakých miestach; testy `ImageLightbox.pozadie.test.tsx` (7) a `FeedPhotoViewer.pozadie.test.tsx` (4). Prečo sa detail príspevku správal inak, nie je vysvetlené (po oprave to nie je potrebné). RUČNÝ TEST MAJITEĽA (25. 11. 2026, iPhone po nasadení): bez nových nálezov. Dopad na E2E: žiadny. |
 | 378 | HOTOVÉ (K61, PR #338, zlúčené 26. 11. 2026 o 08:06 UTC, merge `50ef3a74`; commit kódu a testov `670cddf9`; podrobnosti, overenie a kontrola PR sú pri nálezu 371). HLÁSENIE (mapovanie K60, kolega, PR #336; agent overil nezávislou sondou cez API 25. 11. 2026): fotka ponuky prepnutá zo schválenej na zamietnutú sa po zdieľaní naďalej posielala cudzím (aj anonymovi) cez náhľad prezdieľaného príspevku (odpoveď 200 s `thumbnail_url`), lebo endpoint kontroloval len viditeľnosť príspevku a zdroja, nie stav fotky. OPRAVA: náhľad sa odvodzuje len zo SCHVÁLENEJ fotky (portfólio: titulná len ak je schválená, inak prvá schválená; repost: zamietnutá fotka pôvodného príspevku sa neposiela), takže `thumbnail_url` je `null` a endpoint dá 404; osobitná oprava nebola potrebná. OVERENIE: `test_zamietnuta_foto_sa_neposiela_ani_v_json_ani_cez_endpoint`, `test_portfolio_zamietnuta_titulna_foto_ustupi_prvej_schvalenej` a `test_repost_zamietnuta_foto_povodneho_prispevku_sa_neposiela` (pred opravou padali, po nej prechádzajú); zásahy do kódu „bez kontroly stavu fotky“ a „titulná fotka bez kontroly stavu“ testy zachytia. RUČNÝ TEST MAJITEĽA: zamietnutú fotku ponuky možno vyrobiť len v administrácii, preto ju manuál K61 nepokrýva; jeho ostatné odrážky (doplnenie, zmazanie a výmena fotky vlastníkom) prešli 26. 11. 2026 na 100 %. Dopad na E2E: žiadny. |
+| 380 | HOTOVÉ (K62, PR #343; tri commity: panel upozornení `cc80f2c8`, Správy a Štatistiky `fcbfc30c` a manuál ručných testov `d1b5ee71`; 3 súbory, +603 a −32 riadkov: `SearchLayout.tsx` (181 → 248 r.), nový súbor testov `SearchLayout.upozornenia.test.tsx` (500 r., 35 testov) a manuál ručných testov (krok 11); kolega ju urobil podľa karty `karty/K62.md`). HLÁSENIE (majiteľ, ručný test po oprave A, 26. 11. 2026): na stránke výsledkov vyhľadávania (`/search`) sa na počítači nedá otvoriť panel upozornení. PRÍČINA: `SearchLayout` nepodával menu `onNotificationsClick`, takže `Sidebar` zavolal `onItemClick('notifications')`, ktoré rozloženie nepozná; rovnakú príčinu mali Správy a Štatistiky. OPRAVA: v `SearchLayout.tsx` (vzor `DashboardLayout`) panel upozornení v jednom stĺpci s vyhľadávaním (prepínače, zatvorenie klikom mimo a klávesom Escape), preklik z panela s kontrolou adresy, potvrdenie odznaku a upozornenie na zhodu so sledovaním ponuky (udalosť `goToUserProfile`); Správy a Štatistiky idú na svoje adresy. OVERENIE: nové testy pred zmenou padali (31 z 33, potom 2 z 2), po nej prechádzajú; zásahy do kódu 30 z 30 a 6 zo 6 zachytených; `tsc`, ESLint a celý Jest (701 sád, 10 240 testov) bez pádu; Chromium 22 z 22 kontrol. KONTROLA BOTOV: CodeRabbit ani Codex k PR #343 nemali pripomienky (vlákna: 0). RUČNÝ TEST: manuál, krok 11 (majiteľ po nasadení). Dopad na E2E: žiadny teraz; po zlúčení pridá Codex jeden desktopový scenár pre stránku výsledkov (R84). ZLÚČENÉ (PR #343, 26. 11. 2026 o 16:19 UTC, merge `38971af9`). RUČNÝ TEST MAJITEĽA (28. 11. 2026): prešiel. podľa správy majiteľa k dávke K64; dátum samotného testu nebol uvedený, zapísaný je dátum správy; nové nálezy neboli hlásené |
 
 ## 8. Zatvorené a informačné (bez akcie)
 
@@ -939,7 +938,7 @@ Všetky hotové položky:
 
 ## 9. Register: čo je zatvorené a čo čaká na živé overenie
 
-Register `docs/testing/findings-register.md` má 68 ID. Otvorené sú v častiach 4 a 5 (19 pred nasadením, 19 po nasadení). Zvyšok:
+Register `docs/testing/findings-register.md` má 68 ID. Otvorené sú v častiach 4 a 5 (18 pred nasadením, 19 po nasadení). Zvyšok:
 
 **Zlúčené do `main`, no register ešte vedie nasadený (živý) retest (7) – úloha N16:**
 
@@ -953,7 +952,7 @@ Register `docs/testing/findings-register.md` má 68 ID. Otvorené sú v častiac
 | TEST-01 | k OW-02 (PR #168) |
 | TEST-02 | k OW-10 (PR #172) |
 
-**Zatvorené (21):**
+**Zatvorené (22):**
 
 | ID | Stav |
 | --- | --- |
@@ -962,6 +961,7 @@ Register `docs/testing/findings-register.md` má 68 ID. Otvorené sú v častiac
 | OW-03 | PR #175; manuálne a review uzavreté (15. 10.) |
 | OW-04 | PR #174; manuálne PASS |
 | OW-10 | PR #172; manuálne a review uzavreté (14. 10.) |
+| OW-11 | PR #343 (K62, nález 380); ručný test majiteľa 28. 11. 2026 prešiel |
 | OW-12 | PR #172; manuálne a review uzavreté |
 | OW-13 | PR #172; manuálne a review uzavreté |
 | OW-15 | PR #175; manuálne a review uzavreté (15. 10.) |
@@ -1122,7 +1122,7 @@ Generátor pri zostavení overil:
 
 - pôvodný zoznam má presne čísla 1–172 raz (47 + 4 + 20 + 101 = 172); všetky pôvodne otvorené sú buď roztriedené, zapísané ako opravené, alebo zatvorené rozhodnutím;
 - nové nálezy majú súvislé čísla 173–381;
-- súčet skupín 167 + 0 + 0 + 14 + 20 + 0 + 48 + 132 = **381**;
+- súčet skupín 168 + 0 + 0 + 14 + 20 + 0 + 47 + 132 = **381**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
 - úlohy N1–N16 a rozhodnutia R1–R84 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 

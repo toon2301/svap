@@ -125,12 +125,6 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='380', davka='K62',
-         co='Na stránke výsledkov vyhľadávania (`/search`) sa na počítači nedá otvoriť panel upozornení; rovnakú príčinu majú aj '
-            'Správy a Štatistiky v ľavom menu tej istej stránky.',
-         preco='JASNÉ (karta `karty/K62.md` pripravená 26. 11. 2026 na pokyn majiteľa; podklady `karty/K62_podklady.md`: návrh opravy '
-               'overený prototypom v kópii mimo repozitára, len `SearchLayout.tsx`; vzhľad sa nemení, R49 sa netýka; dopad na E2E '
-               'žiadny teraz, po zlúčení pridá Codex jeden desktopový scenár; po nej ide malá oprava 381, R84).'),
     dict(n='381', davka='oprava po K62 (agent)',
          co='Windows a macOS: komponent `FeedKeyboardDiagnostics.tsx` a modul `feedKeyboardDiagnostics.ts` (aj dva súbory testov) '
             'sa líšia len veľkosťou písmen, takže `tsc` hlási chyby a čerstvý checkout nie je čistý.',

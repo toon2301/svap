@@ -22,41 +22,6 @@ NEW_ITEMS_K60 = [
               'čítanie aj poľa `image` v náhľade. Oprava 371 (K61, zlúčená) tieto riadky nevyliečila: číta len '
               '`approved_key` a test K61 to potvrdzuje (riadok bez `approved_key` sa preskočí). Dopad na E2E: žiadny. Odhad: nízky · S.',
          dec=None, src='mapovanie K60 (kolega, PR #336; overil agent 25. 11. 2026)'),
-    dict(n=380, bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania',
-         kratko='počítač: na stránke úplných výsledkov vyhľadávania (`/search`) sa nedá otvoriť panel upozornení; v ľavom menu tej '
-                'istej stránky nefungujú ani Správy a Štatistiky',
-         what='Zistil majiteľ pri ručnom teste vetvy 213 (26. 11. 2026), počítač. Postup: otvoriť vyhľadávanie, zadať výraz '
-              '(napríklad „ap“), kliknúť na „Zobraziť všetko“ a na samostatnej stránke výsledkov (`/search?q=ap`) kliknúť v ľavom '
-              'navigačnom paneli na „Upozornenia“. Skutočný výsledok: panel upozornení sa neotvorí. Očakávaný výsledok: panel sa '
-              'otvorí rovnako ako v ostatných sekciách aplikácie. S opravou A (vetvy 212 a 213) to nesúvisí, ide o staršie správanie '
-              'samostatnej stránky `/search`. PRÍČINA (agent, čítanie kódu a prototyp, 26. 11. 2026): stránka `/search` má vlastné '
-              'rozloženie `components/search/SearchLayout.tsx` (181 riadkov), nie `DashboardLayout.tsx`. Do ľavého menu (`Sidebar`) '
-              'podáva `onItemClick`, `onLogout` a `onSearchClick`, ale nie `onNotificationsClick`; `Sidebar` preto pri ťuku na '
-              'Upozornenia zavolá `onItemClick` s hodnotou `notifications`, ktorú `SearchLayout.handleItemClick` nepozná a skončí bez '
-              'akcie. To isté platí pre `messages` a `statistics`: sú v menu, no `handleItemClick` v `SearchLayout` ich nemá, takže '
-              'nefungujú ani Správy a Štatistiky. `SearchLayout` navyše panel upozornení vôbec nemá (druhý stĺpec mriežky patrí len '
-              'vyhľadávaciemu panelu) a `RequestsNotificationsProvider` nedostáva `acknowledgeNotificationsBadge`. Ľavé menu sa '
-              'kreslí len v týchto dvoch rozloženiach, takže `/search` je jediné miesto s touto chybou. DRUHÝ DRUH UPOZORNENÍ '
-              '(pripomienka CodeRabbitu k PR #342, overená v kóde): upozornenie na zhodu so sledovaním ponuky (`offer_watch_match`) '
-              'neotvára cieľ cez `onNavigate`, ale oknovou udalosťou `goToUserProfile` (`NotificationItem.tsx`, r. 330 až 339), ktorú '
-              'počúva len dashboard (`useProfileWindowEvents.ts`), takže by na `/search` nerobilo nič ani po oprave panela. '
-              'REPRODUKCIA (prototyp v kópii mimo repozitára, zloženej z `main` `8afe1fd6`): nový súbor testov s 28 testami pred '
-              'opravou padá 19, medzi nimi otvorenie panela upozornení, prechod Správ na `/dashboard/messages` a Štatistík na '
-              '`/dashboard/statistics` a otvorenie profilu z upozornenia na zhodu so sledovaním ponuky.',
-         note='JASNÉ (karta `karty/K62.md`, podklady `karty/K62_podklady.md`, pripravená 26. 11. 2026 pre kolegu; vzhľad sa nemení: '
-              'panel je ten istý `NotificationsFeed variant="panel"` ako v dashboarde a stĺpec je ten istý ako pri vyhľadávaní, R49 '
-              'sa netýka). NÁVRH OPRAVY (overený prototypom, len `SearchLayout.tsx`, 181 → asi 236 riadkov): nový stav '
-              '`isNotificationsPanelOpen`; vyhľadávanie a upozornenia sa v jednom stĺpci striedajú (`SearchModule` ostáva '
-              'namontovaný, len skrytý, aby sa zachoval napísaný dopyt); preklik z panela volá `router.push` len pre adresy '
-              '`/dashboard` a `/dashboard/…`; upozornenie na zhodu so sledovaním ponuky zachytí `SearchLayout` ako udalosť '
-              '`goToUserProfile`, kým je panel otvorený, a otvorí profil so zvýraznením ponuky ako výsledok vyhľadávania '
-              '(`openUserProfileFromSearch`); zatvorenie klikom mimo a klávesom Escape platí pre oba panely; Správy a Štatistiky vedú '
-              'na `/dashboard/messages` a `/dashboard/statistics`; poskytovateľ upozornení dostane potvrdenie odznaku, kým je panel '
-              'otvorený. PROTOTYP: 28 testov (pred opravou padá 19, po oprave prechádza všetkých 28), zásahy do kódu 21 z 21 '
-              'zachytených, `components/search` a `app/search` (22 sád, 350 testov) bez pádu, `tsc` čisté, ESLint 0 chýb. Dopad na '
-              'E2E: žiadny teraz; po zlúčení pridá Codex jeden desktopový scenár (otvorenie a zatvorenie panela upozornení na stránke '
-              'výsledkov, len čítanie). Odhad: stredný · M.',
-         dec=None, src='ručný test majiteľa po vetve 213 (26. 11. 2026), čítanie kódu a prototyp agenta'),
     dict(n=381, bucket=P, imp=N, eff=ES, pkg='Spoľahlivosť CI a testov',
          kratko='Windows a macOS: `FeedKeyboardDiagnostics.tsx` a `feedKeyboardDiagnostics.ts` (aj dva súbory testov) sa líšia len '
                 'veľkosťou písmen, takže `tsc` hlási chyby a čerstvý checkout nie je čistý',
