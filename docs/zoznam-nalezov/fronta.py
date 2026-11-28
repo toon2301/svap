@@ -179,8 +179,7 @@ FRONTA = [
             '`sk.json`): opraviť na „Dane a daňové poradenstvo“, „Vernostné programy“ a „… (skrine, regály)“.',
          preco='NEJASNÉ (zmapované v K66: názov je uložený identifikátor, presná zhoda pri Sledovaniach a odporúčaniach a dátová '
                'migrácia pri premenovaní, preto A len zobrazenie v `sk.json`, B premenovanie s migráciou dát alebo C ponechať; '
-               'odporúčam A; kód nemeň, kým majiteľ nepovie; vedľajší nález 384).',
-         caka=('majiteľ', 'rozhodnutie R87 (i): A len zobrazenie v sk.json, B premenovanie s migráciou dát, C ponechať')),
+               'odporúčam A; kód nemeň, kým majiteľ nepovie; vedľajší nález 384).'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',

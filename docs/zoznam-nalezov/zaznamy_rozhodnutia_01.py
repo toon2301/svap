@@ -66,5 +66,11 @@ DECISIONS_ZAZNAMY = [
                     '383). (ii) Schváliť výnimky na asi 3 riadky v oboch súboroch (nový pomocník a test v nových súboroch, počet riadkov sa '
                     'zapíše do commitu); delenie dvoch veľkých súborov je podstatne väčšia práca (TECH) a zmena je malá.',
          kedy='(i) Od práce na nálezoch 383 a 176 (krok 2 plánu: kontrola kvality prekladov by hlásila české písmená v `sk.json`); '
-              '(ii) od práce na nálezoch 384 (šesť súborov pod limitom sa dá robiť hneď).'),
+              '(ii) od práce na nálezoch 384 (šesť súborov pod limitom sa dá robiť hneď).',
+         odpoved='Majiteľ 28. 11. 2026: (i) pri nálezoch 383 schvaľuje možnosť A (len zobrazenie: tri hodnoty v `sk.json`; '
+                'identifikátory v konštantách a v databáze ostanú); (ii) pri nálezoch 384 povoľuje výnimku z pravidla 500 riadkov pre '
+                'oba súbory Žiadostí (`RequestSummaryCard.tsx` a `RequestDetailModal.tsx`; asi 3 riadky v každom, pomocník a test v '
+                'nových súboroch). Majiteľ zároveň určil, že nálezy 383, 384 a 176 rieši agent vo vetve K66 samostatnými commitmi; pri '
+                '176 najprv dokončiť mapovanie a otázky k R85 položiť konkrétne; PR zatiaľ neotvárať.',
+         datum='28. 11. 2026'),
 ]
