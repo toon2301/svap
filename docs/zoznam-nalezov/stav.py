@@ -7,25 +7,26 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
     datum='28. 11. 2026',
-    kod='`main` `6b1419d5` (po PR #344: K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód je od PR #343 (merge '
-        '`38971af9`: K62, nález 380: panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 '
-        '(merge `1c5d0cdd`: oprava A, nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a '
-        'výber podoby), PR #338 (merge `50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka '
-        'detailu na iPhone), PR #333 (merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, '
-        'nález 361 a časť 362) a PR #330 (merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) '
-        'a PR #329 (merge `6c1099d6`: kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty '
-        'riadkov „Viac“, nález 373); vetva 215 (pomocný skript zapis.py, postup pre dvoch agentov a testy; len zoznam a '
-        'nástroje, kód aplikácie sa nemení) čaká na PR, PR #344 je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 '
-        '(zápis K61, opravy A a E2E do zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva '
-        'e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR '
-        '#337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie '
-        'agenta a zápis do zoznamu), PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je '
-        'vetva 208, PR #332 je K59, PR #331 je vetva 207, PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR '
-        '#327 je zoznam 203, PR #326 je K58, PR #325 je zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge '
-        '`3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR '
-        '#318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR '
-        '#312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je '
-        'K48, PR #305 zoznam 192)',
+    kod='`main` `efdf136a` (po PR #345: pomocný skript zapis.py, postup `POSTUP.md` a testy, len zoznam a nástroje; PR #344 je '
+        'K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: '
+        'panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: oprava A, '
+        'nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a výber podoby), PR #338 (merge '
+        '`50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 '
+        '(merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 '
+        '(merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: '
+        'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva '
+        'K64 (zápis K62 a K63 do zoznamu; len zoznam, kód aplikácie sa nemení) čaká na PR, PR #345 je vetva 215 (pomocný skript '
+        'zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge `efdf136a`), PR #344 '
+        'je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do zoznamu, nálezy 380 a '
+        '381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), '
+        'PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), '
+        'PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie agenta a zápis do zoznamu), PR #335 je vetva 210 '
+        '(zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR #331 je vetva 207, '
+        'PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je K58, PR #325 je '
+        'zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam 200 a karta K57, '
+        'PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR #317 je K54, PR '
+        '#316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je K51, PR #310 '
+        'zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
     register='21. 10. 2026 + PR #193',
 )
 
@@ -35,6 +36,33 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('28. 11. 2026',
+      'Vetva K64 (z `main` `efdf136a`, teda po PR #345; PR vetvy K64 ešte nie je otvorený; len zoznam, kód aplikácie sa '
+      'nemení; jednorazová výnimka majiteľa z 28. 11. 2026: zápis K62 a K63 robí kolega a prvýkrát používa `zapis.py`). (1) '
+      'K62 (PR #343, merge `38971af9`, 26. 11. 2026 o 16:19 UTC; údaje z karty overené v gite a na GitHube, PR nemá vlákna '
+      'recenzie): nález 380 je HOTOVÝ, zlúčený a ručný test majiteľa prešiel (správa majiteľa k dávke K64 z 28. 11. 2026; '
+      'dátum samotného testu nebol uvedený, zapísaný je dátum správy); ID z registra OW-11 je zatvorené ručne (`REG_CLOSED`, '
+      'vlna v `stav.py`, veta v `docs/testing/findings-register.md`); nález 381 ostáva voľný (R84 je splnené). (2) K63 (PR '
+      '#344, merge `6b1419d5`, 27. 11. 2026 o 14:10 UTC): pridaná karta `karty/K63.md` bez zmeny; mapovanie kolegu (agent ho '
+      'neoveroval) je zapísané ako doplnky k nálezom 262, 176, 175 a APP-03 (ten ostáva otvorený) a vo fronte s novým `preco` '
+      '(176 a 262 sú označené ako čakajúce na majiteľa); z troch kandidátov dostali číslo 382 (kľúče `skills.experience.*` s '
+      'bodkou v názve, `t()` ich nenájde) a 383 (české tvary v `sk.json`), tretí je krok 5 plánu pri 175; otázky pre '
+      'majiteľa: R85 (preklady: maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera) a R86 '
+      '(zoznam lajkujúcich: mobilný profil, cudzí profil, preklik mimo dashboardu, heuristika počtu pre text R56). Poradie '
+      'commitov: rozhodnutia a nové nálezy idú pred doplnky, aby odkazy na R85, R86, 382 a 383 boli presné čísla. (3) Fronta '
+      '(`fronta caka`): 358, 379, 359 a 372 sú označené ako čakajúce na majiteľa (pole `caka` zaviedol až PR #345), rovnako '
+      '382, 176 a 262; prvá voľná položka je 381, ďalšia voľná 383. (4) ČAKÁ NA MAJITEĽA: odpovede na R85 a R86 a zlúčenie '
+      'vetvy K64; po zlúčení majiteľ napíše, či sa začína skúška podľa `POSTUP.md`. POZNATKY O SKRIPTE (`POSTUP.md`, časť '
+      '10): cez skript prešlo 15 zápisových príkazov (`hotove`, `zlucene`, `rucny-test`, 2× `rozhodnutie`, 2× `novy` s '
+      'frontou, 2× `fronta odstran`, 2× `fronta pridaj`, 4× `fronta caka`) a `zmena`; ručne som robil OW-11 (register, vlna, '
+      '`findings-register.md`), doplnky k existujúcim nálezom (skript text nálezu nemení), karty `K63.md` a `K64.md` a po '
+      'každej ručnej úprave `build.py`; kód 1 až 3 skript nevrátil ani raz (výpisy všetkých príkazov skončili správou o '
+      'úspechu; `--na-sucho` som použil pri `hotove`, pri prvom `novy` a pri `zmena`); čísla sa neopakovali (382, 383, R85, '
+      'R86). `stav` mi stačil na štart (hlavička, počty, ďalšie voľné čísla, prvá voľná položka), no nevie, že dávka je už '
+      'zlúčená na GitHube (overil som v gite a na GitHube) a nevypisuje celú frontu s poradím (poradie 176 a 262 som čítal z '
+      '`fronta.py`). Nezvyklé miesta: text záznamu fronty (`preco`) sa nedá zmeniť priamo (odstran a pridaj na to isté '
+      'miesto), pole `rozhodnutie` pri `novy` vyžaduje už existujúce rozhodnutie (preto idú rozhodnutia prvé) a `hotove` '
+      'vyradí nález z vĺn, no ID z registra (OW-11) nechá.'),
     ('28. 11. 2026',
       'Vetva 215, štvrté kolo pripomienok na PR #345 (Codex, jedno vlákno P1, oprávnené; len docstringy, správanie kódu sa '
       'nemení). Pravidlá projektu (`.cursor/rules/svaply.mdc`, časť „Dokumentácia Python kódu“) žiadajú zmysluplný docstring '
