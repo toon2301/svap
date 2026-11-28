@@ -22,26 +22,4 @@ NEW_ITEMS_K60 = [
               'čítanie aj poľa `image` v náhľade. Oprava 371 (K61, zlúčená) tieto riadky nevyliečila: číta len '
               '`approved_key` a test K61 to potvrdzuje (riadok bez `approved_key` sa preskočí). Dopad na E2E: žiadny. Odhad: nízky · S.',
          dec=None, src='mapovanie K60 (kolega, PR #336; overil agent 25. 11. 2026)'),
-    dict(n=381, bucket=P, imp=N, eff=ES, pkg='Spoľahlivosť CI a testov',
-         kratko='Windows a macOS: `FeedKeyboardDiagnostics.tsx` a `feedKeyboardDiagnostics.ts` (aj dva súbory testov) sa líšia len '
-                'veľkosťou písmen, takže `tsc` hlási chyby a čerstvý checkout nie je čistý',
-         what='Nahlásil Codex pri práci na vetve `e2e/detail-prispevku-mobil` (26. 11. 2026, `docs/playwright-odovzdanie.md`). Na '
-              'Windows hlási `tsc --noEmit --incremental false` celej aplikácie štyri chyby (TS1149, TS1261 a TS1192): import '
-              'komponentu `FeedKeyboardDiagnostics.tsx` sa stretáva s modulom `feedKeyboardDiagnostics.ts` v tom istom priečinku '
-              '(`components/dashboard/modules/feed/`), ktoré sa líšia len veľkosťou prvého písmena. Git obsahuje aj oba súbory '
-              'testov, `__tests__/FeedKeyboardDiagnostics.test.tsx` (komponent, 186 riadkov) a '
-              '`__tests__/feedKeyboardDiagnostics.test.tsx` (modul, 295 riadkov), ktoré sa na Windows (a v predvolenom nastavení aj '
-              'na macOS) nedajú odlíšiť: aj čerstvý checkout preto ukazuje miestnu zmenu prvého z nich. Všetky štyri súbory vznikli v '
-              'kole 3c (commit `79a34b6c`, skrytá diagnostika viditeľnej plochy, nález 375). Na Linuxe, v CI ani na Railway to nemá '
-              'dopad a E2E typy prešli samostatne. Komponent importujú `FeedPostMobileDetail.tsx` (r. 56) a `FeedPhotoViewer.tsx` (r. '
-              '37), modul `FeedPhotoCommentsSheet.tsx` a testy `FeedPhotoViewer.diagnostika.test.tsx` a '
-              '`FeedPostMobileDetail.diagnostika.test.tsx`.',
-         note='JASNÉ (malé premenovanie; píše agent po zlúčení K62 a jej ručnom teste, R84). NÁVRH OPRAVY: komponent '
-              '`FeedKeyboardDiagnostics.tsx` a jeho test sa premenujú na `FeedKeyboardDiagnosticsPanel.tsx` a '
-              '`FeedKeyboardDiagnosticsPanel.test.tsx` (`git mv`, aby sa zachovala história) a aktualizujú sa importy v '
-              '`FeedPostMobileDetail.tsx`, `FeedPhotoViewer.tsx` a v samotnom teste; modul `feedKeyboardDiagnostics.ts` a jeho test '
-              'ostávajú. Oba produkčné súbory sú pod 500 riadkov. Overenie: `tsc` bez chýb, Jest oboch súborov testov a celého stromu '
-              '`feed`, a na Windows (majiteľ alebo Codex) `tsc --noEmit --incremental false` bez chýb a čistý `git status` po '
-              'čerstvom checkoute. Dopad na E2E: žiadny. Odhad: nízky · S.',
-         dec=None, src='Codex (odovzdanie PR #341, 26. 11. 2026)'),
 ]

@@ -125,11 +125,6 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='381', davka='oprava po K62 (agent)',
-         co='Windows a macOS: komponent `FeedKeyboardDiagnostics.tsx` a modul `feedKeyboardDiagnostics.ts` (aj dva súbory testov) '
-            'sa líšia len veľkosťou písmen, takže `tsc` hlási chyby a čerstvý checkout nie je čistý.',
-         preco='JASNÉ (malé premenovanie komponentu a jeho testu a dva importy; píše agent po zlúčení K62 a jej ručnom teste, R84; '
-               'dopad na E2E žiadny).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
