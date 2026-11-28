@@ -6,8 +6,9 @@
  * `tsc` hlási TS1149, TS1261 a TS1192 a čerstvý checkout ukazuje miestnu zmenu jedného z nich, lebo druhý ho prepíše. Na Linuxe
  * túto chybu nezachytí nič iné než táto poistka.
  *
- * Poistka prejde celý strom `src` a porovná názvy bez poslednej prípony. Rovnaký názov s inou príponou (`Foo.ts` a `Foo.tsx`),
- * súbor a jeho test (`foo.ts` a `foo.test.ts`) ani súbory s rovnakým názvom v rôznych priečinkoch kolíziou nie sú.
+ * Poistka prejde celý strom `src` a porovná názvy bez poslednej prípony; hlási aj dva súbory, ktorých celé názvy sa líšia len
+ * veľkosťou písmen (`Foo.ts` a `Foo.TS`), lebo na Windows a macOS je to jedna cesta. Rovnaký názov s inou príponou (`Foo.ts` a
+ * `Foo.tsx`), súbor a jeho test (`foo.ts` a `foo.test.ts`) ani súbory s rovnakým názvom v rôznych priečinkoch kolíziou nie sú.
  *
  * @jest-environment node
  */
@@ -36,8 +37,19 @@ function stemOf(file: string): string {
 }
 
 /**
- * Skupiny súborov z jedného priečinka, ktorých názov bez poslednej prípony je po zmenšení písmen rovnaký, no inak nie
- * (v každej skupine sú aspoň dva rôzne názvy). Cesty v skupine sú zoradené.
+ * Je skupina súborov z jedného priečinka, ktorých názov bez poslednej prípony je po zmenšení písmen rovnaký, kolíziou? Je ňou,
+ * ak sa v nej líšia názvy bez prípony (`Foo.tsx` a `foo.ts`), alebo ak sa dva celé názvy líšia len veľkosťou písmen (`Foo.ts` a
+ * `Foo.TS`): cesty sú jedinečné, takže menej rôznych názvov po zmenšení písmen než súborov znamená presne to.
+ */
+function isCollision(group: string[]): boolean {
+  const differentStems = new Set(group.map(stemOf)).size > 1;
+  const lowerCaseNames = new Set(group.map((file) => path.posix.basename(file).toLowerCase()));
+  return differentStems || lowerCaseNames.size < group.length;
+}
+
+/**
+ * Skupiny súborov z jedného priečinka, ktorých názov bez poslednej prípony je po zmenšení písmen rovnaký a ktoré sú kolíziou
+ * (`isCollision`). Cesty v skupine sú zoradené.
  */
 function findCaseCollisions(files: string[]): string[][] {
   const byKey = new Map<string, string[]>();
@@ -45,7 +57,7 @@ function findCaseCollisions(files: string[]): string[][] {
     const key = `${path.posix.dirname(file)}/${stemOf(file).toLowerCase()}`;
     byKey.set(key, [...(byKey.get(key) ?? []), file]);
   }
-  return [...byKey.values()].filter((group) => new Set(group.map(stemOf)).size > 1).map((group) => [...group].sort());
+  return [...byKey.values()].filter(isCollision).map((group) => [...group].sort());
 }
 
 describe('názvy súborov v `src`', () => {
@@ -69,6 +81,18 @@ describe('hľadanie kolízií názvov súborov', () => {
     const files = ['feed/__tests__/FeedKeyboardDiagnostics.test.tsx', 'feed/__tests__/feedKeyboardDiagnostics.test.tsx'];
 
     expect(findCaseCollisions(files)).toHaveLength(1);
+  });
+
+  it('nájde aj súbory, ktoré sa líšia len veľkosťou písmen v prípone (`Foo.ts` a `Foo.TS`)', () => {
+    const files = ['a/Foo.ts', 'a/Foo.TS'];
+
+    expect(findCaseCollisions(files)).toEqual([[...files].sort()]);
+  });
+
+  it('nehlási dve rôzne prípony, ani keď sa líšia aj veľkosťou písmen (`Foo.ts` a `Foo.TSX`)', () => {
+    const files = ['a/Foo.ts', 'a/Foo.TSX'];
+
+    expect(findCaseCollisions(files)).toEqual([]);
   });
 
   it('nehlási rovnaký názov s inou príponou, súbor a jeho test ani rovnaký názov v rôznych priečinkoch', () => {
