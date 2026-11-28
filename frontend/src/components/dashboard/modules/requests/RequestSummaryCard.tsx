@@ -17,6 +17,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { api } from '@/lib/api';
 import { dashboardSectionPath } from '../../components/dashboardRoutes';
 import { openUserProfileFromSearch } from '../profile/openUserProfileFromSearch';
+import { offerSubcategoryLabel } from '../shared/offerCatalogLabels';
 
 type Props = {
   item: SkillRequest;
@@ -160,6 +161,8 @@ export function RequestSummaryCard({
   const isSeeking = offer?.is_seeking ?? item.offer_is_seeking ?? false;
   const isOfferHidden = offer?.is_hidden === true || item.offer_is_hidden === true;
   const subcategory = (offer?.subcategory || item.offer_subcategory || '').trim();
+  // Uložený názov podkategórie sa zobrazí v jazyku rozhrania (nález 384).
+  const subcategoryLabel = offerSubcategoryLabel(t, offer?.category || item.offer_category, subcategory);
   const description = (item.offer_description || '').trim();
   const dateToShow = item.updated_at ?? item.created_at;
   const created = formatDateSk(dateToShow);
@@ -495,7 +498,7 @@ export function RequestSummaryCard({
         <div className="flex-1 p-0.5 pt-0 pb-0.5 min-w-0 relative flex flex-col">
           <div className="mt-2 flex-1 px-3">
             <div className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white leading-tight">
-              {subcategory || t('requests.noTitle')}
+              {subcategoryLabel || t('requests.noTitle')}
             </div>
             {description && (
               <div className="mt-1 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 leading-tight italic">
