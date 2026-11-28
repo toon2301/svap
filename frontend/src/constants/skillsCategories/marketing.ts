@@ -128,6 +128,8 @@ export const MARKETING_A_OBCHOD: string[] = [
   'Neuromarketing',
   'Cenové stratégie',
   'Lojalita zákazníkov',
+  // Český tvar je uložený identifikátor (ponuky, hľadania, sledovanie ponúk) a porovnáva sa presne: nemeniť bez migrácie dát.
+  // Slovenský názov na zobrazenie je v messages/sk.json (nález 383).
   'Věrnostné programy',
   'Event marketing',
   'Organizácia promo eventov',
