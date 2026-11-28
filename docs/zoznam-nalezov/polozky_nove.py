@@ -77,7 +77,13 @@ NEW_ITEMS = [
               'kontrola kvality prekladov; 3 kľúče s bodkou (382); 4 APP-03 vyhľadávanie (asi 9 nových kľúčov; `app/search/page.tsx`, '
               '648 r., potrebuje výnimku); 5 hlášky recenzií a 175; 6 preklady po jazykoch podľa `K63_preklady.md`; 7 nemecký katalóg '
               '(najprv úplné roztriedenie 305 hodnôt). E2E: špecy so slovenským textom bez `appLocale` závisia od jazyka behu. ČAKÁ '
-              'NA MAJITEĽA: R85 (maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175).',
+              'NA MAJITEĽA: R85 (maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175). '
+              'Doplnok 28. 11. 2026 (K66, mapovanie 383, agent): PRÍČINA SLOVENSKÝCH KÓPIÍ V KATALÓGU (pravdepodobná, z čítania '
+              'kódu): `frontend/scripts/generateSkillsI18n.js` dopĺňa do všetkých jazykov chýbajúce kľúče '
+              '`skillsCatalog.subcategories` pôvodným (slovenským) názvom z konštánt a existujúce nikdy neprepisuje; v `package.json` '
+              'nie je, takže nové podkategórie sa v ďalších jazykoch ukážu po slovensky, kým sa neprekladajú; zachytí ich až kontrola '
+              'kvality prekladov (krok 2). Súvisí s nálezom 384 (osem súborov ukazuje názov podkategórie surový, takže preklad '
+              'katalógu sa tam neprejaví) a s krokom 7 (nemecký katalóg).',
          dec='ROZHODNUTIE R2', src='vetva 138'),
     dict(n=180, bucket=P, imp=S_, eff=EM, pkg='iPhone a WebSocket',
          what='Upozornenia: na iPhone sa občas preruší WebSocket (kód 1006); na diagnostiku treba logy servera.',

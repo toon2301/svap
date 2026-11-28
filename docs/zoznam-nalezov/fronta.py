@@ -177,8 +177,10 @@ FRONTA = [
     dict(n='383', davka='K32',
          co='Tri české tvary v slovenských názvoch podkategórií (`finance-law.ts:11`, `crafts.ts:81`, `marketing.ts:131` a '
             '`sk.json`): opraviť na „Dane a daňové poradenstvo“, „Vernostné programy“ a „… (skrine, regály)“.',
-         preco='NEJASNÉ (zmapované v K63; najprv overiť, či sa názov podkategórie ukladá do ponúk a porovnáva podľa textu, potom malá '
-               'oprava textov a test; dopad na E2E žiadny).'),
+         preco='NEJASNÉ (zmapované v K66: názov je uložený identifikátor, presná zhoda pri Sledovaniach a odporúčaniach a dátová '
+               'migrácia pri premenovaní, preto A len zobrazenie v `sk.json`, B premenovanie s migráciou dát alebo C ponechať; '
+               'odporúčam A; kód nemeň, kým majiteľ nepovie; vedľajší nález 384).',
+         caka=('majiteľ', 'rozhodnutie R87 (i): A len zobrazenie v sk.json, B premenovanie s migráciou dát, C ponechať')),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',
