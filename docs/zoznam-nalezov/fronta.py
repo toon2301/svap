@@ -158,8 +158,9 @@ FRONTA = [
          caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
                    'kto píše kód určí majiteľ (R76)')),
     dict(n='382', davka='K32',
-         co='Kľúče `skills.experience.oneYear` a `skills.experience.years` `t()` nenájde (bodka v názve kľúča): nové kľúče s tromi '
-            'tvarmi slova „rok“, volanie v `OfferReviewsView.tsx` s dosadením počtu a nový súbor testov.',
+         co='Kľúče `skills.experience.oneYear` a `skills.experience.years` `t()` nenájde (bodka v názve kľúča): nové kľúče s tvarmi '
+            'slova „rok“ podľa pravidiel množného čísla jazyka (`Intl.PluralRules`), volanie v `OfferReviewsView.tsx` s dosadením '
+            'počtu a nový súbor testov.',
          preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
                'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).',
          caka=('majiteľ', 'výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx` (R85 (ii))')),

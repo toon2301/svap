@@ -24,8 +24,10 @@ NEW_ITEMS_ZAZNAMY = [
               '`{{count}}`).',
          note='NEJASNÉ len pre výnimku z pravidla 500 riadkov (R85 (ii)); inak je oprava jasná. Dôležitosť: viditeľné v každom jazyku '
               'okrem slovenčiny; preklady z `karty/K63_preklady.md` pre tieto kľúče (en 2, cs 1) sa neprejavia, kým sa kľúče '
-              'neopravia. Oprava: nové kľúče bez bodky v názve s tromi tvarmi slova „rok“ (1; 2 až 4; 5 a viac) a dosadením počtu: sk '
-              'rok, roky, rokov; cs rok, roky, let; pl rok, lata, lat; en year, years; de Jahr, Jahre; hu év (jeden tvar); volanie v '
+              'neopravia. Oprava: nové kľúče bez bodky v názve s tvarmi podľa pravidiel množného čísla jazyka (`Intl.PluralRules`: sk a cs 1, 2 až 4 a ostatné '
+              'vrátane 0 a 22; pl 1, počet končiaci na 2 až 4 okrem 12 až 14 (napr. 22) a ostatné (napr. 5, 12 a 25); en a de 1 a '
+              'ostatné; hu jeden tvar) a dosadením počtu: sk rok, roky, rokov; cs rok, roky, let; pl rok, lata, lat; en year, years; '
+              'de Jahr, Jahre; hu év; volanie v '
               '`OfferReviewsView.tsx:412-414` (683 r., nad limitom: výnimka na 3 až 5 riadkov alebo najprv delenie), nový súbor '
               'testov (pred opravou padá: `t()` vráti náhradný text) a poistka v kontrole kvality prekladov (kľúč nedosiahnuteľný cez '
               '`t()`, krok 2 plánu pri 176). Dopad na E2E: žiadny (`grep` v `frontend/e2e` nenašiel text o dĺžke praxe; E2E patrí '
