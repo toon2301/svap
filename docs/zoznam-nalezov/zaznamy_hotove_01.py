@@ -43,6 +43,44 @@ DONE_SINCE_ZAZNAMY = [
               'čerstvom checkoute) overí Codex alebo majiteľ po zlúčení; ak by sa chyba ukázala, vznikne nový nález. Ručný test nie '
               'je požadovaný (refaktor chránený testami, nič sa nemení v tom, čo používateľ vidí). Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #347, 28. 11. 2026 o 21:04 UTC, merge `fc66a41f`).'),
+    dict(n=383, vetva='K66', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR ešte nie je otvorený; commit `750eda3e`; 6 súborov: `messages/sk.json` '
+              '(3 riadky), komentáre v `finance-law.ts`, `crafts.ts` a `marketing.ts` a dva nové súbory testov). HLÁSENIE: kolega v '
+              'mapovaní K63 (kandidát 2); agent ho v K66 zmapoval a majiteľ 28. 11. 2026 schválil možnosť A (R87 (i)). PRÍČINA: '
+              'slovenský zdroj prekladov mal tri české tvary skopírované z konštánt (`sk.json:3138`, `2285` a `1763`). OPRAVA '
+              '(možnosť A, len zobrazenie): „Dane a daňové poradenstvo“, „Vernostné programy“ a „Výroba kovových nábytkových prvkov '
+              '(skrine, regály)“; uložené identifikátory v konštantách ostali, lebo ich Sledovania a odporúčania porovnávajú presne, '
+              'a pri nich je komentár, že sa nemenia bez migrácie dát; kľúč prekladu je z oboch pravopisov rovnaký (`slugifyLabel`) a '
+              'hľadanie v modále kategórií porovnáva text bez diakritiky, takže nájde to, čo používateľ vidí. OVERENIE: dva nové '
+              'súbory testov so slovenskými popismi (34 testov): v slovenskom katalógu nie je ě, ř ani ů, správny zobrazený názov, '
+              'nezmenený identifikátor, rovnaký kľúč, hľadanie bez diakritiky, nový český tvar v konštantách test odhalí; modál na '
+              'počítači aj obrazovka v mobile zobrazia opravený názov a do `onSelect` pošlú pôvodný identifikátor (prehliadanie aj '
+              'hľadanie); osem zásahov do kódu (návrat starých hodnôt, zmena identifikátora, preklep, nový český tvar) zachytených; '
+              '`tsc`, ESLint na zmenených súboroch a celý Jest (704 súborov, 10 281 testov) bez pádu. RUČNÝ TEST: manuál, krok „Len '
+              'po dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (`offer-watch-zero-prices.spec.ts` počíta zobrazený názov zo '
+              '`sk.json` a porovnáva uložený identifikátor, obe ostávajú zhodné).'),
+    dict(n=384, vetva='K66', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR ešte nie je otvorený; dva commity: šesť súborov pod 500 riadkov '
+              '`50f7041a` a dva súbory Žiadostí s výnimkou `2af22561`). HLÁSENIE: agent pri mapovaní 383 (K66). PRÍČINA: osem súborov '
+              'ukazovalo uložený (slovenský) názov podkategórie priamo, takže preklad katalógu sa tam neprejavil a používateľ s iným '
+              'jazykom videl slovenský text. OPRAVA: nový pomocník `shared/offerCatalogLabels.ts` (`offerCategoryLabel`, '
+              '`offerSubcategoryLabel`, `offerTitleLabel`) prekladá cez `skillsCatalog` rovnako ako karta ponuky v profile, a pri '
+              'chýbajúcom preklade alebo kategórii ostane uložený text; použitý v `RequestMobileCard.tsx`, '
+              '`RequestProposalPreview.tsx`, `SearchResults.tsx` (karta výsledku aj posledné vyhľadávania), '
+              '`SkillsDescriptionMobileLayout.tsx` (kategória aj podkategória), `HelpRequestModal.tsx` (tri miesta), '
+              '`PortfolioRelatedOfferCard.tsx` (predtým podkategóriu posielal do funkcie na slugy kategórií portfólia, ktorá názov s '
+              'pomlčkou rozbila, napr. „cross Platform“) a s výnimkou z pravidla 500 riadkov (R87 (ii), 28. 11. 2026) v '
+              '`RequestSummaryCard.tsx` (683 → 686 r.) a `RequestDetailModal.tsx` (587 → 590 r.; v každom 3 riadky a jedna zmena). '
+              'Kategóriu žiadosti nesie plochý údaj `offer_category` (súhrn ponuky `offer_summary` ju z backendu nemá). Preložený '
+              'názov sa nedostáva do dát ani do porovnávania. OVERENIE: osem nových súborov testov (330 testov, každý komponent vo '
+              'všetkých šiestich jazykoch z `messages/*.json`; pomocník a všetkých 2 681 podkategórií a 27 kategórií v každom '
+              'jazyku); 23 zásahov do kódu (pomocník a návrat na surové zobrazenie na každom mieste) zachytených; `tsc` bez chyby; '
+              'ESLint bez nových chýb (dve chyby `no-explicit-any` v `SkillsDescriptionMobileLayout.tsx` už existovali, nález 206); '
+              'celý Jest 712 súborov, 10 611 testov. Podkategória zložená len z medzier sa v súvisiacej ponuke portfólia berie ako '
+              'chýbajúca (zobrazí sa kategória). RUČNÝ TEST: manuál, krok „Len po dávke K66“ (majiteľ po nasadení). Dopad na E2E: '
+              'žiadny (`frontend/e2e/**` nehľadá „Súvisiaca ponuka“ ani „Chcem pomôcť“, `subcategory` používajú len špecy sledovaní '
+              'ponúk s uloženým identifikátorom a v slovenčine sa zobrazenie mení len pri šiestich podkategóriách, ktorých hodnota v '
+              '`sk.json` sa líši od uloženej).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

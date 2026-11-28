@@ -159,27 +159,15 @@ FRONTA = [
          preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
                'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).',
          caka=('majiteľ', 'výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx` (R85 (ii))')),
-    dict(n='384', davka='K32',
-         co='Názov podkategórie sa v Žiadostiach, vo výsledkoch vyhľadávania a na mobilnej obrazovke opisu ukazuje surový slovenský '
-            'text: použiť preklad z `skillsCatalog` cez nový pomocník (šesť súborov pod limitom; dva súbory Žiadostí nad limitom '
-            'čakajú na výnimku).',
-         preco='JASNÉ (zmapované v K66 čítaním kódu: v ôsmich súboroch chýba preklad, ktorý majú iné miesta; šesť súborov je pod '
-               'limitom 500 riadkov a idú hneď; `RequestSummaryCard.tsx` 683 r. a `RequestDetailModal.tsx` 587 r. sú TECH a čakajú na '
-               'výnimku R87 (ii), bez nej sa nemenia; nový pomocník a test v nových súboroch; dopad na E2E neoverený).'),
     dict(n='176', davka='K32',
          co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom).',
-         preco='NEJASNÉ (zmapované v K63, PR #344: `karty/K63_vysledok.md`, skupina B; kód nemeň, kým majiteľ nepovie). Nepreložených '
-               'hodnôt je cs 112, pl 57 a ďalších 53 bez poľskej diakritiky, en 23, de 3 a asi 230 názvov v nemeckom katalógu, hu 8 '
-               '(návrhy prekladov v `karty/K63_preklady.md`); kroky 1 až 7 sú v texte nálezov 176, 175 a APP-03. Čaká na R85 (maďarský '
-               'pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175). Zahŕňa 175 a APP-03; veľká práca '
-               '(L), po krokoch a jazykoch.',
+         preco='NEJASNÉ (zmapované v K63 a dokončené v K66: `karty/K63_vysledok.md` a `karty/K66_katalog.md`; kód nemeň, kým majiteľ '
+               'nepovie). Mimo katalógu je nepreložených cs 112, pl 57 a ďalších 53 bez poľskej diakritiky, en 23, de 3 a hu 8 hodnôt '
+               '(návrhy prekladov v `karty/K63_preklady.md`); v katalógu je 245 nepreložených názvov (de 217, pl 15, en 8, hu 5, cs '
+               '0); mimo `t()` je ešte 105 JSX miest v 41 súboroch a 100 pevných textov mimo JSX v 29 súboroch; kroky 1 až 7 sú v '
+               'texte nálezov 176, 175 a APP-03. Čaká na R85 (maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo '
+               'servera pri 175). Zahŕňa 175 a APP-03; veľká práca (L), po krokoch a jazykoch.',
          caka=('majiteľ', 'rozhodnutie R85 (maďarský pojem Žiadostí, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175)')),
-    dict(n='383', davka='K32',
-         co='Tri české tvary v slovenských názvoch podkategórií (`finance-law.ts:11`, `crafts.ts:81`, `marketing.ts:131` a '
-            '`sk.json`): opraviť na „Dane a daňové poradenstvo“, „Vernostné programy“ a „… (skrine, regály)“.',
-         preco='NEJASNÉ (zmapované v K66: názov je uložený identifikátor, presná zhoda pri Sledovaniach a odporúčaniach a dátová '
-               'migrácia pri premenovaní, preto A len zobrazenie v `sk.json`, B premenovanie s migráciou dát alebo C ponechať; '
-               'odporúčam A; kód nemeň, kým majiteľ nepovie; vedľajší nález 384).'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',

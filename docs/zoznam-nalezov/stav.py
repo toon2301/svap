@@ -41,6 +41,27 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('28. 11. 2026',
+      'Vetva K66 (pokračovanie kola 2 skúšky; po odpovedi majiteľa na R87 z 28. 11. 2026: pri 383 možnosť A, pri 384 výnimka '
+      'pre oba súbory Žiadostí a riešiť 383, 384 a 176 v tejto vetve samostatnými commitmi, PR zatiaľ neotvárať; vetva už nie '
+      'je len zoznam, obsahuje aj kód aplikácie). (1) `zapis.py rozhodnutie` s poľom `id`: R87 má odpoveď a dátum; `fronta '
+      'volne 383`. (2) KÓD: nález 383 (commit `750eda3e`: tri hodnoty v `sk.json`, komentáre pri identifikátoroch v troch '
+      'konštantách, dva nové súbory testov, 34 testov) a nález 384 (commit `50f7041a`: pomocník '
+      '`shared/offerCatalogLabels.ts` a šesť súborov pod 500 riadkov; commit `2af22561`: `RequestSummaryCard.tsx` 683 → 686 '
+      'r. a `RequestDetailModal.tsx` 587 → 590 r. s výnimkou z R87 (ii)); osem nových súborov testov (330 testov), 23 zásahov '
+      'do kódu zo 23 zachytených a 8 zo 8 pri 383, `tsc`, ESLint bez nových chýb (dve chyby `no-explicit-any` v '
+      '`SkillsDescriptionMobileLayout.tsx` už existovali, nález 206), celý Jest 712 súborov a 10 611 testov. (3) ZOZNAM: '
+      '`hotove` pre 383 a 384 s `rucny_test: caka` (skript pri tom sám odstránil položky z fronty); prvá voľná položka fronty '
+      'je teraz 24 (PO-A). (4) MAPOVANIE 176 DOKONČENÉ: úplné roztriedenie katalógu (245 nepreložených názvov: de 217, pl 15, '
+      'en 8, hu 5, cs 0) a sken slovenských literálov mimo `t()` (100 pevných textov mimo JSX v 29 súboroch) v '
+      '`karty/K66_katalog.md`; druhý doplnok pri 176; text položky 176 vo fronte upravený. (5) ČAKÁ NA MAJITEĽA: R85 '
+      '(upresnené otázky sú v správe po dávke K66), R86, zlúčenie vetvy K66 (PR otvára majiteľ) a ručný test dávky K66 '
+      '(manuál, krok 12). POZNATKY O SKRIPTE A POSTUPE (`POSTUP.md`, časť 10): cez skript prešli `rozhodnutie` s `id`, '
+      '`fronta volne`, dvakrát `hotove`, `fronta odstran` a `fronta pridaj` a `zmena`; kód 1 až 3 skript nevrátil ani raz; '
+      '`hotove` samo odstránilo položku z fronty (to je vhodné); ručne som robil druhý doplnok k nálezu 176 (skript text '
+      'nálezu nemení; úprava dátového súboru a `build.py`) a súbor karty; chýba úprava textu položky fronty na mieste (použil '
+      'som `fronta odstran` a `fronta pridaj` s tým istým poradím). Testy skriptu som spustil, lebo sa menili dátové súbory: '
+      '753 prešlo, 1 preskočený, kód 0.'),
+    ('28. 11. 2026',
       'Vetva K66 (kolo 2 skúšky nového postupu, agent; z `main` `fc66a41f`, po PR #347; PR vetvy K66 ešte nie je otvorený; '
       'len zoznam, kód aplikácie sa nemení). ŠTART podľa `POSTUP.md` (časť 2): `git fetch`, vetva z čerstvého `main`, na '
       'GitHube len starý diagnostický PR #191 (K64 a K65 sú zlúčené), `zapis.py stav`; v správe majiteľa neboli výsledok '
