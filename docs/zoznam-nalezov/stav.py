@@ -41,7 +41,7 @@ ZMENY = [
       'nemení; jednorazová výnimka majiteľa z 28. 11. 2026: zápis K62 a K63 robí kolega a prvýkrát používa `zapis.py`). (1) '
       'K62 (PR #343, merge `38971af9`, 26. 11. 2026 o 16:19 UTC; údaje z karty overené v gite a na GitHube, PR nemá vlákna '
       'recenzie): nález 380 je HOTOVÝ, zlúčený a ručný test majiteľa prešiel (správa majiteľa k dávke K64 z 28. 11. 2026; '
-      'dátum samotného testu nebol uvedený, zapísaný je dátum správy); ID z registra OW-11 je zatvorené ručne (`REG_CLOSED`, '
+      'dátum testu neuvedený, v zázname je len dátum správy); ID z registra OW-11 je zatvorené ručne (`REG_CLOSED`, '
       'vlna v `stav.py`, veta v `docs/testing/findings-register.md`); nález 381 ostáva voľný (R84 je splnené). (2) K63 (PR '
       '#344, merge `6b1419d5`, 27. 11. 2026 o 14:10 UTC): pridaná karta `karty/K63.md` bez zmeny; mapovanie kolegu (agent ho '
       'neoveroval) je zapísané ako doplnky k nálezom 262, 176, 175 a APP-03 (ten ostáva otvorený) a vo fronte s novým `preco` '

@@ -21,7 +21,7 @@ DONE_SINCE_ZAZNAMY = [
               'KONTROLA BOTOV: CodeRabbit ani Codex k PR #343 nemali pripomienky (vlákna: 0). RUČNÝ TEST: manuál, krok 11 (majiteľ po '
               'nasadení). Dopad na E2E: žiadny teraz; po zlúčení pridá Codex jeden desktopový scenár pre stránku výsledkov (R84).'
               ' ZLÚČENÉ (PR #343, 26. 11. 2026 o 16:19 UTC, merge `38971af9`).'
-              ' RUČNÝ TEST MAJITEĽA (28. 11. 2026): prešiel. podľa správy majiteľa k dávke K64; dátum samotného testu nebol uvedený, zapísaný je dátum správy; nové nálezy neboli hlásené'),
+              ' RUČNÝ TEST MAJITEĽA: prešiel (správa majiteľa k dávke K64 z 28. 11. 2026; dátum testu neuvedený; nové nálezy neboli hlásené).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

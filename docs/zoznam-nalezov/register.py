@@ -71,7 +71,7 @@ REG_CLOSED = {
     'OW-03': 'PR #175; manuálne a review uzavreté (15. 10.)',
     'OW-04': 'PR #174; manuálne PASS',
     'OW-10': 'PR #172; manuálne a review uzavreté (14. 10.)',
-    'OW-11': 'PR #343 (K62, nález 380); ručný test majiteľa 28. 11. 2026 prešiel',
+    'OW-11': 'PR #343 (K62, nález 380); ručný test majiteľa prešiel (správa majiteľa 28. 11. 2026); dátum testu neuvedený',
     'OW-12': 'PR #172; manuálne a review uzavreté',
     'OW-13': 'PR #172; manuálne a review uzavreté',
     'OW-15': 'PR #175; manuálne a review uzavreté (15. 10.)',
