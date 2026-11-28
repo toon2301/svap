@@ -159,6 +159,13 @@ FRONTA = [
          preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
                'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).',
          caka=('majiteľ', 'výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx` (R85 (ii))')),
+    dict(n='384', davka='K32',
+         co='Názov podkategórie sa v Žiadostiach, vo výsledkoch vyhľadávania a na mobilnej obrazovke opisu ukazuje surový slovenský '
+            'text: použiť preklad z `skillsCatalog` cez nový pomocník (šesť súborov pod limitom; dva súbory Žiadostí nad limitom '
+            'čakajú na výnimku).',
+         preco='JASNÉ (zmapované v K66 čítaním kódu: v ôsmich súboroch chýba preklad, ktorý majú iné miesta; šesť súborov je pod '
+               'limitom 500 riadkov a idú hneď; `RequestSummaryCard.tsx` 683 r. a `RequestDetailModal.tsx` 587 r. sú TECH a čakajú na '
+               'výnimku R87 (ii), bez nej sa nemenia; nový pomocník a test v nových súboroch; dopad na E2E neoverený).'),
     dict(n='176', davka='K32',
          co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom).',
          preco='NEJASNÉ (zmapované v K63, PR #344: `karty/K63_vysledok.md`, skupina B; kód nemeň, kým majiteľ nepovie). Nepreložených '

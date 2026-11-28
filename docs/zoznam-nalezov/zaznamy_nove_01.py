@@ -52,4 +52,32 @@ NEW_ITEMS_ZAZNAMY = [
               'napĺňajú (neoverené, či sa `scripts/generateSkillsI18n.js` dnes spúšťa). Rýchla kontrola slovenských tvarov majiteľom. '
               'Dopad na E2E: žiadny (`grep` v `frontend/e2e` tieto názvy nenašiel; E2E patrí Codexovi). Odhad: nízky · S.',
          dec=None, src='mapovanie K63 (kolega, PR #344; agent ho neoveroval)'),
+    dict(n=384, bucket=P, imp=S_, eff=EM, pkg='Preklady a hlášky',
+         kratko='názov podkategórie sa v Žiadostiach, vo výsledkoch vyhľadávania a na mobilnej obrazovke opisu ukazuje surový uložený '
+                'text (slovensky) namiesto prekladu z `skillsCatalog`',
+         what='Karta ponuky a zoznamy zručností prekladajú názov podkategórie cez '
+              '`t("skillsCatalog.subcategories.<kategória>.<podkategória>", uložený názov)` (kľúč z `slugifyLabel`: '
+              '`ProfileOfferCard.tsx:128-137`, `ProfileOfferCardMobile.tsx:84-88`, `ChatOfferPreviewCard.tsx:26-30`, '
+              '`offerSharePreview.ts:12-18`, `SkillsDesktopSection.tsx:100`, `SkillDescriptionModal.tsx:68`), no osem súborov ukazuje '
+              'uložený text priamo: žiadosti `requests/RequestSummaryCard.tsx:162,498`, `RequestDetailModal.tsx:139,424`, '
+              '`RequestMobileCard.tsx:85,201` a `RequestProposalPreview.tsx:27`, výsledky vyhľadávania (ľudia) '
+              '`search/components/SearchResults.tsx:95,310`, mobilná obrazovka opisu `skills/SkillsDescriptionMobileLayout.tsx:68-72` '
+              '(kategória aj podkategória), `profile/HelpRequestModal.tsx:187,211,280` a `profile/PortfolioRelatedOfferCard.tsx:16`. '
+              'Uložený text je slovenský (`OfferedSkill.subcategory`, backend ho neprekladá), takže pri rozhraní v inom jazyku sa na '
+              'týchto miestach ukáže slovenský názov (a pri troch názvoch s českými tvarmi, nález 383, aj české písmená). DÔKAZ '
+              '(mapovanie 383, K66, čítanie kódu): v ôsmich súboroch nie je výskyt `skillsCatalog` ani `slugifyLabel` (hľadanie v '
+              'súboroch), na rozdiel od desiatich súborov, ktoré názov prekladajú; nespúšťané.',
+         note='JASNÉ pre šesť súborov pod limitom (`SearchResults.tsx` 391 r., `SkillsDescriptionMobileLayout.tsx` 445, '
+              '`RequestMobileCard.tsx` 210, `RequestProposalPreview.tsx` 83, `HelpRequestModal.tsx` 392, '
+              '`PortfolioRelatedOfferCard.tsx` 33); `RequestSummaryCard.tsx` (683 r.) a `RequestDetailModal.tsx` (587 r.) sú nad '
+              'limitom a čakajú na výnimku (R87 (ii)). Návrh: jeden pomocník v novom súbore (napr. `skills/subcategoryLabel.ts`: `(t, '
+              'category, subcategory)` vráti preložený názov s uloženým textom ako náhradou, rovnaká logika ako v '
+              '`ProfileOfferCard.tsx:128-137`, ktorá sa dnes opakuje inline aspoň v šiestich súboroch), jeho použitie na uvedených '
+              'miestach a nový súbor testov (pred opravou padá: v anglickom rozhraní sa ukáže slovenský názov). Súvisí s 176: kým má '
+              'katalóg v nemčine slovenské hodnoty (asi 230 zo 305), nemeckí používatelia po oprave neuvidia zmenu; v cs, pl, en a hu '
+              'sa názvy preložia hneď. Súvisí s 383 (po oprave `sk.json` sa v slovenčine ukážu opravené názvy aj na týchto miestach). '
+              'Dopad na E2E: neoverené; `support/search-panel-matching.ts:48` a `support/search-mobile-cards.ts:53` porovnávajú názvy '
+              'z API s textom na stránke, špecy v slovenčine by nemali byť dotknuté, v inom jazyku áno (E2E patrí Codexovi). Odhad: '
+              'stredný · M.',
+         dec='ROZHODNUTIE R87', src='mapovanie 383 (kolo 2 skúšky, vetva K66)'),
 ]
