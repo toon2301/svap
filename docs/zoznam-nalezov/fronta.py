@@ -133,22 +133,30 @@ FRONTA = [
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
-               'zdieľanie ponuky s textom na produkcii; kód sa nemení).'),
+               'zdieľanie ponuky s textom na produkcii; kód sa nemení).',
+         caka=('majiteľ', 'ručné overenie na produkcii: jedno zdieľanie ponuky s textom (na main sa nereprodukuje: kolega ani agent); kód sa '
+                   'nemení')),
     dict(n='379', davka='dopyt po K60',
          co='Ponuka s fotkou zo starého nahrávania (schválená, ale bez `approved_key`) sa zdieľa bez náhľadu.',
          preco='NEJASNÉ (najprv dopyt len na čítanie v prostredí s dátami: koľko fotiek ponúk je schválených s prázdnym '
-               '`approved_key`; dopyt spúšťa majiteľ alebo agent; kód sa nemení, kým majiteľ nepovie).'),
+               '`approved_key`; dopyt spúšťa majiteľ alebo agent; kód sa nemení, kým majiteľ nepovie).',
+         caka=('majiteľ', 'dopyt len na čítanie v prostredí s dátami (spúšťa majiteľ alebo agent): koľko schválených fotiek ponúk má prázdny '
+                   '`approved_key`; kód sa nemení, kým majiteľ nepovie')),
     dict(n='359', davka='po redizajne',
          co='Označení používatelia sú fialové bubliny `@Meno`; majiteľ chce obyčajný text bez bubliny (podmnožina 261, '
             'skupina 8).',
          preco='NEJASNÉ (ide spolu s redizajnom tagov v 261, ktorý píše kolega podľa presnej karty po 100 % dohode o vzhľade, '
-               'R49 a R67; kto píše kód tagov, určí majiteľ osobitne, R76; ručný test majiteľa po K51).'),
+               'R49 a R67; kto píše kód tagov, určí majiteľ osobitne, R76; ručný test majiteľa po K51).',
+         caka=('majiteľ', 'vzhľad: návrh s možnosťami od agenta a schválenie majiteľom (R49, R67); ide spolu s redizajnom tagov v 261, kto píše '
+                   'kód určí majiteľ (R76)')),
     dict(n='372', davka='po redizajne',
          co='Označení používatelia: v detaile príspevku na mobile a vo fotoprehliadači sa nezobrazujú; pri príspevku s fotkou '
             'majú byť nad fotkou (mobil aj počítač), dnes sú pod ňou.',
          preco='NEJASNÉ (najprv návrh vzhľadu s možnosťami a odporúčaním od agenta a schválenie majiteľom, R49; súvisí s 359, '
                '368 a skupinou 8 v 261, preto jedným návrhom; kto píše kód, určí majiteľ osobitne, R76; ručný test majiteľa po '
-               'K58).'),
+               'K58).',
+         caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
+                   'kto píše kód určí majiteľ (R76)')),
     dict(n='382', davka='K32',
          co='Kľúče `skills.experience.oneYear` a `skills.experience.years` `t()` nenájde (bodka v názve kľúča): nové kľúče s tromi '
             'tvarmi slova „rok“, volanie v `OfferReviewsView.tsx` s dosadením počtu a nový súbor testov.',
@@ -156,25 +164,27 @@ FRONTA = [
                'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).',
          caka=('majiteľ', 'výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx` (R85 (ii))')),
     dict(n='176', davka='K32',
-         co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred '
-            'štartom).',
-         preco='NEJASNÉ (najprv mapovanie po jazykoch, kód nemeň: oddeliť legitímne rovnaké slová od nepreložených textov; '
-               'meranie z 6. 11. 2026: cs 247, pl 49, de 3 a hu 1 hodnôt zhodných so slovenčinou). R2 je zodpovedané (13. 11. '
-               '2026). Zahŕňa 175 a APP-03 a maďarské pomenovanie sekcie Žiadosti (Kérelmek a Kérések); veľká práca (L), po '
-               'jazykoch.'),
+         co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom).',
+         preco='NEJASNÉ (zmapované v K63, PR #344: `karty/K63_vysledok.md`, skupina B; kód nemeň, kým majiteľ nepovie). Nepreložených '
+               'hodnôt je cs 112, pl 57 a ďalších 53 bez poľskej diakritiky, en 23, de 3 a asi 230 názvov v nemeckom katalógu, hu 8 '
+               '(návrhy prekladov v `karty/K63_preklady.md`); kroky 1 až 7 sú v texte nálezov 176, 175 a APP-03. Čaká na R85 (maďarský '
+               'pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175). Zahŕňa 175 a APP-03; veľká práca '
+               '(L), po krokoch a jazykoch.',
+         caka=('majiteľ', 'rozhodnutie R85 (maďarský pojem Žiadostí, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175)')),
     dict(n='383', davka='K32',
          co='Tri české tvary v slovenských názvoch podkategórií (`finance-law.ts:11`, `crafts.ts:81`, `marketing.ts:131` a '
             '`sk.json`): opraviť na „Dane a daňové poradenstvo“, „Vernostné programy“ a „… (skrine, regály)“.',
          preco='NEJASNÉ (zmapované v K63; najprv overiť, či sa názov podkategórie ukladá do ponúk a porovnáva podľa textu, potom malá '
                'oprava textov a test; dopad na E2E žiadny).'),
     dict(n='262', davka='K34',
-         co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na '
-            'celú obrazovku; text pri skrytých lajkujúcich).',
-         preco='NEJASNÉ (najprv mapovanie etapy A podľa R51 a R56, kód nemeň, kým majiteľ nepovie; plán etáp je v nálezu 262). '
-               'Vzhľad je schválený (R51 a R56, obrázky v `navrhy/`), takže R49 je splnené. Etapa B (príspevok a detail '
-               'príspevku) ide až po delení `FeedPostCard.tsx` a `FeedPostMobileDetail.tsx` (hotové, K55) a po opravách 355 a '
-               '356 (hotové, K56), etapa C (komentáre s redizajnom 261) až po delení `FeedPostComments.tsx` (R47); súbory nad '
-               '500 riadkov sa nemenia.'),
+         co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
+            'obrazovku; text pri skrytých lajkujúcich).',
+         preco='NEJASNÉ (zmapované v K63, PR #344: `karty/K63_vysledok.md`, skupina A; kroky A1 až A5 sú v texte nálezu 262; kód '
+               'nemeň, kým majiteľ nepovie). Vzhľad je schválený (R51 a R56, obrázky v `navrhy/`), takže R49 je splnené. Čaká na R86 '
+               '(mobilný profil: výnimka na asi 26 riadkov, najprv rozdelenie súboru alebo bez neho; bublinka pri cudzom profile; '
+               'preklik na profil mimo dashboardu; heuristika počtu pre text R56). Etapy B (príspevok a detail príspevku) a C '
+               '(komentáre) etapu A neblokujú; súbory nad 500 riadkov sa nemenia.',
+         caka=('majiteľ', 'rozhodnutie R86 (mobilný profil, cudzí profil, preklik na profil mimo dashboardu, heuristika počtu pre text R56)')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
