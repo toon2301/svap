@@ -1,5 +1,5 @@
 /**
- * Skrytý prekryv s hodnotami viditeľnej plochy (`FeedKeyboardDiagnostics`, nálezy 375 až 377, kolo 3c).
+ * Skrytý prekryv s hodnotami viditeľnej plochy (`FeedKeyboardDiagnosticsPanel`, nálezy 375 až 377, kolo 3c).
  *
  * Predvolene je diagnostika vypnutá a komponent nevykreslí nič. Zapnutý kreslí do `body` nedotknuteľný blok s číslami, ktoré sa
  * obnovujú pri udalostiach `visualViewport` aj pravidelne. Po vypnutí alebo odmontovaní nezostane žiadny časovač ani poslucháč.
@@ -8,7 +8,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import '@testing-library/jest-dom';
-import FeedKeyboardDiagnostics, { KEYBOARD_DIAGNOSTICS_REFRESH_MS } from '../FeedKeyboardDiagnostics';
+import FeedKeyboardDiagnosticsPanel, { KEYBOARD_DIAGNOSTICS_REFRESH_MS } from '../FeedKeyboardDiagnosticsPanel';
 import { readKeyboardDiagnosticsFlag, toggleKeyboardDiagnostics } from '../feedKeyboardDiagnostics';
 
 class AtrapaViditelnejPlochy extends EventTarget {
@@ -51,7 +51,7 @@ describe('kým je diagnostika vypnutá', () => {
   it('nevykreslí nič a nespustí žiadny časovač', () => {
     const interval = jest.spyOn(window, 'setInterval');
 
-    render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
 
     expect(screen.queryByTestId('feed-kbd-diagnostics')).not.toBeInTheDocument();
     expect(interval).not.toHaveBeenCalled();
@@ -62,7 +62,7 @@ describe('po zapnutí', () => {
   it('ukáže číselný blok s názvom a výškou viditeľnej plochy', () => {
     zapni();
 
-    render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
 
     const blok = screen.getByTestId('feed-kbd-diagnostics');
     expect(blok).toHaveTextContent('KBD panel');
@@ -74,18 +74,18 @@ describe('po zapnutí', () => {
   it('je nedotknuteľný a pri detaile stojí vpravo, pri paneli vľavo (dve vrstvy sa nezakrývajú)', () => {
     zapni();
 
-    const { unmount } = render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    const { unmount } = render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
     expect(screen.getByTestId('feed-kbd-diagnostics')).toHaveClass('pointer-events-none', 'fixed', 'left-1');
     unmount();
 
-    render(<FeedKeyboardDiagnostics label="detail" layerTestId="vrstva" />);
+    render(<FeedKeyboardDiagnosticsPanel label="detail" layerTestId="vrstva" />);
     expect(screen.getByTestId('feed-kbd-diagnostics')).toHaveClass('pointer-events-none', 'right-1');
     expect(screen.getByTestId('feed-kbd-diagnostics')).not.toHaveClass('left-1');
   });
 
   it('čísla sa obnovujú aj bez udalostí', () => {
     zapni();
-    render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
     expect(screen.getByTestId('feed-kbd-diagnostics')).toHaveTextContent('vv výška 392');
 
     plocha.height = 293;
@@ -96,7 +96,7 @@ describe('po zapnutí', () => {
 
   it('počíta udalosti `resize` a `scroll` a hneď ich ukáže', () => {
     zapni();
-    render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
     expect(screen.getByTestId('feed-kbd-diagnostics')).toHaveTextContent('resize 0 scroll 0 pred –');
 
     act(() => {
@@ -130,7 +130,7 @@ describe('po zapnutí', () => {
       .mockReturnValue(obdlznik(394, 434));
     zapni();
 
-    render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" panelTestId="panel" />);
+    render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" panelTestId="panel" />);
 
     const blok = screen.getByTestId('feed-kbd-diagnostics');
     expect(blok).toHaveTextContent('vrstva 59 až 451');
@@ -142,7 +142,7 @@ describe('po zapnutí', () => {
 describe('vypnutie a odmontovanie', () => {
   it('po vypnutí prekryv zmizne bez odmontovania komponentu a časovač zanikne', () => {
     zapni();
-    render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
     expect(screen.getByTestId('feed-kbd-diagnostics')).toBeInTheDocument();
 
     act(() => {
@@ -156,7 +156,7 @@ describe('vypnutie a odmontovanie', () => {
   it('po odmontovaní sa odoberú časovač aj poslucháči viditeľnej plochy', () => {
     zapni();
     const odober = jest.spyOn(plocha, 'removeEventListener');
-    const { unmount } = render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    const { unmount } = render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
 
     unmount();
 
@@ -169,7 +169,7 @@ describe('vypnutie a odmontovanie', () => {
     delete (window as { visualViewport?: unknown }).visualViewport;
     zapni();
 
-    render(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    render(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
 
     expect(screen.getByTestId('feed-kbd-diagnostics')).toHaveTextContent('vv výška – posun –');
   });
@@ -179,7 +179,7 @@ describe('vykreslenie na serveri', () => {
   it('aj pri zapnutom príznaku sa na serveri nevykreslí nič (príznak je len v prehliadači)', () => {
     zapni();
 
-    const html = renderToString(<FeedKeyboardDiagnostics label="panel" layerTestId="vrstva" />);
+    const html = renderToString(<FeedKeyboardDiagnosticsPanel label="panel" layerTestId="vrstva" />);
 
     expect(html).toBe('');
   });

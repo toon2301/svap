@@ -53,7 +53,7 @@ import {
 } from './useFeedKeyboardViewport';
 import { useFeedOverscrollLock } from './useFeedOverscrollLock';
 import FeedDestructiveConfirm from './FeedDestructiveConfirm';
-import FeedKeyboardDiagnostics from './FeedKeyboardDiagnostics';
+import FeedKeyboardDiagnosticsPanel from './FeedKeyboardDiagnosticsPanel';
 import FeedLikersDialog from './FeedLikersDialog';
 import FeedPostComments from './FeedPostComments';
 import FeedPostEditModal from './FeedPostEditModal';
@@ -402,7 +402,7 @@ export default function FeedPostMobileDetail({
         hint={t('feed.postDeleteHint', 'Túto akciu už nie je možné vrátiť späť.')}
       />
       {/* Skrytá diagnostika (nálezy 375 až 377): bez zapnutia nevykreslí nič. */}
-      <FeedKeyboardDiagnostics label="detail" layerTestId="feed-mobile-detail" />
+      <FeedKeyboardDiagnosticsPanel label="detail" layerTestId="feed-mobile-detail" />
     </div>,
     portalNode,
   );
