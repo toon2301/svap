@@ -72,6 +72,15 @@ Po každom zlúčení dávky, pred zlúčením ďalšej. Na iPhone s nainštalov
    - Upozornenia: na stránke kompletných výsledkov (vyhľadávanie, „Zobraziť všetko“) otvorí ľavé menu Upozornenia ten istý panel ako na Nástenke; druhý klik, Escape a klik na výsledky ho zavrú.
    - Striedanie panelov: Vyhľadávanie a Upozornenia sa v jednom stĺpci striedajú a dopyt napísaný vo vyhľadávaní ostane.
    - Správy a Štatistiky otvoria dashboard na svojej sekcii; klik na upozornenie v paneli otvorí jeho cieľ (príspevok v okne nad Nástenkou) a upozornenie na zhodu so sledovaním ponuky otvorí profil so zvýraznením ponuky.
+12. **Len po dávke K66 (názvy podkategórií v jazyku rozhrania; nálezy 383 a 384; počítač aj iPhone):** názov podkategórie je v jazyku rozhrania a tri slovenské názvy nemajú české písmená. Jazyk prepni v Nastaveniach (Jazyk) a na konci vráť slovenčinu.
+   - Slovenčina, opravené názvy: pri pridávaní karty (výber kategórie aj hľadanie podkategórie) sú „Dane a daňové poradenstvo“ (Finančné a právne poradenstvo), „Vernostné programy“ (Marketing a obchod) a „Výroba kovových nábytkových prvkov (skrine, regály)“ (Remeslá a výroba) bez písmen ě, ř a ů; hľadanie „vernostne“ ho nájde. Karta s takým názvom sa uloží a po otvorení má ten istý názov.
+   - Sledovanie ponúk: vytvor sledovanie s podkategóriou „Vernostné programy“ (alebo „Dane a daňové poradenstvo“): uloží sa bez chyby výberu a v zozname ukáže opravený názov.
+   - Iný jazyk (napr. angličtina), Žiadosti (Spolupráce): karta žiadosti aj detail žiadosti (na iPhone karta v zozname) ukazujú názov podkategórie v jazyku rozhrania, nie slovensky; po návrate na slovenčinu je názov slovenský. Stačí žiadosť, ktorá už existuje; inak ju pošli druhým účtom na ponuku s názvom z katalógu.
+   - Iný jazyk, panel vyhľadávania: výsledky aj „Posledné vyhľadávania“ ukazujú názov ponuky v jazyku rozhrania.
+   - iPhone: pri pridaní alebo úprave karty (obrazovka „Popis“) je cesta „kategória → podkategória“ hore v jazyku rozhrania.
+   - „Chcem pomôcť“ na cudzej karte Hľadám: názov karty hore aj zoznam vlastných kariet Ponúkam sú v jazyku rozhrania.
+   - Portfólio: v detaile práce so súvisiacou ponukou je názov ponuky v jazyku rozhrania; názov s pomlčkou (napr. „Mobilné aplikácie (iOS, Android, cross-platform)“) ostane celý, nie „cross Platform“.
+   - Nie je chyba tejto dávky: názvy, ktoré katalóg v inom jazyku zatiaľ nemá preložené (najmä nemčina, nález 176), ostanú po slovensky.
 
 **Výsledok** jedným riadkom agentovi: „prešlo“ alebo „neprešlo: krok N, čo sa stalo, približný čas“. Pri zlyhaní push pošli aj počty z riadku `message_push_delivery_summary` (bez ID), alebo napíš, že riadok v logu chýba.
 Kým test neprejde, ďalšia dávka sa nezlučuje. Pri HNEĎ chybe po nasadení platí postup v `README.md`, časť „Postup od K15“.
