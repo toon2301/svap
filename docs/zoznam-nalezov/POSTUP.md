@@ -1,8 +1,9 @@
 # Postup práce na zozname nálezov (dvaja rovnocenní agenti)
 
-> **Stav: pripravené 26. 11. 2026 (vetva 215), zatiaľ NEPLATÍ.** K62 a K63 sa dokončia podľa pôvodného systému (`README.md`, časť „Postup
-> s kolegom“). Tento postup začne platiť, keď majiteľ po zápise K62 a K63 napíše, že skúšame. Skúška trvá dve kolá a potom ju majiteľ
-> vyhodnotí (časť 10). Do vtedy platí všetko v `README.md` a `AGENTS.md`.
+> **Stav: platí od 28. 11. 2026 ako skúška** (pripravené 26. 11. 2026 vo vetve 215). K62 a K63 sa dokončili podľa pôvodného systému
+> (zápis urobil kolega, vetva K64, PR #346) a majiteľ potom napísal, že skúšame. Skúška trvá dve kolá (časť 10): prvé berie agent (dávka
+> K65), druhé podľa striedania kolega; potom ju majiteľ vyhodnotí a rozhodne, či postup ostane, upraví sa, alebo sa vrátime k pôvodnému
+> systému (`README.md`, časť „Postup s kolegom“). Čo tento postup neupravuje, platí `README.md` a `AGENTS.md`.
 
 Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami). Cieľ: obaja agenti (**agent** a **kolega**) vedia sami,
 čo je ďalší krok, bez toho, aby všetko išlo cez jedného z nich, a zoznam nálezov zostáva jediným miestom, kde je vidieť stav práce.

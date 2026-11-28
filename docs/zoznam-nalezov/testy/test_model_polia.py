@@ -214,8 +214,9 @@ def test_skutocna_fronta_ma_platne_polia_a_kazde_poradie_je_zlozitelne():
 
 # ---------------------------------------------------------------- výstup fronty
 def _patchni_frontu(monkeypatch, uprav):
-    """Dočasne (len v pamäti) nahradí `fronta.FRONTA` kópiou, ktorú upraví `uprav`; vráti upravený zoznam."""
-    nova = [dict(z) for z in fronta.FRONTA]
+    """Dočasne (len v pamäti) nahradí `fronta.FRONTA` kópiou bez čakania a závislostí (živé dáta ich môžu mať, test potrebuje známy
+    začiatok), ktorú upraví `uprav`; vráti upravený zoznam."""
+    nova = [{k: v for k, v in z.items() if k not in ('caka', 'po')} for z in fronta.FRONTA]
     uprav(nova)
     monkeypatch.setattr(fronta, 'FRONTA', nova)
     return nova

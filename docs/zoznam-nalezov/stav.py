@@ -7,26 +7,29 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
     datum='28. 11. 2026',
-    kod='`main` `efdf136a` (po PR #345: pomocný skript zapis.py, postup `POSTUP.md` a testy, len zoznam a nástroje; PR #344 je '
-        'K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: '
-        'panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: oprava A, '
-        'nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a výber podoby), PR #338 (merge '
-        '`50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 '
-        '(merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 '
-        '(merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: '
-        'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva '
-        'K64 (zápis K62 a K63 do zoznamu; len zoznam, kód aplikácie sa nemení) čaká na PR, PR #345 je vetva 215 (pomocný skript '
-        'zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge `efdf136a`), PR #344 '
-        'je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do zoznamu, nálezy 380 a '
-        '381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), '
-        'PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), '
-        'PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie agenta a zápis do zoznamu), PR #335 je vetva 210 '
-        '(zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR #331 je vetva 207, '
-        'PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je K58, PR #325 je '
-        'zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam 200 a karta K57, '
-        'PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR #317 je K54, PR '
-        '#316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je K51, PR #310 '
-        'zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
+    kod='`main` `0ebd8ff5` (po PR #346: K64, zápis K62 a K63 do zoznamu, len zoznam; PR #345 je pomocný skript zapis.py, postup '
+        '`POSTUP.md` a testy, len zoznam a nástroje; PR #344 je K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód '
+        'aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: panel upozornení a Správy so Štatistikami na stránke '
+        'výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: oprava A, nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: '
+        'obrazovka detailu pre mobil, hostiteľ a výber podoby), PR #338 (merge `50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 '
+        '(merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 (merge `029e65c1`: kolo 3c, nálezy 370 a 375 až '
+        '377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 (merge `a358303a`: kolo 3b redizajnu komentárov, '
+        'pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: kolo 3a redizajnu komentárov, nálezy 343 a 369) a '
+        'PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva K65 (kolo 1 skúšky: nález 381, premenovanie '
+        'komponentu `FeedKeyboardDiagnostics` na `FeedKeyboardDiagnosticsPanel` a poistka názvov súborov, začiatok skúšky; '
+        'správanie aplikácie sa nemení) má otvorený PR #347 a čaká na zlúčenie, PR #346 je vetva K64 (zápis K62 a K63 do '
+        'zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 (pomocný skript zapis.py, postup pre dvoch agentov a '
+        'testy; len zoznam a nástroje, kód aplikácie sa nemení; merge `efdf136a`), PR #344 je K63 (merge `6b1419d5`), PR #343 '
+        'je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge '
+        '`e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je '
+        'vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov '
+        'výsledok mapovania K60, overenie agenta a zápis do zoznamu), PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je '
+        'karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR #331 je vetva 207, PR #330 je vetva 206, PR #329 je '
+        'vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je K58, PR #325 je zoznam 202 s kartou K58, PR #324 je '
+        'zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam '
+        '199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR '
+        '#314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 '
+        'zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
     register='21. 10. 2026 + PR #193',
 )
 
@@ -36,6 +39,50 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('28. 11. 2026',
+      'Vetva K65, kolo pripomienok na PR #347 (CodeRabbit: 1 vlákno Minor, kontrola commitu `fa880467` z 28. 11. 2026 o 20:00 '
+      'UTC, zahrnutá kontrola za hodinu je tým vyčerpaná; Codex: kontrola toho istého commitu o 20:04 UTC bez nálezov; CI: '
+      '`checks` aj `backend-postgres` zelené). Pripomienka bola overená voči kódu a je platná. (1) CodeRabbit, '
+      '`NazvySuborov.guard.test.ts:48`: poistka nezachytila dva súbory, ktorých celé názvy sa líšia len veľkosťou písmen v '
+      'prípone (`Foo.ts` a `Foo.TS`): `stemOf` vráti pre oba `Foo`, a filter preto skupinu s jedným názvom bez prípony '
+      'vyradil. Na Windows a macOS je to jedna cesta, teda rovnaký druh kolízie ako v náleze 381. REPRODUKCIA: nový test s '
+      'dvojicou `a/Foo.ts` a `a/Foo.TS` zlyhal na pôvodnej poistke (vrátila prázdny zoznam), po oprave prechádza. OPRAVA '
+      '(commit `77b554ec`, len `NazvySuborov.guard.test.ts`): nová funkcia `isCollision`; skupina je kolízia, ak sa v nej '
+      'líšia názvy bez prípony ALEBO ak sa dva celé názvy po zmenšení písmen rovnajú; povolená dvojica `Foo.ts` a `Foo.tsx` '
+      'ostáva povolená; pribudli dva testy (`Foo.ts` a `Foo.TS` sa hlási, `Foo.ts` a `Foo.TSX` nie), súbor má 7 testov '
+      'namiesto 5. Skutočný strom `src` kolíziu nemá. OVERENIE: `tsc --noEmit` a ESLint bez chýb, celý Jest 702 sád a 10 247 '
+      'testov bez pádu, zásahy do kódu 6 zo 6 zachytených (chýbajúca podmienka pre celé názvy, hlásenie každej skupiny, `<=` '
+      'namiesto `<`, bez rozlíšenia názvov bez prípony, kľúč bez zmenšenia písmen a kľúč bez priečinka). Text hotovej položky '
+      'nálezu 381 (`zaznamy_hotove_01.py`) uvádzal 5 testov; doplnený o túto opravu. Hlavička stavu kódu uvádza PR #347. '
+      'NERIEŠENÉ: CodeRabbit (Title check, výsledok „nejasné“): názov PR „K65“ nepopisuje zmenu; názov PR volí majiteľ. MIMO '
+      'NÁLEZU (len nahlásené, nezapísané ako nález): poistka nehľadá priečinky, ktoré sa líšia len veľkosťou písmen (`Feed/` '
+      'a `feed/`); v strome `src` je ich 0 zo 136 priečinkov, takže dnes bez dopadu. SKRIPT (`POSTUP.md`, časť 10): oprava '
+      'textu už zapísanej hotovej položky po pripomienke bota ostáva ručná (skript na to nemá príkaz), `zmena` sa dala použiť '
+      'na hlavičku aj denník. Ďalšia kontrola Rabbitom: odporúčam (oprava je v logike testu, podľa R81 jedna ďalšia kontrola; '
+      'riziko je nízke, lebo je overená reprodukciou, zásahmi do kódu a celým Jestom; CodeRabbit ju dovolí najskôr po 21:00 '
+      'UTC, rozhoduje majiteľ).'),
+    ('28. 11. 2026',
+      'Vetva K65 (kolo 1 skúšky nového postupu, agent; z `main` `0ebd8ff5`, po PR #346). ŠTART podľa `POSTUP.md` (časť 2): '
+      '`git fetch`, vetva z čerstvého `main`, na GitHube len starý diagnostický PR #191, `zapis.py stav` ukázal, že nič '
+      'nečaká na zlúčenie ani na ručný test (kolega zapísal K62 ako `prešiel`), a prvá voľná položka fronty je nález 381; '
+      'hlavička uvádzala `main` `efdf136a`, skutočný `main` je `0ebd8ff5` (PR #346): opravené týmto záznamom. Majiteľ 28. 11. '
+      '2026 potvrdil začiatok skúšky, preto sa nápisy „zatiaľ neplatí“ zmenili v `POSTUP.md`, `AGENTS.md`, `README.md` a vo '
+      'výstupe zoznamu (`vystup.py`, časť 10). DÁVKA: nález 381 (JASNÉ), ktorý som najprv overil čítaním repozitára (kolízia '
+      'názvov komponentu a modulu aj ich dvoch súborov testov platila): komponent diagnostiky premenovaný na '
+      '`FeedKeyboardDiagnosticsPanel` a nový súbor testov `NazvySuborov.guard.test.ts`, ktorý stráži takéto kolízie v celom '
+      '`src` (podrobnosti pri náleze 381). TESTY SKRIPTU: po zápise `hotove` v rozbehnutej vetve (nezlúčená položka 381) a '
+      'pri čakajúcich položkách vo fronte zlyhalo 10 zo 754 testov, lebo čakali nulové počty čakajúcich a voľné prvé miesta '
+      'fronty; na čistom `main` prechádzali všetky, chyba bola v predpoklade testov, nie v skripte. Opravené pokojným '
+      'základom kópie (`neutralny_stav` v `conftest.py`: rovnaké nálezy, rozhodnutia a poradie ako v živých dátach, len bez '
+      'čakania a nezlúčených položiek) a overené v oboch stavoch (756 testov s nezlúčenou položkou 381, 758 na pokojných '
+      'dátach z `main`). Pre skúšku z toho plynie: testy skriptu sa majú púšťať aj v rozbehnutej vetve, preto nesmú závisieť '
+      'od stavu zoznamu. SKRIPT (`POSTUP.md`, časť 10): cez skript prešlo `stav`, `hotove` aj `zmena`; `zmena` skončila raz '
+      'kódom 2, lebo som jej dal súbor JSON, ktorý ešte neexistoval (moja chyba vo vstupe: skript nič nezapísal a vypísal '
+      'jasnú správu), druhý pokus prešiel; ručne som upravoval len nápisy o platnosti postupu v štyroch dokumentoch (to nie '
+      'sú dátové súbory zoznamu); kód 1 alebo 3 skript nevrátil ani raz; výpis `stav` stačil na štart bez doplňujúcej otázky '
+      '(jediné, čo som musel domyslieť, bolo, že hlavička uvádza starší `main`); čísla sa neopakovali. OTVORENÉ: Windows a '
+      'macOS (nález 381) overí Codex alebo majiteľ po zlúčení; E2E scenár pre `/search` (Codex, R84) ide po zlúčení tejto '
+      'vetvy a jeho zadanie ešte nie je napísané.'),
     ('28. 11. 2026',
       'Vetva K64, kolo pripomienok na PR #346 (CodeRabbit: 3 vlákna a 1 pripomienka mimo diffu, kontrola commitu `20c650d6` z '
       '28. 11. 2026 o 18:06 UTC, 1 zahrnutá kontrola za hodinu; Codex: 1 vlákno P2); každá bola overená voči kódu a dátam a '
@@ -960,7 +1007,7 @@ PORADIE = [
             '225, 295, 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS); 212 je '
             'hotová vo vetve 157, 228 v K6, 194 a časť 204 v K12, 244 v K14, 328 v PR #261)',
          preco='Veľké skoky verzií sú najlacnejšie teraz, kým je kódu najmenej, a hneď po nich treba spustiť celé testy.',
-         polozky=['245', '185', 'OW-07', '266', '304', '31', '189', '209', '223', '225', '295', '381']),
+         polozky=['245', '185', 'OW-07', '266', '304', '31', '189', '209', '223', '225', '295']),
     dict(vlna='2 – viditeľné chyby a overenia (iPhone a mobil)',
          co='Navigácia a Späť (14, 174; 13 je hotová v oprave A, PR #340), plynulosť prechodov na mobile (283 až 285 a 289: zvyšky po 276; 286 je hotová v K14, jej zvyšky 308 až 310 sú hotové v K16 a 311 je zatvorený rozhodnutím R38; 287 a 288 '
             'idú podľa R28 po overení na iPhone), Profil a identita (81, 272; 320 je hotová v K15), Zdieľanie a obrázky '

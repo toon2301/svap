@@ -22,6 +22,26 @@ DONE_SINCE_ZAZNAMY = [
               'nasadení). Dopad na E2E: žiadny teraz; po zlúčení pridá Codex jeden desktopový scenár pre stránku výsledkov (R84).'
               ' ZLÚČENÉ (PR #343, 26. 11. 2026 o 16:19 UTC, merge `38971af9`).'
               ' RUČNÝ TEST MAJITEĽA: prešiel (správa majiteľa k dávke K64 z 28. 11. 2026; dátum testu neuvedený; nové nálezy neboli hlásené).'),
+    dict(n=381, vetva='K65', pr=None, zlucene=False,
+         text='HOTOVÉ (K65, kolo 1 skúšky nového postupu, agent; commit `9749ae2c`; 5 súborov, +118 a −20 riadkov: premenovaný '
+              'komponent `FeedKeyboardDiagnostics.tsx` na `FeedKeyboardDiagnosticsPanel.tsx` a jeho test na '
+              '`FeedKeyboardDiagnosticsPanel.test.tsx` (`git mv`), upravené importy v `FeedPostMobileDetail.tsx` a '
+              '`FeedPhotoViewer.tsx` a nový súbor testov `components/__tests__/NazvySuborov.guard.test.ts`). HLÁSENIE (Codex, vetva '
+              '`e2e/detail-prispevku-mobil`, 26. 11. 2026): na Windows hlási `tsc --noEmit` štyri chyby (TS1149, TS1261 a TS1192) a '
+              'čerstvý checkout ukazuje miestnu zmenu jedného zo súborov testov. PRÍČINA: komponent `FeedKeyboardDiagnostics.tsx` a '
+              'modul `feedKeyboardDiagnostics.ts` v `components/dashboard/modules/feed/` a ich dva súbory testov sa líšili len '
+              'veľkosťou písmen (kolo 3c, commit `79a34b6c`); na Linuxe, v CI ani na Railway to nemalo dopad. OPRAVA: premenovanie '
+              'komponentu a jeho testu (identifikátor `FeedKeyboardDiagnosticsPanel`); modul `feedKeyboardDiagnostics.ts` a jeho test '
+              'ostávajú; správanie sa nemení. POISTKA: nový súbor testov prejde celý strom `src` a zlyhá, keď sa dva súbory v jednom '
+              'priečinku líšia len veľkosťou písmen (CI beží na Linuxe, kde by to inak nikto nezachytil); pred premenovaním padal na '
+              'dvoch kolíziách z tohto nálezu, po ňom prechádza (5 testov). Po pripomienke CodeRabbitu na PR #347 hlási poistka aj '
+              'dva súbory, ktorých celé názvy sa líšia len veľkosťou písmen v prípone (`Foo.ts` a `Foo.TS`), a má 7 testov (commit '
+              '`77b554ec`; overenie v denníku zmien). OVERENIE: `tsc --noEmit` bez chýb; ESLint na zmenených '
+              'súboroch bez chýb; celý Jest 702 sád a 10 245 testov bez pádu; zásahy do kódu 6 zo 6 zachytených (pridaný súbor s '
+              'kolíziou názvu, starý import v oboch súboroch, poistka bez zmenšenia písmen, poistka vždy bez kolízií a poistka bez '
+              'čítania stromu). NEOVERENÉ: Windows a macOS (`tsc --noEmit --incremental false` bez chýb a čistý `git status` po '
+              'čerstvom checkoute) overí Codex alebo majiteľ po zlúčení; ak by sa chyba ukázala, vznikne nový nález. Ručný test nie '
+              'je požadovaný (refaktor chránený testami, nič sa nemení v tom, čo používateľ vidí). Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

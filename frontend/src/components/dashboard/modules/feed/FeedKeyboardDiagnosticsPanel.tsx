@@ -5,6 +5,9 @@
  *
  * Kým je diagnostika vypnutá (predvolene), komponent nevykreslí nič. Zapnutý kreslí do `body` malý nedotknuteľný blok s číslami
  * z `feedKeyboardDiagnostics.ts` a obnovuje ich pri každej udalosti `visualViewport` a pravidelne. Pozri tam, ako sa zapína.
+ *
+ * Názov súboru končí na `Panel`, aby sa nelíšil od modulu `feedKeyboardDiagnostics.ts` len veľkosťou písmen: na Windows a macOS
+ * by sa súbory (aj ich testy) stretli (nález 381; stráži to `components/__tests__/NazvySuborov.guard.test.ts`).
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -19,7 +22,7 @@ import {
 /** Ako často sa čísla obnovujú aj bez udalostí (ms). */
 export const KEYBOARD_DIAGNOSTICS_REFRESH_MS = 250;
 
-type FeedKeyboardDiagnosticsProps = {
+type FeedKeyboardDiagnosticsPanelProps = {
   /** Názov v prvom riadku („panel“ alebo „detail“); detail sa kreslí vpravo, aby sa dve vrstvy nezakrývali. */
   label: string;
   /** `data-testid` vrstvy, ktorej poloha sa meria. */
@@ -28,7 +31,7 @@ type FeedKeyboardDiagnosticsProps = {
   panelTestId?: string;
 };
 
-function DiagnosticsOverlay({ label, layerTestId, panelTestId }: FeedKeyboardDiagnosticsProps) {
+function DiagnosticsOverlay({ label, layerTestId, panelTestId }: FeedKeyboardDiagnosticsPanelProps) {
   const counters = useRef<DiagnosticsCounters>({ resize: 0, scroll: 0, lastEventAt: null });
   const [text, setText] = useState('');
 
@@ -79,7 +82,8 @@ function DiagnosticsOverlay({ label, layerTestId, panelTestId }: FeedKeyboardDia
   );
 }
 
-export default function FeedKeyboardDiagnostics(props: FeedKeyboardDiagnosticsProps) {
+/** Skrytý prekryv s hodnotami viditeľnej plochy: kým je diagnostika vypnutá, nevykreslí nič. */
+export default function FeedKeyboardDiagnosticsPanel(props: FeedKeyboardDiagnosticsPanelProps) {
   const enabled = useKeyboardDiagnosticsFlag();
   return enabled ? <DiagnosticsOverlay {...props} /> : null;
 }
