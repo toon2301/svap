@@ -229,7 +229,7 @@ NEW_ITEMS_NASTENKA = [
               'nahlásil.',
          dec='ROZHODNUTIE R23', src='zoznam majiteľa (príloha D; PDF z 6. 11. 2026, stav k 29. 9. 2026)'),
     dict(n=262, bucket=P, imp=N, eff=EL, pkg='Funkcie – väčšie balíky',
-         kratko='zoznam „kto lajkol“ rozšíriť na ponuky, portfólio a profil pred štartom; viditeľnosť ako na Nástenke (R20, variant A); backend hotový (K27), vzhľad schválený (R51 a R56), frontend po etapách (K34, najprv mapovanie)',
+         kratko='zoznam „kto lajkol“ rozšíriť na ponuky, portfólio a profil pred štartom; viditeľnosť ako na Nástenke (R20, variant A); backend hotový (K27), vzhľad schválený (R51 a R56), frontend po etapách (K34, zmapované v K63)',
          what='Zoznam lajkujúcich dnes existuje len pre Nástenku: príspevky a komentáre (`feed/FeedLikersDialog.tsx`; backend '
                '`feed_post_likers_view` a `feed_post_comment_likers_view` v `accounts/views/feed_likes.py`, verejné aj pre '
                'neprihláseného). ROZHODNUTÉ 13. 11. 2026 (R20, variant A): urobiť pred nasadením a rozšíriť na ponuky, portfólio a '
@@ -272,7 +272,23 @@ NEW_ITEMS_NASTENKA = [
                'celú obrazovku (`FeedPhotoViewerChrome.tsx` 308); etapa B príspevok a detail príspevku až po delení `FeedPostCard.tsx` '
                '(1 033) a `FeedPostMobileDetail.tsx` (594); etapa C komentáre s redizajnom 261 po delení `FeedPostComments.tsx` (R47). '
                'Adresy a funkcie nesmú ísť do `lib/api.ts` ani `lib/feedApi.ts` (nad 500 riadkov). Dopad na súkromie: zoznam je verejný aj pri profile (rozhodnutie majiteľa), '
-               'preto testy súkromných účtov, blokovania a neaktívnych účtov sú povinné. Odhad: nízky · L.',
+               'preto testy súkromných účtov, blokovania a neaktívnych účtov sú povinné. Odhad: nízky · L. '
+               'Doplnok 28. 11. 2026 (K63, PR #344, kolega; agent ho neoveroval): ZMAPOVANÉ (`karty/K63_vysledok.md`, skupina A, body '
+               '(a) až (g); čítanie kódu na `main` `38971af9` a schválených obrázkov, nič sa nespúšťalo). STAV: bublinku podľa R51 má '
+               'len lajk komentára a odpovede (R52); príspevok (karta, okno), detail príspevku na mobile a fotka na celú obrazovku '
+               'majú klikateľné číslo (detail a fotka aj pri nule, vtedy otvoria prázdny zoznam); ponuka a dopyt (zadná strana karty, '
+               'obrazovka „Popis“) a vlastný profil majú len zobrazenie s číslom aj pri nule; portfólio len tlačidlo lajku. Všetky '
+               'miesta etapy A idú bez zmeny súboru nad 500 riadkov okrem mobilného profilu (`ProfileMobileView.tsx`, 768 r., TECH); '
+               '`FeedPhotoViewerChrome.tsx` má 302 r. (nie 308). KARTA NEVIDELA: text R56 nemá kľúč prekladu v žiadnom jazyku; odpoveď '
+               'zoznamu nenesie počet, takže „všetci skrytí“ sa pozná len z počtu na karte (`expectedCount`); na `/search` by klik na '
+               'človeka v zozname nič neurobil (`goToUserProfile` počúva len dashboard; súvis s 256); v E2E musí text „Páči sa mi to“ '
+               'ostať v samostatnom `<span>` a názov tlačidla bubliny sa nesmie rovnať štítku (4 špecy). KROKY (každý samostatný '
+               'commit a PR): A1 `likers/likersApi.ts` a zovšeobecnený `FeedLikersDialog` (voliteľné `source`, `expectedCount`, '
+               '`onOpenProfile`; jeho 10 testov bezo zmeny) a kľúč R56 v 6 jazykoch, bez viditeľnej zmeny (M); A2 spoločná bublinka a '
+               'ponuka a dopyt s preklikom na `/search` (M); A3 portfólio (S); A4 profil na počítači (S až M, mobil až po rozhodnutí); '
+               'A5 fotka na celú obrazovku (M, treba iPhone); etapy B a C nič neblokuje (komentáre sú hotové v R52). ČAKÁ NA MAJITEĽA: '
+               'R86 (mobilný profil: výnimka na asi 26 riadkov, najprv rozdelenie súboru alebo bez neho; bublinka pri cudzom profile; '
+               'preklik na profil mimo dashboardu; heuristika počtu pre text R56).',
          dec='ROZHODNUTIE R20', src=ZDROJ),
     dict(n=264, bucket=A, imp=N, eff=EM, pkg='Navigácia – drobnosti',
          kratko='audit nedostupného obsahu: žiadosti pri zmazaní ponuky a štyri tiché miesta (správy, portfólio, upozornenia)',

@@ -23,7 +23,19 @@ REG_ITEMS = [
               '`OfferWatchSettingsMobileHost.openState` (14), Jest nekončí (15), vlákno registračného e-mailu v SQLite testoch (16), '
               'dlhšie živé E2E skončili pred overením (18).',
          note='Spolu s 31 (nález 179 je hotový vo vetve 161). Bez diagnostiky ich neoznačovať za opravené; ak CI blokuje nasadenie, treba ich stabilizovať.', dec=None),
-    dict(id='APP-03', bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky', what='Záložky a tlačidlá vyhľadávania (Všetko / Ľudia / Ponuky, Zobraziť viac / všetko) sú slovenské literály, nie `t()`.', note='Súčasť 176; ak štart nie je viacjazyčný, môže počkať (R2).', dec='ROZHODNUTIE R2'),
+    dict(id='APP-03', bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky', what='Záložky a tlačidlá vyhľadávania (Všetko / Ľudia / Ponuky, Zobraziť viac / všetko) sú slovenské literály, nie `t()`.', note='Súčasť 176; ak štart nie je viacjazyčný, môže počkať (R2). '
+          'Doplnok 28. 11. 2026 (K63, PR #344, kolega; agent ho neoveroval): ZMAPOVANÉ (`karty/K63_vysledok.md`, skupina B (c); '
+          'parser TypeScriptu nad `frontend/src`, nič sa nemenilo). Slovenských literálov mimo `t()` v JSX (text a atribúty '
+          '`placeholder`, `aria-label`, `title`, `alt`) je 105 miest v 41 súboroch (95 s diakritikou a 10 bez nej; tabuľka v '
+          'prílohe 2), nie 4 riadky z karty: `app/search/page.tsx` (648 r., TECH) má 9 miest (r.377-379, 492, 504, 555, 568, 593, '
+          '623), `SearchResults.tsx` (391 r.) 2, `SearchUsersResults.tsx` (243 r.) 3, `SearchOffersTab.tsx` (247 r.) 1 a '
+          '`FilterChips.tsx` (85 r.) 1; ďalej `ResetPasswordClient.tsx` 12, `verify-email/page.tsx` 6, `ErrorBoundary.tsx` 5 a '
+          'formuláre úpravy profilu. Súbory nad 500 r.: `app/search/page.tsx` 9 miest, `ProfileOffersSection.tsx` 3, '
+          '`ProfileOffersMobileSection.tsx` 2, `ProfileMobileView.tsx` 1, `SkillsModuleRouter.tsx` 1; pri `app/search/page.tsx` '
+          'sa bez zmeny súboru obísť nedá (výnimka asi 15 riadkov alebo najprv delenie; R85 (ii)). Nových kľúčov je asi 9 krát 6 '
+          'jazykov; „Všetko“ = `search.offerTypeAll`, „Používateľ“ = `requests.userFallback`. Viditeľné slovenské hlášky mimo JSX '
+          'sken nechytá (215 miest mimo dátových súborov, netriedené). Ostáva OTVORENÝ a je krok 4 plánu pri 176.',
+         dec='ROZHODNUTIE R2'),
     # otvorené, PO
     dict(id='OW-08', bucket=A, imp=N, eff=ES, pkg='Nástroje a testy', what='Upratať historické testovacie dáta v Railway (karta ID 165 sa nemaže).', note='Na novej, čistej databáze odpadá.', dec=None),
     dict(id='OW-09', bucket=A, imp=N, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Poškodený kurzor a neexistujúce sledovanie sa na frontende nerozlišujú.', note='Samostatné mapovanie; nie bezpečnostný problém.', dec=None),
