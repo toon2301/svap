@@ -5,6 +5,10 @@ Testy bežia nad kópiou priečinka `docs/zoznam-nalezov` (a súrodeneckého `do
 takže overujú správanie na skutočných dátach a nikdy nemenia repozitár. Skript sa spúšťa ako samostatný proces v kópii, rovnako
 ako ho spúšťa agent. Rýchle testy bez kópie (úpravy zdrojového textu, formát, model) importujú moduly priamo z repozitára.
 
+Živý zoznam je pri každej rozbehnutej vetve v inom stave (čo čaká na zlúčenie alebo ručný test, na čo čaká fronta), no testy
+príkazov potrebujú známy začiatok. Každá kópia preto vychádza z pokojného základu (`neutralny_stav`): rovnaké nálezy, rozhodnutia
+a poradie fronty ako v živých dátach, len bez čakania, závislostí a nezlúčených či netestovaných hotových položiek.
+
 Spustenie (z koreňa repozitára): `python -m pytest docs/zoznam-nalezov/testy -q`.
 """
 import json
@@ -54,15 +58,63 @@ def suhrn(vystup):
     return dict(zip(kluce, map(int, najdene.groups())))
 
 
+def _bez_klucov_fronty(text):
+    """Text `fronta.py` bez polí `caka` a `po` všetkých záznamov (čakanie na majiteľa alebo Codexa a závislosti)."""
+    from zapis_zdroj import Zdroj
+    zdroj = Zdroj(text, 'fronta.py')
+    for kluc in ('caka', 'po'):
+        while True:
+            s_klucom = [p for p in zdroj.priradenie('FRONTA').elts if Zdroj.kw(p, kluc) is not None]
+            if not s_klucom:
+                break
+            zdroj = zdroj.odstran_kw(s_klucom[0], kluc)
+    return zdroj.text
+
+
+def _uzavri_hotove(text, nazov):
+    """Text súboru s hotovými položkami, v ktorom je každá nezlúčená položka označená za zlúčenú a každý ručný test `caka` alebo
+    `neprešiel` za `prešiel` (po každej úprave sa hľadá znova, lebo úprava mení polohy v texte)."""
+    from zapis_zdroj import Zdroj
+    zdroj = Zdroj(text, nazov)
+    while True:
+        uprava = None
+        for _meno, zoznam in zdroj.zoznamy_prvkov():
+            for prvok in zoznam.elts:
+                if not Zdroj.je_dict_volanie(prvok):
+                    continue
+                if Zdroj.hodnota_kw(prvok, 'zlucene') is False:
+                    uprava = (prvok, 'zlucene', 'True')
+                elif Zdroj.hodnota_kw(prvok, 'rucny_test') in ('caka', 'neprešiel'):
+                    uprava = (prvok, 'rucny_test', "'prešiel'")
+                if uprava:
+                    break
+            if uprava:
+                break
+        if uprava is None:
+            return zdroj.text
+        zdroj = zdroj.nastav_kw(*uprava)
+
+
+def neutralny_stav(priecinok):
+    """Zmení kópiu dát na pokojný zoznam bez rozbehnutej práce: zo záznamov fronty zmizne čakanie (`caka`) a závislosti (`po`),
+    nezlúčené hotové položky sa označia za zlúčené a ručné testy `caka` a `neprešiel` za `prešiel`. Nálezy, rozhodnutia, poradie
+    fronty ani texty sa nemenia. `ZOZNAM.md` treba po tejto úprave znova vygenerovať (`build.py`)."""
+    priecinok = Path(priecinok)
+    fronta_py = priecinok / 'fronta.py'
+    fronta_py.write_text(_bez_klucov_fronty(fronta_py.read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
+    for cesta in sorted(priecinok.glob('hotove*.py')) + sorted(priecinok.glob('zaznamy_hotove_[0-9][0-9].py')):
+        cesta.write_text(_uzavri_hotove(cesta.read_text(encoding='utf-8'), cesta.name), encoding='utf-8', newline='\n')
+
+
 class Kopia:
     """Kópia priečinka zoznamu v dočasnom adresári s pomôckami na spúšťanie skriptov a čítanie súborov."""
 
-    def __init__(self, koren):
-        """Skopíruje priečinok zoznamu (bez `__pycache__`, `testy` a obrázkov z `navrhy`) a register do dočasného koreňa `koren`,
-        aby test nikdy nemenil repozitár."""
+    def __init__(self, koren, zdroj=ZDROJ):
+        """Skopíruje priečinok zoznamu `zdroj` (bez `__pycache__`, `testy` a obrázkov z `navrhy`) a register do dočasného koreňa
+        `koren`, aby test nikdy nemenil repozitár."""
         self.koren = Path(koren)
         self.priecinok = self.koren / 'docs' / 'zoznam-nalezov'
-        shutil.copytree(ZDROJ, self.priecinok, ignore=shutil.ignore_patterns(*NEKOPIRUJ))
+        shutil.copytree(zdroj, self.priecinok, ignore=shutil.ignore_patterns(*NEKOPIRUJ))
         (self.koren / 'docs' / 'testing').mkdir(parents=True)
         shutil.copy2(REGISTER, self.koren / 'docs' / 'testing' / REGISTER.name)
 
@@ -124,7 +176,19 @@ class Kopia:
         return cesta
 
 
+@pytest.fixture(scope='session')
+def pokojny_zaklad(tmp_path_factory):
+    """Fixture: spoločná kópia živých dát v pokojnom stave (`neutralny_stav`) s znova vygenerovaným `ZOZNAM.md`; z nej vychádza
+    každá `kopia`. Vzniká raz za beh testov."""
+    zaklad = Kopia(tmp_path_factory.mktemp('zaklad'))
+    neutralny_stav(zaklad.priecinok)
+    kod, vystup = zaklad.spusti('build.py')
+    assert kod == 0, 'pokojný základ kópie je neplatný:\n%s' % vystup
+    return zaklad.priecinok
+
+
 @pytest.fixture
-def kopia(tmp_path):
-    """Fixture: čerstvá kópia skutočných dát zoznamu pre jeden test (v `tmp_path`, po teste sa zahodí)."""
-    return Kopia(tmp_path)
+def kopia(tmp_path, pokojny_zaklad):
+    """Fixture: čerstvá kópia dát zoznamu pre jeden test (v `tmp_path`, po teste sa zahodí); vychádza z pokojného základu živých
+    dát, takže test nezávisí od toho, čo práve čaká na zlúčenie, ručný test alebo majiteľa."""
+    return Kopia(tmp_path, pokojny_zaklad)
