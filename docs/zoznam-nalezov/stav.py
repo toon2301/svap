@@ -7,29 +7,30 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
     datum='28. 11. 2026',
-    kod='`main` `0ebd8ff5` (po PR #346: K64, zápis K62 a K63 do zoznamu, len zoznam; PR #345 je pomocný skript zapis.py, postup '
-        '`POSTUP.md` a testy, len zoznam a nástroje; PR #344 je K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód '
-        'aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: panel upozornení a Správy so Štatistikami na stránke '
-        'výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: oprava A, nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: '
-        'obrazovka detailu pre mobil, hostiteľ a výber podoby), PR #338 (merge `50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 '
-        '(merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 (merge `029e65c1`: kolo 3c, nálezy 370 a 375 až '
-        '377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 (merge `a358303a`: kolo 3b redizajnu komentárov, '
-        'pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: kolo 3a redizajnu komentárov, nálezy 343 a 369) a '
-        'PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva K65 (kolo 1 skúšky: nález 381, premenovanie '
-        'komponentu `FeedKeyboardDiagnostics` na `FeedKeyboardDiagnosticsPanel` a poistka názvov súborov, začiatok skúšky; '
-        'správanie aplikácie sa nemení) má otvorený PR #347 a čaká na zlúčenie, PR #346 je vetva K64 (zápis K62 a K63 do '
-        'zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 (pomocný skript zapis.py, postup pre dvoch agentov a '
-        'testy; len zoznam a nástroje, kód aplikácie sa nemení; merge `efdf136a`), PR #344 je K63 (merge `6b1419d5`), PR #343 '
-        'je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge '
-        '`e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je '
-        'vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov '
-        'výsledok mapovania K60, overenie agenta a zápis do zoznamu), PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je '
-        'karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR #331 je vetva 207, PR #330 je vetva 206, PR #329 je '
-        'vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je K58, PR #325 je zoznam 202 s kartou K58, PR #324 je '
-        'zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam '
-        '199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR '
-        '#314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 '
-        'zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
+    kod='`main` `fc66a41f` (po PR #347: K65, nález 381 a začiatok skúšky nového postupu; PR #346 je K64, zápis K62 a K63 do '
+        'zoznamu, len zoznam; PR #345 je pomocný skript zapis.py, postup `POSTUP.md` a testy, len zoznam a nástroje; PR #344 je '
+        'K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: '
+        'panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: oprava A, '
+        'nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a výber podoby), PR #338 (merge '
+        '`50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 '
+        '(merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 '
+        '(merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: '
+        'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva '
+        'K66 (kolo 2 skúšky: zlúčenie K65, mapovanie 383, rozhodnutie R87 a nález 384; len zoznam, kód aplikácie sa nemení) '
+        'čaká na PR, PR #347 je vetva K65 (kolo 1 skúšky: nález 381, premenovanie komponentu `FeedKeyboardDiagnostics` na '
+        '`FeedKeyboardDiagnosticsPanel` a poistka názvov súborov, začiatok skúšky; správanie aplikácie sa nemení; merge '
+        '`fc66a41f`), PR #346 je vetva K64 (zápis K62 a K63 do zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 '
+        '(pomocný skript zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge '
+        '`efdf136a`), PR #344 je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do '
+        'zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil '
+        '(Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 '
+        'a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie agenta a zápis do zoznamu), '
+        'PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR '
+        '#331 je vetva 207, PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je '
+        'K58, PR #325 je zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam '
+        '200 a karta K57, PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR '
+        '#317 je K54, PR #316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je '
+        'K51, PR #310 zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
     register='21. 10. 2026 + PR #193',
 )
 
@@ -39,6 +40,28 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('28. 11. 2026',
+      'Vetva K66 (kolo 2 skúšky nového postupu, agent; z `main` `fc66a41f`, po PR #347; PR vetvy K66 ešte nie je otvorený; '
+      'len zoznam, kód aplikácie sa nemení). ŠTART podľa `POSTUP.md` (časť 2): `git fetch`, vetva z čerstvého `main`, na '
+      'GitHube len starý diagnostický PR #191 (K64 a K65 sú zlúčené), `zapis.py stav`; v správe majiteľa neboli výsledok '
+      'ručného testu ani odpovede na rozhodnutia, takže sa zapísalo len zlúčenie. (1) `zapis.py zlucene` pre K65 (PR #347, '
+      'merge `fc66a41f`, 28. 11. 2026 o 21:04 UTC): nález 381 je zlúčený; ručný test sa pri ňom nevyžaduje; hlavička zoznamu '
+      'mala ešte `main` `0ebd8ff5` (opravuje ju tento záznam). (2) Prvá voľná položka fronty: 383 (dávka K32, NEJASNÉ), preto '
+      'len mapovanie a kód sa nemenil: názov podkategórie je uložený identifikátor (tri tabuľky, presná zhoda pri '
+      'Sledovaniach a odporúčaniach), kľúč prekladu je slug bez diakritiky; možnosti A (len zobrazenie v `sk.json`), B '
+      '(premenovanie s migráciou dát), C (ponechať), odporúčanie A; doplnok je v texte nálezu 383 a pri 176 (pravdepodobná '
+      'príčina slovenských kópií v katalógu: `generateSkillsI18n.js`). (3) Nové: rozhodnutie R87 (383 a výnimky pre dva '
+      'súbory Žiadostí pri 384) a nález 384 (osem súborov ukazuje názov podkategórie surový, bez prekladu; PRED, dopad '
+      'stredný, M; vo fronte pred 176); 383 čaká na majiteľa (R87), prvá voľná položka fronty je 384. (4) ČAKÁ NA MAJITEĽA: '
+      'odpovede na R85, R86 a R87 a zlúčenie vetvy K66. POZNATKY O SKRIPTE A POSTUPE (`POSTUP.md`, časť 10): cez skript '
+      'prešlo 5 zápisových príkazov kola (`zlucene`, `rozhodnutie`, `novy` s frontou, `fronta odstran`, `fronta pridaj`) a '
+      '`zmena`; ručne som robil doplnky k existujúcim nálezom 383 a 176 (skript text nálezu nemení) a po nich `build.py`; kód '
+      '1 až 3 skript nevrátil ani raz; čísla sa neopakovali (R87, 384). `stav` mi stačil na štart a ukázal prvú voľnú '
+      'položku, no nevie povedať, že dávka je už zlúčená na GitHube (overil som v gite a na GitHube), nevypisuje celú frontu '
+      's poradím (poradie som čítal z `fronta.py`) a neukazuje, ktoré ďalšie voľné položky patria do rovnakej dávky '
+      '(`davka`). Označenie `davka` pri novom nálezi ovplyvňuje navrhované číslo ďalšej dávky vo `stav` (počíta aj najvyššiu '
+      'dávku vo fronte), preto som pre 384 použil existujúce označenie K32 a nie nové číslo. Testy skriptu som nespúšťal, '
+      'lebo sa nemenil skript ani jeho testy.'),
     ('28. 11. 2026',
       'Vetva K65, kolo pripomienok na PR #347 (CodeRabbit: 1 vlákno Minor, kontrola commitu `fa880467` z 28. 11. 2026 o 20:00 '
       'UTC, zahrnutá kontrola za hodinu je tým vyčerpaná; Codex: kontrola toho istého commitu o 20:04 UTC bez nálezov; CI: '
