@@ -10,6 +10,7 @@ import ExperienceUnitSelect from '../skills/skillDescriptionModal/ExperienceUnit
 import type { CurrencyOption, UnitOption } from '../skills/skillDescriptionModal/types';
 import type { Offer } from './profileOffersTypes';
 import { mapApiOfferToProfileOffer } from './profileOfferMapper';
+import { offerTitleLabel } from '../shared/offerCatalogLabels';
 import {
   createSkillRequest,
   getApiErrorMessage,
@@ -183,9 +184,9 @@ export function HelpRequestModal({ open, offer, onClose, onSubmitted }: HelpRequ
 
   if (!open || !offer) return null;
 
+  // Názvy kariet sa zobrazia v jazyku rozhrania: preložená podkategória, a ak chýba, preložená kategória (nález 384).
   const selectedOfferLabel =
-    selectedOffer?.subcategory ||
-    selectedOffer?.category ||
+    offerTitleLabel(t, selectedOffer?.category, selectedOffer?.subcategory) ||
     t('requests.helpModalOfferSelectPlaceholder', 'Bez prepojenej karty');
 
   return (
@@ -208,7 +209,7 @@ export function HelpRequestModal({ open, offer, onClose, onSubmitted }: HelpRequ
                 {t('requests.helpModalTitle', 'Chcem pomôcť')}
               </h2>
               <p className="mt-1 line-clamp-2 text-sm leading-5 text-gray-600 dark:text-gray-400">
-                {offer.description || offer.subcategory || offer.category}
+                {offer.description || offerTitleLabel(t, offer.category, offer.subcategory)}
               </p>
             </div>
           </div>
@@ -277,7 +278,8 @@ export function HelpRequestModal({ open, offer, onClose, onSubmitted }: HelpRequ
                       </button>
 
                       {ownOffers.map((item) => {
-                        const label = item.subcategory || item.category || t('requests.noTitle', 'Bez názvu');
+                        const label =
+                          offerTitleLabel(t, item.category, item.subcategory) || t('requests.noTitle', 'Bez názvu');
                         const isSelected = item.id === selectedOfferId;
                         return (
                           <button

@@ -2,7 +2,7 @@
 
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { PortfolioRelatedOffer } from './portfolioTypes';
-import { getPortfolioCategoryLabel } from './portfolioDisplay';
+import { offerTitleLabel } from '../shared/offerCatalogLabels';
 
 type PortfolioRelatedOfferCardProps = {
   offer?: PortfolioRelatedOffer | null;
@@ -13,10 +13,9 @@ export function PortfolioRelatedOfferCard({ offer }: PortfolioRelatedOfferCardPr
 
   if (!offer) return null;
 
-  const category = String(offer.subcategory || offer.category || '').trim();
-  if (!category) return null;
-
-  const label = getPortfolioCategoryLabel(t, category);
+  // Názov súvisiacej ponuky v jazyku rozhrania: preložená podkategória, a ak chýba, preložená kategória (nález 384).
+  const label = offerTitleLabel(t, offer.category, offer.subcategory);
+  if (!label) return null;
 
   return (
     <section className="space-y-3" aria-label={t('portfolio.relatedOffer')}>

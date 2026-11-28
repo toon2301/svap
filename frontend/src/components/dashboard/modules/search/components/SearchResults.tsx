@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { type User } from '@/types';
 import VerifiedBadge from '@/components/shared/VerifiedBadge';
 import { type SearchResults, type SearchSkill, type SearchUserResult } from '../types';
+import { offerTitleLabel } from '../../shared/offerCatalogLabels';
 import { getUserInitials } from '../utils';
 import { ScrollableText } from '../ScrollableText';
 import { type SearchStateProps } from '../hooks/useSearchState';
@@ -92,7 +93,8 @@ export function SearchResults({
     const ownerName = skill.user_id === user.id
       ? t('search.you', 'Vy')
       : skill.user_display_name || '';
-    const skillTitle = skill.subcategory || skill.category;
+    // Názov ponuky v jazyku rozhrania: preložená podkategória, a ak chýba, preložená kategória (nález 384).
+    const skillTitle = offerTitleLabel(t, skill.category, skill.subcategory);
 
     // Formátovanie ceny podľa typu ponuky
     const hasPrice = skill.price_from !== null && skill.price_from !== undefined;
@@ -307,7 +309,7 @@ export function SearchResults({
                         <span className={firstSkill.is_seeking ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}>
                           {firstSkill.is_seeking ? 'HĽADÁM' : 'PONÚKAM'}
                         </span>{' '}
-                        {firstSkill.subcategory || firstSkill.category}
+                        {offerTitleLabel(t, firstSkill.category, firstSkill.subcategory)}
                       </>
                     ) : firstUser ? (
                       firstUser.display_name

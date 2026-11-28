@@ -6,6 +6,7 @@ import { isDeletedUserName, requestUserName } from './requestUserName';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api } from '@/lib/api';
+import { offerSubcategoryLabel } from '../shared/offerCatalogLabels';
 
 type Props = {
   item: SkillRequest;
@@ -83,6 +84,8 @@ export function RequestMobileCard({ item, variant, onPress }: Props) {
   const isSeeking = offer?.is_seeking ?? item.offer_is_seeking ?? false;
   const isOfferHidden = offer?.is_hidden === true || item.offer_is_hidden === true;
   const subcategory = (offer?.subcategory || item.offer_subcategory || '').trim();
+  // Uložený názov podkategórie sa zobrazí v jazyku rozhrania (nález 384).
+  const subcategoryLabel = offerSubcategoryLabel(t, offer?.category || item.offer_category, subcategory);
 
   const intentText = useMemo(() => {
     if (isOfferHidden) {
@@ -198,7 +201,7 @@ export function RequestMobileCard({ item, variant, onPress }: Props) {
 
             <div className="mt-2">
               <div className="text-sm font-semibold text-gray-900 dark:text-white leading-tight">
-                {subcategory || t('requests.noTitle')}
+                {subcategoryLabel || t('requests.noTitle')}
               </div>
             </div>
           </div>
