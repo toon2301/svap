@@ -22,7 +22,7 @@ DONE_SINCE_ZAZNAMY = [
               'nasadení). Dopad na E2E: žiadny teraz; po zlúčení pridá Codex jeden desktopový scenár pre stránku výsledkov (R84).'
               ' ZLÚČENÉ (PR #343, 26. 11. 2026 o 16:19 UTC, merge `38971af9`).'
               ' RUČNÝ TEST MAJITEĽA: prešiel (správa majiteľa k dávke K64 z 28. 11. 2026; dátum testu neuvedený; nové nálezy neboli hlásené).'),
-    dict(n=381, vetva='K65', pr=None, zlucene=False,
+    dict(n=381, vetva='K65', pr='#347', zlucene=True,
          text='HOTOVÉ (K65, kolo 1 skúšky nového postupu, agent; commit `9749ae2c`; 5 súborov, +118 a −20 riadkov: premenovaný '
               'komponent `FeedKeyboardDiagnostics.tsx` na `FeedKeyboardDiagnosticsPanel.tsx` a jeho test na '
               '`FeedKeyboardDiagnosticsPanel.test.tsx` (`git mv`), upravené importy v `FeedPostMobileDetail.tsx` a '
@@ -41,7 +41,8 @@ DONE_SINCE_ZAZNAMY = [
               'kolíziou názvu, starý import v oboch súboroch, poistka bez zmenšenia písmen, poistka vždy bez kolízií a poistka bez '
               'čítania stromu). NEOVERENÉ: Windows a macOS (`tsc --noEmit --incremental false` bez chýb a čistý `git status` po '
               'čerstvom checkoute) overí Codex alebo majiteľ po zlúčení; ak by sa chyba ukázala, vznikne nový nález. Ručný test nie '
-              'je požadovaný (refaktor chránený testami, nič sa nemení v tom, čo používateľ vidí). Dopad na E2E: žiadny.'),
+              'je požadovaný (refaktor chránený testami, nič sa nemení v tom, čo používateľ vidí). Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #347, 28. 11. 2026 o 21:04 UTC, merge `fc66a41f`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
