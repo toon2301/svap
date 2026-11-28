@@ -149,6 +149,12 @@ FRONTA = [
          preco='NEJASNÉ (najprv návrh vzhľadu s možnosťami a odporúčaním od agenta a schválenie majiteľom, R49; súvisí s 359, '
                '368 a skupinou 8 v 261, preto jedným návrhom; kto píše kód, určí majiteľ osobitne, R76; ručný test majiteľa po '
                'K58).'),
+    dict(n='382', davka='K32',
+         co='Kľúče `skills.experience.oneYear` a `skills.experience.years` `t()` nenájde (bodka v názve kľúča): nové kľúče s tromi '
+            'tvarmi slova „rok“, volanie v `OfferReviewsView.tsx` s dosadením počtu a nový súbor testov.',
+         preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
+               'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).',
+         caka=('majiteľ', 'výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx` (R85 (ii))')),
     dict(n='176', davka='K32',
          co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred '
             'štartom).',
@@ -156,6 +162,11 @@ FRONTA = [
                'meranie z 6. 11. 2026: cs 247, pl 49, de 3 a hu 1 hodnôt zhodných so slovenčinou). R2 je zodpovedané (13. 11. '
                '2026). Zahŕňa 175 a APP-03 a maďarské pomenovanie sekcie Žiadosti (Kérelmek a Kérések); veľká práca (L), po '
                'jazykoch.'),
+    dict(n='383', davka='K32',
+         co='Tri české tvary v slovenských názvoch podkategórií (`finance-law.ts:11`, `crafts.ts:81`, `marketing.ts:131` a '
+            '`sk.json`): opraviť na „Dane a daňové poradenstvo“, „Vernostné programy“ a „… (skrine, regály)“.',
+         preco='NEJASNÉ (zmapované v K63; najprv overiť, či sa názov podkategórie ukladá do ponúk a porovnáva podľa textu, potom malá '
+               'oprava textov a test; dopad na E2E žiadny).'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na '
             'celú obrazovku; text pri skrytých lajkujúcich).',
