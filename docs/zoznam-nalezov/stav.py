@@ -7,25 +7,26 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
     datum='28. 11. 2026',
-    kod='`main` `6b1419d5` (po PR #344: K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód je od PR #343 (merge '
-        '`38971af9`: K62, nález 380: panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 '
-        '(merge `1c5d0cdd`: oprava A, nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a '
-        'výber podoby), PR #338 (merge `50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka '
-        'detailu na iPhone), PR #333 (merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, '
-        'nález 361 a časť 362) a PR #330 (merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) '
-        'a PR #329 (merge `6c1099d6`: kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty '
-        'riadkov „Viac“, nález 373); vetva 215 (pomocný skript zapis.py, postup pre dvoch agentov a testy; len zoznam a '
-        'nástroje, kód aplikácie sa nemení) čaká na PR, PR #344 je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 '
-        '(zápis K61, opravy A a E2E do zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva '
-        'e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR '
-        '#337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie '
-        'agenta a zápis do zoznamu), PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je '
-        'vetva 208, PR #332 je K59, PR #331 je vetva 207, PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR '
-        '#327 je zoznam 203, PR #326 je K58, PR #325 je zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge '
-        '`3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR '
-        '#318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR '
-        '#312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je '
-        'K48, PR #305 zoznam 192)',
+    kod='`main` `efdf136a` (po PR #345: pomocný skript zapis.py, postup `POSTUP.md` a testy, len zoznam a nástroje; PR #344 je '
+        'K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: '
+        'panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: oprava A, '
+        'nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a výber podoby), PR #338 (merge '
+        '`50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 '
+        '(merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 '
+        '(merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: '
+        'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva '
+        'K64 (zápis K62 a K63 do zoznamu; len zoznam, kód aplikácie sa nemení) čaká na PR, PR #345 je vetva 215 (pomocný skript '
+        'zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge `efdf136a`), PR #344 '
+        'je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do zoznamu, nálezy 380 a '
+        '381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), '
+        'PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), '
+        'PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie agenta a zápis do zoznamu), PR #335 je vetva 210 '
+        '(zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR #331 je vetva 207, '
+        'PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je K58, PR #325 je '
+        'zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam 200 a karta K57, '
+        'PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR #317 je K54, PR '
+        '#316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je K51, PR #310 '
+        'zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
     register='21. 10. 2026 + PR #193',
 )
 
@@ -35,6 +36,51 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('28. 11. 2026',
+      'Vetva K64, kolo pripomienok na PR #346 (CodeRabbit: 3 vlákna a 1 pripomienka mimo diffu, kontrola commitu `20c650d6` z '
+      '28. 11. 2026 o 18:06 UTC, 1 zahrnutá kontrola za hodinu; Codex: 1 vlákno P2); každá bola overená voči kódu a dátam a '
+      'všetky boli platné. (1) CodeRabbit, `register.py:74` a `ZOZNAM.md:970`: 28. 11. 2026 je dátum správy majiteľa, nie '
+      'dátum ručného testu K62; opravené v `REG_CLOSED` (OW-11), v zázname nálezu 380, v riadku OW-11 v '
+      '`docs/testing/findings-register.md` a vo vete tohto denníka („dátum testu neuvedený“; dátum testu sa doplní po '
+      'potvrdení majiteľom). (2) CodeRabbit, `ZOZNAM.md:226`: poľské tvary slova „rok“ v nálezoch 382 mali hranice 1, 2 až 4 '
+      'a 5 a viac, no poľské pravidlo ide podľa poslednej číslice (22 lata, 12 lat); pravidlá som overil nad '
+      '`Intl.PluralRules` v Node a nález 382 aj text jeho záznamu vo fronte ich teraz uvádzajú (rovnaké zjednodušenie ostalo '
+      'v `karty/K63_vysledok.md`, kandidát 1, zlúčenom v PR #344; ten súbor tu meniť nesmiem). (3) CodeRabbit, `ZOZNAM.md:79` '
+      '(mimo diffu): text vlny 2 uvádzal 380 a OW-11 medzi prácami a tvrdil, že 380 opraví K62; upravené podľa README (Ako '
+      'aktualizovať, bod 2), no čísla som neodstránil, ale označil ako hotové v K62 (PR #343), rovnako ako ten istý text '
+      'vedie ostatné hotové nálezy. (4) Codex, `fronta.py:137-138`: po označení čakajúcich položiek zlyhávali 4 testy skriptu '
+      '(750 prešlo, 4 zlyhali; potvrdené spustením); opravená len príprava testov (`bez_cakania` v `pomocky.py` a '
+      '`_bez_cakania` v `test_model_polia.py`), tvrdenia ostali, skript ani produkčné dáta sa nemenili; karta K64 zakazovala '
+      'meniť testy, robím to na výslovný pokyn majiteľa v samostatnom commite. Neriešené: dve šumové upozornenia LanguageTool '
+      '(čiarky v zátvorkách s kódom, „ako“). Ďalšia kontrola Rabbitom: netreba (všetko boli drobné nepresnosti textu a '
+      'príprava testov, opravy sú malé a overené: `build.py --check`, celá sada testov skriptu a `Intl.PluralRules`).'),
+    ('28. 11. 2026',
+      'Vetva K64 (z `main` `efdf136a`, teda po PR #345; PR vetvy K64 ešte nie je otvorený; len zoznam, kód aplikácie sa '
+      'nemení; jednorazová výnimka majiteľa z 28. 11. 2026: zápis K62 a K63 robí kolega a prvýkrát používa `zapis.py`). (1) '
+      'K62 (PR #343, merge `38971af9`, 26. 11. 2026 o 16:19 UTC; údaje z karty overené v gite a na GitHube, PR nemá vlákna '
+      'recenzie): nález 380 je HOTOVÝ, zlúčený a ručný test majiteľa prešiel (správa majiteľa k dávke K64 z 28. 11. 2026; '
+      'dátum testu neuvedený, v zázname je len dátum správy); ID z registra OW-11 je zatvorené ručne (`REG_CLOSED`, '
+      'vlna v `stav.py`, veta v `docs/testing/findings-register.md`); nález 381 ostáva voľný (R84 je splnené). (2) K63 (PR '
+      '#344, merge `6b1419d5`, 27. 11. 2026 o 14:10 UTC): pridaná karta `karty/K63.md` bez zmeny; mapovanie kolegu (agent ho '
+      'neoveroval) je zapísané ako doplnky k nálezom 262, 176, 175 a APP-03 (ten ostáva otvorený) a vo fronte s novým `preco` '
+      '(176 a 262 sú označené ako čakajúce na majiteľa); z troch kandidátov dostali číslo 382 (kľúče `skills.experience.*` s '
+      'bodkou v názve, `t()` ich nenájde) a 383 (české tvary v `sk.json`), tretí je krok 5 plánu pri 175; otázky pre '
+      'majiteľa: R85 (preklady: maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera) a R86 '
+      '(zoznam lajkujúcich: mobilný profil, cudzí profil, preklik mimo dashboardu, heuristika počtu pre text R56). Poradie '
+      'commitov: rozhodnutia a nové nálezy idú pred doplnky, aby odkazy na R85, R86, 382 a 383 boli presné čísla. (3) Fronta '
+      '(`fronta caka`): 358, 379, 359 a 372 sú označené ako čakajúce na majiteľa (pole `caka` zaviedol až PR #345), rovnako '
+      '382, 176 a 262; prvá voľná položka je 381, ďalšia voľná 383. (4) ČAKÁ NA MAJITEĽA: odpovede na R85 a R86 a zlúčenie '
+      'vetvy K64; po zlúčení majiteľ napíše, či sa začína skúška podľa `POSTUP.md`. POZNATKY O SKRIPTE (`POSTUP.md`, časť '
+      '10): cez skript prešlo 15 zápisových príkazov (`hotove`, `zlucene`, `rucny-test`, 2× `rozhodnutie`, 2× `novy` s '
+      'frontou, 2× `fronta odstran`, 2× `fronta pridaj`, 4× `fronta caka`) a `zmena`; ručne som robil OW-11 (register, vlna, '
+      '`findings-register.md`), doplnky k existujúcim nálezom (skript text nálezu nemení), karty `K63.md` a `K64.md` a po '
+      'každej ručnej úprave `build.py`; kód 1 až 3 skript nevrátil ani raz (výpisy všetkých príkazov skončili správou o '
+      'úspechu; `--na-sucho` som použil pri `hotove`, pri prvom `novy` a pri `zmena`); čísla sa neopakovali (382, 383, R85, '
+      'R86). `stav` mi stačil na štart (hlavička, počty, ďalšie voľné čísla, prvá voľná položka), no nevie, že dávka je už '
+      'zlúčená na GitHube (overil som v gite a na GitHube) a nevypisuje celú frontu s poradím (poradie 176 a 262 som čítal z '
+      '`fronta.py`). Nezvyklé miesta: text záznamu fronty (`preco`) sa nedá zmeniť priamo (odstran a pridaj na to isté '
+      'miesto), pole `rozhodnutie` pri `novy` vyžaduje už existujúce rozhodnutie (preto idú rozhodnutia prvé) a `hotove` '
+      'vyradí nález z vĺn, no ID z registra (OW-11) nechá.'),
     ('28. 11. 2026',
       'Vetva 215, štvrté kolo pripomienok na PR #345 (Codex, jedno vlákno P1, oprávnené; len docstringy, správanie kódu sa '
       'nemení). Pravidlá projektu (`.cursor/rules/svaply.mdc`, časť „Dokumentácia Python kódu“) žiadajú zmysluplný docstring '
@@ -922,11 +968,11 @@ PORADIE = [
             'natívne okná `alert()` namiesto toastov (302 je hotová v K17), recenzie (325 a 331 sú hotové v K21, 334 v K22, 336 v K24 a 326 a 327 v K18), Upozornenia a '
             'push (319 prepínač offline: kód je v K20, čaká na ručný test; 321 kategórie upozornení sú hotové (K19, K20, K23 a K25; zvyšok E2E je nález 337); 330 gulička Žiadostí pri vypnutej kategórii je hotová v K21, R39), Upozornenia '
             'na zmazaný obsah (74), Žiadosti (17), '
-            'Vyhľadávanie a Sledovania (380, OW-11, OW-14, OW-17, OW-05), mobilný onboarding nových používateľov (252), vzhľad Nástenky '
-            '(259 a 261; redizajn komentárov má schválený vzhľad (R52); delenie veľkých súborov Nástenky je hotové (nález 333: `FeedPostComments.tsx` K28 až K42, `FeedPostCard.tsx` a `FeedPostMobileDetail.tsx` K46 až K55), K40 až K43 a K45 sú hotové, K31 je zlúčená (PR #304) a podľa R59, dohody s majiteľom (20. a 21. 11. 2026) a R65 (a) sa redizajn začal až po opravách 355 a 356 v K56 (delenie `FeedPostCard.tsx` a mobilného detailu je hotové): okno na počítači (344 a 363) je od 23. 11. 2026 hotové v K57 (PR #323), text príspevku a okno detailu (357 a 364 až 367: jednotné „Viac“ a „Menej“, ponuka, portfólio a repost bez posúvania, okno len s textom v dvoch stĺpcoch) sú od 24. 11. 2026 hotové v K58 (PR #326; kód písal kolega podľa karty, R67, zmena R64) a ručný test majiteľa prešiel s jednou výhradou, počtami riadkov „Viac“ (R77, nález 373; opravené vo vetve 204, PR #328, zlúčené 25. 11. 2026); redizajn komentárov (261, K44) má schválený vzhľad (R52) aj pole na komentár a odpoveď na mobile (R75; 24. 11. 2026) a kód píše sám agent (R76; spolu s nálezmi 369 a 370 a úchytkou panela nad fotkou 343, R78) v dvoch kolách (R79): kolo 3a (plochý vzhľad podľa R52 a nálezy 343 a 369) je hotové (PR #329, 25. 11. 2026; ručný test majiteľa prešiel), kolo 3b (pole na mobile podľa R75 a nález 370) je zlúčené (vetva 206, PR #330) a jeho ručný test majiteľa neprešiel na 100 %: v paneli komentárov nad fotkou boli tri chyby (375 až 377), ktoré opravilo kolo 3c agenta (vetva 208, PR #333, zlúčené 25. 11. 2026; ručný test majiteľa prešiel, 370 a 375 až 377 sú hotové; R80); kolega urobil K59 (PR #332; ručný test prešiel okrem zvyšku 362, prekliku na profil pôvodného autora v obrazovke detailu na iPhone, ktorý opravila vetva 210, PR #335, a ručný test prešiel) a mapovanie K60 (360, 13, 70, 371 a 358; PR #336, zlúčené 26. 11. 2026; rozhodnutia majiteľa R82 a R83 sú hotové a opravy išli po jednej, R84: oprava B (K61: 371, 91 a 378; kolega, PR #338) je zlúčená a jej ručný test prešiel na 100 %, oprava A (360, 13 a 70; agent, PR #339 a #340) je zlúčená a jej ručný test prešiel bez nálezov a úpravu špecov E2E urobil Codex (PR #341); z ručného testu opravy A vznikol nález 380, panel upozornení na stránke výsledkov vyhľadávania, ktorý opraví K62); nové nálezy z ručného testu K58: 371 (hotový v K61) a 372 (označení používatelia v detaile na mobile a pri fotke nad fotkou); 338 zaseknuté načítavanie komentárov je hotové v K41, 342 zmiznutý príspevok pri odpovedi, úprave a zmazaní a 351 slučka chybových hlásení pri donačítaní komentárov a odpovedí bez internetu sú hotové v K43; 353 drobná hláška pri zastaranom zlyhaní odpovedí; 355 okno zdieľania po úprave a 356 starý lajk v detaile po obnove feedu počas lajku (z mapovania K46) sú hotové v K56; 357 (ručný test K51: repost bez „Viac“) je hotová v K58 a 358 a 359 (ručný test K51: text pri zdieľanej ponuke a portfóliu, označenia ako obyčajný text) idú po redizajne a 360 (starý spôsob zobrazenia príspevku na mobile) je hotová v oprave A (PR #339 a #340); zoznam lajkujúcich pri ponukách, portfóliu a profile 262, R20: backend je hotový v K27, vzhľad je schválený (R51 a R56) a frontend ide po etapách; úchytka panela nad fotkou 343 je hotová vo vetve 205 (R78, PR #329); okno detailu na počítači 344 a oprava komentárov v ňom 363 sú hotové v K57 (PR #323; 364 rozbalený text pod 800 px je hotový v K58); 345 a 350 sú hotové v K39 a 346 viditeľnosť nového komentára na iPhone v K40) a drobnosti zo 36, živé '
+            'Vyhľadávanie a Sledovania (380 a OW-11 sú hotové v K62, PR #343; OW-14, OW-17, OW-05), mobilný onboarding nových používateľov (252), vzhľad Nástenky '
+            '(259 a 261; redizajn komentárov má schválený vzhľad (R52); delenie veľkých súborov Nástenky je hotové (nález 333: `FeedPostComments.tsx` K28 až K42, `FeedPostCard.tsx` a `FeedPostMobileDetail.tsx` K46 až K55), K40 až K43 a K45 sú hotové, K31 je zlúčená (PR #304) a podľa R59, dohody s majiteľom (20. a 21. 11. 2026) a R65 (a) sa redizajn začal až po opravách 355 a 356 v K56 (delenie `FeedPostCard.tsx` a mobilného detailu je hotové): okno na počítači (344 a 363) je od 23. 11. 2026 hotové v K57 (PR #323), text príspevku a okno detailu (357 a 364 až 367: jednotné „Viac“ a „Menej“, ponuka, portfólio a repost bez posúvania, okno len s textom v dvoch stĺpcoch) sú od 24. 11. 2026 hotové v K58 (PR #326; kód písal kolega podľa karty, R67, zmena R64) a ručný test majiteľa prešiel s jednou výhradou, počtami riadkov „Viac“ (R77, nález 373; opravené vo vetve 204, PR #328, zlúčené 25. 11. 2026); redizajn komentárov (261, K44) má schválený vzhľad (R52) aj pole na komentár a odpoveď na mobile (R75; 24. 11. 2026) a kód píše sám agent (R76; spolu s nálezmi 369 a 370 a úchytkou panela nad fotkou 343, R78) v dvoch kolách (R79): kolo 3a (plochý vzhľad podľa R52 a nálezy 343 a 369) je hotové (PR #329, 25. 11. 2026; ručný test majiteľa prešiel), kolo 3b (pole na mobile podľa R75 a nález 370) je zlúčené (vetva 206, PR #330) a jeho ručný test majiteľa neprešiel na 100 %: v paneli komentárov nad fotkou boli tri chyby (375 až 377), ktoré opravilo kolo 3c agenta (vetva 208, PR #333, zlúčené 25. 11. 2026; ručný test majiteľa prešiel, 370 a 375 až 377 sú hotové; R80); kolega urobil K59 (PR #332; ručný test prešiel okrem zvyšku 362, prekliku na profil pôvodného autora v obrazovke detailu na iPhone, ktorý opravila vetva 210, PR #335, a ručný test prešiel) a mapovanie K60 (360, 13, 70, 371 a 358; PR #336, zlúčené 26. 11. 2026; rozhodnutia majiteľa R82 a R83 sú hotové a opravy išli po jednej, R84: oprava B (K61: 371, 91 a 378; kolega, PR #338) je zlúčená a jej ručný test prešiel na 100 %, oprava A (360, 13 a 70; agent, PR #339 a #340) je zlúčená a jej ručný test prešiel bez nálezov a úpravu špecov E2E urobil Codex (PR #341); z ručného testu opravy A vznikol nález 380, panel upozornení na stránke výsledkov vyhľadávania, ktorý opravila K62 (PR #343, zlúčené 26. 11. 2026) a jej ručný test majiteľa prešiel); nové nálezy z ručného testu K58: 371 (hotový v K61) a 372 (označení používatelia v detaile na mobile a pri fotke nad fotkou); 338 zaseknuté načítavanie komentárov je hotové v K41, 342 zmiznutý príspevok pri odpovedi, úprave a zmazaní a 351 slučka chybových hlásení pri donačítaní komentárov a odpovedí bez internetu sú hotové v K43; 353 drobná hláška pri zastaranom zlyhaní odpovedí; 355 okno zdieľania po úprave a 356 starý lajk v detaile po obnove feedu počas lajku (z mapovania K46) sú hotové v K56; 357 (ručný test K51: repost bez „Viac“) je hotová v K58 a 358 a 359 (ručný test K51: text pri zdieľanej ponuke a portfóliu, označenia ako obyčajný text) idú po redizajne a 360 (starý spôsob zobrazenia príspevku na mobile) je hotová v oprave A (PR #339 a #340); zoznam lajkujúcich pri ponukách, portfóliu a profile 262, R20: backend je hotový v K27, vzhľad je schválený (R51 a R56) a frontend ide po etapách; úchytka panela nad fotkou 343 je hotová vo vetve 205 (R78, PR #329); okno detailu na počítači 344 a oprava komentárov v ňom 363 sú hotové v K57 (PR #323; 364 rozbalený text pod 800 px je hotový v K58); 345 a 350 sú hotové v K39 a 346 viditeľnosť nového komentára na iPhone v K40) a drobnosti zo 36, živé '
             'overenie N16, RET-01..03 a ručný test VoiceOverom (294)',
          preco='To uvidí každý nový používateľ hneď prvý deň. Overenia (N16, RET-01..03, 294) sa dajú robiť už teraz na Railway a na iPhone.',
-         polozky=['14', '174', '283', '284', '285', '287', '288', '289', '81', '272', '92', '207', '319', '262', '353', '358', '359', '74', '17', '380', 'OW-11', 'OW-14', 'OW-17', 'OW-05', '252', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
+         polozky=['14', '174', '283', '284', '285', '287', '288', '289', '81', '272', '92', '207', '319', '262', '353', '358', '359', '74', '17', 'OW-14', 'OW-17', 'OW-05', '252', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
     dict(vlna='3 – texty a súkromie',
          co='175, 176, 204, APP-03 a 186 (R2: všetkých šesť jazykov pred štartom; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer), 348 (osirotená recenzia '
             'neaktívneho hodnoteného používateľa) a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30',

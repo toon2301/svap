@@ -7,7 +7,7 @@ a celé scenáre v `test_celok.py` a `test_postupnost.py`.
 import pytest
 
 from conftest import suhrn
-from pomocky import (NEBEZPECNY_TEXT, build, hotove_vstup, nalez_mimo_fronty, nalez_vo_fronte_a_vlne, nezodpovedane_rozhodnutie_v_stav_py,
+from pomocky import (NEBEZPECNY_TEXT, bez_cakania, build, hotove_vstup, nalez_mimo_fronty, nalez_vo_fronte_a_vlne, nezodpovedane_rozhodnutie_v_stav_py,
                      novy_vstup, ok, pridaj_vstup, rozhodnutie_vstup, volny_nalez)
 
 
@@ -26,6 +26,7 @@ def test_stav_vypise_prehlad_a_nic_nezmeni(kopia):
 
 def test_stav_ukaze_cakanie_na_majitela_a_ako_prva_volna_dalsiu_polozku(kopia):
     """Keď prvá položka fronty čaká na majiteľa, `stav` to uvedie a ako prvú voľnú ukáže druhú položku."""
+    bez_cakania(kopia)  # živé dáta už majú čakajúce položky; test potrebuje druhú položku voľnú
     u = kopia.udaje()
     prvy, druhy = u['fronta'][:2]
     ok(kopia, 'fronta', 'caka', prvy, '--kto', 'majiteľ', '--text', 'schváliť vzhľad')

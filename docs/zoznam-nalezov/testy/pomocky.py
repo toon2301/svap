@@ -75,6 +75,13 @@ def pridaj_vstup(n, **zmeny):
     return vstup
 
 
+def bez_cakania(kopia):
+    """Zruší v kópii čakanie všetkých položiek fronty (`fronta volne`): živé dáta majú čakajúce položky a testy, ktoré
+    predpokladajú voľné pozície na začiatku fronty, tak začínajú zo známeho stavu (nezávisia od toho, kto práve na čo čaká)."""
+    for n in kopia.vyhodnot('[z["n"] for z in fronta.FRONTA if z.get("caka")]'):
+        ok(kopia, 'fronta', 'volne', n)
+
+
 def otazka_pre_majitela(kopia):
     """Zapíše do kópie vlastnú nezodpovedanú otázku (`rozhodnutie` bez odpovede) a vráti jej `R<n>`: testy tak nezávisia od toho,
     ktoré rozhodnutia majiteľ v živých dátach zatiaľ nezodpovedal."""

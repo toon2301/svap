@@ -5,4 +5,46 @@ Rovnaký tvar ako `rozhodnutia_k46.py`. Číslo `R<n>` pridelí skript ako ďal�
 """
 
 DECISIONS_ZAZNAMY = [
+    dict(id='R85', tema='Preklady do šiestich jazykov: maďarský pojem Žiadostí, výnimky z pravidla 500 riadkov, nemecký katalóg a text zo '
+              'servera (176, 175, APP-03, 382)',
+         otazka='Mapovanie K63 (`karty/K63_vysledok.md`, skupina B) potrebuje štyri rozhodnutia, kým sa začne kód. (i) Maďarský pojem '
+                'pre sekciu Žiadosti: jeden výraz „Kérések“ (používa ho už nadpis stránky `requests.title`, v ľavom menu je '
+                '„Kérelmek“); zjednotiť všetkých 7 hodnôt, alebo len ľavé menu a nastavenia upozornení a štyri hlášky o žiadostiach o '
+                'správu v Správach (`messages.*`) nechať s odlišným slovom (mohlo byť zámerné)? V maďarčine „Kérés“ navyše znamená aj '
+                'Dopyt (`create.request`) a Požiadať (`requests.request`). (ii) Výnimky z pravidla 500 riadkov (alebo najprv delenie '
+                'súboru): `app/search/page.tsx` (648 r., asi 15 riadkov: štítky kariet, nadpisy, tlačidlá „Zobraziť viac“, „Žiadne '
+                'ponuky.“, náhradné meno; APP-03), `RequestsDesktop.tsx` (646 r.) a `RequestsMobile.tsx` (706 r.) (po asi 14 riadkoch: '
+                'zloženie chyby recenzie nahradiť existujúcim `getFieldErrorMessage`; 175) a `OfferReviewsView.tsx` (683 r., 3 až 5 '
+                'riadkov; nález 382); bez výnimky ostanú tieto miesta slovenské. (iii) Nemecký katalóg `skillsCatalog`: vo vzorke je 30 '
+                'zo 40 hodnôt slovenský text (odhad asi 230 zo 305 názvov): preložiť pred štartom (po úplnom roztriedení všetkých 305 '
+                'hodnôt), alebo až po štarte? (iv) Text zo servera pri 175: backend posiela chyby recenzií vždy po slovensky bez ohľadu '
+                'na jazyk rozhrania (sonda, 18 odpovedí); ponechať ho (oprava 175 odstráni len anglickú hlášku knižnice), alebo zaviesť '
+                'kódy chýb a ich preklady (samostatná práca na backende)?',
+         odporucanie='(i) Jeden výraz „Kérések“ pre ľavé menu, záložku a nastavenia; štyri hlášky v Správach nech posúdi rodený hovorca '
+                    '(žiadosť o správu môže mať vlastné slovo). (ii) Schváliť výnimky na uvedené malé zásahy: každá s novým súborom testov '
+                    'a počtom riadkov v commite; delenie štyroch veľkých súborov je podstatne väčšia práca (TECH) a zmeny sú malé. (iii) '
+                    'Nemecký katalóg preložiť pred štartom, ak je nemčina jazykom štartu (R2: všetkých šesť jazykov), a to až po krokoch 2 '
+                    'až 6 plánu; je to najväčšia časť (M až L). (iv) Ponechať slovenský text servera pri 175 a kódy chýb založiť ako '
+                    'samostatný nález po štarte.',
+         kedy='Od prác na nálezoch 176, 175, APP-03 a 382 (kroky 4, 5 a 7 plánu v `karty/K63_vysledok.md`, skupina B (f)); kontrola '
+              'kvality (krok 2) a preklady okrem maďarského pojmu (krok 6) odpoveď nepotrebujú.'),
+    dict(id='R86', tema='Zoznam lajkujúcich mimo Nástenky, etapa A: mobilný profil, cudzí profil, preklik na profil mimo dashboardu a text pri '
+              'skrytých lajkujúcich (262)',
+         otazka='Mapovanie K63 (`karty/K63_vysledok.md`, skupina A) potrebuje štyri rozhodnutia pred kódom etapy A. Vzhľad je schválený '
+                '(R51 a R56) a nemení sa (R49). (i) Mobilný profil: `ProfileMobileView.tsx` má 768 riadkov a riadok s čiarami '
+                '(r.403-428) sa má pri nule lajkov skryť celý; bublinka v mobilnom profile preto potrebuje výnimku z pravidla 500 '
+                'riadkov (asi 26 riadkov, blok nahradí nový komponent), alebo najprv rozdelenie súboru, alebo etapu A bez mobilného '
+                'profilu. (ii) Cudzí profil: R51 hovorí o bubline len pri vlastnom profile (tlačidlo lajku na cudzom profile ostáva '
+                'bezo zmeny), hoci backend dovolí prihlásenému pozrieť zoznam lajkov aj cudzieho profilu; má to tak ostať? (iii) '
+                'Preklik na profil mimo dashboardu: dialóg dnes otvára profil okennou udalosťou `goToUserProfile`, ktorú počúva len '
+                'dashboard, takže na stránke výsledkov (`/search`) by klik na človeka v zozname z karty ponuky nič neurobil; otvoriť '
+                'profil vo výsledkoch (`openUserProfileFromSearch`), alebo bublinku mimo dashboardu nepridať (nález 256 sa tým '
+                'nerieši)? (iv) Text R56: odpoveď zoznamu nenesie počet, takže „všetci lajkujúci sú skrytí“ sa pozná len z počtu lajkov '
+                'na karte (`expectedCount`), ktorý môže byť o chvíľu zastaraný; stačí táto heuristika?',
+         odporucanie='(i) Výnimka na asi 26 riadkov (menší zásah než delenie, zmenu chráni test); ak ju majiteľ nechce, etapa A najprv bez '
+                    'mobilného profilu. (ii) Ponechať bez bubliny na cudzom profile, ako hovorí R51. (iii) Otvoriť profil vo výsledkoch '
+                    '(`openUserProfileFromSearch`, ako pri `SearchUsersResults.tsx`). (iv) Heuristika stačí: pri zastaranom počte sa '
+                    'namiesto textu R56 ukáže „Zatiaľ nikto.“ alebo naopak, nič iné sa nestane.',
+         kedy='Od kroku A1 etapy A (`karty/K63_vysledok.md`, skupina A (f)): (iii) a (iv) určujú dialóg a `onOpenProfile` (A1, A2), '
+              '(i) a (ii) profil (A4).'),
 ]

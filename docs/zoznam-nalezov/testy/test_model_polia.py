@@ -221,9 +221,19 @@ def _patchni_frontu(monkeypatch, uprav):
     return nova
 
 
+def _bez_cakania(f):
+    """Zruší čakanie všetkým záznamom fronty `f`: živé dáta ho môžu mať a test potrebuje známy začiatok (jedno čakanie)."""
+    for z in f:
+        z.pop('caka', None)
+
+
 def test_dokument_ukaze_cakanie_na_majitela_a_prvu_volnu_polozku(monkeypatch):
     """Keď prvá položka fronty čaká na majiteľa, dokument ukáže dôvod, počet čakajúcich a ako prvú voľnú druhú položku."""
-    nova = _patchni_frontu(monkeypatch, lambda f: f[0].update(caka=('majiteľ', 'overiť na produkcii')))
+    def prva_caka(f):
+        """Zruší všetky čakania a nastaví čakanie len prvému záznamu."""
+        _bez_cakania(f)
+        f[0].update(caka=('majiteľ', 'overiť na produkcii'))
+    nova = _patchni_frontu(monkeypatch, prva_caka)
     text = vystup.zostav_dokument(model.zostav_model())
     assert 'čaká na majiteľa: overiť na produkcii' in text
     assert 'prvý voľný v poradí: č. %s' % nova[1]['n'] in text

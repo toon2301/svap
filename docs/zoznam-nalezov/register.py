@@ -13,7 +13,6 @@ REG_ITEMS = [
     dict(id='OW-05', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Vstup do výsledkov Sledovaní v iOS PWA chýba (v Safari prešlo).', note='Súvisí s plánom mobilných výsledkov.', dec='ROZHODNUTIE R6'),
     dict(id='OW-06', bucket=P, imp=V, eff=ES, pkg='Produkčná odolnosť aplikácie', what='Overiť produkčné CORS domény (varovanie o záložných doménach).', note='Rieši sa pri nasadení (N5); potvrdený bezpečnostný problém = okamžitá oprava.', dec=None),
     dict(id='OW-07', bucket=P, imp=V, eff=ES, pkg='Produkčná odolnosť aplikácie', what='Overiť skutočné vypršanie prihlásenia (staré výsledky nesmú byť prístupné).', note='Povinný test; potvrdený únik = hneď.', dec=None),
-    dict(id='OW-11', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Rozloženie `/search` nemá obsluhu Správ, Upozornení a Štatistík: kliknutie v ľavom menu nič nerobí.', note='Pre používateľa je to „rozbité“ menu na stránke vyhľadávania; rozsah dohodnúť.', dec=None),
     dict(id='OW-14', bucket=P, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania', what='Otváracie hodiny pri firemnej ponuke vo výsledkoch sú nefunkčné (tlačidlo bez obsluhy).', note='Buď doplniť popover, alebo ovládač nezobraziť.', dec='ROZHODNUTIE R5'),
     dict(id='OW-17', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Desktop vyhľadávanie: otvorený panel pohltí prvý klik na otočenie karty.', note='Potvrdené na Railway; každý desktopový používateľ s otvoreným panelom to zažije.', dec=None),
     dict(id='RET-01', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='iPhone: zapamätaný text nad systémovou lištou pri „Cena od“ (M13).', note='Odložené manuálne overenie.', dec=None),
@@ -24,7 +23,19 @@ REG_ITEMS = [
               '`OfferWatchSettingsMobileHost.openState` (14), Jest nekončí (15), vlákno registračného e-mailu v SQLite testoch (16), '
               'dlhšie živé E2E skončili pred overením (18).',
          note='Spolu s 31 (nález 179 je hotový vo vetve 161). Bez diagnostiky ich neoznačovať za opravené; ak CI blokuje nasadenie, treba ich stabilizovať.', dec=None),
-    dict(id='APP-03', bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky', what='Záložky a tlačidlá vyhľadávania (Všetko / Ľudia / Ponuky, Zobraziť viac / všetko) sú slovenské literály, nie `t()`.', note='Súčasť 176; ak štart nie je viacjazyčný, môže počkať (R2).', dec='ROZHODNUTIE R2'),
+    dict(id='APP-03', bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky', what='Záložky a tlačidlá vyhľadávania (Všetko / Ľudia / Ponuky, Zobraziť viac / všetko) sú slovenské literály, nie `t()`.', note='Súčasť 176; ak štart nie je viacjazyčný, môže počkať (R2). '
+          'Doplnok 28. 11. 2026 (K63, PR #344, kolega; agent ho neoveroval): ZMAPOVANÉ (`karty/K63_vysledok.md`, skupina B (c); '
+          'parser TypeScriptu nad `frontend/src`, nič sa nemenilo). Slovenských literálov mimo `t()` v JSX (text a atribúty '
+          '`placeholder`, `aria-label`, `title`, `alt`) je 105 miest v 41 súboroch (95 s diakritikou a 10 bez nej; tabuľka v '
+          'prílohe 2), nie 4 riadky z karty: `app/search/page.tsx` (648 r., TECH) má 9 miest (r.377-379, 492, 504, 555, 568, 593, '
+          '623), `SearchResults.tsx` (391 r.) 2, `SearchUsersResults.tsx` (243 r.) 3, `SearchOffersTab.tsx` (247 r.) 1 a '
+          '`FilterChips.tsx` (85 r.) 1; ďalej `ResetPasswordClient.tsx` 12, `verify-email/page.tsx` 6, `ErrorBoundary.tsx` 5 a '
+          'formuláre úpravy profilu. Súbory nad 500 r.: `app/search/page.tsx` 9 miest, `ProfileOffersSection.tsx` 3, '
+          '`ProfileOffersMobileSection.tsx` 2, `ProfileMobileView.tsx` 1, `SkillsModuleRouter.tsx` 1; pri `app/search/page.tsx` '
+          'sa bez zmeny súboru obísť nedá (výnimka asi 15 riadkov alebo najprv delenie; R85 (ii)). Nových kľúčov je asi 9 krát 6 '
+          'jazykov; „Všetko“ = `search.offerTypeAll`, „Používateľ“ = `requests.userFallback`. Viditeľné slovenské hlášky mimo JSX '
+          'sken nechytá (215 miest mimo dátových súborov, netriedené). Ostáva OTVORENÝ a je krok 4 plánu pri 176.',
+         dec='ROZHODNUTIE R2'),
     # otvorené, PO
     dict(id='OW-08', bucket=A, imp=N, eff=ES, pkg='Nástroje a testy', what='Upratať historické testovacie dáta v Railway (karta ID 165 sa nemaže).', note='Na novej, čistej databáze odpadá.', dec=None),
     dict(id='OW-09', bucket=A, imp=N, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Poškodený kurzor a neexistujúce sledovanie sa na frontende nerozlišujú.', note='Samostatné mapovanie; nie bezpečnostný problém.', dec=None),
@@ -60,6 +71,7 @@ REG_CLOSED = {
     'OW-03': 'PR #175; manuálne a review uzavreté (15. 10.)',
     'OW-04': 'PR #174; manuálne PASS',
     'OW-10': 'PR #172; manuálne a review uzavreté (14. 10.)',
+    'OW-11': 'PR #343 (K62, nález 380); ručný test majiteľa prešiel (správa majiteľa 28. 11. 2026); dátum testu neuvedený',
     'OW-12': 'PR #172; manuálne a review uzavreté',
     'OW-13': 'PR #172; manuálne a review uzavreté',
     'OW-15': 'PR #175; manuálne a review uzavreté (15. 10.)',

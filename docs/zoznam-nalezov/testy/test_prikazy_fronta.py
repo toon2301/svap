@@ -3,7 +3,7 @@
 import pytest
 
 from conftest import suhrn
-from pomocky import NEBEZPECNY_TEXT, hotove_vstup, nalez_mimo_fronty, novy_vstup, ok, pridaj_vstup, rozhodnutie_vstup, volny_nalez
+from pomocky import NEBEZPECNY_TEXT, bez_cakania, hotove_vstup, nalez_mimo_fronty, novy_vstup, ok, pridaj_vstup, rozhodnutie_vstup, volny_nalez
 
 
 def test_fronta_pridaj_vlozi_na_zadane_poradie_a_bez_poradia_na_koniec(kopia):
@@ -55,6 +55,7 @@ def test_fronta_caka_a_volne_vratia_subor_do_povodneho_stavu_bajt_po_bajte(kopia
     """`fronta caka` zapíše čakanie (aj s apostrofom a zvislítkom) a `fronta volne` ho odstráni tak, že `fronta.py` je znova
     rovnaký
     bajt po bajte; platí pre dva rôzne záznamy."""
+    bez_cakania(kopia)  # živé dáta už majú čakajúce položky; `pred` má byť stav bez čakania, nie so živým čakaním
     u = kopia.udaje()
     pred = kopia.text('fronta.py')
     for n in (u['fronta'][0], u['fronta'][3]):
@@ -80,6 +81,7 @@ def test_fronta_caka_pre_codexa_a_zmena_textu_cakania(kopia):
 def test_fronta_po_nastavi_a_zrusi_zavislosti_bajt_po_bajte(kopia):
     """`fronta po` nastaví závislosť (vo `stav` sa objaví „čaká na dokončenie“); tá istá s nadbytočnými medzerami je „Bez zmeny“
     a prázdne `--po` ju zruší tak, že je `fronta.py` rovnaký bajt po bajte."""
+    bez_cakania(kopia)  # čakajúca položka sa vo `stav` uvádza ako „čaká na majiteľa“, nie „čaká na dokončenie“
     u = kopia.udaje()
     prva, druha = u['fronta'][:2]
     pred = kopia.text('fronta.py')

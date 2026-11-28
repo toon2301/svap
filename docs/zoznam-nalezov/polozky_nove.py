@@ -24,7 +24,23 @@ NEW_ITEMS = [
               'odobratí z obľúbených a surová správa sa nikdy nezobrazí (pred opravou sa pri výpadku siete ukázalo „Network Error“).',
          note='Ostáva časť v Spoluprácach: oba súbory majú nad 500 riadkov (`RequestsDesktop.tsx` 646, `RequestsMobile.tsx` 706), takže '
               'zmena vyžaduje delenie súboru alebo výnimku od majiteľa; pomocník `profileActionErrorMessage` je pripravený. Neoverené: '
-              'či backend niekde posiela anglické `detail` texty (DRF). Záložné texty v Obľúbených bez diakritiky: nález 281.',
+              'či backend niekde posiela anglické `detail` texty (DRF). Záložné texty v Obľúbených bez diakritiky: nález 281. '
+              'Doplnok 28. 11. 2026 (K63, PR #344, kolega; agent ho neoveroval): ZMAPOVANÉ (`karty/K63_vysledok.md`, skupina B (d)). '
+              '`apiError.message` sa v Spoluprácach ukáže pri zlyhaní `POST` recenzie v automatickom okne po dokončení spolupráce, '
+              'keď server neposlal chybu v poliach `error`, `rating`, `pros`, `cons` ani `text`: pri výpadku siete („Network Error“), '
+              'pri 5xx a pri odpovediach len s `detail` (`RequestsDesktop.tsx:625-637`, `RequestsMobile.tsx:690-700`; okná '
+              '`AddReviewModalDesktop.tsx:140-141` a `AddReviewModalMobile.tsx:143-144`). Sonda backendu (6 scenárov krát '
+              '`Accept-Language` sk, en, cs = 18 odpovedí; bez výpisu textov): všetky texty chýb sú slovenské nezávisle od hlavičky, '
+              'anglické sú len hlášky knižnice axios. KARTA NESEDÍ: `profileActionErrorMessage` nie je správny pomocník (číta len '
+              '`error` a `detail`); správny je `getFieldErrorMessage(error, fallback)` z `lib/apiError.ts:79`, ktorý už používa '
+              '`OfferReviewsView.tsx` (oprava 336, K24) a nikdy nevracia `message` knižnice; `reviews.addReviewFailed` existuje v 6 '
+              'jazykoch. OPRAVA: v oboch `Requests*` nahradiť zloženie jedným volaním (646 a 706 r., TECH: výnimka asi 14 riadkov '
+              'alebo delenie) a v oboch oknách recenzie nahradiť slovenský literál (339 a 355 r.); nový súbor testov podľa vzoru '
+              '`OfferReviewsView.submitError.test.tsx`. Súvisí: pevná hláška „Prosím, vyber hodnotenie (hviezdičky).“ v 5 súboroch '
+              'bez kľúča (`AddReviewModalDesktop.tsx:123`, `AddReviewModalMobile.tsx:126`, `OfferReviewsView.tsx:616`, '
+              '`RequestsDesktop.tsx:603`, `RequestsMobile.tsx:677`) ide ako krok 5 plánu pri 176, bez samostatného čísla. Slovenský '
+              'text servera v iných jazykoch ostáva (kódy chýb sú samostatná práca; R85 (iv)). ČAKÁ NA MAJITEĽA: R85 (ii) výnimky z '
+              'pravidla 500 riadkov a (iv) text zo servera.',
          dec=None, src='vetva 138, čiastočne K7'),
     dict(n=176, bucket=P, imp=S_, eff=EL, pkg='Preklady a hlášky',
          what='Zvyšné slovenské kópie v češtine a poľštine (a jedna v nemčine). V profile a vyhľadávaní je to asi 30 hodnôt v češtine a 14 v '
@@ -46,7 +62,22 @@ NEW_ITEMS = [
               'Doplnok 13. 11. 2026 (kolega, K21): maďarský preklad pomenúva sekciu Žiadosti nejednotne: `navigation.requests` je '
               '„Kérelmek“ a `requests.title` (nadpis stránky) je „Kérések“ (`frontend/messages/hu.json`); pri mapovaní po jazykoch '
               'treba zvoliť jeden výraz a rovnaký použiť aj v novej vete opisu hlavného vypínača (`notifications.turnOffAllDesc`, '
-              'nález 330), ktorá dnes používa „Kérelmek“.',
+              'nález 330), ktorá dnes používa „Kérelmek“. '
+              'Doplnok 28. 11. 2026 (K63, PR #344, kolega; agent ho neoveroval): ZMAPOVANÉ (`karty/K63_vysledok.md`, skupina B, body '
+              '(a) až (g); skripty nad `messages/*.json` a sondy v kópii mimo repozitára). ČÍSLA KARTY SA ZREPRODUKOVALI (4 433 '
+              'kľúčov; zhody mimo katalógu cs 249, pl 113, de 27, hu 21, en 58), no rozdelenie je iné: legitímne rovnaké cs 136, pl '
+              '56, en 35, de 24, hu 20; nepreložený slovenský text cs 112, pl 57, en 23, de 3; poľština bez diakritiky je 53 kľúčov '
+              '(presnejšia metóda, nie heuristika s 27); slovenské písmená cs 29 a pl 19; návrhy prekladov sú v '
+              '`karty/K63_preklady.md` (257 riadkov). KARTA NESEDÍ: (1) v `skillsCatalog` platia „technické názvy“ pre cs, hu a en, '
+              'pre nemčinu nie (vo vzorke 40 kľúčov je 30 slovenských; odhad asi 230 zo 305; pl asi 16 zo 105); (2) '
+              '`check:missing-translations` už je v CI (`deploy.yml:43-45`, K13), no nechytí slovenskú kópiu ani slovenské písmená '
+              '(návrh: `check-translation-quality.ts` a jeden krok v `deploy.yml`); (3) maďarské Žiadosti: návrh „Kérések“ (7 hodnôt '
+              's „Kérelmek“, štyri z nich o žiadostiach o správu). NOVÉ NÁLEZY: 382 (kľúče `skills.experience.*` s bodkou v názve, '
+              '`t()` ich nenájde) a 383 (české tvary v `sk.json`). KROKY (každý samostatný commit): 1 rozhodnutia majiteľa; 2 '
+              'kontrola kvality prekladov; 3 kľúče s bodkou (382); 4 APP-03 vyhľadávanie (asi 9 nových kľúčov; `app/search/page.tsx`, '
+              '648 r., potrebuje výnimku); 5 hlášky recenzií a 175; 6 preklady po jazykoch podľa `K63_preklady.md`; 7 nemecký katalóg '
+              '(najprv úplné roztriedenie 305 hodnôt). E2E: špecy so slovenským textom bez `appLocale` závisia od jazyka behu. ČAKÁ '
+              'NA MAJITEĽA: R85 (maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175).',
          dec='ROZHODNUTIE R2', src='vetva 138'),
     dict(n=180, bucket=P, imp=S_, eff=EM, pkg='iPhone a WebSocket',
          what='Upozornenia: na iPhone sa občas preruší WebSocket (kód 1006); na diagnostiku treba logy servera.',
