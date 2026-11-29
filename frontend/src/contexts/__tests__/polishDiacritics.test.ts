@@ -6,6 +6,8 @@ import pl from '../../../messages/pl.json';
  * ktorákoľvek hodnota vráti k tvaru bez diakritiky alebo sa zmení bez vedomia. Päť z nich (`requests.chatProfileRedirectHint`,
  * `skills.savingOfferLong`, `skills.uploadingPhotosLong`, `skills.deletingPhotosLong`, `profile.nameSaveFailed`) má iný alebo kratší
  * význam než slovenský originál; doplnená je len diakritika a dnešný poľský význam ostáva (zosúladenie je otvorené rozhodnutie).
+ * Text `messages.deletedPreviewSelf` je podľa pripomienky CodeRabbitu k PR #349 zosúladený so slovenčinou: uvádza, že správu odstránil
+ * používateľ („Wiadomość usunięta przez Ciebie“), nie bezpodmetové „Usunięto Twoją wiadomość“, ktoré to nehovorilo.
  */
 
 const OPRAVENE: ReadonlyArray<readonly [string, string]> = [
@@ -27,7 +29,7 @@ const OPRAVENE: ReadonlyArray<readonly [string, string]> = [
   ['messages.loadFailed', 'Nie udało się załadować wiadomości. Spróbuj ponownie.'],
   ['messages.loadRateLimited', 'Ładujesz wiadomości zbyt szybko. Poczekaj chwilę.'],
   ['messages.deleted', 'Wiadomość została usunięta'],
-  ['messages.deletedPreviewSelf', 'Usunięto Twoją wiadomość'],
+  ['messages.deletedPreviewSelf', 'Wiadomość usunięta przez Ciebie'],
   ['messages.deletedPreviewOther', 'Wiadomość usunięta przez {name}'],
   ['messages.scrollToBottom', 'Przejdź do najnowszych wiadomości'],
   ['messages.send', 'Wyślij'],

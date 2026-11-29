@@ -378,7 +378,7 @@
     "loadFailed": "Nie udało się załadować wiadomości. Spróbuj ponownie.",
     "loadRateLimited": "Ładujesz wiadomości zbyt szybko. Poczekaj chwilę.",
     "deleted": "Wiadomość została usunięta",
-    "deletedPreviewSelf": "Usunięto Twoją wiadomość",
+    "deletedPreviewSelf": "Wiadomość usunięta przez Ciebie",
     "deletedPreviewOther": "Wiadomość usunięta przez {name}",
     "seen": "Przeczytano",
     "scrollToBottom": "Przejdź do najnowszych wiadomości",
