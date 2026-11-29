@@ -81,6 +81,24 @@ DONE_SINCE_ZAZNAMY = [
               'žiadny (`frontend/e2e/**` nehľadá „Súvisiaca ponuka“ ani „Chcem pomôcť“, `subcategory` používajú len špecy sledovaní '
               'ponúk s uloženým identifikátorom a v slovenčine sa zobrazenie mení len pri šiestich podkategóriách, ktorých hodnota v '
               '`sk.json` sa líši od uloženej).'),
+    dict(n=382, vetva='K66', pr='#349', zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K66, časť B: vetva K66-B, PR #349, čaká na zlúčenie; commit `63dd8276` v rámci kroku 3 plánu 176 a s výnimkou '
+              'R85 (ii) pre `OfferReviewsView.tsx`). HLÁSENIE: mapovanie K63 (kolega); agent ho v K66 overil čítaním kódu. PRÍČINA: '
+              'kľúče `skills.experience.oneYear` a `skills.experience.years` boli vo všetkých šiestich `messages/*.json` uložené s '
+              'bodkou v názve vedľa reťazca `skills.experience`, takže ich `t()` nenašlo a dĺžka praxe na obrazovke recenzií bola v '
+              'každom jazyku slovenská (a počet sa do textu nedosadzoval). OPRAVA: blok `skills.experienceYears` s tvarmi `one`, '
+              '`few`, `many` a `other` so zástupným znakom `{{count}}` vo všetkých šiestich jazykoch (sk a cs rok / roky / rokov '
+              '(let), pl rok / lata / lat, en year / years, de Jahr / Jahre, hu év); tvar vyberá pomocník '
+              '`reviews/experienceYears.ts` podľa `Intl.PluralRules` jazyka rozhrania (poľské „22 lata“ a „25 lat“ sú správne); '
+              '`OfferReviewsView.tsx` 683 → 682 r. Po kontrole CodeRabbitu k PR #349 sa slovenský záložný text (keď chýba preklad) '
+              'vyberá podľa slovenských pravidiel, nie podľa jazyka rozhrania (poľské 22 dalo „22 roky“). OVERENIE: dva súbory testov '
+              'so slovenskými popismi (72 testov: `reviews/__tests__/experienceYears.test.ts` a '
+              '`OfferReviewsView.experienceYears.test.tsx`; pred opravou padajú) a súbor `experienceYears.slovakFallback.test.ts` '
+              '(104 testov, pred opravou padalo 14), 12 zásahov do kódu a prekladov zachytených; kontrola kvality prekladov (krok 2 '
+              'plánu 176) hlási kľúč s bodkou, ktorý `t()` nenájde, aj keď vedľa neho existuje vnorený kľúč s rovnakou cestou; `tsc`, '
+              'ESLint, `check:missing-translations`, `check:used-translation-keys` a celý Jest bez pádu. RUČNÝ TEST: manuál, krok 12 '
+              '„Len po dávke K66“, odrážka o dĺžke praxe (majiteľ po nasadení). Dopad na E2E: žiadny (`grep` v `frontend/e2e` '
+              'nenašiel text o dĺžke praxe).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -43,6 +43,22 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('29. 11. 2026',
+      'Oprava podľa CodeRabbitu k PR #349 (vetva K66-B, časť vetvy K66; stav vetvy `37bb5dce`): päť pripomienok a jeden '
+      'nitpick, všetky oprávnené (overené voči kódu vo vetve K66-B; pri štvrtej a piatej padal nový test pred opravou). (1) a '
+      '(2) ZOZNAM: nález 382 je v kóde opravený (commit `63dd8276`), no ostával otvorený a vo fronte ako prvá voľná úloha, a '
+      'texty položky 176 vo fronte stále hovorili „Čaká na R85“ a „kód nemeň“, hoci R85 je zodpovedané 29. 11. 2026. 382 je '
+      'presunutý do hotových cez `zapis.py hotove` (vetva K66, PR #349, ručný test `caka`; skript ho sám odstránil z fronty a '
+      'z vĺn), text položky 176 je nahradený cez `fronta odstran` a `fronta pridaj` (hotové kroky 1, 2, 3, 6 a 7, ostávajú '
+      'kroky 4 a 5); historické záznamy čakania ostali. (3) KÓD: poľské `messages.deletedPreviewSelf` uvádza aktéra '
+      '(„Wiadomość usunięta przez Ciebie“; predtým bezpodmetové „Usunięto Twoją wiadomość“). (4) KÓD: kontrola kvality '
+      'prekladov nájde plochý kľúč s bodkou aj vedľa vnoreného kľúča s rovnakou cestou (`findUnreachableKeys` prechádza '
+      'pôvodnú štruktúru slovníka, nie cesty zlúčené bodkou). (5) KÓD: slovenský záložný text dĺžky praxe sa vyberá podľa '
+      'slovenských pravidiel (poľské 22 dalo „22 roky“). (6) TEST: zmena jazyka sa overuje na už vykreslenej obrazovke; starý '
+      'test zásah (chýbajúci `locale` v závislostiach `useMemo`) nezachytil, nový áno. Každá oprava je samostatný commit s '
+      'novým súborom testov a so zásahmi do kódu (9 zásahov, všetky zachytené). Manuál ručných testov: nová odrážka o dĺžke '
+      'praxe v kroku 12. Zápis cez skript skončil kódom 0 pri všetkých príkazoch; nové číslo nálezu ani rozhodnutia '
+      'nevzniklo.'),
+    ('29. 11. 2026',
       'Oprava podľa CodeRabbitu k PR #348 (vetva K66), nález je oprávnený: hlavička zoznamu (pole `kod`) uvádzala o vetve K66 '
       '„len zoznam, kód aplikácie sa nemení“, hoci vetva od commitov nálezov 383 a 384 mení kód aplikácie (23 súborov vo '
       '`frontend/` oproti `main` `fc66a41f`: `sk.json`, pomocník `offerCatalogLabels.ts`, osem komponentov a nové súbory '

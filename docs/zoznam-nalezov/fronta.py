@@ -152,20 +152,17 @@ FRONTA = [
                'K58).',
          caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
                    'kto píše kód určí majiteľ (R76)')),
-    dict(n='382', davka='K32',
-         co='Kľúče `skills.experience.oneYear` a `skills.experience.years` `t()` nenájde (bodka v názve kľúča): nové kľúče s tvarmi '
-            'slova „rok“ podľa pravidiel množného čísla jazyka (`Intl.PluralRules`), volanie v `OfferReviewsView.tsx` s dosadením '
-            'počtu a nový súbor testov.',
-         preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
-               'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).'),
     dict(n='176', davka='K32',
-         co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom).',
-         preco='NEJASNÉ (zmapované v K63 a dokončené v K66: `karty/K63_vysledok.md` a `karty/K66_katalog.md`; kód nemeň, kým majiteľ '
-               'nepovie). Mimo katalógu je nepreložených cs 112, pl 57 a ďalších 53 bez poľskej diakritiky, en 23, de 3 a hu 8 hodnôt '
-               '(návrhy prekladov v `karty/K63_preklady.md`); v katalógu je 245 nepreložených názvov (de 217, pl 15, en 8, hu 5, cs '
-               '0); mimo `t()` je ešte 105 JSX miest v 41 súboroch a 100 pevných textov mimo JSX v 29 súboroch; kroky 1 až 7 sú v '
-               'texte nálezov 176, 175 a APP-03. Čaká na R85 (maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo '
-               'servera pri 175). Zahŕňa 175 a APP-03; veľká práca (L), po krokoch a jazykoch.'),
+         co='Preklady: zostávajú kroky 4 a 5 plánu (pevné slovenské texty v JSX a mimo JSX po oblastiach, vrátane nálezu 175 a '
+            'APP-03); kroky 1 až 3, 6 a 7 sú hotové vo vetve K66 (časť B).',
+         preco='JASNÉ (po odpovedi majiteľa R85 z 29. 11. 2026: maďarský pojem „Kérések“; výnimky z pravidla 500 riadkov pre šesť '
+               'súborov (`app/search/page.tsx`, `RequestsDesktop.tsx`, `RequestsMobile.tsx`, `OfferReviewsView.tsx`, '
+               '`OfferReviewsMobile.tsx` a `ProfileModule.tsx`) výhradne v rámci nálezu 176, s testami a s evidenciou počtu riadkov; '
+               'všetkých 245 prekladov katalógu pred spustením a preverenie 100 pevných textov mimo JSX; chybové hlášky zo servera sú '
+               'samostatný nález 385). Hotové v K66 (časť B): krok 1 (maďarský pojem), 2 (kontrola kvality prekladov v CI), 3 (nález '
+               '382), 6 (preklady mimo katalógu: cs 143, pl 110, en 21, de 3, hu 64 hodnôt) a 7 (katalóg: de 217, pl 22, en 8, hu 6 '
+               'hodnôt). Ostáva: kroky 4 a 5 (105 JSX miest a 100 pevných textov mimo JSX po oblastiach, s nálezom 175 a APP-03; plán '
+               'je v texte nálezov 176, 175 a APP-03). Veľká práca (L), po oblastiach, každá s novým súborom testov.'),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
