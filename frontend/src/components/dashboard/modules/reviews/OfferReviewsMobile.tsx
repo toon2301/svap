@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { StarIcon, HeartIcon, ChatBubbleLeftIcon, PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartIconSolid, StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { formatReviewDate } from './reviewDate';
 import type { Offer } from '../profile/profileOffersTypes';
 import type { Review } from './ReviewCard';
 import { resolveReviewsSummary, type ReviewsStats } from './reviewsSummary';
@@ -137,7 +138,7 @@ export function OfferReviewsMobile({
   targetReviewId,
   targetOwnerResponseReviewId,
 }: OfferReviewsMobileProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [ownerResponseModalReview, setOwnerResponseModalReview] = useState<Review | null>(null);
   const [ownerResponseModalMode, setOwnerResponseModalMode] = useState<'read' | 'edit'>('read');
   const openTargetOwnerResponse = useTargetOwnerResponseModal({
@@ -198,24 +199,7 @@ export function OfferReviewsMobile({
     return '?';
   };
 
-  const formatDateOnly = (dateString: string): string => {
-    try {
-      const date = new Date(dateString);
-      const day = date.getDate();
-      const month = date.getMonth() + 1;
-      const year = date.getFullYear();
-      
-      // Názvy mesiacov v slovenčine (genitív)
-      const monthNames = [
-        'januára', 'februára', 'marca', 'apríla', 'mája', 'júna',
-        'júla', 'augusta', 'septembra', 'októbra', 'novembra', 'decembra'
-      ];
-      
-      return `${day}. ${monthNames[month - 1]} ${year}`;
-    } catch {
-      return dateString;
-    }
-  };
+  const formatDateOnly = (dateString: string): string => formatReviewDate(locale, dateString);
 
   const renderReviewStars = (rating: number) => {
     const stars = [];
