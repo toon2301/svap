@@ -234,7 +234,20 @@
     "favorites": "Obľúbené",
     "requests": "Žiadosti",
     "notifications": "Upozornenia",
-    "watches": "Sledovania"
+    "watches": "Sledovania",
+    "mobileSearch": "Hľadať",
+    "newMessagesAria": {
+      "one": "{{count}} nová správa",
+      "few": "{{count}} nové správy",
+      "many": "{{count}} nové správy",
+      "other": "{{count}} nových správ"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} nová žiadosť",
+      "few": "{{count}} nové žiadosti",
+      "many": "{{count}} nové žiadosti",
+      "other": "{{count}} nových žiadostí"
+    }
   },
   "homepage": {
     "welcome": "Víta ťa",

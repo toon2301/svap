@@ -234,7 +234,20 @@
     "favorites": "Favorites",
     "requests": "Requests",
     "notifications": "Notifications",
-    "watches": "Watches"
+    "watches": "Watches",
+    "mobileSearch": "Search",
+    "newMessagesAria": {
+      "one": "{{count}} new message",
+      "few": "{{count}} new messages",
+      "many": "{{count}} new messages",
+      "other": "{{count}} new messages"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} new request",
+      "few": "{{count}} new requests",
+      "many": "{{count}} new requests",
+      "other": "{{count}} new requests"
+    }
   },
   "homepage": {
     "welcome": "Welcome to",

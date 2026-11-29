@@ -234,7 +234,20 @@
     "favorites": "Ulubione",
     "requests": "Prośby",
     "notifications": "Powiadomienia",
-    "watches": "Obserwowane"
+    "watches": "Obserwowane",
+    "mobileSearch": "Szukaj",
+    "newMessagesAria": {
+      "one": "{{count}} nowa wiadomość",
+      "few": "{{count}} nowe wiadomości",
+      "many": "{{count}} nowych wiadomości",
+      "other": "{{count}} nowej wiadomości"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} nowa prośba",
+      "few": "{{count}} nowe prośby",
+      "many": "{{count}} nowych próśb",
+      "other": "{{count}} nowej prośby"
+    }
   },
   "homepage": {
     "welcome": "Witaj w",

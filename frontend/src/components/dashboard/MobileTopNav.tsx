@@ -7,11 +7,27 @@ import {
   ChatBubbleLeftRightIcon,
   BellIcon 
 } from '@heroicons/react/24/outline';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { pluralLabel, type PluralFallbacks } from '@/lib/pluralLabel';
 import {
   useMessagesNotifications,
   useNotificationsUnread,
   useRequestsNotifications,
 } from './contexts/RequestsNotificationsContext';
+
+/** Slovenský záložný text popisu odznaku s počtom nových správ a žiadostí, ak preklad kľúča chýba (nález 176). */
+const NEW_MESSAGES_FALLBACK: PluralFallbacks = {
+  one: '{{count}} nová správa',
+  few: '{{count}} nové správy',
+  many: '{{count}} nové správy',
+  other: '{{count}} nových správ',
+};
+const NEW_REQUESTS_FALLBACK: PluralFallbacks = {
+  one: '{{count}} nová žiadosť',
+  few: '{{count}} nové žiadosti',
+  many: '{{count}} nové žiadosti',
+  other: '{{count}} nových žiadostí',
+};
 
 interface MobileTopNavProps {
   activeItem: string;
@@ -19,15 +35,16 @@ interface MobileTopNavProps {
 }
 
 export default function MobileTopNav({ activeItem, onItemClick }: MobileTopNavProps) {
+  const { t, locale } = useLanguage();
   const { unreadCount } = useRequestsNotifications();
   const { unreadCount: messageUnreadCount } = useMessagesNotifications();
   const { unreadCount: notificationsUnreadCount } = useNotificationsUnread();
   const navItems = [
-    { id: 'home', icon: HomeIcon, label: 'Domov' },
-    { id: 'search', icon: MagnifyingGlassIcon, label: 'Hľadať' },
-    { id: 'messages', icon: ChatBubbleLeftRightIcon, label: 'Správy' },
-    { id: 'requests', icon: InboxIcon, label: 'Spolupráce' },
-    { id: 'notifications', icon: BellIcon, label: 'Upozornenia' },
+    { id: 'home', icon: HomeIcon, label: t('appError.home', 'Domov') },
+    { id: 'search', icon: MagnifyingGlassIcon, label: t('navigation.mobileSearch', 'Hľadať') },
+    { id: 'messages', icon: ChatBubbleLeftRightIcon, label: t('messages.title', 'Správy') },
+    { id: 'requests', icon: InboxIcon, label: t('requests.title', 'Spolupráce') },
+    { id: 'notifications', icon: BellIcon, label: t('navigation.notifications', 'Upozornenia') },
   ];
 
   return (
@@ -67,7 +84,7 @@ export default function MobileTopNav({ activeItem, onItemClick }: MobileTopNavPr
                 {item.id === 'messages' && activeItem !== 'messages' && messageUnreadCount > 0 && (
                   <span
                     className="absolute right-0 top-0 z-10 flex h-4 min-w-[16px] -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-rose-500 px-0.5 text-[10px] font-bold text-white ring-2 ring-white/80 dark:ring-gray-950/80"
-                    aria-label={`${messageUnreadCount} ${messageUnreadCount === 1 ? 'nová správa' : 'nové správy'}`}
+                    aria-label={pluralLabel(t, locale, 'navigation.newMessagesAria', messageUnreadCount, NEW_MESSAGES_FALLBACK)}
                   >
                     {messageUnreadCount > 99 ? '99+' : messageUnreadCount}
                   </span>
@@ -75,7 +92,7 @@ export default function MobileTopNav({ activeItem, onItemClick }: MobileTopNavPr
                 {item.id === 'requests' && unreadCount > 0 && (
                   <span
                     className="absolute right-0 top-0 z-10 flex h-4 min-w-[16px] -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-rose-500 px-0.5 text-[10px] font-bold text-white ring-2 ring-white/80 dark:ring-gray-950/80"
-                    aria-label={`${unreadCount} ${unreadCount === 1 ? 'nová žiadosť' : 'nové žiadosti'}`}
+                    aria-label={pluralLabel(t, locale, 'navigation.newRequestsAria', unreadCount, NEW_REQUESTS_FALLBACK)}
                   >
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>

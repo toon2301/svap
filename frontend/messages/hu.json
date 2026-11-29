@@ -234,7 +234,20 @@
     "favorites": "Kedvencek",
     "requests": "Kérések",
     "notifications": "Értesítések",
-    "watches": "Figyelések"
+    "watches": "Figyelések",
+    "mobileSearch": "Keresés",
+    "newMessagesAria": {
+      "one": "{{count}} új üzenet",
+      "few": "{{count}} új üzenet",
+      "many": "{{count}} új üzenet",
+      "other": "{{count}} új üzenet"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} új kérés",
+      "few": "{{count}} új kérés",
+      "many": "{{count}} új kérés",
+      "other": "{{count}} új kérés"
+    }
   },
   "homepage": {
     "welcome": "Üdvözöljük a",
