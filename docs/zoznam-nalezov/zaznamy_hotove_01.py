@@ -81,8 +81,8 @@ DONE_SINCE_ZAZNAMY = [
               'žiadny (`frontend/e2e/**` nehľadá „Súvisiaca ponuka“ ani „Chcem pomôcť“, `subcategory` používajú len špecy sledovaní '
               'ponúk s uloženým identifikátorom a v slovenčine sa zobrazenie mení len pri šiestich podkategóriách, ktorých hodnota v '
               '`sk.json` sa líši od uloženej).'),
-    dict(n=382, vetva='K66', pr='#349', zlucene=False, rucny_test='caka',
-         text='HOTOVÉ (K66, časť B: vetva K66-B, PR #349, čaká na zlúčenie; commit `63dd8276` v rámci kroku 3 plánu 176 a s výnimkou '
+    dict(n=382, vetva='K66', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K66, časť B: vetva K66-B, čaká na zlúčenie, číslo PR sa doplní pri zlúčení; commit `63dd8276` v rámci kroku 3 plánu 176 a s výnimkou '
               'R85 (ii) pre `OfferReviewsView.tsx`). HLÁSENIE: mapovanie K63 (kolega); agent ho v K66 overil čítaním kódu. PRÍČINA: '
               'kľúče `skills.experience.oneYear` a `skills.experience.years` boli vo všetkých šiestich `messages/*.json` uložené s '
               'bodkou v názve vedľa reťazca `skills.experience`, takže ich `t()` nenašlo a dĺžka praxe na obrazovke recenzií bola v '
