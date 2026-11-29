@@ -1,0 +1,87 @@
+/**
+ * Preklady názvov podkategórií (nález 176, krok 7): v jazykoch nemčine mali mnohé názvy podkategórií slovenský text („Chov psov“,
+ * „Maloobchod“, „Horolezectvo“). Test berie uložené (slovenské) identifikátory z katalógu `skillsCategories`, tak ako ich nesie ponuka, žiadosť alebo
+ * výsledok hľadania, a overuje, čo sa zobrazí v jazyku rozhrania. Očakávané texty sú zapísané výslovne (nie odvodené z katalógu), aby test zlyhal pri
+ * zmene prekladu aj pri zmene uloženého názvu, ktorý sa nesmie meniť.
+ */
+import de from '../../../../../../messages/de.json';
+import sk from '../../../../../../messages/sk.json';
+import { skillsCategories } from '@/constants/skillsCategories';
+import { offerSubcategoryLabel } from '../offerCatalogLabels';
+
+type Locale = 'sk' | 'de';
+
+const SLOVNIKY: Record<Locale, Record<string, unknown>> = {
+  sk: sk as unknown as Record<string, unknown>,
+  de: de as unknown as Record<string, unknown>,
+};
+
+/** Preklad podľa bodkovej cesty v súbore jazyka ako `t()` v `LanguageContext`; kľúč, ktorý neexistuje, vráti záložný text. */
+function prekladac(locale: Locale) {
+  return (key: string, fallback: string): string => {
+    const hodnota = key
+      .split('.')
+      .reduce<unknown>(
+        (uzol, cast) => (uzol && typeof uzol === 'object' ? (uzol as Record<string, unknown>)[cast] : undefined),
+        SLOVNIKY[locale],
+      );
+    return typeof hodnota === 'string' ? hodnota : fallback;
+  };
+}
+
+/** Jazyk, uložená kategória, uložený názov podkategórie a text, ktorý sa v tomto jazyku zobrazí. */
+const VZORKY: ReadonlyArray<readonly ['de', string, string, string]> = [
+  ['de', 'Hudba a vystúpenia', 'Balet', 'Ballett'],
+  ['de', 'Zvieratá a príroda', 'Chov psov', 'Hundezucht'],
+  ['de', 'Marketing a obchod', 'Cenotvorba', 'Preisgestaltung'],
+  ['de', 'Marketing a obchod', 'Maloobchod', 'Einzelhandel'],
+  ['de', 'Cestovanie a zážitky', 'Horolezectvo', 'Bergsteigen'],
+  ['de', 'Cestovanie a zážitky', 'Jazda na koni', 'Reiten'],
+  ['de', 'Fotografia a videografia', '360° fotografia', '360°-Fotografie'],
+  ['de', 'Fotografia a videografia', 'Black & white fotografia', 'Schwarz-Weiß-Fotografie'],
+  ['de', 'Zábava a hry', 'Hry s tvorbou obsahu (sandbox a creative mode)', 'Spiele mit Content-Erstellung (Sandbox und Creative Mode)'],
+  ['de', 'Marketing a obchod', 'A/B testovanie', 'A/B-Tests'],
+  ['de', 'Finančné a právne poradenstvo', 'Mergers & acquisitions poradenstvo', 'Beratung zu Mergers & Acquisitions'],
+  ['de', 'Cestovanie a zážitky', 'Cestovanie vlakom, autobusom, autom', 'Reisen mit Zug, Bus und Auto'],
+  ['de', 'Marketing a obchod', 'Newslettery', 'Newsletter'],
+  ['de', 'Doprava a logistika', 'Nakladanie a vykladanie tovaru', 'Be- und Entladen von Waren'],
+  ['de', 'Marketing a obchod', 'Door-to-door predaj', 'Haustürverkauf'],
+  ['de', 'Zábava a hry', 'Hranie hier pre charitu', 'Spielen für wohltätige Zwecke'],
+  ['de', 'Eventy a organizácia podujatí', 'Svadby a hostiny', 'Hochzeiten und Festessen'],
+  ['de', 'Hudba a vystúpenia', 'Booking interpretov', 'Künstler-Booking'],
+  ['de', 'Technická podpora a servis', 'Podpora pre audio a video zariadenia', 'Support für Audio- und Videogeräte'],
+  ['de', 'Psychológia a poradenstvo', 'Poradenstvo pre LGBTQ+ komunity', 'Beratung für LGBTQ+-Communities'],
+  ['de', 'Psychológia a poradenstvo', 'Work-life balance a prevencia vyhorenia', 'Work-Life-Balance und Burnout-Prävention'],
+  ['de', 'Cestovanie a zážitky', 'Kajakovanie', 'Kajakfahren'],
+  ['de', 'Zdravotná starostlivosť a first aid', 'Hygiena a dezinfekcia pri zdravotnej starostlivosti', 'Hygiene und Desinfektion in der Gesundheitsversorgung'],
+  ['de', 'Food a gastronómia', 'Tvorba menu', 'Menügestaltung'],
+  ['de', 'Zvieratá a príroda', 'Odchyt a presun zvierat', 'Einfangen und Umsiedeln von Tieren'],
+  ['de', 'Food a gastronómia', 'Zero waste varenie', 'Zero-Waste-Kochen'],
+  ['de', 'Zábava a hry', 'RPG a D&D hry', 'RPG- und D&D-Spiele'],
+];
+
+describe('názvy podkategórií v jazyku rozhrania po preklade (nález 176)', () => {
+  it.each(VZORKY)('v jazyku %s sa uložený názov z kategórie „%s“ „%s“ zobrazí ako „%s“', (locale, kategoria, nazov, zobrazeny) => {
+    expect(offerSubcategoryLabel(prekladac(locale), kategoria, nazov)).toBe(zobrazeny);
+  });
+
+  it.each(VZORKY)('v jazyku %s je uložený názov „%s“ „%s“ naozaj v katalógu a zobrazený text sa od neho líši', (locale, kategoria, nazov, zobrazeny) => {
+    expect(skillsCategories[kategoria]).toContain(nazov);
+    expect(zobrazeny).not.toBe(nazov);
+  });
+
+  it('slovenčina zobrazuje uložené názvy vzoriek bez zmeny', () => {
+    for (const [, kategoria, nazov] of VZORKY) {
+      expect(offerSubcategoryLabel(prekladac('sk'), kategoria, nazov)).toBe(nazov);
+    }
+  });
+
+  it('názov, ktorý je v dvoch kategóriách, sa preloží v oboch rovnako („Ekoturistika“)', () => {
+    const kategorie = Object.keys(skillsCategories).filter((kategoria) => skillsCategories[kategoria].includes('Ekoturistika'));
+
+    expect(kategorie).toEqual(['Zvieratá a príroda', 'Cestovanie a zážitky']);
+    for (const kategoria of kategorie) {
+      expect(offerSubcategoryLabel(prekladac('de'), kategoria, 'Ekoturistika')).toBe('Ökotourismus');
+    }
+  });
+});
