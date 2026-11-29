@@ -244,8 +244,8 @@ export function ProfileOfferCardMobile({
           </button>
           {showProfileActions && !offer.is_seeking && (
             <button
-              aria-label="Pridať recenziu"
-              title="Pridať recenziu"
+              aria-label={t('reviews.addReview', 'Pridať recenziu')}
+              title={t('reviews.addReview', 'Pridať recenziu')}
               className="p-1.5 rounded-full inline-flex items-center justify-center leading-none bg-purple-50 dark:bg-purple-900/80 dark:backdrop-blur-sm border border-purple-200 dark:border-purple-800/60 text-purple-700 dark:text-white hover:bg-purple-100 dark:hover:bg-purple-900/90 transition-colors active:scale-95"
               onClick={(e) => {
                 e.stopPropagation();

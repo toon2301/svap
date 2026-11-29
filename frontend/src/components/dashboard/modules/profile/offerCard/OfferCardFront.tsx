@@ -172,8 +172,8 @@ export function OfferCardFront({
           {!offer.is_seeking && typeof offer.id === 'number' && reviewsHref && (
             <button
               type="button"
-              aria-label="Pridať recenziu"
-              title="Pridať recenziu"
+              aria-label={t('reviews.addReview', 'Pridať recenziu')}
+              title={t('reviews.addReview', 'Pridať recenziu')}
               onClick={(e) => {
                 e.stopPropagation();
                 if (reviewsHref) {
