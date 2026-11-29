@@ -78,6 +78,8 @@ export const REMESLA_A_VYROBA: string[] = [
   'Výroba a montáž strojov na výrobu (výrobné linky)',
   'Výroba plastových komponentov (vstrekovanie, lisovanie)',
   'Výroba komerčných kuchynských a domáceho vybavenia (drez, linka)',
+  // Český tvar je uložený identifikátor (ponuky, hľadania, sledovanie ponúk) a porovnáva sa presne: nemeniť bez migrácie dát.
+  // Slovenský názov na zobrazenie je v messages/sk.json (nález 383).
   'Výroba kovových nábytkových prvkov (skříně, regály)',
   'Výroba zvukových izolácií a akustických panelov',
   'Oprava a výroba tradičných nástrojov (kroje, drevené náradie)',

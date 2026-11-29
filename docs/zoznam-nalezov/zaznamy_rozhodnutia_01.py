@@ -27,7 +27,15 @@ DECISIONS_ZAZNAMY = [
                     'až 6 plánu; je to najväčšia časť (M až L). (iv) Ponechať slovenský text servera pri 175 a kódy chýb založiť ako '
                     'samostatný nález po štarte.',
          kedy='Od prác na nálezoch 176, 175, APP-03 a 382 (kroky 4, 5 a 7 plánu v `karty/K63_vysledok.md`, skupina B (f)); kontrola '
-              'kvality (krok 2) a preklady okrem maďarského pojmu (krok 6) odpoveď nepotrebujú.'),
+              'kvality (krok 2) a preklady okrem maďarského pojmu (krok 6) odpoveď nepotrebujú.',
+         odpoved='Majiteľ 29. 11. 2026: (i) maďarský názov sekcie Žiadosti zjednotiť na „Kérések“; štyri hlášky o žiadostiach o správu v '
+                'Správach (`messages.*`) ponechať na jazykovú kontrolu. (ii) Schvaľuje výnimky z pravidla 500 riadkov pre všetkých šesť '
+                'súborov (`app/search/page.tsx`, `RequestsDesktop.tsx`, `RequestsMobile.tsx`, `OfferReviewsView.tsx`, '
+                '`OfferReviewsMobile.tsx` a `ProfileModule.tsx`) výhradne v rámci nálezu 176, s testami a s evidenciou počtu riadkov. '
+                '(iii) Dokončiť všetkých 245 prekladov katalógu pred spustením aplikácie, overiť ich správnosť, nemeniť uložené '
+                'identifikátory a preveriť aj 100 pevných slovenských textov mimo JSX. (iv) Pre chybové hlášky zo servera založiť '
+                'samostatný nález s prioritou PRED spustením; riešením budú chybové kódy prekladané vo frontende.',
+         datum='29. 11. 2026'),
     dict(id='R86', tema='Zoznam lajkujúcich mimo Nástenky, etapa A: mobilný profil, cudzí profil, preklik na profil mimo dashboardu a text pri '
               'skrytých lajkujúcich (262)',
          otazka='Mapovanie K63 (`karty/K63_vysledok.md`, skupina A) potrebuje štyri rozhodnutia pred kódom etapy A. Vzhľad je schválený '
@@ -47,4 +55,30 @@ DECISIONS_ZAZNAMY = [
                     'namiesto textu R56 ukáže „Zatiaľ nikto.“ alebo naopak, nič iné sa nestane.',
          kedy='Od kroku A1 etapy A (`karty/K63_vysledok.md`, skupina A (f)): (iii) a (iv) určujú dialóg a `onOpenProfile` (A1, A2), '
               '(i) a (ii) profil (A4).'),
+    dict(id='R87', tema='Názvy podkategórií: české tvary v slovenskom zdroji (383) a surové zobrazenie v Žiadostiach, vo výsledkoch a na '
+              'obrazovke opisu (384)',
+         otazka='Mapovanie nálezu 383 (kolo 2 skúšky, vetva K66) ukázalo, že názov podkategórie nie je len štítok, ale uložený '
+                'identifikátor: ukladá sa ako text v `OfferedSkill`, `OfferWatch` a `DashboardSkillSearchProjection`, Sledovania a '
+                'odporúčania párujú karty presnou zhodou textu a frontend overuje výber Sledovania voči konštantám. (i) Nález 383 (tri '
+                'české tvary „Daně a daňové poradenstvo“, „Věrnostné programy“ a „… skříně …“): A, len zobrazenie: opraviť tri hodnoty '
+                'v `sk.json` (kľúč sa nemení, lebo `slugifyLabel` dá pre starý aj opravený pravopis ten istý kľúč), identifikátory v '
+                'konštantách a v databáze ostanú; B, premenovať identifikátory: konštanty, `sk.json` a dátová migrácia v troch '
+                'tabuľkách (riziko: presná zhoda, unikátne obmedzenia, staré klienty); C, ponechať. (ii) Nález 384 (názov podkategórie '
+                'sa v Žiadostiach, vo výsledkoch vyhľadávania a na mobilnej obrazovke opisu ukazuje surový uložený text bez prekladu): '
+                'súbory `RequestSummaryCard.tsx` (683 r.) a `RequestDetailModal.tsx` (587 r.) sú nad limitom 500 riadkov; schváliť '
+                'výnimku na asi 3 riadky v každom (pomocník ide do nového súboru), alebo ich najprv rozdeliť, alebo opraviť len '
+                'ostatných šesť súborov (pod limitom) a Žiadosti nechať na neskôr?',
+         odporucanie='(i) A: opraviť len zobrazenie v `sk.json` (S, bez rizika pre dáta) a identifikátory ponechať s vysvetľujúcim '
+                    'komentárom v konštantách; B len ak má mať aj uložený názov slovenský pravopis (riziko je väčšie než prínos troch '
+                    'názvov); ak chcete B, najprv treba spočítať zasiahnuté riadky v produkcii (dopyt len na čítanie je v poznámke nálezu '
+                    '383). (ii) Schváliť výnimky na asi 3 riadky v oboch súboroch (nový pomocník a test v nových súboroch, počet riadkov sa '
+                    'zapíše do commitu); delenie dvoch veľkých súborov je podstatne väčšia práca (TECH) a zmena je malá.',
+         kedy='(i) Od práce na nálezoch 383 a 176 (krok 2 plánu: kontrola kvality prekladov by hlásila české písmená v `sk.json`); '
+              '(ii) od práce na nálezoch 384 (šesť súborov pod limitom sa dá robiť hneď).',
+         odpoved='Majiteľ 28. 11. 2026: (i) pri nálezoch 383 schvaľuje možnosť A (len zobrazenie: tri hodnoty v `sk.json`; '
+                'identifikátory v konštantách a v databáze ostanú); (ii) pri nálezoch 384 povoľuje výnimku z pravidla 500 riadkov pre '
+                'oba súbory Žiadostí (`RequestSummaryCard.tsx` a `RequestDetailModal.tsx`; asi 3 riadky v každom, pomocník a test v '
+                'nových súboroch). Majiteľ zároveň určil, že nálezy 383, 384 a 176 rieši agent vo vetve K66 samostatnými commitmi; pri '
+                '176 najprv dokončiť mapovanie a otázky k R85 položiť konkrétne; PR zatiaľ neotvárať.',
+         datum='28. 11. 2026'),
 ]

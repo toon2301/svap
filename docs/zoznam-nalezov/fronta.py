@@ -152,26 +152,23 @@ FRONTA = [
                'K58).',
          caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
                    'kto píše kód určí majiteľ (R76)')),
-    dict(n='382', davka='K32',
-         co='Kľúče `skills.experience.oneYear` a `skills.experience.years` `t()` nenájde (bodka v názve kľúča): nové kľúče s tvarmi '
-            'slova „rok“ podľa pravidiel množného čísla jazyka (`Intl.PluralRules`), volanie v `OfferReviewsView.tsx` s dosadením '
-            'počtu a nový súbor testov.',
-         preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
-               'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).',
-         caka=('majiteľ', 'výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx` (R85 (ii))')),
     dict(n='176', davka='K32',
-         co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom).',
-         preco='NEJASNÉ (zmapované v K63, PR #344: `karty/K63_vysledok.md`, skupina B; kód nemeň, kým majiteľ nepovie). Nepreložených '
-               'hodnôt je cs 112, pl 57 a ďalších 53 bez poľskej diakritiky, en 23, de 3 a asi 230 názvov v nemeckom katalógu, hu 8 '
-               '(návrhy prekladov v `karty/K63_preklady.md`); kroky 1 až 7 sú v texte nálezov 176, 175 a APP-03. Čaká na R85 (maďarský '
-               'pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175). Zahŕňa 175 a APP-03; veľká práca '
-               '(L), po krokoch a jazykoch.',
-         caka=('majiteľ', 'rozhodnutie R85 (maďarský pojem Žiadostí, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175)')),
-    dict(n='383', davka='K32',
-         co='Tri české tvary v slovenských názvoch podkategórií (`finance-law.ts:11`, `crafts.ts:81`, `marketing.ts:131` a '
-            '`sk.json`): opraviť na „Dane a daňové poradenstvo“, „Vernostné programy“ a „… (skrine, regály)“.',
-         preco='NEJASNÉ (zmapované v K63; najprv overiť, či sa názov podkategórie ukladá do ponúk a porovnáva podľa textu, potom malá '
-               'oprava textov a test; dopad na E2E žiadny).'),
+         co='Preklady: zostávajú kroky 4 a 5 plánu (pevné slovenské texty v JSX a mimo JSX po oblastiach, vrátane nálezu 175 a '
+            'APP-03); kroky 1 až 3, 6 a 7 sú hotové vo vetve K66 (časť B).',
+         preco='JASNÉ (po odpovedi majiteľa R85 z 29. 11. 2026: maďarský pojem „Kérések“; výnimky z pravidla 500 riadkov pre šesť '
+               'súborov (`app/search/page.tsx`, `RequestsDesktop.tsx`, `RequestsMobile.tsx`, `OfferReviewsView.tsx`, '
+               '`OfferReviewsMobile.tsx` a `ProfileModule.tsx`) výhradne v rámci nálezu 176, s testami a s evidenciou počtu riadkov; '
+               'všetkých 245 prekladov katalógu pred spustením a preverenie 100 pevných textov mimo JSX; chybové hlášky zo servera sú '
+               'samostatný nález 385). Hotové v K66 (časť B): krok 1 (maďarský pojem), 2 (kontrola kvality prekladov v CI), 3 (nález '
+               '382), 6 (preklady mimo katalógu: cs 143, pl 110, en 21, de 3, hu 64 hodnôt) a 7 (katalóg: de 217, pl 22, en 8, hu 6 '
+               'hodnôt). Ostáva: kroky 4 a 5 (105 JSX miest a 100 pevných textov mimo JSX po oblastiach, s nálezom 175 a APP-03; plán '
+               'je v texte nálezov 176, 175 a APP-03). Veľká práca (L), po oblastiach, každá s novým súborom testov.'),
+    dict(n='385', davka='K32',
+         co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
+            'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
+         preco='NEJASNÉ len v rozsahu (301 slovenských textov v 47 súboroch, oblasti sa upresnia pri mapovaní); majiteľ rozhodol R85 '
+               '(iv): samostatný nález PRED spustením, riešenie chybové kódy prekladané vo frontende. Ide až po krokoch 176 (kontrola '
+               'kvality prekladov hlása nové kľúče `errors.*`); veľká práca (L), po oblastiach.'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',

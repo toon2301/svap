@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import type { SkillRequest } from './types';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { offerTitleLabel } from '../shared/offerCatalogLabels';
 
 type RequestProposalPreviewProps = {
   item: SkillRequest;
@@ -23,9 +24,12 @@ export function RequestProposalPreview({
 }: RequestProposalPreviewProps) {
   const { locale, t } = useLanguage();
   const description = (item.proposal_description || '').trim();
-  const linkedOfferTitle =
-    (item.proposed_offer_summary?.subcategory || '').trim() ||
-    (item.proposed_offer_summary?.category || '').trim();
+  // Názov prepojenej karty v jazyku rozhrania: preložená podkategória, a ak chýba, preložená kategória (nález 384).
+  const linkedOfferTitle = offerTitleLabel(
+    t,
+    item.proposed_offer_summary?.category,
+    item.proposed_offer_summary?.subcategory,
+  );
 
   const priceLabel = useMemo(() => {
     if (item.proposal_price_negotiable === true) {

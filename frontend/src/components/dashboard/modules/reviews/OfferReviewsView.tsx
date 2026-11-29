@@ -23,6 +23,7 @@ import { DASHBOARD_HOME_PATH } from '../../components/dashboardRoutes';
 import { useOfferReviewsBack } from '../../contexts/OfferReviewsBackContext';
 import { adoptOfferReviewsOrigin } from './offerReviewsOrigin';
 import { useConfirmDeleteReview } from './useConfirmDeleteReview';
+import { experienceYearsLabel } from './experienceYears';
 
 const REVIEWS_PAGE_SIZE = 10;
 
@@ -131,7 +132,7 @@ export default function OfferReviewsView({
   accountType = 'personal',
   user: dashboardUser,
 }: OfferReviewsViewProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { user: authUser } = useAuth();
   const user = dashboardUser ?? authUser;
   const viewerUserId = user?.id ?? null;
@@ -406,13 +407,11 @@ export default function OfferReviewsView({
     return parts.length > 0 ? parts.join(', ') : null;
   }, [offer]);
 
-  const experienceText = useMemo(() => {
-    if (!offer || !offer.experience_years) return null;
-    const years = offer.experience_years;
-    if (years === 1) return t('skills.experience.oneYear', '1 rok');
-    if (years >= 2 && years <= 4) return t('skills.experience.years', `${years} roky`);
-    return t('skills.experience.years', `${years} rokov`);
-  }, [offer, t]);
+  // Tvar slova „rok“ podľa pravidiel množného čísla jazyka rozhrania (nález 382).
+  const experienceText = useMemo(
+    () => (offer?.experience_years ? experienceYearsLabel(t, locale, offer.experience_years) : null),
+    [offer, t, locale],
+  );
 
   const priceLabel = useMemo(() => {
     if (!offer || offer.price_per_hour == null) return null;

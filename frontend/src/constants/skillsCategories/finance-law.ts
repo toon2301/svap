@@ -8,6 +8,8 @@ export const FINANCNE_A_PRAVNE_PORADENSTVO: string[] = [
   'Nehnuteľnosti a realitné investície',
   'Poistenie (životné, majetkové, cestovné)',
   'Dôchodkové plánovanie',
+  // Český tvar je uložený identifikátor (ponuky, hľadania, sledovanie ponúk) a porovnáva sa presne: nemeniť bez migrácie dát.
+  // Slovenský názov na zobrazenie je v messages/sk.json (nález 383).
   'Daně a daňové poradenstvo',
   'Optimalizácia daňového zaťaženia',
   'Finančné produkty a služby bánk',

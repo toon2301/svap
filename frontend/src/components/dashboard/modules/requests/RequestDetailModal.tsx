@@ -18,6 +18,7 @@ import { requestUserName } from './requestUserName';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { dashboardSectionPath } from '../../components/dashboardRoutes';
 import { openUserProfileFromSearch } from '../profile/openUserProfileFromSearch';
+import { offerSubcategoryLabel } from '../shared/offerCatalogLabels';
 
 type Props = {
   open: boolean;
@@ -137,6 +138,8 @@ export function RequestDetailModal({
   const isSeeking = offer?.is_seeking ?? item?.offer_is_seeking ?? false;
   const isOfferHidden = offer?.is_hidden === true || item?.offer_is_hidden === true;
   const subcategory = (offer?.subcategory || item?.offer_subcategory || '').trim();
+  // Uložený názov podkategórie sa zobrazí v jazyku rozhrania (nález 384).
+  const subcategoryLabel = offerSubcategoryLabel(t, offer?.category || item?.offer_category, subcategory);
   const description = (item?.offer_description || '').trim();
   const dateToShow = item?.updated_at ?? item?.created_at;
   const created = formatDateSk(dateToShow);
@@ -421,7 +424,7 @@ export function RequestDetailModal({
 
         <div className="px-5 py-4 overflow-auto">
           <div className="text-base font-semibold text-gray-900 dark:text-white leading-tight">
-            {subcategory || t('requests.noTitle')}
+            {subcategoryLabel || t('requests.noTitle')}
           </div>
           {description && (
             <div className="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed italic">

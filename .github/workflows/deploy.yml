@@ -39,10 +39,18 @@ jobs:
 
     # Každý kľúč zo sk.json musí existovať aj v en, de, cs, hu a pl (nález 297). Dopĺňa predchádzajúcu kontrolu: tá overí,
     # že kód nepoužíva neexistujúci kľúč, táto, že ten istý kľúč je preložený vo všetkých jazykoch. Kontroluje len
-    # prítomnosť kľúčov, nie to, či text nie je slovenská kópia (nález 176).
+    # prítomnosť kľúčov, nie to, či text nie je slovenská kópia; to overuje nasledujúci krok.
     - name: Check missing translations
       working-directory: ./frontend
       run: npm run check:missing-translations
+
+    # Preklad nesmie byť slovenská kópia (nález 176): hodnota v cs, pl, en, de alebo hu zhodná so sk.json musí byť v zozname
+    # výnimiek frontend/scripts/translation-quality/allowlist.json (značka, technický názov, slovo zhodné v jazyku). Ďalej
+    # kontroluje písmená, ktoré jazyk nepoužíva (ľ ĺ ŕ ô ä v češtine a pod.), zhodné zástupné znaky ({{count}}) a kľúče s bodkou
+    # v názve, ktoré `t()` nenájde. Výpis má len kľúče a počty, nikdy texty.
+    - name: Check translation quality
+      working-directory: ./frontend
+      run: npm run check:translation-quality
 
     - name: Run frontend tests
       working-directory: ./frontend

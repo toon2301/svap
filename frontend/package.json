@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint .",
     "check:missing-translations": "tsx scripts/check-missing-translations.ts",
+    "check:translation-quality": "tsx scripts/check-translation-quality.ts",
     "check:used-translation-keys": "tsx scripts/validate-used-translation-keys.ts",
     "sync:offer-registries": "node scripts/sync-offer-registries.js",
     "sync:translations": "tsx scripts/sync-translations.ts",

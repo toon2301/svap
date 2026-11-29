@@ -56,7 +56,7 @@ describe('notifications.turnOffAllDesc: opis hlavného vypínača (R35, R39 (b))
     en: 'Turns off all notifications except Messages. New skill requests will still appear in Requests, just without a badge.',
     pl: 'Wyłącza wszystkie powiadomienia oprócz Wiadomości. Nowe prośby o umiejętności i tak pojawią się w Prośbach, tylko bez odznaki.',
     de: 'Schaltet alle Benachrichtigungen außer Nachrichten aus. Neue Fähigkeitsanfragen erscheinen trotzdem unter Anfragen, nur ohne Abzeichen.',
-    hu: 'Kikapcsolja az összes értesítést az Üzenetek kivételével. Az új készség kérések ettől még megjelennek a Kérelmek között, csak jelvény nélkül.',
+    hu: 'Kikapcsolja az összes értesítést az Üzenetek kivételével. Az új készség kérések ettől még megjelennek a Kérések között, csak jelvény nélkül.',
   };
 
   it.each(Object.keys(EXPECTED) as Language[])('%s: opis hovorí, že Správy ostanú a nové žiadosti o zručnosť sa zobrazia v Žiadostiach bez odznaku', (language) => {

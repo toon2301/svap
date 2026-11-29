@@ -5,6 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import type { SkillsDescriptionScreenState } from './skillDescriptionModal/hooks/useSkillsDescriptionScreenState';
 import ImageWithStatusOverlay from '@/components/shared/ImageWithStatusOverlay';
 import { getOfferLocationSummary } from './offerLocationSummary';
+import { offerCategoryLabel, offerSubcategoryLabel } from '../shared/offerCatalogLabels';
 
 interface SkillsDescriptionMobileLayoutProps {
   category: string;
@@ -55,6 +56,10 @@ export default function SkillsDescriptionMobileLayout({
     handleHideCardToggle,
   } = state;
 
+  // Uložené názvy sa zobrazia v jazyku rozhrania (nález 384); porovnanie `category === subcategory` ostáva na uložených.
+  const categoryLabel = offerCategoryLabel(t, category);
+  const subcategoryLabel = offerSubcategoryLabel(t, category, subcategory);
+
   return (
     <div className="block lg:hidden w-full -mt-3">
       <div className="flex flex-col w-full">
@@ -62,14 +67,14 @@ export default function SkillsDescriptionMobileLayout({
         <div className="mb-4 px-4">
           <p className="text-sm text-gray-600 dark:text-gray-400 break-words">
             {category === subcategory ? (
-              <span className="font-medium text-gray-800 dark:text-gray-200 break-words">{category}</span>
+              <span className="font-medium text-gray-800 dark:text-gray-200 break-words">{categoryLabel}</span>
             ) : (
               <>
-                <span className="font-medium text-gray-800 dark:text-gray-200 break-words">{category}</span>
+                <span className="font-medium text-gray-800 dark:text-gray-200 break-words">{categoryLabel}</span>
                 {subcategory && (
                   <>
                     <span className="mx-2 whitespace-nowrap">→</span>
-                    <span className="text-gray-700 dark:text-gray-300 break-words">{subcategory}</span>
+                    <span className="text-gray-700 dark:text-gray-300 break-words">{subcategoryLabel}</span>
                   </>
                 )}
               </>
