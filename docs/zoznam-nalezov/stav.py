@@ -15,9 +15,11 @@ STAV = dict(
         '`50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 '
         '(merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 '
         '(merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: '
-        'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); vetva '
-        'K66 (kolo 2 skúšky: zlúčenie K65, mapovanie 383, rozhodnutie R87 a nález 384; len zoznam, kód aplikácie sa nemení) '
-        'čaká na PR, PR #347 je vetva K65 (kolo 1 skúšky: nález 381, premenovanie komponentu `FeedKeyboardDiagnostics` na '
+        'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); PR #348 '
+        'je vetva K66 (kolo 2 skúšky nového postupu: zlúčenie K65, opravy 383 a 384 v kóde aplikácie (názov podkategórie v '
+        'jazyku rozhrania: `sk.json`, pomocník `offerCatalogLabels.ts` a osem komponentov), mapovanie 176, rozhodnutia R85 a '
+        'R87 a nový nález 385; vetva mení kód aplikácie a súbory prekladov, nie je len zoznam; čaká na zlúčenie a ručný test), '
+        'PR #347 je vetva K65 (kolo 1 skúšky: nález 381, premenovanie komponentu `FeedKeyboardDiagnostics` na '
         '`FeedKeyboardDiagnosticsPanel` a poistka názvov súborov, začiatok skúšky; správanie aplikácie sa nemení; merge '
         '`fc66a41f`), PR #346 je vetva K64 (zápis K62 a K63 do zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 '
         '(pomocný skript zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge '
@@ -40,6 +42,14 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('29. 11. 2026',
+      'Oprava podľa CodeRabbitu k PR #348 (vetva K66), nález je oprávnený: hlavička zoznamu (pole `kod`) uvádzala o vetve K66 '
+      '„len zoznam, kód aplikácie sa nemení“, hoci vetva od commitov nálezov 383 a 384 mení kód aplikácie (23 súborov vo '
+      '`frontend/` oproti `main` `fc66a41f`: `sk.json`, pomocník `offerCatalogLabels.ts`, osem komponentov a nové súbory '
+      'testov). Overené: `stav.py` (pole `kod`), `git diff --stat fc66a41f..HEAD -- frontend`. Opravené cez `zapis.py zmena` '
+      's poľom `kod` (údaj o základnom `main` `fc66a41f` ostal nezmenený) a `ZOZNAM.md` je znovu vygenerovaný; staršie '
+      'záznamy denníka sa nemenili (platili v čase zápisu a nasledujúci záznam hovorí, že vetva už obsahuje kód). Zvyšná '
+      'pripomienka CodeRabbitu (názov PR „K66“ je neinformatívny) je na majiteľovi, názov PR agent nemení.'),
     ('29. 11. 2026',
       'Vetva K66 (po otvorení PR #348 majiteľom a po jeho odpovediach z 29. 11. 2026). (1) `zapis.py rozhodnutie` s poľom '
       '`id`: R85 má odpoveď a dátum (maďarský názov „Kérések“ s ponechaním štyroch hlášok v Správach na jazykovú kontrolu; '
