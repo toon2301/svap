@@ -1,19 +1,22 @@
 /**
- * Preklady názvov podkategórií (nález 176, krok 7): v jazykoch nemčine mali mnohé názvy podkategórií slovenský text („Chov psov“,
+ * Preklady názvov podkategórií (nález 176, krok 7): v jazykoch nemčine, poľštine mali mnohé názvy podkategórií slovenský text („Chov psov“,
  * „Maloobchod“, „Horolezectvo“). Test berie uložené (slovenské) identifikátory z katalógu `skillsCategories`, tak ako ich nesie ponuka, žiadosť alebo
  * výsledok hľadania, a overuje, čo sa zobrazí v jazyku rozhrania. Očakávané texty sú zapísané výslovne (nie odvodené z katalógu), aby test zlyhal pri
  * zmene prekladu aj pri zmene uloženého názvu, ktorý sa nesmie meniť.
  */
 import de from '../../../../../../messages/de.json';
+import pl from '../../../../../../messages/pl.json';
 import sk from '../../../../../../messages/sk.json';
 import { skillsCategories } from '@/constants/skillsCategories';
+import { slugifyLabel } from '../../profile/profileOffersTypes';
 import { offerSubcategoryLabel } from '../offerCatalogLabels';
 
-type Locale = 'sk' | 'de';
+type Locale = 'sk' | 'de' | 'pl';
 
 const SLOVNIKY: Record<Locale, Record<string, unknown>> = {
   sk: sk as unknown as Record<string, unknown>,
   de: de as unknown as Record<string, unknown>,
+  pl: pl as unknown as Record<string, unknown>,
 };
 
 /** Preklad podľa bodkovej cesty v súbore jazyka ako `t()` v `LanguageContext`; kľúč, ktorý neexistuje, vráti záložný text. */
@@ -30,7 +33,7 @@ function prekladac(locale: Locale) {
 }
 
 /** Jazyk, uložená kategória, uložený názov podkategórie a text, ktorý sa v tomto jazyku zobrazí. */
-const VZORKY: ReadonlyArray<readonly ['de', string, string, string]> = [
+const VZORKY: ReadonlyArray<readonly ['de' | 'pl', string, string, string]> = [
   ['de', 'Hudba a vystúpenia', 'Balet', 'Ballett'],
   ['de', 'Zvieratá a príroda', 'Chov psov', 'Hundezucht'],
   ['de', 'Marketing a obchod', 'Cenotvorba', 'Preisgestaltung'],
@@ -58,6 +61,27 @@ const VZORKY: ReadonlyArray<readonly ['de', string, string, string]> = [
   ['de', 'Zvieratá a príroda', 'Odchyt a presun zvierat', 'Einfangen und Umsiedeln von Tieren'],
   ['de', 'Food a gastronómia', 'Zero waste varenie', 'Zero-Waste-Kochen'],
   ['de', 'Zábava a hry', 'RPG a D&D hry', 'RPG- und D&D-Spiele'],
+  ['pl', 'Hudba a vystúpenia', 'Mix a mastering', 'Miksowanie i mastering'],
+  ['pl', 'Marketing a obchod', 'Door-to-door predaj', 'Sprzedaż door-to-door'],
+  ['pl', 'Marketing a obchod', 'Cross-selling a upselling', 'Cross-selling i upselling'],
+  ['pl', 'Marketing a obchod', 'PR a public relations', 'PR i public relations'],
+  ['pl', 'Marketing a obchod', 'On-page a off-page SEO', 'SEO on-page i off-page'],
+  ['pl', 'Marketing a obchod', 'Webdizajn', 'Projektowanie stron internetowych'],
+  ['pl', 'Marketing a obchod', 'UX/UI dizajn', 'Projektowanie UX/UI'],
+  ['pl', 'Marketing a obchod', 'Brand voice a tone of voice', 'Brand voice i tone of voice'],
+  ['pl', 'Zábava a hry', 'Real-time stratégie', 'Strategie czasu rzeczywistego'],
+  ['pl', 'Cestovanie a zážitky', 'Turistika', 'Turystyka piesza'],
+  ['pl', 'Cestovanie a zážitky', 'Horolezectvo', 'Alpinizm'],
+  ['pl', 'Zvieratá a príroda', 'Ekoturistika', 'Ekoturystyka'],
+  ['pl', 'Finančné a právne poradenstvo', 'Compliance a regulácie', 'Compliance i regulacje'],
+  ['pl', 'Fotografia a videografia', '360° video a VR video', 'Wideo 360° i wideo VR'],
+  ['pl', 'Ekológia a udržateľný život', 'Zero waste a minimalizmus', 'Zero waste i minimalizm'],
+  ['pl', 'Fotografia a videografia', '360° fotografia', 'Fotografia 360°'],
+  ['pl', 'Fotografia a videografia', 'HDR fotografia', 'Fotografia HDR'],
+  ['pl', 'Marketing a obchod', 'CSR projekty', 'Projekty CSR'],
+  ['pl', 'Osobný rozvoj a mentoring', 'Konflikt management', 'Zarządzanie konfliktami'],
+  ['pl', 'Marketing a obchod', 'Videomarketing', 'Wideomarketing'],
+  ['pl', 'Finančné a právne poradenstvo', 'Cash flow management', 'Zarządzanie przepływami pieniężnymi'],
 ];
 
 describe('názvy podkategórií v jazyku rozhrania po preklade (nález 176)', () => {
@@ -82,6 +106,15 @@ describe('názvy podkategórií v jazyku rozhrania po preklade (nález 176)', ()
     expect(kategorie).toEqual(['Zvieratá a príroda', 'Cestovanie a zážitky']);
     for (const kategoria of kategorie) {
       expect(offerSubcategoryLabel(prekladac('de'), kategoria, 'Ekoturistika')).toBe('Ökotourismus');
+      expect(offerSubcategoryLabel(prekladac('pl'), kategoria, 'Ekoturistika')).toBe('Ekoturystyka');
     }
+  });
+
+  it('v poľštine sa „Dane a daňové poradenstvo“ zobrazí po poľsky, nie s českým alebo slovenským textom', () => {
+    const kategoria = 'Finančné a právne poradenstvo';
+    const ulozeny = skillsCategories[kategoria].find((nazov) => slugifyLabel(nazov) === 'dane-a-danove-poradenstvo');
+
+    expect(ulozeny).toBeDefined();
+    expect(offerSubcategoryLabel(prekladac('pl'), kategoria, ulozeny)).toBe('Podatki i doradztwo podatkowe');
   });
 });
