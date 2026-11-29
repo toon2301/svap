@@ -58,7 +58,7 @@ NEW_ITEMS = [
               'kvality prekladov (krok 2). Súvisí s nálezom 384 (osem súborov ukazuje názov podkategórie surový, takže preklad '
               'katalógu sa tam neprejaví) a s krokom 7 (nemecký katalóg). '
               'Doplnok 28. 11. 2026 (K66, dokončenie mapovania, agent; `karty/K66_katalog.md`; skripty nad `messages/*.json` a parser '
-              'TypeScriptu nad `frontend/src` v kópii mimo repozitára, kód sa nemenil): ÚPLNÉ ROZTRIEDENIE KATALÓGU (nahrádza vzorku '
+              'TypeScriptu nad `frontend/src` v kópii mimo repozitára; pri tomto mapovaní sa kód nemenil, kód mení až oprava v ďalších commitoch vetvy K66): ÚPLNÉ ROZTRIEDENIE KATALÓGU (nahrádza vzorku '
               'z K63): zhodných kľúčov cs 312, pl 104, en 110, de 305, hu 67; z toho nepreložený slovenský text cs 0, pl 15, en 8, de '
               '217 (214 rôznych textov), hu 5, spolu 245 kľúčov; legitímne rovnaké cs 312, pl 89, en 102, de 88, hu 62. Odhad z K63 '
               'sedí pri nemčine (asi 230), poľštine a angličtine; pri češtine (0) a maďarčine (5) je skutočnosť nižšia. Nemecký '
