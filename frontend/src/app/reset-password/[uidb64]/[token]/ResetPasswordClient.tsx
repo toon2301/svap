@@ -4,6 +4,7 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter, useParams } from 'next/navigation';
 import { api } from '@/lib/api';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // Lazy load particle efekt
 const ParticlesBackground = lazy(() => import('../../../../components/ParticlesBackground'));
@@ -19,9 +20,16 @@ interface ResetPasswordErrors {
   confirmPassword?: string;
 }
 
+/**
+ * Dôvod, prečo odkaz na zmenu hesla nejde použiť. V stave je kód, nie text: overenie odkazu beží raz pri otvorení stránky
+ * a text sa prekladá až pri vykresľovaní, takže ho nemusí poznať efekt (nález 176).
+ */
+type LinkErrorCode = 'tokenInvalid' | 'verifyFailed' | 'invalidLink';
+
 export default function ResetPasswordClient() {
   const router = useRouter();
   const params = useParams();
+  const { t } = useLanguage();
 
   const pickParam = (value: unknown): string => {
     if (typeof value === 'string') return value;
@@ -41,7 +49,7 @@ export default function ResetPasswordClient() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isValidating, setIsValidating] = useState(true);
-  const [validationError, setValidationError] = useState<string>('');
+  const [validationError, setValidationError] = useState<LinkErrorCode | null>(null);
 
   useEffect(() => {
     const validateToken = async () => {
@@ -50,11 +58,11 @@ export default function ResetPasswordClient() {
         if (response.data.valid) {
           setIsValidating(false);
         } else {
-          setValidationError('Token je neplatný alebo expiroval');
+          setValidationError('tokenInvalid');
           setIsValidating(false);
         }
       } catch (error) {
-        setValidationError('Chyba pri overovaní tokenu');
+        setValidationError('verifyFailed');
         setIsValidating(false);
       }
     };
@@ -62,7 +70,7 @@ export default function ResetPasswordClient() {
     if (uidb64 && token) {
       validateToken();
     } else {
-      setValidationError('Neplatný odkaz');
+      setValidationError('invalidLink');
       setIsValidating(false);
     }
   }, [uidb64, token]);
@@ -87,17 +95,17 @@ export default function ResetPasswordClient() {
     const newErrors: ResetPasswordErrors = {};
 
     if (!formData.password) {
-      newErrors.password = 'Heslo je povinné';
+      newErrors.password = t('auth.passwordRequired', 'Heslo je povinné');
     } else if (formData.password.length < 8) {
-      newErrors.password = 'Heslo musí mať aspoň 8 znakov';
+      newErrors.password = t('auth.passwordMinLength', 'Heslo musí mať aspoň 8 znakov');
     } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
-      newErrors.password = 'Heslo musí obsahovať veľké písmeno, malé písmeno a číslo';
+      newErrors.password = t('auth.passwordComplexity', 'Heslo musí obsahovať veľké písmeno, malé písmeno a číslo');
     }
 
     if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Potvrdenie hesla je povinné';
+      newErrors.confirmPassword = t('auth.confirmPasswordRequired', 'Potvrdenie hesla je povinné');
     } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Heslá sa nezhodujú';
+      newErrors.confirmPassword = t('auth.passwordsDoNotMatch', 'Heslá sa nezhodujú');
     }
 
     setErrors(newErrors);
@@ -132,17 +140,29 @@ export default function ResetPasswordClient() {
       if (error.response?.data?.errors) {
         const apiErrors = error.response.data.errors;
         setErrors({
-          general: apiErrors.non_field_errors?.[0] || 'Chyba pri zmene hesla',
+          general: apiErrors.non_field_errors?.[0] || t('auth.resetFailed', 'Chyba pri zmene hesla'),
           password: apiErrors.password?.[0],
           confirmPassword: apiErrors.confirm_password?.[0]
         });
       } else {
         setErrors({
-          general: 'Chyba pri zmene hesla. Skúste to znovu.'
+          general: t('auth.resetFailedTryAgain', 'Chyba pri zmene hesla. Skúste to znovu.')
         });
       }
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  /** Text dôvodu neplatného odkazu v jazyku rozhrania. */
+  const linkErrorText = (code: LinkErrorCode): string => {
+    switch (code) {
+      case 'tokenInvalid':
+        return t('auth.resetTokenInvalid', 'Token je neplatný alebo expiroval');
+      case 'verifyFailed':
+        return t('auth.resetTokenVerifyFailed', 'Chyba pri overovaní tokenu');
+      default:
+        return t('auth.resetInvalidLink', 'Neplatný odkaz');
     }
   };
 
@@ -151,7 +171,7 @@ export default function ResetPasswordClient() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Overujem token...</p>
+          <p className="text-gray-600">{t('auth.resetValidating', 'Overujem token...')}</p>
         </div>
       </div>
     );
@@ -162,13 +182,13 @@ export default function ResetPasswordClient() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="text-red-500 text-6xl mb-4">⚠️</div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Neplatný odkaz</h1>
-          <p className="text-gray-600 mb-6">{validationError}</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('auth.resetInvalidLink', 'Neplatný odkaz')}</h1>
+          <p className="text-gray-600 mb-6">{linkErrorText(validationError)}</p>
           <button
             onClick={() => router.push('/forgot-password')}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            Požiadať o nový odkaz
+            {t('auth.resetRequestNewLink', 'Požiadať o nový odkaz')}
           </button>
         </div>
       </div>
@@ -178,7 +198,7 @@ export default function ResetPasswordClient() {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div>{t('common.loading', 'Načítavam...')}</div>}>
           <ParticlesBackground />
         </Suspense>
         <div className="relative z-10 text-center">
@@ -202,7 +222,7 @@ export default function ResetPasswordClient() {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="text-2xl font-bold text-gray-900 mb-4"
             >
-              Heslo úspešne zmenené!
+              {t('auth.resetSuccessTitle', 'Heslo úspešne zmenené!')}
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
@@ -210,7 +230,7 @@ export default function ResetPasswordClient() {
               transition={{ duration: 0.5, delay: 0.6 }}
               className="text-gray-600 mb-6"
             >
-              Vaše heslo bolo úspešne zmenené. Budete presmerovaní na prihlasovaciu stránku.
+              {t('auth.resetSuccessMessage', 'Vaše heslo bolo úspešne zmenené. Budete presmerovaní na prihlasovaciu stránku.')}
             </motion.p>
             <motion.div
               initial={{ opacity: 0 }}
@@ -226,7 +246,7 @@ export default function ResetPasswordClient() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={<div>{t('common.loading', 'Načítavam...')}</div>}>
         <ParticlesBackground />
       </Suspense>
       <div className="relative z-10 w-full max-w-md mx-4">
@@ -243,10 +263,10 @@ export default function ResetPasswordClient() {
             className="text-center mb-8"
           >
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Zmena hesla
+              {t('auth.resetTitle', 'Zmena hesla')}
             </h1>
             <p className="text-gray-600">
-              Zadajte nové heslo pre váš účet
+              {t('auth.resetSubtitle', 'Zadajte nové heslo pre váš účet')}
             </p>
           </motion.div>
 
@@ -267,7 +287,7 @@ export default function ResetPasswordClient() {
               transition={{ duration: 0.5, delay: 0.3 }}
             >
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                Nové heslo
+                {t('auth.newPassword', 'Nové heslo')}
               </label>
               {/* Výslovné farby polí: stránka je len svetlá a bez nich ich WebKit kreslí podľa systému (nález 320). */}
               <input
@@ -279,7 +299,7 @@ export default function ResetPasswordClient() {
                 className={`w-full px-4 py-3 border rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
                   errors.password ? 'border-red-300 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
-                placeholder="Zadajte nové heslo"
+                placeholder={t('auth.newPasswordPlaceholder', 'Zadajte nové heslo')}
                 disabled={isLoading}
               />
               {errors.password && (
@@ -293,7 +313,7 @@ export default function ResetPasswordClient() {
               transition={{ duration: 0.5, delay: 0.4 }}
             >
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                Potvrdenie hesla
+                {t('auth.confirmPassword', 'Potvrdenie hesla')}
               </label>
               <input
                 type="password"
@@ -304,7 +324,7 @@ export default function ResetPasswordClient() {
                 className={`w-full px-4 py-3 border rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
                   errors.confirmPassword ? 'border-red-300 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
-                placeholder="Potvrďte nové heslo"
+                placeholder={t('auth.confirmNewPasswordPlaceholder', 'Potvrďte nové heslo')}
                 disabled={isLoading}
               />
               {errors.confirmPassword && (
@@ -323,10 +343,10 @@ export default function ResetPasswordClient() {
               {isLoading ? (
                 <div className="flex items-center justify-center">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                  Mením heslo...
+                  {t('auth.resetSubmitting', 'Mením heslo...')}
                 </div>
               ) : (
-                'Zmeniť heslo'
+                t('auth.resetSubmit', 'Zmeniť heslo')
               )}
             </motion.button>
           </form>
@@ -341,7 +361,7 @@ export default function ResetPasswordClient() {
               onClick={() => router.push('/login')}
               className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors"
             >
-              Späť na prihlásenie
+              {t('auth.backToLogin', 'Späť na prihlásenie')}
             </button>
           </motion.div>
         </motion.div>
