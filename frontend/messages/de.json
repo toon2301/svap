@@ -4540,7 +4540,16 @@
     "title": "Bewertungen",
     "shortDescription": "Kurze Beschreibung",
     "submit": "Hinzufügen",
-    "viewOwnerResponse": "Antwort anzeigen"
+    "viewOwnerResponse": "Antwort anzeigen",
+    "selectRatingRequired": "Bitte wählen Sie eine Bewertung (Sterne) aus.",
+    "offerIdMissing": "Die ID des Angebots fehlt",
+    "ownerResponseSaveFailed": "Fehler beim Speichern.",
+    "starsAria": {
+      "one": "{{count}} Stern",
+      "few": "{{count}} Sterne",
+      "many": "{{count}} Sterne",
+      "other": "{{count}} Sterne"
+    }
   },
   "feed": {
     "reply": "Antworten",

@@ -65,7 +65,7 @@ const openModal = () => fireEvent.click(screen.getByRole('button', { name: 'Otvo
 
 /** Hodnotenie hviezdičkami (v jsdom je šírka prvku 0, takže klepnutie dá celú hviezdičku). */
 const rate = (stars: number) => {
-  fireEvent.click(screen.getByRole('button', { name: `${stars} ${stars === 1 ? 'hviezdička' : 'hviezdičky'}` }));
+  fireEvent.click(screen.getByRole('button', { name: `${stars} ${stars === 1 ? 'hviezdička' : stars < 5 ? 'hviezdičky' : 'hviezdičiek'}` }));
 };
 
 /** Klepne na tlačidlo uloženia a počká, kým sa dokončí asynchrónne odoslanie. */

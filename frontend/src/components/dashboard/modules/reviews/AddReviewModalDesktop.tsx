@@ -12,6 +12,7 @@ import {
   MAX_PRO_CON_ITEMS,
   MAX_ITEM_CHARS,
   PRO_CON_LIST_MAX_HEIGHT,
+  starsAriaLabel,
   withPendingItem,
 } from './addReviewModalShared';
 
@@ -23,7 +24,7 @@ export function AddReviewModalDesktop({
   reviewToEdit,
   onSubmit,
 }: AddReviewModalProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [rating, setRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
@@ -120,7 +121,7 @@ export function AddReviewModalDesktop({
   const handleSubmit = async () => {
     setError(null);
     if (rating === 0) {
-      setError('Prosím, vyber hodnotenie (hviezdičky).');
+      setError(t('reviews.selectRatingRequired', 'Prosím, vyber hodnotenie (hviezdičky).'));
       return;
     }
     const submittedPros = withPendingItem(pros, proInput);
@@ -138,7 +139,7 @@ export function AddReviewModalDesktop({
       try {
         await onSubmit(rating, text.slice(0, MAX_CHARS), submittedPros, submittedCons);
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Nepodarilo sa pridať recenziu. Skús to znova.');
+        setError(err instanceof Error ? err.message : t('reviews.addReviewFailed', 'Nepodarilo sa pridať recenziu. Skúste to znova.'));
       } finally {
         // Príznak sa vráti až po dokončení požiadavky (úspešnom aj neúspešnom): okno ostáva po zatvorení vytvorené (stály
         // `key`), takže pri ďalšom otvorení je tlačidlo použiteľné, no kým požiadavka beží, ostáva zakázané.
@@ -230,7 +231,7 @@ export function AddReviewModalDesktop({
                         onClick={(e) => handleStarClick(e, starNum - 1)}
                         onMouseMove={(e) => handleStarMouseMove(e, starNum - 1)}
                         onMouseLeave={() => setHoverRating(null)}
-                        aria-label={`${starNum} ${starNum === 1 ? 'hviezdička' : 'hviezdičky'}`}
+                        aria-label={starsAriaLabel(t, locale, starNum)}
                       >
                         <span className="relative block w-8 h-8">
                           <StarIcon className="w-8 h-8 text-gray-300 dark:text-gray-600 absolute inset-0" />

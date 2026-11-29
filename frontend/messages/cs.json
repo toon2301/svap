@@ -4540,7 +4540,16 @@
     "title": "Recenze",
     "shortDescription": "Krátký popis",
     "submit": "Přidat",
-    "viewOwnerResponse": "Zobrazit odpověď majitele"
+    "viewOwnerResponse": "Zobrazit odpověď majitele",
+    "selectRatingRequired": "Vyberte prosím hodnocení (hvězdičky).",
+    "offerIdMissing": "Chybí ID nabídky",
+    "ownerResponseSaveFailed": "Chyba při ukládání.",
+    "starsAria": {
+      "one": "{{count}} hvězdička",
+      "few": "{{count}} hvězdičky",
+      "many": "{{count}} hvězdičky",
+      "other": "{{count}} hvězdiček"
+    }
   },
   "feed": {
     "reply": "Odpovědět",

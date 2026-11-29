@@ -4540,7 +4540,16 @@
     "title": "Reviews",
     "shortDescription": "Short description",
     "submit": "Add",
-    "viewOwnerResponse": "View owner response"
+    "viewOwnerResponse": "View owner response",
+    "selectRatingRequired": "Please select a rating (stars).",
+    "offerIdMissing": "The offer ID is missing",
+    "ownerResponseSaveFailed": "Error while saving.",
+    "starsAria": {
+      "one": "{{count}} star",
+      "few": "{{count}} stars",
+      "many": "{{count}} stars",
+      "other": "{{count}} stars"
+    }
   },
   "feed": {
     "reply": "Reply",

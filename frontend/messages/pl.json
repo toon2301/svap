@@ -4540,7 +4540,16 @@
     "title": "Opinie",
     "shortDescription": "Krótki opis",
     "submit": "Dodaj",
-    "viewOwnerResponse": "Zobacz odpowiedź właściciela"
+    "viewOwnerResponse": "Zobacz odpowiedź właściciela",
+    "selectRatingRequired": "Wybierz ocenę (gwiazdki).",
+    "offerIdMissing": "Brak identyfikatora oferty",
+    "ownerResponseSaveFailed": "Błąd podczas zapisywania.",
+    "starsAria": {
+      "one": "{{count}} gwiazdka",
+      "few": "{{count}} gwiazdki",
+      "many": "{{count}} gwiazdek",
+      "other": "{{count}} gwiazdki"
+    }
   },
   "feed": {
     "reply": "Odpowiedz",

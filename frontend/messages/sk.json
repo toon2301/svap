@@ -4540,7 +4540,16 @@
     "title": "Recenzie",
     "shortDescription": "Krátky popis",
     "submit": "Pridať",
-    "viewOwnerResponse": "Zobraziť odpoveď majiteľa"
+    "viewOwnerResponse": "Zobraziť odpoveď majiteľa",
+    "selectRatingRequired": "Prosím, vyber hodnotenie (hviezdičky).",
+    "offerIdMissing": "Chýba ID ponuky",
+    "ownerResponseSaveFailed": "Chyba pri ukladaní.",
+    "starsAria": {
+      "one": "{{count}} hviezdička",
+      "few": "{{count}} hviezdičky",
+      "many": "{{count}} hviezdičky",
+      "other": "{{count}} hviezdičiek"
+    }
   },
   "feed": {
     "reply": "Odpovedať",

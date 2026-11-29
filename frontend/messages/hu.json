@@ -4540,7 +4540,16 @@
     "title": "Értékelések",
     "shortDescription": "Rövid leírás",
     "submit": "Küldés",
-    "viewOwnerResponse": "Válasz megtekintése"
+    "viewOwnerResponse": "Válasz megtekintése",
+    "selectRatingRequired": "Kérjük, válasszon értékelést (csillagok).",
+    "offerIdMissing": "Hiányzik az ajánlat azonosítója",
+    "ownerResponseSaveFailed": "Hiba a mentés közben.",
+    "starsAria": {
+      "one": "{{count}} csillag",
+      "few": "{{count}} csillag",
+      "many": "{{count}} csillag",
+      "other": "{{count}} csillag"
+    }
   },
   "feed": {
     "reply": "Válasz",
