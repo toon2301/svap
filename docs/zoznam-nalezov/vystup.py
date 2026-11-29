@@ -336,8 +336,10 @@ def _hotove(d, m):
     d.w('## ' + TITULY['7'])
     d.w()
     d.w(f'{p.hotove + p.caka_na_zlucenie + p.caka_na_rucny_test} položiek. Pri položkách 159–172 a novších platí: opravené a zlúčené (alebo '
-        'označené ako čakajúce na zlúčenie). Ručný test sa eviduje len pri položkách s poľom `rucny_test` (od nového postupu): kým má stav '
-        '„caka“ alebo „neprešiel“, text začína značkou a položka nie je uzavretá; pri starších položkách ho zoznam neeviduje.')
+        'označené ako čakajúce na zlúčenie). Ručný test sa eviduje len pri položkách s poľom `rucny_test` (od nového postupu): kým má '
+        'zlúčená položka stav „caka“ alebo „neprešiel“, text začína značkou („ČAKÁ NA RUČNÝ TEST.“ alebo „RUČNÝ TEST NEPREŠIEL.“) a položka '
+        'nie je uzavretá; položka, ktorá ešte čaká na zlúčenie, značku nemá (ručný test ju ešte neblokuje, počíta sa len medzi čakajúce na '
+        'zlúčenie); pri starších položkách ho zoznam neeviduje.')
     d.w()
     podla_pr = defaultdict(list)
     for x in stav.DONE_SINCE:

@@ -21,7 +21,11 @@ const SLOVAK_FALLBACK: PluralFallbacks = {
   other: '{{count}} rokov',
 };
 
-/** Text praxe pre počet rokov v jazyku rozhrania, napr. „1 rok“, „2 roky“, „5 rokov“ (sk), „22 lata“ (pl), „2 years“ (en). */
+/**
+ * Text praxe pre počet rokov v jazyku rozhrania, napr. „1 rok“, „2 roky“, „5 rokov“ (sk), „22 lata“ (pl), „2 years“ (en). Slovenský záložný text, keď chýba
+ * preklad, sa vyberá podľa slovenských pravidiel, nie podľa jazyka rozhrania (poľské 22 patrí v poľštine do „few“, no po slovensky je to „22 rokov“); robí to
+ * `pluralLabel` (pripomienka CodeRabbitu k PR #349).
+ */
 export function experienceYearsLabel(t: Translate, locale: string | undefined, years: number): string {
   return pluralLabel(t, locale, 'skills.experienceYears', years, SLOVAK_FALLBACK);
 }

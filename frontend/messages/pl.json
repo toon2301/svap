@@ -214,14 +214,14 @@
     "createFromChat": "Utwórz prośbę z oferty",
     "toastCancelFailed": "Nie udało się anulować prośby.",
     "toastCreateFailed": "Nie udało się wysłać prośby.",
-    "toastRequestCancelled": "Prośba została anulowana.",
+    "toastRequestCancelled": "Prośba została anulowana przez użytkownika.",
     "toastRequestAlreadyProcessed": "Ta prośba została już przetworzona.",
     "toastRequestUnavailable": "Prośba nie jest już dostępna.",
     "statusSent": "Wysłano",
     "pickOffer": "Wybierz ofertę",
-    "chatProfileRedirectHint": "Po wyborze przeniesiemy Cię do profilu, gdzie dokończysz prośbę.",
+    "chatProfileRedirectHint": "Kliknij kartę, a otworzy się profil z zaznaczoną ofertą.",
     "chatNoRequestableOffers": "Ten użytkownik nie ma obecnie żadnych dostępnych ofert, z których można utworzyć prośbę.",
-    "loadOffersFailed": "Nie udało się załadować ofert. Spróbuj ponownie."
+    "loadOffersFailed": "Nie udało się załadować ofert użytkownika. Spróbuj ponownie."
   },
   "navigation": {
     "home": "Strona główna",
@@ -391,7 +391,7 @@
     "loadFailed": "Nie udało się załadować wiadomości. Spróbuj ponownie.",
     "loadRateLimited": "Ładujesz wiadomości zbyt szybko. Poczekaj chwilę.",
     "deleted": "Wiadomość została usunięta",
-    "deletedPreviewSelf": "Usunięto Twoją wiadomość",
+    "deletedPreviewSelf": "Wiadomość usunięta przez Ciebie",
     "deletedPreviewOther": "Wiadomość usunięta przez {name}",
     "seen": "Przeczytano",
     "scrollToBottom": "Przejdź do najnowszych wiadomości",
@@ -838,11 +838,11 @@
       "DE": "Niemcy"
     },
     "savingOffer": "Zapisywanie oferty...",
-    "savingOfferLong": "Zapisywanie oferty może chwilę potrwać. Proszę czekać.",
+    "savingOfferLong": "Zapisywanie oferty…",
     "saveFailed": "Nie udało się zapisać oferty. Spróbuj ponownie.",
-    "uploadingPhotosLong": "Przesyłanie zdjęć może chwilę potrwać. Proszę czekać.",
-    "uploadingPhotosMayTake": "Przesyłanie zdjęć może potrwać dłużej.",
-    "deletingPhotosLong": "Usuwanie zdjęć może chwilę potrwać. Proszę czekać.",
+    "uploadingPhotosLong": "Przesyłanie zdjęć może potrwać kilka sekund…",
+    "uploadingPhotosMayTake": "Przesyłanie zdjęć może potrwać kilka sekund...",
+    "deletingPhotosLong": "Usuwanie zdjęć…",
     "removeTagAria": "Usuń tag {{tag}}"
   },
   "meta": {
@@ -1489,7 +1489,7 @@
     "whatsappDescription": "Podaj numer WhatsApp lub link.",
     "youtube": "YouTube",
     "youtubeDescription": "Podaj adres URL swojej strony lub kanału YouTube.",
-    "nameSaveFailed": "Nie udało się zapisać imienia i nazwiska.",
+    "nameSaveFailed": "Nie udało się zapisać imienia i nazwiska. Sprawdź wprowadzone dane.",
     "bioSaveFailed": "Nie udało się zapisać bio.",
     "locationSaveFailed": "Nie udało się zapisać lokalizacji.",
     "phoneSaveFailed": "Nie udało się zapisać numeru telefonu.",

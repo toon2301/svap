@@ -153,15 +153,16 @@ FRONTA = [
          caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
                    'kto píše kód určí majiteľ (R76)')),
     dict(n='176', davka='K32',
-         co='Preklady: zvyšok po vetve K66 (7 pevných slovenských textov v štyroch súboroch nad 500 riadkov, päť hodnôt s iným '
-            'významom v češtine a poľštine a kontrola prekladov rodenými hovorcami).',
-         preco='NEJASNÉ (hlavná časť je hotová vo vetve K66, PR #348: kontrola kvality prekladov v CI, preklady všetkých jazykov mimo '
-               'katalógu aj katalóg (253 hodnôt), pevné texty v piatich oblastiach, nálezy 175 a 382; podrobnosti v doplnku k 176 a v '
-               '`karty/K66_dopad_e2e.md`). Ostáva zvyšok z doplnku (OSTÁVA a až e): čaká na R88 (výnimka pre štyri súbory so 7 '
-               'textami) a R89 (päť hodnôt s iným významom), potom kontrola prekladov rodenými hovorcami '
+         co='Preklady: zvyšok po vetve K66 (7 pevných slovenských textov v štyroch súboroch nad 500 riadkov a kontrola prekladov '
+            'rodenými hovorcami; päť hodnôt s iným významom je už zosúladených, R89 čaká len na potvrdenie).',
+         preco='NEJASNÉ (hlavná časť je hotová vo vetve K66: časť B je zlúčená v PR #349, časť C čaká na zlúčenie; kontrola kvality '
+               'prekladov v CI, preklady všetkých jazykov mimo katalógu aj katalóg (253 hodnôt), pevné texty v piatich oblastiach, '
+               'nálezy 175 a 382; podrobnosti v doplnku k 176 a v `karty/K66_dopad_e2e.md`). Ostáva zvyšok z doplnku (OSTÁVA a až e): '
+               'čaká na R88 (výnimka pre štyri súbory so 7 textami) a na potvrdenie R89 (päť hodnôt s iným významom: texty sú '
+               'zosúladené so slovenčinou už v PR #349, v kole 2 kontroly), potom kontrola prekladov rodenými hovorcami '
                '(`karty/K66_preklady_katalog.md`). Veľkosť S po odpovediach.',
-         caka=('majiteľ', 'rozhodnutia R88 (výnimka pre štyri súbory so 7 textami) a R89 (päť hodnôt s iným významom v cs a pl); potom kontrola '
-                   'prekladov rodenými hovorcami')),
+         caka=('majiteľ', 'rozhodnutie R88 (výnimka pre štyri súbory so 7 textami) a potvrdenie R89 (päť hodnôt s iným významom je '
+                   'zosúladených v PR #349); potom kontrola prekladov rodenými hovorcami')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',

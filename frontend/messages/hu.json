@@ -214,14 +214,14 @@
     "createFromChat": "Kérés létrehozása ajánlatból",
     "toastCancelFailed": "A kérés visszavonása sikertelen.",
     "toastCreateFailed": "A kérést nem sikerült elküldeni.",
-    "toastRequestCancelled": "A kérés visszavonva.",
+    "toastRequestCancelled": "A kérést a felhasználó visszavonta.",
     "toastRequestAlreadyProcessed": "Ezt a kérést már feldolgozták.",
     "toastRequestUnavailable": "A kérés már nem érhető el.",
     "statusSent": "Elküldve",
     "pickOffer": "Válasszon ajánlatot",
-    "chatProfileRedirectHint": "A kiválasztás után átirányítjuk a profilra, ahol befejezheti a kérést.",
+    "chatProfileRedirectHint": "Kattints a kártyára, és megnyílik a profil a megjelölt ajánlattal.",
     "chatNoRequestableOffers": "Ennek a felhasználónak jelenleg nincs olyan elérhető ajánlata, amelyből kérést lehetne létrehozni.",
-    "loadOffersFailed": "Az ajánlatok betöltése nem sikerült. Próbáld újra."
+    "loadOffersFailed": "A felhasználó ajánlatainak betöltése nem sikerült. Próbáld újra."
   },
   "navigation": {
     "home": "Főoldal",
@@ -391,7 +391,7 @@
     "loadFailed": "Az üzenetek betöltése nem sikerült. Próbáld újra.",
     "loadRateLimited": "Túl gyorsan töltöd be az üzeneteket. Várj egy kicsit.",
     "deleted": "Az üzenetet törölték",
-    "deletedPreviewSelf": "Törölte az üzenetet",
+    "deletedPreviewSelf": "Ön törölte az üzenetet",
     "deletedPreviewOther": "{name} törölte az üzenetet",
     "seen": "Látta",
     "scrollToBottom": "Ugrás a legújabb üzenetekhez",
@@ -838,11 +838,11 @@
       "DE": "Németország"
     },
     "savingOffer": "Ajánlat mentése...",
-    "savingOfferLong": "Az ajánlat mentése eltarthat egy ideig. Kérjük, várjon.",
+    "savingOfferLong": "Ajánlat mentése…",
     "saveFailed": "Az ajánlat mentése nem sikerült. Próbáld újra.",
-    "uploadingPhotosLong": "A fényképek feltöltése eltarthat egy ideig. Kérjük, várjon.",
-    "uploadingPhotosMayTake": "A fényképek feltöltése tovább tarthat.",
-    "deletingPhotosLong": "A fényképek törlése eltarthat egy ideig. Kérjük, várjon.",
+    "uploadingPhotosLong": "A fényképek feltöltése eltarthat néhány másodpercig…",
+    "uploadingPhotosMayTake": "A fényképek feltöltése eltarthat néhány másodpercig...",
+    "deletingPhotosLong": "Fényképek törlése…",
     "removeTagAria": "{{tag}} címke eltávolítása"
   },
   "meta": {
@@ -1489,7 +1489,7 @@
     "whatsappDescription": "Adja meg a WhatsApp számot vagy linket.",
     "youtube": "YouTube",
     "youtubeDescription": "Adja meg a YouTube oldal vagy csatorna URL-jét.",
-    "nameSaveFailed": "A név mentése sikertelen.",
+    "nameSaveFailed": "A név mentése sikertelen. Ellenőrizd a megadott adatokat.",
     "bioSaveFailed": "A bio mentése sikertelen.",
     "locationSaveFailed": "A helyszín mentése sikertelen.",
     "phoneSaveFailed": "A telefonszám mentése sikertelen.",

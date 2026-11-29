@@ -29,6 +29,9 @@ function withCount(template: string, count: number): string {
 /**
  * Text pre počet v jazyku rozhrania, napr. „1 rok“, „2 roky“, „5 rokov“ (sk), „22 lata“ (pl), „2 years“ (en). Ak jazyk nemá tvar pre danú kategóriu
  * (napr. slovenčina „many“ pri desatinnom čísle), použije sa jeho tvar `other`; ak chýba aj ten, slovenský záložný text pre kategóriu (alebo `other`).
+ *
+ * Preklady sa hľadajú podľa kategórie jazyka rozhrania (poľské 22 patrí do „few“), no slovenský záložný text sa vyberá podľa slovenských pravidiel
+ * (22 je po slovensky „rokov“, nie „roky“), lebo je to slovenský text a jeho tvar musí byť správny po slovensky (pripomienka CodeRabbitu k PR #349).
  */
 export function pluralLabel(
   t: Translate,
@@ -42,5 +45,5 @@ export function pluralLabel(
     const template = t(`${keyPrefix}.${candidate}`, '');
     if (template) return withCount(template, count);
   }
-  return withCount(fallbacks[category] ?? fallbacks.other, count);
+  return withCount(fallbacks[pluralCategory('sk', count)] ?? fallbacks.other, count);
 }

@@ -195,7 +195,13 @@ def _odstran_nalez_vsade(ds, n):
 
 # ---------------------------------------------------------------- hotové: zlúčenie a ručný test
 def zlucene(ds, ctx, vetva, pr, merge, cas):
-    """Označí hotové položky vetvy ako zlúčené (`zlucene=True`), doplní číslo PR a pripojí k textu údaje o zlúčení."""
+    """Označí hotové položky vetvy ako zlúčené (`zlucene=True`), doplní číslo PR a pripojí k textu údaje o zlúčení.
+
+    Vyberá podľa vetvy (dávky) a stavu zlúčenia, nie podľa PR: `--pr` číslo len doplní. Platí to aj vtedy, keď sa vetva rozdelí na viac PR
+    (napr. kvôli limitu kontroly CodeRabbitu na 100 súborov): dáta zoznamu v každej časti obsahujú len položky, ktorých kód tá časť
+    obsahuje, takže po zlúčení časti sa označia práve tie. Položku preto nezapisuj s číslom PR, kým nie je isté, ktorým PR sa zlúči;
+    číslo sa doplní tu (filter podľa PR by pri prečíslovaní PR vynechal položky so starým číslom).
+    """
     ciele = [d for d in ctx.hotove if d.get('vetva') == vetva and not d.get('zlucene')]
     if not ciele:
         raise ChybaVstupu('vetva %r nemá žiadnu hotovú položku, ktorá čaká na zlúčenie' % vetva)

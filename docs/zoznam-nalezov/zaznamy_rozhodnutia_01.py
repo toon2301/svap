@@ -105,6 +105,11 @@ DECISIONS_ZAZNAMY = [
          odporucanie='Tri dlhšie texty o priebehu (`skills.savingOfferLong`, `skills.uploadingPhotosLong`, `skills.deletingPhotosLong`) '
                     'ponechať: význam je rovnaký a text je prirodzený. Dva zosúladiť so slovenčinou v češtine aj poľštine: '
                     '`requests.chatProfileRedirectHint` (iný popis kroku) a `profile.nameSaveFailed` (chýba výzva skontrolovať údaje). '
-                    'Zmena je len v texte súborov prekladov a robí sa po kontrole rodeným hovorcom.',
+                    'Zmena je len v texte súborov prekladov a robí sa po kontrole rodeným hovorcom. AKTUALIZÁCIA 29. 11. 2026: v kole 2 '
+                    'kontroly vetvy K66-B (PR #349, zlúčený) agent zosúladil so slovenčinou v češtine, poľštine aj maďarčine osem '
+                    'hlášok: všetkých päť z tejto otázky (aj tri dlhšie texty o priebehu, ktoré toto odporúčanie ponechávalo) a navyše '
+                    '`requests.toastRequestCancelled`, `requests.loadOffersFailed` a `skills.uploadingPhotosMayTake`; popisky na '
+                    'tlačidle sú tak krátke ako v slovenčine, angličtine a nemčine. Otázka je tým prekonaná: stačí potvrdenie majiteľa '
+                    'alebo pokyn vrátiť niektorý text.',
          kedy='Pri kontrole prekladov rodenými hovorcami; kód odpoveď nepotrebuje.'),
 ]
