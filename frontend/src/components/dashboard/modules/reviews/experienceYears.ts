@@ -32,6 +32,9 @@ function pluralCategory(locale: string | undefined, years: number): PluralCatego
 /**
  * Text praxe pre počet rokov v jazyku rozhrania, napr. „1 rok“, „2 roky“, „5 rokov“ (sk), „22 lata“ (pl), „2 years“ (en). Ak jazyk nemá tvar pre danú
  * kategóriu (napr. slovenčina „many“ pri desatinnom čísle), použije sa jeho tvar `other`; ak chýba aj ten, slovenský záložný text.
+ *
+ * Preklady sa hľadajú podľa kategórie jazyka rozhrania (poľské 22 patrí do „few“), no slovenský záložný text sa vyberá podľa slovenských
+ * pravidiel (22 je po slovensky „rokov“, nie „roky“), lebo je to slovenský text a jeho tvar musí byť správny po slovensky.
  */
 export function experienceYearsLabel(t: Translate, locale: string | undefined, years: number): string {
   const category = pluralCategory(locale, years);
@@ -39,5 +42,5 @@ export function experienceYearsLabel(t: Translate, locale: string | undefined, y
     const template = t(`skills.experienceYears.${candidate}`, '');
     if (template) return template.replace('{{count}}', String(years));
   }
-  return SLOVAK_FALLBACK[category].replace('{{count}}', String(years));
+  return SLOVAK_FALLBACK[pluralCategory('sk', years)].replace('{{count}}', String(years));
 }
