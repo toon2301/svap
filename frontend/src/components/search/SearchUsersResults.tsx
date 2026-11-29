@@ -32,10 +32,10 @@ function initialsFromName(name: string): string {
   return out || 'U';
 }
 
-function userTypeLabel(userType: string | null | undefined): string | null {
+function userTypeLabel(userType: string | null | undefined, t: (key: string, fallback: string) => string): string | null {
   if (!userType) return null;
-  if (userType === 'company') return 'Firma';
-  if (userType === 'individual') return 'Osoba';
+  if (userType === 'company') return t('auth.company', 'Firma');
+  if (userType === 'individual') return t('auth.individual', 'Osoba');
   return String(userType);
 }
 
@@ -104,7 +104,7 @@ export function SearchUsersResults({
         <div>
           <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
           {typeof count === 'number' && (
-            <p className="text-xs text-gray-500 dark:text-gray-400">{count} výsledkov</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('search.resultsCount', '{{count}} výsledkov').replace('{{count}}', String(count))}</p>
           )}
         </div>
       </div>
@@ -120,7 +120,7 @@ export function SearchUsersResults({
         </div>
       ) : items.length === 0 ? (
         <div className="text-sm text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-800 rounded-2xl bg-white/60 dark:bg-[#0f0f10] px-4 py-5">
-          Žiadni používatelia.
+          {t('search.noUsers', 'Žiadni používatelia.')}
         </div>
       ) : (
         <div className="space-y-2">
@@ -128,8 +128,8 @@ export function SearchUsersResults({
             const displayName =
               currentUserId != null && u.id === currentUserId
                 ? t('search.you', 'Vy')
-                : (String(u.display_name || '').trim() || `Používateľ #${u.id}`);
-            const badge = userTypeLabel(u.user_type);
+                : (String(u.display_name || '').trim() || `${t('requests.userFallback', 'Používateľ')} #${u.id}`);
+            const badge = userTypeLabel(u.user_type, t);
             const location = String(u.location || '').trim();
             const district = String(u.district || '').trim();
             const locality = location || district;

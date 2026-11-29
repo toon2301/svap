@@ -307,7 +307,7 @@ export function SearchResults({
                     {firstSkill ? (
                       <>
                         <span className={firstSkill.is_seeking ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}>
-                          {firstSkill.is_seeking ? 'HĽADÁM' : 'PONÚKAM'}
+                          {firstSkill.is_seeking ? t('search.labelSeeking', 'HĽADÁM') : t('search.labelOffer', 'PONÚKAM')}
                         </span>{' '}
                         {offerTitleLabel(t, firstSkill.category, firstSkill.subcategory)}
                       </>
@@ -361,7 +361,7 @@ export function SearchResults({
               onClick={handleViewAllClick}
               className="w-full text-center px-3 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white text-sm font-semibold transition-colors mb-2"
             >
-              Zobraziť všetko
+              {t('search.viewAll', 'Zobraziť všetko')}
             </button>
           )}
 

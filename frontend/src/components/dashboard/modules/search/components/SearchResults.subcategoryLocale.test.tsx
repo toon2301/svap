@@ -23,6 +23,16 @@ jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }))
 const CATALOGS: Record<string, unknown> = { sk, cs, en, pl, de, hu };
 const LOCALES = ['sk', 'cs', 'en', 'pl', 'de', 'hu'] as const;
 
+/** Štítok „Ponúkam“ pred názvom ponuky v posledných vyhľadávaniach je v jazyku rozhrania (nález 176), nie pevne po slovensky. */
+const OFFER_LABEL: Record<(typeof LOCALES)[number], RegExp> = {
+  sk: /PONÚKAM/,
+  cs: /NABÍZÍM/,
+  en: /OFFER/,
+  pl: /OFERUJĘ/,
+  de: /ANGEBOTEN/,
+  hu: /KÍNÁLOK/,
+};
+
 type Catalog = { categories: Record<string, string>; subcategories: Record<string, Record<string, string>> };
 const catalogOf = (locale: string): Catalog => (CATALOGS[locale] as { skillsCatalog: Catalog }).skillsCatalog;
 
@@ -135,7 +145,7 @@ describe.each(LOCALES)('SearchResults: názov ponuky v jazyku %s (nález 384)', 
       searchState: { searchQuery: '', hasSearched: false },
     });
 
-    const card = screen.getByRole('button', { name: /PONÚKAM/ });
+    const card = screen.getByRole('button', { name: OFFER_LABEL[locale] });
     expect(card).toHaveTextContent(translatedSubcategory);
     if (locale !== 'sk') {
       expect(card).not.toHaveTextContent(PODKATEGORIA);
@@ -148,6 +158,6 @@ describe.each(LOCALES)('SearchResults: názov ponuky v jazyku %s (nález 384)', 
       searchState: { searchQuery: '', hasSearched: false },
     });
 
-    expect(screen.getByRole('button', { name: /PONÚKAM/ })).toHaveTextContent(translatedCategory);
+    expect(screen.getByRole('button', { name: OFFER_LABEL[locale] })).toHaveTextContent(translatedCategory);
   });
 });
