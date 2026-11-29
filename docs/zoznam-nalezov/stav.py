@@ -16,23 +16,24 @@ STAV = dict(
         '(merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 '
         '(merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: '
         'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); PR #348 '
-        'je vetva K66 (kolo 2 skúšky nového postupu: zlúčenie K65, opravy 383 a 384 v kóde aplikácie (názov podkategórie v '
-        'jazyku rozhrania: `sk.json`, pomocník `offerCatalogLabels.ts` a osem komponentov), mapovanie 176, rozhodnutia R85 a '
-        'R87 a nový nález 385; vetva mení kód aplikácie a súbory prekladov, nie je len zoznam; čaká na zlúčenie a ručný test), '
-        'PR #347 je vetva K65 (kolo 1 skúšky: nález 381, premenovanie komponentu `FeedKeyboardDiagnostics` na '
-        '`FeedKeyboardDiagnosticsPanel` a poistka názvov súborov, začiatok skúšky; správanie aplikácie sa nemení; merge '
-        '`fc66a41f`), PR #346 je vetva K64 (zápis K62 a K63 do zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 '
-        '(pomocný skript zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge '
-        '`efdf136a`), PR #344 je K63 (merge `6b1419d5`), PR #343 je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do '
-        'zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge `e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil '
-        '(Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 '
-        'a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov výsledok mapovania K60, overenie agenta a zápis do zoznamu), '
-        'PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR '
-        '#331 je vetva 207, PR #330 je vetva 206, PR #329 je vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je '
-        'K58, PR #325 je zoznam 202 s kartou K58, PR #324 je zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam '
-        '200 a karta K57, PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR '
-        '#317 je K54, PR #316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je '
-        'K51, PR #310 zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
+        'je vetva K66 (kolo 2 skúšky nového postupu: zlúčenie K65, opravy 383, 384, 382 a 175 v kóde aplikácie a veľká časť '
+        '176: preklady do šiestich jazykov v `messages/*.json`, kontrola kvality prekladov v CI (`deploy.yml`) a pevné '
+        'slovenské texty v 59 súboroch kódu s 46 novými súbormi testov, rozhodnutia R85 až R89 a nový nález 385; vetva mení kód '
+        'aplikácie, súbory prekladov a CI, nie je len zoznam; čaká na zlúčenie a ručný test), PR #347 je vetva K65 (kolo 1 '
+        'skúšky: nález 381, premenovanie komponentu `FeedKeyboardDiagnostics` na `FeedKeyboardDiagnosticsPanel` a poistka '
+        'názvov súborov, začiatok skúšky; správanie aplikácie sa nemení; merge `fc66a41f`), PR #346 je vetva K64 (zápis K62 a '
+        'K63 do zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 (pomocný skript zapis.py, postup pre dvoch agentov '
+        'a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge `efdf136a`), PR #344 je K63 (merge `6b1419d5`), PR #343 '
+        'je K62, PR #342 je vetva 214 (zápis K61, opravy A a E2E do zoznamu, nálezy 380 a 381 a karta K62; len zoznam; merge '
+        '`e591c4ac`), PR #341 je vetva e2e/detail-prispevku-mobil (Codex; merge `8afe1fd6`), PR #340 je vetva 213, PR #339 je '
+        'vetva 212, PR #338 je K61, PR #337 je vetva 211 (karta K61 a rozhodnutia R82 až R84), PR #336 je vetva K60 (kolegov '
+        'výsledok mapovania K60, overenie agenta a zápis do zoznamu), PR #335 je vetva 210 (zoznam a oprava 362), PR #334 je '
+        'karta K60 (vetva 209), PR #333 je vetva 208, PR #332 je K59, PR #331 je vetva 207, PR #330 je vetva 206, PR #329 je '
+        'vetva 205, PR #328 je vetva 204, PR #327 je zoznam 203, PR #326 je K58, PR #325 je zoznam 202 s kartou K58, PR #324 je '
+        'zoznam 201, PR #323 je K57 (merge `3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam '
+        '199 a karta K56, PR #319 je K55, PR #318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR '
+        '#314 zoznam 196, PR #313 je K52, PR #312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 '
+        'zoznam 193, PR #307 je K49, PR #306 je K48, PR #305 zoznam 192)',
     register='21. 10. 2026 + PR #193',
 )
 
@@ -42,6 +43,27 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('29. 11. 2026',
+      'Vetva K66 (pokračovanie kola 2 skúšky po odpovediach majiteľa na R85 z 29. 11. 2026; PR #348). (1) KÓD (každý krok '
+      'samostatné commity s novým súborom testov a so zásahmi do kódu, ktoré testy zachytili; vyše 240 zásahov): nález 176 po '
+      'krokoch (maďarský názov „Kérések“, kontrola kvality prekladov a jej zapnutie v CI, preklady mimo katalógu v piatich '
+      'jazykoch, preklad katalógu v štyroch jazykoch, pevné texty v piatich oblastiach), nález 382 (kľúče s bodkou) a nález '
+      '175 (hlášky v Spoluprácach), s výnimkami R85 (ii) a počtami riadkov v commitoch. Pri kontrole vlastnej práce sa '
+      'opravila aj chyba z oblasti hľadania: štítky filtrov dosadzovali hodnotu z adresy textovou náhradou, takže hodnota so '
+      'znakmi `$` sa zobrazila zle (oprava vo `FilterChips.tsx` s testom). Celý Jest, `tsc`, ESLint na zmenených súboroch '
+      '(žiadne nové hlásenia) a tri kontroly prekladov prešli. (2) ZÁPIS CEZ SKRIPT (všetky s kódom 0): `hotove` pre 382 a '
+      '175 (obe čakajú na zlúčenie a ručný test; skript ich sám odstránil z fronty a z vlny), `rozhodnutie` pre R88 (výnimka '
+      'z pravidla 500 riadkov pre štyri súbory so siedmimi pevnými textami) a R89 (päť hodnôt v češtine a poľštine s iným '
+      'významom než slovenský originál), `fronta odstran` a `fronta pridaj` pre 176 (čaká na R88 a R89) a `zmena`. RUČNE '
+      '(skript to nevie): doplnok k nálezu 176 (`polozky_nove.py`, pole `note`; po úprave `build.py`), karty '
+      '(`karty/K66_katalog.md` oprava vety, nové `karty/K66_preklady_katalog.md` s prekladmi na kontrolu rodeným hovorcom a '
+      '`karty/K66_dopad_e2e.md`) a krok 13 v manuáli ručných testov. Nález 176 ostáva otvorený (OSTÁVA a až e v jeho '
+      'doplnku). (3) POZOROVANIA K SKÚŠKE (POSTUP, časť 10): zo `stav` bolo všetko potrebné bez doplňujúcej otázky; čísla sa '
+      'neopakovali (ďalšie voľné: nález 386, rozhodnutie R90, dávka K67); nedostatok postupu: doplnok k otvorenému nálezu '
+      'nemá príkaz v skripte a robí sa úpravou `polozky_nove.py`. (4) DOPAD NA E2E: ÁNO, podmienený '
+      '(`karty/K66_dopad_e2e.md`): `offer-card-translations.spec.ts` a `offer-card-review-translations.spec.ts` hľadajú '
+      '„Otočiť“ a „Pridať recenziu“ aj v iných jazykoch než sk, a `reset-password-colors.spec.ts` otvára stránku zmeny hesla '
+      'bez uloženého jazyka; ostatné špecifikácie bežia v slovenčine.'),
     ('29. 11. 2026',
       'Oprava podľa CodeRabbitu k PR #348 (vetva K66), nález je oprávnený: hlavička zoznamu (pole `kod`) uvádzala o vetve K66 '
       '„len zoznam, kód aplikácie sa nemení“, hoci vetva od commitov nálezov 383 a 384 mení kód aplikácie (23 súborov vo '
@@ -1087,7 +1109,7 @@ PORADIE = [
          co='175, 176, 204, APP-03 a 186 (R2: všetkých šesť jazykov pred štartom; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer), 348 (osirotená recenzia '
             'neaktívneho hodnoteného používateľa) a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026).',
-         polozky=['175', '176', '204', 'APP-03', '186', '347', '348', '349']),
+         polozky=['176', '204', 'APP-03', '186', '347', '348', '349']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '
             '(diagnostiku 180 možno začať už teraz)',

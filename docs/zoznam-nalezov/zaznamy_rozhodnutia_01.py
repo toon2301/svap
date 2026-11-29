@@ -81,4 +81,30 @@ DECISIONS_ZAZNAMY = [
                 'nových súboroch). Majiteľ zároveň určil, že nálezy 383, 384 a 176 rieši agent vo vetve K66 samostatnými commitmi; pri '
                 '176 najprv dokončiť mapovanie a otázky k R85 položiť konkrétne; PR zatiaľ neotvárať.',
          datum='28. 11. 2026'),
+    dict(id='R88', tema='Preklady: výnimka z pravidla 500 riadkov pre štyri súbory so siedmimi pevnými slovenskými textami (176)',
+         otazka='Po prácach vo vetve K66 ostáva v aplikácii 7 pevných slovenských textov v štyroch súboroch nad 500 riadkov, na ktoré '
+                'sa výnimka R85 (ii) nevzťahuje: `ProfileOffersSection.tsx` (1 108 r.; „Karta nie je dostupná“, „Táto karta už nie je '
+                'dostupná.“ a popis tlačidla „Zatvoriť“), `ProfileOffersMobileSection.tsx` (945 r.; tie isté dva texty), '
+                '`ProfileMobileView.tsx` (768 r.; „IČO:“ na mobilnom profile) a `SkillsModuleRouter.tsx` (580 r.; popis „Vyber, čo '
+                'hľadáš, aby ostatní hneď vedeli, s čím ti môžu pomôcť.“). Schváliť výnimku aj pre tieto štyri súbory, výhradne v rámci '
+                'nálezu 176 (zmena v každom je jeden až tri riadky; každá s testom a s počtom riadkov pred a po v commite), alebo ich '
+                'nechať po slovensky do delenia súborov (TECH)?',
+         odporucanie='Schváliť. Ide o 7 riadkov; texty vidí používateľ v iných jazykoch (hláška pri nedostupnej karte ponuky, IČO v profile '
+                    'na mobile), delenie štyroch veľkých súborov je podstatne väčšia práca (TECH) a výnimka by platila len pre nález 176.',
+         kedy='Pred dokončením nálezu 176 (zvyšok kroku 4 plánu); ostatné práce na 176 odpoveď nepotrebujú.'),
+    dict(id='R89', tema='Preklady: päť hodnôt v češtine a poľštine s iným významom než slovenský originál (176)',
+         otazka='Päť kľúčov má v češtine aj poľštine iný alebo dlhší význam než slovenský originál (češtinu priniesli návrhy K63, '
+                'poľský text je pôvodný, K66 doplnilo len diakritiku): `requests.chatProfileRedirectHint` (sk „Klikni na kartu a otvorí '
+                'sa profil s označenou ponukou.“; cs aj pl: po výbere ťa presmerujeme na profil, kde žiadosť dokončíš), '
+                '`skills.savingOfferLong` (sk „Ukladám ponuku…“; cs aj pl: uloženie ponuky môže chvíľu trvať, prosím čakaj), '
+                '`skills.uploadingPhotosLong` (sk „Nahrávam fotky, môže to trvať pár sekúnd…“; cs aj pl: nahrávanie fotiek môže chvíľu '
+                'trvať, prosím čakaj), `skills.deletingPhotosLong` (sk „Odstraňujem fotky…“; cs aj pl: mazanie fotiek môže chvíľu '
+                'trvať, prosím čakaj) a `profile.nameSaveFailed` (sk „Meno sa nepodarilo uložiť. Skontrolujte zadané údaje.“; cs aj pl '
+                'bez výzvy skontrolovať údaje). Ponechať dnešné texty (skontroluje ich rodený hovorca), alebo zosúladiť význam so '
+                'slovenčinou?',
+         odporucanie='Tri dlhšie texty o priebehu (`skills.savingOfferLong`, `skills.uploadingPhotosLong`, `skills.deletingPhotosLong`) '
+                    'ponechať: význam je rovnaký a text je prirodzený. Dva zosúladiť so slovenčinou v češtine aj poľštine: '
+                    '`requests.chatProfileRedirectHint` (iný popis kroku) a `profile.nameSaveFailed` (chýba výzva skontrolovať údaje). '
+                    'Zmena je len v texte súborov prekladov a robí sa po kontrole rodeným hovorcom.',
+         kedy='Pri kontrole prekladov rodenými hovorcami; kód odpoveď nepotrebuje.'),
 ]

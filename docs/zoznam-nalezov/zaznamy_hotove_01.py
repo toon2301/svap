@@ -81,6 +81,41 @@ DONE_SINCE_ZAZNAMY = [
               'žiadny (`frontend/e2e/**` nehľadá „Súvisiaca ponuka“ ani „Chcem pomôcť“, `subcategory` používajú len špecy sledovaní '
               'ponúk s uloženým identifikátorom a v slovenčine sa zobrazenie mení len pri šiestich podkategóriách, ktorých hodnota v '
               '`sk.json` sa líši od uloženej).'),
+    dict(n=382, vetva='K66', pr='#348', zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR #348, čaká na zlúčenie; commit `63dd8276` v rámci kroku 3 plánu 176 a s '
+              'výnimkou R85 (ii) pre `OfferReviewsView.tsx`; pomocník sa neskôr zovšeobecnil v commite `f7961240`). HLÁSENIE: '
+              'mapovanie K63 (kolega); agent ho v K66 overil čítaním kódu. PRÍČINA: kľúče `skills.experience.oneYear` a '
+              '`skills.experience.years` boli vo všetkých šiestich `messages/*.json` uložené s bodkou v názve vedľa reťazca '
+              '`skills.experience`, takže ich `t()` nenašlo a dĺžka praxe na obrazovke recenzií bola v každom jazyku slovenská (a '
+              'počet sa do textu nedosadzoval). OPRAVA: blok `skills.experienceYears` s tvarmi `one`, `few`, `many` a `other` so '
+              'zástupným znakom `{{count}}` vo všetkých šiestich jazykoch (sk a cs rok / roky / rokov (let), pl rok / lata / lat, en '
+              'year / years, de Jahr / Jahre, hu év); tvar vyberá pomocník `reviews/experienceYears.ts` podľa `Intl.PluralRules` '
+              'jazyka rozhrania (poľské „22 lata“ a „25 lat“ sú správne), po zovšeobecnení tenký obal nad `lib/pluralLabel.ts`; '
+              '`OfferReviewsView.tsx` 683 → 682 r. OVERENIE: 72 testov v dvoch nových súboroch so slovenskými popismi '
+              '(`reviews/__tests__/experienceYears.test.ts` a `OfferReviewsView.experienceYears.test.tsx`; pred opravou padajú), 12 '
+              'zásahov do kódu a prekladov zachytených; kontrola kvality prekladov odteraz hlási kľúč s bodkou, ktorý `t()` nenájde '
+              '(krok 2 plánu 176); `tsc`, ESLint, `check:missing-translations`, `check:used-translation-keys` a celý Jest bez pádu. '
+              'RUČNÝ TEST: manuál, krok 13 „Len po dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (`grep` v `frontend/e2e` '
+              'nenašiel text o dĺžke praxe).'),
+    dict(n=175, vetva='K66', pr='#348', zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR #348, čaká na zlúčenie; commit `bc523ab0` a okno recenzie v `309e016c`; '
+              'časť Obľúbené bola hotová už v K7, PR #235). HLÁSENIE: vetva 138; mapovanie K63 (kolega), agent ho v K66 overil a '
+              'opravil kartu: správny pomocník je `getFieldErrorMessage`, nie `profileActionErrorMessage`. PRÍČINA: '
+              '`RequestsDesktop.tsx` a `RequestsMobile.tsx` skladali text chyby po odoslaní recenzie z okna po dokončení spolupráce z '
+              '`message` knižnice axios, takže pri výpadku siete bolo vidieť „Network Error“ (pri chybe servera „Request failed with '
+              'status code 500“); hlášky „Chýba ID ponuky“ a „Prosím, vyber hodnotenie (hviezdičky).“ boli pevne po slovensky vo '
+              'všetkých jazykoch. OPRAVA: odoslanie je v novom súbore `requests/autoReviewSubmit.ts` (`submitAutoReview`), ktorý '
+              'používajú oba súbory rovnako: chýbajúca ponuka a hodnotenie majú preložené kľúče `reviews.offerIdMissing` a '
+              '`reviews.selectRatingRequired`, pri zlyhaní sa ukáže text zo servera (`error`, potom prvá chyba poľa) cez '
+              '`getFieldErrorMessage`, inak preložené `reviews.addReviewFailed`; anglická hláška knižnice sa nezobrazí nikdy. Okná '
+              '`AddReviewModalDesktop.tsx` a `AddReviewModalMobile.tsx` aj `OfferReviewsView.tsx` používajú rovnaké kľúče a popis '
+              'hviezdičiek (`reviews.starsAria.*`) má správny tvar množného čísla v každom jazyku. Výnimka R85 (ii), počty riadkov '
+              'pred a po: `RequestsDesktop.tsx` 646 → 612, `RequestsMobile.tsx` 706 → 671, `OfferReviewsView.tsx` 682 → 682 (súbory '
+              'sa zmenšili). OVERENIE: tri nové súbory testov so slovenskými popismi (59 + 54 + 24 testov: šesť jazykov, platné aj '
+              'neplatné hodnotenie, výpadok siete, chyba 500, odpoveď len s `detail`, text zo servera, označenie ponuky po úspechu), '
+              '12 zásahov do kódu zachytených; celý Jest a `tsc` bez pádu. Text chyby zo servera ostáva slovenský aj v iných '
+              'jazykoch: kódy chýb prekladané vo frontende rieši samostatný nález 385 (R85 (iv)). RUČNÝ TEST: manuál, krok 13 „Len po '
+              'dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (v `frontend/e2e` nie sú texty týchto hlášok).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

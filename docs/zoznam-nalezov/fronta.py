@@ -152,20 +152,16 @@ FRONTA = [
                'K58).',
          caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
                    'kto píše kód určí majiteľ (R76)')),
-    dict(n='382', davka='K32',
-         co='Kľúče `skills.experience.oneYear` a `skills.experience.years` `t()` nenájde (bodka v názve kľúča): nové kľúče s tvarmi '
-            'slova „rok“ podľa pravidiel množného čísla jazyka (`Intl.PluralRules`), volanie v `OfferReviewsView.tsx` s dosadením '
-            'počtu a nový súbor testov.',
-         preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
-               'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).'),
     dict(n='176', davka='K32',
-         co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom).',
-         preco='NEJASNÉ (zmapované v K63 a dokončené v K66: `karty/K63_vysledok.md` a `karty/K66_katalog.md`; kód nemeň, kým majiteľ '
-               'nepovie). Mimo katalógu je nepreložených cs 112, pl 57 a ďalších 53 bez poľskej diakritiky, en 23, de 3 a hu 8 hodnôt '
-               '(návrhy prekladov v `karty/K63_preklady.md`); v katalógu je 245 nepreložených názvov (de 217, pl 15, en 8, hu 5, cs '
-               '0); mimo `t()` je ešte 105 JSX miest v 41 súboroch a 100 pevných textov mimo JSX v 29 súboroch; kroky 1 až 7 sú v '
-               'texte nálezov 176, 175 a APP-03. Čaká na R85 (maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo '
-               'servera pri 175). Zahŕňa 175 a APP-03; veľká práca (L), po krokoch a jazykoch.'),
+         co='Preklady: zvyšok po vetve K66 (7 pevných slovenských textov v štyroch súboroch nad 500 riadkov, päť hodnôt s iným '
+            'významom v češtine a poľštine a kontrola prekladov rodenými hovorcami).',
+         preco='NEJASNÉ (hlavná časť je hotová vo vetve K66, PR #348: kontrola kvality prekladov v CI, preklady všetkých jazykov mimo '
+               'katalógu aj katalóg (253 hodnôt), pevné texty v piatich oblastiach, nálezy 175 a 382; podrobnosti v doplnku k 176 a v '
+               '`karty/K66_dopad_e2e.md`). Ostáva zvyšok z doplnku (OSTÁVA a až e): čaká na R88 (výnimka pre štyri súbory so 7 '
+               'textami) a R89 (päť hodnôt s iným významom), potom kontrola prekladov rodenými hovorcami '
+               '(`karty/K66_preklady_katalog.md`). Veľkosť S po odpovediach.',
+         caka=('majiteľ', 'rozhodnutia R88 (výnimka pre štyri súbory so 7 textami) a R89 (päť hodnôt s iným významom v cs a pl); potom kontrola '
+                   'prekladov rodenými hovorcami')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
