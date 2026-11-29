@@ -1280,7 +1280,8 @@
     "personal": "Osobní účet",
     "personalDesc": "Pro jednotlivce a osobní použití",
     "business": "Firemní účet",
-    "businessDesc": "Pro firmy a profesionální použití"
+    "businessDesc": "Pro firmy a profesionální použití",
+    "switchButton": "Přepnout typ účtu"
   },
   "privacy": {
     "mobileTitle": "Soukromí účtu",
@@ -1469,7 +1470,22 @@
     "verifyEmailSent": "Zkontroluj svůj e-mail a klikni na ověřovací odkaz.",
     "verifyEmailError": "Ověřovací e-mail se nepodařilo odeslat. Zkuste to znovu.",
     "verifyEmailResend": "Odeslat znovu",
-    "verifyEmailResendIn": "Odeslat znovu za {seconds} s"
+    "verifyEmailResendIn": "Odeslat znovu za {seconds} s",
+    "nameBusiness": "Jméno / Název",
+    "bioBusiness": "Bio / O nás",
+    "locationBusiness": "Lokalita / Sídlo",
+    "icoLabel": "IČO",
+    "addIco": "Přidat IČO",
+    "addEmail": "Přidat e-mail",
+    "enterFullName": "Zadejte své jméno a příjmení",
+    "contactEmailHelp": "Zadejte kontaktní e-mail pro vaši firmu nebo organizaci.",
+    "icoHelp": "Zadejte své IČO (identifikační číslo organizace). Musí mít 8 až 14 číslic.",
+    "businessEmailPlaceholder": "kontakt@firma.cz",
+    "photoSelectImage": "Vyberte prosím obrázek (JPG, PNG, GIF)",
+    "websitesTitle": "Odkazy",
+    "sectionsAria": "Sekce profilu",
+    "saveFailed": "Nepodařilo se uložit.",
+    "flipCard": "Otočit"
   },
   "notifications": {
     "comments": "Komentáře",

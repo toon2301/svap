@@ -54,7 +54,7 @@ export default function ProfileEditFields({
         className="flex items-center py-4 px-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900"
         onClick={() => setIsNameModalOpen(true)}
       >
-        <span className="text-gray-900 dark:text-white font-medium w-40">{accountType === 'business' ? 'Meno / Názov' : t('profile.fullName', 'Meno')}</span>
+        <span className="text-gray-900 dark:text-white font-medium w-40">{accountType === 'business' ? t('profile.nameBusiness', 'Meno / Názov') : t('profile.fullName', 'Meno')}</span>
         <div className="flex items-center flex-1 ml-4">
           <div className="w-px h-4 bg-gray-300 dark:bg-gray-700 mr-3"></div>
           <span className="text-gray-600 dark:text-gray-300 text-sm truncate">
@@ -68,12 +68,12 @@ export default function ProfileEditFields({
         onClick={() => setIsBioModalOpen(true)}
       >
         <span className="text-gray-900 dark:text-white font-medium w-40">
-          {accountType === 'business' ? 'Bio / O nás' : t('profile.bio', 'Bio')}
+          {accountType === 'business' ? t('profile.bioBusiness', 'Bio / O nás') : t('profile.bio', 'Bio')}
         </span>
         <div className="flex items-center flex-1 ml-4">
           <div className="w-px h-4 bg-gray-300 dark:bg-gray-700 mr-3"></div>
           <span className="text-gray-600 dark:text-gray-300 text-sm truncate">
-            {accountType === 'business' ? 'Bio / O nás' : t('profile.bio', 'Bio')}
+            {accountType === 'business' ? t('profile.bioBusiness', 'Bio / O nás') : t('profile.bio', 'Bio')}
           </span>
         </div>
       </div>
@@ -84,7 +84,7 @@ export default function ProfileEditFields({
       >
         {/* Label vľavo */}
         <span className="text-gray-900 dark:text-white font-medium whitespace-nowrap">
-          {accountType === 'business' ? 'Lokalita / Sídlo' : t('profile.location', 'Lokalita')}
+          {accountType === 'business' ? t('profile.locationBusiness', 'Lokalita / Sídlo') : t('profile.location', 'Lokalita')}
         </span>
 
         {/* Vertikálna čiara + lokalita zarovnané doprava, rozširujú sa doľava podľa dĺžky textu */}
@@ -125,11 +125,11 @@ export default function ProfileEditFields({
             className="flex items-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900 -mx-4 px-4 py-1"
             onClick={() => setIsIcoModalOpen(true)}
           >
-            <span className="text-gray-900 dark:text-white font-medium w-40">IČO</span>
+            <span className="text-gray-900 dark:text-white font-medium w-40">{t('profile.icoLabel', 'IČO')}</span>
             <div className="flex items-center flex-1 ml-4">
               <div className="w-px h-4 bg-gray-300 dark:bg-gray-700 mr-3"></div>
               <span className="text-gray-600 dark:text-gray-300 text-sm truncate">
-                {user.ico || 'Pridať IČO'}
+                {user.ico || t('profile.addIco', 'Pridať IČO')}
               </span>
             </div>
           </div>
@@ -207,7 +207,7 @@ export default function ProfileEditFields({
             className="flex items-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900 -mx-4 px-4 py-1"
             onClick={() => setIsContactEmailModalOpen(true)}
           >
-            <span className="text-gray-900 dark:text-white font-medium w-40 flex-shrink-0">Email</span>
+            <span className="text-gray-900 dark:text-white font-medium w-40 flex-shrink-0">{t('auth.email', 'Email')}</span>
             <div className="flex items-center flex-1 ml-4 min-w-0 overflow-hidden">
               <div className="w-px h-4 bg-gray-300 dark:bg-gray-700 mr-3 flex-shrink-0"></div>
               <span className="text-gray-600 dark:text-gray-300 text-sm whitespace-nowrap overflow-hidden text-ellipsis block min-w-0 no-underline">
@@ -215,7 +215,7 @@ export default function ProfileEditFields({
                   ? (user.contact_email.length > 20 
                       ? `${user.contact_email.slice(0, 20)}...` 
                       : user.contact_email)
-                  : 'Pridať email'}
+                  : t('profile.addEmail', 'Pridať email')}
               </span>
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { CameraIcon } from '@heroicons/react/24/outline';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface PhotoUploadProps {
   onPhotoSelect: (file: File) => void;
@@ -9,6 +10,7 @@ interface PhotoUploadProps {
 }
 
 export default function PhotoUpload({ onPhotoSelect, isUploading = false }: PhotoUploadProps) {
+  const { t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>('');
 
@@ -19,13 +21,13 @@ export default function PhotoUpload({ onPhotoSelect, isUploading = false }: Phot
 
     // Validácia typu súboru
     if (!file.type.startsWith('image/')) {
-      setError('Prosím vyber obrázok (JPG, PNG, GIF)');
+      setError(t('profile.photoSelectImage', 'Prosím vyber obrázok (JPG, PNG, GIF)'));
       return;
     }
 
     // Validácia veľkosti (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setError('Obrázok je príliš veľký. Maximálna veľkosť je 5MB.');
+      setError(t('messages.imageTooLarge', 'Obrázok je príliš veľký. Maximálna veľkosť je {size} MB.').replace('{size}', '5'));
       return;
     }
 
@@ -43,7 +45,7 @@ export default function PhotoUpload({ onPhotoSelect, isUploading = false }: Phot
         onClick={handleClick}
         disabled={isUploading}
         className="bg-purple-600 hover:bg-purple-700 text-white p-2 rounded-full shadow-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        title="Pridať fotku"
+        title={t('feed.editAddPhoto', 'Pridať fotku')}
       >
         {isUploading ? (
           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>

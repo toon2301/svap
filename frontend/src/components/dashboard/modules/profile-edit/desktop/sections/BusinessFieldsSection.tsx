@@ -35,7 +35,7 @@ export default function BusinessFieldsSection({
       {/* IČO - iba pre firemné účty */}
       <div className="mb-4">
         <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-2">
-          IČO
+          {t('profile.icoLabel', 'IČO')}
         </label>
         <input
           id="ico"
@@ -85,7 +85,7 @@ export default function BusinessFieldsSection({
       {/* Kontaktný Email - len pre firemný účet */}
       <div className="mb-4">
         <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-2">
-          Email
+          {t('auth.email', 'Email')}
         </label>
         <input
           id="contactEmail"
@@ -100,7 +100,7 @@ export default function BusinessFieldsSection({
           }}
           maxLength={50}
           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-black text-gray-900 dark:text-white focus:ring-1 focus:ring-purple-300 focus:border-transparent"
-          placeholder="kontakt@firma.sk"
+          placeholder={t('profile.businessEmailPlaceholder', 'kontakt@firma.sk')}
         />
         {/* Prepínač pre zobrazenie kontaktného emailu */}
         <div className="mt-3 flex items-center gap-2">

@@ -1280,7 +1280,8 @@
     "personal": "Személyes fiók",
     "personalDesc": "Magánszemélyeknek és személyes használatra",
     "business": "Üzleti fiók",
-    "businessDesc": "Vállalatoknak és professzionális használatra"
+    "businessDesc": "Vállalatoknak és professzionális használatra",
+    "switchButton": "Fióktípus átváltása"
   },
   "privacy": {
     "mobileTitle": "Fiók adatvédelem",
@@ -1469,7 +1470,22 @@
     "verifyEmailSent": "Ellenőrizd az e-mail-fiókod, és kattints a megerősítő linkre.",
     "verifyEmailError": "A megerősítő e-mailt nem sikerült elküldeni. Próbáld újra.",
     "verifyEmailResend": "Újraküldés",
-    "verifyEmailResendIn": "Újraküldés {seconds} mp múlva"
+    "verifyEmailResendIn": "Újraküldés {seconds} mp múlva",
+    "nameBusiness": "Név / Cégnév",
+    "bioBusiness": "Bio / Rólunk",
+    "locationBusiness": "Tartózkodási hely / Székhely",
+    "icoLabel": "IČO",
+    "addIco": "IČO hozzáadása",
+    "addEmail": "E-mail hozzáadása",
+    "enterFullName": "Adja meg a vezeték- és keresztnevét",
+    "contactEmailHelp": "Adja meg a cége vagy szervezete kapcsolattartási e-mail-címét.",
+    "icoHelp": "Adja meg az IČO-ját (a szervezet azonosítószáma). 8–14 számjegyből kell állnia.",
+    "businessEmailPlaceholder": "kapcsolat@ceg.hu",
+    "photoSelectImage": "Kérjük, válasszon képet (JPG, PNG, GIF)",
+    "websitesTitle": "Hivatkozások",
+    "sectionsAria": "Profil szakaszai",
+    "saveFailed": "A mentés nem sikerült.",
+    "flipCard": "Megfordítás"
   },
   "notifications": {
     "comments": "Hozzászólások",

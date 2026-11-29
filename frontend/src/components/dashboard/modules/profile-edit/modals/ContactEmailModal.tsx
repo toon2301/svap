@@ -71,16 +71,16 @@ export default function ContactEmailModal({
   };
 
   return (
-    <MobileFullScreenModal isOpen={isOpen} title="Email" onBack={handleBack} onSave={handleSave}>
+    <MobileFullScreenModal isOpen={isOpen} title={t('auth.email', 'Email')} onBack={handleBack} onSave={handleSave}>
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.email', 'Email')}</label>
         <input
           type="email"
           value={contactEmail}
           onChange={(e) => setContactEmail(e.target.value)}
           maxLength={50}
           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-black text-gray-900 dark:text-white focus:ring-1 focus:ring-purple-300 focus:border-transparent"
-          placeholder="Pridať email"
+          placeholder={t('profile.addEmail', 'Pridať email')}
         />
       </div>
       <div className="flex items-center gap-2 mt-4">
@@ -118,7 +118,7 @@ export default function ContactEmailModal({
         </span>
       </div>
       <div className="mt-3">
-        <p className="text-xs text-gray-500 dark:text-gray-400">Zadajte kontaktný email pre vašu firmu alebo organizáciu.</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('profile.contactEmailHelp', 'Zadajte kontaktný email pre vašu firmu alebo organizáciu.')}</p>
       </div>
     </MobileFullScreenModal>
   );

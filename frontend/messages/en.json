@@ -1280,7 +1280,8 @@
     "personal": "Personal account",
     "personalDesc": "For individuals and personal use",
     "business": "Business account",
-    "businessDesc": "For companies and professional use"
+    "businessDesc": "For companies and professional use",
+    "switchButton": "Switch account type"
   },
   "privacy": {
     "mobileTitle": "Account privacy",
@@ -1469,7 +1470,22 @@
     "verifyEmailSent": "Check your email and click the verification link.",
     "verifyEmailError": "Failed to send the verification email. Please try again.",
     "verifyEmailResend": "Resend",
-    "verifyEmailResendIn": "Resend in {seconds}s"
+    "verifyEmailResendIn": "Resend in {seconds}s",
+    "nameBusiness": "Name / Company name",
+    "bioBusiness": "Bio / About us",
+    "locationBusiness": "Location / Headquarters",
+    "icoLabel": "Company ID (IČO)",
+    "addIco": "Add company ID",
+    "addEmail": "Add email",
+    "enterFullName": "Enter your first and last name",
+    "contactEmailHelp": "Enter a contact email for your company or organization.",
+    "icoHelp": "Enter your company ID (IČO, the organization identification number). It must have 8 to 14 digits.",
+    "businessEmailPlaceholder": "contact@company.com",
+    "photoSelectImage": "Please choose an image (JPG, PNG, GIF)",
+    "websitesTitle": "Links",
+    "sectionsAria": "Profile sections",
+    "saveFailed": "Could not save.",
+    "flipCard": "Flip"
   },
   "notifications": {
     "comments": "Comments",

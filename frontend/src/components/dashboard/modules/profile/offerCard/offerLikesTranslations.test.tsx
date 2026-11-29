@@ -31,6 +31,8 @@ const labels = [
   ['hu', 'Tetszik'],
 ] as const;
 type Locale = (typeof labels)[number][0];
+// Popis tlačidla na otočenie karty je v jazyku rozhrania (nález 176), nie pevne po slovensky.
+const flipLabels: Record<Locale, string> = { sk: 'Otočiť', cs: 'Otočit', en: 'Flip', de: 'Umdrehen', pl: 'Obróć', hu: 'Megfordítás' };
 type Surface = 'desktop' | 'mobile' | 'detail';
 
 const fixture: Offer = {
@@ -107,7 +109,7 @@ describe.each(labels)('real %s Like translation (%s)', (locale, label) => {
     expect(like).toHaveAttribute('title', label);
     expect(like).toHaveAttribute('aria-pressed', 'true');
     expect(like).not.toBeDisabled();
-    fireEvent.click(activeDesktopSide().getByRole('button', { name: 'Otočiť' }));
+    fireEvent.click(activeDesktopSide().getByRole('button', { name: flipLabels[locale] }));
     const summary = activeDesktopSide().getByText(label, { exact: true }).parentElement!;
     expect(summary).toHaveTextContent('137');
     expect(activeDesktopSide().getByText('Fixture detail')).toBeInTheDocument();
@@ -144,7 +146,7 @@ describe('locale switching without replacing cards', () => {
       ? card().getByText('Páči sa mi to', { exact: true })
       : card().getByRole('button', { name: 'Páči sa mi to', exact: true });
     if (surface === 'desktop') {
-      fireEvent.click(activeDesktopSide().getByRole('button', { name: 'Otočiť' }));
+      fireEvent.click(activeDesktopSide().getByRole('button', { name: flipLabels.sk }));
     }
     for (const [locale, label] of labels) {
       fireEvent.click(screen.getByRole('button', { name: `locale:${locale}`, exact: true }));
@@ -173,7 +175,7 @@ describe.each(['pl', 'cs'] as const)('%s Offer Watch front-only Like opt-out', (
       expect(card().queryByRole('button', { name: label, exact: true })).not.toBeInTheDocument();
       expect(activeDesktopSide().queryByText(label, { exact: true })).not.toBeInTheDocument();
     }
-    fireEvent.click(activeDesktopSide().getByRole('button', { name: 'Otočiť' }));
+    fireEvent.click(activeDesktopSide().getByRole('button', { name: flipLabels[locale] }));
     expect(activeDesktopSide().getByText('Fixture detail')).toBeInTheDocument();
     const expectedLabel = labels.find(([value]) => value === locale)![1];
     const summary = activeDesktopSide().getByText(expectedLabel, { exact: true }).parentElement!;

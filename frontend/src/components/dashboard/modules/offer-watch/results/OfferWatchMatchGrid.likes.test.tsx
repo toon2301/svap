@@ -96,7 +96,7 @@ function expectReadOnlyLikes(card: HTMLElement, count = 987, liked = true) {
 
 /** Get both real faces via their flip controls, without mocking the shared card. */
 function cardFaces(card: HTMLElement) {
-  const buttons = within(card).getAllByRole('button', { name: 'Otočiť', hidden: true });
+  const buttons = within(card).getAllByRole('button', { name: mockTranslate('profile.flipCard', 'Otočiť'), hidden: true });
   return {
     front: buttons[0].closest('[style="min-height: 100%;"]') as HTMLElement,
     back: buttons[1].closest('[style="min-height: 100%;"]') as HTMLElement,
@@ -114,7 +114,7 @@ function expectFace(card: HTMLElement, flipped: boolean) {
 function activeFlip(card: HTMLElement) {
   const { front, back } = cardFaces(card);
   return within(front.classList.contains('block') ? front : back)
-    .getByRole('button', { name: 'Otočiť' });
+    .getByRole('button', { name: mockTranslate('profile.flipCard', 'Otočiť') });
 }
 
 describe('Offer Watch result cards: front-only Like opt-out and read-only back summary', () => {
@@ -332,7 +332,7 @@ describe('Offer Watch result cards: front-only Like opt-out and read-only back s
     expect(mockedLikeApi).toHaveBeenCalledWith(61, true);
     expect(like).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('988')).toBeInTheDocument();
-    const flip = screen.getAllByRole('button', { name: 'Otočiť' })[0];
+    const flip = screen.getAllByRole('button', { name: mockTranslate('profile.flipCard', 'Otočiť') })[0];
     fireEvent.click(flip);
     expect(commonProps.onToggleFlip).toHaveBeenCalledWith('61');
     rerender(<SearchOffersTab {...commonProps} flippedCards={new Set(['61'])} />);

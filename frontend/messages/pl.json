@@ -1280,7 +1280,8 @@
     "personal": "Konto osobiste",
     "personalDesc": "Dla osób prywatnych i użytku osobistego",
     "business": "Konto firmowe",
-    "businessDesc": "Dla firm i użytku profesjonalnego"
+    "businessDesc": "Dla firm i użytku profesjonalnego",
+    "switchButton": "Przełącz typ konta"
   },
   "privacy": {
     "mobileTitle": "Prywatność konta",
@@ -1469,7 +1470,22 @@
     "verifyEmailSent": "Sprawdź swój e-mail i kliknij link weryfikacyjny.",
     "verifyEmailError": "Nie udało się wysłać e-maila weryfikacyjnego. Spróbuj ponownie.",
     "verifyEmailResend": "Wyślij ponownie",
-    "verifyEmailResendIn": "Wyślij ponownie za {seconds} s"
+    "verifyEmailResendIn": "Wyślij ponownie za {seconds} s",
+    "nameBusiness": "Imię i nazwisko / Nazwa",
+    "bioBusiness": "Bio / O nas",
+    "locationBusiness": "Lokalizacja / Siedziba",
+    "icoLabel": "IČO",
+    "addIco": "Dodaj IČO",
+    "addEmail": "Dodaj e-mail",
+    "enterFullName": "Wpisz swoje imię i nazwisko",
+    "contactEmailHelp": "Wpisz e-mail kontaktowy swojej firmy lub organizacji.",
+    "icoHelp": "Wpisz swoje IČO (numer identyfikacyjny organizacji). Musi mieć od 8 do 14 cyfr.",
+    "businessEmailPlaceholder": "kontakt@firma.pl",
+    "photoSelectImage": "Wybierz obraz (JPG, PNG, GIF)",
+    "websitesTitle": "Linki",
+    "sectionsAria": "Sekcje profilu",
+    "saveFailed": "Nie udało się zapisać.",
+    "flipCard": "Obróć"
   },
   "notifications": {
     "comments": "Komentarze",

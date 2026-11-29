@@ -1280,7 +1280,8 @@
     "personal": "Osobný účet",
     "personalDesc": "Pre jednotlivcov a osobné použitie",
     "business": "Firemný účet",
-    "businessDesc": "Pre firmy a profesionálne použitie"
+    "businessDesc": "Pre firmy a profesionálne použitie",
+    "switchButton": "Prepnúť typ účtu"
   },
   "privacy": {
     "mobileTitle": "Súkromie účtu",
@@ -1469,7 +1470,22 @@
     "verifyEmailSent": "Skontroluj svoj email a klikni na verifikačný odkaz.",
     "verifyEmailError": "Verifikačný email sa nepodarilo odoslať. Skúste to znova.",
     "verifyEmailResend": "Odoslať znova",
-    "verifyEmailResendIn": "Odoslať znova za {seconds} s"
+    "verifyEmailResendIn": "Odoslať znova za {seconds} s",
+    "nameBusiness": "Meno / Názov",
+    "bioBusiness": "Bio / O nás",
+    "locationBusiness": "Lokalita / Sídlo",
+    "icoLabel": "IČO",
+    "addIco": "Pridať IČO",
+    "addEmail": "Pridať email",
+    "enterFullName": "Zadajte svoje meno a priezvisko",
+    "contactEmailHelp": "Zadajte kontaktný email pre vašu firmu alebo organizáciu.",
+    "icoHelp": "Zadajte svoje IČO (Identifikačné číslo organizácie). Musí mať 8 až 14 číslic.",
+    "businessEmailPlaceholder": "kontakt@firma.sk",
+    "photoSelectImage": "Prosím vyber obrázok (JPG, PNG, GIF)",
+    "websitesTitle": "Odkazy",
+    "sectionsAria": "Sekcie profilu",
+    "saveFailed": "Nepodarilo sa uložiť.",
+    "flipCard": "Otočiť"
   },
   "notifications": {
     "comments": "Komentáre",

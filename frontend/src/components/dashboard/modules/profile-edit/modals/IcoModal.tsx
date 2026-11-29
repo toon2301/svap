@@ -61,9 +61,9 @@ export default function IcoModal({ isOpen, ico, icoVisible, originalIco, origina
   };
 
   return (
-    <MobileFullScreenModal isOpen={isOpen} title="IČO" onBack={handleBack} onSave={handleSave}>
+    <MobileFullScreenModal isOpen={isOpen} title={t('profile.icoLabel', 'IČO')} onBack={handleBack} onSave={handleSave}>
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">IČO</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.icoLabel', 'IČO')}</label>
         <input
           type="text"
           value={ico}
@@ -88,7 +88,7 @@ export default function IcoModal({ isOpen, ico, icoVisible, originalIco, origina
         <span className="text-xs text-gray-500 dark:text-gray-400">{t('profile.hideIco', 'Skryť IČO')}</span>
       </div>
       <div className="mt-3">
-        <p className="text-xs text-gray-500 dark:text-gray-400">Zadajte svoje IČO (Identifikačné číslo organizácie). Musí mať 8 až 14 číslic.</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('profile.icoHelp', 'Zadajte svoje IČO (Identifikačné číslo organizácie). Musí mať 8 až 14 číslic.')}</p>
       </div>
     </MobileFullScreenModal>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface WebsiteInputProps {
   website: string;
@@ -9,9 +10,10 @@ interface WebsiteInputProps {
 }
 
 export default function WebsiteInput({ website, setWebsite, onSave }: WebsiteInputProps) {
+  const { t } = useLanguage();
   return (
     <div className="mb-4">
-      <label htmlFor="website" className="block text-base font-medium text-gray-700 mb-2">Web</label>
+      <label htmlFor="website" className="block text-base font-medium text-gray-700 mb-2">{t('profile.website', 'Web')}</label>
       <input
         id="website"
         type="url"

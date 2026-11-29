@@ -21,7 +21,7 @@ export function ProfileDesktopTabs({ activeTab, onChangeTab, onTabsKeyDown }: Pr
 
   return (
     <div className="mt-[clamp(0.75rem,2vw,1.5rem)] w-full lg:pb-[clamp(0.5rem,1.5vw,1rem)]">
-      <div role="tablist" aria-label="Sekcie profilu" className="w-full" tabIndex={0} onKeyDown={onTabsKeyDown}>
+      <div role="tablist" aria-label={t('profile.sectionsAria', 'Sekcie profilu')} className="w-full" tabIndex={0} onKeyDown={onTabsKeyDown}>
         <div className="flex w-full items-stretch rounded-2xl border-b border-gray-200 bg-white/60 dark:bg-[#0f0f10] dark:border-gray-800 shadow-sm overflow-hidden">
           {/* Tab: Ponúkam/Hľadám */}
           <button

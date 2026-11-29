@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { DesktopCardFlipHint } from '../DesktopCardFlipHint';
 
 export type FlipButtonProps = {
@@ -10,14 +11,16 @@ export type FlipButtonProps = {
 };
 
 export function FlipButton({ onToggle, extraClasses = '', showHint = false }: FlipButtonProps) {
+  const { t } = useLanguage();
+  const label = t('profile.flipCard', 'Otočiť');
   return (
     <button
       onClick={(e) => {
         e.stopPropagation();
         onToggle();
       }}
-      aria-label="Otočiť"
-      title="Otočiť"
+      aria-label={label}
+      title={label}
       className={`absolute -top-2.5 -right-3 -translate-y-1/2 p-1 rounded-full bg-purple-50 dark:bg-purple-900/80 dark:backdrop-blur-sm border border-purple-200 dark:border-purple-800/60 text-purple-700 dark:text-white hover:bg-purple-100 dark:hover:bg-purple-900/90 transition-colors z-40 filter-modal-flip-button ${extraClasses}`}
     >
       {showHint && <DesktopCardFlipHint />}
