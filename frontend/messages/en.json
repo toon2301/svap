@@ -4772,5 +4772,11 @@
     "description": "The app could not be displayed. Try loading it again. If the problem persists, try again later.",
     "reload": "Reload",
     "home": "Home"
+  },
+  "errorBoundary": {
+    "title": "Oops! Something went wrong",
+    "description": "An unexpected error occurred. Try reloading the page or go back to the home page.",
+    "technicalDetails": "Technical details (developers only)",
+    "retry": "Try again"
   }
 }

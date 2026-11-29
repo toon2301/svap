@@ -4772,5 +4772,11 @@
     "description": "Aplikáciu sa nepodarilo zobraziť. Skúste ju načítať znova. Ak problém pretrváva, skúste to neskôr.",
     "reload": "Načítať znova",
     "home": "Domov"
+  },
+  "errorBoundary": {
+    "title": "Oops! Niečo sa pokazilo",
+    "description": "Došlo k neočakávanej chybe. Skúste obnoviť stránku alebo sa vráťte na hlavnú stránku.",
+    "technicalDetails": "Technické detaily (len pre vývojárov)",
+    "retry": "Skúsiť znovu"
   }
 }

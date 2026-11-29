@@ -4772,5 +4772,11 @@
     "description": "Az alkalmazást nem sikerült megjeleníteni. Próbálja meg újratölteni. Ha a probléma továbbra is fennáll, próbálja meg később.",
     "reload": "Újratöltés",
     "home": "Főoldal"
+  },
+  "errorBoundary": {
+    "title": "Hoppá! Valami hiba történt",
+    "description": "Váratlan hiba történt. Töltse újra az oldalt, vagy térjen vissza a főoldalra.",
+    "technicalDetails": "Műszaki részletek (csak fejlesztőknek)",
+    "retry": "Újrapróbálás"
   }
 }

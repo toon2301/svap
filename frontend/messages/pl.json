@@ -4772,5 +4772,11 @@
     "description": "Nie udało się wyświetlić aplikacji. Spróbuj załadować ją ponownie. Jeśli problem nie ustępuje, spróbuj później.",
     "reload": "Załaduj ponownie",
     "home": "Strona główna"
+  },
+  "errorBoundary": {
+    "title": "Ups! Coś poszło nie tak",
+    "description": "Wystąpił nieoczekiwany błąd. Spróbuj odświeżyć stronę lub wróć na stronę główną.",
+    "technicalDetails": "Szczegóły techniczne (tylko dla programistów)",
+    "retry": "Spróbuj ponownie"
   }
 }

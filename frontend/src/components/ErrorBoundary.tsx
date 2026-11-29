@@ -3,6 +3,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import * as Sentry from '@sentry/nextjs';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Props {
   children: ReactNode;
@@ -27,6 +28,36 @@ function reportRenderError(error: Error, errorInfo: ErrorInfo): void {
     });
   } catch {
     // Chyba pri hlásení sa ignoruje.
+  }
+}
+
+type BoundaryTextId = 'title' | 'description' | 'technicalDetails' | 'retry' | 'home';
+
+/**
+ * Text chybovej stránky v jazyku rozhrania (nález 176). Hranica je trieda, ktorá hook nepoužije, preto texty berie tento malý
+ * funkčný komponent. Hranica je v `layout.tsx` vnútri poskytovateľov, takže jazyk je dostupný; chyba, ktorá zhodí aj poskytovateľov,
+ * ide na stránku `global-error` s vlastným výberom jazyka. Tlačidlo Domov používa spoločný kľúč `appError.home`.
+ */
+function BoundaryText({ id }: { id: BoundaryTextId }) {
+  const { t } = useLanguage();
+  switch (id) {
+    case 'title':
+      return <>{t('errorBoundary.title', 'Oops! Niečo sa pokazilo')}</>;
+    case 'description':
+      return (
+        <>
+          {t(
+            'errorBoundary.description',
+            'Došlo k neočakávanej chybe. Skúste obnoviť stránku alebo sa vráťte na hlavnú stránku.',
+          )}
+        </>
+      );
+    case 'technicalDetails':
+      return <>{t('errorBoundary.technicalDetails', 'Technické detaily (len pre vývojárov)')}</>;
+    case 'retry':
+      return <>{t('errorBoundary.retry', 'Skúsiť znovu')}</>;
+    case 'home':
+      return <>{t('appError.home', 'Domov')}</>;
   }
 }
 
@@ -101,18 +132,18 @@ class ErrorBoundary extends Component<Props, State> {
               </motion.div>
 
               <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Oops! Niečo sa pokazilo
+                <BoundaryText id="title" />
               </h2>
 
               <p className="text-gray-600 mb-6">
-                Došlo k neočakávanej chybe. Skúste obnoviť stránku alebo sa vráťte na hlavnú stránku.
+                <BoundaryText id="description" />
               </p>
 
               {/* Error Details (len v development mode) */}
               {process.env.NODE_ENV === 'development' && this.state.error && (
                 <details className="mb-6 text-left">
                   <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700">
-                    Technické detaily (len pre vývojárov)
+                    <BoundaryText id="technicalDetails" />
                   </summary>
                   <div className="mt-2 p-4 bg-gray-100 rounded-lg text-xs font-mono text-gray-700 overflow-auto">
                     <div className="mb-2">
@@ -142,7 +173,7 @@ class ErrorBoundary extends Component<Props, State> {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  Skúsiť znovu
+                  <BoundaryText id="retry" />
                 </motion.button>
 
                 <motion.button
@@ -153,7 +184,7 @@ class ErrorBoundary extends Component<Props, State> {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  Domov
+                  <BoundaryText id="home" />
                 </motion.button>
               </div>
             </div>

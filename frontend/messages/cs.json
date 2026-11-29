@@ -4772,5 +4772,11 @@
     "description": "Aplikaci se nepodařilo zobrazit. Zkuste ji načíst znovu. Pokud problém přetrvává, zkuste to později.",
     "reload": "Načíst znovu",
     "home": "Domů"
+  },
+  "errorBoundary": {
+    "title": "Jejda! Něco se pokazilo",
+    "description": "Došlo k neočekávané chybě. Zkuste stránku obnovit nebo se vraťte na hlavní stránku.",
+    "technicalDetails": "Technické podrobnosti (jen pro vývojáře)",
+    "retry": "Zkusit znovu"
   }
 }

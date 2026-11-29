@@ -4772,5 +4772,11 @@
     "description": "Die App konnte nicht angezeigt werden. Laden Sie sie bitte erneut. Besteht das Problem weiterhin, versuchen Sie es später noch einmal.",
     "reload": "Neu laden",
     "home": "Startseite"
+  },
+  "errorBoundary": {
+    "title": "Hoppla! Etwas ist schiefgelaufen",
+    "description": "Es ist ein unerwarteter Fehler aufgetreten. Laden Sie die Seite neu oder kehren Sie zur Startseite zurück.",
+    "technicalDetails": "Technische Details (nur für Entwickler)",
+    "retry": "Erneut versuchen"
   }
 }
