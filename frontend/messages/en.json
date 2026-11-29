@@ -620,8 +620,12 @@
     "searchCta": "Are you looking for a skill? Search on Svaply by clicking here.",
     "noDescription": "No description",
     "experienceLength": "Experience length: ",
-    "experience.oneYear": "1 rok",
-    "experience.years": "{{count}} rokov",
+    "experienceYears": {
+      "one": "{{count}} year",
+      "few": "{{count}} years",
+      "many": "{{count}} years",
+      "other": "{{count}} years"
+    },
     "yearSingular": "year",
     "yearsPlural24": "years",
     "yearsPlural5Plus": "years",

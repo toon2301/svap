@@ -620,8 +620,12 @@
     "searchCta": "Hledáte dovednost? Hledejte ji na Svaply kliknutím sem.",
     "noDescription": "Bez popisu",
     "experienceLength": "Délka praxe: ",
-    "experience.oneYear": "1 rok",
-    "experience.years": "{{count}} rokov",
+    "experienceYears": {
+      "one": "{{count}} rok",
+      "few": "{{count}} roky",
+      "many": "{{count}} let",
+      "other": "{{count}} let"
+    },
     "yearSingular": "rok",
     "yearsPlural24": "roky",
     "yearsPlural5Plus": "let",

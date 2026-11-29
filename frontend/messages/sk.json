@@ -620,8 +620,12 @@
     "searchCta": "Hľadáš zručnosť? Hľadaj ju na Svaply kliknutím sem.",
     "noDescription": "Bez popisu",
     "experienceLength": "Minimálna prax: ",
-    "experience.oneYear": "1 rok",
-    "experience.years": "{{count}} rokov",
+    "experienceYears": {
+      "one": "{{count}} rok",
+      "few": "{{count}} roky",
+      "many": "{{count}} rokov",
+      "other": "{{count}} rokov"
+    },
     "yearSingular": "rok",
     "yearsPlural24": "roky",
     "yearsPlural5Plus": "rokov",

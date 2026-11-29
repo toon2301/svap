@@ -620,8 +620,12 @@
     "searchCta": "Készséget keres? Kattintson, hogy keressen a Svaply-on.",
     "noDescription": "Nincs leírás",
     "experienceLength": "Tapasztalat: ",
-    "experience.oneYear": "1 év",
-    "experience.years": "{{count}} év",
+    "experienceYears": {
+      "one": "{{count}} év",
+      "few": "{{count}} év",
+      "many": "{{count}} év",
+      "other": "{{count}} év"
+    },
     "yearSingular": "év",
     "yearsPlural24": "év",
     "yearsPlural5Plus": "év",

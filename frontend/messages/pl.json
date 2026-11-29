@@ -620,8 +620,12 @@
     "searchCta": "Szukasz umiejętności? Szukaj na Svaply klikając tutaj.",
     "noDescription": "Brak opisu",
     "experienceLength": "Doświadczenie: ",
-    "experience.oneYear": "1 rok",
-    "experience.years": "{{count}} lat",
+    "experienceYears": {
+      "one": "{{count}} rok",
+      "few": "{{count}} lata",
+      "many": "{{count}} lat",
+      "other": "{{count}} lat"
+    },
     "yearSingular": "rok",
     "yearsPlural24": "lata",
     "yearsPlural5Plus": "lat",

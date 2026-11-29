@@ -620,8 +620,12 @@
     "searchCta": "Suchen Sie eine Fähigkeit? Suchen Sie auf Svaply, indem Sie hier klicken.",
     "noDescription": "Keine Beschreibung",
     "experienceLength": "Erfahrung: ",
-    "experience.oneYear": "1 Jahr",
-    "experience.years": "{{count}} Jahre",
+    "experienceYears": {
+      "one": "{{count}} Jahr",
+      "few": "{{count}} Jahre",
+      "many": "{{count}} Jahre",
+      "other": "{{count}} Jahre"
+    },
     "yearSingular": "Jahr",
     "yearsPlural24": "Jahre",
     "yearsPlural5Plus": "Jahre",
