@@ -842,7 +842,8 @@
     "edit": "Edit",
     "likes": "Likes",
     "message": "Message",
-    "ratings": "Ratings"
+    "ratings": "Ratings",
+    "removeTagAria": "Remove tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Skills Exchange Platform",

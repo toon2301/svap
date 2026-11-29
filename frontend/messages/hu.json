@@ -842,7 +842,8 @@
     "saveFailed": "Az ajánlat mentése nem sikerült. Próbáld újra.",
     "uploadingPhotosLong": "A fényképek feltöltése eltarthat egy ideig. Kérjük, várjon.",
     "uploadingPhotosMayTake": "A fényképek feltöltése tovább tarthat.",
-    "deletingPhotosLong": "A fényképek törlése eltarthat egy ideig. Kérjük, várjon."
+    "deletingPhotosLong": "A fényképek törlése eltarthat egy ideig. Kérjük, várjon.",
+    "removeTagAria": "{{tag}} címke eltávolítása"
   },
   "meta": {
     "title": "Svaply - Készségek csere platform",

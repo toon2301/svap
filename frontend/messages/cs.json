@@ -842,7 +842,8 @@
     "saveFailed": "Nabídku se nepodařilo uložit. Zkuste to znovu.",
     "uploadingPhotosLong": "Nahrávání fotografií může chvíli trvat. Prosím čekejte.",
     "uploadingPhotosMayTake": "Nahrávání fotografií může trvat déle.",
-    "deletingPhotosLong": "Mazání fotografií může chvíli trvat. Prosím čekejte."
+    "deletingPhotosLong": "Mazání fotografií může chvíli trvat. Prosím čekejte.",
+    "removeTagAria": "Odebrat tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Platforma pro výměnu dovedností",

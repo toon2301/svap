@@ -842,7 +842,8 @@
     "saveFailed": "Nie udało się zapisać oferty. Spróbuj ponownie.",
     "uploadingPhotosLong": "Przesyłanie zdjęć może chwilę potrwać. Proszę czekać.",
     "uploadingPhotosMayTake": "Przesyłanie zdjęć może potrwać dłużej.",
-    "deletingPhotosLong": "Usuwanie zdjęć może chwilę potrwać. Proszę czekać."
+    "deletingPhotosLong": "Usuwanie zdjęć może chwilę potrwać. Proszę czekać.",
+    "removeTagAria": "Usuń tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Platforma wymiany umiejętności",

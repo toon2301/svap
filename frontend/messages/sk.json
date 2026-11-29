@@ -842,7 +842,8 @@
     "edit": "Upraviť",
     "likes": "Páči sa mi to",
     "message": "Správa",
-    "ratings": "Hodnotenia"
+    "ratings": "Hodnotenia",
+    "removeTagAria": "Odstrániť tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Platforma výmeny zručností",

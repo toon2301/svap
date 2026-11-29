@@ -147,7 +147,7 @@ const TagsSection = forwardRef<TagsSectionRef, TagsSectionProps>(
               #{tag}
               <button
                 type="button"
-                aria-label={`Odstrániť tag ${tag}`}
+                aria-label={t('skills.removeTagAria', 'Odstrániť tag {{tag}}').replace('{{tag}}', () => tag)}
                 className="ml-1 text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200 align-baseline"
                 onClick={() => removeTag(tag)}
               >

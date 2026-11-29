@@ -842,7 +842,8 @@
     "edit": "Bearbeiten",
     "likes": "Gefällt mir",
     "message": "Nachricht",
-    "ratings": "Bewertungen"
+    "ratings": "Bewertungen",
+    "removeTagAria": "Tag {{tag}} entfernen"
   },
   "meta": {
     "title": "Svaply - Fähigkeitsaustausch-Plattform",
