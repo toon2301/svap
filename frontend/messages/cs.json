@@ -214,14 +214,14 @@
     "createFromChat": "Vytvořit žádost z nabídky",
     "toastCancelFailed": "Zrušení žádosti selhalo.",
     "toastCreateFailed": "Žádost se nepodařilo odeslat.",
-    "toastRequestCancelled": "Žádost byla zrušena.",
+    "toastRequestCancelled": "Žádost byla zrušena uživatelem.",
     "toastRequestAlreadyProcessed": "Tato žádost už byla zpracována.",
     "toastRequestUnavailable": "Žádost již není dostupná.",
     "statusSent": "Odesláno",
     "pickOffer": "Vyberte nabídku",
-    "chatProfileRedirectHint": "Po výběru vás přesměrujeme na profil, kde žádost dokončíte.",
+    "chatProfileRedirectHint": "Klikni na kartu a otevře se profil s označenou nabídkou.",
     "chatNoRequestableOffers": "Tento uživatel momentálně nemá žádné dostupné nabídky, ze kterých lze vytvořit žádost.",
-    "loadOffersFailed": "Nepodařilo se načíst nabídky. Zkuste to znovu."
+    "loadOffersFailed": "Nepodařilo se načíst nabídky uživatele. Zkuste to znovu."
   },
   "navigation": {
     "home": "Domů",
@@ -812,11 +812,11 @@
       "DE": "Německo"
     },
     "savingOffer": "Ukládám nabídku...",
-    "savingOfferLong": "Uložení nabídky může chvíli trvat. Prosím čekejte.",
+    "savingOfferLong": "Ukládám nabídku…",
     "saveFailed": "Nabídku se nepodařilo uložit. Zkuste to znovu.",
-    "uploadingPhotosLong": "Nahrávání fotografií může chvíli trvat. Prosím čekejte.",
-    "uploadingPhotosMayTake": "Nahrávání fotografií může trvat déle.",
-    "deletingPhotosLong": "Mazání fotografií může chvíli trvat. Prosím čekejte."
+    "uploadingPhotosLong": "Nahrávám fotky, může to trvat několik sekund…",
+    "uploadingPhotosMayTake": "Nahrávám fotky, může to trvat několik sekund...",
+    "deletingPhotosLong": "Odstraňuji fotky…"
   },
   "meta": {
     "title": "Svaply - Platforma pro výměnu dovedností",
@@ -1433,7 +1433,7 @@
     "whatsappDescription": "Zadejte číslo WhatsApp nebo odkaz.",
     "youtube": "YouTube",
     "youtubeDescription": "Zadejte URL vaší stránky nebo kanálu na YouTube.",
-    "nameSaveFailed": "Jméno se nepodařilo uložit.",
+    "nameSaveFailed": "Jméno se nepodařilo uložit. Zkontrolujte zadané údaje.",
     "bioSaveFailed": "Bio se nepodařilo uložit.",
     "locationSaveFailed": "Lokalitu se nepodařilo uložit.",
     "phoneSaveFailed": "Telefonní číslo se nepodařilo uložit.",
