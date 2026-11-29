@@ -27,7 +27,15 @@ DECISIONS_ZAZNAMY = [
                     'až 6 plánu; je to najväčšia časť (M až L). (iv) Ponechať slovenský text servera pri 175 a kódy chýb založiť ako '
                     'samostatný nález po štarte.',
          kedy='Od prác na nálezoch 176, 175, APP-03 a 382 (kroky 4, 5 a 7 plánu v `karty/K63_vysledok.md`, skupina B (f)); kontrola '
-              'kvality (krok 2) a preklady okrem maďarského pojmu (krok 6) odpoveď nepotrebujú.'),
+              'kvality (krok 2) a preklady okrem maďarského pojmu (krok 6) odpoveď nepotrebujú.',
+         odpoved='Majiteľ 29. 11. 2026: (i) maďarský názov sekcie Žiadosti zjednotiť na „Kérések“; štyri hlášky o žiadostiach o správu v '
+                'Správach (`messages.*`) ponechať na jazykovú kontrolu. (ii) Schvaľuje výnimky z pravidla 500 riadkov pre všetkých šesť '
+                'súborov (`app/search/page.tsx`, `RequestsDesktop.tsx`, `RequestsMobile.tsx`, `OfferReviewsView.tsx`, '
+                '`OfferReviewsMobile.tsx` a `ProfileModule.tsx`) výhradne v rámci nálezu 176, s testami a s evidenciou počtu riadkov. '
+                '(iii) Dokončiť všetkých 245 prekladov katalógu pred spustením aplikácie, overiť ich správnosť, nemeniť uložené '
+                'identifikátory a preveriť aj 100 pevných slovenských textov mimo JSX. (iv) Pre chybové hlášky zo servera založiť '
+                'samostatný nález s prioritou PRED spustením; riešením budú chybové kódy prekladané vo frontende.',
+         datum='29. 11. 2026'),
     dict(id='R86', tema='Zoznam lajkujúcich mimo Nástenky, etapa A: mobilný profil, cudzí profil, preklik na profil mimo dashboardu a text pri '
               'skrytých lajkujúcich (262)',
          otazka='Mapovanie K63 (`karty/K63_vysledok.md`, skupina A) potrebuje štyri rozhodnutia pred kódom etapy A. Vzhľad je schválený '

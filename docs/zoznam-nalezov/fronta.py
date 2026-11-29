@@ -157,8 +157,7 @@ FRONTA = [
             'slova „rok“ podľa pravidiel množného čísla jazyka (`Intl.PluralRules`), volanie v `OfferReviewsView.tsx` s dosadením '
             'počtu a nový súbor testov.',
          preco='NEJASNÉ (zmapované v K63; výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx`, 683 r., čaká na R85 (ii); inak je '
-               'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).',
-         caka=('majiteľ', 'výnimka z pravidla 500 riadkov pre `OfferReviewsView.tsx` (R85 (ii))')),
+               'oprava jasná: nové kľúče, volanie a nový súbor testov; dopad na E2E žiadny).'),
     dict(n='176', davka='K32',
          co='Preklady: zvyšné slovenské kópie v češtine, poľštine, nemčine a maďarčine (R2: všetkých šesť jazykov pred štartom).',
          preco='NEJASNÉ (zmapované v K63 a dokončené v K66: `karty/K63_vysledok.md` a `karty/K66_katalog.md`; kód nemeň, kým majiteľ '
@@ -166,8 +165,13 @@ FRONTA = [
                '(návrhy prekladov v `karty/K63_preklady.md`); v katalógu je 245 nepreložených názvov (de 217, pl 15, en 8, hu 5, cs '
                '0); mimo `t()` je ešte 105 JSX miest v 41 súboroch a 100 pevných textov mimo JSX v 29 súboroch; kroky 1 až 7 sú v '
                'texte nálezov 176, 175 a APP-03. Čaká na R85 (maďarský pojem, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo '
-               'servera pri 175). Zahŕňa 175 a APP-03; veľká práca (L), po krokoch a jazykoch.',
-         caka=('majiteľ', 'rozhodnutie R85 (maďarský pojem Žiadostí, výnimky z pravidla 500 riadkov, nemecký katalóg, text zo servera pri 175)')),
+               'servera pri 175). Zahŕňa 175 a APP-03; veľká práca (L), po krokoch a jazykoch.'),
+    dict(n='385', davka='K32',
+         co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
+            'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
+         preco='NEJASNÉ len v rozsahu (301 slovenských textov v 47 súboroch, oblasti sa upresnia pri mapovaní); majiteľ rozhodol R85 '
+               '(iv): samostatný nález PRED spustením, riešenie chybové kódy prekladané vo frontende. Ide až po krokoch 176 (kontrola '
+               'kvality prekladov hlása nové kľúče `errors.*`); veľká práca (L), po oblastiach.'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',

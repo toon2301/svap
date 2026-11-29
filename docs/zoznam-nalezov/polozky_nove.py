@@ -103,7 +103,18 @@ NEW_ITEMS = [
               'JSX miest v 41 súboroch a 100 miest mimo JSX v 29 súboroch (M až L, po oblastiach); krok 7 je 245 názvov (de 217; M); '
               'desať súborov nad 500 riadkov potrebuje výnimku alebo delenie (K63 päť a šesť z tohto skenu, `app/search/page.tsx` je '
               'v oboch). OTÁZKY K R85 sú v správe po dávke K66 (maďarský pojem, výnimky po súboroch, nemecký katalóg teraz alebo po '
-              'štarte, text servera pri 175, metadáta SEO, kontrola rodeným hovorcom).',
+              'štarte, text servera pri 175, metadáta SEO, kontrola rodeným hovorcom). '
+              'Doplnok 29. 11. 2026 (K66, agent): R85 ZODPOVEDANÉ majiteľom (29. 11. 2026): (i) maďarský názov sekcie Žiadosti '
+              'zjednotiť na „Kérések“, štyri hlášky o žiadostiach o správu v Správach (`messages.*`) ponechať na jazykovú kontrolu; '
+              '(ii) výnimky z pravidla 500 riadkov pre šesť súborov (`app/search/page.tsx`, `RequestsDesktop.tsx`, '
+              '`RequestsMobile.tsx`, `OfferReviewsView.tsx`, `OfferReviewsMobile.tsx`, `ProfileModule.tsx`) VÝHRADNE v rámci tohto '
+              'nálezu, s testami a s evidenciou počtu riadkov v každom commite; (iii) dokončiť všetkých 245 prekladov katalógu pred '
+              'spustením aplikácie, overiť ich správnosť, nemeniť uložené identifikátory a preveriť aj 100 pevných slovenských textov '
+              'mimo JSX; (iv) chybové hlášky zo servera sú samostatný nález 385 (PRED, chybové kódy prekladané vo frontende). Ostatné '
+              'súbory nad 500 riadkov s pevným textom (K63: `ProfileOffersSection.tsx` 1 108 r., `ProfileOffersMobileSection.tsx` 945 '
+              'r., `ProfileMobileView.tsx` 768 r., `SkillsModuleRouter.tsx` 580 r.; spolu 7 miest) výnimku NEMAJÚ: ostávajú slovenské '
+              'a nahlásené. Práca na 176 beží vo vetve K66 po krokoch (každý samostatný commit): maďarský pojem, kontrola kvality '
+              'prekladov, kľúče s bodkou (382), preklady mimo katalógu po jazykoch, preklad katalógu, APP-03 a pevné texty s 175.',
          dec='ROZHODNUTIE R2', src='vetva 138'),
     dict(n=180, bucket=P, imp=S_, eff=EM, pkg='iPhone a WebSocket',
          what='Upozornenia: na iPhone sa občas preruší WebSocket (kód 1006); na diagnostiku treba logy servera.',

@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='28. 11. 2026',
+    datum='29. 11. 2026',
     kod='`main` `fc66a41f` (po PR #347: K65, nález 381 a začiatok skúšky nového postupu; PR #346 je K64, zápis K62 a K63 do '
         'zoznamu, len zoznam; PR #345 je pomocný skript zapis.py, postup `POSTUP.md` a testy, len zoznam a nástroje; PR #344 je '
         'K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: '
@@ -40,6 +40,15 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('29. 11. 2026',
+      'Vetva K66 (po otvorení PR #348 majiteľom a po jeho odpovediach z 29. 11. 2026). (1) `zapis.py rozhodnutie` s poľom '
+      '`id`: R85 má odpoveď a dátum (maďarský názov „Kérések“ s ponechaním štyroch hlášok v Správach na jazykovú kontrolu; '
+      'výnimky z pravidla 500 riadkov pre šesť súborov výhradne v rámci nálezu 176; všetkých 245 prekladov katalógu pred '
+      'spustením a preverenie 100 pevných textov; chybové hlášky zo servera ako samostatný nález). (2) `zapis.py novy`: nález '
+      '385 (PRED, stredný dopad, L): chybové kódy v odpovediach backendu a ich preklad vo frontende (301 pevných slovenských '
+      'textov v 47 súboroch backendu, sken K66), vo fronte za 176. (3) `fronta volne` pre 176 a 382. (4) Ručne doplnky k '
+      'nálezom 176 a 382 (skript text nálezu nemení; úprava dátových súborov a `build.py`). Práca na 176 pokračuje v tejto '
+      'vetve po krokoch.'),
     ('28. 11. 2026',
       'Vetva K66 (pokračovanie kola 2 skúšky; po odpovedi majiteľa na R87 z 28. 11. 2026: pri 383 možnosť A, pri 384 výnimka '
       'pre oba súbory Žiadostí a riešiť 383, 384 a 176 v tejto vetve samostatnými commitmi, PR zatiaľ neotvárať; vetva už nie '
