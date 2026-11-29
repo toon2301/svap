@@ -1166,7 +1166,8 @@
     "verifySuccessBody": "Az e-mailje megerősítve. Most bejelentkezhet a fiókjába.",
     "verifyRegisterAgain": "Regisztráció újra",
     "verifyBackHome": "Vissza a főoldalra",
-    "verifyWaiting": "Kérjük, várjon, ellenőrizzük az e-mailjét..."
+    "verifyWaiting": "Kérjük, várjon, ellenőrizzük az e-mailjét...",
+    "redirecting": "Átirányítás..."
   },
   "rightSidebar": {
     "settings": "Beállítások",

@@ -1166,7 +1166,8 @@
     "verifySuccessBody": "Ihre E-Mail wurde bestätigt. Sie können sich jetzt in Ihr Konto einloggen.",
     "verifyRegisterAgain": "Erneut registrieren",
     "verifyBackHome": "Zurück zur Startseite",
-    "verifyWaiting": "Bitte warten, Ihre E-Mail wird bestätigt..."
+    "verifyWaiting": "Bitte warten, Ihre E-Mail wird bestätigt...",
+    "redirecting": "Weiterleitung..."
   },
   "rightSidebar": {
     "settings": "Einstellungen",

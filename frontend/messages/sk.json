@@ -1166,7 +1166,8 @@
     "verifySuccessBody": "Váš email bol úspešne overený. Teraz sa môžete prihlásiť do svojho účtu.",
     "verifyRegisterAgain": "Registrovať sa znovu",
     "verifyBackHome": "Späť na hlavnú stránku",
-    "verifyWaiting": "Prosím počkajte, overujem váš email..."
+    "verifyWaiting": "Prosím počkajte, overujem váš email...",
+    "redirecting": "Presmerovávam..."
   },
   "rightSidebar": {
     "settings": "Nastavenia",
