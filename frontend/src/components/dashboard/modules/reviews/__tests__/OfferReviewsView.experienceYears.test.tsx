@@ -93,10 +93,12 @@ async function vykresli(experienceYears: number | null) {
       data: { results: [], total: 0, page: 1, page_size: 10, total_pages: 1, stats: { average: 0, breakdown: {} } },
     });
   });
+  let vykreslene: ReturnType<typeof render> | undefined;
   await act(async () => {
-    render(<OfferReviewsView offerId={3} />);
+    vykreslene = render(<OfferReviewsView offerId={3} />);
   });
   await waitFor(() => expect(mockApiGet).toHaveBeenCalledTimes(2));
+  return vykreslene as ReturnType<typeof render>;
 }
 
 beforeEach(() => {
@@ -123,9 +125,15 @@ describe('OfferReviewsView: dĺžka praxe v jazyku rozhrania (nález 382)', () =
     expect(screen.getByTestId('experience')).toHaveTextContent('bez praxe');
   });
 
-  it('po zmene jazyka sa text praxe prepočíta', async () => {
+  it('po zmene jazyka sa text praxe na už vykreslenej obrazovke prepočíta bez opätovného načítania', async () => {
+    const { rerender } = await vykresli(3);
+    expect(screen.getByTestId('experience')).toHaveTextContent('3 roky');
+
     mockLocale = 'en';
-    await vykresli(3);
+    rerender(<OfferReviewsView offerId={3} />);
+
     expect(screen.getByTestId('experience')).toHaveTextContent('3 years');
+    expect(screen.queryByText('3 roky')).not.toBeInTheDocument();
+    expect(mockApiGet).toHaveBeenCalledTimes(2);
   });
 });
