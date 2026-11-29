@@ -91,7 +91,7 @@ export function OwnerResponseModal({
       );
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Chyba pri ukladaní.');
+      setError(err instanceof Error ? err.message : t('reviews.ownerResponseSaveFailed', 'Chyba pri ukladaní.'));
     } finally {
       setIsSubmitting(false);
     }
