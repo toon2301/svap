@@ -10,9 +10,9 @@ const CHIP_CONFIG: Array<{
   param: string;
   label: (value: string, t: Translate) => string;
 }> = [
-  { param: 'rating', label: (v, t) => t('search.chipRating', 'Hodnotenie {{value}}+').replace('{{value}}', v) },
-  { param: 'price_min', label: (v, t) => t('search.chipPriceMin', 'Min cena {{value}}€').replace('{{value}}', v) },
-  { param: 'price_max', label: (v, t) => t('search.chipPriceMax', 'Max cena {{value}}€').replace('{{value}}', v) },
+  { param: 'rating', label: (v, t) => t('search.chipRating', 'Hodnotenie {{value}}+').replace('{{value}}', () => v) },
+  { param: 'price_min', label: (v, t) => t('search.chipPriceMin', 'Min cena {{value}}€').replace('{{value}}', () => v) },
+  { param: 'price_max', label: (v, t) => t('search.chipPriceMax', 'Max cena {{value}}€').replace('{{value}}', () => v) },
   {
     param: 'type',
     label: (v, t) =>
@@ -71,7 +71,7 @@ export function FilterChips() {
           <button
             type="button"
             onClick={() => removeParam(param)}
-            aria-label={t('search.removeFilter', 'Odstrániť filter {{label}}').replace('{{label}}', label)}
+            aria-label={t('search.removeFilter', 'Odstrániť filter {{label}}').replace('{{label}}', () => label)}
             className="p-0.5 rounded hover:bg-purple-200 dark:hover:bg-purple-800/60 transition-colors"
           >
             ✕
