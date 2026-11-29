@@ -70,12 +70,26 @@ export function resolveByPath(dictionary: Dictionary, path: string): unknown {
 /**
  * Kľúče, ktorých text `t()` nikdy nenájde, lebo cesta po bodkách vedie inam: bodka v názve kľúča (`"experience.oneYear"` vedľa
  * reťazca `experience`, nález 382) alebo reťazec uprostred cesty. `check:missing-translations` ich nevidí, lebo cestu spája bodkou.
+ *
+ * `t()` rozloží kľúč po bodkách a v slovníku hľadá po jednom segmente, takže názov kľúča s bodkou nenájde nikdy, aj keď vedľa neho
+ * existuje vnorený kľúč s rovnakou cestou (`"experience.oneYear"` a `experience` → `oneYear`). Preto sa prechádza pôvodná štruktúra
+ * slovníka a hodnota sa nahlási, ak je ktorýkoľvek segment jej cesty názvom s bodkou. Rozloženie na cesty spojené bodkou
+ * (`flattenStrings`) by dva kľúče s rovnakou cestou zlúčilo a plochý by ostal neohlásený.
  */
 export function findUnreachableKeys(dictionary: Dictionary): string[] {
   const unreachable: string[] = [];
-  flattenStrings(dictionary).forEach((text, path) => {
-    if (resolveByPath(dictionary, path) !== text) unreachable.push(path);
-  });
+  const visit = (node: Dictionary, prefix: string, reachable: boolean): void => {
+    for (const [key, value] of Object.entries(node)) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      const stillReachable = reachable && !key.includes('.');
+      if (typeof value === 'string') {
+        if (!stillReachable) unreachable.push(path);
+      } else if (isPlainObject(value)) {
+        visit(value, path, stillReachable);
+      }
+    }
+  };
+  visit(dictionary, '', true);
   return unreachable.sort();
 }
 
