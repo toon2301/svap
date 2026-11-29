@@ -25,12 +25,12 @@ export type Failure = {
 
 /**
  * Písmená, ktoré daný jazyk nepoužíva a ktoré sa v texte objavia, keď ostal slovenský (alebo český) text. Sú úmyselne užšie než celá
- * slovenská abeceda: čeština si so slovenčinou delí veľa písmen (á, č, š, ž …), preto sa tam hľadajú len ľ, ĺ, ŕ, ô a ä. Nemčina a
- * angličtina nemajú „é“, lebo ho používajú prevzaté slová (Sauté, Kommuniqué, Café).
+ * slovenská abeceda: čeština si so slovenčinou delí veľa písmen (á, č, š, ž …), preto sa tam hľadajú len ľ, ĺ, ŕ, ô a ä. Poľština,
+ * nemčina a angličtina nemajú „é“ v abecede, no používajú ho prevzaté slová (sauté, Kommuniqué, café), preto ho nehlásia.
  */
 export const FOREIGN_LETTERS: Record<TargetLocale, string> = {
   cs: 'ľĺŕôä',
-  pl: 'áéíúýäôĺľŕčšžďťňěřů',
+  pl: 'áíúýäôĺľŕčšžďťňěřů',
   en: 'áäčďíĺľňóôŕšťúýžěřů',
   de: 'áíóúýčšžďťňľĺŕôěřů',
   hu: 'čšžďťňľĺŕôäěřůý',

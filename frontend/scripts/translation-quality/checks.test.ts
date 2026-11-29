@@ -137,7 +137,7 @@ describe('findSlovakLetters: písmená, ktoré jazyk nepoužíva', () => {
   // Očakávania sú zapísané výslovne (nie z `FOREIGN_LETTERS`), aby test zlyhal, keď niekto písmeno zo zoznamu vypustí alebo doplní.
   const PISMENA: Record<TargetLocale, { zakazane: string; povolene: string }> = {
     cs: { zakazane: 'ľĺŕôä', povolene: 'áčďéěíňóřšťúůýž' },
-    pl: { zakazane: 'áéíúýäôĺľŕčšžďťňěřů', povolene: 'ąćęłńóśźż' },
+    pl: { zakazane: 'áíúýäôĺľŕčšžďťňěřů', povolene: 'ąćęłńóśźżé' },
     en: { zakazane: 'áäčďíĺľňóôŕšťúýžěřů', povolene: 'é' },
     de: { zakazane: 'áíóúýčšžďťňľĺŕôěřů', povolene: 'äöüßé' },
     hu: { zakazane: 'čšžďťňľĺŕôäěřůý', povolene: 'áéíóöőúüű' },
