@@ -605,7 +605,20 @@
     "userProfileLoading": "Loading user profile...",
     "userProfileNotFound": "Failed to load user profile.",
     "userProfileRateLimited": "Too many requests while loading profile. Please try again shortly.",
-    "pageTitle": "Search"
+    "pageTitle": "Search",
+    "tabAll": "All",
+    "tabPeople": "People",
+    "tabOffers": "Offers",
+    "showMorePeople": "Show more people",
+    "showMoreOffers": "Show more offers",
+    "noOffers": "No offers.",
+    "noUsers": "No users.",
+    "loadFailed": "Could not load the results.",
+    "viewAll": "Show all",
+    "chipRating": "Rating {{value}}+",
+    "chipPriceMin": "Min price {{value}}€",
+    "chipPriceMax": "Max price {{value}}€",
+    "removeFilter": "Remove filter {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "The card is saved, but the list could not be refreshed. Reload the page.",

@@ -605,7 +605,20 @@
     "userProfileNotFound": "Nie udało się załadować profilu użytkownika.",
     "userProfileRateLimited": "Zbyt wiele żądań podczas ładowania profilu, spróbuj za chwilę.",
     "pageTitle": "Wyszukiwanie",
-    "closePanel": "Zamknij panel wyszukiwania"
+    "closePanel": "Zamknij panel wyszukiwania",
+    "tabAll": "Wszystko",
+    "tabPeople": "Ludzie",
+    "tabOffers": "Oferty",
+    "showMorePeople": "Pokaż więcej osób",
+    "showMoreOffers": "Pokaż więcej ofert",
+    "noOffers": "Brak ofert.",
+    "noUsers": "Brak użytkowników.",
+    "loadFailed": "Nie udało się załadować wyników.",
+    "viewAll": "Pokaż wszystko",
+    "chipRating": "Ocena {{value}}+",
+    "chipPriceMin": "Min. cena {{value}}€",
+    "chipPriceMax": "Maks. cena {{value}}€",
+    "removeFilter": "Usuń filtr {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "Karta została zapisana, ale nie udało się odświeżyć listy. Odśwież stronę.",

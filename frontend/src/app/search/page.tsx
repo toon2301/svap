@@ -214,7 +214,8 @@ function SearchResultsContent() {
       const msg = err && typeof err === 'object' && 'response' in err
         ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
         : null;
-      setError(typeof msg === 'string' ? msg : 'Nepodarilo sa načítať výsledky.');
+      // Prázdny text znamená, že server žiadnu správu neposlal: ukáže sa preložená všeobecná hláška (pri vykreslení).
+      setError(typeof msg === 'string' ? msg : '');
     } finally {
       setLoading(false);
     }
@@ -308,7 +309,7 @@ function SearchResultsContent() {
       const msg = err && typeof err === 'object' && 'response' in err
         ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
         : null;
-      setGlobalError(typeof msg === 'string' ? msg : 'Nepodarilo sa načítať výsledky.');
+      setGlobalError(typeof msg === 'string' ? msg : '');
     } finally {
       setGlobalLoading(false);
     }
@@ -374,9 +375,9 @@ function SearchResultsContent() {
       <div className="mb-4">
         <div className="flex w-full p-1 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/60 dark:bg-[#0f0f10]">
           {([
-            { id: 'all', label: 'Všetko' },
-            { id: 'users', label: 'Ľudia' },
-            { id: 'offers', label: 'Ponuky' },
+            { id: 'all', label: t('search.tabAll', 'Všetko') },
+            { id: 'users', label: t('search.tabPeople', 'Ľudia') },
+            { id: 'offers', label: t('search.tabOffers', 'Ponuky') },
           ] as const).map((item) => {
             const active = tab === item.id;
             return (
@@ -433,7 +434,7 @@ function SearchResultsContent() {
 
       {tab === 'offers' ? (
         <>
-          {error && <div className="mb-4 error-alert-modern text-sm">{error}</div>}
+          {error !== null && <div className="mb-4 error-alert-modern text-sm">{error || t('search.loadFailed', 'Nepodarilo sa načítať výsledky.')}</div>}
           <SearchOffersTab
             t={t}
             trimmedQ={trimmedQ}
@@ -477,7 +478,7 @@ function SearchResultsContent() {
         </>
       ) : (
         <>
-          {globalError && <div className="mb-4 error-alert-modern text-sm">{globalError}</div>}
+          {globalError !== null && <div className="mb-4 error-alert-modern text-sm">{globalError || t('search.loadFailed', 'Nepodarilo sa načítať výsledky.')}</div>}
 
           {!trimmedQ ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
@@ -489,7 +490,7 @@ function SearchResultsContent() {
             <div className="space-y-6">
               {/* Tab "all" = preview (max 5 users); tab "users" = full list */}
               <SearchUsersResults
-                title="Ľudia"
+                title={t('search.tabPeople', 'Ľudia')}
                 users={tab === 'all' ? globalUsers.slice(0, 5) : globalUsers}
                 loading={globalLoading}
                 count={globalUsersCount}
@@ -501,7 +502,7 @@ function SearchResultsContent() {
                   onClick={() => showMore('users')}
                   className="mt-2 w-full text-center text-sm font-semibold text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300"
                 >
-                  Zobraziť viac ľudí
+                  {t('search.showMorePeople', 'Zobraziť viac ľudí')}
                 </button>
               )}
 
@@ -552,7 +553,7 @@ function SearchResultsContent() {
                 <section className="w-full">
                   <div className="flex items-end justify-between gap-3 mb-3">
                     <div>
-                      <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Ponuky</h2>
+                      <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{t('search.tabOffers', 'Ponuky')}</h2>
                       <p className="text-xs text-gray-500 dark:text-gray-400">{formatCount(globalOffersCount, globalOffersCapped)}</p>
                     </div>
                   </div>
@@ -565,7 +566,7 @@ function SearchResultsContent() {
                     </div>
                   ) : globalOffers.length === 0 ? (
                     <div className="text-sm text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-800 rounded-2xl bg-white/60 dark:bg-[#0f0f10] px-4 py-5">
-                      Žiadne ponuky.
+                      {t('search.noOffers', 'Žiadne ponuky.')}
                     </div>
                   ) : (
                     <>
@@ -590,7 +591,7 @@ function SearchResultsContent() {
                           <div key={offer.id} className="relative group">
                             <div className="rounded-2xl overflow-visible border border-gray-200 dark:border-gray-800 bg-white/70 dark:bg-[#0f0f10] shadow-sm hover:shadow transition-shadow">
                               <SearchOfferCardAuthorHeader
-                                displayName={ownerDisplayName || 'Používateľ'}
+                                displayName={ownerDisplayName || t('requests.userFallback', 'Používateľ')}
                                 avatarUrl={ext.owner_avatar_url}
                                 ownerUserType={ext.owner_user_type}
                                 onProfileClick={() => openUserProfileFromSearch(router, identifier)}
@@ -620,7 +621,7 @@ function SearchResultsContent() {
                           onClick={() => showMore('offers')}
                           className="mt-2 w-full text-center text-sm font-semibold text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300"
                         >
-                          Zobraziť viac ponúk
+                          {t('search.showMoreOffers', 'Zobraziť viac ponúk')}
                         </button>
                       )}
                     </>

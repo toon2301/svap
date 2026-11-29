@@ -605,7 +605,20 @@
     "userProfileLoading": "Nutzerprofil wird geladen...",
     "userProfileNotFound": "Nutzerprofil konnte nicht geladen werden.",
     "userProfileRateLimited": "Zu viele Anfragen beim Laden des Profils, bitte später erneut versuchen.",
-    "pageTitle": "Suche"
+    "pageTitle": "Suche",
+    "tabAll": "Alle",
+    "tabPeople": "Personen",
+    "tabOffers": "Angebote",
+    "showMorePeople": "Mehr Personen anzeigen",
+    "showMoreOffers": "Mehr Angebote anzeigen",
+    "noOffers": "Keine Angebote.",
+    "noUsers": "Keine Nutzer.",
+    "loadFailed": "Die Ergebnisse konnten nicht geladen werden.",
+    "viewAll": "Alle anzeigen",
+    "chipRating": "Bewertung {{value}}+",
+    "chipPriceMin": "Mindestpreis {{value}}€",
+    "chipPriceMax": "Höchstpreis {{value}}€",
+    "removeFilter": "Filter {{label}} entfernen"
   },
   "skills": {
     "savedButRefreshFailed": "Die Karte ist gespeichert, die Liste konnte aber nicht aktualisiert werden. Lade die Seite neu.",

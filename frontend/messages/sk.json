@@ -605,7 +605,20 @@
     "userProfileLoading": "Načítavam profil používateľa...",
     "userProfileNotFound": "Profil používateľa sa nepodarilo načítať.",
     "userProfileRateLimited": "Príliš veľa požiadaviek pri načítavaní profilu, skúste to o chvíľu.",
-    "pageTitle": "Vyhľadávanie"
+    "pageTitle": "Vyhľadávanie",
+    "tabAll": "Všetko",
+    "tabPeople": "Ľudia",
+    "tabOffers": "Ponuky",
+    "showMorePeople": "Zobraziť viac ľudí",
+    "showMoreOffers": "Zobraziť viac ponúk",
+    "noOffers": "Žiadne ponuky.",
+    "noUsers": "Žiadni používatelia.",
+    "loadFailed": "Nepodarilo sa načítať výsledky.",
+    "viewAll": "Zobraziť všetko",
+    "chipRating": "Hodnotenie {{value}}+",
+    "chipPriceMin": "Min cena {{value}}€",
+    "chipPriceMax": "Max cena {{value}}€",
+    "removeFilter": "Odstrániť filter {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "Karta je uložená, no zoznam sa nepodarilo obnoviť. Obnov stránku.",

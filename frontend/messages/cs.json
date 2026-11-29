@@ -605,7 +605,20 @@
     "userProfileNotFound": "Profil uživatele se nepodařilo načíst.",
     "userProfileRateLimited": "Příliš mnoho požadavků při načítání profilu, zkuste to za chvíli.",
     "pageTitle": "Vyhledávání",
-    "closePanel": "Zavřít vyhledávací panel"
+    "closePanel": "Zavřít vyhledávací panel",
+    "tabAll": "Vše",
+    "tabPeople": "Lidé",
+    "tabOffers": "Nabídky",
+    "showMorePeople": "Zobrazit více lidí",
+    "showMoreOffers": "Zobrazit více nabídek",
+    "noOffers": "Žádné nabídky.",
+    "noUsers": "Žádní uživatelé.",
+    "loadFailed": "Výsledky se nepodařilo načíst.",
+    "viewAll": "Zobrazit vše",
+    "chipRating": "Hodnocení {{value}}+",
+    "chipPriceMin": "Min. cena {{value}}€",
+    "chipPriceMax": "Max. cena {{value}}€",
+    "removeFilter": "Odebrat filtr {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "Karta je uložená, ale seznam se nepodařilo obnovit. Obnov stránku.",

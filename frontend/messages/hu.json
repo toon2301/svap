@@ -605,7 +605,20 @@
     "userProfileNotFound": "A felhasználói profil nem tölthető be.",
     "userProfileRateLimited": "Túl sok kérés a profil betöltésekor, próbálja később.",
     "pageTitle": "Keresés",
-    "closePanel": "Keresőpanel bezárása"
+    "closePanel": "Keresőpanel bezárása",
+    "tabAll": "Mind",
+    "tabPeople": "Emberek",
+    "tabOffers": "Ajánlatok",
+    "showMorePeople": "Több ember megjelenítése",
+    "showMoreOffers": "További ajánlatok megjelenítése",
+    "noOffers": "Nincsenek ajánlatok.",
+    "noUsers": "Nincsenek felhasználók.",
+    "loadFailed": "Nem sikerült betölteni az eredményeket.",
+    "viewAll": "Összes megjelenítése",
+    "chipRating": "Értékelés {{value}}+",
+    "chipPriceMin": "Min. ár {{value}}€",
+    "chipPriceMax": "Max. ár {{value}}€",
+    "removeFilter": "{{label}} szűrő eltávolítása"
   },
   "skills": {
     "savedButRefreshFailed": "A kártya mentve, de a listát nem sikerült frissíteni. Töltsd újra az oldalt.",

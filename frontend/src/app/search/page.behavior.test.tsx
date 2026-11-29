@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import SearchResultsPage from './page';
 import { deferred, endpoints, get, lastQuery, pageState, rawOffer, rawUser, resetPage, router, setQuery } from './searchPage.test-utils';
@@ -204,7 +204,9 @@ describe('URL-driven offer filters, sorting and page callbacks', () => {
     setQuery('q=logo&tab=offers&rating=4&price_min=5&price_max=20&type=offer&page=2');
     pageState.offers = { results: [], total: 0, page: 2, total_pages: 0 };
     render(<SearchResultsPage />);
-    const clear = await screen.findByRole('button', { name: 'Vymazať filtre' });
+    // Tlačidlo „Vymazať filtre“ je v prázdnom stave aj v lište filtrov (nález 176: lišta ho má teraz preložené, nie anglické „Clear filters“).
+    const emptyState = (await screen.findByText('Skús:')).parentElement!;
+    const clear = within(emptyState).getByRole('button', { name: 'Vymazať filtre' });
     fireEvent.click(clear);
     for (const key of ['rating', 'price_min', 'price_max', 'type']) expect(lastQuery().has(key)).toBe(false);
     expect(lastQuery().get('q')).toBe('logo');
