@@ -1,22 +1,24 @@
 /**
- * Preklady názvov podkategórií (nález 176, krok 7): v jazykoch nemčine, poľštine mali mnohé názvy podkategórií slovenský text („Chov psov“,
+ * Preklady názvov podkategórií (nález 176, krok 7): v jazykoch nemčine, poľštine, angličtine mali mnohé názvy podkategórií slovenský text („Chov psov“,
  * „Maloobchod“, „Horolezectvo“). Test berie uložené (slovenské) identifikátory z katalógu `skillsCategories`, tak ako ich nesie ponuka, žiadosť alebo
  * výsledok hľadania, a overuje, čo sa zobrazí v jazyku rozhrania. Očakávané texty sú zapísané výslovne (nie odvodené z katalógu), aby test zlyhal pri
  * zmene prekladu aj pri zmene uloženého názvu, ktorý sa nesmie meniť.
  */
 import de from '../../../../../../messages/de.json';
+import en from '../../../../../../messages/en.json';
 import pl from '../../../../../../messages/pl.json';
 import sk from '../../../../../../messages/sk.json';
 import { skillsCategories } from '@/constants/skillsCategories';
 import { slugifyLabel } from '../../profile/profileOffersTypes';
 import { offerSubcategoryLabel } from '../offerCatalogLabels';
 
-type Locale = 'sk' | 'de' | 'pl';
+type Locale = 'sk' | 'de' | 'pl' | 'en';
 
 const SLOVNIKY: Record<Locale, Record<string, unknown>> = {
   sk: sk as unknown as Record<string, unknown>,
   de: de as unknown as Record<string, unknown>,
   pl: pl as unknown as Record<string, unknown>,
+  en: en as unknown as Record<string, unknown>,
 };
 
 /** Preklad podľa bodkovej cesty v súbore jazyka ako `t()` v `LanguageContext`; kľúč, ktorý neexistuje, vráti záložný text. */
@@ -33,7 +35,7 @@ function prekladac(locale: Locale) {
 }
 
 /** Jazyk, uložená kategória, uložený názov podkategórie a text, ktorý sa v tomto jazyku zobrazí. */
-const VZORKY: ReadonlyArray<readonly ['de' | 'pl', string, string, string]> = [
+const VZORKY: ReadonlyArray<readonly ['de' | 'pl' | 'en', string, string, string]> = [
   ['de', 'Hudba a vystúpenia', 'Balet', 'Ballett'],
   ['de', 'Zvieratá a príroda', 'Chov psov', 'Hundezucht'],
   ['de', 'Marketing a obchod', 'Cenotvorba', 'Preisgestaltung'],
@@ -82,6 +84,14 @@ const VZORKY: ReadonlyArray<readonly ['de' | 'pl', string, string, string]> = [
   ['pl', 'Osobný rozvoj a mentoring', 'Konflikt management', 'Zarządzanie konfliktami'],
   ['pl', 'Marketing a obchod', 'Videomarketing', 'Wideomarketing'],
   ['pl', 'Finančné a právne poradenstvo', 'Cash flow management', 'Zarządzanie przepływami pieniężnymi'],
+  ['en', 'Marketing a obchod', 'Cross-selling a upselling', 'Cross-selling and upselling'],
+  ['en', 'Marketing a obchod', 'On-page a off-page SEO', 'On-page and off-page SEO'],
+  ['en', 'Marketing a obchod', 'Audio reklama a jingles', 'Audio advertising and jingles'],
+  ['en', 'Marketing a obchod', 'Export a import', 'Export and import'],
+  ['en', 'Marketing a obchod', 'Brand voice a tone of voice', 'Brand voice and tone of voice'],
+  ['en', 'Marketing a obchod', 'Outdoor reklama', 'Outdoor advertising'],
+  ['en', 'Marketing a obchod', 'Billboardy a citylighty', 'Billboards and citylights'],
+  ['en', 'Marketing a obchod', 'CSR projekty', 'CSR projects'],
 ];
 
 describe('názvy podkategórií v jazyku rozhrania po preklade (nález 176)', () => {
