@@ -1156,7 +1156,17 @@
     "resetSubmit": "Zmeniť heslo",
     "passwordComplexity": "Heslo musí obsahovať veľké písmeno, malé písmeno a číslo",
     "resetFailed": "Chyba pri zmene hesla",
-    "resetFailedTryAgain": "Chyba pri zmene hesla. Skúste to znovu."
+    "resetFailedTryAgain": "Chyba pri zmene hesla. Skúste to znovu.",
+    "verifyLoading": "Overujem email...",
+    "verifyMissingToken": "Chýba verifikačný token",
+    "verifySuccessRedirect": "Email bol úspešne overený! Presmerovávam na dashboard...",
+    "verifySuccess": "Email bol úspešne overený!",
+    "verifyFailedTitle": "Chyba pri overovaní",
+    "verifyFailed": "Nepodarilo sa overiť email",
+    "verifySuccessBody": "Váš email bol úspešne overený. Teraz sa môžete prihlásiť do svojho účtu.",
+    "verifyRegisterAgain": "Registrovať sa znovu",
+    "verifyBackHome": "Späť na hlavnú stránku",
+    "verifyWaiting": "Prosím počkajte, overujem váš email..."
   },
   "rightSidebar": {
     "settings": "Nastavenia",

@@ -7,22 +7,25 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { api, endpoints } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 
-interface VerificationStatus {
-  status: 'loading' | 'success' | 'error';
-  message: string;
-  error?: string;
-}
+/**
+ * Stav overenia. Texty stránky sa neukladajú do stavu, ale sa prekladajú pri vykresľovaní: overenie beží raz (token je jednorazový)
+ * a efekt preto nesmie závisieť od funkcie prekladu (nález 176). Text chyby, ktorý poslal server, sa ukáže bez zmeny
+ * (jeho preklad rieši samostatný nález o chybových kódoch zo servera).
+ */
+type VerificationStatus =
+  | { status: 'loading' }
+  | { status: 'success'; redirecting: boolean }
+  | { status: 'error'; reason: 'missingToken' | 'failed'; serverMessage?: string };
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { refreshUser } = useAuth();
+  const { t } = useLanguage();
   const verifyStartedRef = useRef(false);
-  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>({
-    status: 'loading',
-    message: 'Overujem email...'
-  });
+  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>({ status: 'loading' });
 
   useEffect(() => {
     // Jednorazový token: React StrictMode spúšťa efekt v deve 2× – druhý request
@@ -35,11 +38,7 @@ function VerifyEmailContent() {
       const token = (searchParams?.get('token') ?? '').trim() || null;
       
       if (!token) {
-        setVerificationStatus({
-          status: 'error',
-          message: 'Chyba',
-          error: 'Chýba verifikačný token'
-        });
+        setVerificationStatus({ status: 'error', reason: 'missingToken' });
         return;
       }
 
@@ -56,32 +55,26 @@ function VerifyEmailContent() {
 
           // Automatické prihlásenie po úspešnej verifikácii
           if (response.data.tokens) {
-            setVerificationStatus({
-              status: 'success',
-              message: 'Email bol úspešne overený! Presmerovávam na dashboard...'
-            });
+            setVerificationStatus({ status: 'success', redirecting: true });
             
             // Presmerovanie na dashboard po 2 sekundách
             setTimeout(() => {
               router.push('/dashboard');
             }, 2000);
           } else {
-            setVerificationStatus({
-              status: 'success',
-              message: 'Email bol úspešne overený!'
-            });
+            setVerificationStatus({ status: 'success', redirecting: false });
           }
         } else {
           setVerificationStatus({
             status: 'error',
-            message: 'Chyba pri overovaní',
-            error: response.data.error || 'Nepodarilo sa overiť email'
+            reason: 'failed',
+            serverMessage: response.data.error || undefined,
           });
         }
       } catch (error: unknown) {
         console.error('Verification error:', error);
 
-        let errorMessage = 'Nepodarilo sa overiť email';
+        let serverMessage: string | undefined;
 
         // Preferuj špecifickú token chybu („Token expiroval." a pod.) pred
         // generickým obalom „Neplatné údaje" z BE validácie.
@@ -98,21 +91,42 @@ function VerifyEmailContent() {
         )?.response?.data;
         const tokenErrors = (data?.validation_errors ?? data?.details)?.token;
         if (Array.isArray(tokenErrors) && tokenErrors[0]) {
-          errorMessage = tokenErrors[0];
+          serverMessage = tokenErrors[0];
         } else if (data?.error) {
-          errorMessage = data.error;
+          serverMessage = data.error;
         }
 
-        setVerificationStatus({
-          status: 'error',
-          message: 'Chyba pri overovaní',
-          error: errorMessage
-        });
+        setVerificationStatus({ status: 'error', reason: 'failed', serverMessage });
       }
     };
 
     verifyEmail();
   }, [searchParams, refreshUser]);
+
+  /** Nadpis stránky podľa stavu v jazyku rozhrania. */
+  const getTitle = (): string => {
+    switch (verificationStatus.status) {
+      case 'loading':
+        return t('auth.verifyLoading', 'Overujem email...');
+      case 'success':
+        return verificationStatus.redirecting
+          ? t('auth.verifySuccessRedirect', 'Email bol úspešne overený! Presmerovávam na dashboard...')
+          : t('auth.verifySuccess', 'Email bol úspešne overený!');
+      case 'error':
+        return verificationStatus.reason === 'missingToken'
+          ? t('common.error', 'Chyba')
+          : t('auth.verifyFailedTitle', 'Chyba pri overovaní');
+    }
+  };
+
+  /** Text pod nadpisom pri chybe: text zo servera bez zmeny, inak vlastný text stránky v jazyku rozhrania. */
+  const getErrorText = (): string => {
+    if (verificationStatus.status !== 'error') return '';
+    if (verificationStatus.serverMessage) return verificationStatus.serverMessage;
+    return verificationStatus.reason === 'missingToken'
+      ? t('auth.verifyMissingToken', 'Chýba verifikačný token')
+      : t('auth.verifyFailed', 'Nepodarilo sa overiť email');
+  };
 
   const getStatusIcon = () => {
     switch (verificationStatus.status) {
@@ -177,7 +191,7 @@ function VerifyEmailContent() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
         >
-          {verificationStatus.message}
+          {getTitle()}
         </motion.h1>
 
         {verificationStatus.status === 'success' && (
@@ -187,13 +201,13 @@ function VerifyEmailContent() {
             transition={{ duration: 0.5, delay: 0.6 }}
           >
             <p className="text-gray-600 mb-6">
-              Váš email bol úspešne overený. Teraz sa môžete prihlásiť do svojho účtu.
+              {t('auth.verifySuccessBody', 'Váš email bol úspešne overený. Teraz sa môžete prihlásiť do svojho účtu.')}
             </p>
             <a
               href="/"
               className="inline-block bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors"
             >
-              Prihlásiť sa
+              {t('auth.login', 'Prihlásiť sa')}
             </a>
           </motion.div>
         )}
@@ -205,20 +219,20 @@ function VerifyEmailContent() {
             transition={{ duration: 0.5, delay: 0.6 }}
           >
             <p className="text-gray-600 mb-4">
-              {verificationStatus.error}
+              {getErrorText()}
             </p>
             <div className="space-y-3">
               <a
                 href="/register"
                 className="inline-block bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors mr-3"
               >
-                Registrovať sa znovu
+                {t('auth.verifyRegisterAgain', 'Registrovať sa znovu')}
               </a>
               <a
                 href="/"
                 className="inline-block bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-700 transition-colors"
               >
-                Späť na hlavnú stránku
+                {t('auth.verifyBackHome', 'Späť na hlavnú stránku')}
               </a>
             </div>
           </motion.div>
@@ -231,7 +245,7 @@ function VerifyEmailContent() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.6 }}
           >
-            Prosím počkajte, overujem váš email...
+            {t('auth.verifyWaiting', 'Prosím počkajte, overujem váš email...')}
           </motion.p>
         )}
       </motion.div>
@@ -240,12 +254,13 @@ function VerifyEmailContent() {
 }
 
 export default function VerifyEmailPage() {
+  const { t } = useLanguage();
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Načítavam...</p>
+          <p className="text-gray-600">{t('common.loading', 'Načítavam...')}</p>
         </div>
       </div>
     }>

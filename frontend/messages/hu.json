@@ -1156,7 +1156,17 @@
     "resetSubmit": "Jelszó módosítása",
     "passwordComplexity": "A jelszónak tartalmaznia kell nagybetűt, kisbetűt és számjegyet",
     "resetFailed": "Hiba a jelszó módosításakor",
-    "resetFailedTryAgain": "Hiba a jelszó módosításakor. Kérjük, próbálja újra."
+    "resetFailedTryAgain": "Hiba a jelszó módosításakor. Kérjük, próbálja újra.",
+    "verifyLoading": "E-mail ellenőrzése...",
+    "verifyMissingToken": "Hiányzik az ellenőrző token",
+    "verifySuccessRedirect": "Az e-mail sikeresen megerősítve! Átirányítás az irányítópultra...",
+    "verifySuccess": "Az e-mail sikeresen megerősítve!",
+    "verifyFailedTitle": "Ellenőrzési hiba",
+    "verifyFailed": "Az e-mailt nem sikerült megerősíteni",
+    "verifySuccessBody": "Az e-mailje megerősítve. Most bejelentkezhet a fiókjába.",
+    "verifyRegisterAgain": "Regisztráció újra",
+    "verifyBackHome": "Vissza a főoldalra",
+    "verifyWaiting": "Kérjük, várjon, ellenőrizzük az e-mailjét..."
   },
   "rightSidebar": {
     "settings": "Beállítások",

@@ -1156,7 +1156,17 @@
     "resetSubmit": "Změnit heslo",
     "passwordComplexity": "Heslo musí obsahovat velké písmeno, malé písmeno a číslici",
     "resetFailed": "Chyba při změně hesla",
-    "resetFailedTryAgain": "Chyba při změně hesla. Zkuste to znovu."
+    "resetFailedTryAgain": "Chyba při změně hesla. Zkuste to znovu.",
+    "verifyLoading": "Ověřuji email...",
+    "verifyMissingToken": "Chybí ověřovací token",
+    "verifySuccessRedirect": "Email byl úspěšně ověřen! Přesměrovávám na nástěnku...",
+    "verifySuccess": "Email byl úspěšně ověřen!",
+    "verifyFailedTitle": "Chyba při ověřování",
+    "verifyFailed": "Email se nepodařilo ověřit",
+    "verifySuccessBody": "Váš email byl úspěšně ověřen. Nyní se můžete přihlásit do svého účtu.",
+    "verifyRegisterAgain": "Zaregistrovat se znovu",
+    "verifyBackHome": "Zpět na hlavní stránku",
+    "verifyWaiting": "Počkejte prosím, ověřuji váš email..."
   },
   "rightSidebar": {
     "settings": "Nastavení",

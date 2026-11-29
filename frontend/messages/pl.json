@@ -1156,7 +1156,17 @@
     "resetSubmit": "Zmień hasło",
     "passwordComplexity": "Hasło musi zawierać wielką literę, małą literę i cyfrę",
     "resetFailed": "Błąd podczas zmiany hasła",
-    "resetFailedTryAgain": "Błąd podczas zmiany hasła. Spróbuj ponownie."
+    "resetFailedTryAgain": "Błąd podczas zmiany hasła. Spróbuj ponownie.",
+    "verifyLoading": "Weryfikuję e-mail...",
+    "verifyMissingToken": "Brak tokenu weryfikacyjnego",
+    "verifySuccessRedirect": "E-mail został zweryfikowany! Przekierowuję do panelu...",
+    "verifySuccess": "E-mail został zweryfikowany!",
+    "verifyFailedTitle": "Błąd weryfikacji",
+    "verifyFailed": "Nie udało się zweryfikować e-maila",
+    "verifySuccessBody": "Twój e-mail został zweryfikowany. Możesz teraz zalogować się na swoje konto.",
+    "verifyRegisterAgain": "Zarejestruj się ponownie",
+    "verifyBackHome": "Wróć na stronę główną",
+    "verifyWaiting": "Proszę czekać, weryfikuję Twój e-mail..."
   },
   "rightSidebar": {
     "settings": "Ustawienia",

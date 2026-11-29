@@ -1156,7 +1156,17 @@
     "resetSubmit": "Change password",
     "passwordComplexity": "The password must contain an uppercase letter, a lowercase letter and a digit",
     "resetFailed": "Error while changing the password",
-    "resetFailedTryAgain": "Error while changing the password. Please try again."
+    "resetFailedTryAgain": "Error while changing the password. Please try again.",
+    "verifyLoading": "Verifying email...",
+    "verifyMissingToken": "The verification token is missing",
+    "verifySuccessRedirect": "Email verified successfully! Redirecting to the dashboard...",
+    "verifySuccess": "Email verified successfully!",
+    "verifyFailedTitle": "Verification error",
+    "verifyFailed": "Could not verify the email",
+    "verifySuccessBody": "Your email has been verified. You can now log in to your account.",
+    "verifyRegisterAgain": "Register again",
+    "verifyBackHome": "Back to the home page",
+    "verifyWaiting": "Please wait, verifying your email..."
   },
   "rightSidebar": {
     "settings": "Settings",
