@@ -43,6 +43,30 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('29. 11. 2026',
+      'Druhé kolo opráv podľa CodeRabbitu k PR #349 (vetva K66-B, časť vetvy K66; stav vetvy `d7b27051`): dve nové '
+      'pripomienky k `ZOZNAM.md` a dôkladná kontrola vlastnej práce. (1) Riadok 900, veta v časti 7 o značke ručného testu: '
+      'oprávnená; veta tvrdila, že značku „ČAKÁ NA RUČNÝ TEST.“ má každá položka so stavom „caka“, no generátor ju dá len '
+      'zlúčenej položke (`model._text_hotoveho`; nezlúčená položka sa počíta len medzi čakajúce na zlúčenie). Veta v '
+      '`vystup.py` hovorí presne to, čo generátor robí, a nový test `testy/test_vystup_rucny_test_veta.py` ju stráži (so '
+      'starou vetou padá). (2) Riadok 696, `zlucene` má vyberať podľa PR: návrh sa neprijal, no vznikla z neho oprava. PR '
+      'vetvy K66 sú kumulatívne (K66-A ⊂ K66-B ⊂ K66-C), dáta zoznamu v každej časti obsahujú len položky, ktorých kód tá '
+      'časť má, a číslo PR sa pri prečíslovaní mení (záznamy vo vetve K66-C nesú `#348`, jej PR je `#350`), takže filter '
+      'podľa PR by po zlúčení položky vynechal; výber podľa vetvy a stavu zlúčenia je správny. Záznam 382 sa preto nezapisuje '
+      's číslom PR (doplní ho `zlucene --pr`) a docstring `zlucene` to opisuje. (3) Kontrola vlastnej práce: vo vetve K66-B '
+      'ostalo tvrdenie „kód sa nemenil“ (karta `K66_katalog.md` a doplnok k 176), opravené predtým len vo vetve K66-C; teraz '
+      'je opravené aj tu (platí len pre samotné mapovanie). Porovnanie významu zmenených prekladov so slovenčinou našlo osem '
+      'hlášok v cs, pl a hu, ktoré hovorili niečo iné než originál (popisky tlačidiel ukladania a mazania fotiek boli celé '
+      'vety „môže chvíľu trvať, prosím počkajte“, chýbalo „používateľom“, „používateľa“ a „Skontrolujte zadané údaje“, iný '
+      'opis presmerovania po výbere ponuky; anglický a nemecký preklad boli v poriadku), a maďarské '
+      '`messages.deletedPreviewSelf` bez podmetu (rovnaká chyba ako poľský text z prvého kola). Hlášky sú zosúladené so '
+      'slovenčinou (päť poľských hodnôt s iným významom, ktoré `K63_vysledok.md` nechala ako rozhodnutie o zosúladení, je tým '
+      'vyriešených), testy diakritiky pripínajú nové znenie a nový súbor `translationsMatchSlovak.test.ts` stráži počet viet, '
+      'dĺžku popiskov a podmet (12 zásahov do prekladov, všetky zachytené). Manuál ručných testov: v kroku 12 chýbali odrážky '
+      'k prekladom, ktoré vetva K66-B obsahuje („Kérések“, texty Správ, Žiadostí, Hľadania, Súkromia a úpravy ponuky, popisky '
+      'ukladania, text vlastnej vymazanej správy); doplnené sú posledným commitom. Dopad na E2E: žiadny (špecy s nie-slovenským '
+      'jazykom hľadajú kľúče `skills.ratings`, `skills.allReviews` a `skills.likes`, ktoré sa vo vetve nemenili; tlačidlo „Pridať '
+      'recenziu“ na karte ponuky je v tejto vetve pevný slovenský text). Nové číslo nálezu ani rozhodnutia nevzniklo.'),
+    ('29. 11. 2026',
       'Oprava podľa CodeRabbitu k PR #349 (vetva K66-B, časť vetvy K66; stav vetvy `37bb5dce`): päť pripomienok a jeden '
       'nitpick, všetky oprávnené (overené voči kódu vo vetve K66-B; pri štvrtej a piatej padal nový test pred opravou). (1) a '
       '(2) ZOZNAM: nález 382 je v kóde opravený (commit `63dd8276`), no ostával otvorený a vo fronte ako prvá voľná úloha, a '
