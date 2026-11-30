@@ -314,8 +314,11 @@ def _rozhodnutia(d):
     """Zapíše časť 6: čakajúce rozhodnutia s odporúčaním a (ak existujú) už rozhodnuté."""
     d.w('## ' + TITULY['6'])
     d.w()
-    d.w('Pri každom čakajúcom rozhodnutí je odporúčanie agenta. Odpovedať stačí číslom, napr. „R2: len slovenčina, R3: súhlasím“. '
-        'Bez odpovede používateľa sa nič z toho nerobí.')
+    d.w('Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026): agent sa opýta až pred opravou nálezu, ktorého '
+        'sa rozhodnutie týka, a na bežné technické rozhodnutia, ktoré nemenia schválené správanie aplikácie, sa nepýta. Čakajúce '
+        'rozhodnutia nižšie ostávajú ako záznam: ich obsah ani prepojenie na nález sa nemažú. Pri každom je odporúčanie agenta. '
+        'Odpovedať stačí číslom, napr. „R2: len slovenčina, R3: súhlasím“. Bez odpovede majiteľa sa nález, ktorého sa rozhodnutie '
+        'týka, nerieši, a nerieši sa ani nález, ktorý je od neho závislý.')
     d.w()
     cakajuce = [x for x in stav.DECISIONS if not x.get('odpoved')]
     if cakajuce:

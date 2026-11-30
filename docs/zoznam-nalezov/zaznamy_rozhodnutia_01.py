@@ -183,4 +183,20 @@ DECISIONS_ZAZNAMY = [
                 'rámci nálezu 388 a voliteľný parameter `catalog_names` v oboch serveroch) a pokyn opraviť nález 388 ešte v tej istej '
                 'vetve K67 spolu s nálezmi z kontroly Rabbitom.',
          datum='30. 11. 2026'),
+    dict(id='R93', tema='Rozhodnutia majiteľa sa robia pri nálezoch, ktoré sa práve riešia, nie do zásoby (pracovné pravidlo)',
+         otazka='Majiteľ 30. 11. 2026 navrhol: rozhodnutia chce robiť pri probléme, ktorý sa práve rieši. Dnes sa otázky hromadia v '
+                'zozname bez súvislosti s tým, čo sa robí (neodpovedané R1, R3 až R7, R10 až R12 a R86). Má sa pracovať tak, že agent '
+                'začne mapovať alebo riešiť nález a keď treba rozhodnutie majiteľa, opýta sa pred opravou toho konkrétneho nálezu?',
+         odporucanie='Áno. Agent mapuje alebo rieši nález podľa fronty a keď zistí, že treba rozhodnutie, spýta sa hneď pred opravou toho '
+                    'nálezu (v čom je problém, 2 až 3 možnosti, odporúčanie, súvisiace nálezy). Po odpovedi ju zapíše do zoznamu a nález '
+                    'opraví v tej istej vetve. Otázky do zásoby sa už nepridávajú; staré neodpovedané rozhodnutia ostávajú v zozname a '
+                    'agent sa na ne opýta, keď príde rad na ich nález. Rozhodnutie pre viac nálezov sa robí pri prvom takom nálezu a platí '
+                    'pre ostatné. Vzhľad (R49) a výnimky z pravidla 500 riadkov sa pýtajú vždy. Ak majiteľ neodpovie hneď, agent vezme '
+                    'ďalší nález, ktorý rozhodnutie nepotrebuje.',
+         kedy='Platí od 30. 11. 2026 (vetva K67): `AGENTS.md` a `docs/zoznam-nalezov/POSTUP.md` (časť 9).',
+         odpoved='Majiteľ 30. 11. 2026: súhlasí a dopĺňa tri pravidlá. (1) Samostatnosť: agent sa nemusí pýtať na bežné technické '
+                'rozhodnutia, ktoré nemenia schválené správanie aplikácie. (2) Blokovanie: ak agent preskočí nález čakajúci na '
+                'rozhodnutie, nesmie začať riešiť nález, ktorý je od neho závislý. (3) Evidencia: staré neodpovedané rozhodnutia sa '
+                'nesmú vymazať bez zachovania ich obsahu a prepojenia na príslušné nálezy.',
+         datum='30. 11. 2026'),
 ]
