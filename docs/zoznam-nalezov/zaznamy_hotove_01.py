@@ -153,8 +153,8 @@ DONE_SINCE_ZAZNAMY = [
               'neskúšal. RUČNÝ TEST: manuál, krok 14 (po nasadení, počítač aj iPhone). '
               'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'),
     dict(n=386, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
-         text='HOTOVÉ (K67; commit `a6575b08`; 9 súborov, +798 a −11 riadkov: nový pomocník `catalogSearchNames.ts` so 4 súbormi '
-              'testov, úprava `useSearchApi.tsx` a `searchResultsCache.ts`, na serveri `search_query_builders.py`, '
+         text='HOTOVÉ (K67; commit `a6575b08`; 9 súborov, +798 a −11 riadkov: nový pomocník `catalogSearchNames.ts` s tromi súbormi '
+              'testov frontendu, úprava `useSearchApi.tsx` a `searchResultsCache.ts`, na serveri `search_query_builders.py`, '
               '`dashboard_views/search.py` a nový súbor testov `test_search_catalog_names.py`). HLÁSENIE: ručný test majiteľa po K66 '
               '(30. 11. 2026, počítač, jazyk angličtina, krajina CZ, odpoveď servera 200): `loy` nenájde ponuku „Loyalty programs“, '
               'kým `ver` ju nájde. PRÍČINA: server porovnáva uložený identifikátor podkategórie („Věrnostné programy“, R87), preklad '
@@ -172,9 +172,10 @@ DONE_SINCE_ZAZNAMY = [
               '„Employee“); „loyalty xyz“ nenájde nič; nad 60 zhôd alebo pod 3 písmená sa nič nedoplní a hľadá sa ako doteraz. '
               'OVERENIE: 27 nových testov frontendu (pomocník, požiadavka hooku, kľúč pamäte) a 15 testov servera; zásahy do kódu a '
               'katalógov 14 zo 14 (frontend) a 8 z 8 (server) zachytených; `tsc`, ESLint, tri kontroly prekladov z CI a celý Jest '
-              '(760 sád, 12 383 testov) bez chýb; 125 súvisiacich testov servera bez chýb. NEPOKRYTÉ: stránka `/search` („Zobraziť '
-              'všetko“, `app/search/page.tsx` s 649 riadkami, iné servery): nález 388 a rozhodnutie R92. NEOVERENÉ: PostgreSQL (job '
-              '`backend-postgres` v CI), reálne dáta a výkon na produkcii (doplnenie pridáva najviac 60 presných porovnaní). RUČNÝ '
+              '(760 sád, 12 383 testov) bez chýb; 125 súvisiacich testov servera bez chýb a celý server na SQLite (2 649 prešlo, 24 '
+              'preskočených); CI na commite `e77c8d1d`: `checks` a `backend-postgres` prešli. NEPOKRYTÉ: stránka `/search` („Zobraziť '
+              'všetko“, `app/search/page.tsx` s 649 riadkami, iné servery): nález 388 a rozhodnutie R92. NEOVERENÉ: reálne dáta a '
+              'výkon na produkcii (doplnenie pridáva najviac 60 presných porovnaní). RUČNÝ '
               'TEST: manuál, krok 15 (po nasadení, počítač aj iPhone). Dopad na E2E: žiadny (E2E rozpoznávajú hľadanie podľa adresy a '
               'parametra `q`, ktorý sa nemení; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'),
 ]
