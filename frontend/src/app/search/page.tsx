@@ -15,6 +15,7 @@ import { SearchUsersResults, type GlobalSearchUser } from '@/components/search/S
 import { SearchOffersTab } from '@/components/search/SearchOffersTab';
 import { openUserProfileFromSearch } from '@/components/dashboard/modules/profile/openUserProfileFromSearch';
 import { useSearchPreviewTabNavigation } from '@/components/search/useSearchPreviewTabNavigation';
+import { useCatalogNamesParam } from '@/components/search/useCatalogNamesParam';
 
 type SearchOffer = Offer & { user_id?: number };
 
@@ -41,6 +42,7 @@ function SearchResultsContent() {
   const safeGet = (key: string) => searchParams?.get(key) ?? null;
   const q = safeGet('q') ?? '';
   const { t } = useLanguage();
+  const catalogNamesParam = useCatalogNamesParam(q);
 
   const tab = parseTab(safeGet('tab'));
 
@@ -189,6 +191,7 @@ function SearchResultsContent() {
           price_min: priceMin || undefined,
           price_max: priceMax || undefined,
           type: offerType === 'all' ? undefined : offerType,
+          catalog_names: catalogNamesParam,
         },
       });
 
@@ -219,7 +222,7 @@ function SearchResultsContent() {
     } finally {
       setLoading(false);
     }
-  }, [q, sort, page, minRating, priceMin, priceMax, offerType, user?.id]);
+  }, [q, sort, page, minRating, priceMin, priceMax, offerType, user?.id, catalogNamesParam]);
 
   useEffect(() => {
     if (tab !== 'offers') return;
@@ -282,6 +285,7 @@ function SearchResultsContent() {
       params.offers_page = 1;
       params.offers_page_size = 9;
     }
+    if (catalogNamesParam) params.catalog_names = catalogNamesParam;
     try {
       const { data } = await api.get(endpoints.searchGlobal, { params });
       const users = Array.isArray(data?.users) ? (data.users as GlobalSearchUser[]) : [];
@@ -313,7 +317,7 @@ function SearchResultsContent() {
     } finally {
       setGlobalLoading(false);
     }
-  }, [q, tab, parsedUsersPage, user?.id]);
+  }, [q, tab, parsedUsersPage, user?.id, catalogNamesParam]);
 
   useEffect(() => {
     if (tab === 'offers') return;
