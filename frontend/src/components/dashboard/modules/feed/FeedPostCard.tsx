@@ -21,7 +21,7 @@ import { useIsMobile } from '@/hooks';
 import FeedPostComments from './FeedPostComments';
 import FeedPostImageCarousel from './FeedPostImageCarousel';
 import { useFeedPostOverlay } from '../../contexts/FeedPostOverlayContext';
-import FeedPostCardCaption from './FeedPostCardCaption';
+import FeedPostCardText from './FeedPostCardText';
 import ExchangeIcon from './FeedExchangeIcon';
 import { buildSharedSourceHandler } from './feedSharedContentNavigation';
 import { usePendingFeedImages } from './usePendingFeedImages';
@@ -350,18 +350,22 @@ export default function FeedPostCard({
 
       {/* Voľný príspevok: VEDIE text, fotky idú pod neho. Zdieľanie sa riadi
           tým istým pravidlom v okne detailu (text nad náhľadom), na karte vo
-          feede ostáva poradie opačné – viď blok zdieľaného obsahu nižšie. */}
-      {!isShared && caption ? (
-        <FeedPostCardCaption
-          caption={caption}
-          isDetail={isDetail}
-          fillHeight={fillHeight}
-          fixedBlock={fixedBlock}
-          onTextClick={
-            opensMobileDetail ? () => setMobileDetailOpen(true) : undefined
-          }
-        />
-      ) : null}
+          feede ostáva poradie opačné – viď blok zdieľaného obsahu nižšie.
+          Pod textom stoja označení, nad fotkou (nálezy 359 a 372). */}
+      <FeedPostCardText
+        isShared={isShared}
+        caption={caption}
+        isDetail={isDetail}
+        fillHeight={fillHeight}
+        fixedBlock={fixedBlock}
+        onTextClick={
+          opensMobileDetail ? () => setMobileDetailOpen(true) : undefined
+        }
+        taggedUsers={taggedUsers}
+        onRemoveOwnTag={() => setTagRemoveOpen(true)}
+        beforeNavigate={closeOverlayOnLeave}
+        t={t}
+      />
 
       {images.length > 0 ? (
         fillHeight ? (

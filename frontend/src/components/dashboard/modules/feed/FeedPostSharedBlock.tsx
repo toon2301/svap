@@ -1,20 +1,24 @@
 'use client';
 
 /**
- * Zdieľaný obsah a označenia pod príspevkom: text zdieľajúceho nad náhľadom, vnorený náhľad zdieľanej ponuky,
- * portfólia alebo príspevku a zoznam označených používateľov s „x" pri vlastnom označení.
+ * Zdieľaný obsah pod príspevkom: text zdieľajúceho nad náhľadom, pod ním riadok označených používateľov (`FeedPostTagsLine`)
+ * a vnorený náhľad zdieľanej ponuky, portfólia alebo príspevku.
  *
  * Presunuté z `FeedPostCard.tsx` bez zmeny (krok d delenia karty, nález 333, R23): JSX, komentáre aj obsluhy sú
- * rovnaké ako predtým, mení sa len odsadenie (o štyri znaky) a podmienka `isShared || taggedUsers.length` z výrazu v
- * JSX sa stala skorým `return null`. Text zdieľajúceho (`sharedCaptionNode`) sa presunul s blokom, lebo ho používa len
+ * rovnaké ako predtým, mení sa len odsadenie (o štyri znaky) a podmienka z výrazu v JSX sa stala skorým `return null`
+ * (od nálezov 359 a 372 len `isShared`). Text zdieľajúceho (`sharedCaptionNode`) sa presunul s blokom, lebo ho používa len
  * on. Komponent nemá vlastný stav ani efekty; otvárače (preklik na zdroj, náhľad zdieľaného príspevku, fotka v reposte,
  * odstránenie označenia) dostáva od karty ako vlastnosti. Jediný hák je údaj, či stojí v ľavom stĺpci
  * dvojstĺpcového okna (`useFeedDetailSplit`): len tam dostane karta ponuky a portfólia pružnú plochu fotky.
  *
  * PRUŽNÝ STĹPEC OKNA (`fillHeight`): koreňový `div` ostáva PRIAMYM potomkom koreňa karty, na rovnakom mieste medzi
  * médiami a riadkom akcií, a nič sa neobaľuje; pri zdieľanom obsahu v okne je jedinou pružnou časťou stĺpca. `fillHeight`
- * aj `fixedBlock` idú ako vlastnosti do toho istého výrazu v `className`. Keď nie je čo ukázať (voľný príspevok bez
- * označení), komponent vracia `null`.
+ * aj `fixedBlock` idú ako vlastnosti do toho istého výrazu v `className`. Voľný príspevok tento blok nemá (komponent
+ * vracia `null`): jeho text a označených kreslí `FeedPostCardText`.
+ *
+ * OZNAČENÍ (nálezy 359, 372 a 368, rozhodnutie R94): riadok označených stojí pod textom zdieľajúceho a nad náhľadom, v ľavom
+ * stĺpci okna aj mimo neho. Bubliny pod náhľadom a pružný blok len s označenými (nález 368: bral si polovicu voľného miesta
+ * pri príspevku s fotkou) zanikli, lebo voľný príspevok označených kreslí mimo tohto bloku.
  *
  * TEXT ZDIEĽAJÚCEHO V OKNE (ľavý stĺpec dvojstĺpcového okna): karta je hlavný obsah a text je jej komentár, preto má
  * päť riadkov (`SPLIT_SHARED_CAPTION_LINES`) a po rozbalení nemá pevný strop (`fillParent`): vyplní zvyšok stĺpca,
@@ -38,6 +42,7 @@ import FeedPostCaption, {
 import { useFeedDetailSplit } from './FeedDetailSplitContext';
 import { useFeedDetailTextOnly } from './FeedDetailTextOnlyContext';
 import { openUserProfile } from './feedProfileNavigation';
+import FeedPostTagsLine from './FeedPostTagsLine';
 import SharedContentPreviewCard from './SharedContentPreviewCard';
 import { sharedContentCardFromPost } from './sharedContentCard';
 import type { FeedPost, FeedTaggedUser } from '@/lib/feedApi';
@@ -92,7 +97,7 @@ export default function FeedPostSharedBlock({
   // Okno príspevku len s textom (R73, R77): text zdieľajúceho má desať riadkov, pôvodný text päť; blok je pružný len
   // vtedy, keď nesie zdieľaný obsah.
   const textOnly = useFeedDetailTextOnly();
-  if (!(isShared || taggedUsers.length)) return null;
+  if (!isShared) return null;
 
   // Preklik na profil pôvodného autora zo zdieľaného obsahu: vlastník je z feed API (`shared_content.owner`, pri nedostupnom
   // zdroji `null`), pred odchodom sa zatvorí okno detailu.
@@ -103,7 +108,7 @@ export default function FeedPostSharedBlock({
 
   // Text autora zdieľania – v okne ide nad náhľad, na karte pod neho.
   const sharedCaptionNode =
-    isShared && caption ? (
+    caption ? (
       <FeedPostCaption
         text={caption}
         boundedExpansion={isDetail}
@@ -125,8 +130,8 @@ export default function FeedPostSharedBlock({
       />
     ) : null;
 
-  // Pružný je blok v okne so zdieľaným obsahom; samotní označení (voľný príspevok len s textom) nesúperia s textom o miesto.
-  const flexible = fillHeight && !(textOnly && !isShared);
+  // Pružný je blok v okne so zdieľaným obsahom (voľný príspevok tento blok nemá, nález 368).
+  const flexible = fillHeight;
 
   return (
     <div
@@ -151,65 +156,33 @@ export default function FeedPostSharedBlock({
           komentár k obsahu, takže sa má prečítať skôr než obsah sám. */}
       {sharedCaptionNode}
 
-      {isShared ? (
-        <SharedContentPreviewCard
-          data={sharedContentCardFromPost(post)}
-          hideOwner={isSelfShare}
-          onOpenOwner={handleOpenSharedOwner}
-          onOpenSource={handleOpenSharedSource}
-          onOpenPostPreview={handleOpenSharedPostPreview}
-          // Fotka vnútri repostu patrí PÔVODNÉMU príspevku – otvára jeho
-          // fotoprehliadač, nie detail zdieľajúceho.
-          onOpenPostPhoto={
-            sharedPhotoPostId != null
-              ? () => setSharedPhotoOpen(true)
-              : undefined
-          }
-          fillHeight={fillHeight && inSplitColumn}
-        />
+      {taggedUsers.length ? (
+        // Záporný horný okraj stiahne medzeru medzi textom a riadkom na 8 px (schválený návrh).
+        <div className={sharedCaptionNode ? '-mt-1' : undefined}>
+          <FeedPostTagsLine
+            taggedUsers={taggedUsers}
+            onRemoveOwn={() => setTagRemoveOpen(true)}
+            beforeNavigate={closeOverlayOnLeave}
+            t={t}
+          />
+        </div>
       ) : null}
 
-      {taggedUsers.length ? (
-        <ul className="flex flex-wrap gap-1.5" data-testid="feed-post-tags">
-          {taggedUsers.map((tagged) => {
-            // „x" patrí VÝHRADNE vlastnému označeniu; príznak dáva backend,
-            // ktorý je aj tak jediný, kto o tom rozhoduje.
-            const isOwnTag = tagged.can_remove_tag === true;
-            return (
-              <li
-                key={tagged.id}
-                data-testid={`feed-post-tag-${tagged.id}`}
-                className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/40 dark:text-purple-200"
-              >
-                @{tagged.display_name}
-                {isOwnTag ? (
-                  <button
-                    type="button"
-                    onClick={() => setTagRemoveOpen(true)}
-                    data-testid="feed-post-tag-remove"
-                    aria-label={t('feed.tagRemoveAction', 'Odstrániť označenie')}
-                    title={t('feed.tagRemoveAction', 'Odstrániť označenie')}
-                    className="-mr-1 rounded-full p-0.5 text-purple-500 transition-colors hover:bg-purple-200 hover:text-purple-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 dark:text-purple-300 dark:hover:bg-purple-800/60 dark:hover:text-white"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      className="h-3 w-3"
-                      aria-hidden="true"
-                    >
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                    </svg>
-                  </button>
-                ) : null}
-              </li>
-            );
-          })}
-          </ul>
-      ) : null}
+      <SharedContentPreviewCard
+        data={sharedContentCardFromPost(post)}
+        hideOwner={isSelfShare}
+        onOpenOwner={handleOpenSharedOwner}
+        onOpenSource={handleOpenSharedSource}
+        onOpenPostPreview={handleOpenSharedPostPreview}
+        // Fotka vnútri repostu patrí PÔVODNÉMU príspevku – otvára jeho
+        // fotoprehliadač, nie detail zdieľajúceho.
+        onOpenPostPhoto={
+          sharedPhotoPostId != null
+            ? () => setSharedPhotoOpen(true)
+            : undefined
+        }
+        fillHeight={fillHeight && inSplitColumn}
+      />
     </div>
   );
 }

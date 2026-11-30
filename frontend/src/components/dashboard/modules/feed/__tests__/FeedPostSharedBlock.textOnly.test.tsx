@@ -2,9 +2,9 @@
  * Zdieľaný blok v okne príspevku len s textom (K58, krok 3, R73).
  *
  * V okne len s textom (repost textového príspevku) má text zdieľajúceho 10 riadkov a pôvodný text 5, oba s „Viac“ (R77;
- * pred R77 boli celé). Blok so zdieľaným obsahom ostáva pružný; blok s označenými pri voľnom príspevku nemá zdieľaný
- * obsah, preto je pevný (prirodzenej výšky) a nesúperí s textom o miesto. S fotkou, s ponukou a v karte vo feede sa nič
- * nemení (nález 368 sa v K58 nerieši).
+ * pred R77 boli celé). Blok so zdieľaným obsahom ostáva pružný. Voľný príspevok tento blok od nálezov 359 a 372 (R94) nemá:
+ * jeho text a označených kreslí karta (`FeedPostCardText`, testy `FeedPostCard.tagsLine.test.tsx`), takže označení už nie sú
+ * v pružnom bloku (nález 368 je vyriešený presunom). S ponukou a v karte vo feede sa nič nemení.
  *
  * jsdom nelayoutuje, takže „presahuje text riadky?“ sa nastavuje na uzle (`scrollHeight` proti `clientHeight`).
  */
@@ -238,17 +238,16 @@ describe('repost textového príspevku v okne len s textom', () => {
 });
 
 describe('voľný príspevok len s textom a označenými', () => {
-  it('blok s označenými je pevný: `shrink-0`, bez `flex-1` a bez posúvania', () => {
-    blok({ post: VOLNY_PRISPEVOK, isShared: false, lenText: true, oznaceni: [OZNACENY] });
+  it('zdieľaný blok nekreslí nič ani s označenými: označených kreslí karta pod textom', () => {
+    const { container } = blok({
+      post: VOLNY_PRISPEVOK,
+      isShared: false,
+      lenText: true,
+      oznaceni: [OZNACENY],
+    });
 
-    const stitky = screen.getByTestId('feed-post-tags');
-    const obal = stitky.parentElement as HTMLElement;
-    expect(obal).toHaveClass('space-y-3', 'px-4', 'py-3', 'shrink-0');
-    expect(obal).not.toHaveClass('flex-1');
-    expect(obal).not.toHaveClass('overflow-y-auto');
-    expect(obal).not.toHaveClass('flex-col');
-    expect(obal).not.toHaveClass('gap-3');
-    expect(screen.getByTestId('feed-post-tag-51')).toHaveTextContent('@Marta');
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByTestId('feed-post-tags')).not.toBeInTheDocument();
   });
 
   it('voľný príspevok bez označených nekreslí žiadny blok', () => {
@@ -276,12 +275,15 @@ describe('mimo okna len s textom sa nič nemení', () => {
     expect(await screen.findByTestId('feed-shared-caption-toggle')).toHaveTextContent('Viac');
   });
 
-  it('označení pri príspevku s fotkou: blok je pružný ako doteraz (nález 368 sa nerieši)', () => {
-    blok({ post: VOLNY_PRISPEVOK, isShared: false, lenText: false, oznaceni: [OZNACENY] });
+  it('označení pri príspevku s fotkou nekreslia pružný blok (nález 368 je vyriešený presunom označených)', () => {
+    const { container } = blok({
+      post: VOLNY_PRISPEVOK,
+      isShared: false,
+      lenText: false,
+      oznaceni: [OZNACENY],
+    });
 
-    const obal = screen.getByTestId('feed-post-tags').parentElement as HTMLElement;
-    expect(obal).toHaveClass('subtle-scrollbar', 'min-h-0', 'flex-1', 'overflow-y-auto', 'gap-3');
-    expect(obal).not.toHaveClass('shrink-0');
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('karta vo feede: 3 riadky a `space-y-3`', () => {
