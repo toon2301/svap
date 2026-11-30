@@ -33,26 +33,22 @@ NEW_ITEMS_ZAZNAMY = [
               '`ValidationError` a `Response({"error"…})` (vlastné výnimky, `error_messages` v poliach serializérov, chyby cez '
               'WebSocket). Odhad: stredný · L.',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
-    dict(n=386, bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania',
-         kratko='hľadanie nenájde ponuku podľa preloženého názvu kategórie alebo podkategórie (v angličtine `loy` nenájde „Loyalty '
-                'programs“, kým `ver` ju nájde)',
-         what='Ručný test majiteľa po K66 (30. 11. 2026, počítač, jazyk rozhrania angličtina, krajina CZ, odpoveď servera 200): '
-              'hľadanie `loy` nenájde ponuku „Loyalty programs“, kým hľadanie `ver` ju nájde a ukáže po anglicky. DÔKAZ čítaním kódu: '
-              'frontend posiela zadaný text serveru bez zmeny '
-              '(`frontend/src/components/dashboard/modules/search/hooks/useSearchApi.tsx:156-161`, parameter `q`); server z neho '
-              'urobí slová a synonymá hľadá podľa celého slova, nie podľa jeho začiatku '
-              '(`backend/accounts/views/dashboard_views/search.py:211-228`) a slová porovná s poľami ponuky vrátane `category` a '
-              '`subcategory` (`backend/accounts/views/search_query_builders.py:87-116`), v ktorých je uložený identifikátor z katalógu '
-              '(„Věrnostné programy“, `frontend/src/constants/skillsCategories/marketing.ts:133`; podľa R87 sa uložený tvar nemení, '
-              'zobrazený názov „Vernostné programy“ je len preklad v `sk.json`). Názov v jazyku rozhrania vzniká až pri zobrazení '
-              'z prekladov vo frontende (`messages/*.json`, '
-              'oprava 384 v K66), takže server o ňom nevie. Dotýka sa jazykov, v ktorých sa preložený názov líši od slovenského.',
-         note='NEJASNÉ: spôsob opravy a zaradenie rozhoduje majiteľ (R90). Odporúčanie: PRED NASADENÍM (jazyky štartu, viditeľné v '
-              'jazyku rozhrania), dopad stredný, zložitosť M, spôsob A z R90 (frontend doplní k výrazu slovenské názvy katalógu, '
-              'ktorých preklad v jazyku rozhrania výraz obsahuje; server sa nemení). Krok 12 manuálu žiadal len zobrazenie názvu '
-              'ponuky v jazyku rozhrania, nie hľadanie podľa neho, takže ide o novú požiadavku, nie o zlyhanie kroku (verdikt testu '
-              'dáva majiteľ). NEOVERENÉ: či to rovnako platí pre kategórie (server porovnáva aj pole `category`; zobrazenie '
-              'preloženej kategórie vo výsledkoch som nekontroloval), ako sa správa výraz s diakritikou a viac slovami a čo si uložia '
-              '„Posledné vyhľadávania“. Odhad M.',
-         dec='ROZHODNUTIE R90', src='ručný test majiteľa po K66 (30. 11. 2026)'),
+    dict(n=388, bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania',
+         kratko='stránka výsledkov `/search` („Zobraziť všetko“) hľadá len podľa uloženého názvu, takže po oprave 386 výsledky z panela '
+                'tam v angličtine zmiznú',
+         what='Po oprave 386 (K67) nájde panel hľadania pri jazyku rozhrania inom než slovenčina ponuky podľa preloženého názvu '
+              'kategórie a podkategórie. Tlačidlo „Zobraziť všetko“ však otvorí `/search?q=…` '
+              '(`frontend/src/components/dashboard/modules/search/components/SearchResults.tsx:82`) a stránka výsledkov posiela '
+              'serveru len text bez názvov katalógu (`frontend/src/app/search/page.tsx:182-193`, endpoint `/auth/search/`; globálna '
+              'časť `search_global.py:218-222`). Server porovnáva pole `category`, `subcategory`, `description`, '
+              '`detailed_description` a `tags` (`backend/accounts/views/search.py:117-124`), teda uložený názov, takže `loy` v '
+              'angličtine na tejto stránke „Loyalty programs“ nenájde. DÔKAZ: čítanie kódu; rovnaká príčina ako pri 386. Súbor '
+              '`page.tsx` má 649 riadkov (pravidlo 500 riadkov).',
+         note='JASNÉ technicky, rozhoduje majiteľ (R92: výnimka z pravidla 500 riadkov alebo najprv delenie súboru). Návrh: rovnaký '
+              'pomocník `findCatalogSearchNames` a rovnaký voliteľný parameter `catalog_names` (presné porovnanie len s poľami '
+              '`category` a `subcategory`, kontrola parametra, relevancia ako pri textovej zhode) v `search.py` a `search_global.py`; '
+              'vo frontende asi 3 až 4 riadky v `page.tsx`. PRED, dopad stredný (viditeľný rozdiel medzi panelom a stránkou '
+              'výsledkov), zložitosť M. NEOVERENÉ: ako sa správa globálna časť (používatelia a ponuky) a stránkovanie pri doplnených '
+              'názvoch.',
+         dec='ROZHODNUTIE R92', src='overenie nálezu 386 vo vetve K67 (30. 11. 2026)'),
 ]

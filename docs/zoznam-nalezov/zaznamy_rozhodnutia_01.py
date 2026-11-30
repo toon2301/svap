@@ -135,7 +135,19 @@ DECISIONS_ZAZNAMY = [
                     'bez migrácie a bez nového parametra v serveri), pokrýva kategórie aj podkategórie; B alebo C sa oplatia, až keď sa má '
                     'hľadať aj v ďalších prekladaných poliach ponuky. (3) PRED: ide o základnú vec jazykov štartu, zložitosť M. Do '
                     'rozhodnutia sa kód nemení; po odpovedi by som spravil mapovanie (ako sa správa výraz s viac slovami: server ich berie '
-                    'ako alternatívy, `backend/accounts/views/dashboard_views/search.py:211-228`) a potom opravu.',
+                    'ako alternatívy, `backend/accounts/views/dashboard_views/search.py:211-228`) a potom opravu. '
+                    'AKTUALIZÁCIA 30. 11. 2026 (K67, po schválení A a po preverení viacerých slov; oprava tretej pripomienky CodeRabbitu '
+                    'na PR #351): čisté pripojenie slovenských názvov k hľadanému textu `q` by prinieslo nerelevantné výsledky, lebo server '
+                    '`q` rozdelí na slová a každé slovo hľadá ako alternatívu aj v popisoch ponúk a medzi používateľmi (test '
+                    '`backend/accounts/test/test_search_catalog_names.py` to ukazuje na slovách „programy“ a „a“ z názvu „Věrnostné programy“). '
+                    'Preto K67 posiela názvy katalógu v samostatnom voliteľnom parametri `catalog_names` (JSON pole, najviac 60 názvov), '
+                    'ktorý server porovná presne a len s poľami `category` a `subcategory` (zhoda s názvom má vyššiu relevanciu ako zhoda v '
+                    'štruktúre); text `q` sa nemení. Je to najmenšia odchýlka od A: jeden voliteľný parameter v jednom endpointe, bez '
+                    'migrácie a bez prekladov na serveri. Frontend nájde názvy takto: každé zadané slovo musí byť začiatkom slova v '
+                    'preloženom názve (v ľubovoľnom poradí, bez ohľadu na diakritiku a veľkosť písmen), dokopy aspoň 3 písmená, pri viac ako '
+                    '60 zhodách sa nepridá nič; slovenské rozhranie sa nemení. Posiela sa uložený tvar názvu (R87: napr. uložené '
+                    '„Věrnostné programy“, zobrazené „Vernostné programy“). Stránka výsledkov `/search` parameter zatiaľ nepoužíva '
+                    '(otázka R92, nález 388).',
          kedy='Pred opravou nálezu 386 (K67: kód sa nemení, kým majiteľ neodpovie).',
          odpoved='Majiteľ 30. 11. 2026: schvaľuje možnosť A, realizácia PRED spustením. Vyhľadávanie musí podporovať preložené názvy '
                 'kategórií aj podkategórií a zachovať vyhľadávanie podľa slovenských názvov. Pokyn: preveriť aj správanie pri viacerých '
@@ -152,4 +164,18 @@ DECISIONS_ZAZNAMY = [
          kedy='Pri zlúčení PR vetvy K67 (nález 387).',
          odpoved='Majiteľ 30. 11. 2026: schvaľuje všetkých šesť prekladov vrátane výnimiek pre češtinu a poľštinu.',
          datum='30. 11. 2026'),
+    dict(id='R92', tema='Hľadanie podľa preloženého názvu aj na stránke výsledkov `/search` (388): výnimka z pravidla 500 riadkov pre '
+              '`app/search/page.tsx`',
+         otazka='Po oprave 386 (K67) nájde hľadanie v paneli podľa preloženého názvu kategórie a podkategórie (`loy` nájde „Loyalty '
+                'programs“), no tlačidlo „Zobraziť všetko“ otvorí stránku `/search?q=loy`, ktorá volá iné servery (`/auth/search/` a '
+                '`/auth/search/global/`) a hľadá ďalej len podľa uloženého názvu, takže po kliknutí výsledky zmiznú. Súbor '
+                '`frontend/src/app/search/page.tsx` má 649 riadkov, preto sa bez výnimky nemení. Možnosti: A) výnimka z pravidla 500 '
+                'riadkov pre `page.tsx` výhradne v rámci nálezu 388 (zmena asi 3 až 4 riadky: pomocník `findCatalogSearchNames` je '
+                'hotový, pridá sa parameter `catalog_names` k dvom volaniam servera) a rovnaký voliteľný parameter v oboch serveroch '
+                '(`search.py` a `search_global.py`, každý asi 10 riadkov, rovnaká kontrola parametra a presné porovnanie len s poľami '
+                '`category` a `subcategory`); B) najprv rozdeliť `page.tsx` (TECH) a až potom ho upraviť; C) stránku `/search` nechať '
+                'bez tejto podpory.',
+         odporucanie='A: zmena je malá a ide s rovnakými testami ako pri 386; bez nej sa hľadanie v paneli a na stránke výsledkov správa '
+                    'rozdielne. Delenie súboru (B) je podstatne väčšia práca a zmena v ňom by bola rovnaká.',
+         kedy='Pred opravou nálezu 388 (kód sa nemení, kým majiteľ neodpovie).'),
 ]

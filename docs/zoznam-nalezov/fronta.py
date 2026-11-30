@@ -153,18 +153,17 @@ FRONTA = [
          caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
                    'kto píše kód určí majiteľ (R76)')),
     dict(n='176', davka='K32',
-         co='Preklady: zvyšok po vetve K66 (7 pevných slovenských textov v štyroch súboroch nad 500 riadkov a kontrola prekladov '
-            'rodenými hovorcami; päť hodnôt s iným významom je už zosúladených, R89 čaká len na potvrdenie).',
-         preco='NEJASNÉ (hlavná časť je hotová vo vetve K66: časť B je zlúčená v PR #349, časť C čaká na zlúčenie; kontrola kvality '
-               'prekladov v CI, preklady všetkých jazykov mimo katalógu aj katalóg (253 hodnôt), pevné texty v piatich oblastiach, '
-               'nálezy 175 a 382; podrobnosti v doplnku k 176 a v `karty/K66_dopad_e2e.md`). Ostáva zvyšok z doplnku (OSTÁVA a až e): '
-               'čaká na R88 (výnimka pre štyri súbory so 7 textami) a na potvrdenie R89 (päť hodnôt s iným významom: texty sú '
-               'zosúladené so slovenčinou už v PR #349, v kole 2 kontroly), potom kontrola prekladov rodenými hovorcami '
-               '(`karty/K66_preklady_katalog.md`). Veľkosť S po odpovediach.'),
-    dict(n='386', davka='K67',
-         co='Hľadanie podľa preloženého názvu kategórie a podkategórie: v jazyku rozhrania `loy` nenájde „Loyalty programs“ '
-            '(`useSearchApi.tsx:156-161`, `search_query_builders.py:87-116`).',
-         preco='NEJASNÉ (majiteľ rozhoduje R90: či a ako; odporúčanie: PRED, spôsob A, zložitosť M); po odpovedi mapovanie a oprava.'),
+         co='Preklady: kód je hotový (K66 a K67: zvyšných 7 pevných textov a tlačidlo „Rozumiem“ sú preložené po schválení R88); '
+            'ostáva kontrola prekladov rodenými hovorcami (cs, pl, en, de, hu), ktorú zabezpečuje majiteľ.',
+         preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
+               'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
+         caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
+    dict(n='388', davka='K67',
+         co='Hľadanie podľa preloženého názvu aj na stránke `/search` (`app/search/page.tsx:182-193`, `search.py:117-124`): '
+            'voliteľný parameter `catalog_names` v oboch serveroch a 3 až 4 riadky v `page.tsx`.',
+         preco='JASNÉ technicky (rovnaký pomocník a parameter ako pri 386; PRED, dopad stredný, zložitosť M); čaká na rozhodnutie R92 '
+               'o výnimke z pravidla 500 riadkov pre `page.tsx` (649 riadkov).',
+         caka=('majiteľ', 'rozhodnutie R92 (výnimka z pravidla 500 riadkov pre `app/search/page.tsx` alebo najprv delenie súboru)')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
