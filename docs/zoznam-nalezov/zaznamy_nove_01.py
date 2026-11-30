@@ -42,8 +42,10 @@ NEW_ITEMS_ZAZNAMY = [
               '(`frontend/src/components/dashboard/modules/search/hooks/useSearchApi.tsx:156-161`, parameter `q`); server z neho '
               'urobí slová a synonymá hľadá podľa celého slova, nie podľa jeho začiatku '
               '(`backend/accounts/views/dashboard_views/search.py:211-228`) a slová porovná s poľami ponuky vrátane `category` a '
-              '`subcategory` (`backend/accounts/views/search_query_builders.py:87-116`), v ktorých je uložený slovenský názov '
-              '(„Vernostné programy“). Názov v jazyku rozhrania vzniká až pri zobrazení z prekladov vo frontende (`messages/*.json`, '
+              '`subcategory` (`backend/accounts/views/search_query_builders.py:87-116`), v ktorých je uložený identifikátor z katalógu '
+              '(„Věrnostné programy“, `frontend/src/constants/skillsCategories/marketing.ts:133`; podľa R87 sa uložený tvar nemení, '
+              'zobrazený názov „Vernostné programy“ je len preklad v `sk.json`). Názov v jazyku rozhrania vzniká až pri zobrazení '
+              'z prekladov vo frontende (`messages/*.json`, '
               'oprava 384 v K66), takže server o ňom nevie. Dotýka sa jazykov, v ktorých sa preložený názov líši od slovenského.',
          note='NEJASNÉ: spôsob opravy a zaradenie rozhoduje majiteľ (R90). Odporúčanie: PRED NASADENÍM (jazyky štartu, viditeľné v '
               'jazyku rozhrania), dopad stredný, zložitosť M, spôsob A z R90 (frontend doplní k výrazu slovenské názvy katalógu, '

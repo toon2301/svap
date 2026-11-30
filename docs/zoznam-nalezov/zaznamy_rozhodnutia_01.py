@@ -91,7 +91,12 @@ DECISIONS_ZAZNAMY = [
                 'nechať po slovensky do delenia súborov (TECH)?',
          odporucanie='Schváliť. Ide o 7 riadkov; texty vidí používateľ v iných jazykoch (hláška pri nedostupnej karte ponuky, IČO v profile '
                     'na mobile), delenie štyroch veľkých súborov je podstatne väčšia práca (TECH) a výnimka by platila len pre nález 176.',
-         kedy='Pred dokončením nálezu 176 (zvyšok kroku 4 plánu); ostatné práce na 176 odpoveď nepotrebujú.'),
+         kedy='Pred dokončením nálezu 176 (zvyšok kroku 4 plánu); ostatné práce na 176 odpoveď nepotrebujú.',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje výnimku z pravidla 500 riadkov pre všetky štyri uvedené súbory '
+                '(`ProfileOffersSection.tsx`, `ProfileOffersMobileSection.tsx`, `ProfileMobileView.tsx` a `SkillsModuleRouter.tsx`), '
+                'výhradne v rámci nálezu 176. Platí navrhnuté testovanie (každá zmena s testom) a evidencia počtu riadkov pred a po v '
+                'commite.',
+         datum='30. 11. 2026'),
     dict(id='R89', tema='Preklady: päť hodnôt v češtine a poľštine s iným významom než slovenský originál (176)',
          otazka='Päť kľúčov má v češtine aj poľštine iný alebo dlhší význam než slovenský originál (češtinu priniesli návrhy K63, '
                 'poľský text je pôvodný, K66 doplnilo len diakritiku): `requests.chatProfileRedirectHint` (sk „Klikni na kartu a otvorí '
@@ -111,7 +116,11 @@ DECISIONS_ZAZNAMY = [
                     '`requests.toastRequestCancelled`, `requests.loadOffersFailed` a `skills.uploadingPhotosMayTake`; popisky na '
                     'tlačidle sú tak krátke ako v slovenčine, angličtine a nemčine. Otázka je tým prekonaná: stačí potvrdenie majiteľa '
                     'alebo pokyn vrátiť niektorý text.',
-         kedy='Pri kontrole prekladov rodenými hovorcami; kód odpoveď nepotrebuje.'),
+         kedy='Pri kontrole prekladov rodenými hovorcami; kód odpoveď nepotrebuje.',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje aktuálne zosúladené preklady všetkých ôsmich hlášok (päť z tejto otázky a '
+                '`requests.toastRequestCancelled`, `requests.loadOffersFailed` a `skills.uploadingPhotosMayTake`; PR #349). Platí stav '
+                'v `messages/*.json`.',
+         datum='30. 11. 2026'),
     dict(id='R90', tema='Hľadanie podľa preloženého názvu kategórie a podkategórie (386): či sa má hľadať v jazyku rozhrania a ktorým spôsobom',
          otazka='Ručný test K66 (30. 11. 2026): pri jazyku rozhrania angličtina hľadanie `loy` nenájde ponuku „Loyalty programs“, kým '
                 '`ver` ju nájde a ukáže po anglicky (krajina CZ, odpoveď servera 200). Server porovnáva zadaný text s uloženým '
@@ -127,5 +136,20 @@ DECISIONS_ZAZNAMY = [
                     'hľadať aj v ďalších prekladaných poliach ponuky. (3) PRED: ide o základnú vec jazykov štartu, zložitosť M. Do '
                     'rozhodnutia sa kód nemení; po odpovedi by som spravil mapovanie (ako sa správa výraz s viac slovami: server ich berie '
                     'ako alternatívy, `backend/accounts/views/dashboard_views/search.py:211-228`) a potom opravu.',
-         kedy='Pred opravou nálezu 386 (K67: kód sa nemení, kým majiteľ neodpovie).'),
+         kedy='Pred opravou nálezu 386 (K67: kód sa nemení, kým majiteľ neodpovie).',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje možnosť A, realizácia PRED spustením. Vyhľadávanie musí podporovať preložené názvy '
+                'kategórií aj podkategórií a zachovať vyhľadávanie podľa slovenských názvov. Pokyn: preveriť aj správanie pri viacerých '
+                'slovách a riziko nerelevantných výsledkov.',
+         datum='30. 11. 2026'),
+    dict(id='R91', tema='Predpona vlastnej správy v zozname konverzácií (387): šesť prekladov a výnimky pre češtinu a poľštinu v kontrole '
+              'kvality prekladov',
+         otazka='Nález 387: predpona „Ty:“ pred náhľadom vlastnej správy je kľúč `messages.ownMessagePrefix` (sk „Ty:“, cs „Ty:“, pl '
+                '„Ty:“, en „You:“, de „Du:“, hu „Te:“). České a poľské „Ty:“ je rovnaké slovo ako slovenské, preto je kľúč v zozname '
+                'výnimiek kontroly kvality prekladov (`scripts/translation-quality/allowlist.json`), ktorý sa podľa pravidiel dopĺňa až '
+                'po kontrole rodeným hovorcom alebo majiteľom. Schváliť všetkých šesť prekladov a obe výnimky?',
+         odporucanie='Schváliť: ide o rovnaké slovo (neformálne „ty“) a zodpovedá tónu ostatných textov (ostatné texty v Správach oslovujú '
+                    'neformálne), „You:“, „Du:“ a „Te:“ sú bežné znenia.',
+         kedy='Pri zlúčení PR vetvy K67 (nález 387).',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje všetkých šesť prekladov vrátane výnimiek pre češtinu a poľštinu.',
+         datum='30. 11. 2026'),
 ]

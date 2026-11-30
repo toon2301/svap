@@ -43,7 +43,7 @@ DONE_SINCE_ZAZNAMY = [
               'čerstvom checkoute) overí Codex alebo majiteľ po zlúčení; ak by sa chyba ukázala, vznikne nový nález. Ručný test nie '
               'je požadovaný (refaktor chránený testami, nič sa nemení v tom, čo používateľ vidí). Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #347, 28. 11. 2026 o 21:04 UTC, merge `fc66a41f`).'),
-    dict(n=383, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='caka',
+    dict(n=383, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR ešte nie je otvorený; commit `750eda3e`; 6 súborov: `messages/sk.json` '
               '(3 riadky), komentáre v `finance-law.ts`, `crafts.ts` a `marketing.ts` a dva nové súbory testov). HLÁSENIE: kolega v '
               'mapovaní K63 (kandidát 2); agent ho v K66 zmapoval a majiteľ 28. 11. 2026 schválil možnosť A (R87 (i)). PRÍČINA: '
@@ -59,8 +59,9 @@ DONE_SINCE_ZAZNAMY = [
               '`tsc`, ESLint na zmenených súboroch a celý Jest (704 súborov, 10 281 testov) bez pádu. RUČNÝ TEST: manuál, krok „Len '
               'po dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (`offer-watch-zero-prices.spec.ts` počíta zobrazený názov zo '
               '`sk.json` a porovnáva uložený identifikátor, obe ostávajú zhodné).'
-              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'),
-    dict(n=384, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='caka',
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
+    dict(n=384, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR ešte nie je otvorený; dva commity: šesť súborov pod 500 riadkov '
               '`50f7041a` a dva súbory Žiadostí s výnimkou `2af22561`). HLÁSENIE: agent pri mapovaní 383 (K66). PRÍČINA: osem súborov '
               'ukazovalo uložený (slovenský) názov podkategórie priamo, takže preklad katalógu sa tam neprejavil a používateľ s iným '
@@ -82,8 +83,9 @@ DONE_SINCE_ZAZNAMY = [
               'žiadny (`frontend/e2e/**` nehľadá „Súvisiaca ponuka“ ani „Chcem pomôcť“, `subcategory` používajú len špecy sledovaní '
               'ponúk s uloženým identifikátorom a v slovenčine sa zobrazenie mení len pri šiestich podkategóriách, ktorých hodnota v '
               '`sk.json` sa líši od uloženej).'
-              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'),
-    dict(n=382, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='caka',
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
+    dict(n=382, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66: oprava je v časti B (vetva K66-B, zlúčená do `main` v PR #349) a v časti C (vetva K66-C, čaká na zlúčenie, '
               'číslo PR sa doplní pri zlúčení); commit `63dd8276` v rámci kroku 3 plánu 176 a s výnimkou R85 (ii) pre '
               '`OfferReviewsView.tsx`; pomocník sa v časti C neskôr zovšeobecnil v commite `f7961240`). HLÁSENIE: mapovanie K63 '
@@ -107,8 +109,9 @@ DONE_SINCE_ZAZNAMY = [
               'kľúč s rovnakou cestou; `tsc`, ESLint, `check:missing-translations`, `check:used-translation-keys` a celý Jest bez '
               'pádu. RUČNÝ TEST: manuál, krok 12 (odrážka o dĺžke praxe, časť B) a krok 13 „Len po dávke K66“ (časť C; majiteľ po '
               'nasadení). Dopad na E2E: žiadny (`grep` v `frontend/e2e` nenašiel text o dĺžke praxe).'
-              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'),
-    dict(n=175, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='caka',
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
+    dict(n=175, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66, časť C: vetva K66-C, čaká na zlúčenie, číslo PR sa doplní pri zlúčení; commit `bc523ab0` a okno recenzie v '
               '`309e016c`; '
               'časť Obľúbené bola hotová už v K7, PR #235). HLÁSENIE: vetva 138; mapovanie K63 (kolega), agent ho v K66 overil a '
@@ -128,7 +131,8 @@ DONE_SINCE_ZAZNAMY = [
               '12 zásahov do kódu zachytených; celý Jest a `tsc` bez pádu. Text chyby zo servera ostáva slovenský aj v iných '
               'jazykoch: kódy chýb prekladané vo frontende rieši samostatný nález 385 (R85 (iv)). RUČNÝ TEST: manuál, krok 13 „Len po '
               'dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (v `frontend/e2e` nie sú texty týchto hlášok).'
-              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'),
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
     dict(n=387, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
          text='HOTOVÉ (K67, kolo 3 po skúške, agent; PR ešte nie je otvorený; commit `813d7e82`; 9 súborov, +126 a −1 riadok: '
               '`ConversationsListRow.tsx`, šesť katalógov `messages/*.json` (po jednom riadku), '
@@ -144,8 +148,9 @@ DONE_SINCE_ZAZNAMY = [
               '8 zachytených (pevný text v kóde, preklep v kľúči, predpona za textom, predpona aj pri cudzej správe, predpona pri '
               'vymazanej správe, kľúč chýba v en, prázdna hodnota v hu, slovenská kópia v de); `tsc` a ESLint bez chýb; tri kontroly '
               'prekladov z CI bez chýb (použité kľúče, chýbajúce preklady, kvalita); celý Jest 753 sád a 12 302 testov bez pádu. '
-              'NEOVERENÉ: znenie „You:“, „Du:“ a „Te:“ a výnimky pre cs a pl ešte nekontroloval rodený hovorca (spolu s kontrolou '
-              'prekladov v 176); v prehliadači som zobrazenie neskúšal. RUČNÝ TEST: manuál, krok 14 (po nasadení, počítač aj iPhone). '
+              'SCHVÁLENÉ: všetkých šesť prekladov aj výnimky pre cs a pl v `allowlist.json` schválil majiteľ 30. 11. 2026 (R91); rodený '
+              'hovorca ich ešte nekontroloval (spolu s kontrolou prekladov v 176). NEOVERENÉ: v prehliadači som zobrazenie '
+              'neskúšal. RUČNÝ TEST: manuál, krok 14 (po nasadení, počítač aj iPhone). '
               'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'),
 ]
 

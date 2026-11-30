@@ -160,14 +160,11 @@ FRONTA = [
                'nálezy 175 a 382; podrobnosti v doplnku k 176 a v `karty/K66_dopad_e2e.md`). Ostáva zvyšok z doplnku (OSTÁVA a až e): '
                'čaká na R88 (výnimka pre štyri súbory so 7 textami) a na potvrdenie R89 (päť hodnôt s iným významom: texty sú '
                'zosúladené so slovenčinou už v PR #349, v kole 2 kontroly), potom kontrola prekladov rodenými hovorcami '
-               '(`karty/K66_preklady_katalog.md`). Veľkosť S po odpovediach.',
-         caka=('majiteľ', 'rozhodnutie R88 (výnimka pre štyri súbory so 7 textami) a potvrdenie R89 (päť hodnôt s iným významom je '
-                   'zosúladených v PR #349); potom kontrola prekladov rodenými hovorcami')),
+               '(`karty/K66_preklady_katalog.md`). Veľkosť S po odpovediach.'),
     dict(n='386', davka='K67',
          co='Hľadanie podľa preloženého názvu kategórie a podkategórie: v jazyku rozhrania `loy` nenájde „Loyalty programs“ '
             '(`useSearchApi.tsx:156-161`, `search_query_builders.py:87-116`).',
-         preco='NEJASNÉ (majiteľ rozhoduje R90: či a ako; odporúčanie: PRED, spôsob A, zložitosť M); po odpovedi mapovanie a oprava.',
-         caka=('majiteľ', 'rozhodnutie R90 (hľadať podľa názvu v jazyku rozhrania a ktorým spôsobom)')),
+         preco='NEJASNÉ (majiteľ rozhoduje R90: či a ako; odporúčanie: PRED, spôsob A, zložitosť M); po odpovedi mapovanie a oprava.'),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
