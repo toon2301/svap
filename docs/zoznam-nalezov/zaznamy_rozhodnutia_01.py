@@ -112,4 +112,20 @@ DECISIONS_ZAZNAMY = [
                     'tlačidle sú tak krátke ako v slovenčine, angličtine a nemčine. Otázka je tým prekonaná: stačí potvrdenie majiteľa '
                     'alebo pokyn vrátiť niektorý text.',
          kedy='Pri kontrole prekladov rodenými hovorcami; kód odpoveď nepotrebuje.'),
+    dict(id='R90', tema='Hľadanie podľa preloženého názvu kategórie a podkategórie (386): či sa má hľadať v jazyku rozhrania a ktorým spôsobom',
+         otazka='Ručný test K66 (30. 11. 2026): pri jazyku rozhrania angličtina hľadanie `loy` nenájde ponuku „Loyalty programs“, kým '
+                '`ver` ju nájde a ukáže po anglicky (krajina CZ, odpoveď servera 200). Server porovnáva zadaný text s uloženým '
+                'slovenským názvom kategórie a podkategórie; preklady katalógu sú len vo frontende (`messages/*.json`). Treba '
+                'rozhodnúť: (1) Má hľadanie rozumieť aj názvom kategórií a podkategórií v jazyku rozhrania (slovenské názvy fungujú '
+                'ďalej)? (2) Ak áno, ktorým spôsobom: A) frontend pred odoslaním doplní k výrazu slovenské názvy katalógu, ktorých '
+                'preklad v jazyku rozhrania výraz obsahuje (server sa nemení; rieši len katalóg, nie texty ponúk); B) server dostane '
+                'preklady katalógu v šiestich jazykoch a jazyk dopytu (druhá kópia prekladov, ktorú treba držať v zhode s frontendom); '
+                'C) názvy vo všetkých šiestich jazykoch sa uložia do vyhľadávacej tabuľky pri každej ponuke (migrácia a prepočet '
+                'všetkých kariet). (3) Ide to pred spustením (PRED), alebo až po ňom (PO)?',
+         odporucanie='(1) Áno: používateľ hľadá to, čo vidí na obrazovke. (2) A: najmenšia zmena (jeden pomocník nad existujúcim katalógom, '
+                    'bez migrácie a bez nového parametra v serveri), pokrýva kategórie aj podkategórie; B alebo C sa oplatia, až keď sa má '
+                    'hľadať aj v ďalších prekladaných poliach ponuky. (3) PRED: ide o základnú vec jazykov štartu, zložitosť M. Do '
+                    'rozhodnutia sa kód nemení; po odpovedi by som spravil mapovanie (ako sa správa výraz s viac slovami: server ich berie '
+                    'ako alternatívy, `backend/accounts/views/dashboard_views/search.py:211-228`) a potom opravu.',
+         kedy='Pred opravou nálezu 386 (K67: kód sa nemení, kým majiteľ neodpovie).'),
 ]

@@ -163,6 +163,16 @@ FRONTA = [
                '(`karty/K66_preklady_katalog.md`). Veľkosť S po odpovediach.',
          caka=('majiteľ', 'rozhodnutie R88 (výnimka pre štyri súbory so 7 textami) a potvrdenie R89 (päť hodnôt s iným významom je '
                    'zosúladených v PR #349); potom kontrola prekladov rodenými hovorcami')),
+    dict(n='387', davka='K67',
+         co='„Ty:“ v zozname konverzácií (`ConversationsListRow.tsx:59`): nový kľúč v šiestich katalógoch, použitie cez `t(...)` a '
+            'test.',
+         preco='JASNÉ (dôkaz `súbor:riadok`, ručný test majiteľa po K66; PRED, dopad stredný, zložitosť S; jeden súbor kódu a šesť '
+               'katalógov, preto pred 385).'),
+    dict(n='386', davka='K67',
+         co='Hľadanie podľa preloženého názvu kategórie a podkategórie: v jazyku rozhrania `loy` nenájde „Loyalty programs“ '
+            '(`useSearchApi.tsx:156-161`, `search_query_builders.py:87-116`).',
+         preco='NEJASNÉ (majiteľ rozhoduje R90: či a ako; odporúčanie: PRED, spôsob A, zložitosť M); po odpovedi mapovanie a oprava.',
+         caka=('majiteľ', 'rozhodnutie R90 (hľadať podľa názvu v jazyku rozhrania a ktorým spôsobom)')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
