@@ -135,7 +135,8 @@ DECISIONS_ZAZNAMY = [
                     'bez migrácie a bez nového parametra v serveri), pokrýva kategórie aj podkategórie; B alebo C sa oplatia, až keď sa má '
                     'hľadať aj v ďalších prekladaných poliach ponuky. (3) PRED: ide o základnú vec jazykov štartu, zložitosť M. Do '
                     'rozhodnutia sa kód nemení; po odpovedi by som spravil mapovanie (ako sa správa výraz s viac slovami: server ich berie '
-                    'ako alternatívy, `backend/accounts/views/dashboard_views/search.py:211-228`) a potom opravu. '
+                    'ako alternatívy, `backend/accounts/views/dashboard_views/search.py:211-228` v stave `main` `644d79ac`) a potom '
+                    'opravu. '
                     'AKTUALIZÁCIA 30. 11. 2026 (K67, po schválení A a po preverení viacerých slov; oprava tretej pripomienky CodeRabbitu '
                     'na PR #351): čisté pripojenie slovenských názvov k hľadanému textu `q` by prinieslo nerelevantné výsledky, lebo server '
                     '`q` rozdelí na slová a každé slovo hľadá ako alternatívu aj v popisoch ponúk a medzi používateľmi (test '
@@ -177,5 +178,9 @@ DECISIONS_ZAZNAMY = [
                 'bez tejto podpory.',
          odporucanie='A: zmena je malá a ide s rovnakými testami ako pri 386; bez nej sa hľadanie v paneli a na stránke výsledkov správa '
                     'rozdielne. Delenie súboru (B) je podstatne väčšia práca a zmena v ňom by bola rovnaká.',
-         kedy='Pred opravou nálezu 388 (kód sa nemení, kým majiteľ neodpovie).'),
+         kedy='Pred opravou nálezu 388 (kód sa nemení, kým majiteľ neodpovie).',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje odporúčanie A (výnimka z pravidla 500 riadkov pre `app/search/page.tsx` výhradne v '
+                'rámci nálezu 388 a voliteľný parameter `catalog_names` v oboch serveroch) a pokyn opraviť nález 388 ešte v tej istej '
+                'vetve K67 spolu s nálezmi z kontroly Rabbitom.',
+         datum='30. 11. 2026'),
 ]

@@ -33,22 +33,4 @@ NEW_ITEMS_ZAZNAMY = [
               '`ValidationError` a `Response({"error"…})` (vlastné výnimky, `error_messages` v poliach serializérov, chyby cez '
               'WebSocket). Odhad: stredný · L.',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
-    dict(n=388, bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania',
-         kratko='stránka výsledkov `/search` („Zobraziť všetko“) hľadá len podľa uloženého názvu, takže po oprave 386 výsledky z panela '
-                'tam v angličtine zmiznú',
-         what='Po oprave 386 (K67) nájde panel hľadania pri jazyku rozhrania inom než slovenčina ponuky podľa preloženého názvu '
-              'kategórie a podkategórie. Tlačidlo „Zobraziť všetko“ však otvorí `/search?q=…` '
-              '(`frontend/src/components/dashboard/modules/search/components/SearchResults.tsx:82`) a stránka výsledkov posiela '
-              'serveru len text bez názvov katalógu (`frontend/src/app/search/page.tsx:182-193`, endpoint `/auth/search/`; globálna '
-              'časť `search_global.py:218-222`). Server porovnáva pole `category`, `subcategory`, `description`, '
-              '`detailed_description` a `tags` (`backend/accounts/views/search.py:117-124`), teda uložený názov, takže `loy` v '
-              'angličtine na tejto stránke „Loyalty programs“ nenájde. DÔKAZ: čítanie kódu; rovnaká príčina ako pri 386. Súbor '
-              '`page.tsx` má 649 riadkov (pravidlo 500 riadkov).',
-         note='JASNÉ technicky, rozhoduje majiteľ (R92: výnimka z pravidla 500 riadkov alebo najprv delenie súboru). Návrh: rovnaký '
-              'pomocník `findCatalogSearchNames` a rovnaký voliteľný parameter `catalog_names` (presné porovnanie len s poľami '
-              '`category` a `subcategory`, kontrola parametra, relevancia ako pri textovej zhode) v `search.py` a `search_global.py`; '
-              'vo frontende asi 3 až 4 riadky v `page.tsx`. PRED, dopad stredný (viditeľný rozdiel medzi panelom a stránkou '
-              'výsledkov), zložitosť M. NEOVERENÉ: ako sa správa globálna časť (používatelia a ponuky) a stránkovanie pri doplnených '
-              'názvoch.',
-         dec='ROZHODNUTIE R92', src='overenie nálezu 386 vo vetve K67 (30. 11. 2026)'),
 ]

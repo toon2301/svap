@@ -158,12 +158,6 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='388', davka='K67',
-         co='Hľadanie podľa preloženého názvu aj na stránke `/search` (`app/search/page.tsx:182-193`, `search.py:117-124`): '
-            'voliteľný parameter `catalog_names` v oboch serveroch a 3 až 4 riadky v `page.tsx`.',
-         preco='JASNÉ technicky (rovnaký pomocník a parameter ako pri 386; PRED, dopad stredný, zložitosť M); čaká na rozhodnutie R92 '
-               'o výnimke z pravidla 500 riadkov pre `page.tsx` (649 riadkov).',
-         caka=('majiteľ', 'rozhodnutie R92 (výnimka z pravidla 500 riadkov pre `app/search/page.tsx` alebo najprv delenie súboru)')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
