@@ -129,6 +129,24 @@ DONE_SINCE_ZAZNAMY = [
               'jazykoch: kódy chýb prekladané vo frontende rieši samostatný nález 385 (R85 (iv)). RUČNÝ TEST: manuál, krok 13 „Len po '
               'dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (v `frontend/e2e` nie sú texty týchto hlášok).'
               ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'),
+    dict(n=387, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K67, kolo 3 po skúške, agent; PR ešte nie je otvorený; commit `813d7e82`; 9 súborov, +126 a −1 riadok: '
+              '`ConversationsListRow.tsx`, šesť katalógov `messages/*.json` (po jednom riadku), '
+              '`scripts/translation-quality/allowlist.json` (dva riadky) a nový súbor testov '
+              '`ConversationsListRow.ownMessagePrefix.test.tsx`). HLÁSENIE: ručný test majiteľa po K66 (30. 11. 2026, počítač): v '
+              'zozname konverzácií v Správach zostáva pred náhľadom vlastnej správy „Ty:“ v každom jazyku. PRÍČINA: '
+              '`ConversationsListRow.tsx:59` mal text napevno po slovensky; K66 preložil okolité texty toho istého riadku, tento '
+              'ostal. OPRAVA: nový kľúč `messages.ownMessagePrefix` v šiestich katalógoch (sk „Ty:“, cs „Ty:“, pl „Ty:“, en „You:“, '
+              'de „Du:“, hu „Te:“) a použitie cez `t(...)`; správanie v slovenčine sa nemení. České a poľské „Ty:“ je rovnaké slovo '
+              'ako slovenské, preto je kľúč v `allowlist.json` (cs a pl) kontroly kvality prekladov. Komponent je v celej aplikácii '
+              'použitý raz (`ConversationsList.tsx:780`, počítač aj mobil). OVERENIE: nový súbor testov (11 testov, názvy po '
+              'slovensky) vykreslí skutočný riadok so skutočnými katalógmi všetkých šiestich jazykov; zásahy do kódu a katalógov 8 zo '
+              '8 zachytených (pevný text v kóde, preklep v kľúči, predpona za textom, predpona aj pri cudzej správe, predpona pri '
+              'vymazanej správe, kľúč chýba v en, prázdna hodnota v hu, slovenská kópia v de); `tsc` a ESLint bez chýb; tri kontroly '
+              'prekladov z CI bez chýb (použité kľúče, chýbajúce preklady, kvalita); celý Jest 753 sád a 12 302 testov bez pádu. '
+              'NEOVERENÉ: znenie „You:“, „Du:“ a „Te:“ a výnimky pre cs a pl ešte nekontroloval rodený hovorca (spolu s kontrolou '
+              'prekladov v 176); v prehliadači som zobrazenie neskúšal. RUČNÝ TEST: manuál, krok 14 (po nasadení, počítač aj iPhone). '
+              'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

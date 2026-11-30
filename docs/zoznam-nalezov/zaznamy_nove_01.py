@@ -53,21 +53,4 @@ NEW_ITEMS_ZAZNAMY = [
               'preloženej kategórie vo výsledkoch som nekontroloval), ako sa správa výraz s diakritikou a viac slovami a čo si uložia '
               '„Posledné vyhľadávania“. Odhad M.',
          dec='ROZHODNUTIE R90', src='ručný test majiteľa po K66 (30. 11. 2026)'),
-    dict(n=387, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
-         kratko='označenie „Ty:“ pred náhľadom vlastnej správy v zozname konverzácií je v každom jazyku slovenské (v angličtine má byť '
-                '„You:“, v nemčine „Du:“)',
-         what='Ručný test majiteľa po K66 (30. 11. 2026, počítač): v zozname konverzácií v Správach zostáva pred náhľadom vlastnej '
-              'odoslanej správy označenie „Ty:“ bez ohľadu na jazyk rozhrania (v angličtine má byť „You:“, v nemčine „Du:“). DÔKAZ: '
-              '`frontend/src/components/dashboard/modules/messages/ConversationsListRow.tsx:59`: ``? `Ty: ${rawPreview}` `` je '
-              'napísané napevno po slovensky, kým ostatné texty toho istého riadku idú cez `t(...)` (riadky 35 až 55, napr. '
-              '`messages.deletedPreviewSelf` a `messages.imageOnlyPreview`); kľúč pre „Ty:“ v `frontend/messages/*.json` nie je a iné '
-              'miesto s týmto textom v súboroch `.ts` a `.tsx` pod `frontend/src` nie je.',
-         note='JASNÉ. Oprava: nový kľúč (napr. `messages.ownMessagePrefix`) v šiestich katalógoch (návrh: sk „Ty:“, cs „Ty:“, pl '
-              '„Ty:“, en „You:“, de „Du:“, hu „Te:“; znenie potvrdí rodený hovorca spolu s kontrolou prekladov v 176) a použitie cez '
-              '`t(...)` v `ConversationsListRow.tsx` (202 riadkov); test v novom súbore pre všetkých šesť jazykov so zásahom do kódu. '
-              'Súvisí s 176 (pevné slovenské texty v kóde), no 176 čaká na rozhodnutia R88 a R89, preto je to samostatný nález. Krok '
-              '12 manuálu uvádza v zozname konverzácií texty v jazyku rozhrania, takže ide o zabudnutý text z 176, nie o novú '
-              'požiadavku (verdikt testu dáva majiteľ). Dopad stredný (viditeľný text v jazyku štartu), zložitosť S. NEOVERENÉ: či '
-              'iné zobrazenia zoznamu (mobil, panel) skladajú „Ty:“ inak; hľadanie v `.ts` a `.tsx` iné miesto nenašlo. Odhad S.',
-         dec=None, src='ručný test majiteľa po K66 (30. 11. 2026)'),
 ]
