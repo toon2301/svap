@@ -7,9 +7,10 @@
  * (`onSelfTagRemoved`). Meno otvorí profil a prehliadač sa pred odchodom zatvorí.
  */
 
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
+import FeedPhotoViewer from '../FeedPhotoViewer';
 import FeedPostCard from '../FeedPostCard';
 import { resetOverlayLayers } from '../../shared/overlayLayers';
 import { removeOwnFeedPostTag, type FeedPost } from '@/lib/feedApi';
@@ -236,7 +237,10 @@ describe('odstránenie vlastného označenia z prehliadača', () => {
     await userEvent.click(within(prehliadac).getByTestId('feed-post-tag-remove'));
     const potvrdenie = await screen.findByTestId('feed-photo-viewer-tag-remove-confirm');
     expect(potvrdenie).toHaveTextContent('Naozaj chceš odstrániť svoje označenie z tohto príspevku?');
-    await userEvent.click(within(potvrdenie).getByTestId('feed-photo-viewer-tag-remove-confirm-action'));
+    expect(potvrdenie).toHaveTextContent('Príspevok ostane zverejnený, zmizne len tvoje označenie.');
+    const akcia = within(potvrdenie).getByTestId('feed-photo-viewer-tag-remove-confirm-action');
+    expect(akcia).toHaveTextContent('Odstrániť označenie');
+    await userEvent.click(akcia);
 
     await waitFor(() => expect(mockedRemove).toHaveBeenCalledWith(7));
     await waitFor(() =>
@@ -300,6 +304,51 @@ describe('odstránenie vlastného označenia z prehliadača', () => {
       expect(screen.queryByTestId('feed-photo-viewer-tag-remove-confirm')).not.toBeInTheDocument(),
     );
     expect(within(prehliadac).getByTestId('feed-post-tag-2')).toBeInTheDocument();
+  });
+});
+
+describe('samostatný prehliadač bez karty pod ním', () => {
+  it('označenie odstránené z prehliadača zmizne aj bez ohlásenia karte', async () => {
+    mockedRemove.mockResolvedValue(undefined);
+    render(<FeedPhotoViewer post={prispevok()} initialIndex={0} onClose={jest.fn()} />);
+    const prehliadac = await screen.findByTestId('feed-photo-viewer');
+
+    await userEvent.click(within(prehliadac).getByTestId('feed-post-tag-remove'));
+    const potvrdenie = await screen.findByTestId('feed-photo-viewer-tag-remove-confirm');
+    await userEvent.click(within(potvrdenie).getByTestId('feed-photo-viewer-tag-remove-confirm-action'));
+
+    await waitFor(() => expect(mockedRemove).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(within(prehliadac).queryByTestId('feed-post-tag-2')).not.toBeInTheDocument());
+    expect(within(prehliadac).getByTestId('feed-post-tag-1')).toBeInTheDocument();
+    expect(within(prehliadac).queryByTestId('feed-post-tag-remove')).not.toBeInTheDocument();
+  });
+});
+
+describe('zaneprázdnené potvrdenie', () => {
+  it('počas volania servera má potvrdenie text „Odstraňujem...“ a tlačidlo je vypnuté', async () => {
+    let dokonci: () => void = () => undefined;
+    mockedRemove.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          dokonci = resolve;
+        }),
+    );
+    const prehliadac = await otvorPrehliadac();
+
+    await userEvent.click(within(prehliadac).getByTestId('feed-post-tag-remove'));
+    const potvrdenie = await screen.findByTestId('feed-photo-viewer-tag-remove-confirm');
+    const akcia = within(potvrdenie).getByTestId('feed-photo-viewer-tag-remove-confirm-action');
+    await userEvent.click(akcia);
+
+    await waitFor(() => expect(akcia).toHaveTextContent('Odstraňujem...'));
+    expect(akcia).toBeDisabled();
+
+    await act(async () => {
+      dokonci();
+    });
+    await waitFor(() =>
+      expect(screen.queryByTestId('feed-photo-viewer-tag-remove-confirm')).not.toBeInTheDocument(),
+    );
   });
 });
 

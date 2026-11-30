@@ -11,6 +11,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import FeedPostCard from '../FeedPostCard';
+import FeedPostMobileDetail from '../FeedPostMobileDetail';
 import { resetOverlayLayers } from '../../shared/overlayLayers';
 import { removeOwnFeedPostTag, type FeedPost } from '@/lib/feedApi';
 
@@ -200,6 +201,8 @@ describe('poloha označených v detaile príspevku', () => {
     expect(jePred(text, stitky)).toBe(true);
     expect(jePred(stitky, fotka)).toBe(true);
     expect(within(detail).getAllByTestId(/^feed-post-tag-\d+$/)).toHaveLength(3);
+    // Medzera medzi textom a riadkom je 8 px (záporný horný okraj), pod riadkom 12 px.
+    expect(stitky.parentElement).toHaveClass('-mt-1', 'pb-3');
   });
 
   it('bez textu stoja označení na začiatku obsahu nad fotkou', async () => {
@@ -208,6 +211,7 @@ describe('poloha označených v detaile príspevku', () => {
     const stitky = within(detail).getByTestId('feed-post-tags');
     const obsah = within(detail).getByTestId('feed-mobile-detail-header-content');
     expect(obsah.firstElementChild).toBe(stitky.parentElement);
+    expect(stitky.parentElement).not.toHaveClass('-mt-1');
     expect(jePred(stitky, within(detail).getByTestId('feed-mobile-detail-photo'))).toBe(true);
   });
 
@@ -265,7 +269,10 @@ describe('odstránenie vlastného označenia z detailu', () => {
     await userEvent.click(within(detail).getByTestId('feed-post-tag-remove'));
     const potvrdenie = await screen.findByTestId('feed-mobile-detail-tag-remove-confirm');
     expect(potvrdenie).toHaveTextContent('Naozaj chceš odstrániť svoje označenie z tohto príspevku?');
-    await userEvent.click(within(potvrdenie).getByTestId('feed-mobile-detail-tag-remove-confirm-action'));
+    expect(potvrdenie).toHaveTextContent('Príspevok ostane zverejnený, zmizne len tvoje označenie.');
+    const akcia = within(potvrdenie).getByTestId('feed-mobile-detail-tag-remove-confirm-action');
+    expect(akcia).toHaveTextContent('Odstrániť označenie');
+    await userEvent.click(akcia);
 
     await waitFor(() => expect(mockedRemove).toHaveBeenCalledWith(7));
     await waitFor(() =>
@@ -344,6 +351,66 @@ describe('odstránenie vlastného označenia z detailu', () => {
       expect(screen.queryByTestId('feed-mobile-detail-tag-remove-confirm')).not.toBeInTheDocument(),
     );
     expect(within(detail).getByTestId('feed-post-tag-2')).toBeInTheDocument();
+  });
+});
+
+describe('samostatná obrazovka detailu bez karty pod ňou', () => {
+  it('označenie odstránené z obrazovky zmizne aj bez ohlásenia karte', async () => {
+    mockedRemove.mockResolvedValue(undefined);
+    render(<FeedPostMobileDetail post={prispevok()} onClose={jest.fn()} />);
+    const detail = await screen.findByTestId('feed-mobile-detail');
+    await act(async () => {});
+
+    await userEvent.click(within(detail).getByTestId('feed-post-tag-remove'));
+    const potvrdenie = await screen.findByTestId('feed-mobile-detail-tag-remove-confirm');
+    await userEvent.click(within(potvrdenie).getByTestId('feed-mobile-detail-tag-remove-confirm-action'));
+
+    await waitFor(() => expect(mockedRemove).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(within(detail).queryByTestId('feed-post-tag-2')).not.toBeInTheDocument());
+    expect(within(detail).getByTestId('feed-post-tag-1')).toBeInTheDocument();
+    expect(within(detail).queryByTestId('feed-post-tag-remove')).not.toBeInTheDocument();
+  });
+
+  it('ťuk na meno zavolá `onLeave` namiesto bežného zatvorenia, ak ho hostiteľ obrazovky dal', async () => {
+    const onClose = jest.fn();
+    const onLeave = jest.fn();
+    render(<FeedPostMobileDetail post={prispevok()} onClose={onClose} onLeave={onLeave} />);
+    const detail = await screen.findByTestId('feed-mobile-detail');
+    await act(async () => {});
+
+    await userEvent.click(within(detail).getByRole('button', { name: '@Označený 1' }));
+
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(profileEvent).toHaveBeenLastCalledWith('oznaceny-1');
+  });
+});
+
+describe('zaneprázdnené potvrdenie', () => {
+  it('počas volania servera má potvrdenie text „Odstraňujem...“ a tlačidlo je vypnuté', async () => {
+    let dokonci: () => void = () => undefined;
+    mockedRemove.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          dokonci = resolve;
+        }),
+    );
+    const { detail } = await otvorDetail();
+
+    await userEvent.click(within(detail).getByTestId('feed-post-tag-remove'));
+    const potvrdenie = await screen.findByTestId('feed-mobile-detail-tag-remove-confirm');
+    const akcia = within(potvrdenie).getByTestId('feed-mobile-detail-tag-remove-confirm-action');
+    await userEvent.click(akcia);
+
+    await waitFor(() => expect(akcia).toHaveTextContent('Odstraňujem...'));
+    expect(akcia).toBeDisabled();
+
+    await act(async () => {
+      dokonci();
+    });
+    await waitFor(() =>
+      expect(screen.queryByTestId('feed-mobile-detail-tag-remove-confirm')).not.toBeInTheDocument(),
+    );
   });
 });
 

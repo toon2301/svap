@@ -8,14 +8,14 @@
  * `data-testid`, kontexty okna, udalosť na `window`).
  */
 
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import FeedPostCard from '../FeedPostCard';
 import { FeedDetailSplitProvider } from '../FeedDetailSplitContext';
 import { FeedDetailTextOnlyProvider } from '../FeedDetailTextOnlyContext';
 import { FeedPostOverlayProvider } from '../../../contexts/FeedPostOverlayContext';
-import { type FeedPost } from '@/lib/feedApi';
+import { removeOwnFeedPostTag, type FeedPost } from '@/lib/feedApi';
 
 jest.mock('@/lib/feedApi', () => ({
   FEED_COMMENT_MAX_LENGTH: 500,
@@ -76,6 +76,8 @@ jest.mock('framer-motion', () => ({
     ),
   },
 }));
+
+const mockedRemove = removeOwnFeedPostTag as jest.MockedFunction<typeof removeOwnFeedPostTag>;
 
 const autor = { id: 10, display_name: 'Jana', slug: 'jana', user_type: 'individual', avatar_url: null };
 const povodny = { id: 21, display_name: 'Peter Malý', slug: 'peter', user_type: 'individual', avatar_url: null };
@@ -185,6 +187,8 @@ describe('voľný príspevok: poloha označených v karte', () => {
     expect(screen.queryByTestId('feed-post-caption')).not.toBeInTheDocument();
     expect(jePred(screen.getByTestId('feed-post-author-name'), screen.getByTestId('feed-post-tags'))).toBe(true);
     expect(jePred(screen.getByTestId('feed-post-tags'), screen.getByTestId('feed-post-image'))).toBe(true);
+    // Bez textu nie je čo stiahnuť: riadok nemá záporný horný okraj.
+    expect(screen.getByTestId('feed-post-tags').parentElement).not.toHaveClass('-mt-1');
   });
 
   it('len s textom (bez fotky) stoja označení pod textom a nad riadkom akcií', () => {
@@ -270,6 +274,8 @@ describe('zdieľaný obsah: poloha označených', () => {
     expect(jePred(text, stitky)).toBe(true);
     expect(jePred(stitky, nahlad)).toBe(true);
     expect(screen.getAllByTestId('feed-post-tags')).toHaveLength(1);
+    // Medzera medzi textom a riadkom je 8 px (záporný horný okraj), rovnako ako pri voľnom príspevku.
+    expect(stitky.parentElement).toHaveClass('-mt-1');
   });
 
   it('bez textu zdieľajúceho stoja označení nad náhľadom', () => {
@@ -277,6 +283,7 @@ describe('zdieľaný obsah: poloha označených', () => {
 
     expect(screen.queryByTestId('feed-post-caption')).not.toBeInTheDocument();
     expect(jePred(screen.getByTestId('feed-post-tags'), screen.getByTestId('feed-shared-compact-preview'))).toBe(true);
+    expect(screen.getByTestId('feed-post-tags').parentElement).not.toHaveClass('-mt-1');
   });
 
   it('bez označených sa v zdieľanom obsahu nekreslí nič navyše', () => {
@@ -293,6 +300,19 @@ describe('zdieľaný obsah: poloha označených', () => {
 
     expect(profileEvent).toHaveBeenCalledTimes(1);
     expect(profileEvent).toHaveBeenLastCalledWith('oznaceny-1');
+  });
+
+  it('„x“ pri vlastnom označení otvorí potvrdenie a po potvrdení označenie zmizne', async () => {
+    mockedRemove.mockResolvedValue(undefined);
+    render(<FeedPostCard post={zdielanaPonuka({ tagged_users: oznaceni(3, 2) })} />);
+
+    await userEvent.click(screen.getByTestId('feed-post-tag-remove'));
+    const potvrdenie = await screen.findByTestId('feed-tag-remove-confirm');
+    await userEvent.click(within(potvrdenie).getByTestId('feed-tag-remove-confirm-action'));
+
+    await waitFor(() => expect(mockedRemove).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(screen.queryByTestId('feed-post-tag-2')).not.toBeInTheDocument());
+    expect(screen.getByTestId('feed-post-tag-1')).toBeInTheDocument();
   });
 });
 
@@ -341,6 +361,17 @@ describe('okno detailu: riadok označených je pevný a s fotkou o miesto nesúp
 
     expect(jePred(screen.getByTestId('feed-post-caption'), screen.getByTestId('feed-post-tags'))).toBe(true);
     expect(screen.getAllByTestId('feed-post-tags')).toHaveLength(1);
+  });
+
+  it('zdieľaný obsah v okne: ťuk na meno najprv zatvorí okno bez zásahu do histórie a až potom otvorí profil', async () => {
+    const onTargetChange = okno(zdielanaPonuka());
+
+    await userEvent.click(screen.getByRole('button', { name: '@Označený 2' }));
+
+    expect(onTargetChange).toHaveBeenCalledTimes(1);
+    expect(onTargetChange).toHaveBeenCalledWith(null, { keepHistory: true });
+    expect(profileEvent).toHaveBeenLastCalledWith('oznaceny-2');
+    expect(onTargetChange.mock.invocationCallOrder[0]).toBeLessThan(profileEvent.mock.invocationCallOrder[0]);
   });
 
   it('ťuk na meno najprv zatvorí okno bez zásahu do histórie a až potom otvorí profil', async () => {
