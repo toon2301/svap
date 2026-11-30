@@ -41,10 +41,11 @@ def parse_catalog_search_names(raw_value) -> tuple[str, ...]:
     """Prečíta parameter `catalog_names`: JSON pole uložených názvov kategórií a podkategórií.
 
     Vráti n-ticu jedinečných neprázdnych názvov v pôvodnom poradí; chýbajúci alebo prázdny vstup dá
-    prázdnu n-ticu. Neplatný vstup (nie je JSON pole textov, má viac než MAX_CATALOG_SEARCH_NAMES
-    položiek, názov je dlhší než MAX_CATALOG_SEARCH_NAME_LENGTH znakov alebo je celý parameter
-    dlhší než MAX_CATALOG_SEARCH_PARAM_LENGTH) vyvolá ValueError, aby ho view vrátilo ako neplatný
-    parameter.
+    prázdnu n-ticu. Neplatný vstup (nie je JSON pole textov, JSON je vnorený tak hlboko, že ho
+    dekodér nezvládne, má viac než MAX_CATALOG_SEARCH_NAMES položiek, názov je dlhší než
+    MAX_CATALOG_SEARCH_NAME_LENGTH znakov, obsahuje znak NUL alebo osamotený surrogát, alebo je celý
+    parameter dlhší než MAX_CATALOG_SEARCH_PARAM_LENGTH) vyvolá ValueError, aby ho view vrátilo ako
+    neplatný parameter.
     """
     text = (raw_value or "").strip()
     if not text:
@@ -53,7 +54,9 @@ def parse_catalog_search_names(raw_value) -> tuple[str, ...]:
         raise ValueError("catalog_names is too long")
     try:
         parsed = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
+        # RecursionError nie je ValueError: hlboko vnorené pole (2000 `[` je len 2000 znakov) by inak
+        # skončilo ako chyba servera namiesto neplatného parametra.
         raise ValueError("catalog_names is not valid JSON") from exc
     if not isinstance(parsed, list) or len(parsed) > MAX_CATALOG_SEARCH_NAMES:
         raise ValueError("catalog_names must be a short list")
@@ -64,9 +67,23 @@ def parse_catalog_search_names(raw_value) -> tuple[str, ...]:
         name = item.strip()
         if len(name) > MAX_CATALOG_SEARCH_NAME_LENGTH:
             raise ValueError("catalog_names contains a too long name")
+        if not _is_storable_catalog_name(name):
+            raise ValueError("catalog_names contains an unsupported character")
         if name and name not in names:
             names.append(name)
     return tuple(names)
+
+
+def _is_storable_catalog_name(name: str) -> bool:
+    """Povie, či názov prijme aj databázový ovládač: znak NUL a osamotený surrogát (JSON `\\ud800`)
+    by odmietol až pri vykonaní dopytu, takže by namiesto odpovede 400 vznikla chyba servera."""
+    if "\x00" in name:
+        return False
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def _catalog_relevance_cases(catalog_names) -> list:
@@ -245,7 +262,8 @@ def _build_projection_skills_page_qs(
     skills_qs = skills_qs.exclude(user_id=viewer_user_id)
     skills_qs = skills_qs.filter(is_hidden=False)
 
-    if skill_terms:
+    # Názvy katalógu zúžia dopyt aj vtedy, keď `q` (napr. samé čiarky) nedá žiadne hľadané slová.
+    if skill_terms or catalog_names:
         skills_qs = skills_qs.filter(
             _build_skill_search_query(
                 skill_terms, projection=True, catalog_names=catalog_names
@@ -306,7 +324,7 @@ def _build_legacy_skills_page_qs(
     skills_qs = skills_qs.exclude(user=viewer_user)
     skills_qs = skills_qs.filter(is_hidden=False)
 
-    if skill_terms:
+    if skill_terms or catalog_names:
         skills_qs = skills_qs.filter(
             _build_skill_search_query(skill_terms, catalog_names=catalog_names)
         )

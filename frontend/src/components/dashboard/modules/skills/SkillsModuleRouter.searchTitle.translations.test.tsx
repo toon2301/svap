@@ -61,10 +61,11 @@ function renderSearchScreen() {
       setIsSkillsCategoryModalOpen={jest.fn()}
       setSelectedSkillsCategory={jest.fn()}
       setIsSkillDescriptionModalOpen={jest.fn()}
+      setIsAddCustomCategoryModalOpen={jest.fn()}
       setEditingCustomCategoryIndex={jest.fn()}
       setEditingStandardCategoryIndex={jest.fn()}
-      onRefreshSkills={jest.fn()}
-      onToggleSkillHidden={jest.fn()}
+      removeStandardCategory={jest.fn().mockResolvedValue(undefined)}
+      removeCustomCategory={jest.fn().mockResolvedValue(undefined)}
     />,
   );
 }

@@ -67,6 +67,35 @@ class ParseCatalogSearchNamesTests(SimpleTestCase):
                 with self.assertRaises(ValueError):
                     builders.parse_catalog_search_names(raw)
 
+    def test_hlboko_vnorene_pole_je_neplatny_vstup_a_nie_neosetrena_vynimka(self):
+        """2000 vnorených polí má len 4001 znakov a prejde kontrolou dĺžky, no dekodér JSON pri nich
+        skončí výnimkou `RecursionError`, ktorá nie je `ValueError` (view by vrátil chybu servera)."""
+        raw = "[" * 2000 + "]" * 2000
+        self.assertLess(len(raw), builders.MAX_CATALOG_SEARCH_PARAM_LENGTH)
+        with self.assertRaises(ValueError):
+            builders.parse_catalog_search_names(raw)
+
+    def test_nazov_so_znakom_nul_alebo_osamotenym_surrogatom_je_neplatny_vstup(self):
+        """Znak NUL aj osamotený surrogát (JSON `\\ud800`) by databázový ovládač odmietol až pri dopyte
+        (chyba servera namiesto 400)."""
+        for raw in (
+            json.dumps(["SEO\u0000"]),
+            json.dumps(["\u0000"]),
+            json.dumps(["a\u0000b", "SEO"]),
+            '["\\ud800"]',
+            '["SEO", "x\\udfffy"]',
+        ):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError):
+                    builders.parse_catalog_search_names(raw)
+
+    def test_platny_par_surrogatov_je_jeden_znak_mimo_zakladnej_roviny(self):
+        """Dvojica `\\ud83d\\ude00` je platný znak (emoji), takže sa prijme a zachová."""
+        self.assertEqual(
+            builders.parse_catalog_search_names('["Kaviaren \\ud83d\\ude00"]'),
+            ("Kaviaren \U0001f600",),
+        )
+
     def test_hranice_su_este_platne(self):
         """Presne 60 názvov a názov s 120 znakmi sa ešte prijmú."""
         names = [f"n{i}" for i in range(60)]
@@ -249,3 +278,22 @@ class DashboardCatalogNamesSearchTests(APITestCase):
                 response = self._response(q="loy", catalog_names=raw)
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(response.data, {"error": "Invalid query parameter."})
+
+    def test_hlboko_vnorene_pole_znak_nul_a_surrogat_vratia_400_a_nie_chybu_servera(self):
+        """Hlboko vnorený JSON, názov so znakom NUL aj s osamoteným surrogátom sú neplatný parameter
+        (druhé kolo Rabbitu, PR #351)."""
+        for raw in ("[" * 2000 + "]" * 2000, json.dumps(["SEO\u0000"]), '["\\ud800"]'):
+            with self.subTest(raw=raw[:12]):
+                response = self._response(q="loy", catalog_names=raw)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.data, {"error": "Invalid query parameter."})
+
+    def test_nazvy_zuzia_dopyt_aj_ked_text_nema_ziadne_slova(self):
+        """`q` zložené len z čiarok nedá žiadne hľadané slová, no názvy katalógu musia dopyt aj tak
+        zúžiť; inak by sa vrátili všetky viditeľné ponuky (druhé kolo Rabbitu, PR #351)."""
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                self.assertEqual(
+                    self._ids(q=",,,", names=[STORED_LOYALTY], legacy=legacy),
+                    [self.loyalty.id],
+                )
