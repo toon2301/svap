@@ -83,11 +83,16 @@ const TEXTS: Record<Locale, { title: string; description: string; retry: string;
   },
 };
 
+/** Počet vykreslení `Bomb`: ak hranica chybu nezachytí znova, počet sa po zmene jazyka nezvýši. */
+let bombRenders = 0;
+
 function Bomb(): JSX.Element {
+  bombRenders += 1;
   throw new Error('Skúšobná chyba');
 }
 
 beforeEach(() => {
+  bombRenders = 0;
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
@@ -134,24 +139,45 @@ describe.each(LOCALES)('chybová stránka aplikácie, jazyk %s (nález 176)', (l
 });
 
 describe('zmena jazyka na zobrazenej chybovej stránke (nález 176)', () => {
-  it('po zmene jazyka sa chybová stránka zobrazí v novom jazyku', () => {
+  it('po zmene jazyka sa existujúca chybová stránka preloží bez nového zachytenia chyby', () => {
+    mockLocale = 'sk';
+    // Jeden element pre obe vykreslenia (pripomienka CodeRabbitu k PR #350): hranica pri zmene `children` chybový stav maže a `Bomb` by chybu
+    // vyvolal znova, takže by test nerozlíšil preloženie existujúcej chybovej stránky od nového zachytenia chyby.
+    const bomb = <Bomb />;
+    const { rerender } = render(<ErrorBoundary>{bomb}</ErrorBoundary>);
+    expect(screen.getByRole('heading', { name: TEXTS.sk.title })).toBeInTheDocument();
+    const vykreleniaPredZmenou = bombRenders;
+    expect(vykreleniaPredZmenou).toBeGreaterThan(0);
+
+    mockLocale = 'en';
+    rerender(<ErrorBoundary>{bomb}</ErrorBoundary>);
+
+    expect(screen.getByRole('heading', { name: TEXTS.en.title })).toBeInTheDocument();
+    expect(screen.getByText(TEXTS.en.description)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: TEXTS.en.retry })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: TEXTS.en.home })).toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.sk.description)).not.toBeInTheDocument();
+    expect(bombRenders).toBe(vykreleniaPredZmenou);
+  });
+
+  it('nový potomok po zmene jazyka chybový stav zmaže a chybu zachytí znova už v novom jazyku', () => {
     mockLocale = 'sk';
     const { rerender } = render(
       <ErrorBoundary>
         <Bomb />
       </ErrorBoundary>,
     );
-    expect(screen.getByRole('heading', { name: TEXTS.sk.title })).toBeInTheDocument();
+    const vykreleniaPredZmenou = bombRenders;
 
-    mockLocale = 'en';
+    mockLocale = 'de';
     rerender(
       <ErrorBoundary>
         <Bomb />
       </ErrorBoundary>,
     );
 
-    expect(screen.getByRole('heading', { name: TEXTS.en.title })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: TEXTS.en.retry })).toBeInTheDocument();
+    expect(bombRenders).toBeGreaterThan(vykreleniaPredZmenou);
+    expect(screen.getByRole('heading', { name: TEXTS.de.title })).toBeInTheDocument();
     expect(screen.queryByText(TEXTS.sk.description)).not.toBeInTheDocument();
   });
 });
