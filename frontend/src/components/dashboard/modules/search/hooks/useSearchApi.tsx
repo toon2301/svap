@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { AxiosError } from 'axios';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api, endpoints } from '@/lib/api';
 import { type SearchResults, type SearchSkill, type SearchUserResult } from '../types';
 import { type SearchStateProps } from './useSearchState';
+import { findCatalogSearchNames } from '../catalogSearchNames';
 import { diagnosticCountry, diagnosticHttpStatus } from '../diagnostics/searchDiagnostics';
 import { useSearchDiagnostics, type SearchDiagnostics } from '../diagnostics/useSearchDiagnostics';
 import {
@@ -36,7 +37,7 @@ interface SearchApiErrorPayload {
 
 /** Show only this viewer's provisional results, then authorize every update against the server and current context. */
 export function useSearchApi({ searchState, user, isActive = true }: UseSearchApiParams): SearchApiProps {
-  const { t, searchCountry: country } = useLanguage();
+  const { t, locale, searchCountry: country } = useLanguage();
   const diagnostics = useSearchDiagnostics(user?.id, isActive);
   const { begin: beginDiagnostics } = diagnostics;
   const [isRevalidating, setIsRevalidating] = useState(false);
@@ -46,9 +47,11 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
     setIsFromRecentSearch, offerType, onlyMyLocation, priceMin, priceMax,
     showSkills, showUsers, searchAbortControllerRef,
   } = searchState;
+  // Preložený názov kategórie alebo podkategórie sa prevedie na uložený názov z katalógu (nález 386).
+  const catalogNames = useMemo(() => findCatalogSearchNames(searchQuery, t, locale), [searchQuery, t, locale]);
   const cacheKey = buildSearchCacheKey({
     viewerId: user?.id ?? 0, query: searchQuery, offerType, onlyMyLocation, priceMin, priceMax,
-    country: country || '',
+    country: country || '', catalogNames,
     viewerLocation: onlyMyLocation ? user?.location || '' : '',
     viewerDistrict: onlyMyLocation ? user?.district || '' : '',
   });
@@ -159,6 +162,7 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
           price_min: priceMin || '', price_max: priceMax || '',
         };
         if (country && country.trim() !== '') params.country = country;
+        if (catalogNames.length > 0) params.catalog_names = JSON.stringify(catalogNames);
         const response = await api.get(endpoints.dashboard.search, {
           params, signal: request.controller.signal,
         });
@@ -213,7 +217,8 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
     return work;
   }, [isActive, cacheKey, contextKey, requestGuard, searchAbortControllerRef, searchQuery,
     beginDiagnostics, country, offerType, onlyMyLocation, priceMin, priceMax, setResults,
-    setHasSearched, setIsSearching, setError, setIsFromRecentSearch, saveResultsToHistory, t, user?.id]);
+    setHasSearched, setIsSearching, setError, setIsFromRecentSearch, saveResultsToHistory, t, user?.id,
+    catalogNames]);
 
   return { handleSearch, filteredSkills, hasResults, hasPanelResults,
     isRevalidating: isRevalidating && hasPanelResults, invalidateCache, diagnostics };
