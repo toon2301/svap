@@ -811,7 +811,8 @@
       "subtitle": "Nastav, kedy si dostupný pre zákazníkov.",
       "summaryTitle": "Zhrnutie otváracej doby",
       "to": "Do:",
-      "turnOffAll": "Vypnúť všetky dni"
+      "turnOffAll": "Vypnúť všetky dni",
+      "close": "Zatvoriť"
     },
     "savingOffer": "Ukladám ponuku...",
     "savingOfferLong": "Ukladám ponuku…",
@@ -1515,7 +1516,10 @@
     "websitesTitle": "Odkazy",
     "sectionsAria": "Sekcie profilu",
     "saveFailed": "Nepodarilo sa uložiť.",
-    "flipCard": "Otočiť"
+    "flipCard": "Otočiť",
+    "unavailableCardTitle": "Karta nie je dostupná",
+    "unavailableCardMessage": "Táto karta už nie je dostupná.",
+    "unavailableCardConfirm": "Rozumiem"
   },
   "notifications": {
     "comments": "Komentáre",

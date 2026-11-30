@@ -811,7 +811,8 @@
       "subtitle": "Set when you are available for customers.",
       "summaryTitle": "Opening hours summary",
       "to": "To:",
-      "turnOffAll": "Turn off all days"
+      "turnOffAll": "Turn off all days",
+      "close": "Close"
     },
     "savingOffer": "Saving offer...",
     "savingOfferLong": "Saving offer…",
@@ -1515,7 +1516,10 @@
     "websitesTitle": "Links",
     "sectionsAria": "Profile sections",
     "saveFailed": "Could not save.",
-    "flipCard": "Flip"
+    "flipCard": "Flip",
+    "unavailableCardTitle": "Card unavailable",
+    "unavailableCardMessage": "This card is no longer available.",
+    "unavailableCardConfirm": "Got it"
   },
   "notifications": {
     "comments": "Comments",

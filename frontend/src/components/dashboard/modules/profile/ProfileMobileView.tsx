@@ -296,7 +296,7 @@ export default function ProfileMobileView({
                 )}
                 {/* IČO - iba pre firemné účty */}
                 {accountType === 'business' && displayUser.ico && (!isOtherUserProfile || displayUser.ico_visible) && (
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">IČO: {displayUser.ico}</p>
+                  <p className="text-gray-600 dark:text-gray-300 text-sm">{t('profile.icoLabel', 'IČO')}: {displayUser.ico}</p>
                 )}
 
                 {/* Profesia - len pre osobný účet (rovnako ako Lokalita) */}

@@ -796,7 +796,8 @@
       "subtitle": "Nastav, kdy jsi pro zákazníky k dispozici.",
       "summaryTitle": "Shrnutí otevírací doby",
       "to": "Do:",
-      "turnOffAll": "Vypnout všechny dny"
+      "turnOffAll": "Vypnout všechny dny",
+      "close": "Zavřít"
     },
     "imageDeleteFailed": "Odstranění obrázku se nezdařilo.",
     "cardDeleteFailed": "Kartu se nepodařilo odstranit. Zkuste to znovu.",
@@ -1515,7 +1516,10 @@
     "websitesTitle": "Odkazy",
     "sectionsAria": "Sekce profilu",
     "saveFailed": "Nepodařilo se uložit.",
-    "flipCard": "Otočit"
+    "flipCard": "Otočit",
+    "unavailableCardTitle": "Karta není dostupná",
+    "unavailableCardMessage": "Tato karta již není k dispozici.",
+    "unavailableCardConfirm": "Rozumím"
   },
   "notifications": {
     "comments": "Komentáře",

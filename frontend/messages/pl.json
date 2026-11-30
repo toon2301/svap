@@ -796,7 +796,8 @@
       "subtitle": "Ustaw, kiedy jesteś do dyspozycji klientów.",
       "summaryTitle": "Podsumowanie godzin otwarcia",
       "to": "Do:",
-      "turnOffAll": "Wyłącz wszystkie dni"
+      "turnOffAll": "Wyłącz wszystkie dni",
+      "close": "Zamknij"
     },
     "imageDeleteFailed": "Nie udało się usunąć obrazu.",
     "cardDeleteFailed": "Nie udało się usunąć karty. Spróbuj ponownie.",
@@ -1515,7 +1516,10 @@
     "websitesTitle": "Linki",
     "sectionsAria": "Sekcje profilu",
     "saveFailed": "Nie udało się zapisać.",
-    "flipCard": "Obróć"
+    "flipCard": "Obróć",
+    "unavailableCardTitle": "Karta jest niedostępna",
+    "unavailableCardMessage": "Ta karta nie jest już dostępna.",
+    "unavailableCardConfirm": "Rozumiem"
   },
   "notifications": {
     "comments": "Komentarze",
