@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='29. 11. 2026',
+    datum='30. 11. 2026',
     kod='`main` `39010437` (po PR #349: K66-B, časť vetvy K66 s nálezmi 383, 384 a 382, prekladmi do piatich jazykov v '
         '`messages/*.json`, kontrolou kvality prekladov v CI a nálezom 385; PR #347 je K65, nález 381 a začiatok skúšky nového '
         'postupu; PR #346 je K64, zápis K62 a K63 do zoznamu, len zoznam; PR #345 je pomocný skript zapis.py, postup '
@@ -19,7 +19,7 @@ STAV = dict(
         'časť 362) a PR #330 (merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 '
         '(merge `6c1099d6`: kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, '
         'nález 373); PR #350 je vetva K66-C (kolo 2 skúšky nového postupu, zvyšok vetvy K66 zlúčený s `main` po PR #349: oprava '
-        '175 v kóde aplikácie a zvyšok 176: pevné slovenské texty v 59 súboroch kódu s 46 novými súbormi testov, spoločný '
+        '175 v kóde aplikácie a zvyšok 176: pevné slovenské texty v 48 súboroch kódu s 28 novými súbormi testov, spoločný '
         'pomocník `lib/pluralLabel.ts` a rozhodnutia R88 a R89; vetva mení kód aplikácie a súbory prekladov, nie je len zoznam; '
         'čaká na zlúčenie a ručný test), PR #349 je vetva K66-B (časť vetvy K66: zlúčenie K65, opravy 383, 384 a 382 v kóde '
         'aplikácie a veľká časť 176: preklady do piatich jazykov a kontrola kvality prekladov v CI (`deploy.yml`), rozhodnutia '
@@ -48,6 +48,29 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('30. 11. 2026',
+      'Kontrola CodeRabbitu k PR #350 (vetva K66-C, stav vetvy `2361b3bd`): štyri pripomienky (všetky Minor), všetky '
+      'oprávnené (overené voči kódu vo vetve K66-C). (1) MANUÁL: krok 13 odkazoval na body označené (HU), no po poslednej '
+      'úprave kroku 13 (odstránenie odrážok, ktoré duplikovali krok 12) v ňom žiadne nezostalo, takže by majiteľ neoveril '
+      'žiadny nový maďarský text; chyba bola v mojom poslednom commite k manuálu. Označenia (PL) a (HU) pribudli k odrážkam '
+      'Hľadanie a Recenzie a Spolupráce (úprava je posledný commit). (2) KÓD: `ResetPasswordClient.tsx` ukladal do stavu už '
+      'preložené validačné chyby, takže po zmene jazyka (na verejnej stránke ho môže zmeniť až zistenie podľa IP adresy) '
+      'zostali v pôvodnom jazyku; teraz sú v stave kódy a text sa prekladá pri vykresľovaní, hláška zo servera ostáva bez '
+      'zmeny a netextová hláška zo servera sa už nepokladá za text chyby (predtým by React padol na objekte). Nový súbor '
+      'testov `ResetPasswordClient.languageSwitch.test.tsx` (8 testov), 10 zásahov zachytených. (3) TEST: test zmeny jazyka v '
+      '`ErrorBoundary.translations.test.tsx` vytváral pri `rerender` nový element, takže nerozlíšil preloženie existujúcej '
+      'chybovej stránky od nového zachytenia chyby; overené, že pôvodný test pri zásahu, ktorý chybovú stránku po zmene '
+      'jazyka neprekreslí, prešiel 13 z 13. Nový test používa ten istý element a počíta vykreslenia `Bomb` (po zmene jazyka '
+      'sa nezvýšia), zásah zachytí. (4) KÓD: `PhotoUpload.tsx` ukladal preložený text chyby; teraz je v stave typ chyby a '
+      'preklad sa robí pri vykresľovaní; 12 nových testov v existujúcom `profileFieldsTexts.translations.test.tsx` (zmena zo '
+      'slovenčiny na každý z piatich jazykov), 6 zásahov zachytených. Rovnaký vzor (preložený text uložený v stave) majú aj '
+      'okná `AddReviewModalDesktop.tsx` a `AddReviewModalMobile.tsx` (po 2 miestach), `OwnerResponseModal.tsx` (3) a '
+      '`TagsSection.tsx` (3); stav je tam viazaný na otvorené okno, počas ktorého sa jazyk zmeniť nedá, preto sa nemenili a '
+      'sú nahlásené majiteľovi. Čísla v hlavičke sú opravené: PR #350 mení 48 súborov kódu a pridáva 28 súborov testov '
+      '(predtým tam boli čísla celej vetvy K66). PR #350 má 99 súborov (limit kontroly CodeRabbitu je 100), preto sú nové '
+      'testy v existujúcich súboroch a pribudol jediný nový súbor. Zápis cez skript: `zmena` (kód 0); nové číslo nálezu ani '
+      'rozhodnutia nevzniklo. Dopad na E2E: žiadny (`ResetPasswordClient`, `PhotoUpload` ani `ErrorBoundary` E2E nehľadá, '
+      '`reset-password-colors.spec.ts` overuje len nadpis a farby polí).'),
     ('29. 11. 2026',
       'Aktualizácia vetvy K66-C (PR #350) podľa `main` po zlúčení PR #349 (K66-B; merge `39010437`, 29. 11. 2026 o 20:27, '
       'zlúčil majiteľ) na pokyn majiteľa: `git merge origin/main` do K66-C bez rebase a bez force; nová vetva ani PR sa '
