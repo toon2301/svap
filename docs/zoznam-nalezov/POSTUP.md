@@ -48,7 +48,8 @@ Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami).
    otvorené otázky naraz), po odpovedi ju odblokuj (`fronta volne`) a rieš ju. Ak majiteľ neodpovie alebo povie „teraz nie“, preskoč ju a
    dodrž pravidlo o blokovaní (časť 9). Čakanie na overenie alebo prácu majiteľa bez rozhodnutia a čakanie na Codexa sa len pripomenie
    v správe.
-5. Ak nie je voľná žiadna položka, nezačínaj prácu: napíš majiteľovi, na čo všetko fronta čaká.
+5. Ak nie je voľná žiadna položka, nezačínaj prácu. Napíš majiteľovi, na čo fronta čaká. Ak niektorá položka čaká na
+   **rozhodnutie majiteľa**, polož v tej istej správe otázku k prvej takej položke vo fronte. Pridaj možnosti a odporúčanie podľa časti 9.
 
 ## 3. Cyklus jednej dávky: mapovanie, oprava, test, zápis, PR
 
