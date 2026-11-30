@@ -86,6 +86,15 @@ def _is_storable_catalog_name(name: str) -> bool:
     return True
 
 
+def catalog_names_q(catalog_names) -> Q:
+    """Vráti podmienku, ktorú spĺňa ponuka s uloženým názvom kategórie alebo podkategórie z
+    `catalog_names` (presná zhoda, nič sa nerozdeľuje na slová); bez názvov prázdne `Q()`, ktoré
+    dopyt nemení (`Q() | x` je `x`)."""
+    if not catalog_names:
+        return Q()
+    return Q(category__in=catalog_names) | Q(subcategory__in=catalog_names)
+
+
 def _catalog_relevance_cases(catalog_names) -> list:
     """Vráti vetvy relevancie pre uložené názvy katalógu (rovnaká váha ako zhoda kategórie alebo
     podkategórie); bez názvov prázdny zoznam, takže dopyt ostáva rovnaký ako predtým."""
@@ -190,8 +199,7 @@ def _build_skill_search_query(skill_terms, *, projection=False, catalog_names=()
                 | Q(user__location__iregex=pattern)
                 | Q(user__district__iregex=pattern)
             )
-    if catalog_names:
-        skill_query |= Q(category__in=catalog_names) | Q(subcategory__in=catalog_names)
+    skill_query |= catalog_names_q(catalog_names)
     return skill_query
 
 

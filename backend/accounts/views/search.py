@@ -20,7 +20,11 @@ from .dashboard_views.utils import (
     _sanitize_search_term,
     accent_insensitive_contains_q,
 )
-from .search_query_builders import capped_count
+from .search_query_builders import (
+    capped_count,
+    catalog_names_q,
+    parse_catalog_search_names,
+)
 from swaply.rate_limiting import search_rate_limit
 
 
@@ -49,6 +53,10 @@ def _invalid_param():
 def search_view(request):
     """
     GET /api/auth/search/
+
+    Voliteľný parameter `catalog_names` (JSON pole uložených názvov kategórií a podkategórií;
+    nález 388, R92) umožní nájsť ponuku podľa prekladu názvu v jazyku rozhrania: názvy sa porovnávajú
+    presne a len s poľami `category` a `subcategory` a použijú sa len spolu s neprázdnym `q`.
     """
     qs = (
         OfferedSkill.objects.filter(is_hidden=False)
@@ -76,6 +84,13 @@ def search_view(request):
             {"error": "Parameter q môže mať maximálne 100 znakov."},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+    try:
+        catalog_names = parse_catalog_search_names(
+            request.query_params.get("catalog_names")
+        )
+    except ValueError:
+        return _invalid_param()
 
     # Anti-scraping: prázdny/krátky dotaz bez žiadneho zužujúceho filtra by inak
     # vrátil VŠETKY verejné ponuky. Vyžadujeme aspoň 2 znaky v q ALEBO aspoň jeden
@@ -117,10 +132,18 @@ def search_view(request):
             | accent_insensitive_contains_q("description", q)
             | Q(detailed_description__iregex=q_pattern)
             | Q(tags__icontains=q)
+            | catalog_names_q(catalog_names)
         )
 
     # relevance_score (simple scoring for default sort)
     if q:
+        # Zhoda cez uložený názov katalógu sa počíta ako zhoda kategórie alebo podkategórie
+        # (jedna podmienka na pole, takže zhoda textom aj názvom neráta body dvakrát).
+        subcategory_match = Q(subcategory__iregex=q_pattern)
+        category_match = Q(category__iregex=q_pattern)
+        if catalog_names:
+            subcategory_match |= Q(subcategory__in=catalog_names)
+            category_match |= Q(category__in=catalog_names)
         relevance_score = ExpressionWrapper(
             Case(
                 When(tags__icontains=q, then=Value(3)),
@@ -128,12 +151,12 @@ def search_view(request):
                 output_field=IntegerField(),
             )
             + Case(
-                When(subcategory__iregex=q_pattern, then=Value(2)),
+                When(subcategory_match, then=Value(2)),
                 default=Value(0),
                 output_field=IntegerField(),
             )
             + Case(
-                When(category__iregex=q_pattern, then=Value(2)),
+                When(category_match, then=Value(2)),
                 default=Value(0),
                 output_field=IntegerField(),
             )
