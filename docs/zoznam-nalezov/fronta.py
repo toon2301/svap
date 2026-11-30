@@ -153,6 +153,13 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
+    dict(n='389', davka='hľadanie viacslovného výrazu',
+         co='Hľadanie v dashboarde: viacslovný výraz hľadá každé slovo samostatne (ALEBO), takže pribúdajú nesúvisiace ponuky '
+            '(`loyalty prog` ukáže aj „Embedded systems programming“).',
+         preco='NEJASNÉ (príčina je potvrdená a reprodukovaná, ide o zámerné správanie dashboardu, ktoré sa líši od verejného '
+               'hľadania; treba rozhodnutie majiteľa A alebo ALEBO, R93: opýtať sa, keď príde rad; PRED, stredný dopad, M).',
+         caka=('majiteľ', 'rozhodnutie: majú pri viacslovnom výraze v dashboarde všetky slová vyhovieť (A), alebo ostáva ALEBO (možnosti a '
+                   'odporúčanie v texte nálezu)')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',

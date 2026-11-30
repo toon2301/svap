@@ -63,6 +63,15 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('30. 11. 2026',
+      'Vetva K68, druhá časť 30. 11. 2026: nález z ručného testu K67 (hľadanie `loyalty prog` ukáže aj „Embedded systems '
+      'programming“) je zmapovaný a zapísaný ako nález 389 (PRED, stredný, M; balík Vyhľadávanie a Sledovania). Príčina je '
+      'potvrdená čítaním kódu a reprodukciou dočasným testom v kópii mimo repozitára (vymyslené ponuky, test sa necommituje): '
+      'dashboardové hľadanie hľadá každé slovo výrazu osobitne (ALEBO) a slovo „prog“ vyhovie oboma uloženými názvami '
+      'podkategórie; verejné hľadanie `/auth/search/` a ponuky v `/auth/search/global/` berú celý výraz ako frázu. Nie je to '
+      'chyba K67 (správanie bolo aj predtým). Je to zámerné správanie, ktoré treba rozhodnúť (A medzi slovami alebo ostáva '
+      'ALEBO), preto je nález vo fronte na 6. mieste ako čakajúci na majiteľa a podľa R93 sa na rozhodnutie opýtam, keď príde '
+      'jeho rad. Opravu v tomto kole nerobím (kód sa nemení).'),
+    ('30. 11. 2026',
       'Vetva K68 (kolo 3 po skúške, agent; z `main` `8ff98df3`, po PR #351), prvá časť 30. 11. 2026: štart kola podľa '
       '`POSTUP.md`, časť 2. (1) `zapis.py zlucene` pre K67 (PR #351, merge `8ff98df3`, 30. 11. 2026 o 16:29 UTC; nálezy 386, '
       '387 a 388). (2) `zapis.py rucny-test` pre K67: majiteľ 30. 11. 2026 napísal, že ručný test prešiel a priniesol jediný '
