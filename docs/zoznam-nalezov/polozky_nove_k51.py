@@ -38,21 +38,4 @@ NEW_ITEMS_K51 = [
               'osobných údajov); ak sa zobrazí, 358 sa zatvorí a agent odstráni výnimku v `sablony/dymovy_test.md`. Kód ani E2E '
               'sa nemení (E2E text zdieľajúceho nepoužíva). Odhad: stredný · M.',
          dec=None, src='ručný test majiteľa po K51 (22. 11. 2026)'),
-    dict(n=359, bucket=P, imp=N, eff=ES, pkg='Vzhľad Nástenky',
-         kratko='označení používatelia sú v karte príspevku fialové bubliny `@Meno`; majiteľ chce obyčajný text bez '
-                'bubliny (podmnožina skupiny 8 z nálezu 261)',
-         what='Ručný test majiteľa po K51 (22. 11. 2026), so snímkou z počítača: označení používatelia pod príspevkom '
-              '(aj pri prezdieľanom príspevku) sú fialové zaoblené bubliny `@Meno` nad riadkom akcií. Majiteľ bublinu '
-              'nechce: označené meno má byť obyčajný text `@Meno` bez pozadia, na počítači aj na mobile. Funkčnosť '
-              'musí ostať: krížik pri vlastnom označení a potvrdenie odstránenia (majiteľ spomenul aj klikateľnosť '
-              'mena; agent pri K51 videl, že meno dnes v karte klikateľné nie je, je to text v bubline a „x“ pri '
-              'vlastnom označení, takže či má byť klikateľné, vysvetlí majiteľ). Zhoduje sa so skupinou 8 v nálezu '
-              '261 (redizajn tagov: zrušiť farebné čipy a nahradiť ich obyčajným textom `@Meno`, tagy na vlastný '
-              'riadok pod textom, ktoré sa balia a rozbaľujú spolu s „Viac“); tento nález je jej podmnožina.',
-         note='NEJASNÉ: ide spolu s redizajnom (261, skupina 8; kód píše kolega podľa presnej karty agenta, R67; kto píše kód tagov, určí majiteľ osobitne, R76) a zoznam označených je od '
-              'K51 v `FeedPostSharedBlock.tsx` (`<ul data-testid="feed-post-tags">`). Vzhľad zadal majiteľ '
-              '(obyčajný text bez bubliny), detaily (farba vo svetlom a tmavom režime, medzery, či meno vedie na '
-              'profil) agent podľa R49 najprv potvrdí s majiteľom v návrhu; bez schváleného vzhľadu sa kód '
-              'nemení. Odhad: nízky · S.',
-         dec=None, src='ručný test majiteľa po K51 (22. 11. 2026) a snímka z počítača'),
 ]

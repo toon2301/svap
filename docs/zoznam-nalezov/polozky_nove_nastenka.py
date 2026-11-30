@@ -181,7 +181,7 @@ NEW_ITEMS_NASTENKA = [
     dict(n=261, bucket=P, imp=S_, eff=EL, pkg='Vzhľad Nástenky',
          kratko='Nástenka: tri nezačaté skupiny úprav z pôvodného backlogu zdieľania (mobilné doladenia, komentáre, '
                 'tagy); vzhľad komentárov (R52) a pole na komentár a odpoveď na mobile (R75) sú schválené, redizajn komentárov (K44) píše agent (R76) v dvoch kolách (R79): plochý vzhľad je hotový (PR #329), '
-                'pole na mobile je zlúčené (PR #330) a kolo 3c (PR #333) opravilo tri chyby v paneli nad fotkou (375 až 377); redizajn komentárov (K44) je hotový okrem automatického posunu na prvú odpoveď po rozbalení (pôvodné prianie skupiny 7) a ostávajú skupiny 6 a 8',
+                'pole na mobile je zlúčené (PR #330) a kolo 3c (PR #333) opravilo tri chyby v paneli nad fotkou (375 až 377); redizajn komentárov (K44) je hotový okrem automatického posunu na prvú odpoveď po rozbalení (pôvodné prianie skupiny 7); skupina 8 (tagy) je hotová vo vetve K68 (nálezy 359 a 372, R94) a ostáva skupina 6',
          what='Z pôvodného backlogu zdieľania o ôsmich skupinách ostávajú tri nezačaté. Skupina 6, mobilné '
               'doladenia: komentárová textarea vyššia a väčšia (neprilepená na spodok); „Viac“ vo fotoprehliadači '
               'inline len keď je text orezaný (rieši K58, R71); veľmi dlhé popisky zmenšiť fontom namiesto orezania a zrušiť „Menej“ '
@@ -226,7 +226,11 @@ NEW_ITEMS_NASTENKA = [
               'nerieši (pole ostáva jednoriadkové ako dnes); ostáva v skupine 6. Kód redizajnu komentárov (K44: plochý vzhľad, pole na '
               'mobile a nálezy 369 a 370) píše podľa R76 sám agent. R79 (25. 11. 2026): redizajn komentárov ide v dvoch kolách. STAV 25. 11. 2026: kolo 3a je HOTOVÉ (PR #329, zlúčené 25. 11. 2026; ručný test majiteľa prešiel na 100 %): plochý vzhľad komentárov podľa R52 na počítači, na mobile aj v paneli nad fotkou (`FeedCommentItem.tsx`, `FeedCommentLikeButton.tsx`, `FeedPostComments.tsx` a obe kostry načítania), spolu s nálezmi 343 a 369. Kolo 3b je zlúčené (vetva 206, PR #330, 25. 11. 2026 o 14:28 UTC): jedno pole na komentár aj odpoveď na mobile podľa R75 (mobilný detail a panel nad fotkou) a oprava nálezu 370 (pripnutie vrstvy na viditeľnú plochu pri klávesnici a poistka proti gumovému efektu). Ručný test majiteľa na iPhone (25. 11. 2026) neprešiel na 100 %: v detaile príspevku je všetko v poriadku, v paneli komentárov nad fotkou boli tri chyby (nálezy 375, 376 a 377). KOLO 3c je HOTOVÉ (vetva 208, píše agent; PR #333, zlúčené 25. 11. 2026 o 18:56 UTC, merge `029e65c1`): ručný test majiteľa na iPhone po nasadení prešiel bez nových nálezov, takže redizajn komentárov (K44) je hotový okrem automatického posunu na prvú odpoveď. Nerobilo sa a ostáva otvorené: automatický posun na prvú odpoveď po rozbalení (pôvodné prianie skupiny 7; nie je v R52). Skupiny 6 a 8 sa nemenili. Majiteľ v komentároch objavil aj vzhľadové chyby, ktoré zámerne '
               'nenahlásil, lebo ich redizajn zmení; agent ich nezapisuje a po redizajne navrhuje, aby majiteľ overil, ktoré ostali, a tie '
-              'nahlásil.',
+              'nahlásil. STAV 30. 11. 2026 (K68): skupina 8 (redizajn tagov) je HOTOVÁ vo vetve K68 (nálezy 359 a 372, 368 vyplynul z '
+              'presunu označených; čaká na zlúčenie a ručný test): obyčajný text `@Meno` bez bubliny na vlastnom riadku pod textom a nad '
+              'fotkou (karta, okno, mobilný detail aj prehliadač fotky), vzhľad schválil majiteľ v R94 s jednou zmenou oproti pôvodnému '
+              'textu skupiny: tagy sa neskrývajú spolu s textom pod „Viac“, ale ukáže sa najviac tri mená a od štvrtého vlastné „Viac“ '
+              '(po ňom všetci). Ostáva skupina 6 (mobilné doladenia) a automatický posun na prvú odpoveď zo skupiny 7.',
          dec='ROZHODNUTIE R23', src='zoznam majiteľa (príloha D; PDF z 6. 11. 2026, stav k 29. 9. 2026)'),
     dict(n=262, bucket=P, imp=N, eff=EL, pkg='Funkcie – väčšie balíky',
          kratko='zoznam „kto lajkol“ rozšíriť na ponuky, portfólio a profil pred štartom; viditeľnosť ako na Nástenke (R20, variant A); backend hotový (K27), vzhľad schválený (R51 a R56), frontend po etapách (K34, zmapované v K63)',
