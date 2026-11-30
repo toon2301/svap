@@ -393,6 +393,7 @@
     "deleted": "Správa bola vymazaná",
     "deletedPreviewSelf": "Vymazali ste správu",
     "deletedPreviewOther": "{name} vymazal/a správu",
+    "ownMessagePrefix": "Ty:",
     "seen": "Prečítané",
     "scrollToBottom": "Prejsť na najnovšie správy",
     "send": "Odoslať",

@@ -393,6 +393,7 @@
     "deleted": "Zpráva byla smazána",
     "deletedPreviewSelf": "Smazali jste zprávu",
     "deletedPreviewOther": "{name} smazal/a zprávu",
+    "ownMessagePrefix": "Ty:",
     "seen": "Přečteno",
     "scrollToBottom": "Přejít na nejnovější zprávy",
     "send": "Odeslat",

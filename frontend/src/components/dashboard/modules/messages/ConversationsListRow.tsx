@@ -56,7 +56,7 @@ export function ConversationsListRow({
   const preview = conversation.last_message_is_deleted
     ? deletedPreview
     : isMine
-      ? `Ty: ${rawPreview}`
+      ? `${t('messages.ownMessagePrefix', 'Ty:')} ${rawPreview}`
       : rawPreview;
   const isSelected = selectedConversationId === conversation.id;
   const unreadCount =

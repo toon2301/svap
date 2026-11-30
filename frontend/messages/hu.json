@@ -393,6 +393,7 @@
     "deleted": "Az üzenetet törölték",
     "deletedPreviewSelf": "Ön törölte az üzenetet",
     "deletedPreviewOther": "{name} törölte az üzenetet",
+    "ownMessagePrefix": "Te:",
     "seen": "Látta",
     "scrollToBottom": "Ugrás a legújabb üzenetekhez",
     "send": "Küldés",

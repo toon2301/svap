@@ -393,6 +393,7 @@
     "deleted": "Message was deleted",
     "deletedPreviewSelf": "You deleted a message",
     "deletedPreviewOther": "{name} deleted a message",
+    "ownMessagePrefix": "You:",
     "seen": "Seen",
     "scrollToBottom": "Scroll to latest messages",
     "send": "Send",

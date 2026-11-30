@@ -393,6 +393,7 @@
     "deleted": "Wiadomość została usunięta",
     "deletedPreviewSelf": "Wiadomość usunięta przez Ciebie",
     "deletedPreviewOther": "Wiadomość usunięta przez {name}",
+    "ownMessagePrefix": "Ty:",
     "seen": "Przeczytano",
     "scrollToBottom": "Przejdź do najnowszych wiadomości",
     "send": "Wyślij",
