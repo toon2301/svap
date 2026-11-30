@@ -234,7 +234,20 @@
     "favorites": "Kedvencek",
     "requests": "Kérések",
     "notifications": "Értesítések",
-    "watches": "Figyelések"
+    "watches": "Figyelések",
+    "mobileSearch": "Keresés",
+    "newMessagesAria": {
+      "one": "{{count}} új üzenet",
+      "few": "{{count}} új üzenet",
+      "many": "{{count}} új üzenet",
+      "other": "{{count}} új üzenet"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} új kérés",
+      "few": "{{count}} új kérés",
+      "many": "{{count}} új kérés",
+      "other": "{{count}} új kérés"
+    }
   },
   "homepage": {
     "welcome": "Üdvözöljük a",
@@ -605,7 +618,20 @@
     "userProfileNotFound": "A felhasználói profil nem tölthető be.",
     "userProfileRateLimited": "Túl sok kérés a profil betöltésekor, próbálja később.",
     "pageTitle": "Keresés",
-    "closePanel": "Keresőpanel bezárása"
+    "closePanel": "Keresőpanel bezárása",
+    "tabAll": "Mind",
+    "tabPeople": "Emberek",
+    "tabOffers": "Ajánlatok",
+    "showMorePeople": "Több ember megjelenítése",
+    "showMoreOffers": "További ajánlatok megjelenítése",
+    "noOffers": "Nincsenek ajánlatok.",
+    "noUsers": "Nincsenek felhasználók.",
+    "loadFailed": "Nem sikerült betölteni az eredményeket.",
+    "viewAll": "Összes megjelenítése",
+    "chipRating": "Értékelés {{value}}+",
+    "chipPriceMin": "Min. ár {{value}}€",
+    "chipPriceMax": "Max. ár {{value}}€",
+    "removeFilter": "{{label}} szűrő eltávolítása"
   },
   "skills": {
     "savedButRefreshFailed": "A kártya mentve, de a listát nem sikerült frissíteni. Töltsd újra az oldalt.",
@@ -816,7 +842,8 @@
     "saveFailed": "Az ajánlat mentése nem sikerült. Próbáld újra.",
     "uploadingPhotosLong": "A fényképek feltöltése eltarthat néhány másodpercig…",
     "uploadingPhotosMayTake": "A fényképek feltöltése eltarthat néhány másodpercig...",
-    "deletingPhotosLong": "Fényképek törlése…"
+    "deletingPhotosLong": "Fényképek törlése…",
+    "removeTagAria": "{{tag}} címke eltávolítása"
   },
   "meta": {
     "title": "Svaply - Készségek csere platform",
@@ -1113,7 +1140,35 @@
     "popupBlocked": "A felugróablak-blokkoló blokkolja a Google bejelentkezést",
     "verificationResendError": "Hiba a megerősítő e-mail küldésekor",
     "accountLocked": "A fiók átmenetileg blokálva. Próbálja később.",
-    "tooManyRequests": "Túl sok próbálkozás. Próbálja később."
+    "tooManyRequests": "Túl sok próbálkozás. Próbálja később.",
+    "resetValidating": "Token ellenőrzése...",
+    "resetTokenInvalid": "A token érvénytelen vagy lejárt",
+    "resetTokenVerifyFailed": "Hiba a token ellenőrzésekor",
+    "resetInvalidLink": "Érvénytelen hivatkozás",
+    "resetRequestNewLink": "Új hivatkozás kérése",
+    "resetSuccessTitle": "A jelszó sikeresen megváltozott!",
+    "resetSuccessMessage": "A jelszava sikeresen megváltozott. Átirányítjuk a bejelentkezési oldalra.",
+    "resetTitle": "Jelszó módosítása",
+    "resetSubtitle": "Adja meg a fiókja új jelszavát",
+    "newPassword": "Új jelszó",
+    "newPasswordPlaceholder": "Adja meg az új jelszót",
+    "confirmNewPasswordPlaceholder": "Erősítse meg az új jelszót",
+    "resetSubmitting": "Jelszó módosítása...",
+    "resetSubmit": "Jelszó módosítása",
+    "passwordComplexity": "A jelszónak tartalmaznia kell nagybetűt, kisbetűt és számjegyet",
+    "resetFailed": "Hiba a jelszó módosításakor",
+    "resetFailedTryAgain": "Hiba a jelszó módosításakor. Kérjük, próbálja újra.",
+    "verifyLoading": "E-mail ellenőrzése...",
+    "verifyMissingToken": "Hiányzik az ellenőrző token",
+    "verifySuccessRedirect": "Az e-mail sikeresen megerősítve! Átirányítás az irányítópultra...",
+    "verifySuccess": "Az e-mail sikeresen megerősítve!",
+    "verifyFailedTitle": "Ellenőrzési hiba",
+    "verifyFailed": "Az e-mailt nem sikerült megerősíteni",
+    "verifySuccessBody": "Az e-mailje megerősítve. Most bejelentkezhet a fiókjába.",
+    "verifyRegisterAgain": "Regisztráció újra",
+    "verifyBackHome": "Vissza a főoldalra",
+    "verifyWaiting": "Kérjük, várjon, ellenőrizzük az e-mailjét...",
+    "redirecting": "Átirányítás..."
   },
   "rightSidebar": {
     "settings": "Beállítások",
@@ -1254,7 +1309,8 @@
     "personal": "Személyes fiók",
     "personalDesc": "Magánszemélyeknek és személyes használatra",
     "business": "Üzleti fiók",
-    "businessDesc": "Vállalatoknak és professzionális használatra"
+    "businessDesc": "Vállalatoknak és professzionális használatra",
+    "switchButton": "Fióktípus átváltása"
   },
   "privacy": {
     "mobileTitle": "Fiók adatvédelem",
@@ -1443,7 +1499,22 @@
     "verifyEmailSent": "Ellenőrizd az e-mail-fiókod, és kattints a megerősítő linkre.",
     "verifyEmailError": "A megerősítő e-mailt nem sikerült elküldeni. Próbáld újra.",
     "verifyEmailResend": "Újraküldés",
-    "verifyEmailResendIn": "Újraküldés {seconds} mp múlva"
+    "verifyEmailResendIn": "Újraküldés {seconds} mp múlva",
+    "nameBusiness": "Név / Cégnév",
+    "bioBusiness": "Bio / Rólunk",
+    "locationBusiness": "Tartózkodási hely / Székhely",
+    "icoLabel": "IČO",
+    "addIco": "IČO hozzáadása",
+    "addEmail": "E-mail hozzáadása",
+    "enterFullName": "Adja meg a vezeték- és keresztnevét",
+    "contactEmailHelp": "Adja meg a cége vagy szervezete kapcsolattartási e-mail-címét.",
+    "icoHelp": "Adja meg az IČO-ját (a szervezet azonosítószáma). 8–14 számjegyből kell állnia.",
+    "businessEmailPlaceholder": "kapcsolat@ceg.hu",
+    "photoSelectImage": "Kérjük, válasszon képet (JPG, PNG, GIF)",
+    "websitesTitle": "Hivatkozások",
+    "sectionsAria": "Profil szakaszai",
+    "saveFailed": "A mentés nem sikerült.",
+    "flipCard": "Megfordítás"
   },
   "notifications": {
     "comments": "Hozzászólások",
@@ -4540,7 +4611,16 @@
     "title": "Értékelések",
     "shortDescription": "Rövid leírás",
     "submit": "Küldés",
-    "viewOwnerResponse": "Válasz megtekintése"
+    "viewOwnerResponse": "Válasz megtekintése",
+    "selectRatingRequired": "Kérjük, válasszon értékelést (csillagok).",
+    "offerIdMissing": "Hiányzik az ajánlat azonosítója",
+    "ownerResponseSaveFailed": "Hiba a mentés közben.",
+    "starsAria": {
+      "one": "{{count}} csillag",
+      "few": "{{count}} csillag",
+      "many": "{{count}} csillag",
+      "other": "{{count}} csillag"
+    }
   },
   "feed": {
     "reply": "Válasz",
@@ -4693,5 +4773,11 @@
     "description": "Az alkalmazást nem sikerült megjeleníteni. Próbálja meg újratölteni. Ha a probléma továbbra is fennáll, próbálja meg később.",
     "reload": "Újratöltés",
     "home": "Főoldal"
+  },
+  "errorBoundary": {
+    "title": "Hoppá! Valami hiba történt",
+    "description": "Váratlan hiba történt. Töltse újra az oldalt, vagy térjen vissza a főoldalra.",
+    "technicalDetails": "Műszaki részletek (csak fejlesztőknek)",
+    "retry": "Újrapróbálás"
   }
 }

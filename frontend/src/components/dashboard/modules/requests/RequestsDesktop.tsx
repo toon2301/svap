@@ -19,8 +19,8 @@ import type { SkillRequest, SkillRequestTerminationReason, SkillRequestsResponse
 import { RequestRow } from './RequestRow';
 import { RequestsSkeletonList } from './ui/RequestsSkeletonList';
 import { AddReviewModal } from '../reviews/AddReviewModal';
+import { submitAutoReview } from './autoReviewSubmit';
 import { TerminateExchangeModal } from './TerminateExchangeModal';
-import { api, endpoints } from '@/lib/api';
 import { useRequestUnreadAutoRead } from './useRequestUnreadAutoRead';
 import { buildMessagesUrl } from '../messages/messagesRouting';
 import {
@@ -598,45 +598,11 @@ export function RequestsDesktop({ routeIntent }: RequestsDesktopProps) {
         reviewerAvatarUrl={reviewerAvatarUrl}
         reviewToEdit={null}
         onSubmit={async (rating, text, pros, cons) => {
-          if (autoReviewOfferId == null) throw new Error('Chýba ID ponuky');
-          if (rating === 0 || rating < 0 || rating > 5) {
-            throw new Error('Prosím, vyber hodnotenie (hviezdičky).');
-          }
-          try {
-            await api.post(endpoints.reviews.list(autoReviewOfferId), {
-              rating: Number(rating),
-              text: text.trim(),
-              pros: pros.filter((p) => p.trim().length > 0),
-              cons: cons.filter((c) => c.trim().length > 0),
-            });
-            mutateOfferReviewed(autoReviewOfferId);
-            setIsAutoReviewOpen(false);
-            setAutoReviewOfferId(null);
-            return { success: true };
-          } catch (error: unknown) {
-            const apiError = error as {
-              response?: {
-                data?: {
-                  error?: string;
-                  rating?: string[];
-                  pros?: string[];
-                  cons?: string[];
-                  text?: string[];
-                };
-              };
-              message?: string;
-            };
-            const errorData = apiError.response?.data;
-            const errorMessage =
-              errorData?.error ||
-              errorData?.rating?.[0] ||
-              errorData?.pros?.[0] ||
-              errorData?.cons?.[0] ||
-              errorData?.text?.[0] ||
-              apiError.message ||
-              'Nepodarilo sa pridať recenziu. Skús to znova.';
-            throw new Error(errorMessage);
-          }
+          // Texty chýb sú v jazyku rozhrania a anglické „Network Error“ sa neukáže (nález 175); logika je v `autoReviewSubmit.ts`.
+          mutateOfferReviewed(await submitAutoReview(t, autoReviewOfferId, { rating, text, pros, cons }));
+          setIsAutoReviewOpen(false);
+          setAutoReviewOfferId(null);
+          return { success: true };
         }}
       />
     </div>

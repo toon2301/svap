@@ -234,7 +234,20 @@
     "favorites": "Favoriten",
     "requests": "Anfragen",
     "notifications": "Benachrichtigungen",
-    "watches": "Beobachtungen"
+    "watches": "Beobachtungen",
+    "mobileSearch": "Suchen",
+    "newMessagesAria": {
+      "one": "{{count}} neue Nachricht",
+      "few": "{{count}} neue Nachrichten",
+      "many": "{{count}} neue Nachrichten",
+      "other": "{{count}} neue Nachrichten"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} neue Anfrage",
+      "few": "{{count}} neue Anfragen",
+      "many": "{{count}} neue Anfragen",
+      "other": "{{count}} neue Anfragen"
+    }
   },
   "homepage": {
     "welcome": "Willkommen bei",
@@ -605,7 +618,20 @@
     "userProfileLoading": "Nutzerprofil wird geladen...",
     "userProfileNotFound": "Nutzerprofil konnte nicht geladen werden.",
     "userProfileRateLimited": "Zu viele Anfragen beim Laden des Profils, bitte später erneut versuchen.",
-    "pageTitle": "Suche"
+    "pageTitle": "Suche",
+    "tabAll": "Alle",
+    "tabPeople": "Personen",
+    "tabOffers": "Angebote",
+    "showMorePeople": "Mehr Personen anzeigen",
+    "showMoreOffers": "Mehr Angebote anzeigen",
+    "noOffers": "Keine Angebote.",
+    "noUsers": "Keine Nutzer.",
+    "loadFailed": "Die Ergebnisse konnten nicht geladen werden.",
+    "viewAll": "Alle anzeigen",
+    "chipRating": "Bewertung {{value}}+",
+    "chipPriceMin": "Mindestpreis {{value}}€",
+    "chipPriceMax": "Höchstpreis {{value}}€",
+    "removeFilter": "Filter {{label}} entfernen"
   },
   "skills": {
     "savedButRefreshFailed": "Die Karte ist gespeichert, die Liste konnte aber nicht aktualisiert werden. Lade die Seite neu.",
@@ -816,7 +842,8 @@
     "edit": "Bearbeiten",
     "likes": "Gefällt mir",
     "message": "Nachricht",
-    "ratings": "Bewertungen"
+    "ratings": "Bewertungen",
+    "removeTagAria": "Tag {{tag}} entfernen"
   },
   "meta": {
     "title": "Svaply - Fähigkeitsaustausch-Plattform",
@@ -1113,7 +1140,35 @@
     "popupBlocked": "Popup-Blocker blockiert Google-Anmeldung",
     "verificationResendError": "Fehler beim Senden der Verifizierungs-E-Mail",
     "accountLocked": "Konto vorübergehend gesperrt. Bitte versuchen Sie es später erneut.",
-    "tooManyRequests": "Zu viele Versuche. Bitte versuchen Sie es in Kürze erneut."
+    "tooManyRequests": "Zu viele Versuche. Bitte versuchen Sie es in Kürze erneut.",
+    "resetValidating": "Token wird überprüft...",
+    "resetTokenInvalid": "Das Token ist ungültig oder abgelaufen",
+    "resetTokenVerifyFailed": "Fehler bei der Überprüfung des Tokens",
+    "resetInvalidLink": "Ungültiger Link",
+    "resetRequestNewLink": "Neuen Link anfordern",
+    "resetSuccessTitle": "Passwort erfolgreich geändert!",
+    "resetSuccessMessage": "Ihr Passwort wurde erfolgreich geändert. Sie werden zur Anmeldeseite weitergeleitet.",
+    "resetTitle": "Passwort ändern",
+    "resetSubtitle": "Geben Sie ein neues Passwort für Ihr Konto ein",
+    "newPassword": "Neues Passwort",
+    "newPasswordPlaceholder": "Neues Passwort eingeben",
+    "confirmNewPasswordPlaceholder": "Neues Passwort bestätigen",
+    "resetSubmitting": "Passwort wird geändert...",
+    "resetSubmit": "Passwort ändern",
+    "passwordComplexity": "Das Passwort muss einen Großbuchstaben, einen Kleinbuchstaben und eine Ziffer enthalten",
+    "resetFailed": "Fehler beim Ändern des Passworts",
+    "resetFailedTryAgain": "Fehler beim Ändern des Passworts. Bitte versuchen Sie es erneut.",
+    "verifyLoading": "E-Mail wird bestätigt...",
+    "verifyMissingToken": "Das Verifizierungstoken fehlt",
+    "verifySuccessRedirect": "E-Mail erfolgreich bestätigt! Weiterleitung zum Dashboard...",
+    "verifySuccess": "E-Mail erfolgreich bestätigt!",
+    "verifyFailedTitle": "Fehler bei der Bestätigung",
+    "verifyFailed": "Die E-Mail konnte nicht bestätigt werden",
+    "verifySuccessBody": "Ihre E-Mail wurde bestätigt. Sie können sich jetzt in Ihr Konto einloggen.",
+    "verifyRegisterAgain": "Erneut registrieren",
+    "verifyBackHome": "Zurück zur Startseite",
+    "verifyWaiting": "Bitte warten, Ihre E-Mail wird bestätigt...",
+    "redirecting": "Weiterleitung..."
   },
   "rightSidebar": {
     "settings": "Einstellungen",
@@ -1254,7 +1309,8 @@
     "personal": "Privatkonto",
     "personalDesc": "Für Einzelpersonen und den privaten Gebrauch",
     "business": "Firmenkonto",
-    "businessDesc": "Für Unternehmen und professionelle Nutzung"
+    "businessDesc": "Für Unternehmen und professionelle Nutzung",
+    "switchButton": "Kontotyp wechseln"
   },
   "privacy": {
     "mobileTitle": "Konto-Datenschutz",
@@ -1443,7 +1499,22 @@
     "verifyEmailSent": "Überprüfe deine E-Mails und klicke auf den Bestätigungslink.",
     "verifyEmailError": "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuche es erneut.",
     "verifyEmailResend": "Erneut senden",
-    "verifyEmailResendIn": "Erneut senden in {seconds}s"
+    "verifyEmailResendIn": "Erneut senden in {seconds}s",
+    "nameBusiness": "Name / Firmenname",
+    "bioBusiness": "Bio / Über uns",
+    "locationBusiness": "Standort / Firmensitz",
+    "icoLabel": "IČO",
+    "addIco": "IČO hinzufügen",
+    "addEmail": "E-Mail hinzufügen",
+    "enterFullName": "Geben Sie Ihren Vor- und Nachnamen ein",
+    "contactEmailHelp": "Geben Sie eine Kontakt-E-Mail-Adresse für Ihr Unternehmen oder Ihre Organisation ein.",
+    "icoHelp": "Geben Sie Ihre IČO (Identifikationsnummer der Organisation) ein. Sie muss 8 bis 14 Ziffern haben.",
+    "businessEmailPlaceholder": "kontakt@firma.de",
+    "photoSelectImage": "Bitte wählen Sie ein Bild (JPG, PNG, GIF) aus",
+    "websitesTitle": "Links",
+    "sectionsAria": "Profilbereiche",
+    "saveFailed": "Speichern fehlgeschlagen.",
+    "flipCard": "Umdrehen"
   },
   "notifications": {
     "comments": "Kommentare",
@@ -4540,7 +4611,16 @@
     "title": "Bewertungen",
     "shortDescription": "Kurze Beschreibung",
     "submit": "Hinzufügen",
-    "viewOwnerResponse": "Antwort anzeigen"
+    "viewOwnerResponse": "Antwort anzeigen",
+    "selectRatingRequired": "Bitte wählen Sie eine Bewertung (Sterne) aus.",
+    "offerIdMissing": "Die ID des Angebots fehlt",
+    "ownerResponseSaveFailed": "Fehler beim Speichern.",
+    "starsAria": {
+      "one": "{{count}} Stern",
+      "few": "{{count}} Sterne",
+      "many": "{{count}} Sterne",
+      "other": "{{count}} Sterne"
+    }
   },
   "feed": {
     "reply": "Antworten",
@@ -4693,5 +4773,11 @@
     "description": "Die App konnte nicht angezeigt werden. Laden Sie sie bitte erneut. Besteht das Problem weiterhin, versuchen Sie es später noch einmal.",
     "reload": "Neu laden",
     "home": "Startseite"
+  },
+  "errorBoundary": {
+    "title": "Hoppla! Etwas ist schiefgelaufen",
+    "description": "Es ist ein unerwarteter Fehler aufgetreten. Laden Sie die Seite neu oder kehren Sie zur Startseite zurück.",
+    "technicalDetails": "Technische Details (nur für Entwickler)",
+    "retry": "Erneut versuchen"
   }
 }

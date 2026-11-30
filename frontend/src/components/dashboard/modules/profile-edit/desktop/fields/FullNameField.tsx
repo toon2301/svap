@@ -99,7 +99,7 @@ export default function FullNameField({
   return (
     <div className="mb-4">
       <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-2">
-        {accountType === 'business' ? 'Meno / Názov' : t('profile.fullName', 'Meno')}
+        {accountType === 'business' ? t('profile.nameBusiness', 'Meno / Názov') : t('profile.fullName', 'Meno')}
       </label>
       <input
         id="fullName"
@@ -118,7 +118,7 @@ export default function FullNameField({
         placeholder={t('profile.enterName', 'Zadajte svoje meno a priezvisko')}
       />
       <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 text-right">
-        {fullNameInput.length}/25 znakov
+        {fullNameInput.length}/25 {t('skills.charsSuffix', 'znakov')}
       </div>
     </div>
   );

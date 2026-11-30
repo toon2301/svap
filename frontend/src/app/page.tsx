@@ -130,7 +130,7 @@ export default function Home() {
               </a>
             </div>
             <div className="mt-6 lg:mt-8 border-t border-gray-200 dark:border-gray-800 pt-4 lg:pt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-              © 2024 Svaply. Všetky práva vyhradené.
+              {t('footer.allRightsReserved', '© 2024 Svaply. Všetky práva vyhradené.')}
             </div>
           </div>
         </motion.footer>

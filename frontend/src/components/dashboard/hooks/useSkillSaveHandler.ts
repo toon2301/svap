@@ -124,7 +124,7 @@ export function useSkillSaveHandler({
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent('offer-save-start', {
-            detail: { label: 'Ukladám ponuku...' },
+            detail: { label: t('skills.savingOffer', 'Ukladám ponuku...') },
           }),
         );
       }

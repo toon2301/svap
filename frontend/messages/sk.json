@@ -234,7 +234,20 @@
     "favorites": "Obľúbené",
     "requests": "Žiadosti",
     "notifications": "Upozornenia",
-    "watches": "Sledovania"
+    "watches": "Sledovania",
+    "mobileSearch": "Hľadať",
+    "newMessagesAria": {
+      "one": "{{count}} nová správa",
+      "few": "{{count}} nové správy",
+      "many": "{{count}} nové správy",
+      "other": "{{count}} nových správ"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} nová žiadosť",
+      "few": "{{count}} nové žiadosti",
+      "many": "{{count}} nové žiadosti",
+      "other": "{{count}} nových žiadostí"
+    }
   },
   "homepage": {
     "welcome": "Víta ťa",
@@ -605,7 +618,20 @@
     "userProfileLoading": "Načítavam profil používateľa...",
     "userProfileNotFound": "Profil používateľa sa nepodarilo načítať.",
     "userProfileRateLimited": "Príliš veľa požiadaviek pri načítavaní profilu, skúste to o chvíľu.",
-    "pageTitle": "Vyhľadávanie"
+    "pageTitle": "Vyhľadávanie",
+    "tabAll": "Všetko",
+    "tabPeople": "Ľudia",
+    "tabOffers": "Ponuky",
+    "showMorePeople": "Zobraziť viac ľudí",
+    "showMoreOffers": "Zobraziť viac ponúk",
+    "noOffers": "Žiadne ponuky.",
+    "noUsers": "Žiadni používatelia.",
+    "loadFailed": "Nepodarilo sa načítať výsledky.",
+    "viewAll": "Zobraziť všetko",
+    "chipRating": "Hodnotenie {{value}}+",
+    "chipPriceMin": "Min cena {{value}}€",
+    "chipPriceMax": "Max cena {{value}}€",
+    "removeFilter": "Odstrániť filter {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "Karta je uložená, no zoznam sa nepodarilo obnoviť. Obnov stránku.",
@@ -816,7 +842,8 @@
     "edit": "Upraviť",
     "likes": "Páči sa mi to",
     "message": "Správa",
-    "ratings": "Hodnotenia"
+    "ratings": "Hodnotenia",
+    "removeTagAria": "Odstrániť tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Platforma výmeny zručností",
@@ -1113,7 +1140,35 @@
     "popupBlocked": "Blokovanie vyskakovacích okien bráni Google prihláseniu",
     "verificationResendError": "Chyba pri odoslaní verifikačného emailu",
     "accountLocked": "Účet je dočasne zablokovaný. Skúste to neskôr.",
-    "tooManyRequests": "Príliš veľa pokusov. Skúste to o chvíľu."
+    "tooManyRequests": "Príliš veľa pokusov. Skúste to o chvíľu.",
+    "resetValidating": "Overujem token...",
+    "resetTokenInvalid": "Token je neplatný alebo expiroval",
+    "resetTokenVerifyFailed": "Chyba pri overovaní tokenu",
+    "resetInvalidLink": "Neplatný odkaz",
+    "resetRequestNewLink": "Požiadať o nový odkaz",
+    "resetSuccessTitle": "Heslo úspešne zmenené!",
+    "resetSuccessMessage": "Vaše heslo bolo úspešne zmenené. Budete presmerovaní na prihlasovaciu stránku.",
+    "resetTitle": "Zmena hesla",
+    "resetSubtitle": "Zadajte nové heslo pre váš účet",
+    "newPassword": "Nové heslo",
+    "newPasswordPlaceholder": "Zadajte nové heslo",
+    "confirmNewPasswordPlaceholder": "Potvrďte nové heslo",
+    "resetSubmitting": "Mením heslo...",
+    "resetSubmit": "Zmeniť heslo",
+    "passwordComplexity": "Heslo musí obsahovať veľké písmeno, malé písmeno a číslo",
+    "resetFailed": "Chyba pri zmene hesla",
+    "resetFailedTryAgain": "Chyba pri zmene hesla. Skúste to znovu.",
+    "verifyLoading": "Overujem email...",
+    "verifyMissingToken": "Chýba verifikačný token",
+    "verifySuccessRedirect": "Email bol úspešne overený! Presmerovávam na dashboard...",
+    "verifySuccess": "Email bol úspešne overený!",
+    "verifyFailedTitle": "Chyba pri overovaní",
+    "verifyFailed": "Nepodarilo sa overiť email",
+    "verifySuccessBody": "Váš email bol úspešne overený. Teraz sa môžete prihlásiť do svojho účtu.",
+    "verifyRegisterAgain": "Registrovať sa znovu",
+    "verifyBackHome": "Späť na hlavnú stránku",
+    "verifyWaiting": "Prosím počkajte, overujem váš email...",
+    "redirecting": "Presmerovávam..."
   },
   "rightSidebar": {
     "settings": "Nastavenia",
@@ -1254,7 +1309,8 @@
     "personal": "Osobný účet",
     "personalDesc": "Pre jednotlivcov a osobné použitie",
     "business": "Firemný účet",
-    "businessDesc": "Pre firmy a profesionálne použitie"
+    "businessDesc": "Pre firmy a profesionálne použitie",
+    "switchButton": "Prepnúť typ účtu"
   },
   "privacy": {
     "mobileTitle": "Súkromie účtu",
@@ -1443,7 +1499,22 @@
     "verifyEmailSent": "Skontroluj svoj email a klikni na verifikačný odkaz.",
     "verifyEmailError": "Verifikačný email sa nepodarilo odoslať. Skúste to znova.",
     "verifyEmailResend": "Odoslať znova",
-    "verifyEmailResendIn": "Odoslať znova za {seconds} s"
+    "verifyEmailResendIn": "Odoslať znova za {seconds} s",
+    "nameBusiness": "Meno / Názov",
+    "bioBusiness": "Bio / O nás",
+    "locationBusiness": "Lokalita / Sídlo",
+    "icoLabel": "IČO",
+    "addIco": "Pridať IČO",
+    "addEmail": "Pridať email",
+    "enterFullName": "Zadajte svoje meno a priezvisko",
+    "contactEmailHelp": "Zadajte kontaktný email pre vašu firmu alebo organizáciu.",
+    "icoHelp": "Zadajte svoje IČO (Identifikačné číslo organizácie). Musí mať 8 až 14 číslic.",
+    "businessEmailPlaceholder": "kontakt@firma.sk",
+    "photoSelectImage": "Prosím vyber obrázok (JPG, PNG, GIF)",
+    "websitesTitle": "Odkazy",
+    "sectionsAria": "Sekcie profilu",
+    "saveFailed": "Nepodarilo sa uložiť.",
+    "flipCard": "Otočiť"
   },
   "notifications": {
     "comments": "Komentáre",
@@ -4540,7 +4611,16 @@
     "title": "Recenzie",
     "shortDescription": "Krátky popis",
     "submit": "Pridať",
-    "viewOwnerResponse": "Zobraziť odpoveď majiteľa"
+    "viewOwnerResponse": "Zobraziť odpoveď majiteľa",
+    "selectRatingRequired": "Prosím, vyber hodnotenie (hviezdičky).",
+    "offerIdMissing": "Chýba ID ponuky",
+    "ownerResponseSaveFailed": "Chyba pri ukladaní.",
+    "starsAria": {
+      "one": "{{count}} hviezdička",
+      "few": "{{count}} hviezdičky",
+      "many": "{{count}} hviezdičky",
+      "other": "{{count}} hviezdičiek"
+    }
   },
   "feed": {
     "reply": "Odpovedať",
@@ -4693,5 +4773,11 @@
     "description": "Aplikáciu sa nepodarilo zobraziť. Skúste ju načítať znova. Ak problém pretrváva, skúste to neskôr.",
     "reload": "Načítať znova",
     "home": "Domov"
+  },
+  "errorBoundary": {
+    "title": "Oops! Niečo sa pokazilo",
+    "description": "Došlo k neočakávanej chybe. Skúste obnoviť stránku alebo sa vráťte na hlavnú stránku.",
+    "technicalDetails": "Technické detaily (len pre vývojárov)",
+    "retry": "Skúsiť znovu"
   }
 }

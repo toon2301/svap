@@ -32,7 +32,7 @@ const baseProps = (overrides: Partial<AddReviewModalProps> = {}): AddReviewModal
 
 /** Hodnotenie štyrmi hviezdičkami (v jsdom je šírka prvku 0, takže klepnutie dá celú hviezdičku). */
 const rate = (stars: number) => {
-  fireEvent.click(screen.getByRole('button', { name: `${stars} ${stars === 1 ? 'hviezdička' : 'hviezdičky'}` }));
+  fireEvent.click(screen.getByRole('button', { name: `${stars} ${stars === 1 ? 'hviezdička' : stars < 5 ? 'hviezdičky' : 'hviezdičiek'}` }));
 };
 
 const prosInput = () => screen.getByPlaceholderText(PROS_PLACEHOLDER);

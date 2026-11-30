@@ -1,6 +1,6 @@
 # K66: dokončenie mapovania nálezu 176 (katalóg zručností a slovenské literály mimo `t()`)
 
-Doplnok k `K63_vysledok.md` (skupina B) z dávky K66 (28. 11. 2026, agent). Pri tomto mapovaní sa kód nemenil (kód mení až oprava v ďalších commitoch vetvy K66). Skripty bežali nad `frontend/messages/*.json` a nad zdrojmi `frontend/src` (parser TypeScriptu) v kópii mimo repozitára. Značky: **[S]** zmerané skriptom, **[Ú]** úsudok agenta (rodený hovorca ho má skontrolovať). Nahrádza dve miesta, ktoré K63 označila ako neúplné: vzorku katalógu (príloha 3 v K63) a horný odhad 215 literálov mimo `t()`.
+Doplnok k `K63_vysledok.md` (skupina B) z dávky K66 (28. 11. 2026, agent). Pri tomto mapovaní sa kód nemenil (kód mení až oprava v ďalších commitoch vetvy K66; preklady na kontrolu rodeným hovorcom sú v `K66_preklady_katalog.md`). Skripty bežali nad `frontend/messages/*.json` a nad zdrojmi `frontend/src` (parser TypeScriptu) v kópii mimo repozitára. Značky: **[S]** zmerané skriptom, **[Ú]** úsudok agenta (rodený hovorca ho má skontrolovať). Nahrádza dve miesta, ktoré K63 označila ako neúplné: vzorku katalógu (príloha 3 v K63) a horný odhad 215 literálov mimo `t()`.
 
 ## 1. Katalóg zručností: úplné roztriedenie všetkých zhôd so slovenčinou
 

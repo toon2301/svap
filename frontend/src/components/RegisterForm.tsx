@@ -251,7 +251,7 @@ export default function RegisterForm() {
               <a href="#" className="hover:text-purple-800 dark:hover:text-purple-400 transition-colors">{t('footer.cookies', 'Cookies')}</a>
             </div>
             <div className="mt-8 border-t border-gray-200 dark:border-gray-800 pt-6 text-center text-small text-gray-500 dark:text-gray-400">
-              © 2024 Svaply. Všetky práva vyhradené.
+              {t('footer.allRightsReserved', '© 2024 Svaply. Všetky práva vyhradené.')}
             </div>
           </div>
       </motion.footer>

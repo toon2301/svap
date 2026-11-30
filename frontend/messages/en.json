@@ -234,7 +234,20 @@
     "favorites": "Favorites",
     "requests": "Requests",
     "notifications": "Notifications",
-    "watches": "Watches"
+    "watches": "Watches",
+    "mobileSearch": "Search",
+    "newMessagesAria": {
+      "one": "{{count}} new message",
+      "few": "{{count}} new messages",
+      "many": "{{count}} new messages",
+      "other": "{{count}} new messages"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} new request",
+      "few": "{{count}} new requests",
+      "many": "{{count}} new requests",
+      "other": "{{count}} new requests"
+    }
   },
   "homepage": {
     "welcome": "Welcome to",
@@ -605,7 +618,20 @@
     "userProfileLoading": "Loading user profile...",
     "userProfileNotFound": "Failed to load user profile.",
     "userProfileRateLimited": "Too many requests while loading profile. Please try again shortly.",
-    "pageTitle": "Search"
+    "pageTitle": "Search",
+    "tabAll": "All",
+    "tabPeople": "People",
+    "tabOffers": "Offers",
+    "showMorePeople": "Show more people",
+    "showMoreOffers": "Show more offers",
+    "noOffers": "No offers.",
+    "noUsers": "No users.",
+    "loadFailed": "Could not load the results.",
+    "viewAll": "Show all",
+    "chipRating": "Rating {{value}}+",
+    "chipPriceMin": "Min price {{value}}€",
+    "chipPriceMax": "Max price {{value}}€",
+    "removeFilter": "Remove filter {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "The card is saved, but the list could not be refreshed. Reload the page.",
@@ -816,7 +842,8 @@
     "edit": "Edit",
     "likes": "Likes",
     "message": "Message",
-    "ratings": "Ratings"
+    "ratings": "Ratings",
+    "removeTagAria": "Remove tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Skills Exchange Platform",
@@ -1113,7 +1140,35 @@
     "popupBlocked": "Popup blocker is blocking Google login",
     "verificationResendError": "Error sending verification email",
     "accountLocked": "Your account is temporarily locked. Please try again later.",
-    "tooManyRequests": "Too many attempts. Please try again shortly."
+    "tooManyRequests": "Too many attempts. Please try again shortly.",
+    "resetValidating": "Verifying token...",
+    "resetTokenInvalid": "The token is invalid or has expired",
+    "resetTokenVerifyFailed": "Error while verifying the token",
+    "resetInvalidLink": "Invalid link",
+    "resetRequestNewLink": "Request a new link",
+    "resetSuccessTitle": "Password changed successfully!",
+    "resetSuccessMessage": "Your password has been changed successfully. You will be redirected to the login page.",
+    "resetTitle": "Change password",
+    "resetSubtitle": "Enter a new password for your account",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "Enter a new password",
+    "confirmNewPasswordPlaceholder": "Confirm the new password",
+    "resetSubmitting": "Changing password...",
+    "resetSubmit": "Change password",
+    "passwordComplexity": "The password must contain an uppercase letter, a lowercase letter and a digit",
+    "resetFailed": "Error while changing the password",
+    "resetFailedTryAgain": "Error while changing the password. Please try again.",
+    "verifyLoading": "Verifying email...",
+    "verifyMissingToken": "The verification token is missing",
+    "verifySuccessRedirect": "Email verified successfully! Redirecting to the dashboard...",
+    "verifySuccess": "Email verified successfully!",
+    "verifyFailedTitle": "Verification error",
+    "verifyFailed": "Could not verify the email",
+    "verifySuccessBody": "Your email has been verified. You can now log in to your account.",
+    "verifyRegisterAgain": "Register again",
+    "verifyBackHome": "Back to the home page",
+    "verifyWaiting": "Please wait, verifying your email...",
+    "redirecting": "Redirecting..."
   },
   "rightSidebar": {
     "settings": "Settings",
@@ -1254,7 +1309,8 @@
     "personal": "Personal account",
     "personalDesc": "For individuals and personal use",
     "business": "Business account",
-    "businessDesc": "For companies and professional use"
+    "businessDesc": "For companies and professional use",
+    "switchButton": "Switch account type"
   },
   "privacy": {
     "mobileTitle": "Account privacy",
@@ -1443,7 +1499,22 @@
     "verifyEmailSent": "Check your email and click the verification link.",
     "verifyEmailError": "Failed to send the verification email. Please try again.",
     "verifyEmailResend": "Resend",
-    "verifyEmailResendIn": "Resend in {seconds}s"
+    "verifyEmailResendIn": "Resend in {seconds}s",
+    "nameBusiness": "Name / Company name",
+    "bioBusiness": "Bio / About us",
+    "locationBusiness": "Location / Headquarters",
+    "icoLabel": "Company ID (IČO)",
+    "addIco": "Add company ID",
+    "addEmail": "Add email",
+    "enterFullName": "Enter your first and last name",
+    "contactEmailHelp": "Enter a contact email for your company or organization.",
+    "icoHelp": "Enter your company ID (IČO, the organization identification number). It must have 8 to 14 digits.",
+    "businessEmailPlaceholder": "contact@company.com",
+    "photoSelectImage": "Please choose an image (JPG, PNG, GIF)",
+    "websitesTitle": "Links",
+    "sectionsAria": "Profile sections",
+    "saveFailed": "Could not save.",
+    "flipCard": "Flip"
   },
   "notifications": {
     "comments": "Comments",
@@ -4540,7 +4611,16 @@
     "title": "Reviews",
     "shortDescription": "Short description",
     "submit": "Add",
-    "viewOwnerResponse": "View owner response"
+    "viewOwnerResponse": "View owner response",
+    "selectRatingRequired": "Please select a rating (stars).",
+    "offerIdMissing": "The offer ID is missing",
+    "ownerResponseSaveFailed": "Error while saving.",
+    "starsAria": {
+      "one": "{{count}} star",
+      "few": "{{count}} stars",
+      "many": "{{count}} stars",
+      "other": "{{count}} stars"
+    }
   },
   "feed": {
     "reply": "Reply",
@@ -4693,5 +4773,11 @@
     "description": "The app could not be displayed. Try loading it again. If the problem persists, try again later.",
     "reload": "Reload",
     "home": "Home"
+  },
+  "errorBoundary": {
+    "title": "Oops! Something went wrong",
+    "description": "An unexpected error occurred. Try reloading the page or go back to the home page.",
+    "technicalDetails": "Technical details (developers only)",
+    "retry": "Try again"
   }
 }

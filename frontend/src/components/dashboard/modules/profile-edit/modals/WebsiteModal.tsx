@@ -90,7 +90,7 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
       </div>
       {safeAdditionalWebsites.map((additionalWebsite, index) => (
         <div key={index} className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Web {index + 2}</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.website', 'Web')} {index + 2}</label>
           <div className="flex items-center gap-2">
             <input
               type="text"

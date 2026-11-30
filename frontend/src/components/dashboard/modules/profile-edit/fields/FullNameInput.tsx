@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface FullNameInputProps {
   firstName: string;
@@ -11,6 +12,7 @@ interface FullNameInputProps {
 }
 
 export default function FullNameInput({ firstName, lastName, setFirstName, setLastName, onSave }: FullNameInputProps) {
+  const { t } = useLanguage();
   const [inputValue, setInputValue] = useState('');
 
   // Synchronizovať lokálny state s firstName a lastName
@@ -48,7 +50,7 @@ export default function FullNameInput({ firstName, lastName, setFirstName, setLa
   return (
     <div className="mb-4">
       <label htmlFor="first_name" className="block text-base font-medium text-gray-700 mb-2">
-        Meno
+        {t('profile.fullName', 'Meno')}
       </label>
       <input
         id="first_name"
@@ -67,10 +69,10 @@ export default function FullNameInput({ firstName, lastName, setFirstName, setLa
         }}
         maxLength={25}
         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-purple-300 focus:border-transparent"
-        placeholder="Zadajte svoje meno a priezvisko"
+        placeholder={t('profile.enterFullName', 'Zadajte svoje meno a priezvisko')}
       />
       <div className="mt-1 text-xs text-gray-500 text-right">
-        {inputValue.length}/25 znakov
+        {inputValue.length}/25 {t('skills.charsSuffix', 'znakov')}
       </div>
     </div>
   );

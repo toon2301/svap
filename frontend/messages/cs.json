@@ -234,7 +234,20 @@
     "favorites": "Oblíbené",
     "requests": "Žádosti",
     "notifications": "Upozornění",
-    "watches": "Sledování"
+    "watches": "Sledování",
+    "mobileSearch": "Hledat",
+    "newMessagesAria": {
+      "one": "{{count}} nová zpráva",
+      "few": "{{count}} nové zprávy",
+      "many": "{{count}} nové zprávy",
+      "other": "{{count}} nových zpráv"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} nová žádost",
+      "few": "{{count}} nové žádosti",
+      "many": "{{count}} nové žádosti",
+      "other": "{{count}} nových žádostí"
+    }
   },
   "homepage": {
     "welcome": "Vítejte na",
@@ -605,7 +618,20 @@
     "userProfileNotFound": "Profil uživatele se nepodařilo načíst.",
     "userProfileRateLimited": "Příliš mnoho požadavků při načítání profilu, zkuste to za chvíli.",
     "pageTitle": "Vyhledávání",
-    "closePanel": "Zavřít vyhledávací panel"
+    "closePanel": "Zavřít vyhledávací panel",
+    "tabAll": "Vše",
+    "tabPeople": "Lidé",
+    "tabOffers": "Nabídky",
+    "showMorePeople": "Zobrazit více lidí",
+    "showMoreOffers": "Zobrazit více nabídek",
+    "noOffers": "Žádné nabídky.",
+    "noUsers": "Žádní uživatelé.",
+    "loadFailed": "Výsledky se nepodařilo načíst.",
+    "viewAll": "Zobrazit vše",
+    "chipRating": "Hodnocení {{value}}+",
+    "chipPriceMin": "Min. cena {{value}}€",
+    "chipPriceMax": "Max. cena {{value}}€",
+    "removeFilter": "Odebrat filtr {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "Karta je uložená, ale seznam se nepodařilo obnovit. Obnov stránku.",
@@ -816,7 +842,8 @@
     "saveFailed": "Nabídku se nepodařilo uložit. Zkuste to znovu.",
     "uploadingPhotosLong": "Nahrávám fotky, může to trvat několik sekund…",
     "uploadingPhotosMayTake": "Nahrávám fotky, může to trvat několik sekund...",
-    "deletingPhotosLong": "Odstraňuji fotky…"
+    "deletingPhotosLong": "Odstraňuji fotky…",
+    "removeTagAria": "Odebrat tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Platforma pro výměnu dovedností",
@@ -1113,7 +1140,35 @@
     "popupBlocked": "Blokování vyskakovacích oken blokuje přihlášení Google",
     "verificationResendError": "Chyba při odesílání ověřovacího emailu",
     "accountLocked": "Účet je dočasně zablokován. Zkuste to později.",
-    "tooManyRequests": "Příliš mnoho pokusů. Zkuste to za chvíli."
+    "tooManyRequests": "Příliš mnoho pokusů. Zkuste to za chvíli.",
+    "resetValidating": "Ověřuji token...",
+    "resetTokenInvalid": "Token je neplatný nebo vypršel",
+    "resetTokenVerifyFailed": "Chyba při ověřování tokenu",
+    "resetInvalidLink": "Neplatný odkaz",
+    "resetRequestNewLink": "Požádat o nový odkaz",
+    "resetSuccessTitle": "Heslo bylo úspěšně změněno!",
+    "resetSuccessMessage": "Vaše heslo bylo úspěšně změněno. Budete přesměrováni na přihlašovací stránku.",
+    "resetTitle": "Změna hesla",
+    "resetSubtitle": "Zadejte nové heslo pro váš účet",
+    "newPassword": "Nové heslo",
+    "newPasswordPlaceholder": "Zadejte nové heslo",
+    "confirmNewPasswordPlaceholder": "Potvrďte nové heslo",
+    "resetSubmitting": "Měním heslo...",
+    "resetSubmit": "Změnit heslo",
+    "passwordComplexity": "Heslo musí obsahovat velké písmeno, malé písmeno a číslici",
+    "resetFailed": "Chyba při změně hesla",
+    "resetFailedTryAgain": "Chyba při změně hesla. Zkuste to znovu.",
+    "verifyLoading": "Ověřuji email...",
+    "verifyMissingToken": "Chybí ověřovací token",
+    "verifySuccessRedirect": "Email byl úspěšně ověřen! Přesměrovávám na nástěnku...",
+    "verifySuccess": "Email byl úspěšně ověřen!",
+    "verifyFailedTitle": "Chyba při ověřování",
+    "verifyFailed": "Email se nepodařilo ověřit",
+    "verifySuccessBody": "Váš email byl úspěšně ověřen. Nyní se můžete přihlásit do svého účtu.",
+    "verifyRegisterAgain": "Zaregistrovat se znovu",
+    "verifyBackHome": "Zpět na hlavní stránku",
+    "verifyWaiting": "Počkejte prosím, ověřuji váš email...",
+    "redirecting": "Přesměrovávám..."
   },
   "rightSidebar": {
     "settings": "Nastavení",
@@ -1254,7 +1309,8 @@
     "personal": "Osobní účet",
     "personalDesc": "Pro jednotlivce a osobní použití",
     "business": "Firemní účet",
-    "businessDesc": "Pro firmy a profesionální použití"
+    "businessDesc": "Pro firmy a profesionální použití",
+    "switchButton": "Přepnout typ účtu"
   },
   "privacy": {
     "mobileTitle": "Soukromí účtu",
@@ -1443,7 +1499,22 @@
     "verifyEmailSent": "Zkontroluj svůj e-mail a klikni na ověřovací odkaz.",
     "verifyEmailError": "Ověřovací e-mail se nepodařilo odeslat. Zkuste to znovu.",
     "verifyEmailResend": "Odeslat znovu",
-    "verifyEmailResendIn": "Odeslat znovu za {seconds} s"
+    "verifyEmailResendIn": "Odeslat znovu za {seconds} s",
+    "nameBusiness": "Jméno / Název",
+    "bioBusiness": "Bio / O nás",
+    "locationBusiness": "Lokalita / Sídlo",
+    "icoLabel": "IČO",
+    "addIco": "Přidat IČO",
+    "addEmail": "Přidat e-mail",
+    "enterFullName": "Zadejte své jméno a příjmení",
+    "contactEmailHelp": "Zadejte kontaktní e-mail pro vaši firmu nebo organizaci.",
+    "icoHelp": "Zadejte své IČO (identifikační číslo organizace). Musí mít 8 až 14 číslic.",
+    "businessEmailPlaceholder": "kontakt@firma.cz",
+    "photoSelectImage": "Vyberte prosím obrázek (JPG, PNG, GIF)",
+    "websitesTitle": "Odkazy",
+    "sectionsAria": "Sekce profilu",
+    "saveFailed": "Nepodařilo se uložit.",
+    "flipCard": "Otočit"
   },
   "notifications": {
     "comments": "Komentáře",
@@ -4540,7 +4611,16 @@
     "title": "Recenze",
     "shortDescription": "Krátký popis",
     "submit": "Přidat",
-    "viewOwnerResponse": "Zobrazit odpověď majitele"
+    "viewOwnerResponse": "Zobrazit odpověď majitele",
+    "selectRatingRequired": "Vyberte prosím hodnocení (hvězdičky).",
+    "offerIdMissing": "Chybí ID nabídky",
+    "ownerResponseSaveFailed": "Chyba při ukládání.",
+    "starsAria": {
+      "one": "{{count}} hvězdička",
+      "few": "{{count}} hvězdičky",
+      "many": "{{count}} hvězdičky",
+      "other": "{{count}} hvězdiček"
+    }
   },
   "feed": {
     "reply": "Odpovědět",
@@ -4693,5 +4773,11 @@
     "description": "Aplikaci se nepodařilo zobrazit. Zkuste ji načíst znovu. Pokud problém přetrvává, zkuste to později.",
     "reload": "Načíst znovu",
     "home": "Domů"
+  },
+  "errorBoundary": {
+    "title": "Jejda! Něco se pokazilo",
+    "description": "Došlo k neočekávané chybě. Zkuste stránku obnovit nebo se vraťte na hlavní stránku.",
+    "technicalDetails": "Technické podrobnosti (jen pro vývojáře)",
+    "retry": "Zkusit znovu"
   }
 }

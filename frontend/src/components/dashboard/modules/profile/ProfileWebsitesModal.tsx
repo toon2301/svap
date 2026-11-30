@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { User } from '../../../../types';
 
 interface ProfileWebsitesModalProps {
@@ -11,6 +12,7 @@ interface ProfileWebsitesModalProps {
 }
 
 export default function ProfileWebsitesModal({ open, user, onClose }: ProfileWebsitesModalProps) {
+  const { t } = useLanguage();
   if (!open) {
     return null;
   }
@@ -35,7 +37,7 @@ export default function ProfileWebsitesModal({ open, user, onClose }: ProfileWeb
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-medium text-[var(--foreground)]">Odkazy</h2>
+          <h2 className="text-lg font-medium text-[var(--foreground)]">{t('profile.websitesTitle', 'Odkazy')}</h2>
           <button
             onClick={onClose}
             className="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors"

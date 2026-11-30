@@ -2,23 +2,28 @@
 
 import React, { useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+type Translate = (key: string, fallback: string) => string;
 
 const CHIP_CONFIG: Array<{
   param: string;
-  label: (value: string) => string;
+  label: (value: string, t: Translate) => string;
 }> = [
-  { param: 'rating', label: (v) => `Rating ${v}+` },
-  { param: 'price_min', label: (v) => `Min cena ${v}€` },
-  { param: 'price_max', label: (v) => `Max cena ${v}€` },
+  { param: 'rating', label: (v, t) => t('search.chipRating', 'Hodnotenie {{value}}+').replace('{{value}}', () => v) },
+  { param: 'price_min', label: (v, t) => t('search.chipPriceMin', 'Min cena {{value}}€').replace('{{value}}', () => v) },
+  { param: 'price_max', label: (v, t) => t('search.chipPriceMax', 'Max cena {{value}}€').replace('{{value}}', () => v) },
   {
     param: 'type',
-    label: (v) => (v === 'offer' ? 'Ponuky' : v === 'seeking' ? 'Hľadám' : v),
+    label: (v, t) =>
+      v === 'offer' ? t('search.tabOffers', 'Ponuky') : v === 'seeking' ? t('search.offerTypeSeeking', 'Hľadám') : v,
   },
 ];
 
 export function FilterChips() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { t } = useLanguage();
 
   const removeParam = useCallback(
     (param: string) => {
@@ -46,7 +51,7 @@ export function FilterChips() {
   for (const { param, label } of CHIP_CONFIG) {
     const value = searchParams?.get(param) ?? null;
     if (value != null && value.trim() !== '') {
-      chips.push({ param, label: label(value.trim()) });
+      chips.push({ param, label: label(value.trim(), t) });
     }
   }
 
@@ -66,7 +71,7 @@ export function FilterChips() {
           <button
             type="button"
             onClick={() => removeParam(param)}
-            aria-label={`Odstrániť filter ${label}`}
+            aria-label={t('search.removeFilter', 'Odstrániť filter {{label}}').replace('{{label}}', () => label)}
             className="p-0.5 rounded hover:bg-purple-200 dark:hover:bg-purple-800/60 transition-colors"
           >
             ✕
@@ -78,7 +83,7 @@ export function FilterChips() {
         onClick={clearAllFilters}
         className="flex-shrink-0 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors"
       >
-        Clear filters
+        {t('search.clearFilters', 'Vymazať filtre')}
       </button>
     </div>
   );

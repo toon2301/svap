@@ -153,16 +153,16 @@ FRONTA = [
          caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
                    'kto píše kód určí majiteľ (R76)')),
     dict(n='176', davka='K32',
-         co='Preklady: zostávajú kroky 4 a 5 plánu (pevné slovenské texty v JSX a mimo JSX po oblastiach, vrátane nálezu 175 a '
-            'APP-03); kroky 1 až 3, 6 a 7 sú hotové vo vetve K66 (časť B).',
-         preco='JASNÉ (po odpovedi majiteľa R85 z 29. 11. 2026: maďarský pojem „Kérések“; výnimky z pravidla 500 riadkov pre šesť '
-               'súborov (`app/search/page.tsx`, `RequestsDesktop.tsx`, `RequestsMobile.tsx`, `OfferReviewsView.tsx`, '
-               '`OfferReviewsMobile.tsx` a `ProfileModule.tsx`) výhradne v rámci nálezu 176, s testami a s evidenciou počtu riadkov; '
-               'všetkých 245 prekladov katalógu pred spustením a preverenie 100 pevných textov mimo JSX; chybové hlášky zo servera sú '
-               'samostatný nález 385). Hotové v K66 (časť B): krok 1 (maďarský pojem), 2 (kontrola kvality prekladov v CI), 3 (nález '
-               '382), 6 (preklady mimo katalógu: cs 143, pl 110, en 21, de 3, hu 64 hodnôt) a 7 (katalóg: de 217, pl 22, en 8, hu 6 '
-               'hodnôt). Ostáva: kroky 4 a 5 (105 JSX miest a 100 pevných textov mimo JSX po oblastiach, s nálezom 175 a APP-03; plán '
-               'je v texte nálezov 176, 175 a APP-03). Veľká práca (L), po oblastiach, každá s novým súborom testov.'),
+         co='Preklady: zvyšok po vetve K66 (7 pevných slovenských textov v štyroch súboroch nad 500 riadkov a kontrola prekladov '
+            'rodenými hovorcami; päť hodnôt s iným významom je už zosúladených, R89 čaká len na potvrdenie).',
+         preco='NEJASNÉ (hlavná časť je hotová vo vetve K66: časť B je zlúčená v PR #349, časť C čaká na zlúčenie; kontrola kvality '
+               'prekladov v CI, preklady všetkých jazykov mimo katalógu aj katalóg (253 hodnôt), pevné texty v piatich oblastiach, '
+               'nálezy 175 a 382; podrobnosti v doplnku k 176 a v `karty/K66_dopad_e2e.md`). Ostáva zvyšok z doplnku (OSTÁVA a až e): '
+               'čaká na R88 (výnimka pre štyri súbory so 7 textami) a na potvrdenie R89 (päť hodnôt s iným významom: texty sú '
+               'zosúladené so slovenčinou už v PR #349, v kole 2 kontroly), potom kontrola prekladov rodenými hovorcami '
+               '(`karty/K66_preklady_katalog.md`). Veľkosť S po odpovediach.',
+         caka=('majiteľ', 'rozhodnutie R88 (výnimka pre štyri súbory so 7 textami) a potvrdenie R89 (päť hodnôt s iným významom je '
+                   'zosúladených v PR #349); potom kontrola prekladov rodenými hovorcami')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',

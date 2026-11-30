@@ -179,7 +179,7 @@ export function SearchOffersTab({
                   <div key={offer.id} className="relative group">
                     <div className="rounded-2xl overflow-visible border border-gray-200 dark:border-gray-800 bg-white/70 dark:bg-[#0f0f10] shadow-sm hover:shadow transition-shadow">
                       <SearchOfferCardAuthorHeader
-                        displayName={ownerDisplayName || 'Používateľ'}
+                        displayName={ownerDisplayName || t('requests.userFallback', 'Používateľ')}
                         avatarUrl={ext.owner_avatar_url}
                         ownerUserType={ext.owner_user_type}
                         onProfileClick={() => identifier && openUserProfileFromSearch(router, identifier)}

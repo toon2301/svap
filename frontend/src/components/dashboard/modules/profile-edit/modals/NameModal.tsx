@@ -169,7 +169,7 @@ export default function NameModal({ isOpen, firstName, lastName, originalFirstNa
           placeholder={t('profile.enterName', 'Zadajte svoje meno a priezvisko')}
         />
         <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 text-right">
-          {inputValue.length}/25 znakov
+          {inputValue.length}/25 {t('skills.charsSuffix', 'znakov')}
         </div>
       </div>
       <div className="mt-3">

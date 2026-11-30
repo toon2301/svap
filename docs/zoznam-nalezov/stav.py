@@ -6,20 +6,26 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='29. 11. 2026',
-    kod='`main` `fc66a41f` (po PR #347: K65, nález 381 a začiatok skúšky nového postupu; PR #346 je K64, zápis K62 a K63 do '
-        'zoznamu, len zoznam; PR #345 je pomocný skript zapis.py, postup `POSTUP.md` a testy, len zoznam a nástroje; PR #344 je '
-        'K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód aplikácie je od PR #343 (merge `38971af9`: K62, nález 380: '
-        'panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: oprava A, '
-        'nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a výber podoby), PR #338 (merge '
-        '`50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka detailu na iPhone), PR #333 '
-        '(merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a časť 362) a PR #330 '
-        '(merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 (merge `6c1099d6`: '
-        'kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, nález 373); PR #348 '
-        'je vetva K66 (kolo 2 skúšky nového postupu: zlúčenie K65, opravy 383 a 384 v kóde aplikácie (názov podkategórie v '
-        'jazyku rozhrania: `sk.json`, pomocník `offerCatalogLabels.ts` a osem komponentov), mapovanie 176, rozhodnutia R85 a '
-        'R87 a nový nález 385; vetva mení kód aplikácie a súbory prekladov, nie je len zoznam; čaká na zlúčenie a ručný test), '
-        'PR #347 je vetva K65 (kolo 1 skúšky: nález 381, premenovanie komponentu `FeedKeyboardDiagnostics` na '
+    datum='30. 11. 2026',
+    kod='`main` `39010437` (po PR #349: K66-B, časť vetvy K66 s nálezmi 383, 384 a 382, prekladmi do piatich jazykov v '
+        '`messages/*.json`, kontrolou kvality prekladov v CI a nálezom 385; PR #347 je K65, nález 381 a začiatok skúšky nového '
+        'postupu; PR #346 je K64, zápis K62 a K63 do zoznamu, len zoznam; PR #345 je pomocný skript zapis.py, postup '
+        '`POSTUP.md` a testy, len zoznam a nástroje; PR #344 je K63, mapovanie lajkujúcich a prekladov, len dokumenty; kód '
+        'aplikácie je od PR #349 (merge `39010437`: K66-B, nálezy 383, 384 a 382 a preklady), PR #343 (merge `38971af9`: K62, '
+        'nález 380: panel upozornení a Správy so Štatistikami na stránke výsledkov vyhľadávania), PR #340 (merge `1c5d0cdd`: '
+        'oprava A, nálezy 360, 13 a 70), PR #339 (merge `74f8bdcf`: obrazovka detailu pre mobil, hostiteľ a výber podoby), PR '
+        '#338 (merge `50ef3a74`: K61, nálezy 371, 91 a 378), PR #335 (merge `2384db22`: nález 362, obrazovka detailu na '
+        'iPhone), PR #333 (merge `029e65c1`: kolo 3c, nálezy 370 a 375 až 377), PR #332 (merge `8cced7e5`: K59, nález 361 a '
+        'časť 362) a PR #330 (merge `a358303a`: kolo 3b redizajnu komentárov, pole na komentár a odpoveď na mobile) a PR #329 '
+        '(merge `6c1099d6`: kolo 3a redizajnu komentárov, nálezy 343 a 369) a PR #328 (merge `f0d4e355`: počty riadkov „Viac“, '
+        'nález 373); PR #350 je vetva K66-C (kolo 2 skúšky nového postupu, zvyšok vetvy K66 zlúčený s `main` po PR #349: oprava '
+        '175 v kóde aplikácie a zvyšok 176: pevné slovenské texty v 48 súboroch kódu s 28 novými súbormi testov, spoločný '
+        'pomocník `lib/pluralLabel.ts` a rozhodnutia R88 a R89; vetva mení kód aplikácie a súbory prekladov, nie je len zoznam; '
+        'čaká na zlúčenie a ručný test), PR #349 je vetva K66-B (časť vetvy K66: zlúčenie K65, opravy 383, 384 a 382 v kóde '
+        'aplikácie a veľká časť 176: preklady do piatich jazykov a kontrola kvality prekladov v CI (`deploy.yml`), rozhodnutia '
+        'R85 a R87 a nový nález 385; vetva menila kód aplikácie, súbory prekladov a CI; merge `39010437`), PR #348 je pôvodný '
+        'PR vetvy K66 pred jej rozdelením na K66-A, K66-B a K66-C (kontrola CodeRabbitu je obmedzená na 100 súborov), PR #347 '
+        'je vetva K65 (kolo 1 skúšky: nález 381, premenovanie komponentu `FeedKeyboardDiagnostics` na '
         '`FeedKeyboardDiagnosticsPanel` a poistka názvov súborov, začiatok skúšky; správanie aplikácie sa nemení; merge '
         '`fc66a41f`), PR #346 je vetva K64 (zápis K62 a K63 do zoznamu; len zoznam; merge `0ebd8ff5`), PR #345 je vetva 215 '
         '(pomocný skript zapis.py, postup pre dvoch agentov a testy; len zoznam a nástroje, kód aplikácie sa nemení; merge '
@@ -42,6 +48,57 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('30. 11. 2026',
+      'Kontrola CodeRabbitu k PR #350 (vetva K66-C, stav vetvy `2361b3bd`): štyri pripomienky (všetky Minor), všetky '
+      'oprávnené (overené voči kódu vo vetve K66-C). (1) MANUÁL: krok 13 odkazoval na body označené (HU), no po poslednej '
+      'úprave kroku 13 (odstránenie odrážok, ktoré duplikovali krok 12) v ňom žiadne nezostalo, takže by majiteľ neoveril '
+      'žiadny nový maďarský text; chyba bola v mojom poslednom commite k manuálu. Označenia (PL) a (HU) pribudli k odrážkam '
+      'Hľadanie a Recenzie a Spolupráce (úprava je posledný commit). (2) KÓD: `ResetPasswordClient.tsx` ukladal do stavu už '
+      'preložené validačné chyby, takže po zmene jazyka (na verejnej stránke ho môže zmeniť až zistenie podľa IP adresy) '
+      'zostali v pôvodnom jazyku; teraz sú v stave kódy a text sa prekladá pri vykresľovaní, hláška zo servera ostáva bez '
+      'zmeny a netextová hláška zo servera sa už nepokladá za text chyby (predtým by React padol na objekte). Nový súbor '
+      'testov `ResetPasswordClient.languageSwitch.test.tsx` (8 testov), 10 zásahov zachytených. (3) TEST: test zmeny jazyka v '
+      '`ErrorBoundary.translations.test.tsx` vytváral pri `rerender` nový element, takže nerozlíšil preloženie existujúcej '
+      'chybovej stránky od nového zachytenia chyby; overené, že pôvodný test pri zásahu, ktorý chybovú stránku po zmene '
+      'jazyka neprekreslí, prešiel 13 z 13. Nový test používa ten istý element a počíta vykreslenia `Bomb` (po zmene jazyka '
+      'sa nezvýšia), zásah zachytí. (4) KÓD: `PhotoUpload.tsx` ukladal preložený text chyby; teraz je v stave typ chyby a '
+      'preklad sa robí pri vykresľovaní; 12 nových testov v existujúcom `profileFieldsTexts.translations.test.tsx` (zmena zo '
+      'slovenčiny na každý z piatich jazykov), 6 zásahov zachytených. Rovnaký vzor (preložený text uložený v stave) majú aj '
+      'okná `AddReviewModalDesktop.tsx` a `AddReviewModalMobile.tsx` (po 2 miestach), `OwnerResponseModal.tsx` (3) a '
+      '`TagsSection.tsx` (3); stav je tam viazaný na otvorené okno, počas ktorého sa jazyk zmeniť nedá, preto sa nemenili a '
+      'sú nahlásené majiteľovi. Čísla v hlavičke sú opravené: PR #350 mení 48 súborov kódu a pridáva 28 súborov testov '
+      '(predtým tam boli čísla celej vetvy K66). PR #350 má 99 súborov (limit kontroly CodeRabbitu je 100), preto sú nové '
+      'testy v existujúcich súboroch a pribudol jediný nový súbor. Zápis cez skript: `zmena` (kód 0); nové číslo nálezu ani '
+      'rozhodnutia nevzniklo. Dopad na E2E: žiadny (`ResetPasswordClient`, `PhotoUpload` ani `ErrorBoundary` E2E nehľadá, '
+      '`reset-password-colors.spec.ts` overuje len nadpis a farby polí).'),
+    ('29. 11. 2026',
+      'Aktualizácia vetvy K66-C (PR #350) podľa `main` po zlúčení PR #349 (K66-B; merge `39010437`, 29. 11. 2026 o 20:27, '
+      'zlúčil majiteľ) na pokyn majiteľa: `git merge origin/main` do K66-C bez rebase a bez force; nová vetva ani PR sa '
+      'nezakladali a do `main` sa nič nezlučovalo. (1) KONFLIKTY (10 súborov): preklady cs, pl a hu (hodnoty ôsmich '
+      'zosúladených hlášok z K66-B a nový kľúč `removeTagAria` z K66-C; trojcestné porovnanie všetkých 4 513 kľúčov v '
+      'šiestich jazykoch: 0 rozdielov a 0 hodnotových konfliktov), `experienceYears.ts`, `stav.py`, `fronta.py`, '
+      '`zaznamy_hotove_01.py`, `K66_katalog.md`, `dymovy_test.md` a generovaný `ZOZNAM.md` (znova vygenerovaný). Dva súbory, '
+      'ktoré zmenili obe strany (`polozky_nove.py`, `zaznamy_nove_01.py`), sa zlúčili bez konfliktu a ich obsah sa '
+      'skontroloval. (2) SEMANTICKÝ KONFLIKT bez textového: oprava slovenského záložného textu praxe z K66-B bola v '
+      'samostatnej implementácii `experienceYears.ts`, no vo vetve K66-C je pomocník zovšeobecnený (`lib/pluralLabel.ts`) a '
+      'mal tú istú chybu aj pre popisy hviezdičiek v okne recenzie a odznaky na spodnej navigácii (poľské 22 dalo „22 veci“, '
+      'anglické 2 „2 vecí“). Oprava je teraz v spoločnom pomocníkovi (zmena jedného riadku) a stráži ju 139 nových testov so '
+      'slovenskými popismi v existujúcom `lib/__tests__/pluralLabel.test.ts` (bez nového súboru, takže PR #350 má 98 súborov, '
+      'nie 100); 6 zásahov do `pluralLabel.ts` zachytených a pôvodná chyba zhodí aj 14 testov z K66-B. (3) ZOZNAM: záznam 382 '
+      'je spojený z častí B a C; záznamy 382 a 175 sú bez čísla PR (číslo doplní `zlucene --pr`; PR #348 bol pôvodný PR celej '
+      'vetvy K66, po rozdelení vetvy pribudli PR #349 a #350); fronta 176 je po zlúčení časti B; rozhodnutie R89 (päť hodnôt '
+      's iným významom v cs a pl) je prekonané, lebo K66-B zosúladilo osem hlášok v cs, pl a hu (aj tri dlhšie texty, ktoré '
+      'R89 odporúčalo ponechať): text R89 je doplnený o aktualizáciu a rozhodnutie ostáva bez odpovede (čaká na potvrdenie '
+      'majiteľa, odpoveď sa za majiteľa nezapisuje); doplnok k 176, hlavička (`kod`) a poradie záznamov denníka sú '
+      'aktualizované. Zlúčenie PR #349 sa v zozname nezapísalo príkazom `zlucene`: ten pracuje po dávke (K66) a vo vetve '
+      'K66-C ostáva nezlúčená časť; zapíše sa pri zlúčení PR #350. (4) DÔKAZ, ŽE SA NIČ NESTRATILO: skript porovnal všetky '
+      'riadky pridané časťou B (489 v 21 súboroch) a časťou C (5 347 v 97 súboroch) s výsledkom; riadky, ktoré tam nie sú '
+      'doslova, sú úmyselné nahradenia pri riešení konfliktov (záznamy a fronta v zozname, veta v `K66_katalog.md`, krok 12 '
+      'manuálu, tvar JSON a opravená implementácia v `experienceYears.ts` a `pluralLabel.ts`), a riadok odstránený jednou '
+      'stranou sa nevrátil. RUČNE (skript to nevie): riešenie konfliktov v zdrojoch zoznamu, doplnok k 176 '
+      '(`polozky_nove.py`) a doplnok k R89 (`zaznamy_rozhodnutia_01.py`). Manuál ručných testov: krok 13 sa upravuje v '
+      'samostatnom poslednom commite. Dopad na E2E: bez zmeny oproti `karty/K66_dopad_e2e.md` (osem zosúladených hlášok E2E '
+      'nehľadá; overené čítaním `frontend/e2e/**`).'),
     ('29. 11. 2026',
       'Druhé kolo opráv podľa CodeRabbitu k PR #349 (vetva K66-B, časť vetvy K66; stav vetvy `d7b27051`): dve nové '
       'pripomienky k `ZOZNAM.md` a dôkladná kontrola vlastnej práce. (1) Riadok 900, veta v časti 7 o značke ručného testu: '
@@ -82,6 +139,27 @@ ZMENY = [
       'novým súborom testov a so zásahmi do kódu (9 zásahov, všetky zachytené). Manuál ručných testov: nová odrážka o dĺžke '
       'praxe v kroku 12. Zápis cez skript skončil kódom 0 pri všetkých príkazoch; nové číslo nálezu ani rozhodnutia '
       'nevzniklo.'),
+    ('29. 11. 2026',
+      'Vetva K66 (pokračovanie kola 2 skúšky po odpovediach majiteľa na R85 z 29. 11. 2026; PR #348). (1) KÓD (každý krok '
+      'samostatné commity s novým súborom testov a so zásahmi do kódu, ktoré testy zachytili; vyše 240 zásahov): nález 176 po '
+      'krokoch (maďarský názov „Kérések“, kontrola kvality prekladov a jej zapnutie v CI, preklady mimo katalógu v piatich '
+      'jazykoch, preklad katalógu v štyroch jazykoch, pevné texty v piatich oblastiach), nález 382 (kľúče s bodkou) a nález '
+      '175 (hlášky v Spoluprácach), s výnimkami R85 (ii) a počtami riadkov v commitoch. Pri kontrole vlastnej práce sa '
+      'opravila aj chyba z oblasti hľadania: štítky filtrov dosadzovali hodnotu z adresy textovou náhradou, takže hodnota so '
+      'znakmi `$` sa zobrazila zle (oprava vo `FilterChips.tsx` s testom). Celý Jest, `tsc`, ESLint na zmenených súboroch '
+      '(žiadne nové hlásenia) a tri kontroly prekladov prešli. (2) ZÁPIS CEZ SKRIPT (všetky s kódom 0): `hotove` pre 382 a '
+      '175 (obe čakajú na zlúčenie a ručný test; skript ich sám odstránil z fronty a z vlny), `rozhodnutie` pre R88 (výnimka '
+      'z pravidla 500 riadkov pre štyri súbory so siedmimi pevnými textami) a R89 (päť hodnôt v češtine a poľštine s iným '
+      'významom než slovenský originál), `fronta odstran` a `fronta pridaj` pre 176 (čaká na R88 a R89) a `zmena`. RUČNE '
+      '(skript to nevie): doplnok k nálezu 176 (`polozky_nove.py`, pole `note`; po úprave `build.py`), karty '
+      '(`karty/K66_katalog.md` oprava vety, nové `karty/K66_preklady_katalog.md` s prekladmi na kontrolu rodeným hovorcom a '
+      '`karty/K66_dopad_e2e.md`) a krok 13 v manuáli ručných testov. Nález 176 ostáva otvorený (OSTÁVA a až e v jeho '
+      'doplnku). (3) POZOROVANIA K SKÚŠKE (POSTUP, časť 10): zo `stav` bolo všetko potrebné bez doplňujúcej otázky; čísla sa '
+      'neopakovali (ďalšie voľné: nález 386, rozhodnutie R90, dávka K67); nedostatok postupu: doplnok k otvorenému nálezu '
+      'nemá príkaz v skripte a robí sa úpravou `polozky_nove.py`. (4) DOPAD NA E2E: ÁNO, podmienený '
+      '(`karty/K66_dopad_e2e.md`): `offer-card-translations.spec.ts` a `offer-card-review-translations.spec.ts` hľadajú '
+      '„Otočiť“ a „Pridať recenziu“ aj v iných jazykoch než sk, a `reset-password-colors.spec.ts` otvára stránku zmeny hesla '
+      'bez uloženého jazyka; ostatné špecifikácie bežia v slovenčine.'),
     ('29. 11. 2026',
       'Oprava podľa CodeRabbitu k PR #348 (vetva K66), nález je oprávnený: hlavička zoznamu (pole `kod`) uvádzala o vetve K66 '
       '„len zoznam, kód aplikácie sa nemení“, hoci vetva od commitov nálezov 383 a 384 mení kód aplikácie (23 súborov vo '
@@ -1127,7 +1205,7 @@ PORADIE = [
          co='175, 176, 204, APP-03 a 186 (R2: všetkých šesť jazykov pred štartom; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer), 348 (osirotená recenzia '
             'neaktívneho hodnoteného používateľa) a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026).',
-         polozky=['175', '176', '204', 'APP-03', '186', '347', '348', '349']),
+         polozky=['176', '204', 'APP-03', '186', '347', '348', '349']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '
             '(diagnostiku 180 možno začať už teraz)',

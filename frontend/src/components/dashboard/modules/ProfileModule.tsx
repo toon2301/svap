@@ -323,11 +323,11 @@ export default function ProfileModule({
       const err = e as { response?: { data?: { validation_errors?: Record<string, string[]>; details?: Record<string, string[]> } } };
       const details = err?.response?.data?.validation_errors ?? err?.response?.data?.details;
       const firstMsg = details && Object.values(details).flat().find((m): m is string => typeof m === 'string');
-      toast.error(firstMsg || 'Nepodarilo sa uložiť.');
+      toast.error(firstMsg || t('profile.saveFailed', 'Nepodarilo sa uložiť.'));
     } finally {
       endAction(actionId);
     }
-  }, [editableUser, onUserUpdate, onEditCancel, beginAction, endAction, isActionActive, mergeUserIfChanged, onboarding]);
+  }, [editableUser, onUserUpdate, onEditCancel, beginAction, endAction, isActionActive, mergeUserIfChanged, onboarding, t]);
 
   const handleCancel = useCallback(() => {
     onEditCancel?.();
@@ -465,7 +465,7 @@ export default function ProfileModule({
         avatarErrors?.[0] ||
         data?.message ||
         data?.error ||
-        'Nepodarilo sa odstrániť fotku. Skúste znova.';
+        t('profile.photoRemovedError', 'Nepodarilo sa odstrániť fotku. Skúste znova.');
       toast.error(message);
     } finally {
       endAction(actionId);

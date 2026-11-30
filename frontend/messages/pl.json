@@ -234,7 +234,20 @@
     "favorites": "Ulubione",
     "requests": "Prośby",
     "notifications": "Powiadomienia",
-    "watches": "Obserwowane"
+    "watches": "Obserwowane",
+    "mobileSearch": "Szukaj",
+    "newMessagesAria": {
+      "one": "{{count}} nowa wiadomość",
+      "few": "{{count}} nowe wiadomości",
+      "many": "{{count}} nowych wiadomości",
+      "other": "{{count}} nowej wiadomości"
+    },
+    "newRequestsAria": {
+      "one": "{{count}} nowa prośba",
+      "few": "{{count}} nowe prośby",
+      "many": "{{count}} nowych próśb",
+      "other": "{{count}} nowej prośby"
+    }
   },
   "homepage": {
     "welcome": "Witaj w",
@@ -605,7 +618,20 @@
     "userProfileNotFound": "Nie udało się załadować profilu użytkownika.",
     "userProfileRateLimited": "Zbyt wiele żądań podczas ładowania profilu, spróbuj za chwilę.",
     "pageTitle": "Wyszukiwanie",
-    "closePanel": "Zamknij panel wyszukiwania"
+    "closePanel": "Zamknij panel wyszukiwania",
+    "tabAll": "Wszystko",
+    "tabPeople": "Ludzie",
+    "tabOffers": "Oferty",
+    "showMorePeople": "Pokaż więcej osób",
+    "showMoreOffers": "Pokaż więcej ofert",
+    "noOffers": "Brak ofert.",
+    "noUsers": "Brak użytkowników.",
+    "loadFailed": "Nie udało się załadować wyników.",
+    "viewAll": "Pokaż wszystko",
+    "chipRating": "Ocena {{value}}+",
+    "chipPriceMin": "Min. cena {{value}}€",
+    "chipPriceMax": "Maks. cena {{value}}€",
+    "removeFilter": "Usuń filtr {{label}}"
   },
   "skills": {
     "savedButRefreshFailed": "Karta została zapisana, ale nie udało się odświeżyć listy. Odśwież stronę.",
@@ -816,7 +842,8 @@
     "saveFailed": "Nie udało się zapisać oferty. Spróbuj ponownie.",
     "uploadingPhotosLong": "Przesyłanie zdjęć może potrwać kilka sekund…",
     "uploadingPhotosMayTake": "Przesyłanie zdjęć może potrwać kilka sekund...",
-    "deletingPhotosLong": "Usuwanie zdjęć…"
+    "deletingPhotosLong": "Usuwanie zdjęć…",
+    "removeTagAria": "Usuń tag {{tag}}"
   },
   "meta": {
     "title": "Svaply - Platforma wymiany umiejętności",
@@ -1113,7 +1140,35 @@
     "popupBlocked": "Blokada wyskakujących okien blokuje logowanie Google",
     "verificationResendError": "Błąd wysyłania e-maila weryfikacyjnego",
     "accountLocked": "Konto jest tymczasowo zablokowane. Spróbuj ponownie później.",
-    "tooManyRequests": "Zbyt wiele prób. Spróbuj za chwilę."
+    "tooManyRequests": "Zbyt wiele prób. Spróbuj za chwilę.",
+    "resetValidating": "Weryfikuję token...",
+    "resetTokenInvalid": "Token jest nieprawidłowy lub wygasł",
+    "resetTokenVerifyFailed": "Błąd podczas weryfikacji tokenu",
+    "resetInvalidLink": "Nieprawidłowy link",
+    "resetRequestNewLink": "Poproś o nowy link",
+    "resetSuccessTitle": "Hasło zostało zmienione!",
+    "resetSuccessMessage": "Twoje hasło zostało zmienione. Zostaniesz przekierowany na stronę logowania.",
+    "resetTitle": "Zmiana hasła",
+    "resetSubtitle": "Wpisz nowe hasło do swojego konta",
+    "newPassword": "Nowe hasło",
+    "newPasswordPlaceholder": "Wpisz nowe hasło",
+    "confirmNewPasswordPlaceholder": "Potwierdź nowe hasło",
+    "resetSubmitting": "Zmieniam hasło...",
+    "resetSubmit": "Zmień hasło",
+    "passwordComplexity": "Hasło musi zawierać wielką literę, małą literę i cyfrę",
+    "resetFailed": "Błąd podczas zmiany hasła",
+    "resetFailedTryAgain": "Błąd podczas zmiany hasła. Spróbuj ponownie.",
+    "verifyLoading": "Weryfikuję e-mail...",
+    "verifyMissingToken": "Brak tokenu weryfikacyjnego",
+    "verifySuccessRedirect": "E-mail został zweryfikowany! Przekierowuję do panelu...",
+    "verifySuccess": "E-mail został zweryfikowany!",
+    "verifyFailedTitle": "Błąd weryfikacji",
+    "verifyFailed": "Nie udało się zweryfikować e-maila",
+    "verifySuccessBody": "Twój e-mail został zweryfikowany. Możesz teraz zalogować się na swoje konto.",
+    "verifyRegisterAgain": "Zarejestruj się ponownie",
+    "verifyBackHome": "Wróć na stronę główną",
+    "verifyWaiting": "Proszę czekać, weryfikuję Twój e-mail...",
+    "redirecting": "Przekierowuję..."
   },
   "rightSidebar": {
     "settings": "Ustawienia",
@@ -1254,7 +1309,8 @@
     "personal": "Konto osobiste",
     "personalDesc": "Dla osób prywatnych i użytku osobistego",
     "business": "Konto firmowe",
-    "businessDesc": "Dla firm i użytku profesjonalnego"
+    "businessDesc": "Dla firm i użytku profesjonalnego",
+    "switchButton": "Przełącz typ konta"
   },
   "privacy": {
     "mobileTitle": "Prywatność konta",
@@ -1443,7 +1499,22 @@
     "verifyEmailSent": "Sprawdź swój e-mail i kliknij link weryfikacyjny.",
     "verifyEmailError": "Nie udało się wysłać e-maila weryfikacyjnego. Spróbuj ponownie.",
     "verifyEmailResend": "Wyślij ponownie",
-    "verifyEmailResendIn": "Wyślij ponownie za {seconds} s"
+    "verifyEmailResendIn": "Wyślij ponownie za {seconds} s",
+    "nameBusiness": "Imię i nazwisko / Nazwa",
+    "bioBusiness": "Bio / O nas",
+    "locationBusiness": "Lokalizacja / Siedziba",
+    "icoLabel": "IČO",
+    "addIco": "Dodaj IČO",
+    "addEmail": "Dodaj e-mail",
+    "enterFullName": "Wpisz swoje imię i nazwisko",
+    "contactEmailHelp": "Wpisz e-mail kontaktowy swojej firmy lub organizacji.",
+    "icoHelp": "Wpisz swoje IČO (numer identyfikacyjny organizacji). Musi mieć od 8 do 14 cyfr.",
+    "businessEmailPlaceholder": "kontakt@firma.pl",
+    "photoSelectImage": "Wybierz obraz (JPG, PNG, GIF)",
+    "websitesTitle": "Linki",
+    "sectionsAria": "Sekcje profilu",
+    "saveFailed": "Nie udało się zapisać.",
+    "flipCard": "Obróć"
   },
   "notifications": {
     "comments": "Komentarze",
@@ -4540,7 +4611,16 @@
     "title": "Opinie",
     "shortDescription": "Krótki opis",
     "submit": "Dodaj",
-    "viewOwnerResponse": "Zobacz odpowiedź właściciela"
+    "viewOwnerResponse": "Zobacz odpowiedź właściciela",
+    "selectRatingRequired": "Wybierz ocenę (gwiazdki).",
+    "offerIdMissing": "Brak identyfikatora oferty",
+    "ownerResponseSaveFailed": "Błąd podczas zapisywania.",
+    "starsAria": {
+      "one": "{{count}} gwiazdka",
+      "few": "{{count}} gwiazdki",
+      "many": "{{count}} gwiazdek",
+      "other": "{{count}} gwiazdki"
+    }
   },
   "feed": {
     "reply": "Odpowiedz",
@@ -4693,5 +4773,11 @@
     "description": "Nie udało się wyświetlić aplikacji. Spróbuj załadować ją ponownie. Jeśli problem nie ustępuje, spróbuj później.",
     "reload": "Załaduj ponownie",
     "home": "Strona główna"
+  },
+  "errorBoundary": {
+    "title": "Ups! Coś poszło nie tak",
+    "description": "Wystąpił nieoczekiwany błąd. Spróbuj odświeżyć stronę lub wróć na stronę główną.",
+    "technicalDetails": "Szczegóły techniczne (tylko dla programistów)",
+    "retry": "Spróbuj ponownie"
   }
 }

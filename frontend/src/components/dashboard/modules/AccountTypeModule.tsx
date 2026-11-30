@@ -93,7 +93,7 @@ export default function AccountTypeModule({ accountType, setIsAccountTypeModalOp
             className="w-full flex items-center justify-between py-4 px-4 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors rounded-lg"
           >
             <div className="text-base font-medium">
-              Prepnúť typ účtu
+              {t('accountType.switchButton', 'Prepnúť typ účtu')}
             </div>
             <ChevronRightIcon className="w-5 h-5 text-gray-400 dark:text-gray-500" />
           </button>

@@ -15,33 +15,6 @@ NEW_ITEMS = [
          note='Vzácny okrajový prípad; nezasekáva sa (modul sa tu odmountuje), je to len pasca na Späť. Súbor má 692 riadkov '
               '(chránený), takže ide o jednoriadkovú zmenu `push` → `replace` + test; rieši sa spolu s balíkom 13 / 14.',
          dec=None, src='vetva 137'),
-    dict(n=175, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
-         kratko='surový „Network Error“ v hláškach v Spoluprácach (časť Obľúbené je hotová)',
-         what='Surový `error.message` z knižnice axios (napr. „Network Error“) sa ukazuje v Spoluprácach (`RequestsDesktop.tsx:636`, '
-              '`RequestsMobile.tsx:698`). Časť Obľúbené je HOTOVÁ v K7 (PR #235, zlúčené 7. 11. 2026, commit `bcf3d955`): '
-              '`getErrorMessage` vo `FavoritesModule.tsx` je nahradené `profileActionErrorMessage` zo `search/foreignProfileHelpers.ts` '
-              '(text zo servera, potom hláška o sieti, potom záložný text s diakritikou); test pokrýva 6 druhov chýb pri načítaní aj pri '
-              'odobratí z obľúbených a surová správa sa nikdy nezobrazí (pred opravou sa pri výpadku siete ukázalo „Network Error“).',
-         note='Ostáva časť v Spoluprácach: oba súbory majú nad 500 riadkov (`RequestsDesktop.tsx` 646, `RequestsMobile.tsx` 706), takže '
-              'zmena vyžaduje delenie súboru alebo výnimku od majiteľa; pomocník `profileActionErrorMessage` je pripravený. Neoverené: '
-              'či backend niekde posiela anglické `detail` texty (DRF). Záložné texty v Obľúbených bez diakritiky: nález 281. '
-              'Doplnok 28. 11. 2026 (K63, PR #344, kolega; agent ho neoveroval): ZMAPOVANÉ (`karty/K63_vysledok.md`, skupina B (d)). '
-              '`apiError.message` sa v Spoluprácach ukáže pri zlyhaní `POST` recenzie v automatickom okne po dokončení spolupráce, '
-              'keď server neposlal chybu v poliach `error`, `rating`, `pros`, `cons` ani `text`: pri výpadku siete („Network Error“), '
-              'pri 5xx a pri odpovediach len s `detail` (`RequestsDesktop.tsx:625-637`, `RequestsMobile.tsx:690-700`; okná '
-              '`AddReviewModalDesktop.tsx:140-141` a `AddReviewModalMobile.tsx:143-144`). Sonda backendu (6 scenárov krát '
-              '`Accept-Language` sk, en, cs = 18 odpovedí; bez výpisu textov): všetky texty chýb sú slovenské nezávisle od hlavičky, '
-              'anglické sú len hlášky knižnice axios. KARTA NESEDÍ: `profileActionErrorMessage` nie je správny pomocník (číta len '
-              '`error` a `detail`); správny je `getFieldErrorMessage(error, fallback)` z `lib/apiError.ts:79`, ktorý už používa '
-              '`OfferReviewsView.tsx` (oprava 336, K24) a nikdy nevracia `message` knižnice; `reviews.addReviewFailed` existuje v 6 '
-              'jazykoch. OPRAVA: v oboch `Requests*` nahradiť zloženie jedným volaním (646 a 706 r., TECH: výnimka asi 14 riadkov '
-              'alebo delenie) a v oboch oknách recenzie nahradiť slovenský literál (339 a 355 r.); nový súbor testov podľa vzoru '
-              '`OfferReviewsView.submitError.test.tsx`. Súvisí: pevná hláška „Prosím, vyber hodnotenie (hviezdičky).“ v 5 súboroch '
-              'bez kľúča (`AddReviewModalDesktop.tsx:123`, `AddReviewModalMobile.tsx:126`, `OfferReviewsView.tsx:616`, '
-              '`RequestsDesktop.tsx:603`, `RequestsMobile.tsx:677`) ide ako krok 5 plánu pri 176, bez samostatného čísla. Slovenský '
-              'text servera v iných jazykoch ostáva (kódy chýb sú samostatná práca; R85 (iv)). ČAKÁ NA MAJITEĽA: R85 (ii) výnimky z '
-              'pravidla 500 riadkov a (iv) text zo servera.',
-         dec=None, src='vetva 138, čiastočne K7'),
     dict(n=176, bucket=P, imp=S_, eff=EL, pkg='Preklady a hlášky',
          what='Zvyšné slovenské kópie v češtine a poľštine (a jedna v nemčine). V profile a vyhľadávaní je to asi 30 hodnôt v češtine a 14 v '
               'poľštine (karty ponúk „Správa“, „Cena do“, „Skrytá“, vyhľadávanie „PONÚKAM/HĽADÁM“, „Posledné vyhľadávania“, portfólio); v nemčine '
@@ -114,7 +87,42 @@ NEW_ITEMS = [
               'súbory nad 500 riadkov s pevným textom (K63: `ProfileOffersSection.tsx` 1 108 r., `ProfileOffersMobileSection.tsx` 945 '
               'r., `ProfileMobileView.tsx` 768 r., `SkillsModuleRouter.tsx` 580 r.; spolu 7 miest) výnimku NEMAJÚ: ostávajú slovenské '
               'a nahlásené. Práca na 176 beží vo vetve K66 po krokoch (každý samostatný commit): maďarský pojem, kontrola kvality '
-              'prekladov, kľúče s bodkou (382), preklady mimo katalógu po jazykoch, preklad katalógu, APP-03 a pevné texty s 175.',
+              'prekladov, kľúče s bodkou (382), preklady mimo katalógu po jazykoch, preklad katalógu, APP-03 a pevné texty s 175. '
+              'Doplnok 29. 11. 2026 (K66, agent, po dokončení prác; PR #348, neskôr rozdelený na PR #349 (časť B) a PR #350 (časť C)): '
+              'ČIASTOČNE OPRAVENÉ, nález ostáva otvorený. UROBENÉ vo '
+              'vetve K66 (samostatné commity, každý s novým súborom testov so slovenskými popismi a so zásahmi do kódu, ktoré testy '
+              'zachytili; spolu vyše 240 zásahov): (1) maďarský názov „Kérések“; (2) kontrola kvality prekladov `npm run '
+              'check:translation-quality` (`frontend/scripts/translation-quality/`: text zhodný so slovenčinou mimo výnimiek, slovenské '
+              'písmená v cudzom jazyku, zástupné znaky, kľúč s bodkou, ktorý `t()` nenájde) so zoznamom legitímne rovnakých hodnôt '
+              '`allowlist.json` (cs 454, pl 138, en 135, de 111, hu 80) a krokom v `.github/workflows/deploy.yml`; (3) nález 382; '
+              '(6) preklady mimo katalógu: cs 143 hodnôt (112 návrhov K63 a 31 opráv diakritiky, ktoré K63 neuviedlo), pl 110 (57 '
+              'slovenských kópií a 53 hodnôt bez diakritiky), en 21, de 3, hu 64 (63 hodnôt bez diakritiky a „Szűrő“); v kole 2 kontroly PR #349 sa v každom z jazykov cs, pl a hu zosúladilo '
+              's významom slovenského originálu osem hlášok (päť z R89 a tri ďalšie) a maďarský text vlastnej vymazanej správy '
+              'dostal podmet („Ön törölte az üzenetet“); (7) katalóg '
+              'zručností: de 217, pl 22, en 8, hu 6, spolu 253 hodnôt (245 z mapovania a 8 ďalších, ktoré kontrola našla: pl 7, hu 1), '
+              'uložené identifikátory sa nemenili (stráži test), preklady na kontrolu rodeným hovorcom sú v '
+              '`karty/K66_preklady_katalog.md`; (4) a (5) pevné texty v JSX a mimo JSX v piatich oblastiach (recenzie s nálezom 175, '
+              'hľadanie, navigácia a Spolupráce, úprava profilu a karty ponúk, verejné stránky a spoločné hlášky): 84 nových kľúčov vo '
+              'všetkých šiestich jazykoch (2 nepoužiteľné kľúče s bodkou zrušené), spoločný pomocník množného čísla `lib/pluralLabel.ts` '
+              '(`Intl.PluralRules`: poľské „22 gwiazdki“ a „25 gwiazdek“), 59 súborov kódu; výnimky R85 (ii) s počtami riadkov pred a po v '
+              'commitoch: `RequestsDesktop.tsx` 646 → 612, `RequestsMobile.tsx` 706 → 671, `OfferReviewsMobile.tsx` 545 → 529, '
+              '`OfferReviewsView.tsx` 683 → 682, `app/search/page.tsx` 648 → 649, `ProfileModule.tsx` 563 → 563. Zmena slovenského textu '
+              'je len na pár miestach: popis 5 a viac hviezdičiek („5 hviezdičiek“, nie „5 hviezdičky“), popisy odznakov na spodnej '
+              'navigácii („5 nových správ“, „5 nových žiadostí“), štítky filtrov „Hodnotenie 4+“, „Min cena“, „Max cena“ a „Vymazať '
+              'filtre“ (predtým po anglicky), „Skúste to znova“ namiesto „Skús to znova“ v okne recenzie a záložný „Loading...“ na '
+              'stránke zmeny hesla (teraz „Načítavam...“). OSTÁVA: (a) 7 pevných textov v štyroch súboroch nad 500 riadkov bez výnimky '
+              '(`ProfileOffersSection.tsx` 1 108 r. 3 miesta, `ProfileOffersMobileSection.tsx` 945 r. 2, `ProfileMobileView.tsx` 768 r. '
+              '1, `SkillsModuleRouter.tsx` 580 r. 1): rozhodnutie R88; (b) päť hodnôt v češtine aj poľštine s iným významom než '
+              'slovenský originál: zosúladené v PR #349 (kolo 2 kontroly), rozhodnutie R89 čaká už len na potvrdenie majiteľa; (c) kontrola prekladov rodenými hovorcami (cs, pl, en, de, hu) a štyri maďarské '
+              'hlášky v Správach so slovom „kérelmek“ (jazyková kontrola podľa R85 (i)); (d) hlášky zo servera sú slovenské vo '
+              'všetkých jazykoch (nález 385); (e) nahlásené bez opravy: anglické „Loading...“ v `Dashboard.tsx` a '
+              '`auth/callback/page.tsx`, texty v nepoužívaných súboroch (9 súborov, napr. `ProfileEditForm.tsx`, `ProfileAvatar.tsx`, '
+              '`RequestCardRow.tsx`) a v nepoužívaných hookoch (`useApi`, `useErrorHandler`, `useFormValidation`), vývojárske chyby v '
+              '`AuthContext.tsx`, `materializeUploadFiles.ts` a `requestsApi.ts`, názvy jazykov v `LanguageModule.tsx` a SEO texty v '
+              '`app/layout.tsx`. Sken slovenských literálov s diakritikou mimo `t()` (parser TypeScriptu v kópii mimo repozitára): pred '
+              '2 039 (z toho 312 mimo záložných textov v `t()`), po 2 033 (z toho 201), lebo pribudlo 105 záložných textov v `t()`; '
+              'sken nenájde texty bez diakritiky ani texty skladané za behu, tie stráži len test. Dopad na E2E: ÁNO (podmienený), '
+              'zoznam textov a špecifikácií je v `karty/K66_dopad_e2e.md`.',
          dec='ROZHODNUTIE R2', src='vetva 138'),
     dict(n=180, bucket=P, imp=S_, eff=EM, pkg='iPhone a WebSocket',
          what='Upozornenia: na iPhone sa občas preruší WebSocket (kód 1006); na diagnostiku treba logy servera.',

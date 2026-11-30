@@ -1,3 +1,5 @@
+import { pluralLabel, type PluralFallbacks } from '@/lib/pluralLabel';
+
 /** Zdieľané konštanty a typy pre modal Pridať/Upraviť recenziu (desktop + mobil) */
 
 export const MAX_CHARS = 300;
@@ -20,6 +22,19 @@ export type AddReviewModalProps = {
   } | null;
   onSubmit?: (rating: number, text: string, pros: string[], cons: string[]) => void;
 };
+
+/** Slovenský záložný text popisu hviezdičiek, ak preklad kľúča `reviews.starsAria.*` chýba. */
+const STARS_ARIA_FALLBACK: PluralFallbacks = {
+  one: '{{count}} hviezdička',
+  few: '{{count}} hviezdičky',
+  many: '{{count}} hviezdičky',
+  other: '{{count}} hviezdičiek',
+};
+
+/** Prístupný názov tlačidla hviezdičky v jazyku rozhrania so správnym tvarom slova: „1 hviezdička“, „2 hviezdičky“, „5 hviezdičiek“ (nález 176). */
+export function starsAriaLabel(t: (key: string, fallback: string) => string, locale: string | undefined, stars: number): string {
+  return pluralLabel(t, locale, 'reviews.starsAria', stars, STARS_ARIA_FALLBACK);
+}
 
 export function getInitials(name: string): string {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);

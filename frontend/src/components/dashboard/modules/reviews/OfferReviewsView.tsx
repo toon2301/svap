@@ -607,12 +607,12 @@ export default function OfferReviewsView({
         reviewToEdit={reviewToEdit}
         onSubmit={async (rating, text, pros, cons) => {
           if (offerId == null) {
-            throw new Error('Chýba ID ponuky');
+            throw new Error(t('reviews.offerIdMissing', 'Chýba ID ponuky'));
           }
           
           // Validácia ratingu
           if (rating === 0 || rating < 0 || rating > 5) {
-            throw new Error('Prosím, vyber hodnotenie (hviezdičky).');
+            throw new Error(t('reviews.selectRatingRequired', 'Prosím, vyber hodnotenie (hviezdičky).'));
           }
           
           try {
