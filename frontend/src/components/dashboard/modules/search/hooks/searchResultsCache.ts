@@ -13,6 +13,8 @@ export interface SearchCacheKeyInput {
   country: string;
   viewerLocation?: string;
   viewerDistrict?: string;
+  /** Uložené názvy katalógu doplnené k hľadanému textu (nález 386); líšia sa podľa jazyka rozhrania. */
+  catalogNames?: readonly string[];
 }
 
 type CacheEntry = { viewerId: number; results: SearchResults; savedAt: number };
@@ -38,6 +40,7 @@ export function buildSearchCacheKey(input: SearchCacheKeyInput): string | null {
     country: input.country,
     viewerLocation: input.viewerLocation ?? '',
     viewerDistrict: input.viewerDistrict ?? '',
+    ...(input.catalogNames?.length ? { catalogNames: [...input.catalogNames] } : {}),
   });
 }
 

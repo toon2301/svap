@@ -19,7 +19,11 @@ from ..models import OfferedSkill
 from ..search_visibility import searchable_user_q
 from ..services.user_blocks import exclude_blocked_users
 from ..serializers import OfferedSkillSearchSerializer
-from .search_query_builders import capped_count
+from .search_query_builders import (
+    capped_count,
+    catalog_names_q,
+    parse_catalog_search_names,
+)
 from .dashboard_views.utils import (
     _build_accent_insensitive_pattern,
     _sanitize_search_term,
@@ -95,11 +99,25 @@ def global_search_view(request):
     GET /api/auth/search/global/?q=...&users_page=1&users_page_size=24&offers_page=1&offers_page_size=8
 
     Optional params: users_page, users_page_size, offers_page, offers_page_size, include_offers (default true)
+
+    Voliteľný parameter `catalog_names` (JSON pole uložených názvov kategórií a podkategórií; nález
+    388, R92) umožní nájsť ponuku podľa prekladu názvu v jazyku rozhrania: názvy sa porovnávajú
+    presne a len s poľami `category` a `subcategory` ponúk, vyhľadávanie používateľov sa nemení.
     """
     q = (request.query_params.get("q") or "").strip()
     if len(q) > MAX_Q_LEN:
         return Response(
             {"error": f"Parameter q môže mať maximálne {MAX_Q_LEN} znakov."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        catalog_names = parse_catalog_search_names(
+            request.query_params.get("catalog_names")
+        )
+    except ValueError:
+        return Response(
+            {"error": "Invalid query parameter."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -207,7 +225,15 @@ def global_search_view(request):
                 | accent_insensitive_contains_q("description", q)
                 | Q(detailed_description__iregex=q_pattern)
                 | Q(tags__icontains=q)
+                | catalog_names_q(catalog_names)
             )
+        # Zhoda cez uložený názov katalógu sa počíta ako zhoda kategórie alebo podkategórie
+        # (jedna podmienka na pole, takže zhoda textom aj názvom neráta body dvakrát).
+        subcategory_match = Q(subcategory__iregex=q_pattern)
+        category_match = Q(category__iregex=q_pattern)
+        if catalog_names:
+            subcategory_match |= Q(subcategory__in=catalog_names)
+            category_match |= Q(category__in=catalog_names)
         offers_qs = offers_qs.annotate(
             _avg_rating=Avg("reviews__rating"),
             _reviews_count=Count("reviews", distinct=True),
@@ -215,11 +241,11 @@ def global_search_view(request):
             relevance_score=(
                 Case(When(tags__icontains=q, then=Value(3)), default=Value(0), output_field=IntegerField())
                 + Case(
-                    When(subcategory__iregex=q_pattern, then=Value(2)),
+                    When(subcategory_match, then=Value(2)),
                     default=Value(0),
                     output_field=IntegerField(),
                 )
-                + Case(When(category__iregex=q_pattern, then=Value(2)), default=Value(0), output_field=IntegerField())
+                + Case(When(category_match, then=Value(2)), default=Value(0), output_field=IntegerField())
                 + Case(
                     When(description__iregex=q_pattern, then=Value(1)),
                     default=Value(0),

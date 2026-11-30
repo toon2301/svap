@@ -91,7 +91,12 @@ DECISIONS_ZAZNAMY = [
                 'nechať po slovensky do delenia súborov (TECH)?',
          odporucanie='Schváliť. Ide o 7 riadkov; texty vidí používateľ v iných jazykoch (hláška pri nedostupnej karte ponuky, IČO v profile '
                     'na mobile), delenie štyroch veľkých súborov je podstatne väčšia práca (TECH) a výnimka by platila len pre nález 176.',
-         kedy='Pred dokončením nálezu 176 (zvyšok kroku 4 plánu); ostatné práce na 176 odpoveď nepotrebujú.'),
+         kedy='Pred dokončením nálezu 176 (zvyšok kroku 4 plánu); ostatné práce na 176 odpoveď nepotrebujú.',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje výnimku z pravidla 500 riadkov pre všetky štyri uvedené súbory '
+                '(`ProfileOffersSection.tsx`, `ProfileOffersMobileSection.tsx`, `ProfileMobileView.tsx` a `SkillsModuleRouter.tsx`), '
+                'výhradne v rámci nálezu 176. Platí navrhnuté testovanie (každá zmena s testom) a evidencia počtu riadkov pred a po v '
+                'commite.',
+         datum='30. 11. 2026'),
     dict(id='R89', tema='Preklady: päť hodnôt v češtine a poľštine s iným významom než slovenský originál (176)',
          otazka='Päť kľúčov má v češtine aj poľštine iný alebo dlhší význam než slovenský originál (češtinu priniesli návrhy K63, '
                 'poľský text je pôvodný, K66 doplnilo len diakritiku): `requests.chatProfileRedirectHint` (sk „Klikni na kartu a otvorí '
@@ -111,5 +116,87 @@ DECISIONS_ZAZNAMY = [
                     '`requests.toastRequestCancelled`, `requests.loadOffersFailed` a `skills.uploadingPhotosMayTake`; popisky na '
                     'tlačidle sú tak krátke ako v slovenčine, angličtine a nemčine. Otázka je tým prekonaná: stačí potvrdenie majiteľa '
                     'alebo pokyn vrátiť niektorý text.',
-         kedy='Pri kontrole prekladov rodenými hovorcami; kód odpoveď nepotrebuje.'),
+         kedy='Pri kontrole prekladov rodenými hovorcami; kód odpoveď nepotrebuje.',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje aktuálne zosúladené preklady všetkých ôsmich hlášok (päť z tejto otázky a '
+                '`requests.toastRequestCancelled`, `requests.loadOffersFailed` a `skills.uploadingPhotosMayTake`; PR #349). Platí stav '
+                'v `messages/*.json`.',
+         datum='30. 11. 2026'),
+    dict(id='R90', tema='Hľadanie podľa preloženého názvu kategórie a podkategórie (386): či sa má hľadať v jazyku rozhrania a ktorým spôsobom',
+         otazka='Ručný test K66 (30. 11. 2026): pri jazyku rozhrania angličtina hľadanie `loy` nenájde ponuku „Loyalty programs“, kým '
+                '`ver` ju nájde a ukáže po anglicky (krajina CZ, odpoveď servera 200). Server porovnáva zadaný text s uloženým '
+                'slovenským názvom kategórie a podkategórie; preklady katalógu sú len vo frontende (`messages/*.json`). Treba '
+                'rozhodnúť: (1) Má hľadanie rozumieť aj názvom kategórií a podkategórií v jazyku rozhrania (slovenské názvy fungujú '
+                'ďalej)? (2) Ak áno, ktorým spôsobom: A) frontend pred odoslaním doplní k výrazu slovenské názvy katalógu, ktorých '
+                'preklad v jazyku rozhrania výraz obsahuje (server sa nemení; rieši len katalóg, nie texty ponúk); B) server dostane '
+                'preklady katalógu v šiestich jazykoch a jazyk dopytu (druhá kópia prekladov, ktorú treba držať v zhode s frontendom); '
+                'C) názvy vo všetkých šiestich jazykoch sa uložia do vyhľadávacej tabuľky pri každej ponuke (migrácia a prepočet '
+                'všetkých kariet). (3) Ide to pred spustením (PRED), alebo až po ňom (PO)?',
+         odporucanie='(1) Áno: používateľ hľadá to, čo vidí na obrazovke. (2) A: najmenšia zmena (jeden pomocník nad existujúcim katalógom, '
+                    'bez migrácie a bez nového parametra v serveri), pokrýva kategórie aj podkategórie; B alebo C sa oplatia, až keď sa má '
+                    'hľadať aj v ďalších prekladaných poliach ponuky. (3) PRED: ide o základnú vec jazykov štartu, zložitosť M. Do '
+                    'rozhodnutia sa kód nemení; po odpovedi by som spravil mapovanie (ako sa správa výraz s viac slovami: server ich berie '
+                    'ako alternatívy, `backend/accounts/views/dashboard_views/search.py:211-228` v stave `main` `644d79ac`) a potom '
+                    'opravu. '
+                    'AKTUALIZÁCIA 30. 11. 2026 (K67, po schválení A a po preverení viacerých slov; oprava tretej pripomienky CodeRabbitu '
+                    'na PR #351): čisté pripojenie slovenských názvov k hľadanému textu `q` by prinieslo nerelevantné výsledky, lebo server '
+                    '`q` rozdelí na slová a každé slovo hľadá ako alternatívu aj v popisoch ponúk a medzi používateľmi (test '
+                    '`backend/accounts/test/test_search_catalog_names.py` to ukazuje na slovách „programy“ a „a“ z názvu „Věrnostné programy“). '
+                    'Preto K67 posiela názvy katalógu v samostatnom voliteľnom parametri `catalog_names` (JSON pole, najviac 60 názvov), '
+                    'ktorý server porovná presne a len s poľami `category` a `subcategory` (zhoda s názvom má vyššiu relevanciu ako zhoda v '
+                    'štruktúre); text `q` sa nemení. Je to najmenšia odchýlka od A: jeden voliteľný parameter v jednom endpointe, bez '
+                    'migrácie a bez prekladov na serveri. Frontend nájde názvy takto: každé zadané slovo musí byť začiatkom slova v '
+                    'preloženom názve (v ľubovoľnom poradí, bez ohľadu na diakritiku a veľkosť písmen), dokopy aspoň 3 písmená, pri viac ako '
+                    '60 zhodách sa nepridá nič; slovenské rozhranie sa nemení. Posiela sa uložený tvar názvu (R87: napr. uložené '
+                    '„Věrnostné programy“, zobrazené „Vernostné programy“). Stránka výsledkov `/search` parameter zatiaľ nepoužíva '
+                    '(otázka R92, nález 388).',
+         kedy='Pred opravou nálezu 386 (K67: kód sa nemení, kým majiteľ neodpovie).',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje možnosť A, realizácia PRED spustením. Vyhľadávanie musí podporovať preložené názvy '
+                'kategórií aj podkategórií a zachovať vyhľadávanie podľa slovenských názvov. Pokyn: preveriť aj správanie pri viacerých '
+                'slovách a riziko nerelevantných výsledkov.',
+         datum='30. 11. 2026'),
+    dict(id='R91', tema='Predpona vlastnej správy v zozname konverzácií (387): šesť prekladov a výnimky pre češtinu a poľštinu v kontrole '
+              'kvality prekladov',
+         otazka='Nález 387: predpona „Ty:“ pred náhľadom vlastnej správy je kľúč `messages.ownMessagePrefix` (sk „Ty:“, cs „Ty:“, pl '
+                '„Ty:“, en „You:“, de „Du:“, hu „Te:“). České a poľské „Ty:“ je rovnaké slovo ako slovenské, preto je kľúč v zozname '
+                'výnimiek kontroly kvality prekladov (`scripts/translation-quality/allowlist.json`), ktorý sa podľa pravidiel dopĺňa až '
+                'po kontrole rodeným hovorcom alebo majiteľom. Schváliť všetkých šesť prekladov a obe výnimky?',
+         odporucanie='Schváliť: ide o rovnaké slovo (neformálne „ty“) a zodpovedá tónu ostatných textov (ostatné texty v Správach oslovujú '
+                    'neformálne), „You:“, „Du:“ a „Te:“ sú bežné znenia.',
+         kedy='Pri zlúčení PR vetvy K67 (nález 387).',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje všetkých šesť prekladov vrátane výnimiek pre češtinu a poľštinu.',
+         datum='30. 11. 2026'),
+    dict(id='R92', tema='Hľadanie podľa preloženého názvu aj na stránke výsledkov `/search` (388): výnimka z pravidla 500 riadkov pre '
+              '`app/search/page.tsx`',
+         otazka='Po oprave 386 (K67) nájde hľadanie v paneli podľa preloženého názvu kategórie a podkategórie (`loy` nájde „Loyalty '
+                'programs“), no tlačidlo „Zobraziť všetko“ otvorí stránku `/search?q=loy`, ktorá volá iné servery (`/auth/search/` a '
+                '`/auth/search/global/`) a hľadá ďalej len podľa uloženého názvu, takže po kliknutí výsledky zmiznú. Súbor '
+                '`frontend/src/app/search/page.tsx` má 649 riadkov, preto sa bez výnimky nemení. Možnosti: A) výnimka z pravidla 500 '
+                'riadkov pre `page.tsx` výhradne v rámci nálezu 388 (zmena asi 3 až 4 riadky: pomocník `findCatalogSearchNames` je '
+                'hotový, pridá sa parameter `catalog_names` k dvom volaniam servera) a rovnaký voliteľný parameter v oboch serveroch '
+                '(`search.py` a `search_global.py`, každý asi 10 riadkov, rovnaká kontrola parametra a presné porovnanie len s poľami '
+                '`category` a `subcategory`); B) najprv rozdeliť `page.tsx` (TECH) a až potom ho upraviť; C) stránku `/search` nechať '
+                'bez tejto podpory.',
+         odporucanie='A: zmena je malá a ide s rovnakými testami ako pri 386; bez nej sa hľadanie v paneli a na stránke výsledkov správa '
+                    'rozdielne. Delenie súboru (B) je podstatne väčšia práca a zmena v ňom by bola rovnaká.',
+         kedy='Pred opravou nálezu 388 (kód sa nemení, kým majiteľ neodpovie).',
+         odpoved='Majiteľ 30. 11. 2026: schvaľuje odporúčanie A (výnimka z pravidla 500 riadkov pre `app/search/page.tsx` výhradne v '
+                'rámci nálezu 388 a voliteľný parameter `catalog_names` v oboch serveroch) a pokyn opraviť nález 388 ešte v tej istej '
+                'vetve K67 spolu s nálezmi z kontroly Rabbitom.',
+         datum='30. 11. 2026'),
+    dict(id='R93', tema='Rozhodnutia majiteľa sa robia pri nálezoch, ktoré sa práve riešia, nie do zásoby (pracovné pravidlo)',
+         otazka='Majiteľ 30. 11. 2026 navrhol: rozhodnutia chce robiť pri probléme, ktorý sa práve rieši. Dnes sa otázky hromadia v '
+                'zozname bez súvislosti s tým, čo sa robí (neodpovedané R1, R3 až R7, R10 až R12 a R86). Má sa pracovať tak, že agent '
+                'začne mapovať alebo riešiť nález a keď treba rozhodnutie majiteľa, opýta sa pred opravou toho konkrétneho nálezu?',
+         odporucanie='Áno. Agent mapuje alebo rieši nález podľa fronty a keď zistí, že treba rozhodnutie, spýta sa hneď pred opravou toho '
+                    'nálezu (v čom je problém, 2 až 3 možnosti, odporúčanie, súvisiace nálezy). Po odpovedi ju zapíše do zoznamu a nález '
+                    'opraví v tej istej vetve. Otázky do zásoby sa už nepridávajú; staré neodpovedané rozhodnutia ostávajú v zozname a '
+                    'agent sa na ne opýta, keď príde rad na ich nález. Rozhodnutie pre viac nálezov sa robí pri prvom takom nálezu a platí '
+                    'pre ostatné. Vzhľad (R49) a výnimky z pravidla 500 riadkov sa pýtajú vždy. Ak majiteľ neodpovie hneď, agent vezme '
+                    'ďalší nález, ktorý rozhodnutie nepotrebuje.',
+         kedy='Platí od 30. 11. 2026 (vetva K67): `AGENTS.md` a `docs/zoznam-nalezov/POSTUP.md` (časť 9).',
+         odpoved='Majiteľ 30. 11. 2026: súhlasí a dopĺňa tri pravidlá. (1) Samostatnosť: agent sa nemusí pýtať na bežné technické '
+                'rozhodnutia, ktoré nemenia schválené správanie aplikácie. (2) Blokovanie: ak agent preskočí nález čakajúci na '
+                'rozhodnutie, nesmie začať riešiť nález, ktorý je od neho závislý. (3) Evidencia: staré neodpovedané rozhodnutia sa '
+                'nesmú vymazať bez zachovania ich obsahu a prepojenia na príslušné nálezy.',
+         datum='30. 11. 2026'),
 ]

@@ -4,6 +4,8 @@
 > (zápis urobil kolega, vetva K64, PR #346) a majiteľ potom napísal, že skúšame. Skúška trvá dve kolá (časť 10): prvé berie agent (dávka
 > K65), druhé podľa striedania kolega; potom ju majiteľ vyhodnotí a rozhodne, či postup ostane, upraví sa, alebo sa vrátime k pôvodnému
 > systému (`README.md`, časť „Postup s kolegom“). Čo tento postup neupravuje, platí `README.md` a `AGENTS.md`.
+>
+> **Doplnenie z 30. 11. 2026 (R93):** rozhodnutia majiteľa sa robia pri nálezoch, ktoré sa práve riešia, nie do zásoby (časť 9).
 
 Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami). Cieľ: obaja agenti (**agent** a **kolega**) vedia sami,
 čo je ďalší krok, bez toho, aby všetko išlo cez jedného z nich, a zoznam nálezov zostáva jediným miestom, kde je vidieť stav práce.
@@ -20,7 +22,8 @@ Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami).
    ďalšia dostupná dávka (časť 2).
 5. **Vzájomná kontrola práce nie je povinná.** Agent nekontroluje prácu druhého, kým o to majiteľ výslovne nepožiada.
 6. **Rozhoduje majiteľ**, keď ide o zmenu vzhľadu (R49), nejasné požadované správanie, výnimku z pravidla 500 riadkov, zatvorenie nálezu
-   bez opravy alebo poradie, ktoré pravidlá z časti 7 nevyriešia (časť 9).
+   bez opravy alebo poradie, ktoré pravidlá z časti 7 nevyriešia (časť 9). Agent sa ho pýta pri nálezoch, ktoré rozhodnutie potrebujú,
+   pred ich opravou, nie do zásoby (R93, časť 9); na bežné technické rozhodnutia, ktoré nemenia schválené správanie aplikácie, sa nepýta.
 7. **Poradie fronty smú meniť obaja** podľa schválených pravidiel, závažnosti a závislostí (časť 7). Pri nejasnosti rozhoduje majiteľ.
 8. **Čo ostáva ako doteraz:** PR otvára a zlučuje len majiteľ (agent vetvu nahrá a napíše, čo je v nej); platí `AGENTS.md` (500 riadkov,
    osobné údaje, testy po slovensky, nič nezmäkčovať, Playwright patrí Codexovi); v kóde pracuje len jeden; zlučuje sa len mimo behu
@@ -40,15 +43,21 @@ Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami).
    - odpovede majiteľa na rozhodnutia: `zapis.py rozhodnutie --json` s poľom `id` existujúceho rozhodnutia (vzor
      `sablony/zapis/rozhodnutie-odpoved.json`): doplní `odpoved` a `datum` k `R<n>`, nové číslo nevznikne; potom prípadne `zatvor`.
 4. **Potom si vezmi ďalšiu dostupnú dávku:** prvú **voľnú** položku fronty (nie slepo prvú): položka s „čaká na majiteľa“, „čaká na Codexa“
-   alebo „čaká na dokončenie“ sa preskakuje. Dávku tvoria voľné položky s rovnakým označením `davka`.
-5. Ak nie je voľná žiadna položka, nezačínaj prácu: napíš majiteľovi, na čo všetko fronta čaká.
+   alebo „čaká na dokončenie“ sa preskakuje. Dávku tvoria voľné položky s rovnakým označením `davka`. **Výnimka (R93):** ak je pred
+   prvou voľnou položkou položka čakajúca na **rozhodnutie majiteľa**, jej rad prišiel skôr: spýtaj sa pri nej hneď (časť 9; najviac 3
+   otvorené otázky naraz), po odpovedi ju odblokuj (`fronta volne`) a rieš ju. Ak majiteľ neodpovie alebo povie „teraz nie“, preskoč ju a
+   dodrž pravidlo o blokovaní (časť 9). Čakanie na overenie alebo prácu majiteľa bez rozhodnutia a čakanie na Codexa sa len pripomenie
+   v správe.
+5. Ak nie je voľná žiadna položka, nezačínaj prácu. Napíš majiteľovi, na čo fronta čaká. Ak niektorá položka čaká na
+   **rozhodnutie majiteľa**, polož v tej istej správe otázku k prvej takej položke vo fronte. Pridaj možnosti a odporúčanie podľa časti 9.
 
 ## 3. Cyklus jednej dávky: mapovanie, oprava, test, zápis, PR
 
 1. **Vetva `K<n>`** (n je ďalšie voľné číslo dávky zo `stav`) z čerstvého `main`; názov dávky je rovnaký pre oboch agentov.
 2. **Mapovanie.** JASNÉ položka: pred opravou over čítaním kódu, že nález ešte platí (nie z textu zoznamu). NEJASNÉ položka: najprv len
    zmapuj a vráť zistenie majiteľovi, kód nemeň, kým majiteľ nepovie. Nález, ktorý už neplatí, sa nezatvára sám: odporúčanie ide
-   majiteľovi (`rozhodnutie`), až po odpovedi `zatvor`.
+   majiteľovi (`rozhodnutie`), až po odpovedi `zatvor`. Ak mapovanie ukáže, že treba rozhodnutie majiteľa, spýtaj sa hneď, pred opravou
+   tohto nálezu (časť 9).
 3. **Oprava.** Malé logické commity (prvý riadok najviac 72 znakov, po slovensky), jeden nález = jeden commit. Nový test v novom súbore
    s názvami po slovensky; `tsc`, ESLint a celý Jest; zámerné zásahy do kódu (mutácie) dokazujú, že testy chybu zachytia. Súbory nad
    500 riadkov sa nemenia (len sa nahlásia). Čo je mimo úlohy, len nahlás.
@@ -118,7 +127,8 @@ Obaja agenti smú poradie meniť podľa týchto pravidiel (v tomto poradí dôle
 3. **Závažnosť:** v rámci skupiny vyšší dopad pred nižším; pri rovnakom dopade menšia zložitosť a nižšie riziko pred väčšími.
 4. **Závislosti:** položka, ktorá závisí od inej, ide až za ňu (`fronta po`); skript nedovolí poradie, ktoré to poruší.
 5. **Čakanie:** položku, ktorá potrebuje vzhľad, odpoveď alebo overenie od majiteľa (alebo E2E od Codexa), označ `fronta caka --kto majiteľ|Codex
-   --text '…'`; berie sa prvá voľná položka, takže čakajúca nikoho nezdržiava. Keď čakanie skončí, `fronta volne`.
+   --text '…'`; berie sa prvá voľná položka, takže čakajúca nikoho nezdržiava. Keď čakanie skončí, `fronta volne`. Čakanie na rozhodnutie
+   je len záloha pre prípad, že majiteľ pri otázke neodpovie (časť 2, krok 4, a časť 9); položky, ktoré od nej závisia, musia mať `fronta po`.
 
 Každá zmena poradia sa zapíše do denníka (`zmena`) s dôvodom. Ak pravidlá nedajú jednoznačnú odpoveď, položku neraď sám a opýtaj sa majiteľa.
 
@@ -138,10 +148,27 @@ ručný test, majiteľ ho urobil a **prešiel** (`rucny-test --vysledok prešiel
   `prešiel` pre pôvodnú aj pre opravnú dávku (`rucny-test --vetva … --vysledok prešiel` pre každú). Ak test neprejde znova, platí to isté
   znova. Pre dávky, ktoré s neprešlým testom nesúvisia, zákaz zlúčenia pred úspešným testom platí.
 
-## 9. Kedy sa zastav a pýtaj majiteľa
+## 9. Pýtaj sa pri nálezoch, nie do zásoby (R93) a kedy sa zastav
 
-Zastav, napíš majiteľovi jednu správu s odporúčaním (najviac 3 otvorené rozhodnutia naraz; `rozhodnutie` bez odpovede) a nepokračuj v tom,
-čo od odpovede závisí, keď:
+Rozhodnutia majiteľa sa nerobia do zásoby. Majiteľ ich robí pri probléme, ktorý sa práve rieši: keď agent pri mapovaní alebo oprave nálezu
+zistí, že treba rozhodnutie, opýta sa hneď a **pred opravou toho nálezu**. Stačí jedna krátka správa: v čom je problém, 2 až 3 možnosti,
+odporúčanie a súvisiace nálezy (najviac 3 otvorené otázky naraz). Kód nálezu sa nemení, kým majiteľ neodpovie. Odpoveď sa hneď zapíše
+(`zapis.py rozhodnutie`: ak otázka ešte nebola zapísaná, stačí jeden záznam s odpoveďou, inak odpoveď s poľom `id`) a nález sa opraví v tej istej
+vetve. Rozhodnutie, ktoré sa týka viacerých nálezov alebo celého projektu (napr. hosting, chybové kódy), sa robí pri prvom takom nálezu a platí
+pre ostatné.
+
+1. **Samostatnosť.** Agent sa nemusí pýtať na bežné technické rozhodnutia, ktoré nemenia schválené správanie aplikácie (pomenovanie,
+   členenie kódu, spôsob testu a podobne). Rozhodne sám a stručne ich uvedie v popise vetvy. Pýta sa vždy pri zmene vzhľadu (R49), výnimke z
+   pravidla 500 riadkov, zatvorení nálezu bez opravy a zmene schváleného správania.
+2. **Blokovanie.** Ak agent preskočí nález čakajúci na rozhodnutie (majiteľ neodpovedal alebo povedal „teraz nie“), nesmie začať riešiť nález,
+   ktorý je od neho závislý. Pred preskočením označ položku `fronta caka --kto majiteľ --text '…'` a každej závislej položke daj `fronta po`
+   (skript ju potom nepovažuje za voľnú, kým je tá prvá otvorená); skontroluj aj texty nálezov („súvisí“, „ide spolu s“), lebo nie každá
+   závislosť je zapísaná. Ak si pri závislosti nie si istý, nezačínaj a opýtaj sa.
+3. **Evidencia.** Neodpovedané rozhodnutie sa nesmie vymazať bez zachovania jeho obsahu (téma, otázka, možnosti, odporúčanie) a prepojenia na
+   príslušné nálezy (pole `dec` nálezu a stĺpec „Kedy“ rozhodnutia). Ostáva v zozname do odpovede majiteľa a agent sa naň opýta, keď príde rad
+   na jeho nález. Staré neodpovedané rozhodnutia (časť 6 zoznamu) sa preto nemažú ani neprepisujú.
+
+Okrem toho zastav, napíš majiteľovi jednu správu s odporúčaním a nepokračuj v tom, čo od odpovede závisí, keď:
 
 - ide o **zmenu vzhľadu** (R49) alebo požadované správanie nie je jasné;
 - treba výnimku z pravidla 500 riadkov, alebo sa má nález zatvoriť bez opravy;

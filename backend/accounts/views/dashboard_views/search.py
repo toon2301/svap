@@ -27,6 +27,7 @@ from ..search_query_builders import (
     _build_projection_only_my_location_filters,
     _build_projection_skills_page_qs,
     _slice_page_ids,
+    parse_catalog_search_names,
 )
 from .utils import (
     _build_accent_insensitive_pattern,
@@ -115,7 +116,13 @@ def _record_dashboard_search_timing(request, **entries) -> None:
 @permission_classes([IsAuthenticated])
 @search_rate_limit
 def dashboard_search_view(request):
-    """Dashboard search - vyhladavanie zrucnosti a pouzivatelov."""
+    """Dashboard search - vyhladavanie zrucnosti a pouzivatelov.
+
+    Volitelny parameter `catalog_names` (JSON pole ulozenych nazvov kategorii a podkategorii) umoznuje
+    najst ponuku podla prekladu nazvu v jazyku rozhrania (nalez 386): nazvy sa porovnavaju presne
+    a len s poliami `category` a `subcategory`, nikdy sa nerozdelia na slova ani nehladaju medzi
+    pouzivatelmi. Pouziju sa len spolu s neprazdnym `q`.
+    """
     t_view0 = perf_counter()
     raw_query = (request.GET.get("q") or "").strip()
     raw_query = raw_query[:100]
@@ -125,6 +132,16 @@ def dashboard_search_view(request):
     raw_district = (request.GET.get("district") or "").strip()[:100]
     raw_country_filter = (request.GET.get("country") or "").strip()
     raw_district_filter = (request.GET.get("district_code") or "").strip()
+
+    try:
+        catalog_names = parse_catalog_search_names(request.GET.get("catalog_names"))
+    except ValueError:
+        return Response(
+            {"error": "Invalid query parameter."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if not raw_query:
+        catalog_names = ()
 
     if raw_country_filter and len(raw_country_filter) != 2:
         return Response(
@@ -273,6 +290,7 @@ def dashboard_search_view(request):
             price_max=price_max,
             projection_skill_loc_q=projection_skill_loc_q,
             only_my_location=only_my_location,
+            catalog_names=catalog_names,
         )
         projection_skills_page_qs = exclude_blocked_users(
             projection_skills_page_qs,
@@ -306,6 +324,7 @@ def dashboard_search_view(request):
             price_max=price_max,
             skill_loc_q=skill_loc_q,
             only_my_location=only_my_location,
+            catalog_names=catalog_names,
         )
         legacy_skills_page_qs = exclude_blocked_users(
             legacy_skills_page_qs,

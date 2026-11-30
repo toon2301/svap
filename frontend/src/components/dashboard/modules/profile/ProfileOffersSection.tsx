@@ -1014,7 +1014,7 @@ export default function ProfileOffersSection({
                     setActiveOpeningHours(null);
                   }}
                   className="sm:hidden flex h-8 w-8 items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors flex-shrink-0"
-                  aria-label="Zatvoriť"
+                  aria-label={t('skills.openingHours.close', 'Zatvoriť')}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -1084,16 +1084,16 @@ export default function ProfileOffersSection({
               >
                 <div className="p-6 text-center">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    Karta nie je dostupná
+                    {t('profile.unavailableCardTitle', 'Karta nie je dostupná')}
                   </h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
-                    Táto karta už nie je dostupná.
+                    {t('profile.unavailableCardMessage', 'Táto karta už nie je dostupná.')}
                   </p>
                   <button
                     onClick={() => setIsUnavailableModalOpen(false)}
                     className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                   >
-                    Rozumiem
+                    {t('profile.unavailableCardConfirm', 'Rozumiem')}
                   </button>
                 </div>
               </div>

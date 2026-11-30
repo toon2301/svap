@@ -225,7 +225,7 @@ export default function SkillsModuleRouter({
       return (
         <SkillsScreen
           isSeeking={true}
-          title="Vyber, čo hľadáš, aby ostatní hneď vedeli, s čím ti môžu pomôcť."
+          title={t('skills.searchTitle', 'Vyber, čo hľadáš, aby ostatní hneď vedeli, s čím ti môžu pomôcť.')}
           firstOptionText={t('skills.setWhatYouSeek', 'Vyber čo hľadáš')}
           firstOptionHint={t(
             'skills.seekCategoryHint',

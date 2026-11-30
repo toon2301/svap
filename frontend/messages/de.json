@@ -393,6 +393,7 @@
     "deleted": "Nachricht wurde gelöscht",
     "deletedPreviewSelf": "Sie haben eine Nachricht gelöscht",
     "deletedPreviewOther": "{name} hat eine Nachricht gelöscht",
+    "ownMessagePrefix": "Du:",
     "seen": "Gesehen",
     "scrollToBottom": "Zu den neuesten Nachrichten scrollen",
     "send": "Senden",
@@ -810,7 +811,8 @@
       "subtitle": "Stellen Sie ein, wann Sie für Kunden erreichbar sind.",
       "summaryTitle": "Öffnungszeiten-Übersicht",
       "to": "Bis:",
-      "turnOffAll": "Alle Tage ausschalten"
+      "turnOffAll": "Alle Tage ausschalten",
+      "close": "Schließen"
     },
     "savingOffer": "Angebot wird gespeichert...",
     "savingOfferLong": "Angebot wird gespeichert…",
@@ -1514,7 +1516,10 @@
     "websitesTitle": "Links",
     "sectionsAria": "Profilbereiche",
     "saveFailed": "Speichern fehlgeschlagen.",
-    "flipCard": "Umdrehen"
+    "flipCard": "Umdrehen",
+    "unavailableCardTitle": "Karte nicht verfügbar",
+    "unavailableCardMessage": "Diese Karte ist nicht mehr verfügbar.",
+    "unavailableCardConfirm": "Verstanden"
   },
   "notifications": {
     "comments": "Kommentare",

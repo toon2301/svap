@@ -8,6 +8,8 @@ view/request, takže ich logika ostáva identická naprieč volajúcimi.
 
 from __future__ import annotations
 
+import json
+
 from django.db.models import Case, IntegerField, Q, When
 
 from ..models import DashboardSkillSearchProjection, OfferedSkill
@@ -23,6 +25,85 @@ from .dashboard_views.utils import (
 # presné číslo do CAP, nad ňou frontend zobrazí "CAP+" (napr. "500+"). Vyhne sa
 # drahému COUNT(*) na neindexovanom/veľkom výsledku.
 SEARCH_COUNT_CAP = 500
+
+# Hľadanie podľa preloženého názvu kategórie alebo podkategórie (nález 386, R90): frontend vie
+# preložený názov previesť na uložený názov z katalógu a pošle ich v parametri `catalog_names`
+# (JSON pole textov). Server ich porovná výlučne s poľami `category` a `subcategory`, nikdy ich
+# nerozdelí na slová ani nehľadá v popisoch ponúk či medzi používateľmi (inak by napr. spojka „a“
+# alebo slovo „programy“ priniesli nesúvisiace výsledky). Rovnaké hranice sú vo frontende
+# (`MAX_CATALOG_SEARCH_NAMES`): dlhší zoznam znamená príliš všeobecný výraz a klient ho neposiela.
+MAX_CATALOG_SEARCH_NAMES = 60
+MAX_CATALOG_SEARCH_NAME_LENGTH = 120
+MAX_CATALOG_SEARCH_PARAM_LENGTH = 16000
+
+
+def parse_catalog_search_names(raw_value) -> tuple[str, ...]:
+    """Prečíta parameter `catalog_names`: JSON pole uložených názvov kategórií a podkategórií.
+
+    Vráti n-ticu jedinečných neprázdnych názvov v pôvodnom poradí; chýbajúci alebo prázdny vstup dá
+    prázdnu n-ticu. Neplatný vstup (nie je JSON pole textov, JSON je vnorený tak hlboko, že ho
+    dekodér nezvládne, má viac než MAX_CATALOG_SEARCH_NAMES položiek, názov je dlhší než
+    MAX_CATALOG_SEARCH_NAME_LENGTH znakov, obsahuje znak NUL alebo osamotený surrogát, alebo je celý
+    parameter dlhší než MAX_CATALOG_SEARCH_PARAM_LENGTH) vyvolá ValueError, aby ho view vrátilo ako
+    neplatný parameter.
+    """
+    text = (raw_value or "").strip()
+    if not text:
+        return ()
+    if len(text) > MAX_CATALOG_SEARCH_PARAM_LENGTH:
+        raise ValueError("catalog_names is too long")
+    try:
+        parsed = json.loads(text)
+    except (ValueError, RecursionError) as exc:
+        # RecursionError nie je ValueError: hlboko vnorené pole (2000 `[` je len 2000 znakov) by inak
+        # skončilo ako chyba servera namiesto neplatného parametra.
+        raise ValueError("catalog_names is not valid JSON") from exc
+    if not isinstance(parsed, list) or len(parsed) > MAX_CATALOG_SEARCH_NAMES:
+        raise ValueError("catalog_names must be a short list")
+    names: list[str] = []
+    for item in parsed:
+        if not isinstance(item, str):
+            raise ValueError("catalog_names must contain only text")
+        name = item.strip()
+        if len(name) > MAX_CATALOG_SEARCH_NAME_LENGTH:
+            raise ValueError("catalog_names contains a too long name")
+        if not _is_storable_catalog_name(name):
+            raise ValueError("catalog_names contains an unsupported character")
+        if name and name not in names:
+            names.append(name)
+    return tuple(names)
+
+
+def _is_storable_catalog_name(name: str) -> bool:
+    """Povie, či názov prijme aj databázový ovládač: znak NUL a osamotený surrogát (JSON `\\ud800`)
+    by odmietol až pri vykonaní dopytu, takže by namiesto odpovede 400 vznikla chyba servera."""
+    if "\x00" in name:
+        return False
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def catalog_names_q(catalog_names) -> Q:
+    """Vráti podmienku, ktorú spĺňa ponuka s uloženým názvom kategórie alebo podkategórie z
+    `catalog_names` (presná zhoda, nič sa nerozdeľuje na slová); bez názvov prázdne `Q()`, ktoré
+    dopyt nemení (`Q() | x` je `x`)."""
+    if not catalog_names:
+        return Q()
+    return Q(category__in=catalog_names) | Q(subcategory__in=catalog_names)
+
+
+def _catalog_relevance_cases(catalog_names) -> list:
+    """Vráti vetvy relevancie pre uložené názvy katalógu (rovnaká váha ako zhoda kategórie alebo
+    podkategórie); bez názvov prázdny zoznam, takže dopyt ostáva rovnaký ako predtým."""
+    if not catalog_names:
+        return []
+    return [
+        When(category__in=catalog_names, then=3),
+        When(subcategory__in=catalog_names, then=3),
+    ]
 
 
 def capped_count(queryset) -> tuple[int, bool]:
@@ -84,8 +165,13 @@ def _build_projection_only_my_location_filters(location_snapshot):
     return skill_loc_q
 
 
-def _build_skill_search_query(skill_terms, *, projection=False):
-    """Match sanitized terms across card text and existing location/tag fields."""
+def _build_skill_search_query(skill_terms, *, projection=False, catalog_names=()):
+    """Match sanitized terms across card text and existing location/tag fields.
+
+    Uložené názvy katalógu (`catalog_names`, preložený názov z jazyka rozhrania prevedený
+    frontendom) sa pridajú ako ďalšia alternatíva, ale porovnávajú sa presne a len s poľami
+    `category` a `subcategory`, takže nerozširujú hľadanie v popisoch, štítkoch ani v mieste.
+    """
     skill_query = Q()
     for term in skill_terms:
         pattern = _build_accent_insensitive_pattern(_sanitize_search_term(term))
@@ -113,6 +199,7 @@ def _build_skill_search_query(skill_terms, *, projection=False):
                 | Q(user__location__iregex=pattern)
                 | Q(user__district__iregex=pattern)
             )
+    skill_query |= catalog_names_q(catalog_names)
     return skill_query
 
 
@@ -170,17 +257,25 @@ def _build_projection_skills_page_qs(
     price_max,
     projection_skill_loc_q,
     only_my_location,
+    catalog_names=(),
 ):
-    """Return visible projection candidates with unchanged filters and ordering."""
+    """Return visible projection candidates with unchanged filters and ordering.
+
+    `catalog_names` (uložené názvy katalógu z parametra `catalog_names`) pridajú len zhodu
+    s poľami `category` a `subcategory`, vrátane rovnakej váhy relevancie ako pri textovej zhode.
+    """
     skills_qs = DashboardSkillSearchProjection.objects.filter(
         **searchable_projection_filters()
     )
     skills_qs = skills_qs.exclude(user_id=viewer_user_id)
     skills_qs = skills_qs.filter(is_hidden=False)
 
-    if skill_terms:
+    # Názvy katalógu zúžia dopyt aj vtedy, keď `q` (napr. samé čiarky) nedá žiadne hľadané slová.
+    if skill_terms or catalog_names:
         skills_qs = skills_qs.filter(
-            _build_skill_search_query(skill_terms, projection=True)
+            _build_skill_search_query(
+                skill_terms, projection=True, catalog_names=catalog_names
+            )
         )
 
     skills_qs = _apply_skill_geography_filters(
@@ -204,6 +299,7 @@ def _build_projection_skills_page_qs(
             relevance=Case(
                 When(category__icontains=raw_query, then=3),
                 When(subcategory__icontains=raw_query, then=3),
+                *_catalog_relevance_cases(catalog_names),
                 When(tags_text__icontains=raw_query, then=2),
                 When(skill_location__icontains=raw_query, then=1),
                 When(skill_district__icontains=raw_query, then=1),
@@ -227,16 +323,19 @@ def _build_legacy_skills_page_qs(
     price_max,
     skill_loc_q,
     only_my_location,
+    catalog_names=(),
 ):
-    """Mirror projection matching/filtering against source cards as a fallback."""
+    """Mirror projection matching/filtering against source cards as a fallback (vrátane `catalog_names`)."""
     skills_qs = OfferedSkill.objects.select_related("user").filter(
         searchable_user_q("user__")
     )
     skills_qs = skills_qs.exclude(user=viewer_user)
     skills_qs = skills_qs.filter(is_hidden=False)
 
-    if skill_terms:
-        skills_qs = skills_qs.filter(_build_skill_search_query(skill_terms))
+    if skill_terms or catalog_names:
+        skills_qs = skills_qs.filter(
+            _build_skill_search_query(skill_terms, catalog_names=catalog_names)
+        )
 
     skills_qs = _apply_skill_geography_filters(
         skills_qs,
@@ -259,6 +358,7 @@ def _build_legacy_skills_page_qs(
             relevance=Case(
                 When(category__icontains=raw_query, then=3),
                 When(subcategory__icontains=raw_query, then=3),
+                *_catalog_relevance_cases(catalog_names),
                 When(tags__icontains=raw_query, then=2),
                 When(location__icontains=raw_query, then=1),
                 When(district__icontains=raw_query, then=1),

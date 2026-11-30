@@ -393,6 +393,7 @@
     "deleted": "Správa bola vymazaná",
     "deletedPreviewSelf": "Vymazali ste správu",
     "deletedPreviewOther": "{name} vymazal/a správu",
+    "ownMessagePrefix": "Ty:",
     "seen": "Prečítané",
     "scrollToBottom": "Prejsť na najnovšie správy",
     "send": "Odoslať",
@@ -810,7 +811,8 @@
       "subtitle": "Nastav, kedy si dostupný pre zákazníkov.",
       "summaryTitle": "Zhrnutie otváracej doby",
       "to": "Do:",
-      "turnOffAll": "Vypnúť všetky dni"
+      "turnOffAll": "Vypnúť všetky dni",
+      "close": "Zatvoriť"
     },
     "savingOffer": "Ukladám ponuku...",
     "savingOfferLong": "Ukladám ponuku…",
@@ -1514,7 +1516,10 @@
     "websitesTitle": "Odkazy",
     "sectionsAria": "Sekcie profilu",
     "saveFailed": "Nepodarilo sa uložiť.",
-    "flipCard": "Otočiť"
+    "flipCard": "Otočiť",
+    "unavailableCardTitle": "Karta nie je dostupná",
+    "unavailableCardMessage": "Táto karta už nie je dostupná.",
+    "unavailableCardConfirm": "Rozumiem"
   },
   "notifications": {
     "comments": "Komentáre",

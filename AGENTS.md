@@ -32,6 +32,14 @@ Tento súbor platí pre každého agenta, ktorý v repozitári pracuje. Kód, ko
 - Počas skúšky platí namiesto vety „čísla nálezov prideľuje len Claude“ pravidlo z `POSTUP.md`: číslo pridelí skript a smie ho zapísať ktorýkoľvek z agentov, ktorý práve pracuje. Vetva každej dávky sa volá `K<n>` (aj pre agenta, aj pre kolegu; číslo je ďalšie voľné zo `stav`). Codex ostáva pri E2E: zmenu E2E testu po zmene aplikácie určuje popis vetvy pod nadpisom „Dopad na E2E“.
 - Vzájomná kontrola práce agentov nie je povinná, robí sa len na výslovnú žiadosť majiteľa. Pri zmene vzhľadu alebo nejasnom požadovanom správaní rozhoduje majiteľ.
 
+## Rozhodnutia majiteľa: pýtaj sa pri nálezoch, nie do zásoby (R93, 30. 11. 2026)
+
+- Majiteľ robí rozhodnutia pri probléme, ktorý sa práve rieši. Keď pri mapovaní alebo oprave nálezu treba jeho rozhodnutie, agent sa opýta hneď a **pred opravou toho nálezu**: v čom je problém, 2 až 3 možnosti, odporúčanie a súvisiace nálezy. Kód nálezu sa nemení, kým majiteľ neodpovie. Odpoveď sa hneď zapíše do zoznamu (`zapis.py rozhodnutie`) a nález sa opraví v tej istej vetve. Otázky „do zásoby“ sa nepridávajú. Čo sa týka viacerých nálezov naraz (napr. hosting, chybové kódy), agent sa opýta pri prvom takom nálezu a odpoveď platí pre ostatné.
+- **Samostatnosť:** agent sa nemusí pýtať na bežné technické rozhodnutia, ktoré nemenia schválené správanie aplikácie; rozhodne sám a stručne ich uvedie v popise vetvy. Vzhľad (R49), výnimka z pravidla 500 riadkov a zatvorenie nálezu bez opravy sa pýtajú vždy.
+- **Blokovanie:** ak agent preskočí nález čakajúci na rozhodnutie (majiteľ neodpovedal), nesmie začať riešiť nález, ktorý je od neho závislý. Závislosť zapíše do fronty (`zapis.py fronta po`) ešte pred preskočením a skontroluje aj texty nálezov („súvisí“, „ide spolu s“).
+- **Evidencia:** staré neodpovedané rozhodnutia v zozname (časť 6) sa nesmú vymazať bez zachovania ich obsahu a prepojenia na príslušné nálezy. Ostávajú v zozname a agent sa na ne opýta, keď príde rad na ich nález.
+- Podrobnosti sú v `docs/zoznam-nalezov/POSTUP.md`, časť 9.
+
 ## Vetvy a zlučovanie
 
 - Každá úloha má vlastnú vetvu z čerstvého `main`. Claude používa čísla (`155`, `156`…), Codex používa `e2e/<krátky-názov>`.

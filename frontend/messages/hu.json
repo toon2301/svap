@@ -393,6 +393,7 @@
     "deleted": "Az üzenetet törölték",
     "deletedPreviewSelf": "Ön törölte az üzenetet",
     "deletedPreviewOther": "{name} törölte az üzenetet",
+    "ownMessagePrefix": "Te:",
     "seen": "Látta",
     "scrollToBottom": "Ugrás a legújabb üzenetekhez",
     "send": "Küldés",
@@ -795,7 +796,8 @@
       "subtitle": "Állítsa be, mikor érhető el az ügyfelek számára.",
       "summaryTitle": "Nyitvatartás összefoglaló",
       "to": "Ig:",
-      "turnOffAll": "Összes nap kikapcsolása"
+      "turnOffAll": "Összes nap kikapcsolása",
+      "close": "Bezárás"
     },
     "imageDeleteFailed": "A kép törlése nem sikerült.",
     "cardDeleteFailed": "A kártyát nem sikerült eltávolítani. Próbáld újra.",
@@ -1514,7 +1516,10 @@
     "websitesTitle": "Hivatkozások",
     "sectionsAria": "Profil szakaszai",
     "saveFailed": "A mentés nem sikerült.",
-    "flipCard": "Megfordítás"
+    "flipCard": "Megfordítás",
+    "unavailableCardTitle": "A kártya nem elérhető",
+    "unavailableCardMessage": "Ez a kártya már nem elérhető.",
+    "unavailableCardConfirm": "Értem"
   },
   "notifications": {
     "comments": "Hozzászólások",

@@ -43,7 +43,7 @@ DONE_SINCE_ZAZNAMY = [
               'čerstvom checkoute) overí Codex alebo majiteľ po zlúčení; ak by sa chyba ukázala, vznikne nový nález. Ručný test nie '
               'je požadovaný (refaktor chránený testami, nič sa nemení v tom, čo používateľ vidí). Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #347, 28. 11. 2026 o 21:04 UTC, merge `fc66a41f`).'),
-    dict(n=383, vetva='K66', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=383, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR ešte nie je otvorený; commit `750eda3e`; 6 súborov: `messages/sk.json` '
               '(3 riadky), komentáre v `finance-law.ts`, `crafts.ts` a `marketing.ts` a dva nové súbory testov). HLÁSENIE: kolega v '
               'mapovaní K63 (kandidát 2); agent ho v K66 zmapoval a majiteľ 28. 11. 2026 schválil možnosť A (R87 (i)). PRÍČINA: '
@@ -58,8 +58,10 @@ DONE_SINCE_ZAZNAMY = [
               'hľadanie); osem zásahov do kódu (návrat starých hodnôt, zmena identifikátora, preklep, nový český tvar) zachytených; '
               '`tsc`, ESLint na zmenených súboroch a celý Jest (704 súborov, 10 281 testov) bez pádu. RUČNÝ TEST: manuál, krok „Len '
               'po dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (`offer-watch-zero-prices.spec.ts` počíta zobrazený názov zo '
-              '`sk.json` a porovnáva uložený identifikátor, obe ostávajú zhodné).'),
-    dict(n=384, vetva='K66', pr=None, zlucene=False, rucny_test='caka',
+              '`sk.json` a porovnáva uložený identifikátor, obe ostávajú zhodné).'
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
+    dict(n=384, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66, kolo 2 skúšky nového postupu, PR ešte nie je otvorený; dva commity: šesť súborov pod 500 riadkov '
               '`50f7041a` a dva súbory Žiadostí s výnimkou `2af22561`). HLÁSENIE: agent pri mapovaní 383 (K66). PRÍČINA: osem súborov '
               'ukazovalo uložený (slovenský) názov podkategórie priamo, takže preklad katalógu sa tam neprejavil a používateľ s iným '
@@ -80,8 +82,10 @@ DONE_SINCE_ZAZNAMY = [
               'chýbajúca (zobrazí sa kategória). RUČNÝ TEST: manuál, krok „Len po dávke K66“ (majiteľ po nasadení). Dopad na E2E: '
               'žiadny (`frontend/e2e/**` nehľadá „Súvisiaca ponuka“ ani „Chcem pomôcť“, `subcategory` používajú len špecy sledovaní '
               'ponúk s uloženým identifikátorom a v slovenčine sa zobrazenie mení len pri šiestich podkategóriách, ktorých hodnota v '
-              '`sk.json` sa líši od uloženej).'),
-    dict(n=382, vetva='K66', pr=None, zlucene=False, rucny_test='caka',
+              '`sk.json` sa líši od uloženej).'
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
+    dict(n=382, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66: oprava je v časti B (vetva K66-B, zlúčená do `main` v PR #349) a v časti C (vetva K66-C, čaká na zlúčenie, '
               'číslo PR sa doplní pri zlúčení); commit `63dd8276` v rámci kroku 3 plánu 176 a s výnimkou R85 (ii) pre '
               '`OfferReviewsView.tsx`; pomocník sa v časti C neskôr zovšeobecnil v commite `f7961240`). HLÁSENIE: mapovanie K63 '
@@ -104,8 +108,10 @@ DONE_SINCE_ZAZNAMY = [
               'kvality prekladov (krok 2 plánu 176) hlási kľúč s bodkou, ktorý `t()` nenájde, aj keď vedľa neho existuje vnorený '
               'kľúč s rovnakou cestou; `tsc`, ESLint, `check:missing-translations`, `check:used-translation-keys` a celý Jest bez '
               'pádu. RUČNÝ TEST: manuál, krok 12 (odrážka o dĺžke praxe, časť B) a krok 13 „Len po dávke K66“ (časť C; majiteľ po '
-              'nasadení). Dopad na E2E: žiadny (`grep` v `frontend/e2e` nenašiel text o dĺžke praxe).'),
-    dict(n=175, vetva='K66', pr=None, zlucene=False, rucny_test='caka',
+              'nasadení). Dopad na E2E: žiadny (`grep` v `frontend/e2e` nenašiel text o dĺžke praxe).'
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
+    dict(n=175, vetva='K66', pr='#348, #349, #350', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K66, časť C: vetva K66-C, čaká na zlúčenie, číslo PR sa doplní pri zlúčení; commit `bc523ab0` a okno recenzie v '
               '`309e016c`; '
               'časť Obľúbené bola hotová už v K7, PR #235). HLÁSENIE: vetva 138; mapovanie K63 (kolega), agent ho v K66 overil a '
@@ -124,7 +130,94 @@ DONE_SINCE_ZAZNAMY = [
               'neplatné hodnotenie, výpadok siete, chyba 500, odpoveď len s `detail`, text zo servera, označenie ponuky po úspechu), '
               '12 zásahov do kódu zachytených; celý Jest a `tsc` bez pádu. Text chyby zo servera ostáva slovenský aj v iných '
               'jazykoch: kódy chýb prekladané vo frontende rieši samostatný nález 385 (R85 (iv)). RUČNÝ TEST: manuál, krok 13 „Len po '
-              'dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (v `frontend/e2e` nie sú texty týchto hlášok).'),
+              'dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (v `frontend/e2e` nie sú texty týchto hlášok).'
+              ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
+    dict(n=387, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K67, kolo 3 po skúške, agent; PR ešte nie je otvorený; commit `813d7e82`; 9 súborov, +126 a −1 riadok: '
+              '`ConversationsListRow.tsx`, šesť katalógov `messages/*.json` (po jednom riadku), '
+              '`scripts/translation-quality/allowlist.json` (dva riadky) a nový súbor testov '
+              '`ConversationsListRow.ownMessagePrefix.test.tsx`). HLÁSENIE: ručný test majiteľa po K66 (30. 11. 2026, počítač): v '
+              'zozname konverzácií v Správach zostáva pred náhľadom vlastnej správy „Ty:“ v každom jazyku. PRÍČINA: '
+              '`ConversationsListRow.tsx:59` mal text napevno po slovensky; K66 preložil okolité texty toho istého riadku, tento '
+              'ostal. OPRAVA: nový kľúč `messages.ownMessagePrefix` v šiestich katalógoch (sk „Ty:“, cs „Ty:“, pl „Ty:“, en „You:“, '
+              'de „Du:“, hu „Te:“) a použitie cez `t(...)`; správanie v slovenčine sa nemení. České a poľské „Ty:“ je rovnaké slovo '
+              'ako slovenské, preto je kľúč v `allowlist.json` (cs a pl) kontroly kvality prekladov. Komponent je v celej aplikácii '
+              'použitý raz (`ConversationsList.tsx:780`, počítač aj mobil). OVERENIE: nový súbor testov (11 testov, názvy po '
+              'slovensky) vykreslí skutočný riadok so skutočnými katalógmi všetkých šiestich jazykov; zásahy do kódu a katalógov 8 zo '
+              '8 zachytených (pevný text v kóde, preklep v kľúči, predpona za textom, predpona aj pri cudzej správe, predpona pri '
+              'vymazanej správe, kľúč chýba v en, prázdna hodnota v hu, slovenská kópia v de); `tsc` a ESLint bez chýb; tri kontroly '
+              'prekladov z CI bez chýb (použité kľúče, chýbajúce preklady, kvalita); celý Jest 753 sád a 12 302 testov bez pádu. '
+              'SCHVÁLENÉ: všetkých šesť prekladov aj výnimky pre cs a pl v `allowlist.json` schválil majiteľ 30. 11. 2026 (R91); rodený '
+              'hovorca ich ešte nekontroloval (spolu s kontrolou prekladov v 176). NEOVERENÉ: v prehliadači som zobrazenie '
+              'neskúšal. RUČNÝ TEST: manuál, krok 14 (po nasadení, počítač aj iPhone). '
+              'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'),
+    dict(n=386, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K67; commit `a6575b08`; 9 súborov, +798 a −11 riadkov: nový pomocník `catalogSearchNames.ts` s tromi súbormi '
+              'testov frontendu, úprava `useSearchApi.tsx` a `searchResultsCache.ts`, na serveri `search_query_builders.py`, '
+              '`dashboard_views/search.py` a nový súbor testov `test_search_catalog_names.py`). HLÁSENIE: ručný test majiteľa po K66 '
+              '(30. 11. 2026, počítač, jazyk angličtina, krajina CZ, odpoveď servera 200): `loy` nenájde ponuku „Loyalty programs“, '
+              'kým `ver` ju nájde. PRÍČINA: server porovnáva uložený identifikátor podkategórie („Věrnostné programy“, R87), preklad '
+              'vzniká až vo frontende (čísla riadkov sú zo stavu `main` `644d79ac` pred touto vetvou: `useSearchApi.tsx:156-161`, '
+              '`search.py:211-228`, `search_query_builders.py:87-116`). OPRAVA '
+              '(R90, možnosť A, schválil majiteľ 30. 11. 2026 s pokynom preveriť viac slov a nerelevantné výsledky): frontend nájde z '
+              'hľadaného textu uložené názvy katalógu, ktorých preklad v jazyku rozhrania obsahuje každé zadané slovo ako začiatok '
+              'slova (v ľubovoľnom poradí, bez diakritiky a veľkosti písmen), a pošle ich osobitným voliteľným parametrom '
+              '`catalog_names` (JSON pole, najviac 60 názvov, hľadaný text `q` ostáva nezmenený); server ich porovná presne a len s '
+              'poľami `category` a `subcategory` (rovnaká relevancia ako textová zhoda), neplatný parameter dá 400. Slovenské '
+              'rozhranie nedoplňuje nič a slovenské hľadanie ostáva bez zmeny; kľúč vyrovnávacej pamäte hľadania nesie názvy, takže '
+              'sa výsledky z rôznych jazykov nemiešajú. ODCHÝLKA OD R90: možnosť A hovorila „server sa nemení“; pripojenie názvov k '
+              '`q` by server rozdelil na slová (`search.py:211`) a hľadal ich ako alternatívy aj v popisoch a medzi používateľmi, '
+              'takže „programy“ alebo spojka „a“ by priniesli nesúvisiace ponuky (dokazuje to test); preto vznikol jeden voliteľný '
+              'parameter servera. VIAC SLOV A NEREL. VÝSLEDKY: „loy“ nájde štyri podkategórie so slovom začínajúcim „loy“ (nie '
+              '„Employee“); „loyalty xyz“ nenájde nič; nad 60 zhôd alebo pod 3 písmená sa nič nedoplní a hľadá sa ako doteraz. '
+              'OVERENIE: 27 nových testov frontendu (pomocník, požiadavka hooku, kľúč pamäte) a 20 testov servera (15 pôvodných a 5 '
+              'po druhom kole Rabbitu); zásahy do kódu a katalógov 14 zo 14 (frontend) a 8 z 8 (server) zachytených; `tsc`, ESLint, '
+              'tri kontroly prekladov z CI a celý Jest (760 sád, 12 383 testov) bez chýb; 125 súvisiacich testov servera bez chýb a '
+              'celý server na SQLite (2 649 prešlo, 24 preskočených); CI na commite `e77c8d1d`: `checks` a `backend-postgres` '
+              'prešli. DRUHÉ KOLO RABBITU (PR #351, stav `6d5256a2`, štyri pripomienky, všetky overené reprodukciou a opravené v '
+              'commite `208e94c7`, zásahy do kódu 7 zo 7 zachytených): hlboko vnorený JSON (2000 `[`) končil `RecursionError` a '
+              'odpoveďou 500 namiesto 400, názov so znakom NUL a osamotený surrogát (JSON `\\ud800`, 500 aj na SQLite) sa teraz '
+              'odmietnu pri čítaní parametra, `q` zložené len z čiarok (žiadne hľadané slová) vrátilo pri názvoch katalógu všetky '
+              'ponuky, a v testovacej fixture `SkillsModuleRouter.searchTitle` boli neexistujúce props a chýbali povinné. STRÁNKA '
+              '`/search` („Zobraziť všetko“, iné servery) je v nálezoch 388 a R92, opravená v tej istej vetve. NEOVERENÉ: reálne '
+              'dáta a výkon na produkcii (doplnenie pridáva najviac 60 presných porovnaní). RUČNÝ '
+              'TEST: manuál, krok 15 (po nasadení, počítač aj iPhone). Dopad na E2E: žiadny (E2E rozpoznávajú hľadanie podľa adresy a '
+              'parametra `q`, ktorý sa nemení; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'),
+    dict(n=388, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K67; commity `caf5c7a3` (server) a `4e5214cc` (frontend); 7 súborov: na serveri `search_query_builders.py` '
+              '(nové `catalog_names_q`), `search.py`, `search_global.py` a nový súbor testov `test_search_catalog_names_public.py`, '
+              'vo frontende `app/search/page.tsx` (výnimka R92), nový `components/search/useCatalogNamesParam.ts` a nový súbor testov '
+              '`page.catalogNames.test.tsx`). HLÁSENIE: agent pri oprave 386 (30. 11. 2026, čítaním kódu v stave `main` `644d79ac`: '
+              '`SearchResults.tsx:82`, `app/search/page.tsx:182-193`, `search.py:117-124`, `search_global.py:218-222`). PRÍČINA: '
+              'tlačidlo „Zobraziť všetko“ otvorí stránku výsledkov `/search`, ktorá volá iné servery (`/auth/search/` pre kartu '
+              'Ponuky, `/auth/search/global/` pre karty Všetko a Ľudia) a hľadala len podľa uloženého názvu, takže po oprave 386 '
+              'výsledky z panela v angličtine na nej zmizli. OPRAVA (R92, možnosť A, schválil majiteľ 30. 11. 2026): rovnaký princíp '
+              'ako pri 386. Stránka pošle obom serverom voliteľný parameter `catalog_names` (JSON pole uložených názvov z pomocníka '
+              '`findCatalogSearchNames` s rovnakými pravidlami proti nerelevantným výsledkom: každé slovo je začiatkom slova v tom '
+              'istom názve, aspoň 3 písmená, nad 60 zhôd nič, slovenčina nič); oba servery ho čítajú rovnakým parserom ako dashboard '
+              '(neplatný vstup 400) a porovnajú presne len s poľami `category` a `subcategory` ponúk; relevancia je ako pri zhode '
+              'kategórie alebo podkategórie (dva body, zhoda textom aj názvom neráta body dvakrát); vyhľadávanie používateľov sa '
+              'nemení; bez `q` sa názvy ignorujú. VÝNIMKA R92, evidencia počtu riadkov: `app/search/page.tsx` 649 → 653 riadkov po '
+              'prvej oprave (6 pridaných a 2 nahradené riadky: import, volanie pomocníka, parameter v oboch volaniach servera a '
+              'závislosti oboch callbackov) a 653 → 663 po treťom kole Rabbitu (10 pridaných riadkov: import, dva hooky, číslovanie '
+              'požiadavky a kontroly aktuálnosti odpovede v oboch funkciách stránky, vypnutie načítavania pri prázdnom výraze; štyri '
+              'riadky sa len upravili); nová logika je v nových súboroch. OVERENIE: 28 nových testov servera (spoločné skúšky oboch '
+              'endpointov a osobitné pre karty Ponuky a Všetko) a 14 nových testov frontendu (skutočná stránka so skutočnými '
+              'katalógmi: angličtina, čeština, nemčina, slovenčina, viac slov, krátky a všeobecný výraz, zmena výrazu a prepnutie '
+              'jazyka); zásahy do kódu 14 zo 14 (server) a 10 z 10 (frontend) zachytených; 105 pôvodných testov stránky prešlo; '
+              '`tsc`, ESLint na zmenených súboroch a celý Jest bez chýb; celý server na SQLite (2 682 prešlo, 24 preskočených); CI na '
+              'commite `4e5214cc`: `checks` a `backend-postgres` prešli. TRETIE KOLO RABBITU (PR #351, stav `64c36d7e`, jedna '
+              'pripomienka, oprávnená, commit `108c1360`): provider jazyka štartuje so slovenčinou a až po načítaní nastaví uložený '
+              'jazyk, takže pri otvorení stránky `/search` v inom jazyku vzniknú dve požiadavky po sebe (bez názvov katalógu a s '
+              'nimi) a staršia mohla prepísať výsledky, chybu alebo stav načítavania novšej (rovnako pri zmene výrazu: chyba bola v '
+              'stránke už predtým, nová závislosť ju spravila pravdepodobnejšou). Reprodukované 8 červenými testami; oprava: nový '
+              'hook `useLatestRequest` (poradové číslo požiadavky), zápis len pre poslednú požiadavku v oboch funkciách stránky; '
+              '17 nových testov (`page.staleRequests.test.tsx` 12 a `useLatestRequest.test.tsx` 5), zásahy do kódu 13 z 13 '
+              'zachytených, celý Jest 763 sád a 12 414 testov bez chýb. NEOVERENÉ: reálne dáta a výkon na produkcii (doplnenie '
+              'pridáva najviac 60 presných porovnaní). RUČNÝ TEST: manuál, krok 15 (bod o stránke výsledkov; po nasadení, počítač aj iPhone). Dopad na '
+              'E2E: žiadny (E2E rozpoznávajú stránku a servery podľa adresy a parametrov `q`, `tab` a `include_offers`, ktoré sa '
+              'nemenia; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
