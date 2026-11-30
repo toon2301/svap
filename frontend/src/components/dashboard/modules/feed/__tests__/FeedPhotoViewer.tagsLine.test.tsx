@@ -198,7 +198,9 @@ describe('poloha a vzhľad označených v prehliadači fotky', () => {
     expect(meno).toHaveClass('text-white');
     expect(meno).not.toHaveClass('text-purple-700');
     expect(within(prehliadac).getByTestId('feed-post-tag-1').className).not.toMatch(/rounded|bg-|px-2/);
-    expect(within(prehliadac).getByTestId('feed-post-tags').parentElement).toHaveClass('pointer-events-auto');
+    const obsah = within(prehliadac).getByTestId('feed-photo-viewer-content');
+    expect(obsah).toHaveClass('pointer-events-auto');
+    expect(obsah).toContainElement(meno);
   });
 
   it('so štyrmi označenými ukáže tri mená a „Viac“, po ňom všetkých štyroch', async () => {

@@ -5,9 +5,8 @@
  *
  * Fotku samotnú (aj prepínanie medzi viacerými) rieši `ImageLightbox`; tento
  * komponent je len jeho `chrome`, takže o swipe, klávesnicu ani vrstvy sa
- * nestará. Zhora nadol: hlavička s autorom a „X", text príspevku (tri riadky
- * s „Viac" a „Menej", rovnako ako na karte; rozbalený sedí na tmavom podklade),
- * a dole riadok akcií s „..." menu.
+ * nestará. Hlavička s autorom a „X" je hore, riadok akcií s „..." menu dole.
+ * Popis príspevku a označení používatelia sa posúvajú spolu pod hlavičkou.
  *
  * Čitateľnosť bieleho textu drží jemný gradient hore aj dole – nie plná
  * plocha, aby fotka pod ním ostala vidieť.
@@ -112,15 +111,14 @@ export default function FeedPhotoViewerChrome({
     openUserProfile(author, { beforeNavigate: onClose });
 
   return (
-    <>
-      {/* HORE – hlavička a text. `pointer-events-none` na obale, aby ťuk na
-          voľnú plochu medzi prvkami dopadol na fotku pod ňou (prepnutie
-          vrstvy); jednotlivé ovládacie prvky si ich zapínajú späť. */}
+    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between">
+      {/* Pás s akciami má vlastnú výšku. Pri nedostatku miesta sa zmenší iba
+          posúvateľná časť pod hlavičkou. Ťuk mimo ovládania dopadne na fotku. */}
       <div
         data-testid="feed-photo-viewer-top"
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pb-6 pt-3 ${TOP_SCRIM}`}
+        className={`flex min-h-0 flex-col px-3 pb-6 pt-3 ${TOP_SCRIM}`}
       >
-        <div className="flex items-start gap-2">
+        <div className="flex shrink-0 items-start gap-2">
           {/* Meno sa NIKDY nezalomí ani nepretečie: `min-w-0` + `truncate`
               nechajú „X" vpravo vždy jeho miesto. */}
           <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2">
@@ -159,32 +157,37 @@ export default function FeedPhotoViewerChrome({
           </button>
         </div>
 
-        {caption ? (
-          <div className="pointer-events-auto mt-2 pr-12">
-            {/* Rovnaké „Viac"/„Menej" ako na karte: „Viac" len pri texte, ktorý presahuje tri riadky. Rozbalený text
-                zakryje najviac 40 % obrazovky a posúva sa vnútri (`viewer`). */}
-            <FeedPostCaption
-              text={caption}
-              testId="feed-photo-viewer-caption"
-              tone="onPhoto"
-              maxLines={CARD_CAPTION_LINES}
-              boundedExpansion
-              expansionBound="viewer"
-              collapseBlankLines
-            />
-          </div>
-        ) : null}
+        {caption || taggedUsers.length > 0 ? (
+          <div
+            role="region"
+            aria-label={t('feed.postDetail', 'Detail príspevku')}
+            tabIndex={0}
+            data-testid="feed-photo-viewer-content"
+            className="pointer-events-auto -mx-2 min-h-0 max-h-[40vh] overflow-y-auto overscroll-y-contain px-2 subtle-scrollbar focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
+          >
+            {caption ? (
+              <div className="mt-2 pr-12">
+                <FeedPostCaption
+                  text={caption}
+                  testId="feed-photo-viewer-caption"
+                  tone="onPhoto"
+                  maxLines={CARD_CAPTION_LINES}
+                  collapseBlankLines
+                />
+              </div>
+            ) : null}
 
-        {/* Označení pod textom (nálezy 359 a 372): biele písmo na tmavej vrstve; ťuk na meno otvorí profil a zavrie prehliadač. */}
-        {taggedUsers.length > 0 ? (
-          <div className="pointer-events-auto mt-1.5 pr-12">
-            <FeedPostTagsLine
-              taggedUsers={taggedUsers}
-              onRemoveOwn={onOpenTagRemove}
-              beforeNavigate={onClose}
-              t={t}
-              tone="onPhoto"
-            />
+            {taggedUsers.length > 0 ? (
+              <div className="mt-1.5 pr-12">
+                <FeedPostTagsLine
+                  taggedUsers={taggedUsers}
+                  onRemoveOwn={onOpenTagRemove}
+                  beforeNavigate={onClose}
+                  t={t}
+                  tone="onPhoto"
+                />
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -192,7 +195,7 @@ export default function FeedPhotoViewerChrome({
       {/* DOLE – riadok akcií. */}
       <div
         data-testid="feed-photo-viewer-actions"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 px-2 pb-3 pt-8 ${BOTTOM_SCRIM}`}
+        className={`shrink-0 px-2 pb-3 pt-8 ${BOTTOM_SCRIM}`}
       >
         <div className="pointer-events-auto flex items-center gap-1">
           <button
@@ -315,6 +318,6 @@ export default function FeedPhotoViewerChrome({
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

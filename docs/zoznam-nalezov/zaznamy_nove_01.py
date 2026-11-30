@@ -61,8 +61,9 @@ NEW_ITEMS_ZAZNAMY = [
               'poľami a synonymami jedného slova zo `SMART_KEYWORD_GROUPS`), takže spresnenie výrazu výsledky zúži; zodpovedá '
               'očakávaniu majiteľa a K67 už pre názvy katalógu pracuje takto; zmení výsledky každého viacslovného dopytu (aj hľadanie '
               'používateľov `user_terms`, `dashboard_views/search.py:247-251` a `361-372`), preto ručný test; (b) ponechať ALEBO a '
-              'nesúvisiace ponuky len zoradiť nižšie podľa relevancie (relevancia je v `search_query_builders.py:297-308`: zhoda '
-              'celého výrazu má 3, ostatné 0), no ukážu sa ďalej; (c) nechať a zosúladiť len opis. Odporúčanie agenta: (a) v '
+              'nesúvisiace ponuky len zoradiť nižšie podľa relevancie (relevancia je v `search_query_builders.py:297-308`: '
+              'zhoda celého výrazu v kategórii alebo podkategórii a zhoda názvu z katalógu majú 3, zhoda v štítkoch má 2, '
+              'v mieste alebo okrese 1, ostatné 0), no ukážu sa ďalej; (c) nechať a zosúladiť len opis. Odporúčanie agenta: (a) v '
               'dashboarde pre ponuky a po rozhodnutí aj pre používateľov; verejné hľadanie ostáva (už berie celý výraz). Rozsah: '
               '`search_query_builders.py` (370 riadkov), `dashboard_views/search.py` (474 riadkov) a nový súbor backendových testov, '
               'bez zmeny frontendu; súbory sú pod 500 riadkov. Odhad: stredný · M.',
