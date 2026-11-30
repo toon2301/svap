@@ -133,7 +133,7 @@ DONE_SINCE_ZAZNAMY = [
               'dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (v `frontend/e2e` nie sú texty týchto hlášok).'
               ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
               ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
-    dict(n=387, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=387, vetva='K67', pr='#351', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K67, kolo 3 po skúške, agent; PR ešte nie je otvorený; commit `813d7e82`; 9 súborov, +126 a −1 riadok: '
               '`ConversationsListRow.tsx`, šesť katalógov `messages/*.json` (po jednom riadku), '
               '`scripts/translation-quality/allowlist.json` (dva riadky) a nový súbor testov '
@@ -151,8 +151,10 @@ DONE_SINCE_ZAZNAMY = [
               'SCHVÁLENÉ: všetkých šesť prekladov aj výnimky pre cs a pl v `allowlist.json` schválil majiteľ 30. 11. 2026 (R91); rodený '
               'hovorca ich ešte nekontroloval (spolu s kontrolou prekladov v 176). NEOVERENÉ: v prehliadači som zobrazenie '
               'neskúšal. RUČNÝ TEST: manuál, krok 14 (po nasadení, počítač aj iPhone). '
-              'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'),
-    dict(n=386, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+              'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'
+              ' ZLÚČENÉ (PR #351, 30. 11. 2026 o 16:29 UTC, merge `8ff98df3`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel.'),
+    dict(n=386, vetva='K67', pr='#351', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K67; commit `a6575b08`; 9 súborov, +798 a −11 riadkov: nový pomocník `catalogSearchNames.ts` s tromi súbormi '
               'testov frontendu, úprava `useSearchApi.tsx` a `searchResultsCache.ts`, na serveri `search_query_builders.py`, '
               '`dashboard_views/search.py` a nový súbor testov `test_search_catalog_names.py`). HLÁSENIE: ručný test majiteľa po K66 '
@@ -183,8 +185,10 @@ DONE_SINCE_ZAZNAMY = [
               '`/search` („Zobraziť všetko“, iné servery) je v nálezoch 388 a R92, opravená v tej istej vetve. NEOVERENÉ: reálne '
               'dáta a výkon na produkcii (doplnenie pridáva najviac 60 presných porovnaní). RUČNÝ '
               'TEST: manuál, krok 15 (po nasadení, počítač aj iPhone). Dopad na E2E: žiadny (E2E rozpoznávajú hľadanie podľa adresy a '
-              'parametra `q`, ktorý sa nemení; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'),
-    dict(n=388, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+              'parametra `q`, ktorý sa nemení; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'
+              ' ZLÚČENÉ (PR #351, 30. 11. 2026 o 16:29 UTC, merge `8ff98df3`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel.'),
+    dict(n=388, vetva='K67', pr='#351', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K67; commity `caf5c7a3` (server) a `4e5214cc` (frontend); 7 súborov: na serveri `search_query_builders.py` '
               '(nové `catalog_names_q`), `search.py`, `search_global.py` a nový súbor testov `test_search_catalog_names_public.py`, '
               'vo frontende `app/search/page.tsx` (výnimka R92), nový `components/search/useCatalogNamesParam.ts` a nový súbor testov '
@@ -217,7 +221,9 @@ DONE_SINCE_ZAZNAMY = [
               'zachytených, celý Jest 763 sád a 12 414 testov bez chýb. NEOVERENÉ: reálne dáta a výkon na produkcii (doplnenie '
               'pridáva najviac 60 presných porovnaní). RUČNÝ TEST: manuál, krok 15 (bod o stránke výsledkov; po nasadení, počítač aj iPhone). Dopad na '
               'E2E: žiadny (E2E rozpoznávajú stránku a servery podľa adresy a parametrov `q`, `tab` a `include_offers`, ktoré sa '
-              'nemenia; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'),
+              'nemenia; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'
+              ' ZLÚČENÉ (PR #351, 30. 11. 2026 o 16:29 UTC, merge `8ff98df3`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

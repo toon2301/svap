@@ -137,21 +137,16 @@ FRONTA = [
                '`approved_key`; dopyt spúšťa majiteľ alebo agent; kód sa nemení, kým majiteľ nepovie).',
          caka=('majiteľ', 'dopyt len na čítanie v prostredí s dátami (spúšťa majiteľ alebo agent): koľko schválených fotiek ponúk má prázdny '
                    '`approved_key`; kód sa nemení, kým majiteľ nepovie')),
-    dict(n='359', davka='po redizajne',
-         co='Označení používatelia sú fialové bubliny `@Meno`; majiteľ chce obyčajný text bez bubliny (podmnožina 261, '
-            'skupina 8).',
-         preco='NEJASNÉ (ide spolu s redizajnom tagov v 261, ktorý píše kolega podľa presnej karty po 100 % dohode o vzhľade, '
-               'R49 a R67; kto píše kód tagov, určí majiteľ osobitne, R76; ručný test majiteľa po K51).',
-         caka=('majiteľ', 'vzhľad: návrh s možnosťami od agenta a schválenie majiteľom (R49, R67); ide spolu s redizajnom tagov v 261, kto píše '
-                   'kód určí majiteľ (R76)')),
-    dict(n='372', davka='po redizajne',
-         co='Označení používatelia: v detaile príspevku na mobile a vo fotoprehliadači sa nezobrazujú; pri príspevku s fotkou '
-            'majú byť nad fotkou (mobil aj počítač), dnes sú pod ňou.',
-         preco='NEJASNÉ (najprv návrh vzhľadu s možnosťami a odporúčaním od agenta a schválenie majiteľom, R49; súvisí s 359, '
-               '368 a skupinou 8 v 261, preto jedným návrhom; kto píše kód, určí majiteľ osobitne, R76; ručný test majiteľa po '
-               'K58).',
-         caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
-                   'kto píše kód určí majiteľ (R76)')),
+    dict(n='359', davka='K68',
+         co='Označení používatelia: obyčajný text `@Meno` bez bubliny (podmnožina 261, skupina 8); vzhľad schválený v R94 (fialová '
+            'farba, najviac 3 mená a „Viac“).',
+         preco='JASNÉ (vzhľad schválil majiteľ 30. 11. 2026, R94; kód píše agent, R76 c; ručný test majiteľa po K51); ide jednou '
+               'dávkou K68 s 372, vyplynie z nej aj oprava 368.'),
+    dict(n='372', davka='K68',
+         co='Označení používatelia: zobrazenie v detaile príspevku na mobile a vo fotoprehliadači; pri príspevku s fotkou nad '
+            'fotkou (mobil aj počítač), dnes sú pod ňou.',
+         preco='JASNÉ (vzhľad schválil majiteľ 30. 11. 2026, R94; kód píše agent, R76 c; ručný test majiteľa po K58); ide spolu s 359 '
+               'a 368 v dávke K68.'),
     dict(n='176', davka='K32',
          co='Preklady: kód je hotový (K66 a K67: zvyšných 7 pevných textov a tlačidlo „Rozumiem“ sú preložené po schválení R88); '
             'ostáva kontrola prekladov rodenými hovorcami (cs, pl, en, de, hu), ktorú zabezpečuje majiteľ.',
