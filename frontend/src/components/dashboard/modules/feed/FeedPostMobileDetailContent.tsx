@@ -4,6 +4,9 @@
  * Obsah mobilnej obrazovky detailu príspevku nad komentármi: text príspevku, fotka alebo zdieľaný náhľad, riadok
  * akcií (lajk, počet lajkov, počet komentárov, zdieľanie) a nadpis „Komentáre" s kotvou.
  *
+ * Od nálezov 359 a 372 (R94) stojí pod textom a nad fotkou alebo náhľadom riadok označených používateľov (`FeedPostTagsLine`),
+ * rovnako ako na karte.
+ *
  * Presunuté z `FeedPostMobileDetail.tsx` bez zmeny (posledná dávka delenia, presun 1, nález 333, R23): JSX, komentáre
  * aj odsadenie sú rovnaké ako predtým, rovnako konštanta a ikony, ktoré používa len tento obsah
  * (`ACTION_BUTTON`, `HeartIcon`, `CommentIcon`). Počet riadkov textu sa od R77 berie z `FeedPostCaption.tsx`: päť pri
@@ -25,6 +28,7 @@ import FeedPostCaption, {
   DETAIL_MEDIA_CAPTION_LINES,
 } from './FeedPostCaption';
 import FeedPostImageCarousel from './FeedPostImageCarousel';
+import FeedPostTagsLine from './FeedPostTagsLine';
 import SharedContentPreviewCard from './SharedContentPreviewCard';
 import { sharedContentCardFromPost } from './sharedContentCard';
 import ShareIcon from './ShareIcon';
@@ -92,6 +96,10 @@ type FeedPostMobileDetailContentProps = {
   setLikersOpen: (open: boolean) => void;
   commentsCount: number;
   setShareOpen: (open: boolean) => void;
+  /** Ťuk na „x“ pri vlastnom označení: otvorí potvrdenie odstránenia (rozhoduje obrazovka). */
+  onRemoveOwnTag: () => void;
+  /** Zatvorenie obrazovky pred prekliknutím na profil označeného. */
+  beforeProfileNavigate?: () => void;
   /** Kotva „Komentáre": ref objekt vytvára obrazovka, `handleCommentsReady` z neho číta kotvu. */
   commentsAnchorRef: RefObject<HTMLDivElement | null>;
   /** Čo obrazovka rozhodla o štartovacej pozícii (`null` = ešte nie); ide do `data-auto-scrolled`. */
@@ -116,9 +124,12 @@ export default function FeedPostMobileDetailContent({
   setLikersOpen,
   commentsCount,
   setShareOpen,
+  onRemoveOwnTag,
+  beforeProfileNavigate,
   commentsAnchorRef,
   autoScrollDecision,
 }: FeedPostMobileDetailContentProps) {
+  const taggedUsers = currentPost.tagged_users ?? [];
   // Text príspevku s fotkou alebo náhľadom zdieľaného obsahu (ponuka, portfólio, príspevok) sa zbalí na päť riadkov,
   // príspevok len s textom na desať (R77): s fotkou aj kartou je text komentár k obsahu a desať riadkov bolo veľa.
   const captionLines =
@@ -138,6 +149,18 @@ export default function FeedPostMobileDetailContent({
             // Rozbaľuje sa v BEŽNOM toku: žiadny strop ani vlastný scroll, len
             // viac textu, ktorý prirodzene posunie fotku, akcie aj komentáre
             // nižšie.
+          />
+        </div>
+      ) : null}
+
+      {/* Označení stoja pod textom a nad fotkou alebo náhľadom, rovnako ako na karte (nálezy 359 a 372). */}
+      {taggedUsers.length > 0 ? (
+        <div className={`pb-3 ${caption ? '-mt-1' : ''}`}>
+          <FeedPostTagsLine
+            taggedUsers={taggedUsers}
+            onRemoveOwn={onRemoveOwnTag}
+            beforeNavigate={beforeProfileNavigate}
+            t={t}
           />
         </div>
       ) : null}

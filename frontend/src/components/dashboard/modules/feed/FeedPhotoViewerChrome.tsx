@@ -20,6 +20,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import InitialsAvatar from '@/components/shared/InitialsAvatar';
 import type { FeedPost } from '@/lib/feedApi';
 import FeedPostCaption, { CARD_CAPTION_LINES } from './FeedPostCaption';
+import FeedPostTagsLine from './FeedPostTagsLine';
 import ShareIcon from './ShareIcon';
 import { canOpenUserProfile, openUserProfile } from './feedProfileNavigation';
 import { formatRelativeTime } from './feedRelativeTime';
@@ -76,6 +77,8 @@ type FeedPhotoViewerChromeProps = {
   onOpenReport: () => void;
   onOpenEdit: () => void;
   onOpenDelete: () => void;
+  /** Ťuk na „x“ pri vlastnom označení: otvorí potvrdenie odstránenia (nálezy 359 a 372). */
+  onOpenTagRemove: () => void;
   onClose: () => void;
   /** Autor už príspevok nahlásil – položka v menu ostáva, ale je vyčerpaná. */
   reported: boolean;
@@ -93,6 +96,7 @@ export default function FeedPhotoViewerChrome({
   onOpenReport,
   onOpenEdit,
   onOpenDelete,
+  onOpenTagRemove,
   onClose,
   reported,
 }: FeedPhotoViewerChromeProps) {
@@ -101,6 +105,7 @@ export default function FeedPhotoViewerChrome({
   const author = post.author;
   const authorName = author?.display_name || '';
   const caption = post.caption || '';
+  const taggedUsers = post.tagged_users ?? [];
   const authorClickable = canOpenUserProfile(author);
 
   const openAuthorProfile = () =>
@@ -166,6 +171,19 @@ export default function FeedPhotoViewerChrome({
               boundedExpansion
               expansionBound="viewer"
               collapseBlankLines
+            />
+          </div>
+        ) : null}
+
+        {/* Označení pod textom (nálezy 359 a 372): biele písmo na tmavej vrstve; ťuk na meno otvorí profil a zavrie prehliadač. */}
+        {taggedUsers.length > 0 ? (
+          <div className="pointer-events-auto mt-1.5 pr-12">
+            <FeedPostTagsLine
+              taggedUsers={taggedUsers}
+              onRemoveOwn={onOpenTagRemove}
+              beforeNavigate={onClose}
+              t={t}
+              tone="onPhoto"
             />
           </div>
         ) : null}

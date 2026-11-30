@@ -7,6 +7,10 @@
  * prvej z nich sú rovnaké ako predtým. Hook nemá vlastný stav ani efekty, takže poradie efektov karty sa nemení. Stav,
  * ktorého nastavovače obsluhy volajú (`removingTag`, `deleting`, `taggedUsers`, potvrdenia), dostáva od karty; karta ho
  * volá až PO tomto stave (inak by `tsc` hlásil použitie pred deklaráciou).
+ *
+ * Od nálezov 359 a 372 (R94) sa vlastné označenie odstraňuje aj z lokálnej verzie príspevku karty (`setCurrentPost`): z nej
+ * čerpajú mobilný detail a prehliadač fotky, takže by po otvorení ukázali už odstránené označenie. `handleOwnTagRemoved`
+ * volajú tieto dve obrazovky po vlastnom potvrdení a volaní servera (`useFeedOwnTagRemoval`).
  */
 
 import type { Dispatch, SetStateAction } from 'react';
@@ -15,11 +19,14 @@ import { deleteFeedPost, removeOwnFeedPostTag } from '@/lib/feedApi';
 import type { FeedPost, FeedTaggedUser } from '@/lib/feedApi';
 import { translateFeedActionError } from './feedActionErrors';
 import { emitFeedPostDeleted } from './feedPostDeletedEvents';
+import { withoutOwnTag } from './feedTaggedVisible';
 import type { FeedPostCardProps } from './FeedPostCard.types';
 
 type UseFeedPostCardActionsArgs = {
   post: FeedPost;
   t: (key: string, fallback?: string) => string;
+  /** Lokálna verzia príspevku karty: po odstránení vlastného označenia sa z nej označenie odstráni. */
+  setCurrentPost: Dispatch<SetStateAction<FeedPost>>;
   onSelfTagRemoved: FeedPostCardProps['onSelfTagRemoved'];
   onDeleted: FeedPostCardProps['onDeleted'];
   removingTag: boolean;
@@ -34,6 +41,7 @@ type UseFeedPostCardActionsArgs = {
 export function useFeedPostCardActions({
   post,
   t,
+  setCurrentPost,
   onSelfTagRemoved,
   onDeleted,
   removingTag,
@@ -44,6 +52,15 @@ export function useFeedPostCardActions({
   setDeleting,
   setDeleteOpen,
 }: UseFeedPostCardActionsArgs) {
+  // Vlastné označenie zmizne z karty aj z jej lokálnej verzie príspevku (z nej čerpajú mobilný detail a prehliadač fotky).
+  const dropOwnTag = () => {
+    setTaggedUsers(withoutOwnTag);
+    setCurrentPost((previous) => ({
+      ...previous,
+      tagged_users: withoutOwnTag(previous.tagged_users ?? []),
+    }));
+  };
+
   // Odstránenie sa premietne AŽ po potvrdení serverom – rovnako ako mazanie
   // komentára. Optimistický vzor je vo feede vyhradený lajku, kde je zlyhanie
   // bezvýznamné; tu by zmiznutý a späť vrátený chip pôsobil ako chyba.
@@ -52,7 +69,7 @@ export function useFeedPostCardActions({
     setRemovingTag(true);
     try {
       await removeOwnFeedPostTag(post.id);
-      setTaggedUsers((current) => current.filter((tag) => !tag.can_remove_tag));
+      dropOwnTag();
       setTagRemoveOpen(false);
       toast.success(t('feed.tagRemoved', 'Označenie bolo odstránené.'));
       onSelfTagRemoved?.(post.id);
@@ -65,6 +82,13 @@ export function useFeedPostCardActions({
     } finally {
       setRemovingTag(false);
     }
+  };
+
+  // Odstránenie z prehliadača fotky alebo mobilného detailu: tie majú vlastné potvrdenie aj volanie servera, karta si len
+  // prevezme výsledok a ohlási ho zoznamu rovnako ako pri vlastnom potvrdení.
+  const handleOwnTagRemoved = () => {
+    dropOwnTag();
+    onSelfTagRemoved?.(post.id);
   };
 
   const handleDeletePost = async () => {
@@ -90,5 +114,5 @@ export function useFeedPostCardActions({
     }
   };
 
-  return { handleRemoveOwnTag, handleDeletePost };
+  return { handleRemoveOwnTag, handleOwnTagRemoved, handleDeletePost };
 }

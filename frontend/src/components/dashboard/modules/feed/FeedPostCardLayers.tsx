@@ -59,6 +59,8 @@ type FeedPostCardLayersProps = {
   removingTag: boolean;
   setTagRemoveOpen: (open: boolean) => void;
   handleRemoveOwnTag: () => Promise<void>;
+  // Mobilný detail a prehliadač fotky majú vlastné potvrdenie; po odstránení označenia z nich si karta prevezme výsledok.
+  onOwnTagRemoved: () => void;
   // Okno úpravy.
   editOpen: boolean;
   setEditOpen: (open: boolean) => void;
@@ -97,6 +99,7 @@ export default function FeedPostCardLayers({
   removingTag,
   setTagRemoveOpen,
   handleRemoveOwnTag,
+  onOwnTagRemoved,
   editOpen,
   setEditOpen,
   onPostUpdated,
@@ -124,6 +127,7 @@ export default function FeedPostCardLayers({
           onPostUpdated={setCurrentPost}
           onDeleted={onDeleted}
           onShared={onShared}
+          onOwnTagRemoved={onOwnTagRemoved}
         />
       ) : null}
 
@@ -137,6 +141,7 @@ export default function FeedPostCardLayers({
           onPostUpdated={setCurrentPost}
           onDeleted={onDeleted}
           onShared={onShared}
+          onOwnTagRemoved={onOwnTagRemoved}
         />
       ) : null}
 

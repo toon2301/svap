@@ -171,9 +171,10 @@ export default function FeedPostCard({
   const [taggedUsers, setTaggedUsers] = useState(post.tagged_users ?? []);
   // Polling počtov beží LEN pre kartu na obrazovke – viď useCardInViewport.
   const { ref: viewportRef, inViewport } = useCardInViewport<HTMLElement>();
-  const { handleRemoveOwnTag, handleDeletePost } = useFeedPostCardActions({
+  const { handleRemoveOwnTag, handleOwnTagRemoved, handleDeletePost } = useFeedPostCardActions({
     post,
     t,
+    setCurrentPost,
     onSelfTagRemoved,
     onDeleted,
     removingTag,
@@ -483,6 +484,7 @@ export default function FeedPostCard({
         removingTag={removingTag}
         setTagRemoveOpen={setTagRemoveOpen}
         handleRemoveOwnTag={handleRemoveOwnTag}
+        onOwnTagRemoved={handleOwnTagRemoved}
         editOpen={editOpen}
         setEditOpen={setEditOpen}
         onPostUpdated={onPostUpdated}
