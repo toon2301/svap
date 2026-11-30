@@ -16,6 +16,7 @@ import { SearchOffersTab } from '@/components/search/SearchOffersTab';
 import { openUserProfileFromSearch } from '@/components/dashboard/modules/profile/openUserProfileFromSearch';
 import { useSearchPreviewTabNavigation } from '@/components/search/useSearchPreviewTabNavigation';
 import { useCatalogNamesParam } from '@/components/search/useCatalogNamesParam';
+import { useLatestRequest } from '@/components/search/useLatestRequest';
 
 type SearchOffer = Offer & { user_id?: number };
 
@@ -43,6 +44,8 @@ function SearchResultsContent() {
   const q = safeGet('q') ?? '';
   const { t } = useLanguage();
   const catalogNamesParam = useCatalogNamesParam(q);
+  const beginSearchRequest = useLatestRequest();
+  const beginGlobalRequest = useLatestRequest();
 
   const tab = parseTab(safeGet('tab'));
 
@@ -168,6 +171,7 @@ function SearchResultsContent() {
   }, [scrollParamsSignature]);
 
   const fetchSearch = useCallback(async () => {
+    const isCurrent = beginSearchRequest();
     const trimmed = q.trim();
     if (!trimmed) {
       setResults([]);
@@ -175,6 +179,7 @@ function SearchResultsContent() {
       setIsCapped(false);
       setPage(1);
       setTotalPages(0);
+      setLoading(false);
       return;
     }
 
@@ -194,6 +199,7 @@ function SearchResultsContent() {
           catalog_names: catalogNamesParam,
         },
       });
+      if (!isCurrent()) return;
 
       const list = Array.isArray(data?.results) ? data.results : [];
       const mapped: SearchOffer[] = list.map((s: Record<string, unknown>) =>
@@ -209,6 +215,7 @@ function SearchResultsContent() {
       setPage(Number(data?.page) ?? 1);
       setTotalPages(Number(data?.total_pages) ?? 0);
     } catch (err: unknown) {
+      if (!isCurrent()) return;
       setResults([]);
       setTotal(0);
       setIsCapped(false);
@@ -220,9 +227,9 @@ function SearchResultsContent() {
       // Prázdny text znamená, že server žiadnu správu neposlal: ukáže sa preložená všeobecná hláška (pri vykreslení).
       setError(typeof msg === 'string' ? msg : '');
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
-  }, [q, sort, page, minRating, priceMin, priceMax, offerType, user?.id, catalogNamesParam]);
+  }, [q, sort, page, minRating, priceMin, priceMax, offerType, user?.id, catalogNamesParam, beginSearchRequest]);
 
   useEffect(() => {
     if (tab !== 'offers') return;
@@ -258,6 +265,7 @@ function SearchResultsContent() {
   const USERS_PAGE_SIZE = 24;
 
   const fetchGlobal = useCallback(async () => {
+    const isCurrent = beginGlobalRequest();
     const trimmed = q.trim();
     if (!trimmed) {
       setGlobalUsers([]);
@@ -288,6 +296,7 @@ function SearchResultsContent() {
     if (catalogNamesParam) params.catalog_names = catalogNamesParam;
     try {
       const { data } = await api.get(endpoints.searchGlobal, { params });
+      if (!isCurrent()) return;
       const users = Array.isArray(data?.users) ? (data.users as GlobalSearchUser[]) : [];
       const offersRaw = Array.isArray(data?.offers) ? (data.offers as Record<string, unknown>[]) : [];
       const offersMapped = offersRaw.map((s) => mapSearchResultToOffer(s));
@@ -303,6 +312,7 @@ function SearchResultsContent() {
       setGlobalOffersCapped(Boolean(data?.offers_is_capped));
       setGlobalUsersTotalPages(Number(data?.users_total_pages) ?? 0);
     } catch (err: unknown) {
+      if (!isCurrent()) return;
       setGlobalUsers([]);
       setGlobalOffers([]);
       setGlobalUsersCount(0);
@@ -315,9 +325,9 @@ function SearchResultsContent() {
         : null;
       setGlobalError(typeof msg === 'string' ? msg : '');
     } finally {
-      setGlobalLoading(false);
+      if (isCurrent()) setGlobalLoading(false);
     }
-  }, [q, tab, parsedUsersPage, user?.id, catalogNamesParam]);
+  }, [q, tab, parsedUsersPage, user?.id, catalogNamesParam, beginGlobalRequest]);
 
   useEffect(() => {
     if (tab === 'offers') return;
