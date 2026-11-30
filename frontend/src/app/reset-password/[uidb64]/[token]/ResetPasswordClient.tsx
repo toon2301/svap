@@ -14,10 +14,31 @@ interface ResetPasswordData {
   confirmPassword: string;
 }
 
+/**
+ * Chyba formulára. Vlastná chyba je kód a jej text sa prekladá až pri vykresľovaní, takže sa po zmene jazyka preloží aj už zobrazená chyba
+ * (jazyk sa na tejto stránke môže zmeniť až po načítaní, keď ho určí poloha podľa IP adresy); hláška zo servera je hotový text a ostáva bez
+ * zmeny (jej preklad rieši samostatný nález 385). Pripomienka CodeRabbitu k PR #350.
+ */
+type FormErrorCode =
+  | 'passwordRequired'
+  | 'passwordMinLength'
+  | 'passwordComplexity'
+  | 'confirmPasswordRequired'
+  | 'passwordsDoNotMatch'
+  | 'resetFailed'
+  | 'resetFailedTryAgain';
+
+type FormError = { code: FormErrorCode } | { message: string };
+
 interface ResetPasswordErrors {
-  general?: string;
-  password?: string;
-  confirmPassword?: string;
+  general?: FormError;
+  password?: FormError;
+  confirmPassword?: FormError;
+}
+
+/** Hláška zo servera (neprázdny text) ako chyba formulára; iná hodnota nie je chyba. */
+function serverMessage(value: unknown): FormError | undefined {
+  return typeof value === 'string' && value ? { message: value } : undefined;
 }
 
 /**
@@ -95,17 +116,17 @@ export default function ResetPasswordClient() {
     const newErrors: ResetPasswordErrors = {};
 
     if (!formData.password) {
-      newErrors.password = t('auth.passwordRequired', 'Heslo je povinné');
+      newErrors.password = { code: 'passwordRequired' };
     } else if (formData.password.length < 8) {
-      newErrors.password = t('auth.passwordMinLength', 'Heslo musí mať aspoň 8 znakov');
+      newErrors.password = { code: 'passwordMinLength' };
     } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
-      newErrors.password = t('auth.passwordComplexity', 'Heslo musí obsahovať veľké písmeno, malé písmeno a číslo');
+      newErrors.password = { code: 'passwordComplexity' };
     }
 
     if (!formData.confirmPassword) {
-      newErrors.confirmPassword = t('auth.confirmPasswordRequired', 'Potvrdenie hesla je povinné');
+      newErrors.confirmPassword = { code: 'confirmPasswordRequired' };
     } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = t('auth.passwordsDoNotMatch', 'Heslá sa nezhodujú');
+      newErrors.confirmPassword = { code: 'passwordsDoNotMatch' };
     }
 
     setErrors(newErrors);
@@ -140,13 +161,13 @@ export default function ResetPasswordClient() {
       if (error.response?.data?.errors) {
         const apiErrors = error.response.data.errors;
         setErrors({
-          general: apiErrors.non_field_errors?.[0] || t('auth.resetFailed', 'Chyba pri zmene hesla'),
-          password: apiErrors.password?.[0],
-          confirmPassword: apiErrors.confirm_password?.[0]
+          general: serverMessage(apiErrors.non_field_errors?.[0]) ?? { code: 'resetFailed' },
+          password: serverMessage(apiErrors.password?.[0]),
+          confirmPassword: serverMessage(apiErrors.confirm_password?.[0])
         });
       } else {
         setErrors({
-          general: t('auth.resetFailedTryAgain', 'Chyba pri zmene hesla. Skúste to znovu.')
+          general: { code: 'resetFailedTryAgain' }
         });
       }
     } finally {
@@ -163,6 +184,27 @@ export default function ResetPasswordClient() {
         return t('auth.resetTokenVerifyFailed', 'Chyba pri overovaní tokenu');
       default:
         return t('auth.resetInvalidLink', 'Neplatný odkaz');
+    }
+  };
+
+  /** Text chyby formulára v jazyku rozhrania; hláška zo servera sa ukáže bez zmeny. */
+  const formErrorText = (error: FormError): string => {
+    if ('message' in error) return error.message;
+    switch (error.code) {
+      case 'passwordRequired':
+        return t('auth.passwordRequired', 'Heslo je povinné');
+      case 'passwordMinLength':
+        return t('auth.passwordMinLength', 'Heslo musí mať aspoň 8 znakov');
+      case 'passwordComplexity':
+        return t('auth.passwordComplexity', 'Heslo musí obsahovať veľké písmeno, malé písmeno a číslo');
+      case 'confirmPasswordRequired':
+        return t('auth.confirmPasswordRequired', 'Potvrdenie hesla je povinné');
+      case 'passwordsDoNotMatch':
+        return t('auth.passwordsDoNotMatch', 'Heslá sa nezhodujú');
+      case 'resetFailed':
+        return t('auth.resetFailed', 'Chyba pri zmene hesla');
+      case 'resetFailedTryAgain':
+        return t('auth.resetFailedTryAgain', 'Chyba pri zmene hesla. Skúste to znovu.');
     }
   };
 
@@ -276,7 +318,7 @@ export default function ResetPasswordClient() {
               animate={{ opacity: 1, y: 0 }}
               className="mb-4 error-alert-modern"
             >
-              <p className="text-sm">{errors.general}</p>
+              <p className="text-sm">{formErrorText(errors.general)}</p>
             </motion.div>
           )}
 
@@ -303,7 +345,7 @@ export default function ResetPasswordClient() {
                 disabled={isLoading}
               />
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                <p className="mt-1 text-sm text-red-600">{formErrorText(errors.password)}</p>
               )}
             </motion.div>
 
@@ -328,7 +370,7 @@ export default function ResetPasswordClient() {
                 disabled={isLoading}
               />
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">{errors.confirmPassword}</p>
+                <p className="mt-1 text-sm text-red-600">{formErrorText(errors.confirmPassword)}</p>
               )}
             </motion.div>
 
