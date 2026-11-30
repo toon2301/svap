@@ -162,3 +162,92 @@ describe.each(LOCALES)('texty profilu, jazyk %s (nález 176)', (locale) => {
     expect(button).toHaveAttribute('title', T.flip);
   });
 });
+
+/**
+ * Chyba nahrania fotky po zmene jazyka (pripomienka CodeRabbitu k PR #350): do stavu sa ukladal už preložený text, takže po zmene jazyka ostala
+ * chyba v pôvodnom jazyku, hoci sa titulok tlačidla preložil. Teraz je v stave typ chyby a text sa prekladá pri vykresľovaní. Očakávané texty
+ * sú rovnaké výslovné texty ako vyššie.
+ */
+describe.each(LOCALES.filter((locale) => locale !== 'sk'))('chyba nahrania fotky po zmene jazyka zo slovenčiny na %s', (locale) => {
+  const SK = TEXTS.sk;
+  const T = TEXTS[locale];
+
+  afterEach(() => {
+    mockLocale = 'sk';
+  });
+
+  it('chyba typu súboru sa preloží', () => {
+    mockLocale = 'sk';
+    const { container, rerender } = render(<PhotoUpload onPhotoSelect={noop} />);
+    chooseFile(container, new File(['x'], 'text.txt', { type: 'text/plain' }));
+    expect(screen.getByText(SK.selectImage)).toBeInTheDocument();
+
+    mockLocale = locale;
+    rerender(<PhotoUpload onPhotoSelect={noop} />);
+
+    expect(screen.getByText(T.selectImage)).toBeInTheDocument();
+    expect(screen.queryByText(SK.selectImage)).not.toBeInTheDocument();
+    expect(screen.getByTitle(T.addPhoto)).toBeInTheDocument();
+  });
+
+  it('chyba veľkosti súboru sa preloží aj s dosadeným limitom 5 MB', () => {
+    mockLocale = 'sk';
+    const { container, rerender } = render(<PhotoUpload onPhotoSelect={noop} />);
+    const big = new File(['x'], 'velky.png', { type: 'image/png' });
+    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
+    chooseFile(container, big);
+    expect(screen.getByText(SK.tooLarge)).toBeInTheDocument();
+
+    mockLocale = locale;
+    rerender(<PhotoUpload onPhotoSelect={noop} />);
+
+    expect(screen.getByText(T.tooLarge)).toBeInTheDocument();
+    expect(screen.queryByText(SK.tooLarge)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\{size\}/)).not.toBeInTheDocument();
+  });
+});
+
+describe('chyba nahrania fotky: nová chyba a platný súbor po zmene jazyka (pripomienka CodeRabbitu k PR #350)', () => {
+  afterEach(() => {
+    mockLocale = 'sk';
+  });
+
+  it('po zmene jazyka nová chyba nahradí predchádzajúcu', () => {
+    mockLocale = 'sk';
+    const { container, rerender } = render(<PhotoUpload onPhotoSelect={noop} />);
+    chooseFile(container, new File(['x'], 'text.txt', { type: 'text/plain' }));
+
+    mockLocale = 'de';
+    rerender(<PhotoUpload onPhotoSelect={noop} />);
+    const big = new File(['x'], 'velky.png', { type: 'image/png' });
+    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
+    chooseFile(container, big);
+
+    expect(screen.getByText(TEXTS.de.tooLarge)).toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.de.selectImage)).not.toBeInTheDocument();
+  });
+
+  it('výber platného súboru chybu zmaže a súbor odovzdá, aj po zmene jazyka', () => {
+    const onPhotoSelect = jest.fn();
+    mockLocale = 'sk';
+    const { container, rerender } = render(<PhotoUpload onPhotoSelect={onPhotoSelect} />);
+    chooseFile(container, new File(['x'], 'text.txt', { type: 'text/plain' }));
+    expect(screen.getByText(TEXTS.sk.selectImage)).toBeInTheDocument();
+
+    mockLocale = 'en';
+    rerender(<PhotoUpload onPhotoSelect={onPhotoSelect} />);
+    const valid = new File(['x'], 'ok.png', { type: 'image/png' });
+    chooseFile(container, valid);
+
+    expect(screen.queryByText(TEXTS.en.selectImage)).not.toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.sk.selectImage)).not.toBeInTheDocument();
+    expect(onPhotoSelect).toHaveBeenCalledWith(valid);
+  });
+
+  it('bez výberu súboru sa nezobrazí žiadna chyba', () => {
+    render(<PhotoUpload onPhotoSelect={noop} />);
+
+    expect(screen.queryByText(TEXTS.sk.selectImage)).not.toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.sk.tooLarge)).not.toBeInTheDocument();
+  });
+});
