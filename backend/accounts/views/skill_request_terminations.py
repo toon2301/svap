@@ -10,6 +10,7 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import error_response
 from ..models import SkillRequest, SkillRequestStatus, SkillRequestTermination
 from ..serializers import SkillRequestSerializer, SkillRequestTerminateSerializer
 from ..services.notifications import create_skill_request_terminated_notification
@@ -42,21 +43,20 @@ def skill_request_terminate_view(request, request_id: int):
         try:
             obj = lock_skill_request_for_transition(request_id=request_id)
         except (SkillRequest.DoesNotExist, BlockedUserInteractionError):
-            return Response(
-                {"error": "Žiadosť neexistuje."},
-                status=status.HTTP_404_NOT_FOUND,
+            return error_response(
+                "Žiadosť neexistuje.", "request_not_found", status.HTTP_404_NOT_FOUND
             )
 
         if request.user.id not in (obj.requester_id, obj.recipient_id):
-            return Response(
-                {"error": "Nemáš prístup."},
-                status=status.HTTP_403_FORBIDDEN,
+            return error_response(
+                "Nemáš prístup.", "request_no_access", status.HTTP_403_FORBIDDEN
             )
 
         if obj.status not in TERMINABLE_STATUSES:
-            return Response(
-                {"error": "Ukončiť môžeš iba aktívnu výmenu."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Ukončiť môžeš iba aktívnu výmenu.",
+                "request_terminate_only_active",
+                status.HTTP_400_BAD_REQUEST,
             )
 
         termination = SkillRequestTermination.objects.create(

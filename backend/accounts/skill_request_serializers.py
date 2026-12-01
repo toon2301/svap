@@ -53,7 +53,9 @@ class SkillRequestCreateSerializer(serializers.Serializer):
         try:
             offer = OfferedSkill.objects.select_related("user").get(id=value)
         except OfferedSkill.DoesNotExist:
-            raise serializers.ValidationError("Karta neexistuje.")
+            raise serializers.ValidationError(
+                "Karta neexistuje.", code="request_offer_not_found"
+            )
 
         request = self.context.get("request")
         requester_id = getattr(getattr(request, "user", None), "id", None)
@@ -62,7 +64,9 @@ class SkillRequestCreateSerializer(serializers.Serializer):
             and getattr(request, "user", None)
             and offer.user_id == requester_id
         ):
-            raise serializers.ValidationError("Nemôžeš požiadať o vlastnú kartu.")
+            raise serializers.ValidationError(
+                "Nemôžeš požiadať o vlastnú kartu.", code="request_own_offer"
+            )
 
         owner = offer.user
         if (
@@ -71,7 +75,9 @@ class SkillRequestCreateSerializer(serializers.Serializer):
             or getattr(owner, "is_staff", False)
             or getattr(owner, "is_superuser", False)
         ):
-            raise serializers.ValidationError("Karta neexistuje.")
+            raise serializers.ValidationError(
+                "Karta neexistuje.", code="request_offer_not_found"
+            )
 
         self.context["offer_obj"] = offer
         return value
@@ -83,11 +89,13 @@ class SkillRequestCreateSerializer(serializers.Serializer):
         description = (attrs.get("proposal_description") or "").strip()
         if is_help_request and not description:
             raise serializers.ValidationError(
-                {"proposal_description": "Opis pomoci je povinný."}
+                {"proposal_description": "Opis pomoci je povinný."},
+                code="request_description_required",
             )
         if is_help_request and len(description) > 200:
             raise serializers.ValidationError(
-                {"proposal_description": "Opis môže mať maximálne 200 znakov."}
+                {"proposal_description": "Opis môže mať maximálne 200 znakov."},
+                code="request_description_too_long",
             )
         attrs["proposal_description"] = description if is_help_request else ""
 
@@ -109,12 +117,14 @@ class SkillRequestCreateSerializer(serializers.Serializer):
                 proposed_offer = OfferedSkill.objects.get(id=proposed_offer_id, user=requester)
             except OfferedSkill.DoesNotExist:
                 raise serializers.ValidationError(
-                    {"proposed_offer_id": "Vybraná karta neexistuje."}
+                    {"proposed_offer_id": "Vybraná karta neexistuje."},
+                    code="request_proposed_offer_not_found",
                 )
 
             if proposed_offer.is_hidden or proposed_offer.is_seeking:
                 raise serializers.ValidationError(
-                    {"proposed_offer_id": "Vyber kartu typu Ponúkam."}
+                    {"proposed_offer_id": "Vyber kartu typu Ponúkam."},
+                    code="request_proposed_offer_type",
                 )
 
             self.context["proposed_offer_obj"] = proposed_offer
@@ -132,7 +142,8 @@ class SkillRequestCreateSerializer(serializers.Serializer):
         else:
             if price_from < 0:
                 raise serializers.ValidationError(
-                    {"proposal_price_from": "Cena musí byť nezáporná."}
+                    {"proposal_price_from": "Cena musí byť nezáporná."},
+                    code="request_price_negative",
                 )
             attrs["proposal_price_currency"] = price_currency or "€"
 
@@ -142,7 +153,8 @@ class SkillRequestCreateSerializer(serializers.Serializer):
             attrs["proposal_experience_unit"] = ""
         elif not experience_unit:
             raise serializers.ValidationError(
-                {"proposal_experience_unit": "Jednotka praxe je povinná."}
+                {"proposal_experience_unit": "Jednotka praxe je povinná."},
+                code="request_experience_unit_required",
             )
 
         return attrs

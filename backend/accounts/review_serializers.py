@@ -115,41 +115,58 @@ class ReviewSerializer(serializers.ModelSerializer):
     def validate_rating(self, value):
         """Validácia ratingu"""
         if value < 0 or value > 5:
-            raise serializers.ValidationError("Hodnotenie musí byť medzi 0.0 a 5.0.")
+            raise serializers.ValidationError(
+                "Hodnotenie musí byť medzi 0.0 a 5.0.", code="review_rating_range"
+            )
         # Kontrola krokov 0.5
         if float(value) % 0.5 != 0:
             raise serializers.ValidationError(
-                "Hodnotenie musí byť v krokoch 0.5 (napr. 3.5, 4.0)."
+                "Hodnotenie musí byť v krokoch 0.5 (napr. 3.5, 4.0).",
+                code="review_rating_step",
             )
         return value
 
     def validate_pros(self, value):
         """Validácia plusov"""
         if not isinstance(value, list):
-            raise serializers.ValidationError("Plusy musia byť zoznam.")
+            raise serializers.ValidationError(
+                "Plusy musia byť zoznam.", code="review_pros_not_list"
+            )
         if len(value) > 10:
-            raise serializers.ValidationError("Môžeš pridať maximálne 10 plusov.")
+            raise serializers.ValidationError(
+                "Môžeš pridať maximálne 10 plusov.", code="review_pros_too_many"
+            )
         for i, pro in enumerate(value):
             if not isinstance(pro, str):
-                raise serializers.ValidationError(f"Plus #{i+1} musí byť text.")
+                raise serializers.ValidationError(
+                    f"Plus #{i+1} musí byť text.", code="review_pro_not_text"
+                )
             if len(pro) > 120:
                 raise serializers.ValidationError(
-                    f"Plus #{i+1} môže mať maximálne 120 znakov."
+                    f"Plus #{i+1} môže mať maximálne 120 znakov.",
+                    code="review_pro_too_long",
                 )
         return value
 
     def validate_cons(self, value):
         """Validácia minusov"""
         if not isinstance(value, list):
-            raise serializers.ValidationError("Minusy musia byť zoznam.")
+            raise serializers.ValidationError(
+                "Minusy musia byť zoznam.", code="review_cons_not_list"
+            )
         if len(value) > 10:
-            raise serializers.ValidationError("Môžeš pridať maximálne 10 minusov.")
+            raise serializers.ValidationError(
+                "Môžeš pridať maximálne 10 minusov.", code="review_cons_too_many"
+            )
         for i, con in enumerate(value):
             if not isinstance(con, str):
-                raise serializers.ValidationError(f"Mínus #{i+1} musí byť text.")
+                raise serializers.ValidationError(
+                    f"Mínus #{i+1} musí byť text.", code="review_con_not_text"
+                )
             if len(con) > 120:
                 raise serializers.ValidationError(
-                    f"Mínus #{i+1} môže mať maximálne 120 znakov."
+                    f"Mínus #{i+1} môže mať maximálne 120 znakov.",
+                    code="review_con_too_long",
                 )
         return value
 
@@ -157,7 +174,8 @@ class ReviewSerializer(serializers.ModelSerializer):
         """Validácia textu recenzie"""
         if len(value) > 300:
             raise serializers.ValidationError(
-                "Text recenzie môže mať maximálne 300 znakov."
+                "Text recenzie môže mať maximálne 300 znakov.",
+                code="review_text_too_long",
             )
         return value
 
@@ -168,8 +186,12 @@ class ReviewSerializer(serializers.ModelSerializer):
         cons = attrs.get("cons", [])
 
         if not isinstance(pros, list):
-            raise serializers.ValidationError({"pros": "Plusy musia byť zoznam."})
+            raise serializers.ValidationError(
+                {"pros": "Plusy musia byť zoznam."}, code="review_pros_not_list"
+            )
         if not isinstance(cons, list):
-            raise serializers.ValidationError({"cons": "Minusy musia byť zoznam."})
+            raise serializers.ValidationError(
+                {"cons": "Minusy musia byť zoznam."}, code="review_cons_not_list"
+            )
 
         return attrs
