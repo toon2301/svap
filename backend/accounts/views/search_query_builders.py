@@ -20,6 +20,7 @@ from .dashboard_views.utils import (
     _remove_diacritics,
     _sanitize_search_term,
 )
+from .search_word_groups import all_groups_q, group_search_words
 
 # Verejné search endpointy počítajú výsledky max do tejto hranice (capped count) –
 # presné číslo do CAP, nad ňou frontend zobrazí "CAP+" (napr. "500+"). Vyhne sa
@@ -130,6 +131,14 @@ for group in SMART_KEYWORD_GROUPS:
         SMART_KEYWORD_INDEX[no_accents] = lowered
 
 
+def build_search_word_groups(words) -> tuple[tuple[str, ...], ...]:
+    """Skupiny hľadaných slov pre ponuky: slovo a jeho synonymá zo smart search (nález 389, R95).
+
+    Ponuka musí vyhovieť každej skupine (A medzi slovami); v rámci skupiny stačí jeden výraz
+    (ALEBO medzi slovom a jeho synonymami)."""
+    return group_search_words(words, SMART_KEYWORD_INDEX)
+
+
 def _build_only_my_location_filters(location_snapshot):
     """Build the existing profile/card location alternatives for legacy search."""
     user_loc_q = Q()
@@ -165,40 +174,59 @@ def _build_projection_only_my_location_filters(location_snapshot):
     return skill_loc_q
 
 
-def _build_skill_search_query(skill_terms, *, projection=False, catalog_names=()):
+def _skill_term_q(term, *, projection=False) -> Q:
+    """Podmienka jedného výrazu: zhoda v texte karty, v štítkoch alebo v mieste (bez ohľadu na
+    diakritiku a veľkosť písmen)."""
+    pattern = _build_accent_insensitive_pattern(_sanitize_search_term(term))
+    if projection:
+        return (
+            Q(category__iregex=pattern)
+            | Q(subcategory__iregex=pattern)
+            | Q(description__iregex=pattern)
+            | Q(detailed_description__iregex=pattern)
+            | Q(tags_text__icontains=term)
+            | Q(skill_location__iregex=pattern)
+            | Q(skill_district__iregex=pattern)
+            | Q(user_location__iregex=pattern)
+            | Q(user_district__iregex=pattern)
+        )
+    return (
+        Q(category__iregex=pattern)
+        | Q(subcategory__iregex=pattern)
+        | Q(description__iregex=pattern)
+        | Q(detailed_description__iregex=pattern)
+        | Q(tags__icontains=term)
+        | Q(location__iregex=pattern)
+        | Q(district__iregex=pattern)
+        | Q(user__location__iregex=pattern)
+        | Q(user__district__iregex=pattern)
+    )
+
+
+def _build_skill_search_query(
+    skill_terms, *, projection=False, catalog_names=(), word_groups=()
+):
     """Match sanitized terms across card text and existing location/tag fields.
+
+    `word_groups` (skupiny z `build_search_word_groups`) sú slová hľadaného textu: ponuka musí
+    vyhovieť každej skupine (A medzi slovami, nález 389, R95), v skupine stačí slovo alebo
+    jeho synonymum. `skill_terms` sú dodatočné výrazy (parametre `location` a `district`), ktoré
+    ostávajú alternatívou ALEBO rovnako ako doteraz.
 
     Uložené názvy katalógu (`catalog_names`, preložený názov z jazyka rozhrania prevedený
     frontendom) sa pridajú ako ďalšia alternatíva, ale porovnávajú sa presne a len s poľami
     `category` a `subcategory`, takže nerozširujú hľadanie v popisoch, štítkoch ani v mieste.
+    Frontend ich posiela len pre názov, ktorému vyhoveli všetky zadané slová, preto stačí na
+    zhodu celého výrazu aj vtedy, keď uložený (slovenský) text jednotlivé slová neobsahuje.
     """
+
+    def term_q(term):
+        return _skill_term_q(term, projection=projection)
+
     skill_query = Q()
     for term in skill_terms:
-        pattern = _build_accent_insensitive_pattern(_sanitize_search_term(term))
-        if projection:
-            skill_query |= (
-                Q(category__iregex=pattern)
-                | Q(subcategory__iregex=pattern)
-                | Q(description__iregex=pattern)
-                | Q(detailed_description__iregex=pattern)
-                | Q(tags_text__icontains=term)
-                | Q(skill_location__iregex=pattern)
-                | Q(skill_district__iregex=pattern)
-                | Q(user_location__iregex=pattern)
-                | Q(user_district__iregex=pattern)
-            )
-        else:
-            skill_query |= (
-                Q(category__iregex=pattern)
-                | Q(subcategory__iregex=pattern)
-                | Q(description__iregex=pattern)
-                | Q(detailed_description__iregex=pattern)
-                | Q(tags__icontains=term)
-                | Q(location__iregex=pattern)
-                | Q(district__iregex=pattern)
-                | Q(user__location__iregex=pattern)
-                | Q(user__district__iregex=pattern)
-            )
+        skill_query |= term_q(term)
+    skill_query |= all_groups_q(word_groups, term_q)
     skill_query |= catalog_names_q(catalog_names)
     return skill_query
 
@@ -258,11 +286,13 @@ def _build_projection_skills_page_qs(
     projection_skill_loc_q,
     only_my_location,
     catalog_names=(),
+    word_groups=(),
 ):
     """Return visible projection candidates with unchanged filters and ordering.
 
     `catalog_names` (uložené názvy katalógu z parametra `catalog_names`) pridajú len zhodu
     s poľami `category` a `subcategory`, vrátane rovnakej váhy relevancie ako pri textovej zhode.
+    `word_groups` sú slová hľadaného textu, z ktorých musí vyhovieť každé (nález 389, R95).
     """
     skills_qs = DashboardSkillSearchProjection.objects.filter(
         **searchable_projection_filters()
@@ -271,10 +301,13 @@ def _build_projection_skills_page_qs(
     skills_qs = skills_qs.filter(is_hidden=False)
 
     # Názvy katalógu zúžia dopyt aj vtedy, keď `q` (napr. samé čiarky) nedá žiadne hľadané slová.
-    if skill_terms or catalog_names:
+    if skill_terms or word_groups or catalog_names:
         skills_qs = skills_qs.filter(
             _build_skill_search_query(
-                skill_terms, projection=True, catalog_names=catalog_names
+                skill_terms,
+                projection=True,
+                catalog_names=catalog_names,
+                word_groups=word_groups,
             )
         )
 
@@ -324,17 +357,21 @@ def _build_legacy_skills_page_qs(
     skill_loc_q,
     only_my_location,
     catalog_names=(),
+    word_groups=(),
 ):
-    """Mirror projection matching/filtering against source cards as a fallback (vrátane `catalog_names`)."""
+    """Mirror projection matching/filtering against source cards as a fallback (vrátane `catalog_names`
+    a `word_groups`)."""
     skills_qs = OfferedSkill.objects.select_related("user").filter(
         searchable_user_q("user__")
     )
     skills_qs = skills_qs.exclude(user=viewer_user)
     skills_qs = skills_qs.filter(is_hidden=False)
 
-    if skill_terms or catalog_names:
+    if skill_terms or word_groups or catalog_names:
         skills_qs = skills_qs.filter(
-            _build_skill_search_query(skill_terms, catalog_names=catalog_names)
+            _build_skill_search_query(
+                skill_terms, catalog_names=catalog_names, word_groups=word_groups
+            )
         )
 
     skills_qs = _apply_skill_geography_filters(
