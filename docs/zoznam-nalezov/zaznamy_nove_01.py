@@ -102,4 +102,47 @@ NEW_ITEMS_ZAZNAMY = [
               'Súvisí: 385 (K70: oblasť prihlásenia a registrácie; kódy chýb tohto koncového bodu sa pridajú tam bez zmeny '
               'správania). Odhad: nízky · S.',
          dec=None, src='agent, čítanie kódu pri práci na nálezoch 385 a 390 (K70, 1. 12. 2026)'),
+    dict(n=392, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
+         kratko='registrácia: chyby bez poľa (CAPTCHA, nezhoda hesiel, chýbajúci názov firmy) a chyby polí bez vstupu vo formulári '
+                '(web) sa neukážu, takže používateľ nevidí, prečo registrácia nevyšla',
+         what='`frontend/src/components/register/useRegisterForm.ts:400-403` (stav pred K70): po odmietnutí servera sa '
+              '`validation_errors` uložia do stavu `errors` ako celok. Formulár ukazuje len `errors.general` '
+              '(`RegisterForm.tsx:91-99`) a pod vstupmi `username`, `email`, `password`, `password_confirm` a `company_name`; '
+              '`non_field_errors`, `captcha_token` ani `website` sa v `RegisterForm.tsx` a `components/register/*.tsx` nezobrazujú '
+              'nikde (hľadanie). Server pritom posiela chyby bez poľa pod `non_field_errors`: zlyhanie CAPTCHA '
+              '(`swaply/validators.py`, `CAPTCHAValidator`, volá ho `UserRegistrationSerializer.validate`), nezhodu hesiel a '
+              'chýbajúci názov firmy (`accounts/auth_serializers.py`), a chyby webovej adresy pod `website`. Používateľovi, ktorého '
+              'CAPTCHA zamietne (reCAPTCHA v3 s nízkym skóre), sa po odoslaní nezobrazí nič. Overené čítaním kódu a testom '
+              '`RegisterForm.apiErrors.test.tsx`, ktorý na pôvodnom kóde padá.',
+         note='JASNÉ. Zaradenie PRED: viditeľná chyba v základnom toku registrácie, stredný dopad (nepostihuje všetkých, len '
+              'zamietnutých). Oprava (K70, v tej istej vetve ako nález 385, lebo preložená hláška by inak nemala kde zaznieť): chyby '
+              'polí bez vstupu a chyby bez poľa sa ukážu vo všeobecnej chybe nad formulárom (`registerErrors.ts`), chyby polí so '
+              'vstupom ostávajú pod vstupmi. Súvisí: 385. Odhad: nízky · S.',
+         dec=None, src='agent, čítanie kódu pri mapovaní oblasti prihlásenia a registrácie (nález 385, K70, 1. 12. 2026)'),
+    dict(n=393, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
+         kratko='obnova hesla: stránka číta `data.errors`, ktoré server neposiela, takže pri zamietnutí nového hesla (príliš bežné) aj '
+                'pri vypršanom odkaze ukáže vždy len „Chyba pri zmene hesla. Skúste to znovu.“',
+         what='`frontend/src/app/reset-password/[uidb64]/[token]/ResetPasswordClient.tsx:161` (stav pred K70): chyba sa číta z '
+              '`error.response.data.errors`, no `password_reset_confirm_view` (`backend/accounts/views/password_reset.py:107-166`) '
+              'posiela `error` a pri nespĺňajúcom hesle aj `details` (zoznam dôvodov z Djanga). Vetva `errors` sa preto nikdy '
+              'nevykoná a stránka vždy ukáže všeobecnú chybu. Heslo „Password123“ prejde kontrolou formulára (8 znakov, malé aj veľké '
+              'písmeno a číslo), no Django ho zamietne ako príliš bežné (kód `password_too_common`, overené testom '
+              '`test_api_error_codes_auth.py`), takže používateľ opakuje nastavenie bez toho, aby vedel prečo. Overené čítaním kódu a '
+              'testom `ResetPasswordClient.apiErrors.test.tsx`, ktorý na pôvodnom kóde padá.',
+         note='JASNÉ. Zaradenie PRED: stredný dopad (heslo sa nedá nastaviť bez poznania príčiny, pri bežných heslách). Oprava (K70, '
+              'spolu s nálezom 385): stránka číta `error`, `error_code` a pri zamietnutí hesla aj `details` s kódmi a ukáže dôvod v '
+              'jazyku rozhrania (`resetPasswordErrors.ts`); vetva `errors` ostáva pre prípad iného servera. Súvisí: 385. Odhad: nízky '
+              '· S.',
+         dec=None, src='agent, čítanie kódu pri mapovaní oblasti prihlásenia a registrácie (nález 385, K70, 1. 12. 2026)'),
+    dict(n=394, bucket=P, imp=N, eff=ES, pkg='Preklady a hlášky',
+         kratko='prihlásenie: keď zlyhá opätovné odoslanie verifikačného emailu bez odpovede servera (výpadok), ukáže sa text o úspechu '
+                '„✓ Verifikačný email bol odoslaný!“',
+         what='`frontend/src/components/LoginForm.tsx:121-127` (stav pred K70): v `catch` opätovného odoslania sa pri chybe bez textu '
+              '`error` zobrazí `t(\'auth.verificationSent\')`, teda text o úspešnom odoslaní, hoci sa nič neodoslalo (výpadok siete, '
+              'časový limit). Používateľ čaká na email, ktorý nepríde. Overené čítaním kódu a testom `LoginForm.apiErrors.test.tsx`, '
+              'ktorý na pôvodnom kóde padá.',
+         note='JASNÉ. Zaradenie PRED: zavádzajúce hlásenie, nízky dopad (nastane len pri výpadku). Oprava (K70): pri zlyhaní bez '
+              'textu servera sa ukáže existujúca hláška `profile.verifyEmailError` („Verifikačný email sa nepodarilo odoslať. Skúste '
+              'to znova.“, je v šiestich jazykoch). Odhad: nízky · S.',
+         dec=None, src='agent, čítanie kódu pri mapovaní oblasti prihlásenia a registrácie (nález 385, K70, 1. 12. 2026)'),
 ]
