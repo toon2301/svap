@@ -3,6 +3,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { api, endpoints } from '@/lib/api';
+import { responseData, translatedErrorText } from '@/lib/apiFieldErrors';
+import { registrationErrors } from './registerErrors';
 import { useAutoSave } from '@/hooks/useFormValidation';
 import { fetchCsrfToken } from '@/utils/csrf';
 import { logClientError, logClientWarn } from '@/utils/clientLogging';
@@ -242,12 +244,12 @@ export function useRegisterForm({ t }: UseRegisterFormParams) {
     } catch (error: any) {
       logClientError('Email availability check failed', error);
 
-      // Ak API vráti chybu, zobrazíme ju
-      if (error.response?.data?.error) {
-        setEmailError(error.response.data.error);
-      } else {
-        setEmailError('Chyba pri kontrole dostupnosti emailu');
-      }
+      // Ak API vráti chybu, zobrazíme ju (preložená podľa kódu, pri výpadku text rozhrania)
+      setEmailError(
+        error.response?.status === 429
+          ? t('auth.tooManyRequests')
+          : translatedErrorText(responseData(error)) ?? t('auth.emailCheckError', 'Chyba pri kontrole dostupnosti emailu'),
+      );
       setEmailStatus('error');
     }
   };
@@ -393,33 +395,8 @@ export function useRegisterForm({ t }: UseRegisterFormParams) {
     } catch (error: any) {
       logClientError('Registration failed', error);
 
-      // Detailné error handling - zobrazujeme všetko
-      let errorMessage = t('auth.registrationError');
-
-      if (error.response?.data) {
-        if (error.response.data.validation_errors ?? error.response.data.details) {
-          // Ak sú detaily, zobrazíme ich
-          setErrors(error.response.data.validation_errors ?? error.response.data.details);
-          return;
-        }
-        if (error.response.data.error) {
-          errorMessage += error.response.data.error;
-        } else if (error.response.data.message) {
-          errorMessage += error.response.data.message;
-        } else {
-          errorMessage += JSON.stringify(error.response.data);
-        }
-      }
-
-      if (error.response?.status) {
-        errorMessage += ` (Status: ${error.response.status})`;
-      }
-
-      if (error.message) {
-        errorMessage += ` - ${error.message}`;
-      }
-
-      setErrors({ general: errorMessage });
+      // Chyby polí aj všeobecná chyba, preložené podľa kódu zo servera (nálezy 385 a 392)
+      setErrors(registrationErrors(error, t));
     } finally {
       setIsLoading(false);
     }

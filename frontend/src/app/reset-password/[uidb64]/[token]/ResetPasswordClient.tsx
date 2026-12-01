@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useRouter, useParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { resetPasswordServerErrors } from '@/lib/resetPasswordErrors';
 
 // Lazy load particle efekt
 const ParticlesBackground = lazy(() => import('../../../../components/ParticlesBackground'));
@@ -16,8 +17,8 @@ interface ResetPasswordData {
 
 /**
  * Chyba formulára. Vlastná chyba je kód a jej text sa prekladá až pri vykresľovaní, takže sa po zmene jazyka preloží aj už zobrazená chyba
- * (jazyk sa na tejto stránke môže zmeniť až po načítaní, keď ho určí poloha podľa IP adresy); hláška zo servera je hotový text a ostáva bez
- * zmeny (jej preklad rieši samostatný nález 385). Pripomienka CodeRabbitu k PR #350.
+ * (jazyk sa na tejto stránke môže zmeniť až po načítaní, keď ho určí poloha podľa IP adresy); hláška zo servera je hotový text, preložený
+ * podľa kódu zo servera v čase odpovede (nález 385). Pripomienka CodeRabbitu k PR #350.
  */
 type FormErrorCode =
   | 'passwordRequired'
@@ -26,7 +27,8 @@ type FormErrorCode =
   | 'confirmPasswordRequired'
   | 'passwordsDoNotMatch'
   | 'resetFailed'
-  | 'resetFailedTryAgain';
+  | 'resetFailedTryAgain'
+  | 'tooManyRequests';
 
 type FormError = { code: FormErrorCode } | { message: string };
 
@@ -165,10 +167,19 @@ export default function ResetPasswordClient() {
           password: serverMessage(apiErrors.password?.[0]),
           confirmPassword: serverMessage(apiErrors.confirm_password?.[0])
         });
+      } else if (error.response?.status === 429) {
+        setErrors({ general: { code: 'tooManyRequests' } });
       } else {
-        setErrors({
-          general: { code: 'resetFailedTryAgain' }
-        });
+        // Dôvod zo servera (zamietnuté heslo, vypršaný odkaz), inak všeobecná chyba stránky (nález 393)
+        const fromServer = resetPasswordServerErrors(error);
+        setErrors(
+          fromServer
+            ? {
+                general: { message: fromServer.general },
+                ...(fromServer.password ? { password: { message: fromServer.password } } : {}),
+              }
+            : { general: { code: 'resetFailedTryAgain' } },
+        );
       }
     } finally {
       setIsLoading(false);
@@ -205,6 +216,8 @@ export default function ResetPasswordClient() {
         return t('auth.resetFailed', 'Chyba pri zmene hesla');
       case 'resetFailedTryAgain':
         return t('auth.resetFailedTryAgain', 'Chyba pri zmene hesla. Skúste to znovu.');
+      case 'tooManyRequests':
+        return t('auth.tooManyRequests', 'Príliš veľa pokusov. Skúste to o chvíľu.');
     }
   };
 

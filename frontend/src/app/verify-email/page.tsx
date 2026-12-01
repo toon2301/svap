@@ -8,16 +8,18 @@ import { motion } from 'framer-motion';
 import { api, endpoints } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { responseData, translatedErrorText, translatedFieldMessages } from '@/lib/apiFieldErrors';
 
 /**
  * Stav overenia. Texty stránky sa neukladajú do stavu, ale sa prekladajú pri vykresľovaní: overenie beží raz (token je jednorazový)
- * a efekt preto nesmie závisieť od funkcie prekladu (nález 176). Text chyby, ktorý poslal server, sa ukáže bez zmeny
- * (jeho preklad rieši samostatný nález o chybových kódoch zo servera).
+ * a efekt preto nesmie závisieť od funkcie prekladu (nález 176). Text chyby, ktorý poslal server, sa ukáže preložený podľa
+ * kódu zo servera (nález 385); chýbajúci preklad nechá text zo servera bez zmeny. Obmedzenie počtu pokusov (429) je dôvod
+ * `tooManyRequests` s textom rozhrania.
  */
 type VerificationStatus =
   | { status: 'loading' }
   | { status: 'success'; redirecting: boolean }
-  | { status: 'error'; reason: 'missingToken' | 'failed'; serverMessage?: string };
+  | { status: 'error'; reason: 'missingToken' | 'failed' | 'tooManyRequests'; serverMessage?: string };
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -68,33 +70,21 @@ function VerifyEmailContent() {
           setVerificationStatus({
             status: 'error',
             reason: 'failed',
-            serverMessage: response.data.error || undefined,
+            serverMessage: translatedErrorText(response.data),
           });
         }
       } catch (error: unknown) {
         console.error('Verification error:', error);
 
-        let serverMessage: string | undefined;
+        if ((error as { response?: { status?: number } })?.response?.status === 429) {
+          setVerificationStatus({ status: 'error', reason: 'tooManyRequests' });
+          return;
+        }
 
         // Preferuj špecifickú token chybu („Token expiroval." a pod.) pred
-        // generickým obalom „Neplatné údaje" z BE validácie.
-        const data = (
-          error as {
-            response?: {
-              data?: {
-                error?: string;
-                validation_errors?: Record<string, string[]>;
-                details?: Record<string, string[]>;
-              };
-            };
-          }
-        )?.response?.data;
-        const tokenErrors = (data?.validation_errors ?? data?.details)?.token;
-        if (Array.isArray(tokenErrors) && tokenErrors[0]) {
-          serverMessage = tokenErrors[0];
-        } else if (data?.error) {
-          serverMessage = data.error;
-        }
+        // generickým obalom „Neplatné údaje" z BE validácie; oboje preložené podľa kódu.
+        const data = responseData(error);
+        const serverMessage = translatedFieldMessages(data, 'token')[0] ?? translatedErrorText(data);
 
         setVerificationStatus({ status: 'error', reason: 'failed', serverMessage });
       }
@@ -123,6 +113,7 @@ function VerifyEmailContent() {
   const getErrorText = (): string => {
     if (verificationStatus.status !== 'error') return '';
     if (verificationStatus.serverMessage) return verificationStatus.serverMessage;
+    if (verificationStatus.reason === 'tooManyRequests') return t('auth.tooManyRequests', 'Príliš veľa pokusov. Skúste to o chvíľu.');
     return verificationStatus.reason === 'missingToken'
       ? t('auth.verifyMissingToken', 'Chýba verifikačný token')
       : t('auth.verifyFailed', 'Nepodarilo sa overiť email');
