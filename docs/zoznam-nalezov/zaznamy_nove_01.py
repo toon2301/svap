@@ -57,24 +57,38 @@ NEW_ITEMS_ZAZNAMY = [
               'predvolené hlášky DRF (`max_length`, `required`, `invalid`: majú kód DRF, frontend ich neprekladá, takže ostávajú v '
               'jazyku servera, napr. text recenzie nad 300 znakov) a staršie kódy v poli `code` (`description_required` v nahlasovaní '
               'a `translatePortfolioApiError`), ktoré sa s `error_code` zatiaľ nezjednocujú. Nález 390: okno odpovede vlastníka '
-              'ukazuje technickú hlášku knižnice, preto sa kódy `review_reply_*` v ňom nezobrazia.',
+              'ukazuje technickú hlášku knižnice, preto sa kódy `review_reply_*` v ňom nezobrazia.'
+              ' RUČNÝ TEST 1. oblasti prešiel (majiteľ, 1. 12. 2026, krok 18). Doplnok 1. 12. 2026 (K70, agent; postup R96 platí aj pre'
+              ' túto oblasť): ČIASTOČNE OPRAVENÉ, 2. OBLASŤ (prihlásenie, registrácia, overenie emailu a obnova hesla) je hotová, nález'
+              ' ostáva otvorený pre ďalšie oblasti. UROBENÉ vo vetve K70 (commity `336a23aa`, `f61e39f1`, `a97d6833`, `65dd4424` a '
+              '`a24b8b30`; karta `karty/K70_chybove_kody_oblast2.md`): backend posiela popri nezmenenom texte `error` kód `error_code` '
+              '(pri chybách polí `error_codes`, v obálke validácie pri prihlásení a registrácii popri `details` a `validation_errors`) '
+              'v `accounts/auth_serializers.py`, `accounts/views/auth_registration_views.py`, `auth.py`, `password_reset.py`, '
+              '`email_check.py` a vo validátoroch emailu, CAPTCHA a webovej adresy v `swaply/validators.py`: 41 vlastných kódov a k nim'
+              ' 4 kódy validátorov hesla z Djanga (`password_too_common`, `password_too_short`, `password_entirely_numeric`, '
+              '`password_too_similar`), spolu 45 kľúčov `apiErrors.<kód>` v šiestich katalógoch (preklady do cs, pl, en, de a hu '
+              'napísal agent a čakajú na kontrolu rodenými hovorcami spolu s nálezom 176). Päť obrazoviek (prihlásenie, registrácia, '
+              'zabudnuté heslo, overenie emailu a obnova hesla) prekladá texty podľa kódu cez nový `lib/apiFieldErrors.ts`; neoverený '
+              'účet pri prihlásení sa pozná podľa kódu, nie podľa slovenskej vety; pri obmedzení počtu pokusov (429) ukážu obrazovky '
+              'text rozhrania. Zmenili sa dva slovenské texty: obsadený email (od DRF „Používateľ s týmto E-mail už existuje.“ na text '
+              'napísaný v kóde „Používateľ s týmto emailom už existuje.“) a nesprávny tvar tokenu overenia (anglické „Must be a valid '
+              'UUID.“ na „Neplatný token.“; kvôli tomu sa upravila jedna aserácia v `test_email_verification.py`). Pri mapovaní sa '
+              'našli a v tej istej vetve opravili nálezy 392, 393 a 394 a hotový je aj nález 390. Bez kódu ostali zámerne hlášky 2FA '
+              '(čaká na R12), Google prihlásenia a `ping_view` (text používateľ nevidí); dve hlášky CAPTCHA (`captcha_failed`, '
+              '`captcha_score_low`) sú dnes nedosiahnuteľné, lebo ich zachytí všeobecný `except` vo `validate_captcha`. TESTY: backend '
+              '`test_api_error_codes_auth.py` (52 testov) a rozšírený `test_api_error_codes_catalogs.py` (počty kódov po oblastiach 47 '
+              'a 41, externé kódy Djanga, výnimky s dôvodom); frontend 147 nových testov v nových súboroch; skúšobné zásahy do kódu: 67'
+              ' vo frontende (61 hneď zachytených, šesť po doplnení testov) a 66 na backende, všetky zachytené; celý backend (2 809 '
+              'testov) a celý Jest (783 sád, 12 807 testov), tsc, ESLint (žiadny nový nález) a kontroly prekladov prešli. ZVYŠOK (ďalšie'
+              ' kolá, každá oblasť s vlastnými kódmi, testami a prekladmi): ponuky a nahrávanie fotiek (vrátane '
+              '`getSkillActionErrorMessage` v `hooks/skillActionError.ts`, `useSkillsModals.ts` a miesta v '
+              '`ProfileOffersMobileSection.tsx`, ktorý má 945 riadkov, takže treba výnimku z pravidla 500 riadkov od majiteľa; texty s '
+              'číslami a zoznamami typov súborov si vyžiadajú parametre v kóde), profil a zmazanie účtu (vrátane `NameValidator`, '
+              '`PhoneValidator`, `URLValidator.validate_url`, `BioValidator`, `SecurityValidator` a '
+              '`accounts/views/user_reports.py:60`), ostatné časti backendu (feed, správy, upozornenia, kontakt a pod.), hlášky 2FA po '
+              'rozhodnutí R12, preklad textov obmedzenia počtu požiadaviek (429; odpoveď už nesie kód `RATE_LIMITED`, texty sa líšia '
+              'podľa dekorátora) a predvolené hlášky DRF (`required`, `blank`, `max_length`, `invalid`).',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
-    dict(n=390, bucket=P, imp=N, eff=ES, pkg='Preklady a hlášky',
-         kratko='odpoveď vlastníka na recenziu: pri chybe servera ukáže okno technickú anglickú hlášku („Request failed with status '
-                'code 403“) namiesto textu chyby',
-         what='`frontend/src/components/dashboard/modules/reviews/OwnerResponseModal.tsx:94`: `catch (err)` zobrazí `err.message`, ak '
-              'je `err` inštancia `Error`; každá chyba axiosu ňou je, takže pri odmietnutí servera používateľ vidí technickú hlášku '
-              'knižnice („Request failed with status code 403“ alebo 400), nie text servera ani jeho preklad. Texty '
-              '`review_reply_forbidden`, `review_reply_required` a `review_reply_too_long` (nález 385, K69) sa v tomto okne preto '
-              'nikdy nezobrazia. Prázdnu odpoveď a odpoveď nad 700 znakov okno zachytí samo pred odoslaním, takže server chybu vráti '
-              'len pri neaktuálnej obrazovke (druhé zariadenie, zmazaná alebo zablokovaná recenzia) alebo pri výpadku. Overené '
-              'čítaním kódu, bez reprodukcie v prehliadači.',
-         note='JASNÉ. Zaradenie PRED (viditeľná chyba v texte hlášky, ide spolu s nálezom 385; na hrane s PO, ak majiteľ rozhodne '
-              'inak). Dopad nízky: chyba nastane zriedka, no technická anglická hláška v slovenskom aj preloženom rozhraní pôsobí ako '
-              'porucha aplikácie. Oprava: v `catch` použiť `getApiErrorMessage(err, t(\'reviews.ownerResponseSaveFailed\', \'Chyba pri '
-              'ukladaní.\'))` (po nálezi 385 ukáže preklad podľa kódu), nový test so slovenskými popismi; súbor má 221 riadkov. '
-              'Súvisí: 385. Odhad: nízky · S.',
-         dec=None, src='agent, čítanie kódu pri práci na nálezoch 385 a 389 (K69, 1. 12. 2026)'),
     dict(n=391, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='opätovné odoslanie verifikačného emailu prezrádza, či je email zaregistrovaný a overený (odpoveď 400 alebo 200); '
                 'vetva, ktorá to mala skryť, sa nikdy nevykoná',
@@ -102,47 +116,4 @@ NEW_ITEMS_ZAZNAMY = [
               'Súvisí: 385 (K70: oblasť prihlásenia a registrácie; kódy chýb tohto koncového bodu sa pridajú tam bez zmeny '
               'správania). Odhad: nízky · S.',
          dec=None, src='agent, čítanie kódu pri práci na nálezoch 385 a 390 (K70, 1. 12. 2026)'),
-    dict(n=392, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
-         kratko='registrácia: chyby bez poľa (CAPTCHA, nezhoda hesiel, chýbajúci názov firmy) a chyby polí bez vstupu vo formulári '
-                '(web) sa neukážu, takže používateľ nevidí, prečo registrácia nevyšla',
-         what='`frontend/src/components/register/useRegisterForm.ts:400-403` (stav pred K70): po odmietnutí servera sa '
-              '`validation_errors` uložia do stavu `errors` ako celok. Formulár ukazuje len `errors.general` '
-              '(`RegisterForm.tsx:91-99`) a pod vstupmi `username`, `email`, `password`, `password_confirm` a `company_name`; '
-              '`non_field_errors`, `captcha_token` ani `website` sa v `RegisterForm.tsx` a `components/register/*.tsx` nezobrazujú '
-              'nikde (hľadanie). Server pritom posiela chyby bez poľa pod `non_field_errors`: zlyhanie CAPTCHA '
-              '(`swaply/validators.py`, `CAPTCHAValidator`, volá ho `UserRegistrationSerializer.validate`), nezhodu hesiel a '
-              'chýbajúci názov firmy (`accounts/auth_serializers.py`), a chyby webovej adresy pod `website`. Používateľovi, ktorého '
-              'CAPTCHA zamietne (reCAPTCHA v3 s nízkym skóre), sa po odoslaní nezobrazí nič. Overené čítaním kódu a testom '
-              '`RegisterForm.apiErrors.test.tsx`, ktorý na pôvodnom kóde padá.',
-         note='JASNÉ. Zaradenie PRED: viditeľná chyba v základnom toku registrácie, stredný dopad (nepostihuje všetkých, len '
-              'zamietnutých). Oprava (K70, v tej istej vetve ako nález 385, lebo preložená hláška by inak nemala kde zaznieť): chyby '
-              'polí bez vstupu a chyby bez poľa sa ukážu vo všeobecnej chybe nad formulárom (`registerErrors.ts`), chyby polí so '
-              'vstupom ostávajú pod vstupmi. Súvisí: 385. Odhad: nízky · S.',
-         dec=None, src='agent, čítanie kódu pri mapovaní oblasti prihlásenia a registrácie (nález 385, K70, 1. 12. 2026)'),
-    dict(n=393, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
-         kratko='obnova hesla: stránka číta `data.errors`, ktoré server neposiela, takže pri zamietnutí nového hesla (príliš bežné) aj '
-                'pri vypršanom odkaze ukáže vždy len „Chyba pri zmene hesla. Skúste to znovu.“',
-         what='`frontend/src/app/reset-password/[uidb64]/[token]/ResetPasswordClient.tsx:161` (stav pred K70): chyba sa číta z '
-              '`error.response.data.errors`, no `password_reset_confirm_view` (`backend/accounts/views/password_reset.py:107-166`) '
-              'posiela `error` a pri nespĺňajúcom hesle aj `details` (zoznam dôvodov z Djanga). Vetva `errors` sa preto nikdy '
-              'nevykoná a stránka vždy ukáže všeobecnú chybu. Heslo „Password123“ prejde kontrolou formulára (8 znakov, malé aj veľké '
-              'písmeno a číslo), no Django ho zamietne ako príliš bežné (kód `password_too_common`, overené testom '
-              '`test_api_error_codes_auth.py`), takže používateľ opakuje nastavenie bez toho, aby vedel prečo. Overené čítaním kódu a '
-              'testom `ResetPasswordClient.apiErrors.test.tsx`, ktorý na pôvodnom kóde padá.',
-         note='JASNÉ. Zaradenie PRED: stredný dopad (heslo sa nedá nastaviť bez poznania príčiny, pri bežných heslách). Oprava (K70, '
-              'spolu s nálezom 385): stránka číta `error`, `error_code` a pri zamietnutí hesla aj `details` s kódmi a ukáže dôvod v '
-              'jazyku rozhrania (`resetPasswordErrors.ts`); vetva `errors` ostáva pre prípad iného servera. Súvisí: 385. Odhad: nízky '
-              '· S.',
-         dec=None, src='agent, čítanie kódu pri mapovaní oblasti prihlásenia a registrácie (nález 385, K70, 1. 12. 2026)'),
-    dict(n=394, bucket=P, imp=N, eff=ES, pkg='Preklady a hlášky',
-         kratko='prihlásenie: keď zlyhá opätovné odoslanie verifikačného emailu bez odpovede servera (výpadok), ukáže sa text o úspechu '
-                '„✓ Verifikačný email bol odoslaný!“',
-         what='`frontend/src/components/LoginForm.tsx:121-127` (stav pred K70): v `catch` opätovného odoslania sa pri chybe bez textu '
-              '`error` zobrazí `t(\'auth.verificationSent\')`, teda text o úspešnom odoslaní, hoci sa nič neodoslalo (výpadok siete, '
-              'časový limit). Používateľ čaká na email, ktorý nepríde. Overené čítaním kódu a testom `LoginForm.apiErrors.test.tsx`, '
-              'ktorý na pôvodnom kóde padá.',
-         note='JASNÉ. Zaradenie PRED: zavádzajúce hlásenie, nízky dopad (nastane len pri výpadku). Oprava (K70): pri zlyhaní bez '
-              'textu servera sa ukáže existujúca hláška `profile.verifyEmailError` („Verifikačný email sa nepodarilo odoslať. Skúste '
-              'to znova.“, je v šiestich jazykoch). Odhad: nízky · S.',
-         dec=None, src='agent, čítanie kódu pri mapovaní oblasti prihlásenia a registrácie (nález 385, K70, 1. 12. 2026)'),
 ]
