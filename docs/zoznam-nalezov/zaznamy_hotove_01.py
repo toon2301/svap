@@ -291,6 +291,21 @@ DONE_SINCE_ZAZNAMY = [
               '`main`; celý Jest, `tsc` a ESLint bez nálezov). Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #352, 1. 12. 2026 o 06:05 UTC, merge `40cbc5e5`).'
               ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
+    dict(n=389, vetva='K69', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K69, čaká na PR a zlúčenie; commit `09ea0777`; rozhodnutie majiteľa R95, možnosť A aj pre používateľov, 1. 12. '
+              '2026). HLÁSENIE: majiteľ pri ručnom teste po K67 (30. 11. 2026): `loyalty prog` ukázalo v dashboarde okrem „Loyalty '
+              'programs“ aj nesúvisiacu ponuku „Embedded systems programming“. PRÍČINA: dashboardové hľadanie '
+              '(`dashboard_views/search.py`, `search_query_builders.py`) rozdelilo výraz na slová a každé hľadalo osobitne ako '
+              'alternatívu ALEBO, takže slovo „prog“ samo vyhovelo aj druhej ponuke. OPRAVA (R95: musia vyhovieť všetky slová, aj pri '
+              'hľadaní používateľov): nový modul `accounts/views/search_word_groups.py` (slovo a jeho synonymá zo smart search tvoria '
+              'skupinu, medzi skupinami platí A; `build_user_search_query` pre meno, priezvisko, prezývku, mesto a okres); buildery '
+              'ponúk (projekcia aj záložná cesta) dostali parameter `word_groups`; názov katalógu z K67 ostáva alternatívou ALEBO a '
+              'platí za zhodu celého výrazu; parametre `location` a `district` ostávajú alternatívou ALEBO ako doteraz (frontend ich '
+              'neposiela; mimo zadania, nemenené); verejné hľadanie (`/auth/search/`) a frontend sa nemenia. OVERENIE: nový súbor '
+              '`test_dashboard_search_all_words.py` (24 testov, projekcia aj záložná cesta) a úprava jedného testu z K67 '
+              '(`test_search_catalog_names.py`), ktorý pripínal staré správanie ALEBO; 20 zámerných pokazení kódu zachytených; celý '
+              'backend (2 755 testov) prešiel, ruff prešiel. Dopad na E2E: žiadny (E2E hľadanie používa jednoslovné výrazy, napr. '
+              '`te`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
