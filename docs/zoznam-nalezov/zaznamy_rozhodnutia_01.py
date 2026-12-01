@@ -199,4 +199,24 @@ DECISIONS_ZAZNAMY = [
                 'rozhodnutie, nesmie začať riešiť nález, ktorý je od neho závislý. (3) Evidencia: staré neodpovedané rozhodnutia sa '
                 'nesmú vymazať bez zachovania ich obsahu a prepojenia na príslušné nálezy.',
          datum='30. 11. 2026'),
+    dict(id='R94', tema='Vzhľad označených používateľov (359, 372, skupina 8 v 261): schválený s podmienkou, kód píše agent (R76 c)',
+         otazka='Agent poslal 30. 11. 2026 návrh vzhľadu označených používateľov (päť obrázkov vykreslených zo skutočných komponentov v '
+                'kópii mimo repozitára: počítač, mobil, farba mena, okno na počítači, „Viac“ a desať označených). Návrh: (1) obyčajný '
+                'text `@Meno` bez bubliny, 14 px polotučné; (2) vlastný riadok pod textom príspevku (pod „Viac“) a nad fotkou, pri '
+                'zdieľanej ponuke, portfóliu a príspevku pod textom zdieľajúceho a nad náhľadom, na počítači aj na mobile; (3) viac '
+                'označených sa zalomí; (4) vlastné označenie má „x“ (viditeľné 20 px, dotykový cieľ 44 px) s rovnakým potvrdením ako '
+                'dnes; (5) meno je klikateľné a otvorí profil; (6) rovnaký riadok v detaile príspevku na mobile a vo fotoprehliadači; '
+                '(7) v okne na počítači oprava 368 vyplynie z presunu. Otázky: farba mena (A fialová akcentová, B farba textu '
+                'príspevku, C tlmená sivá), označení a „Viac“ (A vždy viditeľní, B skrytí spolu s textom pod „Viac“) a kto píše kód '
+                '(R76 c).',
+         odporucanie='Farba A (fialová, kontrast 7,0 : 1 vo svetlom a 9,0 : 1 v tmavom režime), označení A (vždy viditeľní) a kód píše '
+                    'agent: ide o rovnaké súbory ako pri 368, kde výnimka R74 už platí.',
+         kedy='Rozhodnuté 30. 11. 2026.',
+         odpoved='Majiteľ 30. 11. 2026: súhlasí s odporúčaním agenta (farba A, označení vždy viditeľní, kód píše agent) s jednou '
+                'podmienkou: pri označených sa ukážu najviac 3 mená; ak je ich 4 a viac, za tretím sa ukáže „Viac“ a po ťuknutí sa '
+                'zobrazia všetci. Agent doplnil a majiteľ schválil dva detaily: „Viac“ aj „Menej“ ostávajú existujúce slová appky (nové '
+                'preklady netreba) a ak je medzi označenými aj prihlásený, jeho meno sa ukáže vždy medzi tromi (na prvom mieste), aby '
+                'mal „x“ na dosah. Platí všade, kde sa označení ukazujú: karta, okno na počítači, detail príspevku a prehliadač fotky '
+                'na mobile. Kód píše agent (R76 c). Nález 385 sa v tomto kole (K68) nerobí.',
+         datum='30. 11. 2026'),
 ]

@@ -2,8 +2,8 @@
  * Text príspevku v mobilnom prehliadači fotky (K58, krok 1, nález 365).
  *
  * Prehliadač používa ten istý `FeedPostCaption` ako karta: tri riadky, „Viac“ len pri presahu, „Menej“ po rozbalení.
- * Text sedí NA fotke, preto je biely a rozbalený má tmavý podklad; zakryť smie najviac 40 % obrazovky a dlhší sa
- * posúva vnútri.
+ * Text sedí na fotke, preto je biely a rozbalený má tmavý podklad. Spolu s označenými sa posúva v priestore,
+ * ktorý zaberá najviac 40 % obrazovky.
  *
  * jsdom nelayoutuje, takže „presahuje text tri riadky?“ sa nastavuje na uzle (`scrollHeight` proti `clientHeight`).
  */
@@ -199,7 +199,7 @@ describe('zbalený text vo fotoprehliadači', () => {
     const text = within(prehliadac).getByTestId('feed-photo-viewer-caption');
     const obal = text.closest('.pr-12') as HTMLElement;
     expect(obal).not.toBeNull();
-    expect(obal).toHaveClass('pointer-events-auto', 'mt-2');
+    expect(obal).toHaveClass('mt-2');
     expect(within(prehliadac).getByTestId('feed-photo-viewer-top').contains(obal)).toBe(true);
   });
 
@@ -247,7 +247,7 @@ describe('zbalený text vo fotoprehliadači', () => {
 });
 
 describe('rozbalený text vo fotoprehliadači', () => {
-  it('po ťuku na „Viac“ má „Menej“, strop 40 % obrazovky, vlastné posúvanie a tmavý podklad', async () => {
+  it('po ťuku na „Viac“ má „Menej“, spoločné posúvanie s limitom 40 % obrazovky a tmavý podklad', async () => {
     nastavVysky({ presahuje: true });
     const prehliadac = await otvorPrehliadac(makePost({ caption: DLHY_TEXT }));
 
@@ -257,10 +257,13 @@ describe('rozbalený text vo fotoprehliadači', () => {
 
     const text = within(prehliadac).getByTestId('feed-photo-viewer-caption');
     expect(text).not.toHaveClass('line-clamp-3');
-    expect(text).toHaveClass('max-h-[40vh]', 'overflow-y-auto', 'subtle-scrollbar', 'text-white');
-    expect(text).toHaveAttribute('role', 'region');
-    expect(text).toHaveAttribute('tabindex', '0');
-    expect(text).toHaveAccessibleName('Text príspevku');
+    expect(text).toHaveClass('text-white');
+    expect(text).not.toHaveClass('overflow-y-auto');
+
+    const obsah = within(prehliadac).getByRole('region', { name: 'Detail príspevku' });
+    expect(obsah).toContainElement(text);
+    expect(obsah).toHaveClass('max-h-[40vh]', 'overflow-y-auto', 'subtle-scrollbar');
+    expect(obsah).toHaveAttribute('tabindex', '0');
 
     const prepinac = within(prehliadac).getByTestId('feed-photo-viewer-caption-toggle');
     expect(prepinac).toHaveTextContent('Menej');
@@ -271,6 +274,41 @@ describe('rozbalený text vo fotoprehliadači', () => {
     const podklad = text.parentElement as HTMLElement;
     expect(podklad).toHaveClass('bg-black/60', 'backdrop-blur-sm', 'rounded-xl');
     expect(podklad.contains(prepinac)).toBe(true);
+  });
+
+  it('rozbalený popis a všetky mená zdieľajú posúvanie, hlavička a spodné akcie sú mimo neho', async () => {
+    nastavVysky({ presahuje: true });
+    const tagged_users = Array.from({ length: 10 }, (_, index) => ({
+      ...author,
+      id: index + 20,
+      display_name: `Označený ${index + 1}`,
+      slug: `oznaceny-${index + 1}`,
+      can_remove_tag: false,
+    }));
+    const prehliadac = await otvorPrehliadac(makePost({ caption: DLHY_TEXT, tagged_users }));
+    const obrazovka = within(prehliadac);
+    const obsah = obrazovka.getByTestId('feed-photo-viewer-content');
+    const horna = obrazovka.getByTestId('feed-photo-viewer-top');
+    const akcie = obrazovka.getByTestId('feed-photo-viewer-actions');
+
+    const textViac = within(obsah).getByTestId('feed-photo-viewer-caption-toggle');
+    const menaViac = within(obsah).getByTestId('feed-post-tags-toggle');
+    await userEvent.click(textViac);
+    await userEvent.click(menaViac);
+
+    expect(textViac).toHaveAttribute('aria-expanded', 'true');
+    expect(menaViac).toHaveAttribute('aria-expanded', 'true');
+    expect(within(obsah).getByTestId('feed-photo-viewer-caption')).toHaveTextContent(DLHY_TEXT);
+    expect(within(obsah).getByRole('button', { name: '@Označený 10' })).toBeVisible();
+
+    expect(horna).toContainElement(obsah);
+    expect(obsah).not.toContainElement(obrazovka.getByTestId('feed-photo-viewer-author'));
+    expect(obsah).not.toContainElement(obrazovka.getByTestId('feed-photo-viewer-close'));
+    expect(akcie.parentElement).toBe(horna.parentElement);
+    expect(akcie).toHaveClass('shrink-0');
+    expect(within(akcie).getByTestId('feed-photo-viewer-like')).toBeEnabled();
+    expect(within(akcie).getByTestId('feed-photo-viewer-comments')).toBeEnabled();
+    expect(within(akcie).getByTestId('feed-photo-viewer-share')).toBeEnabled();
   });
 
   it('„Menej“ text zbalí a tmavý podklad zmizne', async () => {

@@ -33,4 +33,39 @@ NEW_ITEMS_ZAZNAMY = [
               '`ValidationError` a `Response({"error"…})` (vlastné výnimky, `error_messages` v poliach serializérov, chyby cez '
               'WebSocket). Odhad: stredný · L.',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
+    dict(n=389, bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania',
+         kratko='hľadanie viacerých slov v dashboarde: každé slovo sa hľadá samostatne (ALEBO), takže k ponuke „Loyalty programs“ '
+                'pribudne pri `loyalty prog` aj nesúvisiaca „Embedded systems programming“',
+         what='Ručný test majiteľa po K67 (30. 11. 2026, počítač aj mobil, anglické rozhranie): pri hľadaní `loyalty prog` a `prog '
+              'loyalty` sa v dashboarde okrem ponuky „Loyalty programs“ ukáže aj nesúvisiaca ponuka „Embedded systems programming“; '
+              'poradie slov nehrá rolu a `loyalty xyz` nevráti nič. PRÍČINA (agent, 30. 11. 2026, čítanie kódu a reprodukcia dočasným '
+              'testom v kópii mimo repozitára, vymyslené ponuky): dashboardové hľadanie `/auth/dashboard/search/` rozdelí výraz na '
+              'slová a každé slovo hľadá ako samostatnú alternatívu ALEBO (`dashboard_views/search.py:228-245`: množina '
+              '`skill_terms`; `search_query_builders.py:176-202`: `skill_query |= …` pre každé slovo v kategórii, podkategórii, '
+              'popisoch, štítkoch a mieste). Slovo „prog“ preto samo vyhovie ako podreťazec dvom uloženým názvom podkategórie: '
+              '„Embedded systems programming“ (v katalógu je uložený po anglicky, `frontend/src/constants/skillsCategories/it.ts:6`) '
+              'aj „Věrnostné programy“. Názov katalógu (`catalog_names`, K67: `catalogSearchNames.ts:80-88`, každé zadané slovo musí '
+              'byť začiatkom slova toho istého názvu) nájde len „Loyalty programs“; nesúvisiacu ponuku pridáva slovo „prog“ samo. '
+              'Slovo „loyalty“ samo nevyhovie žiadnej ponuke (uložený názov je slovenský) a „xyz“ tiež nie, preto `loyalty xyz` nič '
+              'nevráti. REPRODUKCIA (dashboard, dve ponuky: podkategórie „Věrnostné programy“ a „Embedded systems programming“): '
+              '`loyalty prog` s `catalog_names` vráti obe ponuky, `prog loyalty` obe, `loyalty prog` aj bez `catalog_names` obe, '
+              '`prog` obe, `loyalty` žiadnu, `loyalty xyz` žiadnu, `loyalty programs` s `catalog_names` len „Věrnostné programy“. '
+              'Verejné hľadanie (`/auth/search/`: `search.py:129-136`; ponuky v `/auth/search/global/`: `search_global.py:221-229`) '
+              'berie celý výraz ako jednu frázu, takže tam `loyalty prog` s `catalog_names` vráti len „Věrnostné programy“, bez '
+              '`catalog_names` nič a `prog` obe: obe hľadania sa správajú rozdielne. Správanie „každé slovo osobitne“ v dashboarde tu '
+              'bolo vždy a nie je to chyba K67 (zdokumentované v `test_search_catalog_names.py`: slová pripojené k `q` server hľadá '
+              'ako alternatívy; aj pred K67 by `loyalty prog` našlo obe ponuky, lebo „prog“ je v oboch uložených názvoch); K67 '
+              'doplnil len názvy katalógu pre iné než slovenské rozhranie.',
+         note='NEJASNÉ (rozhodnutie majiteľa: podľa R93 sa na ňom majiteľ opýta, keď príde rad na tento nález; kód sa dovtedy '
+              'nemení). Možnosti pre viacslovný výraz v dashboarde: (a) všetky slová musia vyhovieť (A medzi slovami, ALEBO medzi '
+              'poľami a synonymami jedného slova zo `SMART_KEYWORD_GROUPS`), takže spresnenie výrazu výsledky zúži; zodpovedá '
+              'očakávaniu majiteľa a K67 už pre názvy katalógu pracuje takto; zmení výsledky každého viacslovného dopytu (aj hľadanie '
+              'používateľov `user_terms`, `dashboard_views/search.py:247-251` a `361-372`), preto ručný test; (b) ponechať ALEBO a '
+              'nesúvisiace ponuky len zoradiť nižšie podľa relevancie (relevancia je v `search_query_builders.py:297-308`: '
+              'zhoda celého výrazu v kategórii alebo podkategórii a zhoda názvu z katalógu majú 3, zhoda v štítkoch má 2, '
+              'v mieste alebo okrese 1, ostatné 0), no ukážu sa ďalej; (c) nechať a zosúladiť len opis. Odporúčanie agenta: (a) v '
+              'dashboarde pre ponuky a po rozhodnutí aj pre používateľov; verejné hľadanie ostáva (už berie celý výraz). Rozsah: '
+              '`search_query_builders.py` (370 riadkov), `dashboard_views/search.py` (474 riadkov) a nový súbor backendových testov, '
+              'bez zmeny frontendu; súbory sú pod 500 riadkov. Odhad: stredný · M.',
+         dec=None, src='ručný test majiteľa po K67 (30. 11. 2026); agent: čítanie kódu a reprodukcia dočasným testom v kópii mimo repozitára'),
 ]

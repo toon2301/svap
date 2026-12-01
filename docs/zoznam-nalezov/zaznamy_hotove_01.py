@@ -133,7 +133,7 @@ DONE_SINCE_ZAZNAMY = [
               'dávke K66“ (majiteľ po nasadení). Dopad na E2E: žiadny (v `frontend/e2e` nie sú texty týchto hlášok).'
               ' ZLÚČENÉ (PR #348, #349, #350, 29. a 30. 11. 2026 (UTC), merge `39010437 a 644d79ac`).'
               ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel. Podľa pokynu majiteľa z 30. 11. 2026 (ručné testovanie označiť za dokončené). Test odhalil dva nové nálezy mimo týchto položiek: 386 (hľadanie podľa preloženého názvu) a 387 („Ty:“ v zozname konverzácií, zvyšok nálezu 176).'),
-    dict(n=387, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=387, vetva='K67', pr='#351', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K67, kolo 3 po skúške, agent; PR ešte nie je otvorený; commit `813d7e82`; 9 súborov, +126 a −1 riadok: '
               '`ConversationsListRow.tsx`, šesť katalógov `messages/*.json` (po jednom riadku), '
               '`scripts/translation-quality/allowlist.json` (dva riadky) a nový súbor testov '
@@ -151,8 +151,10 @@ DONE_SINCE_ZAZNAMY = [
               'SCHVÁLENÉ: všetkých šesť prekladov aj výnimky pre cs a pl v `allowlist.json` schválil majiteľ 30. 11. 2026 (R91); rodený '
               'hovorca ich ešte nekontroloval (spolu s kontrolou prekladov v 176). NEOVERENÉ: v prehliadači som zobrazenie '
               'neskúšal. RUČNÝ TEST: manuál, krok 14 (po nasadení, počítač aj iPhone). '
-              'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'),
-    dict(n=386, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+              'Dopad na E2E: žiadny (slovenský text sa nemení a E2E „Ty:“ nehľadá).'
+              ' ZLÚČENÉ (PR #351, 30. 11. 2026 o 16:29 UTC, merge `8ff98df3`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel.'),
+    dict(n=386, vetva='K67', pr='#351', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K67; commit `a6575b08`; 9 súborov, +798 a −11 riadkov: nový pomocník `catalogSearchNames.ts` s tromi súbormi '
               'testov frontendu, úprava `useSearchApi.tsx` a `searchResultsCache.ts`, na serveri `search_query_builders.py`, '
               '`dashboard_views/search.py` a nový súbor testov `test_search_catalog_names.py`). HLÁSENIE: ručný test majiteľa po K66 '
@@ -183,8 +185,10 @@ DONE_SINCE_ZAZNAMY = [
               '`/search` („Zobraziť všetko“, iné servery) je v nálezoch 388 a R92, opravená v tej istej vetve. NEOVERENÉ: reálne '
               'dáta a výkon na produkcii (doplnenie pridáva najviac 60 presných porovnaní). RUČNÝ '
               'TEST: manuál, krok 15 (po nasadení, počítač aj iPhone). Dopad na E2E: žiadny (E2E rozpoznávajú hľadanie podľa adresy a '
-              'parametra `q`, ktorý sa nemení; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'),
-    dict(n=388, vetva='K67', pr=None, zlucene=False, rucny_test='caka',
+              'parametra `q`, ktorý sa nemení; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'
+              ' ZLÚČENÉ (PR #351, 30. 11. 2026 o 16:29 UTC, merge `8ff98df3`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel.'),
+    dict(n=388, vetva='K67', pr='#351', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K67; commity `caf5c7a3` (server) a `4e5214cc` (frontend); 7 súborov: na serveri `search_query_builders.py` '
               '(nové `catalog_names_q`), `search.py`, `search_global.py` a nový súbor testov `test_search_catalog_names_public.py`, '
               'vo frontende `app/search/page.tsx` (výnimka R92), nový `components/search/useCatalogNamesParam.ts` a nový súbor testov '
@@ -217,7 +221,70 @@ DONE_SINCE_ZAZNAMY = [
               'zachytených, celý Jest 763 sád a 12 414 testov bez chýb. NEOVERENÉ: reálne dáta a výkon na produkcii (doplnenie '
               'pridáva najviac 60 presných porovnaní). RUČNÝ TEST: manuál, krok 15 (bod o stránke výsledkov; po nasadení, počítač aj iPhone). Dopad na '
               'E2E: žiadny (E2E rozpoznávajú stránku a servery podľa adresy a parametrov `q`, `tab` a `include_offers`, ktoré sa '
-              'nemenia; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'),
+              'nemenia; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'
+              ' ZLÚČENÉ (PR #351, 30. 11. 2026 o 16:29 UTC, merge `8ff98df3`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel.'),
+    dict(n=359, vetva='K68', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K68, PR čaká na otvorenie; commity `8905d1a7` (výber mien a riadok označených), `1403a93a` (karta a zdieľaný '
+              'blok), `6a0f57ac` (detail a prehliadač fotky) a `74669941` (doplnené testy); čaká na zlúčenie a ručný test). HLÁSENIE: '
+              'majiteľ po ručnom teste K51 (22. 11. 2026, snímka z počítača): označení používatelia pod príspevkom sú fialové bubliny '
+              '`@Meno`; chce obyčajný text bez bubliny na počítači aj na mobile, so „x“ pri vlastnom označení a potvrdením '
+              'odstránenia. VZHĽAD: návrh agenta s možnosťami a odporúčaním (päť obrázkov, R49) schválil majiteľ 30. 11. 2026 (R94) s '
+              'jednou podmienkou: najviac tri mená a od štvrtého „Viac“; kód píše agent (R76 c). Schválený vzhľad je zapísaný v '
+              '`karty/K68.md` a v obrázkoch `navrhy/tagy-pc-karta-okno-schvalene.png` a `navrhy/tagy-mobil-schvalene.png`. PRÍČINA: '
+              '`FeedPostSharedBlock.tsx` kreslil bubliny (`rounded-full bg-purple-100 px-2.5 py-0.5 text-xs`) pod fotkou; pri '
+              'vlastnom označení mala bublina tlačidlo „x“ a globálne pravidlo `button { min-height: 36px }` v `globals.css` robilo '
+              'bubliny v riadku vysoké 40 px namiesto 20 px (zmerané v Chromiu). OPRAVA: nový `FeedPostTagsLine.tsx` (148 r.): '
+              'obyčajný text `@Meno` (14 px polotučné, `purple-700` a v tmavom režime `purple-300`, v prehliadači fotky biele), '
+              'najviac tri mená a „Viac“ / „Menej“ (existujúce kľúče `feed.captionMore` a `feed.captionLess`, nové preklady netreba), '
+              'vlastné označenie vždy medzi tromi na prvom mieste (`feedTaggedVisible.ts`), „x“ 20 px s dotykovým cieľom 44 px bez '
+              'zväčšenia riadku (`min-h-0`), meno otvorí profil (`openUserProfile`). Na karte voľného príspevku ho kreslí nový obal '
+              '`FeedPostCardText.tsx` (74 r.) pod textom a nad fotkou (bez textu hneď pod hlavičkou), pri zdieľanom obsahu '
+              '`FeedPostSharedBlock.tsx` (215 → 188 r.) pod textom zdieľajúceho a nad náhľadom; `FeedPostCard.tsx` 493 → 499 r. (pod '
+              '500). Dopad na E2E: žiadny. OVERENIE: nové testy (popisy po slovensky): `feedTaggedVisible.test.ts` 18, '
+              '`FeedPostTagsLine.test.tsx` 26, `FeedPostCard.tagsLine.test.tsx` 21, `FeedPostMobileDetail.tagsLine.test.tsx` 16, '
+              '`FeedPhotoViewer.tagsLine.test.tsx` 13 a `useFeedOwnTagRemoval.test.ts` 10 (spolu 104); upravené tri testy, ktoré '
+              'strážili dnešnú polohu pod fotkou (dva v `FeedPostSharedBlock.textOnly.test.tsx`, jeden v '
+              '`FeedPostDetailSplitLayout.test.tsx`). Skúšobné pokazenia kódu v kópii mimo repozitára: 82 zásahov, všetkých 82 testy '
+              'zachytili (každý z nich aspoň jeden test spadol). 15 scén bez označených dáva po zmene bajt po bajte rovnaké HTML ako '
+              'na `main` `8ff98df3`. Celý Jest: 769 sád a 12 518 testov prešlo bez zlyhania; `tsc --noEmit` čistý; ESLint s '
+              '`--max-warnings=0` nad 21 zmenenými súbormi frontendu bez nálezov; nové kľúče textov netreba (všetky použité existujú '
+              'v šiestich jazykoch).'),
+    dict(n=372, vetva='K68', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K68, PR čaká na otvorenie; commity `6a0f57ac` (detail a prehliadač fotky) a `74669941` (doplnené testy), '
+              'využíva `8905d1a7` a `1403a93a`; čaká na zlúčenie a ručný test). HLÁSENIE: majiteľ pri ručnom teste K58 (24. 11. '
+              '2026): (1) v detaile príspevku na mobile a vo fotoprehliadači sa označení používatelia nezobrazujú; (2) pri príspevku '
+              's fotkou sú pod fotkou, chce ich nad fotkou na mobile aj na počítači. PRÍČINA: zoznam označených kreslil len '
+              '`FeedPostSharedBlock.tsx` v karte; `FeedPostMobileDetailContent.tsx`, `FeedPostMobileDetail.tsx`, '
+              '`FeedPhotoViewer.tsx` a `FeedPhotoViewerChrome.tsx` ich nepoužívali a poloha pod fotkou vyplývala z poradia v karte. '
+              'OPRAVA: mobilný detail ukazuje riadok označených pod textom a nad fotkou alebo náhľadom, prehliadač fotky v hornej '
+              'tmavej vrstve pod textom (`tone="onPhoto"`), karta nad fotkou (nález 359). Detail aj prehliadač majú vlastné '
+              'potvrdenie odstránenia vlastného označenia (`FeedTagRemoveConfirm.tsx` 48 r., hook `useFeedOwnTagRemoval.ts` 49 r., '
+              'existujúce texty); po úspechu označenie zmizne z obrazovky a karta pod nimi si ho odstráni aj zo svojej lokálnej '
+              'verzie príspevku (`useFeedPostCardActions.ts`: `handleOwnTagRemoved`, `setCurrentPost`), takže ho neukáže ani detail '
+              'či prehliadač otvorený neskôr, a ohlási to zoznamu (`onSelfTagRemoved`); rovnako sa z lokálnej verzie odstráni '
+              'označenie odstránené na karte; preklik na profil obrazovku najprv zavrie. Súbory (pred → po): '
+              '`FeedPostMobileDetail.tsx` 409 → 438, `FeedPostMobileDetailContent.tsx` 246 → 269, `FeedPhotoViewer.tsx` 257 → 285, '
+              '`FeedPhotoViewerChrome.tsx` 302 → 320, `FeedPostCardLayers.tsx` 204 → 209, `useFeedPostCardActions.ts` 94 → 118; '
+              'všetky pod 500 riadkov. Dopad na E2E: žiadny. OVERENIE: spoločné s nálezom 359 (104 nových testov v šiestich súboroch, '
+              '82 skúšobných pokazení kódu v kópii mimo repozitára, všetky zachytené, 15 scén bez označených s rovnakým HTML ako na '
+              '`main`; celý Jest, `tsc` a ESLint bez nálezov).'),
+    dict(n=368, vetva='K68', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K68, PR čaká na otvorenie; commit `1403a93a` (karta a zdieľaný blok) a test v `74669941`; čaká na zlúčenie a '
+              'ručný test). HLÁSENIE: agent pri kontrole K58 (24. 11. 2026): v okne príspevku s fotkou a označenými používateľmi si '
+              'blok so štítkami bral polovicu voľného miesta (štítky 20 px, ich blok 307 px, fotka 283 px pri výške okna 800 px). '
+              'Vzhľad opravy schválil majiteľ v R74 (fotka sa zväčší, blok má prirodzenú výšku). PRÍČINA: `FeedPostSharedBlock.tsx` '
+              'mal blok s označenými pri voľnom príspevku pružný (`min-h-0 flex-1 overflow-y-auto`) rovnako ako plocha fotky. OPRAVA: '
+              'vyplynula z presunu označených (nálezy 359 a 372, R94): voľný príspevok už blok zdieľaného obsahu nekreslí (komponent '
+              'vracia `null`, `flexible = fillHeight`), riadok označených je pevný blok (`shrink-0`, bez `flex-1`) priamo v karte nad '
+              'fotkou a pružná je len plocha fotky; osobitná podmienka `fillHeight && isShared` z R74 preto nebola potrebná. Zmerané '
+              'v Chromiu na skutočnom kóde po zmene (okno príspevku s fotkou, štyria označení, tri komentáre): pri výške okna 800 px '
+              'má riadok 20 px (blok 32 px) a fotka 561 px (schválený stav R74 545 px, pred zmenou 283 px), pri 650 px fotka 419 px '
+              '(R74 403 px, pred zmenou 211 px). Testy: `FeedPostCard.tagsLine.test.tsx` (okno: blok `shrink-0` bez `flex-1`, pružná '
+              'len fotka; okno len s textom; zdieľaný obsah) a upravené `FeedPostSharedBlock.textOnly.test.tsx` a '
+              '`FeedPostDetailSplitLayout.test.tsx`. OVERENIE: spoločné s nálezom 359 (104 nových testov v šiestich súboroch, 82 '
+              'skúšobných pokazení kódu v kópii mimo repozitára, všetky zachytené, 15 scén bez označených s rovnakým HTML ako na '
+              '`main`; celý Jest, `tsc` a ESLint bez nálezov). Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

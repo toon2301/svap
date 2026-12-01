@@ -546,6 +546,8 @@ describe('krajná kombinácia obsahu nad fotkou', () => {
       makePost({ caption: maxCaption, tagged_users: tenTaggedUsers() }),
     );
     await userEvent.click(await screen.findByTestId('feed-post-caption-toggle'));
+    // Označení sú od R94 zbalení na tri mená; plný počet sa ukáže až po „Viac“.
+    await userEvent.click(screen.getByTestId('feed-post-tags-toggle'));
 
     const media = screen.getByTestId('feed-post-overlay-media');
 

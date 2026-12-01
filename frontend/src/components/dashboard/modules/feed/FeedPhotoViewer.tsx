@@ -27,6 +27,8 @@ import { deleteFeedPost, type FeedPost } from '@/lib/feedApi';
 import { translateFeedActionError } from './feedActionErrors';
 import { emitFeedPostDeleted } from './feedPostDeletedEvents';
 import { feedViewableSources } from './feedImageSources';
+import { withoutOwnTag } from './feedTaggedVisible';
+import { useFeedOwnTagRemoval } from './useFeedOwnTagRemoval';
 import { useFeedPostLike } from './useFeedPostLike';
 import { useFeedPostCommentsCount } from './useFeedPostCommentsCount';
 import {
@@ -41,6 +43,7 @@ import FeedPhotoViewerChrome from './FeedPhotoViewerChrome';
 import FeedPostEditModal from './FeedPostEditModal';
 import FeedPostReportModal from './FeedPostReportModal';
 import FeedPostShareModal from './FeedPostShareModal';
+import FeedTagRemoveConfirm from './FeedTagRemoveConfirm';
 
 type FeedPhotoViewerProps = {
   post: FeedPost;
@@ -59,6 +62,8 @@ type FeedPhotoViewerProps = {
   onDeleted?: (postId: number) => void;
   /** Zdieľanie ďalej vloží nový príspevok na vrch feedu. */
   onShared?: (created: FeedPost) => void;
+  /** Prihlásený odstránil svoje označenie z prehliadača: karta pod ním si ho tiež odstráni (nálezy 359 a 372). */
+  onOwnTagRemoved?: () => void;
 };
 
 export default function FeedPhotoViewer({
@@ -68,6 +73,7 @@ export default function FeedPhotoViewer({
   onPostUpdated,
   onDeleted,
   onShared,
+  onOwnTagRemoved,
 }: FeedPhotoViewerProps) {
   const { t } = useLanguage();
   const [currentPost, setCurrentPost] = useState(post);
@@ -105,6 +111,20 @@ export default function FeedPhotoViewer({
   useEffect(() => {
     setCurrentPost(post);
   }, [post]);
+
+  // Odstránenie vlastného označenia (nálezy 359 a 372): po potvrdení serverom zmizne z prehliadača a ohlási sa karte pod ním.
+  const { tagRemoveOpen, setTagRemoveOpen, removingTag, handleRemoveOwnTag } =
+    useFeedOwnTagRemoval({
+      postId: post.id,
+      t,
+      onRemoved: () => {
+        setCurrentPost((previous) => ({
+          ...previous,
+          tagged_users: withoutOwnTag(previous.tagged_users ?? []),
+        }));
+        onOwnTagRemoved?.();
+      },
+    });
 
   const handleDelete = useCallback(async () => {
     if (deleting) return;
@@ -188,6 +208,7 @@ export default function FeedPhotoViewer({
                 onOpenReport={() => setReportOpen(true)}
                 onOpenEdit={() => setEditOpen(true)}
                 onOpenDelete={() => setDeleteOpen(true)}
+                onOpenTagRemove={() => setTagRemoveOpen(true)}
                 onClose={onClose}
               />
             )}
@@ -251,6 +272,13 @@ export default function FeedPhotoViewer({
         testId="feed-photo-viewer-delete-confirm"
         title={t('feed.postDeleteConfirm', 'Naozaj chceš zmazať tento príspevok?')}
         hint={t('feed.postDeleteHint', 'Túto akciu už nie je možné vrátiť späť.')}
+      />
+      <FeedTagRemoveConfirm
+        open={tagRemoveOpen}
+        isRemoving={removingTag}
+        onClose={() => setTagRemoveOpen(false)}
+        onConfirm={handleRemoveOwnTag}
+        testId="feed-photo-viewer-tag-remove-confirm"
       />
     </>
   );

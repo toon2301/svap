@@ -137,27 +137,19 @@ FRONTA = [
                '`approved_key`; dopyt spúšťa majiteľ alebo agent; kód sa nemení, kým majiteľ nepovie).',
          caka=('majiteľ', 'dopyt len na čítanie v prostredí s dátami (spúšťa majiteľ alebo agent): koľko schválených fotiek ponúk má prázdny '
                    '`approved_key`; kód sa nemení, kým majiteľ nepovie')),
-    dict(n='359', davka='po redizajne',
-         co='Označení používatelia sú fialové bubliny `@Meno`; majiteľ chce obyčajný text bez bubliny (podmnožina 261, '
-            'skupina 8).',
-         preco='NEJASNÉ (ide spolu s redizajnom tagov v 261, ktorý píše kolega podľa presnej karty po 100 % dohode o vzhľade, '
-               'R49 a R67; kto píše kód tagov, určí majiteľ osobitne, R76; ručný test majiteľa po K51).',
-         caka=('majiteľ', 'vzhľad: návrh s možnosťami od agenta a schválenie majiteľom (R49, R67); ide spolu s redizajnom tagov v 261, kto píše '
-                   'kód určí majiteľ (R76)')),
-    dict(n='372', davka='po redizajne',
-         co='Označení používatelia: v detaile príspevku na mobile a vo fotoprehliadači sa nezobrazujú; pri príspevku s fotkou '
-            'majú byť nad fotkou (mobil aj počítač), dnes sú pod ňou.',
-         preco='NEJASNÉ (najprv návrh vzhľadu s možnosťami a odporúčaním od agenta a schválenie majiteľom, R49; súvisí s 359, '
-               '368 a skupinou 8 v 261, preto jedným návrhom; kto píše kód, určí majiteľ osobitne, R76; ručný test majiteľa po '
-               'K58).',
-         caka=('majiteľ', 'vzhľad: návrh s možnosťami a odporúčaním od agenta a schválenie majiteľom (R49); súvisí s 359, 368 a skupinou 8 v 261, '
-                   'kto píše kód určí majiteľ (R76)')),
     dict(n='176', davka='K32',
          co='Preklady: kód je hotový (K66 a K67: zvyšných 7 pevných textov a tlačidlo „Rozumiem“ sú preložené po schválení R88); '
             'ostáva kontrola prekladov rodenými hovorcami (cs, pl, en, de, hu), ktorú zabezpečuje majiteľ.',
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
+    dict(n='389', davka='hľadanie viacslovného výrazu',
+         co='Hľadanie v dashboarde: viacslovný výraz hľadá každé slovo samostatne (ALEBO), takže pribúdajú nesúvisiace ponuky '
+            '(`loyalty prog` ukáže aj „Embedded systems programming“).',
+         preco='NEJASNÉ (príčina je potvrdená a reprodukovaná, ide o zámerné správanie dashboardu, ktoré sa líši od verejného '
+               'hľadania; treba rozhodnutie majiteľa A alebo ALEBO, R93: opýtať sa, keď príde rad; PRED, stredný dopad, M).',
+         caka=('majiteľ', 'rozhodnutie: majú pri viacslovnom výraze v dashboarde všetky slová vyhovieť (A), alebo ostáva ALEBO (možnosti a '
+                   'odporúčanie v texte nálezu)')),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',

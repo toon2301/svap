@@ -42,11 +42,13 @@ import { translateFeedActionError } from './feedActionErrors';
 import { emitFeedPostDeleted } from './feedPostDeletedEvents';
 import { feedViewableImages, sharedFeedPostPhoto } from './feedImageSources';
 import FeedSharedPhotoViewer from './FeedSharedPhotoViewer';
+import { withoutOwnTag } from './feedTaggedVisible';
 import { shouldAutoScrollToComments } from './feedMobileDetailAutoScroll';
 import { useFeedDialog } from './useFeedDialog';
 import { usePendingFeedImages } from './usePendingFeedImages';
 import { useFeedPostLike } from './useFeedPostLike';
 import { useFeedPostCommentsCount } from './useFeedPostCommentsCount';
+import { useFeedOwnTagRemoval } from './useFeedOwnTagRemoval';
 import {
   feedKeyboardBoxStyle,
   useFeedKeyboardViewport,
@@ -63,6 +65,7 @@ import FeedPostReportModal from './FeedPostReportModal';
 import { openUserProfile } from './feedProfileNavigation';
 import { buildSharedSourceHandler } from './feedSharedContentNavigation';
 import FeedPostShareModal from './FeedPostShareModal';
+import FeedTagRemoveConfirm from './FeedTagRemoveConfirm';
 
 type FeedPostMobileDetailProps = {
   post: FeedPost;
@@ -90,6 +93,8 @@ type FeedPostMobileDetailProps = {
   onDeleted?: (postId: number) => void;
   /** Zdieľanie ďalej vloží nový príspevok na vrch feedu. */
   onShared?: (created: FeedPost) => void;
+  /** Prihlásený odstránil svoje označenie z tejto obrazovky: karta pod ňou si ho tiež odstráni (nálezy 359 a 372). */
+  onOwnTagRemoved?: () => void;
 };
 
 export default function FeedPostMobileDetail({
@@ -100,6 +105,7 @@ export default function FeedPostMobileDetail({
   onPostUpdated,
   onDeleted,
   onShared,
+  onOwnTagRemoved,
 }: FeedPostMobileDetailProps) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -261,6 +267,20 @@ export default function FeedPostMobileDetail({
     [hasPhoto, hasSharedPreview, highlightCommentId, post.comments_count],
   );
 
+  // Odstránenie vlastného označenia (nálezy 359 a 372): po potvrdení serverom zmizne z tejto obrazovky a ohlási sa karte pod ňou.
+  const { tagRemoveOpen, setTagRemoveOpen, removingTag, handleRemoveOwnTag } =
+    useFeedOwnTagRemoval({
+      postId: post.id,
+      t,
+      onRemoved: () => {
+        setCurrentPost((previous) => ({
+          ...previous,
+          tagged_users: withoutOwnTag(previous.tagged_users ?? []),
+        }));
+        onOwnTagRemoved?.();
+      },
+    });
+
   const handleDelete = useCallback(async () => {
     if (deleting) return;
     setDeleting(true);
@@ -307,6 +327,8 @@ export default function FeedPostMobileDetail({
       setLikersOpen={setLikersOpen}
       commentsCount={commentsCount}
       setShareOpen={setShareOpen}
+      onRemoveOwnTag={() => setTagRemoveOpen(true)}
+      beforeProfileNavigate={leave}
       commentsAnchorRef={commentsAnchorRef}
       autoScrollDecision={autoScrollDecision}
     />
@@ -400,6 +422,13 @@ export default function FeedPostMobileDetail({
         testId="feed-mobile-detail-delete-confirm"
         title={t('feed.postDeleteConfirm', 'Naozaj chceš zmazať tento príspevok?')}
         hint={t('feed.postDeleteHint', 'Túto akciu už nie je možné vrátiť späť.')}
+      />
+      <FeedTagRemoveConfirm
+        open={tagRemoveOpen}
+        isRemoving={removingTag}
+        onClose={() => setTagRemoveOpen(false)}
+        onConfirm={handleRemoveOwnTag}
+        testId="feed-mobile-detail-tag-remove-confirm"
       />
       {/* Skrytá diagnostika (nálezy 375 až 377): bez zapnutia nevykreslí nič. */}
       <FeedKeyboardDiagnosticsPanel label="detail" layerTestId="feed-mobile-detail" />
