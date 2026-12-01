@@ -82,5 +82,8 @@ class TestReviewDeleteResponse:
         response = self._delete(self.stranger)
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.data == {"error": "Nemáš oprávnenie upravovať túto recenziu."}
+        assert response.data == {
+            "error": "Nemáš oprávnenie upravovať túto recenziu.",
+            "error_code": "review_edit_forbidden",
+        }
         assert Review.objects.filter(id=self.review.id).exists()

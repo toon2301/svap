@@ -16,6 +16,7 @@ from django.utils import timezone
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import error_response, serializer_errors_response
 from ..models import (
     OfferedSkill,
     Review,
@@ -55,8 +56,8 @@ logger = logging.getLogger(__name__)
 
 
 def _offer_not_found():
-    return Response(
-        {"error": "Ponuka nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+    return error_response(
+        "Ponuka nebola nájdená", "review_offer_not_found", status.HTTP_404_NOT_FOUND
     )
 
 
@@ -76,15 +77,17 @@ def reviews_list_view(request, offer_id):
     try:
         offer = OfferedSkill.objects.select_related("user").get(id=offer_id)
     except OfferedSkill.DoesNotExist:
-        return Response(
-            {"error": "Ponuka nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+        return error_response(
+            "Ponuka nebola nájdená", "review_offer_not_found", status.HTTP_404_NOT_FOUND
         )
 
     # Kontrola, či ponuka nie je skrytá alebo z privátneho profilu (pre GET)
     if request.method == "GET":
         if _offer_hidden_from_user(offer, request.user):
-            return Response(
-                {"error": "Ponuka nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+            return error_response(
+                "Ponuka nebola nájdená",
+                "review_offer_not_found",
+                status.HTTP_404_NOT_FOUND,
             )
 
     elif offer_owner_blocked_from_user(offer, request.user):
@@ -127,9 +130,10 @@ def reviews_list_view(request, offer_id):
     elif request.method == "POST":
         # Bezpečnostná kontrola: používateľ nemôže recenzovať vlastnú ponuku
         if offer.user_id == request.user.id:
-            return Response(
-                {"error": "Nemôžeš recenzovať vlastnú ponuku."},
-                status=status.HTTP_403_FORBIDDEN,
+            return error_response(
+                "Nemôžeš recenzovať vlastnú ponuku.",
+                "review_own_offer",
+                status.HTTP_403_FORBIDDEN,
             )
 
         # Review is allowed only after the exchange has been closed.
@@ -140,14 +144,13 @@ def reviews_list_view(request, offer_id):
             )
         ).exists()
         if not has_reviewable_request:
-            return Response(
-                {
-                    "error": (
-                        "Recenziu môžeš pridať až po dokončení alebo "
-                        "predčasnom ukončení výmeny."
-                    )
-                },
-                status=status.HTTP_403_FORBIDDEN,
+            return error_response(
+                (
+                    "Recenziu môžeš pridať až po dokončení alebo "
+                    "predčasnom ukončení výmeny."
+                ),
+                "review_not_allowed_yet",
+                status.HTTP_403_FORBIDDEN,
             )
 
         # Kontrola, či používateľ už recenzoval túto ponuku
@@ -155,16 +158,19 @@ def reviews_list_view(request, offer_id):
             reviewer=request.user, offer=offer
         ).first()
         if existing_review:
-            return Response(
-                {"error": "Už si recenzoval túto ponuku."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Už si recenzoval túto ponuku.",
+                "review_already_exists",
+                status.HTTP_400_BAD_REQUEST,
             )
 
         # Validácia a vytvorenie recenzie
         serializer = ReviewSerializer(data=request.data, context={"request": request})
 
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return serializer_errors_response(
+                serializer.errors, status.HTTP_400_BAD_REQUEST
+            )
 
         # Uloženie recenzie s reviewerom a ponukou
         try:
@@ -178,9 +184,10 @@ def reviews_list_view(request, offer_id):
                 review = serializer.save(reviewer=request.user, offer=offer)
         except IntegrityError:
             if Review.objects.filter(reviewer=request.user, offer=offer).exists():
-                return Response(
-                    {"error": "Už si recenzoval túto ponuku."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Už si recenzoval túto ponuku.",
+                    "review_already_exists",
+                    status.HTTP_400_BAD_REQUEST,
                 )
             raise
 
@@ -225,8 +232,8 @@ def review_detail_view(request, review_id):
             request.user,
         ).get()
     except Review.DoesNotExist:
-        return Response(
-            {"error": "Recenzia nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+        return error_response(
+            "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
         )
 
     is_owner = review.reviewer_id == request.user.id
@@ -235,8 +242,8 @@ def review_detail_view(request, review_id):
         # Viditeľnosť podľa ponuky; pri zmazanej ponuke (offer=None) podľa reviewed_user
         # (blokovanie/súkromný profil), aby osirotená recenzia neobišla tieto pravidlá.
         if _review_hidden_from_user(review, request.user):
-            return Response(
-                {"error": "Recenzia nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+            return error_response(
+                "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
             )
 
         serializer = ReviewSerializer(review, context={"request": request})
@@ -244,9 +251,10 @@ def review_detail_view(request, review_id):
 
     # PUT/PATCH/DELETE len vlastník recenzie
     if not is_owner:
-        return Response(
-            {"error": "Nemáš oprávnenie upravovať túto recenziu."},
-            status=status.HTTP_403_FORBIDDEN,
+        return error_response(
+            "Nemáš oprávnenie upravovať túto recenziu.",
+            "review_edit_forbidden",
+            status.HTTP_403_FORBIDDEN,
         )
 
     if request.method in ["PUT", "PATCH"]:
@@ -261,7 +269,9 @@ def review_detail_view(request, review_id):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return serializer_errors_response(
+            serializer.errors, status.HTTP_400_BAD_REQUEST
+        )
 
     elif request.method == "DELETE":
         reviewer = review.reviewer
@@ -288,13 +298,13 @@ def review_like_view(request, review_id):
             "reviewer", "offer", "offer__user", "reviewed_user"
         ).get(id=review_id)
     except Review.DoesNotExist:
-        return Response(
-            {"error": "Recenzia nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+        return error_response(
+            "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
         )
 
     if _review_hidden_from_user(review, request.user):
-        return Response(
-            {"error": "Recenzia nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+        return error_response(
+            "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
         )
 
     def notify_reviewer_about_like():
@@ -322,8 +332,8 @@ def review_like_view(request, review_id):
         try:
             review.refresh_from_db()
         except Review.DoesNotExist:
-            return Response(
-                {"error": "Recenzia nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+            return error_response(
+                "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
             )
         if _review_hidden_from_user(
             review, request.user
@@ -331,9 +341,8 @@ def review_like_view(request, review_id):
             first_user_id=request.user.id,
             second_user_id=review.reviewer_id,
         ):
-            return Response(
-                {"error": "Recenzia nebola nájdená"},
-                status=status.HTTP_404_NOT_FOUND,
+            return error_response(
+                "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
             )
 
         if request.method == "POST":
@@ -368,36 +377,40 @@ def review_report_view(request, review_id):
     try:
         review = Review.objects.select_related("reviewer").get(id=review_id)
     except Review.DoesNotExist:
-        return Response(
-            {"error": "Recenzia nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+        return error_response(
+            "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
         )
 
     # Používateľ nemôže nahlásiť vlastnú recenziu
     if review.reviewer_id == request.user.id:
-        return Response(
-            {"error": "Nemôžeš nahlásiť vlastnú recenziu."},
-            status=status.HTTP_403_FORBIDDEN,
+        return error_response(
+            "Nemôžeš nahlásiť vlastnú recenziu.",
+            "review_report_own",
+            status.HTTP_403_FORBIDDEN,
         )
 
     # Používateľ môže nahlásiť konkrétnu recenziu iba raz
     if ReviewReport.objects.filter(review=review, reported_by=request.user).exists():
-        return Response(
-            {"error": "Túto recenziu si už nahlásil."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Túto recenziu si už nahlásil.",
+            "review_report_duplicate",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     # Validácia body: reason (povinné), description (nepovinné)
     reason = request.data.get("reason")
     if reason is None or (isinstance(reason, str) and not reason.strip()):
-        return Response(
-            {"error": "Pole reason je povinné a nesmie byť prázdne."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Dôvod je povinný a nesmie byť prázdny.",
+            "review_report_reason_required",
+            status.HTTP_400_BAD_REQUEST,
         )
     reason = reason.strip() if isinstance(reason, str) else str(reason)
     if len(reason) > 100:
-        return Response(
-            {"error": "Dôvod môže mať maximálne 100 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Dôvod môže mať maximálne 100 znakov.",
+            "review_report_reason_too_long",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     description = request.data.get("description", "")
@@ -405,9 +418,10 @@ def review_report_view(request, review_id):
         description = ""
     description = description.strip() if isinstance(description, str) else str(description)
     if len(description) > 2000:
-        return Response(
-            {"error": "Popis môže mať maximálne 2000 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Popis môže mať maximálne 2000 znakov.",
+            "review_report_description_too_long",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     if requires_description(reason) and not description:
@@ -439,30 +453,33 @@ def review_respond_view(request, review_id):
             id=review_id
         )
     except Review.DoesNotExist:
-        return Response(
-            {"error": "Recenzia nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
+        return error_response(
+            "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
         )
 
     # Iba hodnotený používateľ (vlastník pôvodnej ponuky) môže odpovedať.
     # Používame reviewed_user_id, aby odpoveď fungovala aj po zmazaní ponuky.
     if review.reviewed_user_id != request.user.id:
-        return Response(
-            {"error": "Nemáš oprávnenie odpovedať na túto recenziu."},
-            status=status.HTTP_403_FORBIDDEN,
+        return error_response(
+            "Nemáš oprávnenie odpovedať na túto recenziu.",
+            "review_reply_forbidden",
+            status.HTTP_403_FORBIDDEN,
         )
 
     owner_response = request.data.get("owner_response")
     if owner_response is None or (isinstance(owner_response, str) and not owner_response.strip()):
-        return Response(
-            {"error": "Pole owner_response je povinné a nesmie byť prázdne."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Odpoveď je povinná a nesmie byť prázdna.",
+            "review_reply_required",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     owner_response = owner_response.strip() if isinstance(owner_response, str) else str(owner_response)
     if len(owner_response) > 700:
-        return Response(
-            {"error": "Odpoveď môže mať maximálne 700 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Odpoveď môže mať maximálne 700 znakov.",
+            "review_reply_too_long",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     with transaction.atomic():
@@ -474,9 +491,8 @@ def review_respond_view(request, review_id):
             first_user_id=request.user.id,
             second_user_id=review.reviewer_id,
         ):
-            return Response(
-                {"error": "Recenzia nebola nájdená"},
-                status=status.HTTP_404_NOT_FOUND,
+            return error_response(
+                "Recenzia nebola nájdená", "review_not_found", status.HTTP_404_NOT_FOUND
             )
 
         review.refresh_from_db(

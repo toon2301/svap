@@ -3,14 +3,20 @@
  *
  * Backend používa jednotný tvar (Shape V+): `data.error` je vždy ľudský string.
  * Pre spätnú kompatibilitu zachovávame fallback reťazec:
- *   data.error → data.detail → data.message → error.message → fallback
+ *   data.error → data.detail → data.message → chyba poľa žiadosti → error.message → fallback
  * Chyba axiosu bez odpovede servera (offline, výpadok, časový limit) nesie len anglickú technickú hlášku
  * („Network Error“), preto sa pri nej vždy vráti fallback (nález 306).
+ *
+ * Ak server k textu `error` pošle aj kód `error_code` a pre kód je preklad v jazyku rozhrania, zobrazí sa preklad
+ * (nález 385, `translateApiErrorCode`); inak text zo servera ako doteraz.
  */
+import { translateApiErrorCode } from './apiErrorTranslation';
+
 type ApiErrorLike = {
   response?: {
-    data?: {
+    data?: Record<string, unknown> & {
       error?: unknown;
+      error_code?: unknown;
       detail?: unknown;
       message?: unknown;
     };
@@ -49,42 +55,54 @@ function firstNonEmptyString(...values: unknown[]): string | undefined {
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (isAxiosErrorWithoutResponse(error)) return fallback;
   const data = (error as ApiErrorLike)?.response?.data;
+  const serverText = firstNonEmptyString(data?.error);
+  if (serverText !== undefined) return translateApiErrorCode(data?.error_code) ?? serverText;
   return (
-    firstNonEmptyString(
-      data?.error,
-      data?.detail,
-      data?.message,
-      (error as ApiErrorLike)?.message,
-    ) ?? fallback
+    firstNonEmptyString(data?.detail, data?.message) ??
+    firstFieldMessage(data, REQUEST_FIELDS) ??
+    firstNonEmptyString((error as ApiErrorLike)?.message) ??
+    fallback
   );
 }
 
-type FieldErrorData = {
-  error?: unknown;
-  rating?: unknown;
-  pros?: unknown;
-  cons?: unknown;
-  text?: unknown;
-};
+const REQUEST_FIELDS = [
+  'offer_id', 'proposed_offer_id', 'proposal_description', 'proposal_price_from',
+  'proposal_price_currency', 'proposal_price_negotiable', 'proposal_experience_value', 'proposal_experience_unit',
+] as const;
 
 function firstListItem(value: unknown): unknown {
   return Array.isArray(value) ? value[0] : undefined;
+}
+
+/** Polia formulárov recenzie, z ktorých `getFieldErrorMessage` číta prvú chybu (v tomto poradí). */
+const FIELD_ERROR_NAMES = ['rating', 'pros', 'cons', 'text'] as const;
+
+/** Kód prvej chyby poľa z `error_codes` (`{ pole: [kód, …] }`); bez neho `undefined`. */
+function firstFieldErrorCode(errorCodes: unknown, field: string): unknown {
+  if (errorCodes === null || typeof errorCodes !== 'object') return undefined;
+  return firstListItem((errorCodes as Record<string, unknown>)[field]);
+}
+
+function firstFieldMessage(data: Record<string, unknown> | undefined, fields: readonly string[]): string | undefined {
+  for (const field of fields) {
+    const fieldText = firstNonEmptyString(firstListItem(data?.[field]));
+    if (fieldText !== undefined) {
+      return translateApiErrorCode(firstFieldErrorCode(data?.error_codes, field)) ?? fieldText;
+    }
+  }
+  return undefined;
 }
 
 /**
  * Chybová hláška pre formuláre s per-field DRF chybami (list per pole).
  * Poradie: `data.error` → prvý prvok `rating`/`pros`/`cons`/`text` → fallback.
  * Volajúci môže do `fallback` vložiť napr. `error.message` a tým rozšíriť reťazec.
+ *
+ * K textu sa pridá preklad podľa kódu: `error_code` pri `error`, `error_codes[pole]` pri chybe poľa (nález 385).
  */
 export function getFieldErrorMessage(error: unknown, fallback: string): string {
-  const data = (error as { response?: { data?: FieldErrorData } })?.response?.data;
-  return (
-    firstNonEmptyString(
-      data?.error,
-      firstListItem(data?.rating),
-      firstListItem(data?.pros),
-      firstListItem(data?.cons),
-      firstListItem(data?.text),
-    ) ?? fallback
-  );
+  const data = (error as ApiErrorLike)?.response?.data;
+  const serverText = firstNonEmptyString(data?.error);
+  if (serverText !== undefined) return translateApiErrorCode(data?.error_code) ?? serverText;
+  return firstFieldMessage(data, FIELD_ERROR_NAMES) ?? fallback;
 }

@@ -210,14 +210,21 @@ class DashboardCatalogNamesSearchTests(APITestCase):
                 self.assertNotIn(self.noise_words.id, ids)
                 self.assertNotIn(self.noise_conjunction.id, ids)
 
-    def test_pripojenie_slov_k_hladanemu_textu_by_vratilo_nesuvisiace_ponuky(self):
-        """Dôvod osobitného parametra: slová pripojené k `q` server hľadá ako alternatívy."""
+    def test_pripojenie_slov_k_hladanemu_textu_uz_nevrati_nesuvisiace_ponuky(self):
+        """Od R95 (nález 389) musia vyhovieť všetky slová z `q`.
+
+        „loy“ nie je v žiadnej ponuke, takže pripojené slová (aj spojka „a“) nič
+        nepridajú; ponuku podkategórie nájde len názov katalógu.
+        """
         for legacy in (False, True):
             with self.subTest(legacy=legacy):
-                ids = self._ids(q="loy Věrnostné programy a", legacy=legacy)
-                self.assertIn(self.loyalty.id, ids)
-                self.assertIn(self.noise_words.id, ids)
-                self.assertIn(self.noise_conjunction.id, ids)
+                self.assertEqual(
+                    self._ids(q="loy Věrnostné programy a", legacy=legacy), []
+                )
+                self.assertEqual(
+                    self._ids(q="Věrnostné programy a", legacy=legacy),
+                    [self.loyalty.id],
+                )
 
     def test_nazov_kategorie_najde_vsetky_ponuky_kategorie(self):
         """Uložený názov kategórie vráti ponuky všetkých jej podkategórií a žiadne cudzie."""

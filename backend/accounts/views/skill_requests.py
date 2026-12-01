@@ -16,6 +16,11 @@ from django.core.cache import cache
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import (
+    error_response,
+    field_error_response,
+    serializer_errors_response,
+)
 from ..models import (
     SkillRequest,
     SkillRequestStatus,
@@ -117,13 +122,15 @@ def skill_requests_view(request):
         data=request.data, context={"request": request}
     )
     if not create_serializer.is_valid():
-        return Response(create_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return serializer_errors_response(
+            create_serializer.errors, status.HTTP_400_BAD_REQUEST
+        )
 
     offer = create_serializer.context.get("offer_obj")
     proposed_offer = create_serializer.context.get("proposed_offer_obj")
     if not offer:
-        return Response(
-            {"error": "Karta neexistuje."}, status=status.HTTP_400_BAD_REQUEST
+        return error_response(
+            "Karta neexistuje.", "request_offer_not_found", status.HTTP_400_BAD_REQUEST
         )
 
     recipient_id = offer.user_id
@@ -149,9 +156,11 @@ def skill_requests_view(request):
             }
             offer = locked_offers.get(offer.id)
             if offer is None or offer.user_id != recipient_id:
-                return Response(
-                    {"offer_id": ["Karta neexistuje."]},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return field_error_response(
+                    "offer_id",
+                    "Karta neexistuje.",
+                    "request_offer_not_found",
+                    status.HTTP_400_BAD_REQUEST,
                 )
             recipient = offer.user
             if (
@@ -160,9 +169,11 @@ def skill_requests_view(request):
                 or recipient.is_staff
                 or recipient.is_superuser
             ):
-                return Response(
-                    {"offer_id": ["Karta neexistuje."]},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return field_error_response(
+                    "offer_id",
+                    "Karta neexistuje.",
+                    "request_offer_not_found",
+                    status.HTTP_400_BAD_REQUEST,
                 )
 
             if proposed_offer is not None:
@@ -173,9 +184,11 @@ def skill_requests_view(request):
                     or proposed_offer.is_hidden
                     or proposed_offer.is_seeking
                 ):
-                    return Response(
-                        {"proposed_offer_id": ["Vybraná karta neexistuje."]},
-                        status=status.HTTP_400_BAD_REQUEST,
+                    return field_error_response(
+                        "proposed_offer_id",
+                        "Vybraná karta neexistuje.",
+                        "request_proposed_offer_not_found",
+                        status.HTTP_400_BAD_REQUEST,
                     )
 
             # Robustné aj keď už v DB existujú duplicity (legacy dáta):

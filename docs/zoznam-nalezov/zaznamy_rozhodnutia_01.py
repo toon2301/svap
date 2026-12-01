@@ -219,4 +219,35 @@ DECISIONS_ZAZNAMY = [
                 'mal „x“ na dosah. Platí všade, kde sa označení ukazujú: karta, okno na počítači, detail príspevku a prehliadač fotky '
                 'na mobile. Kód píše agent (R76 c). Nález 385 sa v tomto kole (K68) nerobí.',
          datum='30. 11. 2026'),
+    dict(id='R95', tema='Hľadanie viacerých slov v dashboarde (389): všetky slová musia vyhovieť, aj pri hľadaní používateľov',
+         otazka='Dashboardové hľadanie (`/auth/dashboard/search/`) rozdelí výraz na slová a každé hľadá osobitne ako alternatívu ALEBO, '
+                'preto `loyalty prog` ukáže okrem „Loyalty programs“ aj nesúvisiacu ponuku „Embedded systems programming“ (slovo „prog“ '
+                'je aj v jej názve); poradie slov nehrá rolu. Verejné hľadanie (`/auth/search/`) berie celý výraz ako jednu frázu. '
+                'Možnosti: (a) všetky slová musia vyhovieť (A medzi slovami, ALEBO medzi poľami a synonymami jedného slova); (b) '
+                'ponechať ALEBO a nesúvisiace ponuky len zoradiť nižšie; (c) nechať a zosúladiť len opis (nález by sa zatvoril bez '
+                'opravy). Podotázka: má (a) platiť aj pri hľadaní používateľov (dnes „Ján Novák“ nájde každého Jána aj každého Nováka, '
+                'lebo stačí jedno slovo z mena, priezviska, prezývky, mesta alebo okresu)?',
+         odporucanie='Možnosť (a) pre ponuky aj používateľov: K67 (386, 388) už pre názvy katalógu vyžaduje všetky slová, spresnenie výrazu '
+                    'výsledky zúži a poradie slov nehrá rolu. Verejné hľadanie ostáva ako je (už berie celý výraz). Mení sa len backend, '
+                    'bez zásahu do frontendu; po oprave ručný test.',
+         kedy='Nález 389 (súvisí 386 a 388); rozhodnuté 1. 12. 2026 (vetva K69).',
+         odpoved='Majiteľ 1. 12. 2026: schvaľuje možnosť A (všetky slová musia vyhovieť) aj pre vyhľadávanie používateľov.',
+         datum='1. 12. 2026'),
+    dict(id='R96', tema='Chybové kódy zo servera (385), 1. oblasť (recenzie a žiadosti): podoba odpovede, preklad vo frontende a štyri hlášky s '
+              'internými názvami',
+         otazka='Agent zmapoval prvú oblasť nálezu 385 (karta `karty/K69_chybove_kody_oblast1.md`): šesť súborov backendu, 72 výskytov, '
+                '47 rôznych textov, teda 47 kódov (mimo oblasti je `Review.clean()`, ktorá sa z API nevolá, a úspešná správa „Recenzia '
+                'bola nahlásená.“). Návrh: (1) text `error` ostáva a pribudne `error_code` (napr. `review_not_found`); pri chybách polí '
+                '`error_codes` (pole a zoznam kódov); pole `code` sa nepoužije, lebo ho spracovateľ výnimiek už používa pre triedu HTTP '
+                'chyby; (2) preklad na jednom mieste v `frontend/src/lib/apiError.ts`, kľúče `apiErrors.<kód>` v šiestich katalógoch; '
+                'slovenčina ukazuje text zo servera a pri chýbajúcom kóde alebo preklade sa ukáže text zo servera; (3) preklady do cs, '
+                'pl, en, de a hu píše agent a dá ich na kontrolu rodenými hovorcami spolu s nálezom 176. Štyri slovenské texty ukazujú '
+                'interné názvy (`reason`, `owner_response`, `accepted`, `completion_requested`).',
+         odporucanie='Schváliť postup a zoznam kódov. Štyri texty s internými názvami v prekladoch vynechať a slovenčinu nemeniť (mimo '
+                    'zadania, len hlásené).',
+         kedy='Nález 385, 1. oblasť (K69). Podľa R93 platí postup aj pre ďalšie oblasti nálezu (ponuky a nahrávanie fotiek, '
+              'prihlásenie a registrácia, profil a zmazanie účtu, validátory).',
+         odpoved='Majiteľ 1. 12. 2026: schvaľuje navrhovaný postup. Štyri hlášky s internými názvami sa upravia aj v slovenčine, aby '
+                'boli zrozumiteľné používateľom.',
+         datum='1. 12. 2026'),
 ]

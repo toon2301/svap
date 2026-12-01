@@ -21,19 +21,16 @@ from ...search_visibility import searchable_user_q
 from ...serializers import OfferedSkillSerializer
 from ...viewer_location_cache import get_viewer_location_snapshot
 from ..search_query_builders import (
-    SMART_KEYWORD_INDEX,
+    SMART_KEYWORD_INDEX,  # noqa: F401 - znovu exportované pre `recommendations.py`
     _build_legacy_skills_page_qs,
     _build_only_my_location_filters,
     _build_projection_only_my_location_filters,
     _build_projection_skills_page_qs,
     _slice_page_ids,
+    build_search_word_groups,
     parse_catalog_search_names,
 )
-from .utils import (
-    _build_accent_insensitive_pattern,
-    _sanitize_search_term,
-    accent_insensitive_contains_q,
-)
+from ..search_word_groups import build_user_search_query
 
 User = get_user_model()
 
@@ -122,6 +119,10 @@ def dashboard_search_view(request):
     najst ponuku podla prekladu nazvu v jazyku rozhrania (nalez 386): nazvy sa porovnavaju presne
     a len s poliami `category` a `subcategory`, nikdy sa nerozdelia na slova ani nehladaju medzi
     pouzivatelmi. Pouziju sa len spolu s neprazdnym `q`.
+
+    Viacslovny vyraz (nalez 389, R95): kazde slovo z `q` musi vyhoviet (A medzi slovami), pri ponukach
+    aj pri pouzivateloch; slovo spolu so synonymami (smart search) je jedna skupina, v ktorej staci
+    jedno. Parametre `location` a `district` ostavaju dodatocnymi alternativami ALEBO.
     """
     t_view0 = perf_counter()
     raw_query = (request.GET.get("q") or "").strip()
@@ -233,22 +234,12 @@ def dashboard_search_view(request):
     if raw_location and raw_location not in location_terms:
         location_terms.append(raw_location)
 
-    skill_terms = set()
-    for term in base_terms + location_terms:
-        normalized = term.strip()
-        if not normalized:
-            continue
-        skill_terms.add(normalized)
-        group = SMART_KEYWORD_INDEX.get(normalized.lower())
-        if group:
-            for group_term in group:
-                skill_terms.add(group_term)
-
-    user_terms = set()
-    for term in base_terms + location_terms:
-        normalized = term.strip()
-        if normalized:
-            user_terms.add(normalized)
+    # Nález 389 (R95): každé slovo z `q` musí vyhovieť (A medzi slovami), slovo so synonymami je jedna
+    # skupina. Miesto z parametrov `location` a `district` ostáva dodatočnou alternatívou ALEBO.
+    skill_word_groups = build_search_word_groups(base_terms)
+    skill_terms = {
+        term for group in build_search_word_groups(location_terms) for term in group
+    }
 
     viewer_location = ("", "")
     viewer_location_ms = 0.0
@@ -291,6 +282,7 @@ def dashboard_search_view(request):
             projection_skill_loc_q=projection_skill_loc_q,
             only_my_location=only_my_location,
             catalog_names=catalog_names,
+            word_groups=skill_word_groups,
         )
         projection_skills_page_qs = exclude_blocked_users(
             projection_skills_page_qs,
@@ -325,6 +317,7 @@ def dashboard_search_view(request):
             skill_loc_q=skill_loc_q,
             only_my_location=only_my_location,
             catalog_names=catalog_names,
+            word_groups=skill_word_groups,
         )
         legacy_skills_page_qs = exclude_blocked_users(
             legacy_skills_page_qs,
@@ -358,17 +351,8 @@ def dashboard_search_view(request):
         viewer_user_id=request.user.id,
     )
 
-    if user_terms:
-        user_query = Q()
-        for term in user_terms:
-            pattern = _build_accent_insensitive_pattern(_sanitize_search_term(term))
-            user_query |= (
-                accent_insensitive_contains_q("first_name", term)
-                | accent_insensitive_contains_q("last_name", term)
-                | accent_insensitive_contains_q("username", term)
-                | Q(location__iregex=pattern)
-                | Q(district__iregex=pattern)
-            )
+    user_query = build_user_search_query(base_terms, location_terms)
+    if user_query:
         users_qs = users_qs.filter(user_query)
 
     if only_my_location and user_loc_q:

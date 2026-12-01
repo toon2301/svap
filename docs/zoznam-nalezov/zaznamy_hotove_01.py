@@ -224,7 +224,7 @@ DONE_SINCE_ZAZNAMY = [
               'nemenia; nový parameter ide len pri jazyku inom než slovenčina a len pri zhode prekladu).'
               ' ZLÚČENÉ (PR #351, 30. 11. 2026 o 16:29 UTC, merge `8ff98df3`).'
               ' RUČNÝ TEST MAJITEĽA (30. 11. 2026): prešiel.'),
-    dict(n=359, vetva='K68', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=359, vetva='K68', pr='#352', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K68, PR čaká na otvorenie; commity `8905d1a7` (výber mien a riadok označených), `1403a93a` (karta a zdieľaný '
               'blok), `6a0f57ac` (detail a prehliadač fotky) a `74669941` (doplnené testy); čaká na zlúčenie a ručný test). HLÁSENIE: '
               'majiteľ po ručnom teste K51 (22. 11. 2026, snímka z počítača): označení používatelia pod príspevkom sú fialové bubliny '
@@ -249,8 +249,10 @@ DONE_SINCE_ZAZNAMY = [
               'zachytili (každý z nich aspoň jeden test spadol). 15 scén bez označených dáva po zmene bajt po bajte rovnaké HTML ako '
               'na `main` `8ff98df3`. Celý Jest: 769 sád a 12 518 testov prešlo bez zlyhania; `tsc --noEmit` čistý; ESLint s '
               '`--max-warnings=0` nad 21 zmenenými súbormi frontendu bez nálezov; nové kľúče textov netreba (všetky použité existujú '
-              'v šiestich jazykoch).'),
-    dict(n=372, vetva='K68', pr=None, zlucene=False, rucny_test='caka',
+              'v šiestich jazykoch).'
+              ' ZLÚČENÉ (PR #352, 1. 12. 2026 o 06:05 UTC, merge `40cbc5e5`).'
+              ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
+    dict(n=372, vetva='K68', pr='#352', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K68, PR čaká na otvorenie; commity `6a0f57ac` (detail a prehliadač fotky) a `74669941` (doplnené testy), '
               'využíva `8905d1a7` a `1403a93a`; čaká na zlúčenie a ručný test). HLÁSENIE: majiteľ pri ručnom teste K58 (24. 11. '
               '2026): (1) v detaile príspevku na mobile a vo fotoprehliadači sa označení používatelia nezobrazujú; (2) pri príspevku '
@@ -268,8 +270,10 @@ DONE_SINCE_ZAZNAMY = [
               '`FeedPhotoViewerChrome.tsx` 302 → 320, `FeedPostCardLayers.tsx` 204 → 209, `useFeedPostCardActions.ts` 94 → 118; '
               'všetky pod 500 riadkov. Dopad na E2E: žiadny. OVERENIE: spoločné s nálezom 359 (104 nových testov v šiestich súboroch, '
               '82 skúšobných pokazení kódu v kópii mimo repozitára, všetky zachytené, 15 scén bez označených s rovnakým HTML ako na '
-              '`main`; celý Jest, `tsc` a ESLint bez nálezov).'),
-    dict(n=368, vetva='K68', pr=None, zlucene=False, rucny_test='caka',
+              '`main`; celý Jest, `tsc` a ESLint bez nálezov).'
+              ' ZLÚČENÉ (PR #352, 1. 12. 2026 o 06:05 UTC, merge `40cbc5e5`).'
+              ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
+    dict(n=368, vetva='K68', pr='#352', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K68, PR čaká na otvorenie; commit `1403a93a` (karta a zdieľaný blok) a test v `74669941`; čaká na zlúčenie a '
               'ručný test). HLÁSENIE: agent pri kontrole K58 (24. 11. 2026): v okne príspevku s fotkou a označenými používateľmi si '
               'blok so štítkami bral polovicu voľného miesta (štítky 20 px, ich blok 307 px, fotka 283 px pri výške okna 800 px). '
@@ -284,7 +288,24 @@ DONE_SINCE_ZAZNAMY = [
               'len fotka; okno len s textom; zdieľaný obsah) a upravené `FeedPostSharedBlock.textOnly.test.tsx` a '
               '`FeedPostDetailSplitLayout.test.tsx`. OVERENIE: spoločné s nálezom 359 (104 nových testov v šiestich súboroch, 82 '
               'skúšobných pokazení kódu v kópii mimo repozitára, všetky zachytené, 15 scén bez označených s rovnakým HTML ako na '
-              '`main`; celý Jest, `tsc` a ESLint bez nálezov). Dopad na E2E: žiadny.'),
+              '`main`; celý Jest, `tsc` a ESLint bez nálezov). Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #352, 1. 12. 2026 o 06:05 UTC, merge `40cbc5e5`).'
+              ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
+    dict(n=389, vetva='K69', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K69, čaká na PR a zlúčenie; commit `09ea0777`; rozhodnutie majiteľa R95, možnosť A aj pre používateľov, 1. 12. '
+              '2026). HLÁSENIE: majiteľ pri ručnom teste po K67 (30. 11. 2026): `loyalty prog` ukázalo v dashboarde okrem „Loyalty '
+              'programs“ aj nesúvisiacu ponuku „Embedded systems programming“. PRÍČINA: dashboardové hľadanie '
+              '(`dashboard_views/search.py`, `search_query_builders.py`) rozdelilo výraz na slová a každé hľadalo osobitne ako '
+              'alternatívu ALEBO, takže slovo „prog“ samo vyhovelo aj druhej ponuke. OPRAVA (R95: musia vyhovieť všetky slová, aj pri '
+              'hľadaní používateľov): nový modul `accounts/views/search_word_groups.py` (slovo a jeho synonymá zo smart search tvoria '
+              'skupinu, medzi skupinami platí A; `build_user_search_query` pre meno, priezvisko, prezývku, mesto a okres); buildery '
+              'ponúk (projekcia aj záložná cesta) dostali parameter `word_groups`; názov katalógu z K67 ostáva alternatívou ALEBO a '
+              'platí za zhodu celého výrazu; parametre `location` a `district` ostávajú alternatívou ALEBO ako doteraz (frontend ich '
+              'neposiela; mimo zadania, nemenené); verejné hľadanie (`/auth/search/`) a frontend sa nemenia. OVERENIE: nový súbor '
+              '`test_dashboard_search_all_words.py` (24 testov, projekcia aj záložná cesta) a úprava jedného testu z K67 '
+              '(`test_search_catalog_names.py`), ktorý pripínal staré správanie ALEBO; 20 zámerných pokazení kódu zachytených; celý '
+              'backend (2 755 testov) prešiel, ruff prešiel. Dopad na E2E: žiadny (E2E hľadanie používa jednoslovné výrazy, napr. '
+              '`te`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -16,6 +16,7 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import error_response
 from ..models import SkillRequest, SkillRequestStatus
 from ..serializers import SkillRequestSerializer
 from ..services.notifications import (
@@ -60,8 +61,8 @@ def skill_request_detail_view(request, request_id: int):
         else ""
     )
     if not raw_action or action not in {"accept", "reject", "cancel", "hide"}:
-        return Response(
-            {"error": "Neplatná akcia."}, status=status.HTTP_400_BAD_REQUEST
+        return error_response(
+            "Neplatná akcia.", "request_invalid_action", status.HTTP_400_BAD_REQUEST
         )
 
     with transaction.atomic():
@@ -71,24 +72,24 @@ def skill_request_detail_view(request, request_id: int):
                 enforce_interaction=action != "hide",
             )
         except (SkillRequest.DoesNotExist, BlockedUserInteractionError):
-            return Response(
-                {"error": "Žiadosť neexistuje."}, status=status.HTTP_404_NOT_FOUND
+            return error_response(
+                "Žiadosť neexistuje.", "request_not_found", status.HTTP_404_NOT_FOUND
             )
 
         # AuthZ
         if request.user.id not in (obj.requester_id, obj.recipient_id):
-            return Response(
-                {"error": "Nemáš prístup."}, status=status.HTTP_403_FORBIDDEN
+            return error_response(
+                "Nemáš prístup.", "request_no_access", status.HTTP_403_FORBIDDEN
             )
 
         # Recipient môže accept/reject, requester môže cancel
         if action in {"accept", "reject"} and request.user.id != obj.recipient_id:
-            return Response(
-                {"error": "Nemáš oprávnenie."}, status=status.HTTP_403_FORBIDDEN
+            return error_response(
+                "Nemáš oprávnenie.", "request_forbidden", status.HTTP_403_FORBIDDEN
             )
         if action == "cancel" and request.user.id != obj.requester_id:
-            return Response(
-                {"error": "Nemáš oprávnenie."}, status=status.HTTP_403_FORBIDDEN
+            return error_response(
+                "Nemáš oprávnenie.", "request_forbidden", status.HTTP_403_FORBIDDEN
             )
         # Hide môže urobiť len účastník žiadosti (už overené) a len na svojej strane
 
@@ -111,11 +112,10 @@ def skill_request_detail_view(request, request_id: int):
                 SkillRequestStatus.CANCELLED,
                 SkillRequestStatus.TERMINATED,
             ):
-                return Response(
-                    {
-                        "error": "Žiadosť môžeš skryť len ak je zrušená alebo zamietnutá."
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Žiadosť môžeš skryť len ak je zrušená alebo zamietnutá.",
+                    "request_hide_not_allowed",
+                    status.HTTP_400_BAD_REQUEST,
                 )
 
             if request.user.id == obj.requester_id:
@@ -135,35 +135,41 @@ def skill_request_detail_view(request, request_id: int):
         # Accept/reject iba na pending žiadosti – ak už nie je pending, vráť jasnú chybu
         if action in {"accept", "reject"} and obj.status != SkillRequestStatus.PENDING:
             if obj.status == SkillRequestStatus.CANCELLED:
-                return Response(
-                    {"error": "Žiadosť bola zrušená používateľom."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Žiadosť bola zrušená používateľom.",
+                    "request_cancelled_by_user",
+                    status.HTTP_400_BAD_REQUEST,
                 )
             if obj.status == SkillRequestStatus.REJECTED:
-                return Response(
-                    {"error": "Žiadosť už bola zamietnutá."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Žiadosť už bola zamietnutá.",
+                    "request_already_rejected",
+                    status.HTTP_400_BAD_REQUEST,
                 )
             if obj.status == SkillRequestStatus.ACCEPTED:
-                return Response(
-                    {"error": "Žiadosť už bola prijatá."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Žiadosť už bola prijatá.",
+                    "request_already_accepted",
+                    status.HTTP_400_BAD_REQUEST,
                 )
-            return Response(
-                {"error": "Žiadosť už nie je čakajúca."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Žiadosť už nie je čakajúca.",
+                "request_not_pending",
+                status.HTTP_400_BAD_REQUEST,
             )
 
         # Cancel iba na pending žiadosti – konzistentne s accept/reject vyššie.
         if action == "cancel" and obj.status != SkillRequestStatus.PENDING:
             if obj.status == SkillRequestStatus.CANCELLED:
-                return Response(
-                    {"error": "Žiadosť už bola zrušená."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Žiadosť už bola zrušená.",
+                    "request_already_cancelled",
+                    status.HTTP_400_BAD_REQUEST,
                 )
-            return Response(
-                {"error": "Zrušiť môžeš len čakajúcu žiadosť."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Zrušiť môžeš len čakajúcu žiadosť.",
+                "request_cancel_only_pending",
+                status.HTTP_400_BAD_REQUEST,
             )
 
         # Stavové prechody
@@ -246,15 +252,14 @@ def skill_request_request_completion_view(request, request_id: int):
         try:
             obj = lock_skill_request_for_transition(request_id=request_id)
         except (SkillRequest.DoesNotExist, BlockedUserInteractionError):
-            return Response(
-                {"error": "Žiadosť neexistuje."}, status=status.HTTP_404_NOT_FOUND
+            return error_response(
+                "Žiadosť neexistuje.", "request_not_found", status.HTTP_404_NOT_FOUND
             )
 
         # AuthZ: iba recipient (poskytovateľ)
         if request.user.id != obj.recipient_id:
-            return Response(
-                {"error": "Nemáš oprávnenie."},
-                status=status.HTTP_403_FORBIDDEN,
+            return error_response(
+                "Nemáš oprávnenie.", "request_forbidden", status.HTTP_403_FORBIDDEN
             )
 
         should_notify_completion_request = False
@@ -267,9 +272,10 @@ def skill_request_request_completion_view(request, request_id: int):
             # repair it without creating duplicates or changing the workflow.
             should_notify_completion_request = True
         else:
-            return Response(
-                {"error": "Žiadosť musí byť prijatá (accepted)."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Ako dokončenú môžeš označiť len prijatú žiadosť.",
+                "request_must_be_accepted",
+                status.HTTP_400_BAD_REQUEST,
             )
 
         def _invalidate_participants_cache():
@@ -325,21 +331,22 @@ def skill_request_confirm_completion_view(request, request_id: int):
         try:
             obj = lock_skill_request_for_transition(request_id=request_id)
         except (SkillRequest.DoesNotExist, BlockedUserInteractionError):
-            return Response(
-                {"error": "Žiadosť neexistuje."}, status=status.HTTP_404_NOT_FOUND
+            return error_response(
+                "Žiadosť neexistuje.", "request_not_found", status.HTTP_404_NOT_FOUND
             )
 
         # AuthZ: iba requester
         if request.user.id != obj.requester_id:
-            return Response(
-                {"error": "Nemáš oprávnenie."}, status=status.HTTP_403_FORBIDDEN
+            return error_response(
+                "Nemáš oprávnenie.", "request_forbidden", status.HTTP_403_FORBIDDEN
             )
 
         # Stavová podmienka: iba z completion_requested
         if obj.status != SkillRequestStatus.COMPLETION_REQUESTED:
-            return Response(
-                {"error": "Žiadosť musí mať stav completion_requested."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Dokončenie môžeš potvrdiť, až keď druhá strana označí výmenu ako dokončenú.",
+                "request_must_be_completion_requested",
+                status.HTTP_400_BAD_REQUEST,
             )
 
         obj.status = SkillRequestStatus.COMPLETED
@@ -374,7 +381,6 @@ def skill_request_confirm_completion_view(request, request_id: int):
                         "recipient_id": getattr(obj, "recipient_id", None),
                     },
                 )
-
 
         transaction.on_commit(notify_recipient_about_confirmed_completion)
 
