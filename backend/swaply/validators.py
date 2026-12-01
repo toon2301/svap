@@ -23,14 +23,16 @@ class EmailValidator:
     def validate_email(cls, email):
         """Validuje email adresu"""
         if not email:
-            raise ValidationError(_("Email je povinný"))
+            raise ValidationError(_("Email je povinný"), code="email_required")
 
         if not cls.EMAIL_REGEX.match(email):
-            raise ValidationError(_("Zadajte platnú emailovú adresu"))
+            raise ValidationError(
+                _("Zadajte platnú emailovú adresu"), code="email_invalid"
+            )
 
         # Kontrola dĺžky
         if len(email) > 254:
-            raise ValidationError(_("Email je príliš dlhý"))
+            raise ValidationError(_("Email je príliš dlhý"), code="email_too_long")
 
         return email
 
@@ -151,22 +153,32 @@ class URLValidator:
         lower = url.lower()
         for scheme in cls._BLOCKED_SCHEMES:
             if lower.startswith(f"{scheme}:"):
-                raise ValidationError(_(f"{field_name} obsahuje nepodporovanú schému"))
+                raise ValidationError(
+                    _(f"{field_name} obsahuje nepodporovanú schému"),
+                    code="url_scheme_unsupported",
+                )
 
         if "://" not in url:
             url = "https://" + url
 
         scheme = url.split("://")[0].lower()
         if scheme not in ("http", "https"):
-            raise ValidationError(_(f"{field_name} musí začínať s http:// alebo https://"))
+            raise ValidationError(
+                _(f"{field_name} musí začínať s http:// alebo https://"),
+                code="url_scheme_required",
+            )
 
         if len(url) > 200:
-            raise ValidationError(_(f"{field_name} je príliš dlhá (max. 200 znakov)"))
+            raise ValidationError(
+                _(f"{field_name} je príliš dlhá (max. 200 znakov)"), code="url_too_long"
+            )
 
         try:
             _DjangoURLValidator()(url)
         except Exception:
-            raise ValidationError(_(f"{field_name} nie je platná URL adresa"))
+            raise ValidationError(
+                _(f"{field_name} nie je platná URL adresa"), code="url_invalid"
+            )
 
         return url
 
@@ -308,7 +320,7 @@ class CAPTCHAValidator:
 
         if not captcha_token:
             logger.error("🔍 DEBUG CAPTCHA: Token is empty!")
-            raise ValidationError(_("CAPTCHA je povinná"))
+            raise ValidationError(_("CAPTCHA je povinná"), code="captcha_required")
 
         if getattr(settings, "DEBUG", False):
             logger.info(
@@ -348,7 +360,9 @@ class CAPTCHAValidator:
                     "CAPTCHA validation failed",
                     extra={"error_codes": error_codes},
                 )
-                raise ValidationError(_("CAPTCHA validácia zlyhala"))
+                raise ValidationError(
+                    _("CAPTCHA validácia zlyhala"), code="captcha_failed"
+                )
 
             # Kontrola skóre (pre reCAPTCHA v3)
             score = result.get("score", 1.0)
@@ -359,7 +373,9 @@ class CAPTCHAValidator:
                 if getattr(settings, "DEBUG", False):
                     logger.error(f"🔍 DEBUG CAPTCHA: Score too low: {score}")
                 logger.warning(f"CAPTCHA score too low: {score}")
-                raise ValidationError(_("CAPTCHA skóre je príliš nízke"))
+                raise ValidationError(
+                    _("CAPTCHA skóre je príliš nízke"), code="captcha_score_low"
+                )
 
             if getattr(settings, "DEBUG", False):
                 logger.info("🔍 DEBUG CAPTCHA: Validation SUCCESS! ✅")
@@ -368,11 +384,13 @@ class CAPTCHAValidator:
         except requests.RequestException as e:
             logger.error(f"🔍 DEBUG CAPTCHA: Request exception: {e}")
             logger.error(f"CAPTCHA API request failed: {e}")
-            raise ValidationError(_("Chyba pri validácii CAPTCHA"))
+            raise ValidationError(
+                _("Chyba pri validácii CAPTCHA"), code="captcha_unavailable"
+            )
         except Exception as e:
             logger.error(f"🔍 DEBUG CAPTCHA: General exception: {e}")
             logger.error(f"CAPTCHA validation error: {e}")
-            raise ValidationError(_("Neplatná CAPTCHA"))
+            raise ValidationError(_("Neplatná CAPTCHA"), code="captcha_invalid")
 
 
 def validate_image_file(value):

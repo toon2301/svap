@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from swaply.rate_limiting import email_check_rate_limit
 from swaply.validators import EmailValidator
+from ..api_errors import error_response
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 import logging
@@ -53,9 +54,11 @@ def check_email_availability_view(request, email):
             logger.warning(f"Email validation error: {str(e)}")
         else:
             logger.warning("Email validation error")
-        return Response(
-            {"error": "Neplatný formát emailu.", "available": False},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Neplatný formát emailu.",
+            "email_check_invalid_format",
+            status.HTTP_400_BAD_REQUEST,
+            available=False,
         )
 
     except Exception as e:
@@ -65,7 +68,9 @@ def check_email_availability_view(request, email):
             logger.error(f"Check email availability error: {str(e)}")
         else:
             logger.error("Check email availability error")
-        return Response(
-            {"error": "Chyba pri kontrole dostupnosti emailu", "available": False},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return error_response(
+            "Chyba pri kontrole dostupnosti emailu",
+            "email_check_failed",
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            available=False,
         )

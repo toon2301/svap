@@ -32,6 +32,7 @@ from swaply.rate_limiting import (
     resend_verification_rate_limit,
 )
 
+from ..api_errors import error_response, validation_envelope_response
 from ..serializers import (
     EmailVerificationSerializer,
     ResendVerificationSerializer,
@@ -187,16 +188,16 @@ def register_view(request):
                 )
             else:
                 logger.error("Registration failed")
-            return Response(
-                {"error": "Chyba pri vytváraní účtu"},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Chyba pri vytváraní účtu",
+                "register_failed",
+                status.HTTP_400_BAD_REQUEST,
             )
 
     if getattr(settings, "DEBUG", False):
         logger.error(f"📝 DEBUG REGISTRATION: Serializer invalid - {serializer.errors}")
-    return Response(
-        {"error": "Neplatné údaje", "details": serializer.errors, "validation_errors": serializer.errors},
-        status=status.HTTP_400_BAD_REQUEST,
+    return validation_envelope_response(
+        "Neplatné údaje", "invalid_data", serializer.errors, status.HTTP_400_BAD_REQUEST
     )
 
 
@@ -329,23 +330,25 @@ def verify_email_view(request):
                     token, ip_address, user_agent, "invalid_or_expired"
                 )
 
-                return Response(
-                    {"error": "Token je neplatný alebo expiroval", "verified": False},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Token je neplatný alebo expiroval",
+                    "verify_token_invalid_or_expired",
+                    status.HTTP_400_BAD_REQUEST,
+                    verified=False,
                 )
         except Exception as e:
             if getattr(settings, "DEBUG", False):
                 logger.error(f"Email verification error: {str(e)}")
             else:
                 logger.error("Email verification failed")
-            return Response(
-                {"error": "Chyba pri overovaní emailu"},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Chyba pri overovaní emailu",
+                "verify_failed",
+                status.HTTP_400_BAD_REQUEST,
             )
 
-    return Response(
-        {"error": "Neplatné údaje", "details": serializer.errors, "validation_errors": serializer.errors},
-        status=status.HTTP_400_BAD_REQUEST,
+    return validation_envelope_response(
+        "Neplatné údaje", "invalid_data", serializer.errors, status.HTTP_400_BAD_REQUEST
     )
 
 
@@ -403,14 +406,14 @@ def resend_verification_view(request):
                 logger.error(f"Resend verification error: {str(e)}")
             else:
                 logger.error("Resend verification failed")
-            return Response(
-                {"error": "Chyba pri odosielaní verifikačného emailu"},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Chyba pri odosielaní verifikačného emailu",
+                "resend_failed",
+                status.HTTP_400_BAD_REQUEST,
             )
 
-    return Response(
-        {"error": "Neplatné údaje", "details": serializer.errors, "validation_errors": serializer.errors},
-        status=status.HTTP_400_BAD_REQUEST,
+    return validation_envelope_response(
+        "Neplatné údaje", "invalid_data", serializer.errors, status.HTTP_400_BAD_REQUEST
     )
 
 
