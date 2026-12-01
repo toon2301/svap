@@ -151,6 +151,11 @@ describe('apiFieldErrors', () => {
       expect(translatedDetailMessages(odpoved, 'password')).toEqual(odpoved.details);
     });
 
+    it('prázdne a nepísané položky zoznamu dôvodov sa vynechajú', () => {
+      const odpoved2 = { details: ['', '  ', 7, 'Dôvod.'], error_codes: { password: ['a', 'b', 'c', 'd'] } };
+      expect(translatedDetailMessages(odpoved2, 'password')).toEqual(['Dôvod.']);
+    });
+
     it('details v tvare slovníka alebo chýbajúce dá prázdny zoznam', () => {
       expect(translatedDetailMessages({ details: { email: ['a'] } }, 'password')).toEqual([]);
       expect(translatedDetailMessages({}, 'password')).toEqual([]);

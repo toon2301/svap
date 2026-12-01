@@ -70,6 +70,16 @@ describe('VerifyEmailPage: chyby servera (nález 385)', () => {
     await waitFor(() => expect(screen.getByText('The token is invalid or has expired')).toBeInTheDocument());
   });
 
+  it('odpoveď 200 bez overenia ukáže text chyby preložený podľa kódu', async () => {
+    setApiErrorTranslator((kod) => (en.apiErrors as Record<string, string>)[kod]);
+    mockApiGet.mockResolvedValueOnce({
+      data: { verified: false, error: 'Token je neplatný alebo expiroval', error_code: 'verify_token_invalid_or_expired' },
+    } as never);
+    render(<VerifyEmailPage />);
+
+    await waitFor(() => expect(screen.getByText('The token is invalid or has expired')).toBeInTheDocument());
+  });
+
   it('pri obmedzení počtu pokusov (429) ukáže text rozhrania, nie text servera', async () => {
     mockApiGet.mockRejectedValueOnce(
       axiosChyba(429, { error: 'Príliš veľa pokusov. Skúste to znovu neskôr.', code: 'RATE_LIMITED' }),

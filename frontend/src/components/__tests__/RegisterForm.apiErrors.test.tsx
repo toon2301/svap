@@ -41,6 +41,7 @@ jest.mock('@/utils/auth', () => ({
 }));
 
 const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
+const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
 
 const axiosChyba = (status: number, data: unknown) => ({
   isAxiosError: true,
@@ -70,6 +71,7 @@ describe('RegisterForm: chyby servera (nálezy 385 a 392)', () => {
   beforeEach(() => {
     (useRouter as jest.Mock).mockReturnValue({ push: jest.fn() });
     mockApiPost.mockReset();
+    mockApiGet.mockReset();
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   });
@@ -170,5 +172,51 @@ describe('RegisterForm: chyby servera (nálezy 385 a 392)', () => {
 
     await waitFor(() => expect(screen.getByText(/Príliš veľa pokusov\. Skúste to o chvíľu\./)).toBeInTheDocument());
     expect(screen.queryByText(/Skúste to znovu neskôr/)).not.toBeInTheDocument();
+  });
+
+  describe('kontrola dostupnosti emailu po opustení poľa', () => {
+    /** Vyplní email a opustí pole; kontrola čaká 500 ms (debounce), preto dlhší čas čakania. */
+    async function opustiEmail() {
+      render(<RegisterForm />);
+      const email = screen.getByLabelText('Email *');
+      fireEvent.change(email, { target: { value: 'nova@example.com' } });
+      fireEvent.blur(email);
+    }
+    const CAKANIE = { timeout: 4000 };
+
+    it('chyba servera sa ukáže v slovenčine bez zmeny', async () => {
+      mockApiGet.mockRejectedValueOnce(
+        axiosChyba(400, { error: 'Neplatný formát emailu.', error_code: 'email_check_invalid_format', available: false }),
+      );
+      await opustiEmail();
+
+      await waitFor(() => expect(screen.getByText('Neplatný formát emailu.')).toBeInTheDocument(), CAKANIE);
+    });
+
+    it('chyba servera sa ukáže preložená podľa kódu v anglickom rozhraní', async () => {
+      setApiErrorTranslator((kod) => (en.apiErrors as Record<string, string>)[kod]);
+      mockApiGet.mockRejectedValueOnce(
+        axiosChyba(400, { error: 'Neplatný formát emailu.', error_code: 'email_check_invalid_format', available: false }),
+      );
+      await opustiEmail();
+
+      await waitFor(() => expect(screen.getByText('Invalid email format.')).toBeInTheDocument(), CAKANIE);
+    });
+
+    it('pri obmedzení počtu pokusov (429) ukáže text rozhrania', async () => {
+      mockApiGet.mockRejectedValueOnce(
+        axiosChyba(429, { error: 'Príliš veľa pokusov. Skúste to znovu neskôr.', code: 'RATE_LIMITED' }),
+      );
+      await opustiEmail();
+
+      await waitFor(() => expect(screen.getByText('Príliš veľa pokusov. Skúste to o chvíľu.')).toBeInTheDocument(), CAKANIE);
+    });
+
+    it('výpadok siete ukáže hlášku rozhrania o kontrole dostupnosti emailu', async () => {
+      mockApiGet.mockRejectedValueOnce({ isAxiosError: true, message: 'Network Error' });
+      await opustiEmail();
+
+      await waitFor(() => expect(screen.getByText('Chyba pri kontrole dostupnosti emailu')).toBeInTheDocument(), CAKANIE);
+    });
   });
 });

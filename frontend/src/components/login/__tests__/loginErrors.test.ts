@@ -84,6 +84,17 @@ describe('classifyLoginError', () => {
       expect(classifyLoginError({ isAxiosError: true }, t)).toEqual({ kind: 'general', message: 'auth.invalidCredentials' });
     });
 
+    it('chyba s textom v `error` bez polí sa preloží podľa kódu', () => {
+      setApiErrorTranslator((kod) => PREKLADY[kod]);
+      const bezPola = axiosChyba(400, { error: 'Neplatné prihlasovacie údaje', error_code: 'login_failed' });
+      expect(classifyLoginError(bezPola, t)).toEqual({ kind: 'general', message: 'Invalid login credentials' });
+    });
+
+    it('prvá chyba bez poľa, ktorá nie je text, sa zmení na text', () => {
+      const chyba = axiosChyba(400, { validation_errors: { non_field_errors: [42] } });
+      expect(classifyLoginError(chyba, t)).toEqual({ kind: 'general', message: '42' });
+    });
+
     it('`error`, ktorý nie je text, nahradí text rozhrania', () => {
       expect(classifyLoginError(axiosChyba(400, { error: { x: 1 } }), t)).toEqual({
         kind: 'general',

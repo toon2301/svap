@@ -76,6 +76,11 @@ describe('registerErrors', () => {
       expect(fieldErrorsForForm(data)).toEqual({ general: 'Prvá.' });
     });
 
+    it('z viacerých chýb poľa bez vstupu sa do všeobecnej chyby berie prvá', () => {
+      const data = { validation_errors: { non_field_errors: ['Prvá.', 'Druhá.'] } };
+      expect(fieldErrorsForForm(data)).toEqual({ general: 'Prvá.' });
+    });
+
     it('pole error_codes sa nikdy nezobrazí ako chyba', () => {
       const data = { validation_errors: { error_codes: ['x'], email: ['Text.'] } };
       expect(fieldErrorsForForm(data)).toEqual({ email: 'Text.' });
@@ -129,6 +134,16 @@ describe('registerErrors', () => {
       expect(chyby.general).toBe(
         'Chyba pri registrácii: Príliš veľa pokusov. Skúste to o chvíľu. (Status: 429) - Request failed with status code 429',
       );
+    });
+
+    it('obmedzenie počtu pokusov (429) má prednosť aj pred chybami polí v odpovedi', () => {
+      const chyby = registrationErrors(
+        odpoved(429, { error: 'Príliš veľa pokusov.', validation_errors: { email: ['Text.'] } }, 'Request failed with status code 429'),
+        t,
+      );
+      expect(chyby).toEqual({
+        general: 'Chyba pri registrácii: Príliš veľa pokusov. Skúste to o chvíľu. (Status: 429) - Request failed with status code 429',
+      });
     });
 
     it('výpadok siete bez odpovede dá úvod a technický popis knižnice', () => {
