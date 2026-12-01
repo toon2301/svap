@@ -147,9 +147,7 @@ FRONTA = [
          co='Hľadanie v dashboarde: viacslovný výraz hľadá každé slovo samostatne (ALEBO), takže pribúdajú nesúvisiace ponuky '
             '(`loyalty prog` ukáže aj „Embedded systems programming“).',
          preco='NEJASNÉ (príčina je potvrdená a reprodukovaná, ide o zámerné správanie dashboardu, ktoré sa líši od verejného '
-               'hľadania; treba rozhodnutie majiteľa A alebo ALEBO, R93: opýtať sa, keď príde rad; PRED, stredný dopad, M).',
-         caka=('majiteľ', 'rozhodnutie: majú pri viacslovnom výraze v dashboarde všetky slová vyhovieť (A), alebo ostáva ALEBO (možnosti a '
-                   'odporúčanie v texte nálezu)')),
+               'hľadania; treba rozhodnutie majiteľa A alebo ALEBO, R93: opýtať sa, keď príde rad; PRED, stredný dopad, M).'),
     dict(n='385', davka='K32',
          co='Chybové hlášky zo servera: zaviesť chybové kódy v odpovediach backendu a preložiť ich vo frontende vo všetkých '
             'šiestich jazykoch (po oblastiach, každá s backendovými aj frontendovými testami).',
