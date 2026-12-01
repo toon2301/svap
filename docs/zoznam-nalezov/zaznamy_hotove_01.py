@@ -291,7 +291,7 @@ DONE_SINCE_ZAZNAMY = [
               '`main`; celý Jest, `tsc` a ESLint bez nálezov). Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #352, 1. 12. 2026 o 06:05 UTC, merge `40cbc5e5`).'
               ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
-    dict(n=389, vetva='K69', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=389, vetva='K69', pr='#353', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K69, čaká na PR a zlúčenie; commit `09ea0777`; rozhodnutie majiteľa R95, možnosť A aj pre používateľov, 1. 12. '
               '2026). HLÁSENIE: majiteľ pri ručnom teste po K67 (30. 11. 2026): `loyalty prog` ukázalo v dashboarde okrem „Loyalty '
               'programs“ aj nesúvisiacu ponuku „Embedded systems programming“. PRÍČINA: dashboardové hľadanie '
@@ -305,7 +305,9 @@ DONE_SINCE_ZAZNAMY = [
               '`test_dashboard_search_all_words.py` (24 testov, projekcia aj záložná cesta) a úprava jedného testu z K67 '
               '(`test_search_catalog_names.py`), ktorý pripínal staré správanie ALEBO; 20 zámerných pokazení kódu zachytených; celý '
               'backend (2 755 testov) prešiel, ruff prešiel. Dopad na E2E: žiadny (E2E hľadanie používa jednoslovné výrazy, napr. '
-              '`te`).'),
+              '`te`).'
+              ' ZLÚČENÉ (PR #353, 1. 12. 2026 o 14:17 UTC, merge `e30f2f2a`).'
+              ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

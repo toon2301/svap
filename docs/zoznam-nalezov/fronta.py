@@ -197,4 +197,11 @@ FRONTA = [
          co='`FeedLikersDialog.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`.',
          preco='JASNÉ. Jeden malý súbor (209 riadkov), vzor je v `feedProfileNavigation.ts`; doplniť test rovnako ako pri '
                'ostatných miestach.'),
+    dict(n='391', davka='opätovné odoslanie verifikácie',
+         co='Opätovné odoslanie verifikačného emailu: odpoveď prezrádza, či je email zaregistrovaný a overený, a vetva, ktorá to '
+            'mala skryť, sa nikdy nevykoná; po rozhodnutí majiteľa buď zmazať mŕtvu vetvu, alebo vrátiť jednotnú odpoveď.',
+         preco='NEJASNÉ (dôkaz je v kóde a teste; registrácia a kontrola dostupnosti emailu únik robia tiež, takže treba rozhodnutie '
+               'majiteľa o zámere, R93: opýtať sa, keď príde rad; PO, nízky dopad, S).',
+         caka=('majiteľ', 'rozhodnutie: ako sa má správať opätovné odoslanie verifikácie pri neexistujúcom emaile (možnosti A, B a C v texte '
+                   'nálezu)')),
 ]
