@@ -136,6 +136,10 @@ describe('registerErrors', () => {
       );
     });
 
+    it('aj bez tela odpovede 429 zobrazí pokyn skúsiť registráciu neskôr', () => {
+      expect(registrationErrors({ response: { status: 429 } }, t).general).toContain(t('auth.tooManyRequests'));
+    });
+
     it('obmedzenie počtu pokusov (429) má prednosť aj pred chybami polí v odpovedi', () => {
       const chyby = registrationErrors(
         odpoved(429, { error: 'Príliš veľa pokusov.', validation_errors: { email: ['Text.'] } }, 'Request failed with status code 429'),

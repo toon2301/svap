@@ -349,6 +349,8 @@ export default function ResetPasswordClient() {
                 type="password"
                 id="password"
                 name="password"
+                aria-invalid={errors.password ? true : undefined}
+                aria-describedby={errors.password ? 'password-error' : undefined}
                 value={formData.password}
                 onChange={handleInputChange}
                 className={`w-full px-4 py-3 border rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
@@ -358,7 +360,7 @@ export default function ResetPasswordClient() {
                 disabled={isLoading}
               />
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{formErrorText(errors.password)}</p>
+                <p id="password-error" className="mt-1 text-sm text-red-600">{formErrorText(errors.password)}</p>
               )}
             </motion.div>
 
@@ -374,6 +376,8 @@ export default function ResetPasswordClient() {
                 type="password"
                 id="confirmPassword"
                 name="confirmPassword"
+                aria-invalid={errors.confirmPassword ? true : undefined}
+                aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
                 value={formData.confirmPassword}
                 onChange={handleInputChange}
                 className={`w-full px-4 py-3 border rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
@@ -383,7 +387,7 @@ export default function ResetPasswordClient() {
                 disabled={isLoading}
               />
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">{formErrorText(errors.confirmPassword)}</p>
+                <p id="confirmPassword-error" className="mt-1 text-sm text-red-600">{formErrorText(errors.confirmPassword)}</p>
               )}
             </motion.div>
 

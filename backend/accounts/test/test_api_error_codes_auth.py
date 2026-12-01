@@ -519,6 +519,17 @@ class OverenieEmailuKodyTests(APITestCase):
         )
         self.assertEqual(response.data["error_codes"]["email"], ["resend_email_unknown"])
 
+    def test_neodoslany_email_neohlasi_uspech(self):
+        with patch.object(EmailVerification, "send_verification_email", return_value=False):
+            response = self.client.post(
+                reverse("accounts:resend_verification"),
+                {"email": "overovany@example.com"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["error_code"], "resend_failed")
+        self.assertNotIn("email_sent", response.data)
+
     def test_opatovne_odoslanie_ktore_zlyha_ma_kod(self):
         with patch.object(
             EmailVerification, "send_verification_email", side_effect=RuntimeError("x")

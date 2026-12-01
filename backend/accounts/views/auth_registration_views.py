@@ -377,7 +377,12 @@ def resend_verification_view(request):
             verification = EmailVerification.objects.create(user=user)
 
             # Odoslanie verifikačného emailu
-            verification.send_verification_email(request)
+            if not verification.send_verification_email(request):
+                return error_response(
+                    "Chyba pri odosielaní verifikačného emailu",
+                    "resend_failed",
+                    status.HTTP_400_BAD_REQUEST,
+                )
 
             # Log znovu odoslanie
             if getattr(settings, "DEBUG", False):

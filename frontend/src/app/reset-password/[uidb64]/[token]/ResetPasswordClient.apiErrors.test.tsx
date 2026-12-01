@@ -63,8 +63,23 @@ describe('ResetPasswordClient: chyby servera (nálezy 385 a 393)', () => {
     await odosliHeslo();
 
     await waitFor(() => expect(screen.getByText('Heslo nespĺňa bezpečnostné požiadavky')).toBeInTheDocument());
-    expect(screen.getByText('Toto heslo je používané príliš často.')).toBeInTheDocument();
+    const heslo = screen.getByLabelText('Nové heslo');
+    expect(heslo).toHaveAttribute('aria-invalid', 'true');
+    expect(heslo).toHaveAccessibleDescription('Toto heslo je používané príliš často.');
     expect(screen.queryByText('Chyba pri zmene hesla. Skúste to znovu.')).not.toBeInTheDocument();
+  });
+
+  it('prepojí chybu nezhodných hesiel s poľom potvrdenia', async () => {
+    render(<ResetPasswordClient />);
+    const heslo = await screen.findByLabelText('Nové heslo');
+    const potvrdenie = screen.getByLabelText('Potvrdenie hesla');
+    expect(potvrdenie).not.toHaveAttribute('aria-describedby');
+    fireEvent.change(heslo, { target: { value: 'Silne1234' } });
+    fireEvent.change(potvrdenie, { target: { value: 'Ine12345' } });
+    fireEvent.click(screen.getByRole('button', { name: /Zmeniť heslo|Uložiť|Nastaviť/i }));
+    expect(potvrdenie).toHaveAttribute('aria-invalid', 'true');
+    expect(potvrdenie).toHaveAccessibleDescription('Heslá sa nezhodujú');
+    expect(heslo).not.toHaveAttribute('aria-invalid');
   });
 
   it('v anglickom rozhraní ukáže celkovú hlášku aj dôvod v angličtine podľa kódu', async () => {

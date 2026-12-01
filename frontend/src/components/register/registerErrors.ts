@@ -59,18 +59,16 @@ export function registrationErrors(error: unknown, t: Translate): RegisterErrors
   }
 
   let message = t('auth.registrationError');
-  if (rawData) {
-    if (status === 429) {
-      message += t('auth.tooManyRequests');
+  if (status === 429) {
+    message += t('auth.tooManyRequests');
+  } else if (rawData) {
+    const text = translatedErrorText(rawData);
+    if (text !== undefined) {
+      message += text;
+    } else if (typeof data?.message === 'string' && data.message) {
+      message += data.message;
     } else {
-      const text = translatedErrorText(rawData);
-      if (text !== undefined) {
-        message += text;
-      } else if (typeof data?.message === 'string' && data.message) {
-        message += data.message;
-      } else {
-        message += JSON.stringify(rawData);
-      }
+      message += JSON.stringify(rawData);
     }
   }
   if (status) message += ` (Status: ${status})`;
