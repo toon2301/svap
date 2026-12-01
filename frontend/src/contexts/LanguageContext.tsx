@@ -15,6 +15,7 @@ import plMessages from '../../messages/pl.json';
 import csMessages from '../../messages/cs.json';
 import deMessages from '../../messages/de.json';
 import huMessages from '../../messages/hu.json';
+import { setApiErrorTranslator } from '@/lib/apiErrorTranslation';
 import {
   normalizeOfferCountryCode,
   type OfferCountryCode,
@@ -210,6 +211,23 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (locale === 'hu') return huMessages as unknown as Record<string, unknown>;
     return skMessages as unknown as Record<string, unknown>;
   }, [locale]);
+
+  /**
+   * Preklad chýb servera podľa kódu (nález 385, R96): `getApiErrorMessage` a `getFieldErrorMessage` nie sú v Reacte, preto
+   * im provider zaregistruje prekladač pre aktuálny jazyk (`apiErrors.<kód>` v katalógu). Slovenčina ostáva pri texte zo
+   * servera. Pri zmene jazyka a pri odpojení providera sa prekladač zruší, aby sa nepoužil starý jazyk.
+   */
+  useEffect(() => {
+    if (locale === 'sk') {
+      setApiErrorTranslator(null);
+      return undefined;
+    }
+    setApiErrorTranslator((code) => {
+      const value = getByPath(messages, `apiErrors.${code}`);
+      return typeof value === 'string' ? value : undefined;
+    });
+    return () => setApiErrorTranslator(null);
+  }, [locale, messages]);
 
   const t = useCallback(
     (key: string, fallback?: string) => {
