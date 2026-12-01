@@ -3,7 +3,7 @@
  *
  * Backend používa jednotný tvar (Shape V+): `data.error` je vždy ľudský string.
  * Pre spätnú kompatibilitu zachovávame fallback reťazec:
- *   data.error → data.detail → data.message → error.message → fallback
+ *   data.error → data.detail → data.message → chyba poľa žiadosti → error.message → fallback
  * Chyba axiosu bez odpovede servera (offline, výpadok, časový limit) nesie len anglickú technickú hlášku
  * („Network Error“), preto sa pri nej vždy vráti fallback (nález 306).
  *
@@ -14,7 +14,7 @@ import { translateApiErrorCode } from './apiErrorTranslation';
 
 type ApiErrorLike = {
   response?: {
-    data?: {
+    data?: Record<string, unknown> & {
       error?: unknown;
       error_code?: unknown;
       detail?: unknown;
@@ -58,20 +58,17 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
   const serverText = firstNonEmptyString(data?.error);
   if (serverText !== undefined) return translateApiErrorCode(data?.error_code) ?? serverText;
   return (
-    firstNonEmptyString(data?.detail, data?.message, (error as ApiErrorLike)?.message) ??
+    firstNonEmptyString(data?.detail, data?.message) ??
+    firstFieldMessage(data, REQUEST_FIELDS) ??
+    firstNonEmptyString((error as ApiErrorLike)?.message) ??
     fallback
   );
 }
 
-type FieldErrorData = {
-  error?: unknown;
-  error_code?: unknown;
-  error_codes?: unknown;
-  rating?: unknown;
-  pros?: unknown;
-  cons?: unknown;
-  text?: unknown;
-};
+const REQUEST_FIELDS = [
+  'offer_id', 'proposed_offer_id', 'proposal_description', 'proposal_price_from',
+  'proposal_price_currency', 'proposal_price_negotiable', 'proposal_experience_value', 'proposal_experience_unit',
+] as const;
 
 function firstListItem(value: unknown): unknown {
   return Array.isArray(value) ? value[0] : undefined;
@@ -86,6 +83,16 @@ function firstFieldErrorCode(errorCodes: unknown, field: string): unknown {
   return firstListItem((errorCodes as Record<string, unknown>)[field]);
 }
 
+function firstFieldMessage(data: Record<string, unknown> | undefined, fields: readonly string[]): string | undefined {
+  for (const field of fields) {
+    const fieldText = firstNonEmptyString(firstListItem(data?.[field]));
+    if (fieldText !== undefined) {
+      return translateApiErrorCode(firstFieldErrorCode(data?.error_codes, field)) ?? fieldText;
+    }
+  }
+  return undefined;
+}
+
 /**
  * Chybová hláška pre formuláre s per-field DRF chybami (list per pole).
  * Poradie: `data.error` → prvý prvok `rating`/`pros`/`cons`/`text` → fallback.
@@ -94,14 +101,8 @@ function firstFieldErrorCode(errorCodes: unknown, field: string): unknown {
  * K textu sa pridá preklad podľa kódu: `error_code` pri `error`, `error_codes[pole]` pri chybe poľa (nález 385).
  */
 export function getFieldErrorMessage(error: unknown, fallback: string): string {
-  const data = (error as { response?: { data?: FieldErrorData } })?.response?.data;
+  const data = (error as ApiErrorLike)?.response?.data;
   const serverText = firstNonEmptyString(data?.error);
   if (serverText !== undefined) return translateApiErrorCode(data?.error_code) ?? serverText;
-  for (const field of FIELD_ERROR_NAMES) {
-    const fieldText = firstNonEmptyString(firstListItem(data?.[field]));
-    if (fieldText !== undefined) {
-      return translateApiErrorCode(firstFieldErrorCode(data?.error_codes, field)) ?? fieldText;
-    }
-  }
-  return fallback;
+  return firstFieldMessage(data, FIELD_ERROR_NAMES) ?? fallback;
 }

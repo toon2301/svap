@@ -8,6 +8,7 @@ import { translateReportError } from './reportErrors';
  */
 
 const PREKLADY: Record<string, string> = {
+  request_proposed_offer_not_found: "The selected card doesn't exist.",
   review_not_found: 'Review not found',
   review_rating_range: 'The rating must be between 0.0 and 5.0.',
   review_pros_too_many: 'You can add at most 10 pros.',
@@ -109,6 +110,18 @@ describe('getApiErrorMessage s kódom chyby', () => {
       'Správa zo servera',
     );
     expect(getApiErrorMessage({ response: { data: { error_code: 'review_not_found' } } }, 'Záloha')).toBe('Záloha');
+  });
+
+  it('pri odoslaní žiadosti ukáže preklad chyby vybranej karty alebo pôvodnú správu servera', () => {
+    const data = { proposed_offer_id: ['Vybraná karta neexistuje.'] };
+    const error = chybaServera({
+      ...data,
+      error_codes: { proposed_offer_id: ['request_proposed_offer_not_found'] },
+    });
+    expect(getApiErrorMessage(error, 'Záloha')).toBe('Vybraná karta neexistuje.');
+    setApiErrorTranslator(anglickyPrekladac);
+    expect(getApiErrorMessage(error, 'Záloha')).toBe("The selected card doesn't exist.");
+    expect(getApiErrorMessage(chybaServera(data), 'Záloha')).toBe('Vybraná karta neexistuje.');
   });
 
   it('chyba siete bez odpovede servera vráti fallback aj s prekladačom', () => {
