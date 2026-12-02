@@ -60,9 +60,12 @@ function createObjectUrl(file: File): string {
   return URL.createObjectURL(file);
 }
 
+/**
+ * Text chyby z odpovede servera. Telo odpovede, ktoré nie je JSON (odpoveď úložiska v XML, stránka s chybou), sa
+ * nikdy neukáže používateľovi: vtedy ide `fallback` (nález 398).
+ */
 function extractApiErrorMessage(error: unknown, fallback: string): string {
   const data = (error as { response?: { data?: unknown } })?.response?.data;
-  if (typeof data === 'string' && data.trim()) return data.trim();
   if (data && typeof data === 'object') {
     const record = data as Record<string, unknown>;
     const direct = record.detail || record.error || record.message;
