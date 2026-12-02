@@ -116,4 +116,31 @@ NEW_ITEMS_ZAZNAMY = [
               'Súvisí: 385 (K70: oblasť prihlásenia a registrácie; kódy chýb tohto koncového bodu sa pridajú tam bez zmeny '
               'správania). Odhad: nízky · S.',
          dec=None, src='agent, čítanie kódu pri práci na nálezoch 385 a 390 (K70, 1. 12. 2026)'),
+    dict(n=395, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
+         kratko='pri chybe prihlásenia cez Google ukáže okno aj formulár prihlásenia surový technický reťazec z adresy (napr. '
+                '„token_exchange_failed“), bez prekladu a bez overenia hodnoty',
+         what='`frontend/src/app/auth/callback/page.tsx:71` a `:81`: pri chybe prihlásenia cez Google sa za text rozhrania '
+              '`auth.oauthLoginFailed` pripojí surová hodnota parametra `error` z adresy (`${t(\'auth.oauthLoginFailed\')}: ${error}`). '
+              'Text sa ukáže v okne prihlásenia (3 sekundy, potom sa okno zatvorí) a ten istý reťazec sa cez `postMessage` '
+              '(`OAUTH_ERROR`) pošle otvárajúcemu oknu, kde ho `components/login/useGoogleLogin.ts:245` (`fail(event.data.error)`) '
+              'zobrazí ako chybu formulára prihlásenia. Hodnotu posiela backend v `backend/accounts/views/google_oauth_simple.py` pri '
+              'presmerovaní na `/auth/callback?error=…`: `no_code` (riadok 184), `invalid_state` (195 a 215), '
+              '`google_credentials_not_configured` (233), `token_exchange_failed` (276), `no_access_token` (285), `user_info_failed` '
+              '(301), `no_email` (309) a `oauth_failed` (454). Používateľ tak vidí napríklad „OAuth prihlásenie zlyhalo: '
+              'token_exchange_failed“ (technický anglický reťazec, v každom z šiestich jazykov rovnako). Test '
+              '`app/auth/callback/__tests__/page.test.tsx` (riadky 52 a 53) ten stav potvrdzuje na hodnote `access_denied`. Hodnota '
+              'sa navyše ukazuje bez overenia (zoznam povolených hodnôt neexistuje), takže odkaz `/auth/callback?error=…` môže do '
+              'okna dostať ľubovoľný cudzí text (React ho escapuje, XSS nehrozí, ide len o podstrčenie textu). Súvisí: tri slovenské '
+              'texty JSON v štarte prihlásenia (`google_oauth_simple.py:64`, `:149` a `:159`) ostali v K70 zámerne bez kódu; keď '
+              'štart zlyhá, okno ich ukáže ako surovú JSON stránku.',
+         note='JASNÉ pre frontend, NEJASNÉ pre štart na backende. Zaradenie PRED, dopad stredný: viditeľná chyba v texte, ktorý '
+              'používateľ číta pri každom neúspešnom prihlásení cez Google (zrušená výmena tokenu, chýbajúci email a podobne), v '
+              'šiestich jazykoch rovnako po anglicky. Príčina: backend už posiela stabilné reťazce (v skutočnosti kódy), frontend ich '
+              'len vypíše namiesto prekladu. Návrh opravy: zoznam povolených hodnôt `error` s kľúčmi `apiErrors.<hodnota>` v šiestich '
+              'jazykoch (rovnaký spôsob ako v nálezoch 385 a 390), pri neznámej alebo chýbajúcej hodnote všeobecný text '
+              '`auth.oauthLoginFailed`; do správy pre otvárajúce okno ide hotový preklad, nie surový reťazec; test v `page.test.tsx` '
+              'sa upraví. Backend sa pri hlavnej oprave nemení. Nepovinné doplnenie (až po rozhodnutí): tri JSON chyby štartu '
+              'presmerovať na `/auth/callback?error=<kód>`, aby ich okno prekladalo tiež, čo by zmenilo odpoveď koncového bodu. Dá sa '
+              'urobiť spolu s ďalšou oblasťou nálezu 385. Dopad na E2E: žiadny (E2E nehľadá chyby Google callbacku). Zložitosť S.',
+         dec=None, src='agent, čítanie kódu pri príprave K71 (2. 12. 2026); zápis na žiadosť majiteľa pri schválení K71'),
 ]

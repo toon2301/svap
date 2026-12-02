@@ -155,6 +155,13 @@ FRONTA = [
                'majiteľa na výnimku z pravidla 500 riadkov (`ProfileOffersMobileSection.tsx` má 945 riadkov a riadok 427 číta '
                '`data.error` priamo) a počítať s parametrami kódu pre texty s číslami a zoznamami typov súborov. Veľká práca (L), '
                'po oblastiach. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93).'),
+    dict(n='395', davka='K32',
+         co='Google prihlásenie: pri chybe ukázať preklad podľa hodnoty `error` z adresy namiesto surového reťazca (zoznam '
+            'povolených hodnôt, `apiErrors.*` v šiestich jazykoch, všeobecný text pri neznámej hodnote) a upraviť test '
+            '`page.test.tsx`; frontend, backend sa nemení.',
+         preco='JASNÉ (hlavná oprava je len frontend a rovnaký spôsob ako v nálezoch 385 a 390). Rovnaká dávka K32 ako nález 385, aby '
+               'sa mohla urobiť spolu s jeho ďalšou oblasťou. Nepovinné presmerovanie JSON chýb štartu (backend) je NEJASNÉ a čaká na '
+               'rozhodnutie majiteľa. Zapísané na žiadosť majiteľa 2. 12. 2026.'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',

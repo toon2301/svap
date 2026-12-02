@@ -308,7 +308,7 @@ DONE_SINCE_ZAZNAMY = [
               '`te`).'
               ' ZLÚČENÉ (PR #353, 1. 12. 2026 o 14:17 UTC, merge `e30f2f2a`).'
               ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
-    dict(n=390, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=390, vetva='K70', pr='#354', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K70, PR čaká na otvorenie; commit `65dd4424`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri čítaní kódu '
               'pri práci na nálezoch 385 a 389 (K69, 1. 12. 2026): pri odmietnutí servera ukazuje okno odpovede vlastníka na recenziu '
               'technickú anglickú hlášku knižnice. PRÍČINA: `OwnerResponseModal.tsx` (pôvodne riadok 94): `catch (err)` zobrazil '
@@ -319,8 +319,10 @@ DONE_SINCE_ZAZNAMY = [
               'doteraz. OVERENIE: nový súbor `OwnerResponseModal.apiErrors.test.tsx` (4 testy, na pôvodnom kóde padajú 3), existujúci '
               'test `OwnerResponseModal.saveFailed.test.tsx` prechádza bez zmeny; zásah do kódu (návrat k `err.message`) zachytený; '
               'tsc prešiel, ESLint nenašiel v upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) prešiel. '
-              'Dopad na E2E: žiadny.'),
-    dict(n=392, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+              'Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #354, 2. 12. 2026 o 06:27 UTC, merge `24dec566`).'
+              ' RUČNÝ TEST MAJITEĽA (2. 12. 2026): prešiel.'),
+    dict(n=392, vetva='K70', pr='#354', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K70, PR čaká na otvorenie; commity `a97d6833` a `a24b8b30`; čaká na zlúčenie a ručný test). HLÁSENIE: agent '
               'pri mapovaní 2. oblasti nálezu 385 (K70, 1. 12. 2026). PRÍČINA: `useRegisterForm.ts` uložil `validation_errors` do '
               'stavu ako celok a formulár ukazuje len `errors.general` a chyby pod piatimi vstupmi (`username`, `email`, `password`, '
@@ -330,8 +332,10 @@ DONE_SINCE_ZAZNAMY = [
               'ukáže vo všeobecnej chybe nad formulárom, všetko preložené podľa kódu; všeobecná chyba má podobu ako doteraz. '
               'OVERENIE: nový súbor `RegisterForm.apiErrors.test.tsx` (12 testov, z prvých 8 na pôvodnom kóde padá 6) a '
               '`registerErrors.test.ts` (21 testov); skúšobné zásahy do kódu všetky zachytené; tsc prešiel, ESLint nenašiel v '
-              'upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) prešiel. Dopad na E2E: žiadny.'),
-    dict(n=393, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+              'upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) prešiel. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #354, 2. 12. 2026 o 06:27 UTC, merge `24dec566`).'
+              ' RUČNÝ TEST MAJITEĽA (2. 12. 2026): prešiel.'),
+    dict(n=393, vetva='K70', pr='#354', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K70, PR čaká na otvorenie; commit `a97d6833`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri mapovaní 2. '
               'oblasti nálezu 385 (K70, 1. 12. 2026). PRÍČINA: `ResetPasswordClient.tsx` (pôvodne riadok 161) čítal '
               '`error.response.data.errors`, no `password_reset_confirm_view` posiela `error`, `error_code` a pri nespĺňajúcom hesle '
@@ -342,8 +346,10 @@ DONE_SINCE_ZAZNAMY = [
               '`ResetPasswordClient.apiErrors.test.tsx` (7 testov, na pôvodnom kóde padajú 4), `resetPasswordErrors.test.ts` (8 '
               'testov) a backend `ObnovaHeslaKodyTests` (dôvody s kódmi Djanga v poradí textov); zásahy do kódu všetky zachytené; tsc '
               'prešiel, ESLint nenašiel v upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) prešiel. Dopad '
-              'na E2E: žiadny.'),
-    dict(n=394, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+              'na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #354, 2. 12. 2026 o 06:27 UTC, merge `24dec566`).'
+              ' RUČNÝ TEST MAJITEĽA (2. 12. 2026): prešiel.'),
+    dict(n=394, vetva='K70', pr='#354', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K70, PR čaká na otvorenie; commit `a97d6833`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri mapovaní 2. '
               'oblasti nálezu 385 (K70, 1. 12. 2026). PRÍČINA: `LoginForm.tsx` (pôvodne riadky 121 až 127): v `catch` opätovného '
               'odoslania verifikácie sa pri chybe bez textu `error` zobrazilo `t(\'auth.verificationSent\')`, teda „✓ Verifikačný email '
@@ -352,7 +358,9 @@ DONE_SINCE_ZAZNAMY = [
               'odoslať. Skúste to znova.“, je v šiestich jazykoch). OVERENIE: nový súbor `LoginForm.apiErrors.test.tsx` (10 testov, '
               'na pôvodnom kóde padá 6, medzi nimi test tohto nálezu); zásah do kódu (návrat k `t(\'auth.verificationSent\')`) '
               'zachytený; tsc prešiel, ESLint nenašiel v upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) '
-              'prešiel. Dopad na E2E: žiadny.'),
+              'prešiel. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #354, 2. 12. 2026 o 06:27 UTC, merge `24dec566`).'
+              ' RUČNÝ TEST MAJITEĽA (2. 12. 2026): prešiel.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
