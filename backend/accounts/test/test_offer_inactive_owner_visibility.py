@@ -35,7 +35,8 @@ from accounts.services.offer_visibility import offer_hidden_from_user
 
 User = get_user_model()
 
-DETAIL_NOT_FOUND = {"error": "Zručnosť nebola nájdená"}
+# Odpoveď nesie od nálezu 385 (3. oblasť) popri texte aj stabilný kód `error_code`; text sa nemení.
+DETAIL_NOT_FOUND = {"error": "Zručnosť nebola nájdená", "error_code": "skill_not_found"}
 LIKE_NOT_FOUND = {"error": "Ponuka nebola najdena"}
 MISSING_OFFER_ID = 987654321
 MISSING_REVIEW_ID = 987654322
