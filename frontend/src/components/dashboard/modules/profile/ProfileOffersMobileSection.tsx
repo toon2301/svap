@@ -423,11 +423,7 @@ export default function ProfileOffersMobileSection({
         return;
       }
       
-      const msg =
-        err?.response?.data?.error ||
-        err?.response?.data?.detail ||
-        err?.message ||
-        t('profile.offersLoadError', 'Nepodarilo sa načítať ponuky. Skús to znova.');
+      const msg = getApiErrorMessage(error, t('profile.offersLoadError', 'Nepodarilo sa načítať ponuky. Skús to znova.'));
       setLoadError(msg);
       if (showLoading) {
         setIsLoading(false);
