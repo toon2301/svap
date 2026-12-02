@@ -4898,6 +4898,7 @@
     "image_invalid_content": "Súbor nie je platný obrázok (neznámy alebo poškodený formát).",
     "portfolio_cover_not_approved": "Titulná fotka musí byť schválená.",
     "upload_invalid": "Neplatný upload.",
-    "upload_save_failed": "Nepodarilo sa uložiť upload."
+    "upload_save_failed": "Nepodarilo sa uložiť upload.",
+    "image_decode_failed": "Obrázok sa nepodarilo spracovať. Skúste iný formát."
   }
 }

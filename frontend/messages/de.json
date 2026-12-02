@@ -4898,6 +4898,7 @@
     "image_invalid_content": "Die Datei ist kein gültiges Bild (unbekanntes oder beschädigtes Format).",
     "portfolio_cover_not_approved": "Das Titelfoto muss freigegeben sein.",
     "upload_invalid": "Ungültiger Upload.",
-    "upload_save_failed": "Der Upload konnte nicht gespeichert werden."
+    "upload_save_failed": "Der Upload konnte nicht gespeichert werden.",
+    "image_decode_failed": "Das Bild konnte nicht verarbeitet werden. Bitte versuchen Sie ein anderes Format."
   }
 }

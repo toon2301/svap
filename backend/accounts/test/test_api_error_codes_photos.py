@@ -30,7 +30,7 @@ from accounts.offer_image_upload import prepare_offer_image_upload
 from portfolio.local_upload import make_local_upload_fields
 from portfolio.models import PortfolioImage, PortfolioItem
 from swaply.image_moderation import check_image_safety
-from swaply.staged_image_moderation import ModerationRejectedError
+from swaply.staged_image_moderation import ModerationRejectedError, _decode_to_webp
 from swaply.validators import validate_image_file
 
 User = get_user_model()
@@ -42,6 +42,7 @@ ZASTUPNY_ZNAK = re.compile(r"\{(\w+)\}")
 TEXT_MODERACIE = "Fotka nebola prijatá kvôli nevhodnému obsahu."
 TEXT_KONTROLY = "Kontrola bezpečnosti obrázka zlyhala, skúste neskôr."
 TEXT_OBSAHU = "Súbor nie je platný obrázok (neznámy alebo poškodený formát)."
+TEXT_NECITATELNY = "Obrázok sa nepodarilo spracovať. Skúste iný formát."
 
 
 def _platny_jpeg(nazov="foto.jpg"):
@@ -95,6 +96,37 @@ class PomocnikyOdpovediFotiekTests(SimpleTestCase):
             response.data,
             {"error": TEXT_MODERACIE, "error_code": "image_moderation_rejected", "code": "image_moderation_rejected"},
         )
+
+    def test_vynimka_moderacie_ma_predvoleny_kod_nevhodneho_obsahu(self):
+        """Bez vlastného kódu ide o nevhodný obsah, ako doteraz."""
+        self.assertEqual(ModerationRejectedError().code, "image_moderation_rejected")
+        self.assertEqual(ModerationRejectedError.code, "image_moderation_rejected")
+
+    def test_vynimka_s_vlastnym_kodom_ho_nesie_len_na_instancii(self):
+        """Kód nečitateľnej fotky sa nastaví len tej výnimke, ktorá ho dostala; trieda a ďalšie výnimky ostanú."""
+        necitatelna = ModerationRejectedError(TEXT_NECITATELNY, code="image_decode_failed")
+        self.assertEqual(necitatelna.code, "image_decode_failed")
+        self.assertEqual(ModerationRejectedError.code, "image_moderation_rejected")
+        self.assertEqual(ModerationRejectedError().code, "image_moderation_rejected")
+
+    def test_odpoved_necitatelnej_fotky_nesie_jej_kod_v_oboch_poliach(self):
+        """`error_code` aj staršie `code` majú kód nečitateľnej fotky, nie kód moderácie."""
+        response = api_errors.moderation_rejected_response(
+            ModerationRejectedError(TEXT_NECITATELNY, code="image_decode_failed")
+        )
+        self.assertEqual(
+            response.data,
+            {"error": TEXT_NECITATELNY, "error_code": "image_decode_failed", "code": "image_decode_failed"},
+        )
+
+    def test_nepodporovany_alebo_poskodeny_obrazok_dava_kod_image_decode_failed(self):
+        """Obrázok, ktorý sa nedá prečítať, sa odmietne s vlastným kódom a staging objekt sa zmaže."""
+        s3 = Mock()
+        with self.assertRaises(ModerationRejectedError) as ctx:
+            _decode_to_webp(b"nie je obrazok", s3, "test-bucket", "uploads/offers/1/foto.jpg")
+        self.assertEqual(ctx.exception.code, "image_decode_failed")
+        self.assertEqual(ctx.exception.user_message, TEXT_NECITATELNY)
+        s3.delete_object.assert_called_once_with(Bucket="test-bucket", Key="uploads/offers/1/foto.jpg")
 
     def test_odmietnutie_moderaciou_berie_text_z_vynimky(self):
         """Vlastný text výnimky (`user_message`) sa pošle nezmenený."""
@@ -418,6 +450,21 @@ class NahravanieFotiekPonukKodyTests(APITestCase):
         s3.delete_object.assert_called_once_with(Bucket="test-bucket", Key=self.kluc)
         self.assertEqual(OfferedSkillImage.objects.count(), 0)
 
+    @override_settings(SAFESEARCH_ENABLED=True)
+    def test_complete_s_necitatelnou_fotkou_vrati_image_decode_failed_nie_moderaciu(self):
+        """Fotka, ktorá sa nedá prečítať, nie je nevhodný obsah: vlastný kód v oboch poliach, súbor sa zmaže a záznam nevznikne."""
+        s3 = _s3()
+        chyba = ModerationRejectedError(TEXT_NECITATELNY, code="image_decode_failed")
+        with (
+            patch("accounts.views.skills_upload._get_s3_client", return_value=s3),
+            patch("swaply.staged_image_moderation.moderate_staged_s3_image", side_effect=chyba),
+        ):
+            response = self._odpoved_complete()
+        self._over(response, status.HTTP_400_BAD_REQUEST, "image_decode_failed", TEXT_NECITATELNY)
+        self.assertEqual(response.data["code"], "image_decode_failed")
+        s3.delete_object.assert_called_once_with(Bucket="test-bucket", Key=self.kluc)
+        self.assertEqual(OfferedSkillImage.objects.count(), 0)
+
     # --- detail ponuky a zmazanie fotky ---
 
     def test_detail_neexistujucej_ponuky_vrati_skill_not_found(self):
@@ -695,6 +742,21 @@ class NahravanieFotiekPortfolioKodyTests(APITestCase):
             response = self._odpoved_complete()
         self._over(response, status.HTTP_400_BAD_REQUEST, "image_moderation_rejected", TEXT_MODERACIE)
         self.assertEqual(response.data["code"], "image_moderation_rejected")
+        zmazat.assert_called_once_with([self.kluc])
+        self.assertEqual(PortfolioImage.objects.count(), 0)
+
+    @override_settings(SAFESEARCH_ENABLED=True)
+    def test_complete_s_necitatelnou_fotkou_vrati_image_decode_failed_nie_moderaciu(self):
+        """Fotka, ktorá sa nedá prečítať, nie je nevhodný obsah: vlastný kód v oboch poliach a v databáze nevznikne záznam."""
+        chyba = ModerationRejectedError(TEXT_NECITATELNY, code="image_decode_failed")
+        with (
+            patch("portfolio.image_views._get_s3_client", return_value=_s3()),
+            patch("swaply.staged_image_moderation.moderate_staged_s3_image", side_effect=chyba),
+            patch("portfolio.image_views.delete_storage_keys") as zmazat,
+        ):
+            response = self._odpoved_complete()
+        self._over(response, status.HTTP_400_BAD_REQUEST, "image_decode_failed", TEXT_NECITATELNY)
+        self.assertEqual(response.data["code"], "image_decode_failed")
         zmazat.assert_called_once_with([self.kluc])
         self.assertEqual(PortfolioImage.objects.count(), 0)
 

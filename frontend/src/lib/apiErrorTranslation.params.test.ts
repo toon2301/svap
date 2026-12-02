@@ -13,6 +13,8 @@ const PREKLADY: Record<string, string> = {
   bez_znakov: 'The file is too large.',
   zlozene: 'Max {a} a {b}.',
   prototyp: 'Hodnota {constructor} {toString}.',
+  dlzka: 'Dĺžka {length}.',
+  prvy: 'Prvý {0}.',
 };
 
 const axiosChyba = (data: unknown) => ({ response: { status: 400, data } });
@@ -76,6 +78,18 @@ describe('translateApiErrorCode so zástupnými znakmi', () => {
 
   it('hodnoty z prototypu objektu sa nedosadia', () => {
     expect(translateApiErrorCode('prototyp', {})).toBeUndefined();
+  });
+
+  it('zdedená hodnota parametra (z prototypu) sa nedosadí', () => {
+    expect(translateApiErrorCode('image_too_large', Object.create({ max_mb: 5 }))).toBeUndefined();
+  });
+
+  it.each([
+    ['text', 'abc'],
+    ['zoznam', [1, 2, 3]],
+  ])('%s namiesto slovníka parametrov sa nepoužije ani na zástupný znak, ktorý má aj on (`length`, `0`)', (_nazov, params) => {
+    expect(translateApiErrorCode('dlzka', params)).toBeUndefined();
+    expect(translateApiErrorCode('prvy', params)).toBeUndefined();
   });
 
   it('kód bez prekladu v katalógu dá undefined aj s parametrami', () => {

@@ -64,10 +64,10 @@ const KODY_OBLASTI_2 = [
 ];
 
 describe('katalógy chybových kódov apiErrors: prihlásenie a registrácia (2. oblasť)', () => {
-  it('oblasť má 45 kódov a katalóg spolu s prvou a treťou oblasťou 113', () => {
+  it('oblasť má 45 kódov a katalóg spolu s prvou a treťou oblasťou 114', () => {
     expect(KODY_OBLASTI_2).toHaveLength(45);
     expect(new Set(KODY_OBLASTI_2).size).toBe(45);
-    expect(Object.keys(sk.apiErrors)).toHaveLength(113);
+    expect(Object.keys(sk.apiErrors)).toHaveLength(114);
   });
 
   it.each(Object.keys(KATALOGY))('jazyk %s má preklad každého kódu 2. oblasti', (jazyk) => {

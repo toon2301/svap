@@ -10,6 +10,7 @@ import { getOfferImageUploadErrorMessage, isImageModerationRejection } from './o
 const PREKLADY: Record<string, string> = {
   image_too_large: 'The image is too large. The maximum size is {max_mb} MB.',
   image_invalid_type: 'Invalid file type.',
+  image_decode_failed: 'The image could not be processed. Please try a different format.',
   skill_images_limit_reached: 'The maximum number of images is 6',
 };
 
@@ -27,6 +28,12 @@ describe('isImageModerationRejection s novým kódom', () => {
         serverChyba({ code: 'image_moderation_rejected', error_code: 'image_moderation_rejected' }),
       ),
     ).toBe(true);
+  });
+
+  it('nečitateľná fotka (`image_decode_failed`) nie je moderácia ani podľa staršieho `code`', () => {
+    expect(
+      isImageModerationRejection(serverChyba({ code: 'image_decode_failed', error_code: 'image_decode_failed' })),
+    ).toBe(false);
   });
 
   it('iný `error_code` nie je moderácia', () => {
@@ -68,6 +75,19 @@ describe('getOfferImageUploadErrorMessage s kódom chyby', () => {
 
     expect(getOfferImageUploadErrorMessage(chyba, 1, preklad)).toBe(
       'Chyba pri nahrávaní obrázka 1: Neplatný typ súboru.',
+    );
+  });
+
+  it('nečitateľná fotka ukáže vlastný dôvod, nie hlášku o nevhodnom obsahu', () => {
+    setApiErrorTranslator((kod) => PREKLADY[kod]);
+    const chyba = serverChyba({
+      error: 'Obrázok sa nepodarilo spracovať. Skúste iný formát.',
+      error_code: 'image_decode_failed',
+      code: 'image_decode_failed',
+    });
+
+    expect(getOfferImageUploadErrorMessage(chyba, 1, preklad)).toBe(
+      'Chyba pri nahrávaní obrázka 1: The image could not be processed. Please try a different format.',
     );
   });
 

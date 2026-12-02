@@ -4898,6 +4898,7 @@
     "image_invalid_content": "The file is not a valid image (unknown or corrupted format).",
     "portfolio_cover_not_approved": "The cover photo must be approved.",
     "upload_invalid": "Invalid upload.",
-    "upload_save_failed": "Could not save the upload."
+    "upload_save_failed": "Could not save the upload.",
+    "image_decode_failed": "The image could not be processed. Please try a different format."
   }
 }

@@ -4898,6 +4898,7 @@
     "image_invalid_content": "Plik nie jest prawidłowym obrazem (nieznany lub uszkodzony format).",
     "portfolio_cover_not_approved": "Zdjęcie główne musi zostać zatwierdzone.",
     "upload_invalid": "Nieprawidłowe przesyłanie.",
-    "upload_save_failed": "Nie udało się zapisać przesłanego pliku."
+    "upload_save_failed": "Nie udało się zapisać przesłanego pliku.",
+    "image_decode_failed": "Nie udało się przetworzyć obrazu. Spróbuj użyć innego formatu."
   }
 }

@@ -3,7 +3,8 @@
 Test prečíta zdrojové súbory oblastí nálezu 385 (stromom `ast`, nič sa nespúšťa) a zistí, aké kódy
 chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, kód, …)`,
 `validation_envelope_response(text, kód, …)`, `field_error_response(pole, text, kód, …)` a
-`ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`). Potom overí:
+`ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`) a `ModerationRejectedError(text, code=kód)` (výnimka
+nečitateľnej fotky; bez `code` ide o predvolený kód moderácie). Potom overí:
 
 - každý kód má preklad vo všetkých šiestich katalógoch `frontend/messages/*.json` (`apiErrors.<kód>`),
 - slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom alebo
@@ -58,6 +59,7 @@ SUBORY_OBLASTI_3 = (
     "accounts/offer_image_upload.py",
     "accounts/avatar_images.py",
     "swaply/image_moderation.py",
+    "swaply/staged_image_moderation.py",
     "portfolio/image_views.py",
     "portfolio/local_upload_views.py",
 )
@@ -179,6 +181,11 @@ def precitaj_kody(cesta, len_funkcie=None):
                     bez_kodu.append(f"{cesta}:{uzol.lineno} ValidationError bez code")
                 continue
             kod, text = _text_alebo_none(kwargs["code"]), _prvy_text_chyby(uzol.args[0])
+        elif nazov == "ModerationRejectedError":
+            kwargs = {k.arg: k.value for k in uzol.keywords}
+            if "code" not in kwargs or not uzol.args:
+                continue  # predvolený kód `image_moderation_rejected` posiela aj validátor fotiek
+            kod, text = _text_alebo_none(kwargs["code"]), _text_alebo_none(uzol.args[0])
         elif nazov in {"Response", "JsonResponse"} and uzol.args and isinstance(uzol.args[0], ast.Dict):
             kluce = [_text_alebo_none(k) for k in uzol.args[0].keys]
             if "error" in kluce:
@@ -226,10 +233,10 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 41 a 21 kódov a žiadny sa neopakuje; kód tvoria malé písmená, číslice a podčiarkovníky."""
+        """Oblasti majú 47, 41 a 22 kódov a žiadny sa neopakuje; kód tvoria malé písmená, číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 41)
-        self.assertEqual(len(self.kody_3), 21)
+        self.assertEqual(len(self.kody_3), 22)
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
         for kod in self.kody:

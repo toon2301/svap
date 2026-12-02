@@ -14,7 +14,7 @@ type Katalog = { apiErrors?: Record<string, string>; skills?: Record<string, str
 
 const KATALOGY: Record<string, Katalog> = { sk, cs, pl, en, de, hu };
 
-/** Kódy z backendu (21): ponuky, spoločné nahrávanie fotiek, validátor fotiek a portfólio. */
+/** Kódy z backendu (22): ponuky, spoločné nahrávanie fotiek, validátor fotiek a portfólio. */
 const KODY_OBLASTI_3 = [
   'skill_not_found',
   'skill_image_not_found',
@@ -37,13 +37,14 @@ const KODY_OBLASTI_3 = [
   'portfolio_cover_not_approved',
   'upload_invalid',
   'upload_save_failed',
+  'image_decode_failed',
 ];
 
 describe('katalógy chybových kódov apiErrors: nahrávanie fotiek (3. oblasť)', () => {
-  it('oblasť má 21 kódov a katalóg spolu s prvou a druhou oblasťou 113', () => {
-    expect(KODY_OBLASTI_3).toHaveLength(21);
-    expect(new Set(KODY_OBLASTI_3).size).toBe(21);
-    expect(Object.keys(sk.apiErrors)).toHaveLength(113);
+  it('oblasť má 22 kódov a katalóg spolu s prvou a druhou oblasťou 114', () => {
+    expect(KODY_OBLASTI_3).toHaveLength(22);
+    expect(new Set(KODY_OBLASTI_3).size).toBe(22);
+    expect(Object.keys(sk.apiErrors)).toHaveLength(114);
   });
 
   it.each(Object.keys(KATALOGY))('jazyk %s má preklad každého kódu 3. oblasti', (jazyk) => {
@@ -67,6 +68,11 @@ describe('katalógy chybových kódov apiErrors: nahrávanie fotiek (3. oblasť)
   it.each(Object.keys(KATALOGY))('jazyk %s: odmietnutie moderáciou má rovnaké znenie ako hlásenie pri ponuke', (jazyk) => {
     const katalog = KATALOGY[jazyk];
     expect(katalog.apiErrors?.image_moderation_rejected).toBe(katalog.skills?.uploadModerationRejected);
+  });
+
+  it.each(Object.keys(KATALOGY))('jazyk %s: nečitateľná fotka nemá znenie nevhodného obsahu', (jazyk) => {
+    const katalog = KATALOGY[jazyk].apiErrors ?? {};
+    expect(katalog.image_decode_failed).not.toBe(katalog.image_moderation_rejected);
   });
 
   it('slovenské znenie limitu fotiek ponuky uvádza číslo 6', () => {

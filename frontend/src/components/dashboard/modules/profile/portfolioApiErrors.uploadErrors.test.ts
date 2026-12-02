@@ -12,6 +12,7 @@ const PREKLADY: Record<string, string> = {
   image_invalid_type: 'Invalid file type.',
   image_moderation_rejected: 'Photo was not accepted due to inappropriate content.',
   upload_not_found: 'The upload was not found.',
+  image_decode_failed: 'The image could not be processed. Please try a different format.',
 };
 
 const PORTFOLIO_PREKLADY: Record<string, string> = {
@@ -62,6 +63,20 @@ describe('translatePortfolioApiError podľa `error_code`', () => {
     ).toBe('Photo was not accepted due to inappropriate content.');
   });
 
+  it('nečitateľná fotka ukáže vlastný preklad, nie preklad nevhodného obsahu', () => {
+    expect(
+      translatePortfolioApiError(
+        t,
+        chyba({
+          error: 'Obrázok sa nepodarilo spracovať. Skúste iný formát.',
+          error_code: 'image_decode_failed',
+          code: 'image_decode_failed',
+        }),
+        'zaloha',
+      ),
+    ).toBe('The image could not be processed. Please try a different format.');
+  });
+
   it('preklad s chýbajúcou hodnotou parametra sa nepoužije a ostane text zo servera', () => {
     expect(
       translatePortfolioApiError(
@@ -91,6 +106,26 @@ describe('translatePortfolioApiError podľa `error_code`', () => {
 
   it('kód bez textu `error` sa nepreloží: ide záložný text', () => {
     expect(translatePortfolioApiError(t, chyba({ error_code: 'image_invalid_type' }), 'zaloha')).toBe('zaloha');
+  });
+
+  it('prázdny text `error` s kódom sa nepreloží: ide záložný text', () => {
+    expect(
+      translatePortfolioApiError(t, chyba({ error: '   ', error_code: 'image_invalid_type' }), 'zaloha'),
+    ).toBe('zaloha');
+  });
+
+  it('staršie `code` portfólia má prednosť pred `error_code`, keď sú v odpovedi obe', () => {
+    expect(
+      translatePortfolioApiError(
+        t,
+        chyba({
+          error: 'Maximalny pocet fotiek portfolia je 8.',
+          code: 'portfolio_images_limit_reached',
+          error_code: 'image_invalid_type',
+        }),
+        'zaloha',
+      ),
+    ).toBe('You can add at most 8 photos');
   });
 
   it('staršie `code` portfólia má prednosť a prekladá sa ako doteraz', () => {

@@ -4898,6 +4898,7 @@
     "image_invalid_content": "A fájl nem érvényes kép (ismeretlen vagy sérült formátum).",
     "portfolio_cover_not_approved": "A címfotónak jóváhagyottnak kell lennie.",
     "upload_invalid": "Érvénytelen feltöltés.",
-    "upload_save_failed": "A feltöltést nem sikerült menteni."
+    "upload_save_failed": "A feltöltést nem sikerült menteni.",
+    "image_decode_failed": "A képet nem sikerült feldolgozni. Próbálja meg másik formátummal."
   }
 }
