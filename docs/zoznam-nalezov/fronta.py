@@ -144,18 +144,17 @@ FRONTA = [
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
     dict(n='385', davka='K32',
-         co='Chybové hlášky zo servera, zvyšné oblasti chybových kódov (ponuky a nahrávanie fotiek, prihlásenie a registrácia, '
-            'profil a zmazanie účtu, validátory) v rovnakom postupe ako 1. oblasť z K69 (R96): `error_code` popri texte, preklad v '
-            '`apiError.ts`, kľúče `apiErrors.*` v šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do '
-            '`SUBORY_OBLASTI` v `test_api_error_codes_catalogs.py`.',
-         preco='JASNÉ (postup schválil majiteľ R96 a platí pre všetky oblasti; 1. oblasť (recenzie a žiadosti) je hotová vo vetve K69 '
-               'a čaká na ručný test). Rozsah: zvyšok z 301 slovenských textov v 47 súboroch podľa mapovania každej oblasti; veľká '
-               'práca (L), po oblastiach. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93).'),
-    dict(n='390', davka='K32',
-         co='Okno odpovede vlastníka na recenziu: pri chybe servera ukázať text chyby (preložený podľa kódu), nie technickú hlášku '
-            'knižnice.',
-         preco='JASNÉ (čítanie kódu; ide spolu s nálezom 385, ktorého kódy `review_reply_*` sa v tomto okne inak nikdy nezobrazia; '
-               'zmena je v jednom súbore s 221 riadkami).'),
+         co='Chybové hlášky zo servera, zvyšné oblasti chybových kódov (ponuky a nahrávanie fotiek, profil a zmazanie účtu, '
+            'validátory fotiek a vstupov, ostatné časti backendu: feed, správy, upozornenia, kontakt) v rovnakom postupe ako 1. a '
+            '2. oblasť (R96): `error_code` popri texte, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
+            'šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do nového zoznamu '
+            '`SUBORY_OBLASTI_<n>` v `test_api_error_codes_catalogs.py`.',
+         preco='JASNÉ (postup schválil majiteľ R96 a platí pre všetky oblasti; 1. oblasť (recenzie a žiadosti, K69) je zlúčená a '
+               'jej ručný test prešiel, 2. oblasť (prihlásenie, registrácia, overenie emailu a obnova hesla, K70) je hotová vo '
+               'vetve K70 a čaká na zlúčenie a ručný test). Ďalšia oblasť: ponuky a nahrávanie fotiek; pred ňou sa treba opýtať '
+               'majiteľa na výnimku z pravidla 500 riadkov (`ProfileOffersMobileSection.tsx` má 945 riadkov a riadok 427 číta '
+               '`data.error` priamo) a počítať s parametrami kódu pre texty s číslami a zoznamami typov súborov. Veľká práca (L), '
+               'po oblastiach. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93).'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',
@@ -197,4 +196,11 @@ FRONTA = [
          co='`FeedLikersDialog.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`.',
          preco='JASNÉ. Jeden malý súbor (209 riadkov), vzor je v `feedProfileNavigation.ts`; doplniť test rovnako ako pri '
                'ostatných miestach.'),
+    dict(n='391', davka='opätovné odoslanie verifikácie',
+         co='Opätovné odoslanie verifikačného emailu: odpoveď prezrádza, či je email zaregistrovaný a overený, a vetva, ktorá to '
+            'mala skryť, sa nikdy nevykoná; po rozhodnutí majiteľa buď zmazať mŕtvu vetvu, alebo vrátiť jednotnú odpoveď.',
+         preco='NEJASNÉ (dôkaz je v kóde a teste; registrácia a kontrola dostupnosti emailu únik robia tiež, takže treba rozhodnutie '
+               'majiteľa o zámere, R93: opýtať sa, keď príde rad; PO, nízky dopad, S).',
+         caka=('majiteľ', 'rozhodnutie: ako sa má správať opätovné odoslanie verifikácie pri neexistujúcom emaile (možnosti A, B a C v texte '
+                   'nálezu)')),
 ]

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useRouter, useParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { resetPasswordServerErrors } from '@/lib/resetPasswordErrors';
 
 // Lazy load particle efekt
 const ParticlesBackground = lazy(() => import('../../../../components/ParticlesBackground'));
@@ -16,8 +17,8 @@ interface ResetPasswordData {
 
 /**
  * Chyba formulára. Vlastná chyba je kód a jej text sa prekladá až pri vykresľovaní, takže sa po zmene jazyka preloží aj už zobrazená chyba
- * (jazyk sa na tejto stránke môže zmeniť až po načítaní, keď ho určí poloha podľa IP adresy); hláška zo servera je hotový text a ostáva bez
- * zmeny (jej preklad rieši samostatný nález 385). Pripomienka CodeRabbitu k PR #350.
+ * (jazyk sa na tejto stránke môže zmeniť až po načítaní, keď ho určí poloha podľa IP adresy); hláška zo servera je hotový text, preložený
+ * podľa kódu zo servera v čase odpovede (nález 385). Pripomienka CodeRabbitu k PR #350.
  */
 type FormErrorCode =
   | 'passwordRequired'
@@ -26,7 +27,8 @@ type FormErrorCode =
   | 'confirmPasswordRequired'
   | 'passwordsDoNotMatch'
   | 'resetFailed'
-  | 'resetFailedTryAgain';
+  | 'resetFailedTryAgain'
+  | 'tooManyRequests';
 
 type FormError = { code: FormErrorCode } | { message: string };
 
@@ -165,10 +167,19 @@ export default function ResetPasswordClient() {
           password: serverMessage(apiErrors.password?.[0]),
           confirmPassword: serverMessage(apiErrors.confirm_password?.[0])
         });
+      } else if (error.response?.status === 429) {
+        setErrors({ general: { code: 'tooManyRequests' } });
       } else {
-        setErrors({
-          general: { code: 'resetFailedTryAgain' }
-        });
+        // Dôvod zo servera (zamietnuté heslo, vypršaný odkaz), inak všeobecná chyba stránky (nález 393)
+        const fromServer = resetPasswordServerErrors(error);
+        setErrors(
+          fromServer
+            ? {
+                general: { message: fromServer.general },
+                ...(fromServer.password ? { password: { message: fromServer.password } } : {}),
+              }
+            : { general: { code: 'resetFailedTryAgain' } },
+        );
       }
     } finally {
       setIsLoading(false);
@@ -205,6 +216,8 @@ export default function ResetPasswordClient() {
         return t('auth.resetFailed', 'Chyba pri zmene hesla');
       case 'resetFailedTryAgain':
         return t('auth.resetFailedTryAgain', 'Chyba pri zmene hesla. Skúste to znovu.');
+      case 'tooManyRequests':
+        return t('auth.tooManyRequests', 'Príliš veľa pokusov. Skúste to o chvíľu.');
     }
   };
 
@@ -336,6 +349,8 @@ export default function ResetPasswordClient() {
                 type="password"
                 id="password"
                 name="password"
+                aria-invalid={errors.password ? true : undefined}
+                aria-describedby={errors.password ? 'password-error' : undefined}
                 value={formData.password}
                 onChange={handleInputChange}
                 className={`w-full px-4 py-3 border rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
@@ -345,7 +360,7 @@ export default function ResetPasswordClient() {
                 disabled={isLoading}
               />
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{formErrorText(errors.password)}</p>
+                <p id="password-error" className="mt-1 text-sm text-red-600">{formErrorText(errors.password)}</p>
               )}
             </motion.div>
 
@@ -361,6 +376,8 @@ export default function ResetPasswordClient() {
                 type="password"
                 id="confirmPassword"
                 name="confirmPassword"
+                aria-invalid={errors.confirmPassword ? true : undefined}
+                aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
                 value={formData.confirmPassword}
                 onChange={handleInputChange}
                 className={`w-full px-4 py-3 border rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
@@ -370,7 +387,7 @@ export default function ResetPasswordClient() {
                 disabled={isLoading}
               />
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">{formErrorText(errors.confirmPassword)}</p>
+                <p id="confirmPassword-error" className="mt-1 text-sm text-red-600">{formErrorText(errors.confirmPassword)}</p>
               )}
             </motion.div>
 

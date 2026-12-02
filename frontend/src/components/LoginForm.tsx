@@ -13,6 +13,8 @@ import { useGoogleLogin } from './login/useGoogleLogin';
 import { fetchCsrfToken, hasCsrfToken } from '@/utils/csrf';
 import { logClientError } from '@/utils/clientLogging';
 import { SessionVerificationError } from '@/lib/authSessionVerification';
+import { responseData, translatedErrorText } from '@/lib/apiFieldErrors';
+import { classifyLoginError } from './login/loginErrors';
 // auth_state cookie sa nesmie nastavovať z frontendu
 
 interface LoginData {
@@ -120,11 +122,14 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       setLoginErrors({});
       
     } catch (error: any) {
-      if (error.response?.data?.error) {
-        setLoginErrors({ general: error.response.data.error });
-      } else {
-        setLoginErrors({ general: t('auth.verificationSent') });
-      }
+      // Text chyby preložený podľa kódu zo servera; pri 429 a pri výpadku hláška rozhrania. Výpadok dosiaľ ukázal
+      // text o úspešnom odoslaní („Verifikačný email bol odoslaný!“), hoci sa nič neodoslalo (nález 394).
+      const resendError = error.response?.status === 429
+        ? t('auth.tooManyRequests')
+        : translatedErrorText(responseData(error));
+      setLoginErrors({
+        general: resendError ?? t('profile.verifyEmailError', 'Verifikačný email sa nepodarilo odoslať. Skúste to znova.'),
+      });
     } finally {
       setIsResending(false);
     }
@@ -174,61 +179,13 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         return;
       }
       
-      // Account locked (423)
-      if (error.response?.status === 423) {
-        const errorMessage = error.response?.data?.error || t('auth.accountLocked', 'Účet je dočasne zablokovaný. Skúste to neskôr.');
-        setLoginErrors({ general: errorMessage });
-        setIsLoginLoading(false);
-        return;
+      // Zablokovaný účet (423), nesprávne údaje (400) a neoverený účet: text preložený podľa kódu zo servera
+      const failure = classifyLoginError(error, t);
+      if (failure.kind === 'unverified') {
+        setLoginErrors({ email_verification: t('auth.emailNotVerifiedMessage') });
+      } else {
+        setLoginErrors({ general: failure.message });
       }
-      
-      // Ak máme details, spracuj ich
-      if (error.response?.data?.validation_errors ?? error.response?.data?.details) {
-        const details = error.response.data.validation_errors ?? error.response.data.details;
-        
-        // Skontroluj non_field_errors
-        if (details.non_field_errors && Array.isArray(details.non_field_errors) && details.non_field_errors.length > 0) {
-          const firstError = details.non_field_errors[0];
-          const errorText = typeof firstError === 'string' ? firstError : String(firstError);
-          
-          // Kontrola, či je to chyba neovereného emailu
-          if (errorText.includes('nie je overený') || errorText.includes('Skontrolujte si email')) {
-            setLoginErrors({ 
-              email_verification: t('auth.emailNotVerifiedMessage') 
-            });
-            setIsLoginLoading(false);
-            return;
-          }
-          
-          // Inak nastav ako general error
-          setLoginErrors({ general: errorText });
-          setIsLoginLoading(false);
-          return;
-        }
-        
-        // Ak nie je non_field_errors, skús použiť error z response alebo details
-        const errorMessage = error.response?.data?.error || (details.error || t('auth.invalidCredentials'));
-        setLoginErrors({ general: typeof errorMessage === 'string' ? errorMessage : t('auth.invalidCredentials') });
-        setIsLoginLoading(false);
-        return;
-      }
-      
-      // Ak máme error priamo v response.data.error
-      if (error.response?.data?.error) {
-        const errorMessage = error.response.data.error;
-        if (typeof errorMessage === 'string' && (errorMessage.includes('nie je overený') || errorMessage.includes('Skontrolujte si email'))) {
-          setLoginErrors({ 
-            email_verification: t('auth.emailNotVerifiedMessage') 
-          });
-        } else {
-          setLoginErrors({ general: typeof errorMessage === 'string' ? errorMessage : t('auth.invalidCredentials') });
-        }
-        setIsLoginLoading(false);
-        return;
-      }
-      
-      // Fallback - vždy zobraz nejakú chybovú správu
-      setLoginErrors({ general: t('auth.invalidCredentials') });
     } finally {
       setIsLoginLoading(false);
     }

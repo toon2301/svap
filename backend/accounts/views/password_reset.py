@@ -24,6 +24,7 @@ from swaply.rate_limiting import (
     password_reset_verify_rate_limit,
 )
 
+from ..api_errors import json_error_response
 from ..models import User
 
 logger = logging.getLogger(__name__)
@@ -71,17 +72,18 @@ def password_reset_request_view(request):
     email = request.data.get("email")
 
     if not isinstance(email, str) or not email.strip():
-        return JsonResponse(
-            {"error": "Email je povinný"}, status=status.HTTP_400_BAD_REQUEST
+        return json_error_response(
+            "Email je povinný", "email_required", status.HTTP_400_BAD_REQUEST
         )
 
     email = email.strip()
     try:
         validate_email(email)
     except DjangoValidationError:
-        return JsonResponse(
-            {"error": "Zadajte platnú emailovú adresu"},
-            status=status.HTTP_400_BAD_REQUEST,
+        return json_error_response(
+            "Zadajte platnú emailovú adresu",
+            "email_invalid",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     # Neaktívny a neexistujúci účet musia mať navonok totožné správanie.
@@ -109,8 +111,8 @@ def password_reset_confirm_view(request, uidb64, token):
     new_password = request.data.get("password")
 
     if not new_password:
-        return JsonResponse(
-            {"error": "Heslo je povinné"}, status=status.HTTP_400_BAD_REQUEST
+        return json_error_response(
+            "Heslo je povinné", "password_required", status.HTTP_400_BAD_REQUEST
         )
 
     try:
@@ -118,24 +120,30 @@ def password_reset_confirm_view(request, uidb64, token):
         uid = force_str(urlsafe_base64_decode(uidb64))
         user = User.objects.get(pk=uid, is_active=True)
     except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-        return JsonResponse(
-            {"error": "Neplatný odkaz na reset hesla"},
-            status=status.HTTP_400_BAD_REQUEST,
+        return json_error_response(
+            "Neplatný odkaz na reset hesla",
+            "reset_link_invalid",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     # Skontroluj token
     if not default_token_generator.check_token(user, token):
-        return JsonResponse(
-            {"error": "Odkaz na reset hesla vypršal alebo je neplatný"},
-            status=status.HTTP_400_BAD_REQUEST,
+        return json_error_response(
+            "Odkaz na reset hesla vypršal alebo je neplatný",
+            "reset_link_expired",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     try:
         validate_password(new_password, user=user)
     except DjangoValidationError as exc:
-        return JsonResponse(
-            {"error": "Heslo nespĺňa bezpečnostné požiadavky", "details": list(exc.messages)},
-            status=status.HTTP_400_BAD_REQUEST,
+        return json_error_response(
+            "Heslo nespĺňa bezpečnostné požiadavky",
+            "reset_password_rejected",
+            status.HTTP_400_BAD_REQUEST,
+            details=list(exc.messages),
+            # Kódy dôvodov (napr. `password_too_common`) v rovnakom poradí ako texty v `details`.
+            error_codes={"password": [error.code for error in exc.error_list]},
         )
 
     try:
@@ -160,9 +168,10 @@ def password_reset_confirm_view(request, uidb64, token):
             logger.error(f"Error resetting password: {e}")
         else:
             logger.error("Password reset failed")
-        return JsonResponse(
-            {"error": "Chyba pri zmene hesla. Skúste to neskôr."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return json_error_response(
+            "Chyba pri zmene hesla. Skúste to neskôr.",
+            "reset_password_failed",
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
 
@@ -177,16 +186,20 @@ def password_reset_verify_token_view(request, uidb64, token):
         uid = force_str(urlsafe_base64_decode(uidb64))
         user = User.objects.get(pk=uid, is_active=True)
     except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-        return JsonResponse(
-            {"valid": False, "error": "Neplatný odkaz na reset hesla"},
-            status=status.HTTP_400_BAD_REQUEST,
+        return json_error_response(
+            "Neplatný odkaz na reset hesla",
+            "reset_link_invalid",
+            status.HTTP_400_BAD_REQUEST,
+            valid=False,
         )
 
     # Skontroluj token
     if not default_token_generator.check_token(user, token):
-        return JsonResponse(
-            {"valid": False, "error": "Odkaz na reset hesla vypršal alebo je neplatný"},
-            status=status.HTTP_400_BAD_REQUEST,
+        return json_error_response(
+            "Odkaz na reset hesla vypršal alebo je neplatný",
+            "reset_link_expired",
+            status.HTTP_400_BAD_REQUEST,
+            valid=False,
         )
 
     return JsonResponse({"valid": True}, status=status.HTTP_200_OK)

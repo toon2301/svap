@@ -187,7 +187,13 @@ class TestEmailVerificationAPI(APITestCase):
         response = self.client.post(url, data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("Must be a valid UUID", str(response.data["details"]["token"][0]))
+        # Nesprávny tvar tokenu dostáva rovnaký text a kód ako neznámy token (nález 385); predvolená
+        # anglická hláška DRF („Must be a valid UUID.“) sa už neukazuje.
+        self.assertEqual(
+            [str(chyba) for chyba in response.data["details"]["token"]],
+            ["Neplatný token."],
+        )
+        self.assertEqual(response.data["error_codes"]["token"], ["verify_token_invalid"])
 
     def test_verify_email_used_token(self):
         """Test overenia s už použitým tokenom"""

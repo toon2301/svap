@@ -1,15 +1,18 @@
 """Chybové kódy z backendu a katalógy prekladov frontendu (nález 385, rozhodnutie R96).
 
 Test prečíta zdrojové súbory oblastí nálezu 385 (stromom `ast`, nič sa nespúšťa) a zistí, aké kódy
-chýb posielajú: `error_response(text, kód, …)`, `field_error_response(pole, text, kód, …)` a
-`serializers.ValidationError(text, code=kód)`. Potom overí:
+chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, kód, …)`,
+`validation_envelope_response(text, kód, …)`, `field_error_response(pole, text, kód, …)` a
+`ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`). Potom overí:
 
 - každý kód má preklad vo všetkých šiestich katalógoch `frontend/messages/*.json` (`apiErrors.<kód>`),
-- slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom),
-- v katalógoch nie je kód, ktorý žiadny z prečítaných súborov neposiela,
-- v prečítaných súboroch nezostala chyba bez kódu (`Response({"error": …})`, `ValidationError` bez `code`).
+- slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom alebo
+  s názvom poľa, ktoré kód nemá v texte),
+- v katalógoch nie je kód, ktorý žiadny z prečítaných súborov ani Django neposiela,
+- v prečítaných súboroch nezostala chyba bez kódu (`Response({"error": …})`, `ValidationError` bez `code`),
+  okrem výnimiek zapísaných nižšie aj s dôvodom.
 
-Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI`.
+Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_2`, `…_3` a podobne.
 """
 
 import ast
@@ -18,14 +21,17 @@ import re
 import unittest
 from pathlib import Path
 
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.test import SimpleTestCase
+from django.utils import translation
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 MESSAGES_DIR = BACKEND_DIR.parent / "frontend" / "messages"
 JAZYKY = ("sk", "cs", "pl", "en", "de", "hu")
 
 # Oblasť 1: recenzie a žiadosti (cesty od adresára `backend`).
-SUBORY_OBLASTI = (
+SUBORY_OBLASTI_1 = (
     "accounts/views/reviews.py",
     "accounts/review_serializers.py",
     "accounts/views/skill_requests.py",
@@ -33,13 +39,63 @@ SUBORY_OBLASTI = (
     "accounts/views/skill_request_terminations.py",
     "accounts/skill_request_serializers.py",
 )
+# Oblasť 2: prihlásenie, registrácia, overenie emailu a obnova hesla. Súbor `swaply/validators.py` slúži aj
+# iným oblastiam (profil, fotky): jeho funkcie z iných oblastí sú vo `VYNECHANE_FUNKCIE`.
+SUBORY_OBLASTI_2 = (
+    "accounts/auth_serializers.py",
+    "accounts/views/auth_registration_views.py",
+    "accounts/views/auth.py",
+    "accounts/views/password_reset.py",
+    "accounts/views/email_check.py",
+    "swaply/validators.py",
+)
+SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2
 TVAR_KODU = re.compile(r"^[a-z][a-z0-9_]*$")
+
+# Funkcie, ktorých chyby patria do inej oblasti alebo nie sú pre používateľa: zámerne bez kódu v tejto oblasti.
+VYNECHANE_FUNKCIE = {
+    # Hlavná kontrola ping slúži aplikácii na overenie prihlásenia a používateľ jej text nevidí.
+    "accounts/views/auth.py": {"ping_view"},
+    # Validátory profilu, fotiek a vstupov patria do ďalších oblastí nálezu 385 (profil, ponuky a fotky);
+    # `PasswordValidator.validate_password` nikto nevolá (heslá kontroluje Django cez `AUTH_PASSWORD_VALIDATORS`).
+    "swaply/validators.py": {
+        "validate_password",
+        "validate_name",
+        "validate_phone",
+        "validate_url",
+        "validate_bio",
+        "validate_input_safety",
+        "validate_image_file",
+    },
+}
+# Texty, ktoré ostávajú bez kódu, kým majiteľ nerozhodne o dvojfázovom overení (R12, nález 235).
+VYNECHANE_TEXTY = {
+    "accounts/auth_serializers.py": {
+        "Chyba pri overovaní 2FA.",
+        "2FA nie je správne nastavené.",
+        "Neplatný 2FA kód.",
+        "Vyžaduje sa 2FA kód.",
+    },
+}
+# Kódy, ktoré neposiela náš kód, ale Django (`AUTH_PASSWORD_VALIDATORS`): kód -> čím sa vyvolá.
+EXTERNE_KODY = {
+    "password_too_common": ("password", None),
+    "password_too_short": ("ab", None),
+    "password_entirely_numeric": ("48215390716", None),
+    "password_too_similar": ("sonda@example.com", {"username": "sonda", "email": "sonda@example.com"}),
+}
 
 
 def _text_alebo_none(uzol):
-    """Text z doslovného reťazca; reťazec s výrazom (f-string) a iné uzly dajú `None`."""
+    """Text z doslovného reťazca, aj v `_("…")`; reťazec s výrazom (f-string) a iné uzly dajú `None`."""
     if isinstance(uzol, ast.Constant) and isinstance(uzol.value, str):
         return uzol.value
+    if (
+        isinstance(uzol, ast.Call)
+        and _nazov_volania(uzol) in {"_", "gettext", "gettext_lazy"}
+        and len(uzol.args) == 1
+    ):
+        return _text_alebo_none(uzol.args[0])
     return None
 
 
@@ -59,30 +115,54 @@ def _nazov_volania(uzol):
     return None
 
 
+def _funkcie(strom):
+    """Zoznam `(názov, prvý riadok, posledný riadok)` všetkých funkcií a metód v súbore."""
+    return [
+        (uzol.name, uzol.lineno, uzol.end_lineno)
+        for uzol in ast.walk(strom)
+        if isinstance(uzol, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+
+
+def _funkcia_na_riadku(funkcie, riadok):
+    """Názov najvnútornejšej funkcie, ktorá obsahuje riadok (alebo `None` mimo funkcií)."""
+    vhodne = [f for f in funkcie if f[1] <= riadok <= f[2]]
+    return min(vhodne, key=lambda f: f[2] - f[1])[0] if vhodne else None
+
+
 def precitaj_kody(cesta):
     """Vráti `(kody, chyby_bez_kodu)`: slovník kód -> množina textov a zoznam miest bez kódu."""
     zdroj = (BACKEND_DIR / cesta).read_text(encoding="utf-8")
+    strom = ast.parse(zdroj)
+    funkcie = _funkcie(strom)
+    vynechane_funkcie = VYNECHANE_FUNKCIE.get(cesta, set())
+    vynechane_texty = VYNECHANE_TEXTY.get(cesta, set())
     kody = {}
     bez_kodu = []
-    for uzol in ast.walk(ast.parse(zdroj)):
+    for uzol in ast.walk(strom):
         if not isinstance(uzol, ast.Call):
+            continue
+        if _funkcia_na_riadku(funkcie, uzol.lineno) in vynechane_funkcie:
             continue
         nazov = _nazov_volania(uzol)
         kod = text = None
-        if nazov == "error_response" and len(uzol.args) >= 3:
+        if nazov in {"error_response", "json_error_response"} and len(uzol.args) >= 3:
+            kod, text = _text_alebo_none(uzol.args[1]), _text_alebo_none(uzol.args[0])
+        elif nazov == "validation_envelope_response" and len(uzol.args) >= 4:
             kod, text = _text_alebo_none(uzol.args[1]), _text_alebo_none(uzol.args[0])
         elif nazov == "field_error_response" and len(uzol.args) >= 4:
             kod, text = _text_alebo_none(uzol.args[2]), _text_alebo_none(uzol.args[1])
         elif nazov == "ValidationError" and uzol.args:
             kwargs = {k.arg: k.value for k in uzol.keywords}
             if "code" not in kwargs:
-                bez_kodu.append(f"{cesta}:{uzol.lineno} ValidationError bez code")
+                if _prvy_text_chyby(uzol.args[0]) not in vynechane_texty:
+                    bez_kodu.append(f"{cesta}:{uzol.lineno} ValidationError bez code")
                 continue
             kod, text = _text_alebo_none(kwargs["code"]), _prvy_text_chyby(uzol.args[0])
-        elif nazov == "Response" and uzol.args and isinstance(uzol.args[0], ast.Dict):
+        elif nazov in {"Response", "JsonResponse"} and uzol.args and isinstance(uzol.args[0], ast.Dict):
             kluce = [_text_alebo_none(k) for k in uzol.args[0].keys]
             if "error" in kluce:
-                bez_kodu.append(f"{cesta}:{uzol.lineno} Response s error bez kódu")
+                bez_kodu.append(f"{cesta}:{uzol.lineno} {nazov} s error bez kódu")
             continue
         else:
             continue
@@ -90,10 +170,10 @@ def precitaj_kody(cesta):
     return kody, bez_kodu
 
 
-def vsetky_kody():
-    """Kódy zo všetkých súborov oblasti a miesta, kde chýba kód."""
+def vsetky_kody(subory=SUBORY_OBLASTI):
+    """Kódy zo všetkých súborov (predvolene všetkých oblastí) a miesta, kde chýba kód."""
     kody, bez_kodu = {}, []
-    for cesta in SUBORY_OBLASTI:
+    for cesta in subory:
         nove, chyby = precitaj_kody(cesta)
         for kod, texty in nove.items():
             kody.setdefault(kod, set()).update(texty)
@@ -112,6 +192,8 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         """Prečíta kódy zo zdrojov a šesť katalógov."""
         super().setUpClass()
         cls.kody, cls.bez_kodu = vsetky_kody()
+        cls.kody_1, _ = vsetky_kody(SUBORY_OBLASTI_1)
+        cls.kody_2, _ = vsetky_kody(SUBORY_OBLASTI_2)
         cls.katalogy = {
             jazyk: json.loads(
                 (MESSAGES_DIR / f"{jazyk}.json").read_text(encoding="utf-8")
@@ -119,9 +201,11 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
             for jazyk in JAZYKY
         }
 
-    def test_zdroje_oblasti_posielaju_47_kodov_v_spravnom_tvare(self):
-        """Prvá oblasť má 47 kódov: malé písmená, číslice a podčiarkovníky."""
-        self.assertEqual(len(self.kody), 47)
+    def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
+        """Prvá oblasť má 47 kódov a druhá 41 vlastných; kód tvoria malé písmená, číslice a podčiarkovníky."""
+        self.assertEqual(len(self.kody_1), 47)
+        self.assertEqual(len(self.kody_2), 41)
+        self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         for kod in self.kody:
             self.assertRegex(kod, TVAR_KODU)
 
@@ -131,19 +215,45 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
             self.assertLessEqual(len({t for t in texty if t is not None}), 1, kod)
 
     def test_kazdy_kod_ma_preklad_vo_vsetkych_siestich_jazykoch(self):
-        """Kód z backendu chýba v katalógu: používateľ by v tom jazyku videl slovenský text."""
+        """Kód z backendu (aj z Djanga) chýba v katalógu: používateľ by v tom jazyku videl slovenský text."""
+        vsetky = set(self.kody) | set(EXTERNE_KODY)
         for jazyk, katalog in self.katalogy.items():
-            chybajuce = sorted(set(self.kody) - set(katalog))
+            chybajuce = sorted(vsetky - set(katalog))
             self.assertEqual(chybajuce, [], f"{jazyk}: chýbajú preklady kódov")
-            prazdne = sorted(
-                k for k in self.kody if not str(katalog.get(k, "")).strip()
-            )
+            prazdne = sorted(k for k in vsetky if not str(katalog.get(k, "")).strip())
             self.assertEqual(prazdne, [], f"{jazyk}: prázdne preklady")
 
     def test_katalogy_nemaju_kod_ktory_backend_neposiela(self):
-        """Kľúč v `apiErrors` bez kódu v prečítaných súboroch: pridaj súbor do `SUBORY_OBLASTI` alebo kľúč zmaž."""
+        """Kľúč v `apiErrors` bez kódu v prečítaných súboroch: pridaj súbor do `SUBORY_OBLASTI_*` alebo kľúč zmaž."""
+        poslane = set(self.kody) | set(EXTERNE_KODY)
         for jazyk, katalog in self.katalogy.items():
-            self.assertEqual(sorted(set(katalog) - set(self.kody)), [], jazyk)
+            self.assertEqual(sorted(set(katalog) - poslane), [], jazyk)
+
+    def test_externe_kody_naozaj_vyrobi_django(self):
+        """Každý externý kód vyvolá validátor hesla Djanga (nový kód by v katalógu visel naprázdno)."""
+        for kod, (heslo, udaje) in EXTERNE_KODY.items():
+            pouzivatel = None
+            if udaje is not None:
+                from accounts.models import User
+
+                pouzivatel = User(**udaje)
+            with self.assertRaises(DjangoValidationError) as ctx:
+                validate_password(heslo, user=pouzivatel)
+            self.assertIn(kod, [chyba.code for chyba in ctx.exception.error_list], kod)
+
+    def test_slovensky_katalog_externych_kodov_sedi_s_textom_djanga(self):
+        """Text, ktorý Django posiela v slovenčine, katalóg opakuje (okrem textu s názvom údaju v hlásení o podobnosti)."""
+        with translation.override("sk"):
+            for kod, (heslo, udaje) in EXTERNE_KODY.items():
+                if kod == "password_too_similar":
+                    continue
+                with self.assertRaises(DjangoValidationError) as ctx:
+                    validate_password(heslo)
+                texty = {
+                    chyba.code: str(chyba.message % (chyba.params or {}))
+                    for chyba in ctx.exception.error_list
+                }
+                self.assertEqual(self.katalogy["sk"][kod], texty[kod], kod)
 
     def test_slovensky_katalog_obsahuje_presny_text_zo_servera(self):
         """Server posiela slovenský text; katalóg ho opakuje (preklad iných jazykov z neho vychádza)."""

@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
 
 from swaply.validators import CAPTCHAValidator, EmailValidator, URLValidator
 
@@ -62,10 +63,22 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             # Odstrániť všetky validátory z username field (vrátane Django UnicodeUsernameValidator)
             self.fields["username"].validators = []
 
+        # Jedinečnosť emailu kontroluje `validate_email` s vlastným textom a kódom; predvolený
+        # validátor DRF by ju zachytil skôr, s textom „Používateľ s týmto E-mail už existuje.“
+        # a kódom `unique`, ktorý frontend nevie preložiť (nález 385).
+        if "email" in self.fields:
+            self.fields["email"].validators = [
+                validator
+                for validator in self.fields["email"].validators
+                if not isinstance(validator, UniqueValidator)
+            ]
+
     def validate(self, attrs):
         """Validácia hesiel a business logiky"""
         if attrs["password"] != attrs["password_confirm"]:
-            raise serializers.ValidationError("Heslá sa nezhodujú.")
+            raise serializers.ValidationError(
+                "Heslá sa nezhodujú.", code="register_passwords_mismatch"
+            )
 
         # Validácia CAPTCHA
         captcha_token = attrs.get("captcha_token")
@@ -77,7 +90,9 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         # Validácia pre firmy
         if attrs.get("user_type") == UserType.COMPANY:
             if not attrs.get("company_name"):
-                raise serializers.ValidationError("Názov firmy je povinný.")
+                raise serializers.ValidationError(
+                    "Názov firmy je povinný.", code="register_company_name_required"
+                )
 
         normalized_names = normalize_profile_name_fields(
             user_type=attrs.get("user_type", UserType.INDIVIDUAL),
@@ -98,7 +113,9 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
 
         # Unikátnosť
         if User.objects.filter(email=value).exists():
-            raise serializers.ValidationError("Používateľ s týmto emailom už existuje.")
+            raise serializers.ValidationError(
+                "Používateľ s týmto emailom už existuje.", code="register_email_taken"
+            )
         return value
 
     def validate_username(self, value):
@@ -111,17 +128,22 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
 
         # Nesmie byť prázdne ani len biele znaky (povolené medzery vnútri).
         if not value:
-            raise serializers.ValidationError("Používateľské meno je povinné.")
+            raise serializers.ValidationError(
+                "Používateľské meno je povinné.", code="register_username_required"
+            )
 
         # Limit 35 znakov (vrátane medzier)
         if len(value) > 35:
             raise serializers.ValidationError(
-                "Používateľské meno môže mať maximálne 35 znakov vrátane medzier."
+                "Používateľské meno môže mať maximálne 35 znakov vrátane medzier.",
+                code="register_username_too_long",
             )
 
         # Unikátnosť (model má unikátny username)
         if User.objects.filter(username=value).exists():
-            raise serializers.ValidationError("Používateľské meno je už obsadené.")
+            raise serializers.ValidationError(
+                "Používateľské meno je už obsadené.", code="register_username_taken"
+            )
 
         return value
 
@@ -212,9 +234,13 @@ class UserLoginSerializer(serializers.Serializer):
         if email and password:
             user = authenticate(username=email, password=password)
             if not user:
-                raise serializers.ValidationError("Neplatné prihlasovacie údaje.")
+                raise serializers.ValidationError(
+                    "Neplatné prihlasovacie údaje.", code="login_invalid_credentials"
+                )
             if not user.is_active:
-                raise serializers.ValidationError("Účet je deaktivovaný.")
+                raise serializers.ValidationError(
+                    "Účet je deaktivovaný.", code="login_account_disabled"
+                )
             # Overenie emailu sa dá dočasne vypnúť počas testovania aplikácie.
             email_verification_required = getattr(
                 settings,
@@ -228,7 +254,8 @@ class UserLoginSerializer(serializers.Serializer):
             ):
                 if not getattr(user, "is_verified", False):
                     raise serializers.ValidationError(
-                        "Účet nie je overený. Skontrolujte si email a kliknite na verifikačný odkaz."
+                        "Účet nie je overený. Skontrolujte si email a kliknite na verifikačný odkaz.",
+                        code="login_account_not_verified",
                     )
             # 2FA: ak má používateľ zapnuté 2FA, vyžaduj TOTP
             if getattr(getattr(user, "profile", None), "mfa_enabled", False):
@@ -239,15 +266,32 @@ class UserLoginSerializer(serializers.Serializer):
                 verify_login_totp(user, totp_code)
             attrs["user"] = user
         else:
-            raise serializers.ValidationError("Musí byť zadaný email a heslo.")
+            raise serializers.ValidationError(
+                "Musí byť zadaný email a heslo.", code="login_credentials_required"
+            )
 
         return attrs
+
+
+class VerificationTokenField(serializers.UUIDField):
+    """UUID verifikačného tokenu: nesprávny tvar dostane rovnaký text a kód ako neznámy token.
+
+    Predvolená hláška DRF („Must be a valid UUID.“) je anglická a bez vlastného kódu (nález 385).
+    """
+
+    def to_internal_value(self, data):
+        try:
+            return super().to_internal_value(data)
+        except serializers.ValidationError:
+            raise serializers.ValidationError(
+                "Neplatný token.", code="verify_token_invalid"
+            )
 
 
 class EmailVerificationSerializer(serializers.Serializer):
     """Serializátor pre email verifikáciu"""
 
-    token = serializers.UUIDField()
+    token = VerificationTokenField()
     captcha_token = serializers.CharField(
         write_only=True, required=False, allow_blank=True
     )
@@ -257,12 +301,18 @@ class EmailVerificationSerializer(serializers.Serializer):
         try:
             verification = EmailVerification.objects.get(token=value)
             if verification.is_used:
-                raise serializers.ValidationError("Token už bol použitý.")
+                raise serializers.ValidationError(
+                    "Token už bol použitý.", code="verify_token_used"
+                )
             if verification.is_expired():
-                raise serializers.ValidationError("Token expiroval.")
+                raise serializers.ValidationError(
+                    "Token expiroval.", code="verify_token_expired"
+                )
             return value
         except EmailVerification.DoesNotExist:
-            raise serializers.ValidationError("Neplatný token.")
+            raise serializers.ValidationError(
+                "Neplatný token.", code="verify_token_invalid"
+            )
 
     def verify(self):
         """Overenie tokenu"""
@@ -291,6 +341,8 @@ class ResendVerificationSerializer(serializers.Serializer):
 
         # Kontrola, či používateľ existuje
         if not User.objects.filter(email=value).exists():
-            raise serializers.ValidationError("Používateľ s týmto emailom neexistuje.")
+            raise serializers.ValidationError(
+                "Používateľ s týmto emailom neexistuje.", code="resend_email_unknown"
+            )
 
         return value

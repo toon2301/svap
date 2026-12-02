@@ -291,7 +291,7 @@ DONE_SINCE_ZAZNAMY = [
               '`main`; celý Jest, `tsc` a ESLint bez nálezov). Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #352, 1. 12. 2026 o 06:05 UTC, merge `40cbc5e5`).'
               ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
-    dict(n=389, vetva='K69', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=389, vetva='K69', pr='#353', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K69, čaká na PR a zlúčenie; commit `09ea0777`; rozhodnutie majiteľa R95, možnosť A aj pre používateľov, 1. 12. '
               '2026). HLÁSENIE: majiteľ pri ručnom teste po K67 (30. 11. 2026): `loyalty prog` ukázalo v dashboarde okrem „Loyalty '
               'programs“ aj nesúvisiacu ponuku „Embedded systems programming“. PRÍČINA: dashboardové hľadanie '
@@ -305,7 +305,54 @@ DONE_SINCE_ZAZNAMY = [
               '`test_dashboard_search_all_words.py` (24 testov, projekcia aj záložná cesta) a úprava jedného testu z K67 '
               '(`test_search_catalog_names.py`), ktorý pripínal staré správanie ALEBO; 20 zámerných pokazení kódu zachytených; celý '
               'backend (2 755 testov) prešiel, ruff prešiel. Dopad na E2E: žiadny (E2E hľadanie používa jednoslovné výrazy, napr. '
-              '`te`).'),
+              '`te`).'
+              ' ZLÚČENÉ (PR #353, 1. 12. 2026 o 14:17 UTC, merge `e30f2f2a`).'
+              ' RUČNÝ TEST MAJITEĽA (1. 12. 2026): prešiel.'),
+    dict(n=390, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K70, PR čaká na otvorenie; commit `65dd4424`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri čítaní kódu '
+              'pri práci na nálezoch 385 a 389 (K69, 1. 12. 2026): pri odmietnutí servera ukazuje okno odpovede vlastníka na recenziu '
+              'technickú anglickú hlášku knižnice. PRÍČINA: `OwnerResponseModal.tsx` (pôvodne riadok 94): `catch (err)` zobrazil '
+              '`err.message`, čo je pri každej chybe axiosu „Request failed with status code 403“ alebo 400, takže texty '
+              '`review_reply_forbidden`, `review_reply_required` a `review_reply_too_long` z 1. oblasti nálezu 385 sa v okne nikdy '
+              'nezobrazili. OPRAVA: `getApiErrorMessage(err, t(\'reviews.ownerResponseSaveFailed\', \'Chyba pri ukladaní.\'))`: text zo '
+              'servera preložený podľa kódu, pri výpadku siete bez odpovede hláška rozhrania, obyčajná `Error` s vlastným textom ako '
+              'doteraz. OVERENIE: nový súbor `OwnerResponseModal.apiErrors.test.tsx` (4 testy, na pôvodnom kóde padajú 3), existujúci '
+              'test `OwnerResponseModal.saveFailed.test.tsx` prechádza bez zmeny; zásah do kódu (návrat k `err.message`) zachytený; '
+              'tsc prešiel, ESLint nenašiel v upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) prešiel. '
+              'Dopad na E2E: žiadny.'),
+    dict(n=392, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K70, PR čaká na otvorenie; commity `a97d6833` a `a24b8b30`; čaká na zlúčenie a ručný test). HLÁSENIE: agent '
+              'pri mapovaní 2. oblasti nálezu 385 (K70, 1. 12. 2026). PRÍČINA: `useRegisterForm.ts` uložil `validation_errors` do '
+              'stavu ako celok a formulár ukazuje len `errors.general` a chyby pod piatimi vstupmi (`username`, `email`, `password`, '
+              '`password_confirm`, `company_name`); `non_field_errors` (CAPTCHA, nezhoda hesiel, chýbajúci názov firmy) a `website` '
+              'nezobrazil nikde, takže zamietnutý používateľ nevidel dôvod. OPRAVA: nový `register/registerErrors.ts`: chyby polí so '
+              'vstupom ostávajú pod vstupmi (viac chýb jedného poľa sa spojí medzerou), prvá chyba bez poľa alebo poľa bez vstupu sa '
+              'ukáže vo všeobecnej chybe nad formulárom, všetko preložené podľa kódu; všeobecná chyba má podobu ako doteraz. '
+              'OVERENIE: nový súbor `RegisterForm.apiErrors.test.tsx` (12 testov, z prvých 8 na pôvodnom kóde padá 6) a '
+              '`registerErrors.test.ts` (21 testov); skúšobné zásahy do kódu všetky zachytené; tsc prešiel, ESLint nenašiel v '
+              'upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) prešiel. Dopad na E2E: žiadny.'),
+    dict(n=393, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K70, PR čaká na otvorenie; commit `a97d6833`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri mapovaní 2. '
+              'oblasti nálezu 385 (K70, 1. 12. 2026). PRÍČINA: `ResetPasswordClient.tsx` (pôvodne riadok 161) čítal '
+              '`error.response.data.errors`, no `password_reset_confirm_view` posiela `error`, `error_code` a pri nespĺňajúcom hesle '
+              'aj `details` (zoznam dôvodov z Djanga s kódmi v `error_codes.password`); vetva `errors` sa nikdy nevykonala a stránka '
+              'ukázala vždy len „Chyba pri zmene hesla. Skúste to znovu.“, takže používateľ nevedel, že napríklad `Password123` je '
+              'príliš bežné. OPRAVA: nový `lib/resetPasswordErrors.ts`: stránka ukáže celkovú hlášku zo servera a pri zamietnutí '
+              'hesla dôvody pri poli hesla, preložené podľa kódu; pri 429 text rozhrania; vetva `errors` ostáva. OVERENIE: nový súbor '
+              '`ResetPasswordClient.apiErrors.test.tsx` (7 testov, na pôvodnom kóde padajú 4), `resetPasswordErrors.test.ts` (8 '
+              'testov) a backend `ObnovaHeslaKodyTests` (dôvody s kódmi Djanga v poradí textov); zásahy do kódu všetky zachytené; tsc '
+              'prešiel, ESLint nenašiel v upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) prešiel. Dopad '
+              'na E2E: žiadny.'),
+    dict(n=394, vetva='K70', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K70, PR čaká na otvorenie; commit `a97d6833`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri mapovaní 2. '
+              'oblasti nálezu 385 (K70, 1. 12. 2026). PRÍČINA: `LoginForm.tsx` (pôvodne riadky 121 až 127): v `catch` opätovného '
+              'odoslania verifikácie sa pri chybe bez textu `error` zobrazilo `t(\'auth.verificationSent\')`, teda „✓ Verifikačný email '
+              'bol odoslaný!“, hoci sa nič neodoslalo (výpadok siete, časový limit). OPRAVA: pri 429 text rozhrania, pri texte zo '
+              'servera jeho preklad podľa kódu, inak existujúca hláška `profile.verifyEmailError` („Verifikačný email sa nepodarilo '
+              'odoslať. Skúste to znova.“, je v šiestich jazykoch). OVERENIE: nový súbor `LoginForm.apiErrors.test.tsx` (10 testov, '
+              'na pôvodnom kóde padá 6, medzi nimi test tohto nálezu); zásah do kódu (návrat k `t(\'auth.verificationSent\')`) '
+              'zachytený; tsc prešiel, ESLint nenašiel v upravených súboroch žiadny nový nález a celý Jest (783 sád a 12 807 testov) '
+              'prešiel. Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

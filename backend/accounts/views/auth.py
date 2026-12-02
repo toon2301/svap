@@ -28,6 +28,7 @@ from swaply.audit_logger import (
     audit_api_access,
 )
 
+from ..api_errors import error_response, validation_envelope_response
 from ..serializers import (
     UserLoginSerializer,
     UserProfileSerializer,
@@ -178,16 +179,17 @@ def login_view(request):
         and User.objects.filter(email=user_email).exists()
     ):
         if register_login_failure(user_email):
-            return Response(
-                {
-                    "error": "Účet je dočasne zablokovaný kvôli viacerým neúspešným pokusom. Skúste to neskôr."
-                },
-                status=423,
+            return error_response(
+                "Účet je dočasne zablokovaný kvôli viacerým neúspešným pokusom. Skúste to neskôr.",
+                "login_account_locked",
+                423,
             )
 
-    return Response(
-        {"error": "Neplatné prihlasovacie údaje", "details": serializer.errors, "validation_errors": serializer.errors},
-        status=status.HTTP_400_BAD_REQUEST,
+    return validation_envelope_response(
+        "Neplatné prihlasovacie údaje",
+        "login_failed",
+        serializer.errors,
+        status.HTTP_400_BAD_REQUEST,
     )
 
 
@@ -222,8 +224,8 @@ def logout_view(request):
     except Exception as e:
         # Log error for debugging but don't expose details to client
         logger.error(f"Logout error: {str(e)}")
-        return Response(
-            {"error": "Chyba pri odhlasovaní"}, status=status.HTTP_400_BAD_REQUEST
+        return error_response(
+            "Chyba pri odhlasovaní", "logout_failed", status.HTTP_400_BAD_REQUEST
         )
 
 

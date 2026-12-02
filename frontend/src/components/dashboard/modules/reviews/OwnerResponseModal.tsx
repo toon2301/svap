@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { XMarkIcon, ChatBubbleLeftIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api, endpoints } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 const MAX_LENGTH = 700;
 
@@ -91,7 +92,9 @@ export function OwnerResponseModal({
       );
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('reviews.ownerResponseSaveFailed', 'Chyba pri ukladaní.'));
+      // Text chyby zo servera preložený podľa kódu (`review_reply_*`); pri výpadku siete hláška rozhrania, nie
+      // technická hláška knižnice („Request failed with status code 403“, nález 390).
+      setError(getApiErrorMessage(err, t('reviews.ownerResponseSaveFailed', 'Chyba pri ukladaní.')));
     } finally {
       setIsSubmitting(false);
     }

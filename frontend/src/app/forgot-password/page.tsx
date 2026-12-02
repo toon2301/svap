@@ -4,6 +4,7 @@ import { useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { api } from '../../lib/api';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { responseData, translatedErrorText } from '../../lib/apiFieldErrors';
 
 // Lazy load particle efekt
 const ParticlesBackground = lazy(() => import('../../components/ParticlesBackground'));
@@ -19,6 +20,7 @@ interface ForgotPasswordErrors {
 
 type PasswordResetRequestError = {
   response?: {
+    status?: number;
     data?: {
       error?: unknown;
     };
@@ -87,12 +89,11 @@ export default function ForgotPasswordPage() {
     } catch (error: unknown) {
       console.error('Password reset error:', error);
 
-      const apiError = (error as PasswordResetRequestError).response?.data?.error;
-      if (typeof apiError === 'string' && apiError) {
-        setErrors({ general: apiError });
-      } else {
-        setErrors({ general: t('auth.passwordResetError') });
-      }
+      // Text chyby preložený podľa kódu zo servera; pri 429 a pri výpadku hláška rozhrania
+      const apiError = (error as PasswordResetRequestError).response?.status === 429
+        ? t('auth.tooManyRequests')
+        : translatedErrorText(responseData(error));
+      setErrors({ general: apiError ?? t('auth.passwordResetError') });
     } finally {
       setIsLoading(false);
     }
