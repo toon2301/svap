@@ -16,6 +16,22 @@ type Katalog = { apiErrors?: Record<string, unknown> };
 const KATALOGY: Record<string, Katalog> = { sk, cs, pl, en, de, hu };
 const skKody = Object.keys(sk.apiErrors).sort();
 
+/** Zástupný znak v preklade: `{max_mb}`. */
+const ZASTUPNY_ZNAK = /\{(\w+)\}/g;
+
+/**
+ * Preklady s číslom alebo zoznamom (nález 385, 3. oblasť): server pošle hodnoty v `error_params` a `translateApiErrorCode`
+ * ich dosadí; ak niektorá chýba, ukáže sa text zo servera, takže používateľ zástupný znak nikdy nevidí. Iný kód zástupný
+ * znak nemá.
+ */
+const ZASTUPNE_ZNAKY_KODOV: Record<string, string[]> = {
+  image_too_large: ['max_mb'],
+  image_type_not_allowed: ['allowed'],
+};
+
+/** Zástupné znaky v texte (bez zátvoriek) v abecednom poradí. */
+const zastupneZnaky = (text: string) => [...text.matchAll(ZASTUPNY_ZNAK)].map((zhoda) => zhoda[1]).sort();
+
 describe('katalógy chybových kódov apiErrors', () => {
   it('má aspoň 47 kódov z prvej oblasti (recenzie a žiadosti)', () => {
     expect(skKody.length).toBeGreaterThanOrEqual(47);
@@ -30,16 +46,20 @@ describe('katalógy chybových kódov apiErrors', () => {
     expect(kod).toMatch(/^[a-z][a-z0-9_]*$/);
   });
 
-  it.each(Object.keys(KATALOGY))('jazyk %s: každý preklad je neprázdny text bez zástupných znakov', (jazyk) => {
+  it.each(Object.keys(KATALOGY))('jazyk %s: každý preklad je neprázdny text len s určenými zástupnými znakmi', (jazyk) => {
     for (const [kod, text] of Object.entries(KATALOGY[jazyk].apiErrors ?? {})) {
       expect({ kod, jazyk, jeText: typeof text === 'string' && text.trim() !== '' }).toEqual({ kod, jazyk, jeText: true });
-      expect(text as string).not.toMatch(/[{}]/);
+      expect({ kod, zastupne: zastupneZnaky(text as string) }).toEqual({ kod, zastupne: ZASTUPNE_ZNAKY_KODOV[kod] ?? [] });
+      // Zátvorky mimo zástupného znaku by sa ukázali používateľovi.
+      expect((text as string).replace(ZASTUPNY_ZNAK, '')).not.toMatch(/[{}]/);
     }
   });
 
   it('slovenské texty nemajú interné názvy polí a stavov (R96)', () => {
     for (const [kod, text] of Object.entries(sk.apiErrors)) {
-      expect({ kod, interneNazvy: /[a-z]+_[a-z_]+|\(accepted\)|\breason\b/.test(text) }).toEqual({ kod, interneNazvy: false });
+      // Zástupný znak (`{max_mb}`) sa pred zobrazením nahradí hodnotou, preto sa tu nepočíta.
+      const zobrazeny = text.replace(ZASTUPNY_ZNAK, '');
+      expect({ kod, interneNazvy: /[a-z]+_[a-z_]+|\(accepted\)|\breason\b/.test(zobrazeny) }).toEqual({ kod, interneNazvy: false });
     }
   });
 
