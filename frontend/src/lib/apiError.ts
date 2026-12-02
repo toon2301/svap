@@ -8,7 +8,8 @@
  * („Network Error“), preto sa pri nej vždy vráti fallback (nález 306).
  *
  * Ak server k textu `error` pošle aj kód `error_code` a pre kód je preklad v jazyku rozhrania, zobrazí sa preklad
- * (nález 385, `translateApiErrorCode`); inak text zo servera ako doteraz.
+ * (nález 385, `translateApiErrorCode`), pri texte s číslom so zástupnými znakmi z `error_params`; inak text zo servera
+ * ako doteraz.
  */
 import { translateApiErrorCode } from './apiErrorTranslation';
 
@@ -17,6 +18,7 @@ type ApiErrorLike = {
     data?: Record<string, unknown> & {
       error?: unknown;
       error_code?: unknown;
+      error_params?: unknown;
       detail?: unknown;
       message?: unknown;
     };
@@ -56,7 +58,7 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (isAxiosErrorWithoutResponse(error)) return fallback;
   const data = (error as ApiErrorLike)?.response?.data;
   const serverText = firstNonEmptyString(data?.error);
-  if (serverText !== undefined) return translateApiErrorCode(data?.error_code) ?? serverText;
+  if (serverText !== undefined) return translateApiErrorCode(data?.error_code, data?.error_params) ?? serverText;
   return (
     firstNonEmptyString(data?.detail, data?.message) ??
     firstFieldMessage(data, REQUEST_FIELDS) ??
@@ -103,6 +105,6 @@ function firstFieldMessage(data: Record<string, unknown> | undefined, fields: re
 export function getFieldErrorMessage(error: unknown, fallback: string): string {
   const data = (error as ApiErrorLike)?.response?.data;
   const serverText = firstNonEmptyString(data?.error);
-  if (serverText !== undefined) return translateApiErrorCode(data?.error_code) ?? serverText;
+  if (serverText !== undefined) return translateApiErrorCode(data?.error_code, data?.error_params) ?? serverText;
   return firstFieldMessage(data, FIELD_ERROR_NAMES) ?? fallback;
 }
