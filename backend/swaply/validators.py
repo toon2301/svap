@@ -406,8 +406,9 @@ def validate_image_file(value):
         max_mb = 5
     if value.size > max_mb * 1024 * 1024:
         raise ValidationError(
-            f"Obrázok je príliš veľký. Maximálna veľkosť je {max_mb}MB.",
+            "Obrázok je príliš veľký. Maximálna veľkosť je %(max_mb)sMB.",
             code="image_too_large",
+            params={"max_mb": max_mb},
         )
 
     # Kontrola typu súboru
@@ -425,8 +426,9 @@ def validate_image_file(value):
     if ext not in allowed_extensions:
         allowed_list = ", ".join(allowed_extensions)
         raise ValidationError(
-            f"Neplatný typ súboru. Povolené sú: {allowed_list}.",
+            "Neplatný typ súboru. Povolené sú: %(allowed)s.",
             code="image_type_not_allowed",
+            params={"allowed": allowed_list},
         )
 
     # Overenie reálneho obsahu (magic bytes) – nestačí prípona ani Content-Type,

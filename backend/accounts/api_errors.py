@@ -109,10 +109,15 @@ def django_error_response(exc, status: int, default_code: str) -> Response:
     Namiesto `str(exc)`, ktoré vráti zoznam v hranatých zátvorkách (`['text']`).
     """
     messages = list(exc.messages)
+    code = getattr(exc, "code", None) or default_code
+    # Klient dostane iba verejné hodnoty potrebné pre preklad konkrétnej hlášky.
+    key = {"image_too_large": "max_mb", "image_type_not_allowed": "allowed"}.get(code)
+    params = getattr(exc, "params", None)
     return error_response(
         messages[0] if messages else "",
-        getattr(exc, "code", None) or default_code,
+        code,
         status,
+        params={key: params[key]} if key and isinstance(params, Mapping) and key in params else None,
     )
 
 

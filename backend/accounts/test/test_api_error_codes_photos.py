@@ -558,6 +558,18 @@ class VyvojovaZalohaNahravaniaFotiekPonukKodyTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.data["error_code"], "image_too_large")
         self.assertEqual(response.data["error"], "Obrázok je príliš veľký. Maximálna veľkosť je 1MB.")
+        self.assertEqual(response.data["error_params"], {"max_mb": 1})
+
+    @override_settings(ALLOWED_IMAGE_EXTENSIONS=[".jpg", ".png"])
+    def test_nepovolena_pripona_vrati_formaty_pre_preklad(self):
+        """Multipart odpoveď obsahuje rovnaké povolené prípony v texte aj v parametroch."""
+        response = self._odosli(SimpleUploadedFile("poznamka.txt", b"text", content_type="text/plain"))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data, {
+            "error": "Neplatný typ súboru. Povolené sú: .jpg, .png.",
+            "error_code": "image_type_not_allowed",
+            "error_params": {"allowed": ".jpg, .png"},
+        })
 
     def test_obsah_ktory_nie_je_obrazok_vrati_image_invalid_content(self):
         """Falošný .jpg: kód `image_invalid_content`."""
