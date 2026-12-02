@@ -144,17 +144,20 @@ FRONTA = [
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
     dict(n='385', davka='K32',
-         co='Chybové hlášky zo servera, zvyšné oblasti chybových kódov (ponuky a nahrávanie fotiek, profil a zmazanie účtu, '
-            'validátory fotiek a vstupov, ostatné časti backendu: feed, správy, upozornenia, kontakt) v rovnakom postupe ako 1. a '
-            '2. oblasť (R96): `error_code` popri texte, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
-            'šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do nového zoznamu '
-            '`SUBORY_OBLASTI_<n>` v `test_api_error_codes_catalogs.py`.',
-         preco='JASNÉ (postup schválil majiteľ R96 a platí pre všetky oblasti; 1. oblasť (recenzie a žiadosti, K69) je zlúčená a '
-               'jej ručný test prešiel, 2. oblasť (prihlásenie, registrácia, overenie emailu a obnova hesla, K70) je hotová vo '
-               'vetve K70 a čaká na zlúčenie a ručný test). Ďalšia oblasť: ponuky a nahrávanie fotiek; pred ňou sa treba opýtať '
-               'majiteľa na výnimku z pravidla 500 riadkov (`ProfileOffersMobileSection.tsx` má 945 riadkov a riadok 427 číta '
-               '`data.error` priamo) a počítať s parametrami kódu pre texty s číslami a zoznamami typov súborov. Veľká práca (L), '
-               'po oblastiach. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93).'),
+         co='Chybové hlášky zo servera, zvyšné oblasti chybových kódov (profil a zmazanie účtu, ostatné časti backendu: Nástenka a '
+            'fotky v nej, správy a ich obrázky, upozornenia, kontakt, položky portfólia) v rovnakom postupe ako 1. až 3. oblasť '
+            '(R96): `error_code` popri texte, `error_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, '
+            'kľúče `apiErrors.*` v šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do nového zoznamu '
+            '`SUBORY_OBLASTI_4` v `test_api_error_codes_catalogs.py`.',
+         preco='JASNÉ (postup schválil majiteľ R96 a platí pre všetky oblasti; 1. oblasť (recenzie a žiadosti, K69) a 2. oblasť '
+               '(prihlásenie, registrácia, overenie emailu a obnova hesla, K70) sú zlúčené a ich ručné testy prešli, 3. oblasť '
+               '(ponuky a nahrávanie fotiek, K71) je hotová vo vetve K71 a čaká na zlúčenie a ručný test). Ďalšia oblasť: profil a '
+               'zmazanie účtu (vrátane `NameValidator`, `PhoneValidator`, `URLValidator.validate_url`, `BioValidator`, '
+               '`SecurityValidator`, `accounts/views/user_reports.py:60`) s `error_params` pri chybách polí formulára, aby sa '
+               'preložili aj `image_too_large` a `image_type_not_allowed` z validátora fotiek pri avatare; potom ostatné časti '
+               'backendu a nakoniec 2FA po R12, texty 429 a predvolené hlášky DRF. Spolu s ďalšou oblasťou sa môže urobiť nález '
+               '395 (Google prihlásenie, rovnaká dávka K32). Veľká práca (L), po oblastiach. Pýtať sa majiteľa len na to, čo mení '
+               'schválené správanie (R93).'),
     dict(n='395', davka='K32',
          co='Google prihlásenie: pri chybe ukázať preklad podľa hodnoty `error` z adresy namiesto surového reťazca (zoznam '
             'povolených hodnôt, `apiErrors.*` v šiestich jazykoch, všeobecný text pri neznámej hodnote) a upraviť test '

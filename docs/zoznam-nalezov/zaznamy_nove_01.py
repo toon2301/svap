@@ -87,7 +87,40 @@ NEW_ITEMS_ZAZNAMY = [
               '`PhoneValidator`, `URLValidator.validate_url`, `BioValidator`, `SecurityValidator` a '
               '`accounts/views/user_reports.py:60`), ostatné časti backendu (feed, správy, upozornenia, kontakt a pod.), hlášky 2FA po '
               'rozhodnutí R12, preklad textov obmedzenia počtu požiadaviek (429; odpoveď už nesie kód `RATE_LIMITED`, texty sa líšia '
-              'podľa dekorátora) a predvolené hlášky DRF (`required`, `blank`, `max_length`, `invalid`).',
+              'podľa dekorátora) a predvolené hlášky DRF (`required`, `blank`, `max_length`, `invalid`).'
+              ' RUČNÝ TEST 2. oblasti prešiel (majiteľ, 2. 12. 2026, krok 19). Doplnok 2. 12. 2026 (K71, agent; postup R96 platí aj pre'
+              ' túto oblasť): ČIASTOČNE OPRAVENÉ, 3. OBLASŤ (ponuky a nahrávanie fotiek) je hotová, nález ostáva otvorený pre ďalšie '
+              'oblasti. UROBENÉ vo vetve K71 (commity `f023d040`, `18b4ed09`, `fc3be9e9`, `588df2ad`, `ceecbd5d`, `4e1e9102`, '
+              '`70c46bd2`, `9224961c`, `666b3607`, `fe1f8cbb` a `2b356a41`; karta `karty/K71_chybove_kody_oblast3.md`): backend posiela'
+              ' popri nezmenenom texte `error` kód `error_code` (pri texte s číslom aj `error_params`) pri nahrávaní fotiek ponúk '
+              '(`accounts/views/skills_upload.py`), v ostatných chybách ponúk (`skills.py`), vo validátore fotiek '
+              '(`swaply/validators.py::validate_image_file`, `image_moderation.py`, `staged_image_moderation.py`, '
+              '`offer_image_upload.py`, `avatar_images.py`) a pri nahrávaní fotiek portfólia (`portfolio/image_views.py`, '
+              '`local_upload_views.py`): 22 kódov a k nim 22 kľúčov `apiErrors.<kód>` v šiestich katalógoch (preklady do cs, pl, en, de'
+              ' a hu napísal agent a čakajú na kontrolu rodenými hovorcami spolu s nálezom 176). Prekladá ich frontend ponúk '
+              '(`skillActionError.ts`, `useSkillsModals.ts`, `offerSaveErrors.ts`, `offerImageUpload.ts`) a portfólia '
+              '(`portfolioApiErrors.ts`, `usePortfolioImageUploadQueue.ts`); `translateApiErrorCode(kód, parametre)` dosadí `{max_mb}` '
+              'z `error_params` a pri chýbajúcej hodnote nechá text zo servera. Vývojová záloha nahrávania ponúk sa pozná podľa kódu '
+              '`storage_not_configured`, nie podľa slovenskej vety. Nečitateľná fotka má vlastný kód `image_decode_failed` (predtým '
+              '`image_moderation_rejected`, takže sa tvárila ako nevhodný obsah; zmenila sa jedna aserácia v '
+              '`test_staged_upload_formats.py`). Texty portfólia bez diakritiky majú diakritiku (napríklad „Neplatny typ suboru.“ na '
+              '„Neplatný typ súboru.“) a text odmietnutia moderáciou je rovnaký vo validátore aj pri nahrávaní cez úložisko. Jedna '
+              'zmena vo veľkom súbore `ProfileOffersMobileSection.tsx` (945 na 941 riadkov) podľa výnimky majiteľa z 2. 12. 2026. Pri '
+              'mapovaní sa našli a v tej istej vetve opravili nálezy 396, 397 a 398; zapísal sa aj nález 395 (Google prihlásenie). '
+              'TESTY: backend `test_api_error_codes_photos.py` (80 testov) a rozšírený `test_api_error_codes_catalogs.py` (počty kódov '
+              'po oblastiach 47, 41 a 22); upravené dve aserácie v existujúcich testoch (`test_staged_upload_formats.py` a '
+              '`test_offer_inactive_owner_visibility.py`: odpoveď nesie navyše `error_code`); frontend 157 nových testov v 11 nových '
+              'súboroch a dva upravené testy katalógov (zástupné znaky); skúšobné zásahy do kódu: 46 vo frontende (42 hneď zachytených,'
+              ' tri po doplnení testov a jeden rovnocenný, ktorý správanie nemení) a 176 na backende (173 hneď zachytených, dva po '
+              'doplnení testov a jeden viedol k odstráneniu nepoužitej konštanty); celý backend (2 890 testov) a celý Jest (794 sád, 12'
+              ' 988 testov), tsc, ESLint (žiadny nový nález) a kontroly prekladov prešli. ZVYŠOK (ďalšie kolá, každá oblasť s vlastnými'
+              ' kódmi, testami a prekladmi): profil a zmazanie účtu (vrátane `NameValidator`, `PhoneValidator`, '
+              '`URLValidator.validate_url`, `BioValidator`, `SecurityValidator`, `accounts/views/user_reports.py:60`, zobrazenia chýb '
+              'avatara a `error_params` pri chybách polí formulára, aby sa preložili aj `image_too_large` a `image_type_not_allowed` z '
+              'validátora), ostatné časti backendu (Nástenka vrátane nahrávania fotiek v nej `feed_uploads.py` a `feedImageUpload.ts`, '
+              'správy a ich obrázky, upozornenia, kontakt, položky portfólia a ich poradie v `portfolio/views.py` a `serializers.py`), '
+              'hlášky 2FA po rozhodnutí R12, preklad textov obmedzenia počtu požiadaviek (429) a predvolené hlášky DRF (`required`, '
+              '`blank`, `max_length`, `invalid`).',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
     dict(n=391, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='opätovné odoslanie verifikačného emailu prezrádza, či je email zaregistrovaný a overený (odpoveď 400 alebo 200); '
@@ -141,6 +174,9 @@ NEW_ITEMS_ZAZNAMY = [
               '`auth.oauthLoginFailed`; do správy pre otvárajúce okno ide hotový preklad, nie surový reťazec; test v `page.test.tsx` '
               'sa upraví. Backend sa pri hlavnej oprave nemení. Nepovinné doplnenie (až po rozhodnutí): tri JSON chyby štartu '
               'presmerovať na `/auth/callback?error=<kód>`, aby ich okno prekladalo tiež, čo by zmenilo odpoveď koncového bodu. Dá sa '
-              'urobiť spolu s ďalšou oblasťou nálezu 385. Dopad na E2E: žiadny (E2E nehľadá chyby Google callbacku). Zložitosť S.',
+              'urobiť spolu s ďalšou oblasťou nálezu 385. Dopad na E2E: žiadny pre hlavnú opravu (E2E nehľadá chyby Google callbacku); '
+              'pomocník `e2e/helpers/googleLoginAudit.ts` (`sendError`) posiela otvárajúcemu oknu vlastnú správu `OAUTH_ERROR` s textom '
+              'a obchádza stránku callbacku, takže ju oprava nezmení; ak by sa menilo spracovanie správy v `useGoogleLogin.ts`, treba '
+              'špec `google-login-completion.spec.ts` skontrolovať (Codex). Zložitosť S.',
          dec=None, src='agent, čítanie kódu pri príprave K71 (2. 12. 2026); zápis na žiadosť majiteľa pri schválení K71'),
 ]
