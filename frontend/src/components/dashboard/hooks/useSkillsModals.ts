@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api, endpoints } from '../../../lib/api';
 import { resolveNewOfferDraftCountry } from '@/shared/offerCountryPreference';
+import { getSkillActionErrorMessage } from './skillActionError';
 
 export type OpeningHours = {
   monday?: { enabled: boolean; from: string; to: string };
@@ -267,11 +268,7 @@ export function useSkillsModals(): UseSkillsModalsResult {
         }
         return refreshed.images ?? [];
       } catch (error: any) {
-        const msg =
-          error?.response?.data?.error ||
-          error?.response?.data?.detail ||
-          t('skills.imageDeleteFailed', 'Odstránenie obrázka zlyhalo.');
-        toast.error(msg);
+        toast.error(getSkillActionErrorMessage(error, t('skills.imageDeleteFailed', 'Odstránenie obrázka zlyhalo.')));
         throw error;
       }
     },
@@ -288,11 +285,9 @@ export function useSkillsModals(): UseSkillsModalsResult {
         }
         setStandardCategories((prev) => prev.filter((_, i) => i !== index));
       } catch (error: any) {
-        const msg =
-          error?.response?.data?.error ||
-          error?.response?.data?.detail ||
-          t('skills.cardDeleteFailed', 'Kartu sa nepodarilo odstrániť. Skúste to znova.');
-        toast.error(msg);
+        toast.error(
+          getSkillActionErrorMessage(error, t('skills.cardDeleteFailed', 'Kartu sa nepodarilo odstrániť. Skúste to znova.')),
+        );
       }
     },
     [standardCategories, t]
@@ -308,11 +303,9 @@ export function useSkillsModals(): UseSkillsModalsResult {
         }
         setCustomCategories((prev) => prev.filter((_, i) => i !== index));
       } catch (error: any) {
-        const msg =
-          error?.response?.data?.error ||
-          error?.response?.data?.detail ||
-          t('skills.cardDeleteFailed', 'Kartu sa nepodarilo odstrániť. Skúste to znova.');
-        toast.error(msg);
+        toast.error(
+          getSkillActionErrorMessage(error, t('skills.cardDeleteFailed', 'Kartu sa nepodarilo odstrániť. Skúste to znova.')),
+        );
       }
     },
     [customCategories, t]

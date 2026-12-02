@@ -1,4 +1,8 @@
 import api, { endpoints } from './api';
+import { createOfferImageTransportError } from './offerImageUploadError';
+
+/** Kód, ktorým server hlási, že nemá nastavené úložisko (`storage_not_configured`); vývojová záloha cez multipart. */
+const STORAGE_NOT_CONFIGURED_CODE = 'storage_not_configured';
 
 type UploadInitResponse = {
   url: string;
@@ -19,13 +23,15 @@ if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
 
 function isStorageNotConfiguredError(err: any): boolean {
   const status = err?.response?.status;
+  if (status !== 500) return false;
+  // Server posiela kód `storage_not_configured`; slovenská veta ostáva ako záloha pre odpoveď bez kódu.
+  if (err?.response?.data?.error_code === STORAGE_NOT_CONFIGURED_CODE) return true;
   const message =
     err?.response?.data?.error ||
     err?.response?.data?.detail ||
     err?.message ||
     '';
   return (
-    status === 500 &&
     typeof message === 'string' &&
     message.toLowerCase().includes('storage') &&
     message.toLowerCase().includes('nakonfigurovan')
@@ -94,7 +100,7 @@ export async function uploadOfferImage(skillId: number, file: File) {
   }
 
   if (!init?.url || !init?.fields || !init?.key) {
-    throw new Error('Upload init failed: invalid response');
+    throw createOfferImageTransportError('Upload init failed: invalid response');
   }
 
   const fd = new FormData();
@@ -103,9 +109,15 @@ export async function uploadOfferImage(skillId: number, file: File) {
 
   dispatchOfferImageEvent('offer-image-upload-start');
 
-  const s3Resp = await fetch(init.url, { method: 'POST', body: fd });
+  let s3Resp: Response;
+  try {
+    s3Resp = await fetch(init.url, { method: 'POST', body: fd });
+  } catch {
+    // Výpadok siete pri nahrávaní do úložiska: prehliadač hodí anglické „Failed to fetch“, ktoré používateľ nemá vidieť.
+    throw createOfferImageTransportError('S3 upload failed (network)');
+  }
   if (!s3Resp.ok) {
-    throw new Error(`S3 upload failed (${s3Resp.status})`);
+    throw createOfferImageTransportError(`S3 upload failed (${s3Resp.status})`);
   }
 
   const { data: complete } = await api.post(
