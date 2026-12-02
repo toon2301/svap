@@ -567,6 +567,25 @@ class VyvojovaZalohaNahravaniaFotiekPonukKodyTests(APITestCase):
         self.assertEqual(response.data["error_code"], "image_invalid_content")
         self.assertEqual(response.data["error"], TEXT_OBSAHU)
 
+    def test_chyba_validatora_bez_kodu_dostane_predvoleny_kod(self):
+        """Výnimka validátora bez kódu (napríklad z novej kontroly) dostane predvolený kód `image_invalid_content`."""
+        with patch("swaply.validators.validate_image_file", side_effect=DjangoValidationError("Text bez kódu.")):
+            response = self._odosli(_platny_jpeg())
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data, {"error": "Text bez kódu.", "error_code": "image_invalid_content"})
+
+    def test_chyba_pri_vytvoreni_zaznamu_dostane_kod_vynimky_alebo_predvoleny(self):
+        """Výnimka pri vytvorení záznamu fotky: vlastný kód výnimky, bez neho predvolený `image_invalid_content`."""
+        with patch.object(OfferedSkillImage.objects, "create", side_effect=DjangoValidationError("Text bez kódu.")):
+            bez_kodu = self._odosli(_platny_jpeg())
+        with patch.object(
+            OfferedSkillImage.objects, "create", side_effect=DjangoValidationError("Iný text.", code="image_invalid_type")
+        ):
+            s_kodom = self._odosli(_platny_jpeg())
+        self.assertEqual(bez_kodu.data, {"error": "Text bez kódu.", "error_code": "image_invalid_content"})
+        self.assertEqual(s_kodom.data, {"error": "Iný text.", "error_code": "image_invalid_type"})
+        self.assertEqual(OfferedSkillImage.objects.count(), 0)
+
     def test_chyba_pripravy_fotky_vrati_kod_image_invalid_content(self):
         """Fotka, ktorá prejde validátorom, ale nedá sa očistiť od metadát: kód `image_invalid_content`."""
         with patch(

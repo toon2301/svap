@@ -32,7 +32,6 @@ from swaply.image_signature import open_allowed_image
 logger = logging.getLogger("swaply")
 
 IMAGE_MODERATION_REJECTED_CODE = "image_moderation_rejected"
-IMAGE_DECODE_FAILED_CODE = "image_decode_failed"
 
 
 class ModerationRejectedError(Exception):
@@ -40,7 +39,8 @@ class ModerationRejectedError(Exception):
 
     `code` is the stable error code sent to the client; a content violation keeps the default
     `image_moderation_rejected`, an unreadable image passes `image_decode_failed` (nález 385: bez vlastného kódu by sa
-    nečitateľná fotka v preklade tvárila ako nevhodný obsah).
+    nečitateľná fotka v preklade tvárila ako nevhodný obsah). The code is written as a literal at the call site so that
+    the catalog test (`test_api_error_codes_catalogs.py`) can read it.
     """
 
     code = IMAGE_MODERATION_REJECTED_CODE
