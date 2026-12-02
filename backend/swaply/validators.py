@@ -406,7 +406,7 @@ def validate_image_file(value):
         max_mb = 5
     if value.size > max_mb * 1024 * 1024:
         raise ValidationError(
-            "Obrázok je príliš veľký. Maximálna veľkosť je %(max_mb)sMB.",
+            f"Obrázok je príliš veľký. Maximálna veľkosť je {max_mb}MB.",
             code="image_too_large",
             params={"max_mb": max_mb},
         )
@@ -426,7 +426,7 @@ def validate_image_file(value):
     if ext not in allowed_extensions:
         allowed_list = ", ".join(allowed_extensions)
         raise ValidationError(
-            "Neplatný typ súboru. Povolené sú: %(allowed)s.",
+            f"Neplatný typ súboru. Povolené sú: {allowed_list}.",
             code="image_type_not_allowed",
             params={"allowed": allowed_list},
         )
