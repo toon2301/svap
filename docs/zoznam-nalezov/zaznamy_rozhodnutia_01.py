@@ -250,4 +250,29 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 1. 12. 2026: schvaľuje navrhovaný postup. Štyri hlášky s internými názvami sa upravia aj v slovenčine, aby '
                 'boli zrozumiteľné používateľom.',
          datum='1. 12. 2026'),
+    dict(id='R97', tema='Nález 395 (Google prihlásenie): aj backendová časť, tri JSON chyby štartu presmerovať na prihlasovaciu stránku '
+              '(možnosť B)',
+         otazka='Hlavná oprava nálezu 395 je len frontend (preklad hodnoty `error` z adresy `/auth/callback`). Tri chyby pri samotnom '
+                'štarte prihlásenia cez Google (`google_oauth_simple.py` riadky 64, 149 a 159: nenastavené Client ID a dve všeobecné '
+                'zlyhania servera, odpoveď 500 s JSON) ukáže okno ako holú stránku so slovenským textom. Možnosti: (A) len frontend, '
+                'štart bez zmeny; (B) aj tieto tri chyby presmerovať na `/auth/callback?error=<kód>`, aby ich okno preložilo; (C) štart '
+                'nikdy nemeniť.',
+         odporucanie='A: ide o zriedkavé chyby servera, kolo ostane menšie a odpoveď koncového bodu sa nezmení.',
+         kedy='Nález 395 (K72); súvisí s nálezom 385.',
+         odpoved='Majiteľ 2. 12. 2026: možnosť B. Opraviť aj backendovú časť Google prihlásenia, pokiaľ mapovanie neodhalí väčšie '
+                'riziko; ak áno, najprv sa opýtať.',
+         datum='2. 12. 2026'),
+    dict(id='R98', tema='Slovenské hlášky s internými a technickými názvami sa upravia na zrozumiteľné znenie (možnosť A), aj v ďalších '
+              'oblastiach nálezu 385',
+         otazka='R96 sa týkal štyroch hlášok. V ďalších oblastiach nálezu 385 sú ďalšie texty s internými názvami: „Typ účtu môže byť '
+                'iba \'individual\' alebo \'company\'.“ (`profile_serializer_mixins.py`) a „Pole reason je povinné a nesmie byť prázdne.“ '
+                '(`user_reports.py`) v 4. oblasti, podobný text pri nahlasovaní fotky (`photo_reports.py`, bez diakritiky) a anglický '
+                'technický text v správach (`messaging/api/serializers.py`: „active_conversation_id is required when visible is '
+                'true.“). Možnosti: (A) upraviť na zrozumiteľné slovenské znenie bez interných názvov a nové znenia uviesť v záverečnej '
+                'správe; (B) len pridať kód a preklady, slovenčina ostane; (C) pýtať sa pri každom texte zvlášť.',
+         odporucanie='A, rovnako ako pri R96.',
+         kedy='4. oblasť nálezu 385 (K72); platí pre všetky ďalšie oblasti nálezu.',
+         odpoved='Majiteľ 2. 12. 2026: možnosť A. Upraviť na zrozumiteľné znenie bez interných a technických názvov; nové znenia uviesť '
+                'v záverečnej správe.',
+         datum='2. 12. 2026'),
 ]
