@@ -7,6 +7,9 @@
  * nezrozumiteľný. Mapujeme ho preto na lokalizovanú hlášku, rovnaký vzor ako
  * `translateReportError` / `translatePortfolioApiError`.
  *
+ * Rovnako sa prekladá dôvod zamietnutia fotky ponuky v okne úpravy ponuky (`ImageWithStatusOverlay`): spracovanie
+ * fotiek ponúk ukladá dôvod po anglicky (nález 396).
+ *
  * Mapa je primárne kľúčovaná STABILNÝMI KÓDMI – to je cieľový tvar, keby BE
  * niekedy dostal pole `rejected_code`. Súčasné texty z backendu sú vedené ako
  * aliasy na tie isté kódy, takže prechod bude znamenať len zmazanie aliasov.
@@ -54,6 +57,10 @@ const REASON_MESSAGES: Record<string, RejectionMessage> = Object.assign(
     'Overenie obrazka zlyhalo.': PROCESSING,
     'Upload sa nedokoncil.': PROCESSING,
     'Upload nebol najdeny.': PROCESSING,
+
+    // --- aliasy na texty zo spracovania fotiek ponúk (swaply/tasks/offer_images.py; nález 396) ---
+    'Invalid or unsupported image format.': FORMAT,
+    'Image rejected by content moderation.': CONTENT,
   },
 );
 

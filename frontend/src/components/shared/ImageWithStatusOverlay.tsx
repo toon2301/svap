@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { translateImageRejection } from '@/components/dashboard/modules/feed/feedImageRejection';
 
 export type ImageStatus = 'pending' | 'approved' | 'rejected' | string | null | undefined;
 
@@ -67,7 +68,9 @@ export default function ImageWithStatusOverlay({
           <>
             <span>{t('skills.imageRejected', 'Fotka zamietnutá')}</span>
             {rejected_reason ? (
-              <span className="max-w-[90%] text-xs text-center opacity-90">{rejected_reason}</span>
+              <span className="max-w-[90%] text-xs text-center opacity-90">
+                {translateImageRejection(t, rejected_reason)}
+              </span>
             ) : null}
           </>
         ) : null}
