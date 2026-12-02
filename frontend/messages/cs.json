@@ -4877,6 +4877,27 @@
     "password_too_common": "Toto heslo se používá příliš často.",
     "password_too_short": "Toto heslo je příliš krátké. Musí obsahovat alespoň 8 znaků.",
     "password_entirely_numeric": "Toto heslo se skládá pouze z číslic.",
-    "password_too_similar": "Heslo je příliš podobné jinému údaji ve vašem účtu."
+    "password_too_similar": "Heslo je příliš podobné jinému údaji ve vašem účtu.",
+    "skill_not_found": "Dovednost nebyla nalezena",
+    "skill_image_not_found": "Obrázek nebyl nalezen",
+    "skill_images_limit_reached": "Maximální počet obrázků je 6",
+    "skill_image_field_required": "Pole „image“ je povinné",
+    "skill_images_use_storage": "Fotky nabídek se nahrávají přes úložiště (upload-init a upload-complete). Tento endpoint je jen vývojová záloha bez úložiště.",
+    "image_invalid_file": "Neplatný soubor.",
+    "image_too_large": "Obrázek je příliš velký. Maximální velikost je {max_mb} MB.",
+    "image_invalid_type": "Neplatný typ souboru.",
+    "image_type_not_allowed": "Neplatný typ souboru. Povolené jsou: {allowed}.",
+    "file_too_large": "Soubor je příliš velký.",
+    "upload_key_missing": "Chybí klíč souboru.",
+    "upload_key_invalid": "Neplatný klíč souboru.",
+    "upload_not_found": "Nahrání nebylo nalezeno.",
+    "storage_not_configured": "Úložiště není nakonfigurováno.",
+    "upload_prepare_failed": "Nahrávání se nepodařilo připravit.",
+    "image_moderation_rejected": "Fotka nebyla přijata kvůli nevhodnému obsahu.",
+    "image_moderation_failed": "Kontrola bezpečnosti obrázku selhala, zkuste to později.",
+    "image_invalid_content": "Soubor není platný obrázek (neznámý nebo poškozený formát).",
+    "portfolio_cover_not_approved": "Titulní fotka musí být schválená.",
+    "upload_invalid": "Neplatné nahrání.",
+    "upload_save_failed": "Nahrání se nepodařilo uložit."
   }
 }

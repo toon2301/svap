@@ -7,7 +7,11 @@ Slovenský text ostáva rovnaký ako doteraz; zmenili sa len texty portfólia, k
 rovnaký ako pri nahrávaní cez úložisko).
 """
 
+import json
+import re
+import unittest
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
@@ -30,6 +34,10 @@ from swaply.staged_image_moderation import ModerationRejectedError
 from swaply.validators import validate_image_file
 
 User = get_user_model()
+
+MESSAGES_DIR = Path(__file__).resolve().parents[3] / "frontend" / "messages"
+JAZYKY = ("sk", "cs", "pl", "en", "de", "hu")
+ZASTUPNY_ZNAK = re.compile(r"\{(\w+)\}")
 
 TEXT_MODERACIE = "Fotka nebola prijatá kvôli nevhodnému obsahu."
 TEXT_KONTROLY = "Kontrola bezpečnosti obrázka zlyhala, skúste neskôr."
@@ -787,3 +795,53 @@ class LokalneNahravanieFotiekPortfolioKodyTests(APITestCase):
                 "upload_save_failed",
                 "Nepodarilo sa uložiť upload.",
             )
+
+
+@unittest.skipUnless(MESSAGES_DIR.is_dir(), "Katalógy frontendu nie sú v tomto prostredí k dispozícii.")
+class KatalogyTextovSParametramiTests(SimpleTestCase):
+    """Preklady textov s číslom alebo zoznamom (`{max_mb}`, `{allowed}`) sedia s tým, čo posiela server."""
+
+    @classmethod
+    def setUpClass(cls):
+        """Prečíta sekciu `apiErrors` zo šiestich katalógov."""
+        super().setUpClass()
+        cls.katalogy = {
+            jazyk: json.loads((MESSAGES_DIR / f"{jazyk}.json").read_text(encoding="utf-8"))["apiErrors"]
+            for jazyk in JAZYKY
+        }
+
+    def test_slovensky_preklad_s_dosadenou_velkostou_je_text_zo_servera(self):
+        """Server dosadí veľkosť do textu sám; slovenský preklad s rovnakou hodnotou je ten istý text."""
+        with override_settings(IMAGE_MAX_SIZE_MB=7):
+            subor = SimpleUploadedFile("velka.jpg", b"0" * (7 * 1024 * 1024 + 1), content_type="image/jpeg")
+            with self.assertRaises(DjangoValidationError) as ctx:
+                validate_image_file(subor)
+        self.assertEqual(
+            self.katalogy["sk"]["image_too_large"].replace("{max_mb}", "7"), ctx.exception.messages[0]
+        )
+
+    def test_slovensky_preklad_so_zoznamom_pripon_je_text_zo_servera(self):
+        """Rovnako zoznam povolených prípon: preklad s dosadeným zoznamom je text zo servera."""
+        with override_settings(ALLOWED_IMAGE_EXTENSIONS=[".jpg", ".png"]):
+            subor = SimpleUploadedFile("program.exe", b"MZ", content_type="application/octet-stream")
+            with self.assertRaises(DjangoValidationError) as ctx:
+                validate_image_file(subor)
+        self.assertEqual(
+            self.katalogy["sk"]["image_type_not_allowed"].replace("{allowed}", ".jpg, .png"), ctx.exception.messages[0]
+        )
+
+    def test_kazdy_jazyk_ma_rovnake_zastupne_znaky_ako_slovencina(self):
+        """Preklad bez `{max_mb}` by zahodil číslo, preklad s iným názvom by ostal v texte nedosadený."""
+        for kod, zastupne in (("image_too_large", {"max_mb"}), ("image_type_not_allowed", {"allowed"})):
+            for jazyk, katalog in self.katalogy.items():
+                with self.subTest(kod=kod, jazyk=jazyk):
+                    self.assertEqual(set(ZASTUPNY_ZNAK.findall(katalog[kod])), zastupne)
+
+    def test_ostatne_preklady_fotiek_nemaju_zastupne_znaky(self):
+        """Zástupný znak, ktorý server nedosadí (nepošle parameter), by sa ukázal používateľovi v texte."""
+        s_parametrami = {"image_too_large", "image_type_not_allowed"}
+        for jazyk, katalog in self.katalogy.items():
+            for kod in ("file_too_large", "image_invalid_file", "image_invalid_type", "upload_not_found", "skill_not_found"):
+                with self.subTest(kod=kod, jazyk=jazyk):
+                    self.assertNotIn(kod, s_parametrami)
+                    self.assertEqual(ZASTUPNY_ZNAK.findall(katalog[kod]), [])
