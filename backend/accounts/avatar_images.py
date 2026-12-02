@@ -46,5 +46,6 @@ def prepare_avatar_upload(image):
     # Verejný avatar nikdy neuložíme v pôvodnej podobe, ak jeho metadáta
     # nevieme spoľahlivo odstrániť (najmä HEIC/HEIF bez dostupného kodeku).
     raise ValidationError(
-        _("Súbor nie je platný obrázok (neznámy alebo poškodený formát).")
+        _("Súbor nie je platný obrázok (neznámy alebo poškodený formát)."),
+        code="image_invalid_content",
     )

@@ -15,6 +15,7 @@ from django.core.cache import cache
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import django_error_response, error_response
 from ..models import (
     OfferedSkill,
     OfferedSkillImage,
@@ -242,26 +243,20 @@ def skills_detail_view(request, skill_id):
     try:
         skill = OfferedSkill.objects.select_related("user").get(id=skill_id)
     except OfferedSkill.DoesNotExist:
-        return Response(
-            {"error": "Zručnosť nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
-        )
+        return error_response("Zručnosť nebola nájdená", "skill_not_found", status.HTTP_404_NOT_FOUND)
 
     is_owner = skill.user_id == request.user.id
 
     if request.method == "GET":
         # Cudzí používateľ nesmie vidieť skrytú kartu ani kartu z privátneho profilu
         if offer_hidden_from_user(skill, request.user):
-            return Response(
-                {"error": "Zručnosť nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
-            )
+            return error_response("Zručnosť nebola nájdená", "skill_not_found", status.HTTP_404_NOT_FOUND)
         serializer = OfferedSkillSerializer(skill, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     # PUT/PATCH/DELETE len vlastník
     if not is_owner:
-        return Response(
-            {"error": "Zručnosť nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
-        )
+        return error_response("Zručnosť nebola nájdená", "skill_not_found", status.HTTP_404_NOT_FOUND)
 
     if request.method in ["PUT", "PATCH"]:
         serializer = OfferedSkillSerializer(
@@ -336,9 +331,7 @@ def skill_images_view(request, skill_id):
     try:
         skill = OfferedSkill.objects.get(id=skill_id, user=request.user)
     except OfferedSkill.DoesNotExist:
-        return Response(
-            {"error": "Zručnosť nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
-        )
+        return error_response("Zručnosť nebola nájdená", "skill_not_found", status.HTTP_404_NOT_FOUND)
 
     if request.method == "GET":
         serializer = OfferedSkillSerializer(skill, context={"request": request})
@@ -351,12 +344,11 @@ def skill_images_view(request, skill_id):
     # S nastaveným bucketom (produkcia) by sa súbor uložil mimo prefixu `media/`, ktorý je verejný, takže by bol
     # neprístupný (S3 AccessDenied), hoci server vráti 201. Fotky ponúk tam idú cez úložisko (nález 301).
     if _offer_images_use_storage_upload():
-        return Response(
-            {
-                "error": "Fotky ponúk sa nahrávajú cez úložisko (upload-init a upload-complete). "
-                "Tento endpoint je len vývojová záloha bez úložiska."
-            },
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Fotky ponúk sa nahrávajú cez úložisko (upload-init a upload-complete). "
+            "Tento endpoint je len vývojová záloha bez úložiska.",
+            "skill_images_use_storage",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     # Log pre debugging (len v development)
@@ -386,15 +378,12 @@ def skill_images_view(request, skill_id):
                 )
         except Exception:
             pass
-        return Response(
-            {"error": 'Pole "image" je povinné'}, status=status.HTTP_400_BAD_REQUEST
-        )
+        return error_response('Pole "image" je povinné', "skill_image_field_required", status.HTTP_400_BAD_REQUEST)
 
     # Limit počtu obrázkov na 6
     if skill.images.count() >= 6:
-        return Response(
-            {"error": "Maximálny počet obrázkov je 6"},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Maximálny počet obrázkov je 6", "skill_images_limit_reached", status.HTTP_400_BAD_REQUEST
         )
 
     file = request.FILES["image"]
@@ -407,7 +396,7 @@ def skill_images_view(request, skill_id):
         validate_image_file(file)
         validate_ms = int((perf_counter() - t0) * 1000)
     except ValidationError as e:
-        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return django_error_response(e, status.HTTP_400_BAD_REQUEST, "image_invalid_content")
 
     # Reset file pointer po validácii
     file.seek(0)
@@ -416,7 +405,7 @@ def skill_images_view(request, skill_id):
     try:
         file = prepare_offer_image_upload(file)
     except ValidationError as e:
-        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return django_error_response(e, status.HTTP_400_BAD_REQUEST, "image_invalid_content")
 
     try:
         t1 = perf_counter()
@@ -425,7 +414,7 @@ def skill_images_view(request, skill_id):
         )
         create_ms = int((perf_counter() - t1) * 1000)
     except ValidationError as e:
-        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return django_error_response(e, status.HTTP_400_BAD_REQUEST, "image_invalid_content")
 
     _skills_list_cache_invalidate(request.user.id)
 
@@ -466,16 +455,12 @@ def skill_image_detail_view(request, skill_id, image_id):
     try:
         skill = OfferedSkill.objects.get(id=skill_id, user=request.user)
     except OfferedSkill.DoesNotExist:
-        return Response(
-            {"error": "Zručnosť nebola nájdená"}, status=status.HTTP_404_NOT_FOUND
-        )
+        return error_response("Zručnosť nebola nájdená", "skill_not_found", status.HTTP_404_NOT_FOUND)
 
     try:
         image = skill.images.get(id=image_id)
     except OfferedSkillImage.DoesNotExist:
-        return Response(
-            {"error": "Obrázok nebol nájdený"}, status=status.HTTP_404_NOT_FOUND
-        )
+        return error_response("Obrázok nebol nájdený", "skill_image_not_found", status.HTTP_404_NOT_FOUND)
 
     image.delete()
     _skills_list_cache_invalidate(request.user.id)

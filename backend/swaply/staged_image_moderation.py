@@ -14,7 +14,8 @@ Usage in upload_complete views (after head_object, before DB create):
 Guarantees:
 - Staging S3 object is deleted best-effort on rejection or decode failure.
 - Logging never includes signed URLs, presigned fields, or personal data.
-- ModerationRejectedError is raised only for content violations.
+- ModerationRejectedError is raised for content violations (code `image_moderation_rejected`) and for images that cannot
+  be read (code `image_decode_failed`): the client shows a different message for each.
 - RuntimeError is raised for unrecoverable technical failures.
 """
 
@@ -34,13 +35,21 @@ IMAGE_MODERATION_REJECTED_CODE = "image_moderation_rejected"
 
 
 class ModerationRejectedError(Exception):
-    """Raised when preflight SafeSearch rejects an image."""
+    """Raised when preflight rejects an image: SafeSearch found a content violation, or the image cannot be read.
+
+    `code` is the stable error code sent to the client; a content violation keeps the default
+    `image_moderation_rejected`, an unreadable image passes `image_decode_failed` (nález 385: bez vlastného kódu by sa
+    nečitateľná fotka v preklade tvárila ako nevhodný obsah). The code is written as a literal at the call site so that
+    the catalog test (`test_api_error_codes_catalogs.py`) can read it.
+    """
 
     code = IMAGE_MODERATION_REJECTED_CODE
 
-    def __init__(self, user_message: str = "Fotka nebola prijatá kvôli nevhodnému obsahu."):
+    def __init__(self, user_message: str = "Fotka nebola prijatá kvôli nevhodnému obsahu.", code: str | None = None):
         super().__init__(user_message)
         self.user_message = user_message
+        if code is not None:
+            self.code = code
 
 
 def moderate_staged_s3_image(bucket: str, key: str) -> None:
@@ -48,7 +57,7 @@ def moderate_staged_s3_image(bucket: str, key: str) -> None:
     Download staging S3 object, decode image, run SafeSearch.
 
     Raises:
-        ModerationRejectedError – content violation; staging object deleted (best effort).
+        ModerationRejectedError – content violation or unreadable image; staging object deleted (best effort).
         RuntimeError            – technical failure (S3/Vision); object NOT deleted.
     """
     s3 = _s3_client()
@@ -115,7 +124,7 @@ def _decode_to_webp(raw_bytes: bytes, s3_client, bucket: str, key: str) -> bytes
         )
         _best_effort_delete(s3_client, bucket, key)
         raise ModerationRejectedError(
-            "Obrázok sa nepodarilo spracovať. Skúste iný formát."
+            "Obrázok sa nepodarilo spracovať. Skúste iný formát.", code="image_decode_failed"
         ) from exc
 
 

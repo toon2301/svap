@@ -61,7 +61,9 @@ def test_safesearch_on_rejects_other_format_at_upload_complete(settings, staged_
     response, s3, enqueue = upload("TIFF")
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.data["code"] == "image_moderation_rejected"
+    # Formát mimo povolených je nečitateľný obrázok, nie nevhodný obsah: má vlastný kód (nález 385, 3. oblasť).
+    assert response.data["code"] == "image_decode_failed"
+    assert response.data["error_code"] == "image_decode_failed"
     assert not OfferedSkillImage.objects.filter(skill=skill).exists()
     s3.delete_object.assert_any_call(Bucket=BUCKET, Key=key)
     enqueue.assert_not_called()

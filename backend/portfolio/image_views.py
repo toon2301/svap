@@ -12,6 +12,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from accounts.api_errors import error_response, moderation_rejected_response
 from swaply.rate_limiting import api_rate_limit
 
 from .api_responses import error_response as _api_error_response
@@ -81,26 +82,21 @@ def _validate_upload_metadata(request):
             None,
             None,
             0,
-            Response(
-                {"error": "Neplatny subor."},
-                status=status.HTTP_400_BAD_REQUEST,
-            ),
+            error_response("Neplatný súbor.", "image_invalid_file", status.HTTP_400_BAD_REQUEST),
         )
 
     max_bytes = max_image_bytes()
     if size_bytes > max_bytes:
+        max_mb = max_bytes // (1024 * 1024)
         return (
             None,
             None,
             0,
-            Response(
-                {
-                    "error": (
-                        "Obrazok je prilis velky. Maximalna velkost je "
-                        f"{max_bytes // (1024 * 1024)}MB."
-                    )
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+            error_response(
+                f"Obrázok je príliš veľký. Maximálna veľkosť je {max_mb}MB.",
+                "image_too_large",
+                status.HTTP_400_BAD_REQUEST,
+                params={"max_mb": max_mb},
             ),
         )
 
@@ -110,10 +106,7 @@ def _validate_upload_metadata(request):
             None,
             None,
             0,
-            Response(
-                {"error": "Neplatny typ suboru."},
-                status=status.HTTP_400_BAD_REQUEST,
-            ),
+            error_response("Neplatný typ súboru.", "image_invalid_type", status.HTTP_400_BAD_REQUEST),
         )
 
     return filename, content_type, size_bytes, None
@@ -141,11 +134,11 @@ def portfolio_image_upload_init_view(request, item_id: int):
     if _active_images_count(item) >= MAX_PORTFOLIO_IMAGES:
         return _images_limit_response()
 
-    filename, content_type, size_bytes, error_response = _validate_upload_metadata(
+    filename, content_type, size_bytes, invalid_response = _validate_upload_metadata(
         request
     )
-    if error_response is not None:
-        return error_response
+    if invalid_response is not None:
+        return invalid_response
 
     ext = os.path.splitext(filename)[1].lower()
     key = f"uploads/portfolio/{item_id}/{uuid.uuid4().hex}{ext}"
@@ -166,9 +159,8 @@ def portfolio_image_upload_init_view(request, item_id: int):
                 },
                 status=status.HTTP_200_OK,
             )
-        return Response(
-            {"error": "Storage nie je nakonfigurovane."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return error_response(
+            "Storage nie je nakonfigurované.", "storage_not_configured", status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
     try:
@@ -181,9 +173,8 @@ def portfolio_image_upload_init_view(request, item_id: int):
             ExpiresIn=LOCAL_UPLOAD_EXPIRES_SECONDS,
         )
     except Exception:
-        return Response(
-            {"error": "Nepodarilo sa pripravit upload."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return error_response(
+            "Nepodarilo sa pripraviť upload.", "upload_prepare_failed", status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
     return Response(
@@ -213,55 +204,39 @@ def portfolio_image_upload_complete_view(request, item_id: int):
     filename = str(request.data.get("filename") or "").strip()
     key = str(request.data.get("key") or "").strip()
     if not key:
-        return Response({"error": "Chyba key."}, status=status.HTTP_400_BAD_REQUEST)
+        return error_response("Chýba key.", "upload_key_missing", status.HTTP_400_BAD_REQUEST)
 
     expected_prefix = f"uploads/portfolio/{item_id}/"
     if not key.startswith(expected_prefix):
-        return Response(
-            {"error": "Neplatny key."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Neplatný key.", "upload_key_invalid", status.HTTP_400_BAD_REQUEST)
 
     ext = os.path.splitext(key)[1].lower()
     if ext not in allowed_image_extensions():
-        return Response(
-            {"error": "Neplatny typ suboru."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Neplatný typ súboru.", "image_invalid_type", status.HTTP_400_BAD_REQUEST)
 
     bucket = getattr(settings, "AWS_STORAGE_BUCKET_NAME", None)
     if bucket:
         try:
             head = _get_s3_client().head_object(Bucket=bucket, Key=key)
         except Exception:
-            return Response(
-                {"error": "Upload nebol najdeny."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return error_response("Upload nebol nájdený.", "upload_not_found", status.HTTP_400_BAD_REQUEST)
         size_bytes = int(head.get("ContentLength") or 0)
         content_type = str(head.get("ContentType") or "")
     elif local_portfolio_upload_enabled():
         from django.core.files.storage import default_storage
 
         if not default_storage.exists(key):
-            return Response(
-                {"error": "Upload nebol najdeny."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return error_response("Upload nebol nájdený.", "upload_not_found", status.HTTP_400_BAD_REQUEST)
         size_bytes = int(default_storage.size(key) or 0)
         content_type = mimetypes.guess_type(filename or key)[0] or ""
     else:
-        return Response(
-            {"error": "Storage nie je nakonfigurovane."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return error_response(
+            "Storage nie je nakonfigurované.", "storage_not_configured", status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
     if size_bytes <= 0 or size_bytes > max_image_bytes():
         delete_storage_keys([key])
-        return Response(
-            {"error": "Neplatny subor."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Neplatný súbor.", "image_invalid_file", status.HTTP_400_BAD_REQUEST)
 
     # Preflight SafeSearch moderation before creating any DB record.
     if bucket and getattr(settings, "SAFESEARCH_ENABLED", False):
@@ -277,10 +252,7 @@ def portfolio_image_upload_complete_view(request, item_id: int):
             # by ten delete zlyhal, DB záznam ešte neexistuje (post_delete signál
             # sa nespustí), takže by staging upload ostal navždy (náklady + GDPR).
             delete_storage_keys([key])
-            return Response(
-                {"error": e.user_message, "code": e.code},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return moderation_rejected_response(e)
 
     with transaction.atomic():
         try:
@@ -408,9 +380,8 @@ def portfolio_image_cover_view(request, item_id: int, image_id: int):
         if image.status != PortfolioImage.Status.APPROVED or not (
             image.large_key or image.approved_key or getattr(image.image, "name", "")
         ):
-            return Response(
-                {"error": "Titulna fotka musi byt schvalena."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return error_response(
+                "Titulná fotka musí byť schválená.", "portfolio_cover_not_approved", status.HTTP_400_BAD_REQUEST
             )
 
         item.cover_image = image

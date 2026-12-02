@@ -3,7 +3,8 @@
 Test prečíta zdrojové súbory oblastí nálezu 385 (stromom `ast`, nič sa nespúšťa) a zistí, aké kódy
 chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, kód, …)`,
 `validation_envelope_response(text, kód, …)`, `field_error_response(pole, text, kód, …)` a
-`ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`). Potom overí:
+`ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`) a `ModerationRejectedError(text, code=kód)` (výnimka
+nečitateľnej fotky; bez `code` ide o predvolený kód moderácie). Potom overí:
 
 - každý kód má preklad vo všetkých šiestich katalógoch `frontend/messages/*.json` (`apiErrors.<kód>`),
 - slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom alebo
@@ -12,7 +13,8 @@ chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, 
 - v prečítaných súboroch nezostala chyba bez kódu (`Response({"error": …})`, `ValidationError` bez `code`),
   okrem výnimiek zapísaných nižšie aj s dôvodom.
 
-Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_2`, `…_3` a podobne.
+Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_4` a podobne. Zo súborov, ktoré slúžia viacerým
+oblastiam (`swaply/validators.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`).
 """
 
 import ast
@@ -49,15 +51,30 @@ SUBORY_OBLASTI_2 = (
     "accounts/views/email_check.py",
     "swaply/validators.py",
 )
-SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2
+# Oblasť 3: nahrávanie fotiek ponúk a portfólia a kontrola fotiek (moderácia, obsah súboru). Fotky v Nástenke a v
+# správach patria do ďalších oblastí, ich súbory sem nepatria.
+SUBORY_OBLASTI_3 = (
+    "accounts/views/skills_upload.py",
+    "accounts/views/skills.py",
+    "accounts/offer_image_upload.py",
+    "accounts/avatar_images.py",
+    "swaply/image_moderation.py",
+    "swaply/staged_image_moderation.py",
+    "portfolio/image_views.py",
+    "portfolio/local_upload_views.py",
+)
+# Zo súborov spoločných pre viac oblastí sa pre oblasť 3 berú len tieto funkcie (celý súbor patrí do oblasti 2).
+FUNKCIE_OBLASTI_3 = {"swaply/validators.py": {"validate_image_file"}}
+SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3
 TVAR_KODU = re.compile(r"^[a-z][a-z0-9_]*$")
 
 # Funkcie, ktorých chyby patria do inej oblasti alebo nie sú pre používateľa: zámerne bez kódu v tejto oblasti.
 VYNECHANE_FUNKCIE = {
     # Hlavná kontrola ping slúži aplikácii na overenie prihlásenia a používateľ jej text nevidí.
     "accounts/views/auth.py": {"ping_view"},
-    # Validátory profilu, fotiek a vstupov patria do ďalších oblastí nálezu 385 (profil, ponuky a fotky);
-    # `PasswordValidator.validate_password` nikto nevolá (heslá kontroluje Django cez `AUTH_PASSWORD_VALIDATORS`).
+    # Validátory profilu a vstupov patria do ďalších oblastí nálezu 385 (profil); `validate_image_file` patrí do
+    # oblasti 3 (`FUNKCIE_OBLASTI_3`); `PasswordValidator.validate_password` nikto nevolá (heslá kontroluje Django
+    # cez `AUTH_PASSWORD_VALIDATORS`).
     "swaply/validators.py": {
         "validate_password",
         "validate_name",
@@ -130,19 +147,24 @@ def _funkcia_na_riadku(funkcie, riadok):
     return min(vhodne, key=lambda f: f[2] - f[1])[0] if vhodne else None
 
 
-def precitaj_kody(cesta):
-    """Vráti `(kody, chyby_bez_kodu)`: slovník kód -> množina textov a zoznam miest bez kódu."""
+def precitaj_kody(cesta, len_funkcie=None):
+    """Vráti `(kody, chyby_bez_kodu)`: slovník kód -> množina textov a zoznam miest bez kódu.
+
+    `len_funkcie` (množina názvov) zúži čítanie na volania vnútri týchto funkcií; vtedy sa `VYNECHANE_FUNKCIE` nepoužijú
+    (oblasť 3 berie z `swaply/validators.py` práve funkciu, ktorú oblasť 2 vynecháva).
+    """
     zdroj = (BACKEND_DIR / cesta).read_text(encoding="utf-8")
     strom = ast.parse(zdroj)
     funkcie = _funkcie(strom)
-    vynechane_funkcie = VYNECHANE_FUNKCIE.get(cesta, set())
+    vynechane_funkcie = VYNECHANE_FUNKCIE.get(cesta, set()) if len_funkcie is None else set()
     vynechane_texty = VYNECHANE_TEXTY.get(cesta, set())
     kody = {}
     bez_kodu = []
     for uzol in ast.walk(strom):
         if not isinstance(uzol, ast.Call):
             continue
-        if _funkcia_na_riadku(funkcie, uzol.lineno) in vynechane_funkcie:
+        funkcia = _funkcia_na_riadku(funkcie, uzol.lineno)
+        if funkcia in vynechane_funkcie or (len_funkcie is not None and funkcia not in len_funkcie):
             continue
         nazov = _nazov_volania(uzol)
         kod = text = None
@@ -159,6 +181,11 @@ def precitaj_kody(cesta):
                     bez_kodu.append(f"{cesta}:{uzol.lineno} ValidationError bez code")
                 continue
             kod, text = _text_alebo_none(kwargs["code"]), _prvy_text_chyby(uzol.args[0])
+        elif nazov == "ModerationRejectedError":
+            kwargs = {k.arg: k.value for k in uzol.keywords}
+            if "code" not in kwargs or not uzol.args:
+                continue  # predvolený kód `image_moderation_rejected` posiela aj validátor fotiek
+            kod, text = _text_alebo_none(kwargs["code"]), _text_alebo_none(uzol.args[0])
         elif nazov in {"Response", "JsonResponse"} and uzol.args and isinstance(uzol.args[0], ast.Dict):
             kluce = [_text_alebo_none(k) for k in uzol.args[0].keys]
             if "error" in kluce:
@@ -170,11 +197,14 @@ def precitaj_kody(cesta):
     return kody, bez_kodu
 
 
-def vsetky_kody(subory=SUBORY_OBLASTI):
-    """Kódy zo všetkých súborov (predvolene všetkých oblastí) a miesta, kde chýba kód."""
+def vsetky_kody(subory=SUBORY_OBLASTI, funkcie=None):
+    """Kódy zo všetkých súborov (predvolene všetkých oblastí) a miesta, kde chýba kód.
+
+    `funkcie` (slovník cesta -> množina funkcií) pridá čítanie len vybraných funkcií zo spoločných súborov.
+    """
     kody, bez_kodu = {}, []
-    for cesta in subory:
-        nove, chyby = precitaj_kody(cesta)
+    for cesta, len_funkcie in [(c, None) for c in subory] + list((funkcie or {}).items()):
+        nove, chyby = precitaj_kody(cesta, len_funkcie)
         for kod, texty in nove.items():
             kody.setdefault(kod, set()).update(texty)
         bez_kodu += chyby
@@ -191,9 +221,10 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
     def setUpClass(cls):
         """Prečíta kódy zo zdrojov a šesť katalógov."""
         super().setUpClass()
-        cls.kody, cls.bez_kodu = vsetky_kody()
+        cls.kody, cls.bez_kodu = vsetky_kody(funkcie=FUNKCIE_OBLASTI_3)
         cls.kody_1, _ = vsetky_kody(SUBORY_OBLASTI_1)
         cls.kody_2, _ = vsetky_kody(SUBORY_OBLASTI_2)
+        cls.kody_3, _ = vsetky_kody(SUBORY_OBLASTI_3, FUNKCIE_OBLASTI_3)
         cls.katalogy = {
             jazyk: json.loads(
                 (MESSAGES_DIR / f"{jazyk}.json").read_text(encoding="utf-8")
@@ -202,10 +233,12 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Prvá oblasť má 47 kódov a druhá 41 vlastných; kód tvoria malé písmená, číslice a podčiarkovníky."""
+        """Oblasti majú 47, 41 a 22 kódov a žiadny sa neopakuje; kód tvoria malé písmená, číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 41)
+        self.assertEqual(len(self.kody_3), 22)
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
+        self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
         for kod in self.kody:
             self.assertRegex(kod, TVAR_KODU)
 

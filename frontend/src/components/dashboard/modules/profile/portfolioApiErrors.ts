@@ -5,8 +5,12 @@
  * validácii additívnu mapu `{"codes": {field: [code]}}` popri pôvodnom
  * `{field: [text]}`. Tu sa kód mapuje na preklad v jazyku používateľa;
  * neznámy/chýbajúci kód degraduje na pôvodný BE text (spätná kompatibilita).
+ *
+ * Chyby nahrávania fotiek nesú nový kód `error_code` (nález 385, 3. oblasť), ktorého preklad je v
+ * `apiErrors.<kód>` spolu s ponukami; pri texte s číslom ide aj `error_params`.
  */
 
+import { translateApiErrorCode } from '@/lib/apiErrorTranslation';
 import {
   PORTFOLIO_ITEMS_MAX_COUNT,
   portfolioErrorMessageFromApi,
@@ -75,7 +79,8 @@ export function translatePortfolioApiError(
   error: unknown,
   fallback: string,
 ): string {
-  const code = apiErrorData(error)?.code;
+  const data = apiErrorData(error);
+  const code = data?.code;
   const entry = typeof code === 'string' ? TOP_LEVEL_CODE_KEYS[code] : undefined;
   if (entry) {
     const translated = translateKey(t, entry.key);
@@ -84,6 +89,11 @@ export function translatePortfolioApiError(
         ? translated.replace('{max}', String(entry.max))
         : translated;
     }
+  }
+  // Chyby nahrávania fotiek: preklad podľa `error_code` (a `error_params`), inak text zo servera.
+  if (typeof data?.error === 'string' && data.error.trim() !== '') {
+    const byCode = translateApiErrorCode(data.error_code, data.error_params);
+    if (byCode) return byCode;
   }
   return portfolioErrorMessageFromApi(error, fallback);
 }
