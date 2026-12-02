@@ -49,5 +49,6 @@ def prepare_offer_image_upload(image):
         return ContentFile(image.read(), name=f"{uuid.uuid4().hex}.gif")
 
     raise ValidationError(
-        _("Súbor nie je platný obrázok (neznámy alebo poškodený formát).")
+        _("Súbor nie je platný obrázok (neznámy alebo poškodený formát)."),
+        code="image_invalid_content",
     )

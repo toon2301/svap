@@ -9,10 +9,15 @@ v katalógoch `frontend/messages`):
 - `error_codes` pri chybách polí: `{"rating": ["…"], "error_codes": {"rating": ["review_rating_range"]}}`;
   kódy sú v rovnakom poradí ako texty pri danom poli,
 - obálka validácie pri prihlásení a registrácii (`validation_envelope_response`): `error` s `error_code`, chyby polí v
-  `details` aj `validation_errors` a ich kódy v `error_codes` (chyby bez poľa pod `non_field_errors`).
+  `details` aj `validation_errors` a ich kódy v `error_codes` (chyby bez poľa pod `non_field_errors`),
+- `error_params` pri texte s číslom alebo zoznamom (napr. najväčšia veľkosť fotky): `{"error": "…5MB.", "error_code":
+  "image_too_large", "error_params": {"max_mb": 5}}`; preklad v katalógu má na ich mieste `{max_mb}` a frontend ich dosadí.
+  Text zo servera má hodnoty už dosadené, takže bez prekladu alebo bez parametrov ostáva text zo servera.
 
 Pole `code` sa nepoužíva: spracovateľ výnimiek (`swaply/middleware.py`) pod ním posiela triedu HTTP
-chyby (napr. `VALIDATION_ERROR`). Kód je stabilný identifikátor, preto sa po zverejnení nemení.
+chyby (napr. `VALIDATION_ERROR`). Výnimkou sú staršie odpovede, ktoré ho nesú už dnes (ponuky a portfólio): tie ostávajú
+a nový `error_code` pribúda popri ňom (`moderation_rejected_response`). Kód je stabilný identifikátor, preto sa po
+zverejnení nemení.
 """
 
 from __future__ import annotations
@@ -21,17 +26,24 @@ from collections.abc import Mapping
 
 from django.http import JsonResponse
 from rest_framework.response import Response
+from rest_framework.status import HTTP_400_BAD_REQUEST
 
 ERROR_CODE_KEY = "error_code"
 ERROR_CODES_KEY = "error_codes"
+ERROR_PARAMS_KEY = "error_params"
 
 
-def error_response(text: str, code: str, status: int, **extra) -> Response:
+def error_response(text: str, code: str, status: int, params: Mapping | None = None, **extra) -> Response:
     """Odpoveď `{"error": text, "error_code": code}` so stavom `status`.
 
-    `extra` pridá ďalšie polia vedľa chyby (napr. `verified=False`), ktoré klient už čítal.
+    `params` (napr. `{"max_mb": 5}`) ide ako `error_params`: hodnoty, ktoré frontend dosadí do prekladu na miesta
+    `{max_mb}`; text zo servera ich má dosadené už sám. `extra` pridá ďalšie polia vedľa chyby (napr. `verified=False`),
+    ktoré klient už čítal.
     """
-    return Response({"error": text, ERROR_CODE_KEY: code, **extra}, status=status)
+    payload = {"error": text, ERROR_CODE_KEY: code, **extra}
+    if params:
+        payload[ERROR_PARAMS_KEY] = dict(params)
+    return Response(payload, status=status)
 
 
 def json_error_response(text: str, code: str, status: int, **extra) -> JsonResponse:
@@ -77,6 +89,31 @@ def serializer_errors_response(errors, status: int) -> Response:
     data = dict(errors)
     data[ERROR_CODES_KEY] = error_codes_of(errors)
     return Response(data, status=status)
+
+
+def moderation_rejected_response(error) -> Response:
+    """Odmietnutie fotky moderáciou (`ModerationRejectedError`): text, `error_code` a staršie pole `code`.
+
+    Staršie pole `code` číta okno ponúk (`isImageModerationRejection`) a testy nahrávania fotiek, preto ostáva vedľa
+    nového `error_code`.
+    """
+    return Response(
+        {"error": error.user_message, ERROR_CODE_KEY: error.code, "code": error.code},
+        status=HTTP_400_BAD_REQUEST,
+    )
+
+
+def django_error_response(exc, status: int, default_code: str) -> Response:
+    """Odpoveď z Django `ValidationError` validátora súboru: prvý text a jeho kód (bez kódu `default_code`).
+
+    Namiesto `str(exc)`, ktoré vráti zoznam v hranatých zátvorkách (`['text']`).
+    """
+    messages = list(exc.messages)
+    return error_response(
+        messages[0] if messages else "",
+        getattr(exc, "code", None) or default_code,
+        status,
+    )
 
 
 def error_codes_of(detail):

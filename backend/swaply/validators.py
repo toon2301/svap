@@ -406,7 +406,8 @@ def validate_image_file(value):
         max_mb = 5
     if value.size > max_mb * 1024 * 1024:
         raise ValidationError(
-            f"Obrázok je príliš veľký. Maximálna veľkosť je {max_mb}MB."
+            f"Obrázok je príliš veľký. Maximálna veľkosť je {max_mb}MB.",
+            code="image_too_large",
         )
 
     # Kontrola typu súboru
@@ -423,7 +424,10 @@ def validate_image_file(value):
 
     if ext not in allowed_extensions:
         allowed_list = ", ".join(allowed_extensions)
-        raise ValidationError(f"Neplatný typ súboru. Povolené sú: {allowed_list}.")
+        raise ValidationError(
+            f"Neplatný typ súboru. Povolené sú: {allowed_list}.",
+            code="image_type_not_allowed",
+        )
 
     # Overenie reálneho obsahu (magic bytes) – nestačí prípona ani Content-Type,
     # ktoré sa dajú sfalšovať (napr. spustiteľný súbor premenovaný na .jpg).
@@ -435,7 +439,8 @@ def validate_image_file(value):
     header = read_file_header(value)
     if header is not None and sniff_image_format(header) not in ALLOWED_SNIFFED_FORMATS:
         raise ValidationError(
-            _("Súbor nie je platný obrázok (neznámy alebo poškodený formát).")
+            _("Súbor nie je platný obrázok (neznámy alebo poškodený formát)."),
+            code="image_invalid_content",
         )
 
     # SafeSearch kontrola – len ak je povolená
@@ -475,7 +480,8 @@ def validate_image_file(value):
         logger.warning(f"SafeSearch wrapper error: {e}")
         if not getattr(settings, "SAFESEARCH_FAIL_OPEN", True):
             raise ValidationError(
-                _("Kontrola bezpečnosti obrázka zlyhala, skúste neskôr.")
+                _("Kontrola bezpečnosti obrázka zlyhala, skúste neskôr."),
+                code="image_moderation_failed",
             )
 
     return value

@@ -230,7 +230,7 @@ def check_image_safety(file_obj) -> None:
         if offending:
             logger.info(f"Image rejected by SafeSearch: {offending}")
             raise ValidationError(
-                "Obrázok bol zamietnutý kvôli nevhodnému obsahu.",
+                "Fotka nebola prijatá kvôli nevhodnému obsahu.",
                 code="image_moderation_rejected",
             )
     except ValidationError:
@@ -250,7 +250,7 @@ def check_image_safety(file_obj) -> None:
                 message = f"{message} ({type(e).__name__}: {e})"
             except Exception:
                 pass
-        raise ValidationError(message)
+        raise ValidationError(message, code="image_moderation_failed")
     finally:
         try:
             if position is not None:

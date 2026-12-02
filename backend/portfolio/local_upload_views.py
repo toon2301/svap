@@ -5,6 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from accounts.api_errors import error_response
 from swaply.rate_limiting import api_rate_limit
 
 from .local_upload import (
@@ -41,37 +42,21 @@ def portfolio_image_local_upload_view(request):
         or key != payload.get("key")
         or not is_safe_portfolio_upload_key(key, item_id=item_id)
     ):
-        return Response(
-            {"error": "Neplatny upload."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Neplatný upload.", "upload_invalid", status.HTTP_400_BAD_REQUEST)
 
     if uploaded_file is None or uploaded_file.size <= 0:
-        return Response(
-            {"error": "Neplatny subor."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Neplatný súbor.", "image_invalid_file", status.HTTP_400_BAD_REQUEST)
     if uploaded_file.size > max_image_bytes():
-        return Response(
-            {"error": "Subor je prilis velky."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Súbor je príliš veľký.", "file_too_large", status.HTTP_400_BAD_REQUEST)
     if uploaded_file.size != expected_size:
-        return Response(
-            {"error": "Neplatny subor."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Neplatný súbor.", "image_invalid_file", status.HTTP_400_BAD_REQUEST)
 
     ext = os.path.splitext(key)[1].lower()
     if ext not in allowed_image_extensions():
-        return Response(
-            {"error": "Neplatny typ suboru."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return error_response("Neplatný typ súboru.", "image_invalid_type", status.HTTP_400_BAD_REQUEST)
 
     if not save_local_upload(key, uploaded_file):
-        return Response(
-            {"error": "Nepodarilo sa ulozit upload."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return error_response(
+            "Nepodarilo sa uložiť upload.", "upload_save_failed", status.HTTP_500_INTERNAL_SERVER_ERROR
         )
     return Response(status=status.HTTP_204_NO_CONTENT)
