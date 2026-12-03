@@ -11,6 +11,7 @@ from django.contrib.auth import get_user_model
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import error_response
 from ..models import UserReport
 from ..services.report_validation import (
     description_required_response,
@@ -33,38 +34,44 @@ def user_report_view(request, user_id: int):
     try:
         reported_user = User.objects.get(id=user_id, is_active=True)
     except User.DoesNotExist:
-        return Response(
-            {"error": "Používateľ nebol nájdený"}, status=status.HTTP_404_NOT_FOUND
+        return error_response(
+            "Používateľ nebol nájdený",
+            "user_report_user_not_found",
+            status.HTTP_404_NOT_FOUND,
         )
 
     # Používateľ nemôže nahlásiť sám seba
     if reported_user.id == request.user.id:
-        return Response(
-            {"error": "Nemôžeš nahlásiť sám seba."},
-            status=status.HTTP_403_FORBIDDEN,
+        return error_response(
+            "Nemôžeš nahlásiť sám seba.",
+            "user_report_self",
+            status.HTTP_403_FORBIDDEN,
         )
 
     # Používateľ môže nahlásiť konkrétneho používateľa iba raz
     if UserReport.objects.filter(
         reported_user=reported_user, reported_by=request.user
     ).exists():
-        return Response(
-            {"error": "Tohoto používateľa si už nahlásil."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Tohoto používateľa si už nahlásil.",
+            "user_report_duplicate",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     # Validácia body: reason (povinné), description (nepovinné)
     reason = request.data.get("reason")
     if reason is None or (isinstance(reason, str) and not reason.strip()):
-        return Response(
-            {"error": "Pole reason je povinné a nesmie byť prázdne."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Dôvod je povinný a nesmie byť prázdny.",
+            "user_report_reason_required",
+            status.HTTP_400_BAD_REQUEST,
         )
     reason = reason.strip() if isinstance(reason, str) else str(reason)
     if len(reason) > 100:
-        return Response(
-            {"error": "Dôvod môže mať maximálne 100 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Dôvod môže mať maximálne 100 znakov.",
+            "user_report_reason_too_long",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     description = request.data.get("description", "")
@@ -72,9 +79,10 @@ def user_report_view(request, user_id: int):
         description = ""
     description = description.strip() if isinstance(description, str) else str(description)
     if len(description) > 2000:
-        return Response(
-            {"error": "Popis môže mať maximálne 2000 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Popis môže mať maximálne 2000 znakov.",
+            "user_report_description_too_long",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     if requires_description(reason) and not description:

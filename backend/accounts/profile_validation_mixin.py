@@ -49,7 +49,8 @@ class ProfileValidationMixin:
         """Povoľuje len individual alebo company – bezpečnostná validácia pre produkciu."""
         if value not in (UserType.INDIVIDUAL, UserType.COMPANY):
             raise serializers.ValidationError(
-                "Typ účtu môže byť iba 'individual' alebo 'company'."
+                "Typ účtu môže byť iba osobný alebo firemný.",
+                code="profile_user_type_invalid",
             )
         return value
 
@@ -117,7 +118,8 @@ class ProfileValidationMixin:
             normalized_names["company_name"]
         ):
             raise serializers.ValidationError(
-                {"company_name": "Názov firmy je povinný."}
+                {"company_name": "Názov firmy je povinný."},
+                code="company_name_required",
             )
 
         # Ak sa mení first_name alebo last_name, skontroluj celkovú dĺžku
@@ -140,7 +142,8 @@ class ProfileValidationMixin:
                 raise serializers.ValidationError(
                     {
                         "first_name": "Celé meno (meno a priezvisko) môže mať maximálne 35 znakov vrátane medzier."
-                    }
+                    },
+                    code="full_name_too_long",
                 )
 
         # Limit počtu webov (hlavný web + dodatočné)
@@ -157,7 +160,8 @@ class ProfileValidationMixin:
             raise serializers.ValidationError(
                 {
                     "additional_websites": "Maximálny počet webových odkazov je 5 (hlavný web + dodatočné)."
-                }
+                },
+                code="websites_limit_reached",
             )
 
         # Kategória a podkategória odstránené – ignorujeme prípadné vstupy
@@ -247,7 +251,7 @@ class ProfileValidationMixin:
             value = HtmlSanitizer.sanitize_html(value)
             if len(value.strip()) > 25:
                 raise serializers.ValidationError(
-                    "Lokácia môže mať maximálne 25 znakov"
+                    "Lokácia môže mať maximálne 25 znakov", code="location_too_long"
                 )
             return value.strip()
         return value
@@ -259,7 +263,9 @@ class ProfileValidationMixin:
             value = HtmlSanitizer.sanitize_html(value)
             # Okres je voľné textové pole, ale obmedzíme dĺžku kvôli UI / DB
             if len(value.strip()) > 100:
-                raise serializers.ValidationError("Okres môže mať maximálne 100 znakov")
+                raise serializers.ValidationError(
+                    "Okres môže mať maximálne 100 znakov", code="district_too_long"
+                )
             return value.strip()
         return value
 
@@ -268,7 +274,9 @@ class ProfileValidationMixin:
         if value:
             value = (value or "").strip()
             if len(value) > 25:
-                raise serializers.ValidationError("Profesia môže mať maximálne 25 znakov")
+                raise serializers.ValidationError(
+                    "Profesia môže mať maximálne 25 znakov", code="job_title_too_long"
+                )
             return value
         return value
 
@@ -279,8 +287,12 @@ class ProfileValidationMixin:
             value = value.replace(" ", "").replace(",", "").strip()
             # Dĺžka: povolené 8 až 14 číslic
             if not value.isdigit():
-                raise serializers.ValidationError("IČO môže obsahovať iba číslice")
+                raise serializers.ValidationError(
+                    "IČO môže obsahovať iba číslice", code="ico_not_numeric"
+                )
             if len(value) < 8 or len(value) > 14:
-                raise serializers.ValidationError("IČO musí mať 8 až 14 číslic")
+                raise serializers.ValidationError(
+                    "IČO musí mať 8 až 14 číslic", code="ico_invalid_length"
+                )
             return value
         return value

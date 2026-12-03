@@ -12,7 +12,10 @@ v katalógoch `frontend/messages`):
   `details` aj `validation_errors` a ich kódy v `error_codes` (chyby bez poľa pod `non_field_errors`),
 - `error_params` pri texte s číslom alebo zoznamom (napr. najväčšia veľkosť fotky): `{"error": "…5MB.", "error_code":
   "image_too_large", "error_params": {"max_mb": 5}}`; preklad v katalógu má na ich mieste `{max_mb}` a frontend ich dosadí.
-  Text zo servera má hodnoty už dosadené, takže bez prekladu alebo bez parametrov ostáva text zo servera.
+  Text zo servera má hodnoty už dosadené, takže bez prekladu alebo bez parametrov ostáva text zo servera,
+- `error_field_params` pri chybách polí: to isté pre text chyby poľa, `{"avatar": [{"max_mb": 5}]}`; hodnoty sú v rovnakom
+  poradí ako `error_codes` pri danom poli (`null` pri chybe bez parametrov). Kľúč je v odpovedi len vtedy, keď aspoň
+  jedna chyba parametre má (`validation_envelope_response`).
 
 Pole `code` sa nepoužíva: spracovateľ výnimiek (`swaply/middleware.py`) pod ním posiela triedu HTTP
 chyby (napr. `VALIDATION_ERROR`). Výnimkou sú staršie odpovede, ktoré ho nesú už dnes (ponuky a portfólio): tie ostávajú
@@ -31,6 +34,7 @@ from rest_framework.status import HTTP_400_BAD_REQUEST
 ERROR_CODE_KEY = "error_code"
 ERROR_CODES_KEY = "error_codes"
 ERROR_PARAMS_KEY = "error_params"
+ERROR_FIELD_PARAMS_KEY = "error_field_params"
 
 
 def error_response(text: str, code: str, status: int, params: Mapping | None = None, **extra) -> Response:
@@ -55,18 +59,20 @@ def validation_envelope_response(text: str, code: str, errors, status: int) -> R
     """Obálka chýb validácie pri prihlásení a registrácii.
 
     `error` a `error_code` hovoria o celku, chyby polí ostávajú v `details` aj `validation_errors` (rovnaký obsah, ako
-    doteraz) a ich kódy sú v `error_codes` pod rovnakými poľami (`non_field_errors` pre chyby bez poľa).
+    doteraz) a ich kódy sú v `error_codes` pod rovnakými poľami (`non_field_errors` pre chyby bez poľa). Ak má niektorá
+    chyba poľa parametre pre preklad (fotka avatara), idú v `error_field_params`.
     """
-    return Response(
-        {
-            "error": text,
-            ERROR_CODE_KEY: code,
-            "details": errors,
-            "validation_errors": errors,
-            ERROR_CODES_KEY: error_codes_of(errors),
-        },
-        status=status,
-    )
+    payload = {
+        "error": text,
+        ERROR_CODE_KEY: code,
+        "details": errors,
+        "validation_errors": errors,
+        ERROR_CODES_KEY: error_codes_of(errors),
+    }
+    field_params = field_error_params_of(errors)
+    if field_params:
+        payload[ERROR_FIELD_PARAMS_KEY] = field_params
+    return Response(payload, status=status)
 
 
 def field_error_response(field: str, text: str, code: str, status: int) -> Response:
@@ -119,6 +125,35 @@ def django_error_response(exc, status: int, default_code: str) -> Response:
         status,
         params={key: params[key]} if key and isinstance(params, Mapping) and key in params else None,
     )
+
+
+def _image_error_params(code):
+    """Hodnoty textu chyby fotky pre preklad podľa kódu; rovnaké nastavenia, aké číta `validate_image_file`."""
+    from portfolio.upload_constraints import allowed_image_extensions, max_image_bytes
+
+    if code == "image_too_large":
+        return {"max_mb": max_image_bytes() // (1024 * 1024)}
+    if code == "image_type_not_allowed":
+        return {"allowed": ", ".join(allowed_image_extensions())}
+    return None
+
+
+def field_error_params_of(errors):
+    """Parametre textov chýb polí v tvare `{pole: [parametre alebo None, …]}` v poradí kódov (`error_codes`).
+
+    DRF pri chybe poľa zahodí `params` výnimky validátora, preto sa hodnoty (najväčšia veľkosť fotky, zoznam prípon)
+    dopočítajú podľa kódu zo spoločných nastavení. Pole bez parametrov sa vynechá; bez parametrov je výsledok prázdny.
+    """
+    if not isinstance(errors, Mapping):
+        return {}
+    result = {}
+    for field, items in errors.items():
+        if not isinstance(items, (list, tuple)):
+            continue
+        params = [_image_error_params(getattr(item, "code", None)) for item in items]
+        if any(params):
+            result[field] = params
+    return result
 
 
 def error_codes_of(detail):
