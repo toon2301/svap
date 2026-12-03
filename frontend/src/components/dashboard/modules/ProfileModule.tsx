@@ -21,6 +21,7 @@ import {
 } from './profile/profileTabQuery';
 import { useProfileFreshEntry } from './profile/useProfileFreshEntry';
 import { useProfileActionLock } from './profile/useProfileActionLock';
+import { profileSaveErrorMessage } from './profile/profileSaveError';
 
 /** Hlboká kópia user objektu (1 level, arrays cez spread). */
 function deepCloneUser(u: User): User {
@@ -320,10 +321,7 @@ export default function ProfileModule({
       if (!isActionActive(actionId)) return;
       // Deterministic rollback: restore exact snapshot from before the action.
       onUserUpdate(() => previousUser);
-      const err = e as { response?: { data?: { validation_errors?: Record<string, string[]>; details?: Record<string, string[]> } } };
-      const details = err?.response?.data?.validation_errors ?? err?.response?.data?.details;
-      const firstMsg = details && Object.values(details).flat().find((m): m is string => typeof m === 'string');
-      toast.error(firstMsg || t('profile.saveFailed', 'Nepodarilo sa uložiť.'));
+      toast.error(profileSaveErrorMessage(e, t('profile.saveFailed', 'Nepodarilo sa uložiť.')));
     } finally {
       endAction(actionId);
     }
