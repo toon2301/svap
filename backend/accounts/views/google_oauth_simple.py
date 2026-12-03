@@ -6,9 +6,7 @@ import requests
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.conf import settings
-from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
-from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import get_user_model
@@ -29,6 +27,7 @@ from .google_oauth_helpers import (  # noqa: E402, F401
     _OAUTH_STATE_TTL_SECONDS,
     _clear_oauth_state_cookie,
     _frontend_callback_from_state_cache,
+    _login_error_callback,
     _normalize_frontend_callback,
     _oauth_trace,
     _set_oauth_state_cookie,
@@ -42,6 +41,9 @@ from .google_oauth_helpers import (  # noqa: E402, F401
 def google_login_view(request):
     """
     Jednoduchá Google OAuth login view
+
+    Okno prihlásenia je popup, preto pri zlyhaní štartu nevraciame JSON (v okne by bol surový text), ale
+    presmerujeme na frontendový callback s kódom chyby (`?error=<kód>`), ktorý frontend preloží (nález 395).
     """
     try:
         _oauth_trace(
@@ -60,9 +62,8 @@ def google_login_view(request):
             "your-google-client-id",
         }:
             logger.error("Google OAuth Client ID nie je nastavený v settings")
-            return Response(
-                {"error": "Google OAuth Client ID nie je nastavený"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            return redirect(
+                f"{_login_error_callback(request)}?error=google_credentials_not_configured"
             )
 
         default_frontend_callback = getattr(
@@ -145,20 +146,14 @@ def google_login_view(request):
         except Exception as e:
             _oauth_trace("google_login_state_cookie_failed", error=str(e)[:120])
             logger.error(f"Google login state cookie error: {str(e)}")
-            return Response(
-                {"error": "Chyba pri prihlásení cez Google"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+            return redirect(f"{frontend_callback}?error=oauth_failed")
 
         return response
 
     except Exception as e:
         _oauth_trace("google_login_exception", error=str(e)[:120])
         logger.error(f"Google login view error: {str(e)}")
-        return Response(
-            {"error": "Chyba pri prihlásení cez Google"},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+        return redirect(f"{_login_error_callback(request)}?error=oauth_failed")
 
 
 @api_view(["GET"])
@@ -176,17 +171,24 @@ def google_callback_view(request):
             has_state=bool(request.GET.get("state")),
             host=request.get_host(),
         )
+        default_callback = getattr(
+            settings, "FRONTEND_CALLBACK_URL", "http://localhost:3000/auth/callback/"
+        )
+        oauth_state = request.GET.get("state")
+
         # Získaj authorization code
         code = request.GET.get("code")
         if not code:
             _oauth_trace("google_callback_no_code")
             logger.error("No authorization code received")
-            return redirect("http://localhost:3000/auth/callback/?error=no_code")
-
-        default_callback = getattr(
-            settings, "FRONTEND_CALLBACK_URL", "http://localhost:3000/auth/callback/"
-        )
-        oauth_state = request.GET.get("state")
+            # Najčastejšie používateľ zrušil prihlásenie u Google; okno sa musí vrátiť na skutočný frontendový
+            # callback (nie na pevnú adresu localhost), inak by ho produkcia nikdy nezobrazila.
+            frontend_callback = _frontend_callback_from_state_cache(
+                oauth_state, default_callback
+            )
+            response = redirect(f"{frontend_callback}?error=no_code")
+            _clear_oauth_state_cookie(response, request_path=request.path)
+            return response
 
         # CSRF ochrana: state musí byť prítomný a musí zodpovedať hodnote v cache
         if not oauth_state or not oauth_state.strip():
