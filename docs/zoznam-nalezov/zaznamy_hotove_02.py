@@ -173,8 +173,8 @@ DONE_SINCE_ZAZNAMY = [
               'Chromiu po oprave (mobilné zobrazenie aj počítač, angličtina): všetky miesta ukážu preklad z katalógu, slovenčina '
               'ostáva textom zo servera ako doteraz; mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone; celý Jest '
               'prešiel (811 sád a 13 603 testov). POČÍTANIE PODĽA R102: v audite som počítal príčiny chýb (päť: dve opravené týmto '
-              'nálezom a tri len evidované: 405, 406 a 407), nie jedenásť dvojíc pole a kód; ak by majiteľ počítal miesta, limit piatich chýb by bol '
-              'prekročený, a vtedy sa oprava dá vrátiť: je v samostatnom commite `ffb86314`. Dopad na E2E: žiadny (v `frontend/e2e` '
+              'nálezom a tri len evidované: 405, 406 a 407), nie jedenásť dvojíc pole a kód. Majiteľ schválil počítanie podľa príčin aj ponechanie opravy 404.'
+              ' Dopad na E2E: žiadny (v `frontend/e2e` '
               'nie je test, ktorý by overoval hlášky polí Web, LinkedIn alebo Kontaktný email).'),
 ]
 

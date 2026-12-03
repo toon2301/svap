@@ -314,7 +314,7 @@ DECISIONS_ZAZNAMY = [
          kedy='Pred opravou nálezu 403 (mobilné okno Meno pri úprave profilu); majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402. '
               'Kód okna sa dovtedy nemení.',
          odpoved='Majiteľ 3. 12. 2026: možnosť A. Meno s jedným písmenom odmietnuť okamžite a zobraziť chybovú hlášku na mobile aj na '
-                'počítači.',
+                'počítači. Spresnenie po kontrole K74: najmenej dva znaky platia aj pre názov firmy na mobile, počítači a serveri.',
          datum='3. 12. 2026'),
     dict(id='R101', tema='Nález 400: okná Web a LinkedIn pri chybe uloženia nič neukážu (oprava len týchto dvoch okien)',
          otazka='Rozbor zapojenia okien profilu na mobile (agent, 3. 12. 2026, skúšobný test so zapojením ako v produkcii na `main` '
@@ -339,7 +339,8 @@ DECISIONS_ZAZNAMY = [
          kedy='Pred začiatkom K74.',
          odpoved='Majiteľ 3. 12. 2026: K74 variant 1, menšia opravná dávka vrátane auditu K72 a K73. Ak audit objaví viac ako päť chýb, '
                 'evidovať všetky (limit piatich nových nálezov na dávku z `POSTUP.md`, časť 6, sa pre audit neuplatní), ale bez '
-                'schválenia majiteľa ich neopravovať.',
+                'schválenia majiteľa ich neopravovať. Majiteľ po kontrole K74 schválil ponechanie opravy 404. Limit sa počíta podľa '
+                'samostatných príčin; tá istá chyba na viacerých miestach sa počíta raz.',
          datum='3. 12. 2026'),
     dict(id='R103', tema='Kontrola po sebe (sedem bodov) v POSTUP.md pre oboch agentov',
          otazka='Doplniť do `POSTUP.md` oddiel „Kontrola po sebe“ so siedmimi bodmi: (1) cesta používateľa pred kódom (odkiaľ sa kód v '

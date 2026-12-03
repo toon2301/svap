@@ -22,6 +22,12 @@ Dávka vznikla aj preto, že K72 som overoval testami a nie tým, čo vidí pou�
 | 6. Vlastný diff ako cudzí | Diff kódu (14 súborov frontendu, 1 297 pridaných a 29 odstránených riadkov) som prečítal pred odovzdaním: bez nového nálezu okrem 405. Diff dokumentov som prečítal pred odoslaním vetvy. | čítanie diffu |
 | 7. Označenie spôsobu overenia | Pri každom nálezu v zozname je uvedené, či je tvrdenie z prehliadača, z testu so zapojením, alebo len z čítania kódu (napríklad nález 407 je len čítanie kódu). | táto tabuľka a záznamy nálezov |
 
+### Doplnenie po kontrole PR #358
+
+Majiteľ potvrdil minimum dvoch znakov aj pre názov firmy. Pri registrácii, zmene typu na firmu a zápise názvu ho overuje server. Starý uložený názov sa hromadne nemení. Pri úprave ďalších webových adries rozhranie označí príliš dlhú položku. Pri chybe zo servera použije text a kód z rovnakého indexu odoslaného zoznamu. Bez kódu použije text chyby danej položky.
+
+Overenie doplnenia: 87 cielených testov backendu na SQLite, 350 cielených testov Jest a kontrola TypeScriptu prešli. Test registračného API aj profilu overil odmietnutie jednoznakového názvu. Profilové API uložilo „AB“ a pri dlhom druhom odkaze vrátilo chybu aj kód pod indexom 1. V samostatne vykreslených komponentoch so skutočným poskytovateľom jazyka prešli kontroly firmy a ďalšieho webu v Chromiu pri šírkach 390 a 1280 px, po slovensky aj anglicky.
+
 ## Nález 403: meno s jedným písmenom (R100, možnosť A)
 
 **Príčina.** Okno Meno na mobile (`NameModal.tsx`, vetva `onEditableUserUpdate`) zapísalo meno len do konceptu a zavrelo okno bez overenia; server meno odmietne (kód `name_too_short`) až pri záverečnom uložení. Na počítači pole mena (`FullNameField.tsx`) tiež nič neoverilo. Pôvodný opis nálezu („na počítači sa meno posiela na server pri opustení poľa“) nebol presný: v Chromiu som zmeral 0 požiadaviek PATCH pri opustení poľa (`handleFullNameBlur` v `useProfileEditFormDesktop.ts` sa volá, ale na server nič nepošle; príčinu som ladením nepotvrdil, podľa čítania kódu porovnáva hodnoty z vykreslenia pred zmenou). Zápis nálezu 403 je opravený.
@@ -84,7 +90,7 @@ Audit som robil v Chromiu proti lokálnemu skutočnému backendu (mobilné zobra
 | Skutočné zrušenie na obrazovke súhlasu Google | `useGoogleLogin.ts`, `app/auth/callback/page.tsx` | neoverené (chýba účet Google); nálezy 395 a 399 sú overené testami a stránkou návratu | neoverené |
 | Oznámenie (toast) na mobile pri chybe v celoobrazovkovom okne | `components/providers.tsx` (riadky 71 až 84) | oznámenie prekrýva hlavičku okna s tlačidlami ← a ✓ asi 4 sekundy (nález 405, rozhodnutie R104) | prehliadač (Chromium; nie skutočný iPhone) |
 
-**Počítanie chýb podľa R102.** Majiteľ povolil opraviť najviac päť chýb; ak ich je viac, evidujú sa všetky a neopravujú sa bez schválenia. Počítal som **príčiny**: (1) všeobecný kód `invalid` pri adresách a e-maile, (2) všeobecný kód `max_length` pri adresách (oba opravené v nálezu 404 jednou funkciou), (3) toast prekrýva hlavičku okien (405), (4) zmazanie účtu ukáže každé 403 ako „Nesprávne heslo“ (406) a (5) prepínače kontaktu a profesie nič neukážu (407). To je päť; opravené sú dve (404), tri sú len evidované. Ak by majiteľ počítal **miesta** (jedenásť dvojíc pole a kód: päť pre `invalid` a šesť pre `max_length`), limit piatich by bol prekročený; oprava 404 je v samostatnom commite `ffb86314`, takže sa dá vrátiť bez dopadu na ostatné.
+**Počítanie chýb podľa R102.** Majiteľ povolil opraviť najviac päť chýb; ak ich je viac, evidujú sa všetky a neopravujú sa bez schválenia. Počítal som **príčiny**: (1) všeobecný kód `invalid` pri adresách a e-maile, (2) všeobecný kód `max_length` pri adresách (oba opravené v nálezu 404 jednou funkciou), (3) toast prekrýva hlavičku okien (405), (4) zmazanie účtu ukáže každé 403 ako „Nesprávne heslo“ (406) a (5) prepínače kontaktu a profesie nič neukážu (407). To je päť; opravené sú dve (404), tri sú len evidované. Majiteľ 3. 12. 2026 schválil ponechanie opravy 404 a potvrdil počítanie podľa samostatných príčin. Rovnaká chyba na viacerých miestach sa počíta raz.
 
 ## Nové nálezy z auditu a rozhodnutie R104
 
