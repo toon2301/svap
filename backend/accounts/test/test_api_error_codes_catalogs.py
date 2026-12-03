@@ -124,12 +124,11 @@ EXTERNE_KODY = {
     "password_too_similar": ("sonda@example.com", {"username": "sonda", "email": "sonda@example.com"}),
 }
 # Google prihlásenie (nález 395): chyby nejdú v JSON, ale ako `?error=<kód>` v presmerovaní okna na frontendový callback.
-# Kódy sa čítajú z f-reťazcov súboru; zoznam, ktorý pozná frontend, je v `googleOAuthErrors.ts`.
+# Kódy sa čítajú z volaní _with_oauth_error; zoznam, ktorý pozná frontend, je v `googleOAuthErrors.ts`.
 SUBOR_GOOGLE_PRIHLASENIA = "accounts/views/google_oauth_simple.py"
 ZOZNAM_GOOGLE_VO_FRONTENDE = (
     BACKEND_DIR.parent / "frontend" / "src" / "lib" / "googleOAuthErrors.ts"
 )
-PRESMEROVANIE_CHYBY = re.compile(r"\?error=([a-z][a-z0-9_]*)")
 
 
 def _text_alebo_none(uzol):
@@ -227,15 +226,14 @@ def precitaj_kody(cesta, len_funkcie=None):
 
 
 def precitaj_kody_presmerovania(cesta=SUBOR_GOOGLE_PRIHLASENIA):
-    """Kódy z `?error=<kód>` v f-reťazcoch súboru: chyby, ktoré sa neposielajú v JSON, ale presmerovaním okna."""
+    """Kódy odovzdané do _with_oauth_error pri presmerovaní okna."""
     strom = ast.parse((BACKEND_DIR / cesta).read_text(encoding="utf-8"))
     kody = set()
     for uzol in ast.walk(strom):
-        if not isinstance(uzol, ast.JoinedStr):
-            continue
-        for cast in uzol.values:
-            if isinstance(cast, ast.Constant) and isinstance(cast.value, str):
-                kody.update(PRESMEROVANIE_CHYBY.findall(cast.value))
+        if isinstance(uzol, ast.Call) and isinstance(uzol.func, ast.Name) and uzol.func.id == "_with_oauth_error":
+            kod = _text_alebo_none(uzol.args[1])
+            assert kod, f"{cesta}:{uzol.lineno}: chýba textový kód presmerovania"
+            kody.add(kod)
     return kody
 
 
