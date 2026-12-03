@@ -13,8 +13,8 @@ nečitateľnej fotky; bez `code` ide o predvolený kód moderácie). Potom over�
 - v prečítaných súboroch nezostala chyba bez kódu (`Response({"error": …})`, `ValidationError` bez `code`),
   okrem výnimiek zapísaných nižšie aj s dôvodom.
 
-Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_4` a podobne. Zo súborov, ktoré slúžia viacerým
-oblastiam (`swaply/validators.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`).
+Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_5` a podobne. Zo súborov, ktoré slúžia viacerým
+oblastiam (`swaply/validators.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`, `FUNKCIE_OBLASTI_4`).
 """
 
 import ast
@@ -65,16 +65,33 @@ SUBORY_OBLASTI_3 = (
 )
 # Zo súborov spoločných pre viac oblastí sa pre oblasť 3 berú len tieto funkcie (celý súbor patrí do oblasti 2).
 FUNKCIE_OBLASTI_3 = {"swaply/validators.py": {"validate_image_file"}}
-SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3
+# Oblasť 4: uloženie profilu (validácie polí a odpoveď s chybami), zmazanie účtu a nahlásenie používateľa. Fotky avatara
+# patria do oblasti 3, texty bez kódu v konceptoch (`save_draft_view` a ďalšie) sú vo `VYNECHANE_FUNKCIE`.
+SUBORY_OBLASTI_4 = (
+    "accounts/profile_validation_mixin.py",
+    "accounts/views/profile.py",
+    "accounts/views/account_deletion.py",
+    "accounts/views/user_reports.py",
+)
+# Validátory mena, telefónu, odkazov sociálnych sietí a bio z `swaply/validators.py` patria do oblasti 4.
+FUNKCIE_OBLASTI_4 = {
+    "swaply/validators.py": {"validate_name", "validate_phone", "validate_url", "validate_bio"}
+}
+# Funkcie zo spoločných súborov, ktoré sa čítajú napriek `VYNECHANE_FUNKCIE` (zlúčené oblasti 3 a 4).
+FUNKCIE_OBLASTI = {
+    cesta: FUNKCIE_OBLASTI_3.get(cesta, set()) | FUNKCIE_OBLASTI_4.get(cesta, set())
+    for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
+}
+SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4
 TVAR_KODU = re.compile(r"^[a-z][a-z0-9_]*$")
 
 # Funkcie, ktorých chyby patria do inej oblasti alebo nie sú pre používateľa: zámerne bez kódu v tejto oblasti.
 VYNECHANE_FUNKCIE = {
     # Hlavná kontrola ping slúži aplikácii na overenie prihlásenia a používateľ jej text nevidí.
     "accounts/views/auth.py": {"ping_view"},
-    # Validátory profilu a vstupov patria do ďalších oblastí nálezu 385 (profil); `validate_image_file` patrí do
-    # oblasti 3 (`FUNKCIE_OBLASTI_3`); `PasswordValidator.validate_password` nikto nevolá (heslá kontroluje Django
-    # cez `AUTH_PASSWORD_VALIDATORS`).
+    # Validátory mena, telefónu, odkazov a bio patria do oblasti 4 (`FUNKCIE_OBLASTI_4`), `validate_image_file` do oblasti 3
+    # (`FUNKCIE_OBLASTI_3`). `PasswordValidator.validate_password` a `SecurityValidator.validate_input_safety` nikto
+    # nevolá (heslá kontroluje Django cez `AUTH_PASSWORD_VALIDATORS`, profil sanitizuje HTML cez bleach).
     "swaply/validators.py": {
         "validate_password",
         "validate_name",
@@ -84,6 +101,8 @@ VYNECHANE_FUNKCIE = {
         "validate_input_safety",
         "validate_image_file",
     },
+    # Koncepty údajov (`/auth/draft/…`) frontend nevolá a ich texty používateľ nikdy nevidí.
+    "accounts/views/profile.py": {"save_draft_view", "get_draft_view", "clear_draft_view"},
 }
 # Texty, ktoré ostávajú bez kódu, kým majiteľ nerozhodne o dvojfázovom overení (R12, nález 235).
 VYNECHANE_TEXTY = {
@@ -221,10 +240,11 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
     def setUpClass(cls):
         """Prečíta kódy zo zdrojov a šesť katalógov."""
         super().setUpClass()
-        cls.kody, cls.bez_kodu = vsetky_kody(funkcie=FUNKCIE_OBLASTI_3)
+        cls.kody, cls.bez_kodu = vsetky_kody(funkcie=FUNKCIE_OBLASTI)
         cls.kody_1, _ = vsetky_kody(SUBORY_OBLASTI_1)
         cls.kody_2, _ = vsetky_kody(SUBORY_OBLASTI_2)
         cls.kody_3, _ = vsetky_kody(SUBORY_OBLASTI_3, FUNKCIE_OBLASTI_3)
+        cls.kody_4, _ = vsetky_kody(SUBORY_OBLASTI_4, FUNKCIE_OBLASTI_4)
         cls.katalogy = {
             jazyk: json.loads(
                 (MESSAGES_DIR / f"{jazyk}.json").read_text(encoding="utf-8")
@@ -233,12 +253,19 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 41 a 22 kódov a žiadny sa neopakuje; kód tvoria malé písmená, číslice a podčiarkovníky."""
+        """Oblasti majú 47, 41, 22 a 31 kódov a opakujú sa len tri kódy oblasti 4 s oblasťou 2; kód tvoria malé písmená,
+        číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 41)
         self.assertEqual(len(self.kody_3), 22)
+        self.assertEqual(len(self.kody_4), 31)
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
+        # Profil používa obálku chýb `invalid_data` z prihlásenia a kódy odkazov z `normalize_url` (oblasť 2).
+        self.assertEqual(
+            set(self.kody_4) & set(self.kody_2), {"invalid_data", "url_scheme_required", "url_too_long"}
+        )
+        self.assertEqual(set(self.kody_4) & (set(self.kody_1) | set(self.kody_3)), set())
         for kod in self.kody:
             self.assertRegex(kod, TVAR_KODU)
 
