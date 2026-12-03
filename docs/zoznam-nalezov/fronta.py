@@ -125,18 +125,6 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='403', davka='K74',
-         co='Meno s jedným písmenom sa odmietne hneď s hláškou `apiErrors.name_too_short` na mobile (okno Meno) aj na počítači '
-            '(pole mena pri opustení); na počítači sa pri odmietnutí zo servera ukáže hláška namiesto tichého návratu pôvodného '
-            'mena (R100, možnosť A).',
-         preco='JASNÉ (R100 zodpovedané 3. 12. 2026: možnosť A, mobil aj počítač; K74 variant 1 podľa R102; kontrola v mobilnom '
-               'zobrazení aj v zobrazení pre počítač v Chromiu a testom so skutočným jazykom).'),
-    dict(n='400', davka='K74',
-         co='Okná Web a LinkedIn (mobil) ukážu pri chybe uloženia preložený toast ako okno Kontaktný email; ostatné okná '
-            '(Instagram, Facebook, YouTube, Profesia, WhatsApp) sa nemenia, lebo v produkcii ukladajú len koncept alebo sa '
-            'nevykresľujú (R101).',
-         preco='JASNÉ (R101 zodpovedané 3. 12. 2026: oprava podľa návrhu; zapojenie overené skúšobným testom ako v produkcii; oprava '
-               'používa existujúci toast a pomocníka z K72, nemení vzhľad).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
@@ -220,4 +208,16 @@ FRONTA = [
                'majiteľa o zámere, R93: opýtať sa, keď príde rad; PO, nízky dopad, S).',
          caka=('majiteľ', 'rozhodnutie: ako sa má správať opätovné odoslanie verifikácie pri neexistujúcom emaile (možnosti A, B a C v texte '
                    'nálezu)')),
+    dict(n='405', davka='po K74',
+         co='Oznámenie na mobile neprekrýva hlavičku celoobrazovkových okien (podľa odpovede na R104).',
+         preco='NEJASNÉ (vzhľad podľa R49: čaká na odpoveď majiteľa na R104; kód sa nemení).',
+         caka=('majiteľ', 'odpoveď na rozhodnutie R104 (oznámenie na mobile prekrýva hlavičku okien)')),
+    dict(n='406', davka='po K74',
+         co='Zmazanie účtu: hláška „Nesprávne heslo“ len pri kóde `account_password_wrong`, pri inom 403 všeobecná chyba zmazania '
+            '(malá oprava v `DeleteAccountSection.tsx` a test so skutočným jazykom).',
+         preco='JASNÉ (okrajový prípad, dopad nízky; po K74 a po rozhodnutí o poradí; netýka sa vzhľadu).'),
+    dict(n='407', davka='po K74',
+         co='Prepínače viditeľnosti kontaktu a profesie (mobil) ukážu oznámenie pri chybe uloženia ako prepínač IČO (malá oprava v '
+            '`ProfileEditFields.tsx` a test so skutočným jazykom).',
+         preco='JASNÉ (okrajový prípad, dopad nízky; netýka sa vzhľadu; po K74 a po rozhodnutí o poradí).'),
 ]
