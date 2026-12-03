@@ -4927,6 +4927,14 @@
     "user_report_duplicate": "Ezt a felhasználót már jelentetted.",
     "user_report_reason_required": "Az ok megadása kötelező, és nem lehet üres.",
     "user_report_reason_too_long": "Az ok legfeljebb 100 karakter lehet.",
-    "user_report_description_too_long": "A leírás legfeljebb 2000 karakter lehet."
+    "user_report_description_too_long": "A leírás legfeljebb 2000 karakter lehet.",
+    "no_code": "A Google-bejelentkezést megszakítottad, vagy nem fejeződött be. Próbáld újra.",
+    "invalid_state": "A Google-bejelentkezés lejárt, vagy nem sikerült ellenőrizni. Próbáld újra.",
+    "google_credentials_not_configured": "A Google-bejelentkezés jelenleg nem érhető el. Próbáld újra később.",
+    "token_exchange_failed": "A Google-bejelentkezést nem sikerült befejezni. Próbáld újra.",
+    "no_access_token": "A Google-bejelentkezést nem sikerült befejezni. Próbáld újra.",
+    "user_info_failed": "Nem sikerült betölteni az adataidat a Google-fiókodból. Próbáld újra.",
+    "no_email": "A Google-fiókodból nem sikerült e-mail-címet lekérni, ezért a bejelentkezés nem fejezhető be. Próbálj meg másik Google-fiókot.",
+    "oauth_failed": "A Google-bejelentkezést nem sikerült befejezni. Próbáld újra."
   }
 }

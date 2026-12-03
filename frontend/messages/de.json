@@ -4927,6 +4927,14 @@
     "user_report_duplicate": "Du hast diesen Benutzer bereits gemeldet.",
     "user_report_reason_required": "Ein Grund ist erforderlich und darf nicht leer sein.",
     "user_report_reason_too_long": "Der Grund darf höchstens 100 Zeichen lang sein.",
-    "user_report_description_too_long": "Die Beschreibung darf höchstens 2000 Zeichen lang sein."
+    "user_report_description_too_long": "Die Beschreibung darf höchstens 2000 Zeichen lang sein.",
+    "no_code": "Die Google-Anmeldung wurde abgebrochen oder nicht abgeschlossen. Bitte versuche es erneut.",
+    "invalid_state": "Die Google-Anmeldung ist abgelaufen oder konnte nicht überprüft werden. Bitte versuche es erneut.",
+    "google_credentials_not_configured": "Die Anmeldung mit Google ist derzeit nicht verfügbar. Bitte versuche es später erneut.",
+    "token_exchange_failed": "Die Google-Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+    "no_access_token": "Die Google-Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+    "user_info_failed": "Deine Daten konnten nicht aus deinem Google-Konto geladen werden. Bitte versuche es erneut.",
+    "no_email": "Von deinem Google-Konto konnte keine E-Mail-Adresse abgerufen werden, daher kann die Anmeldung nicht abgeschlossen werden. Bitte versuche es mit einem anderen Google-Konto.",
+    "oauth_failed": "Die Google-Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut."
   }
 }

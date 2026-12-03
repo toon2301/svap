@@ -4927,6 +4927,14 @@
     "user_report_duplicate": "Ten użytkownik został już przez Ciebie zgłoszony.",
     "user_report_reason_required": "Powód jest wymagany i nie może być pusty.",
     "user_report_reason_too_long": "Powód może mieć maksymalnie 100 znaków.",
-    "user_report_description_too_long": "Opis może mieć maksymalnie 2000 znaków."
+    "user_report_description_too_long": "Opis może mieć maksymalnie 2000 znaków.",
+    "no_code": "Logowanie przez Google zostało anulowane lub nie zostało dokończone. Spróbuj ponownie.",
+    "invalid_state": "Logowanie przez Google wygasło lub nie udało się go zweryfikować. Spróbuj ponownie.",
+    "google_credentials_not_configured": "Logowanie przez Google jest teraz niedostępne. Spróbuj ponownie później.",
+    "token_exchange_failed": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie.",
+    "no_access_token": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie.",
+    "user_info_failed": "Nie udało się pobrać danych z Twojego konta Google. Spróbuj ponownie.",
+    "no_email": "Nie udało się uzyskać adresu e-mail z Twojego konta Google, dlatego nie można dokończyć logowania. Spróbuj użyć innego konta Google.",
+    "oauth_failed": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie."
   }
 }

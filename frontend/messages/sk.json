@@ -4927,6 +4927,14 @@
     "user_report_duplicate": "Tohoto používateľa si už nahlásil.",
     "user_report_reason_required": "Dôvod je povinný a nesmie byť prázdny.",
     "user_report_reason_too_long": "Dôvod môže mať maximálne 100 znakov.",
-    "user_report_description_too_long": "Popis môže mať maximálne 2000 znakov."
+    "user_report_description_too_long": "Popis môže mať maximálne 2000 znakov.",
+    "no_code": "Prihlásenie cez Google bolo zrušené alebo sa nedokončilo. Skúste to prosím znova.",
+    "invalid_state": "Prihlásenie cez Google vypršalo alebo sa ho nepodarilo overiť. Skúste to prosím znova.",
+    "google_credentials_not_configured": "Prihlásenie cez Google momentálne nie je dostupné. Skúste to prosím neskôr.",
+    "token_exchange_failed": "Google prihlásenie sa nepodarilo dokončiť. Skúste to prosím znova.",
+    "no_access_token": "Google prihlásenie sa nepodarilo dokončiť. Skúste to prosím znova.",
+    "user_info_failed": "Z vášho Google účtu sa nepodarilo načítať údaje. Skúste to prosím znova.",
+    "no_email": "Z vášho Google účtu sa nepodarilo získať emailovú adresu, preto sa prihlásenie nedá dokončiť. Skúste iný účet Google.",
+    "oauth_failed": "Google prihlásenie sa nepodarilo dokončiť. Skúste to prosím znova."
   }
 }

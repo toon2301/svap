@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { googleOAuthErrorMessage } from '@/lib/googleOAuthErrors';
 import { logClientDebug, logClientError } from '@/utils/clientLogging';
 
 /** Show the provider result and send one attempt-scoped completion message to the opener. */
@@ -68,9 +69,11 @@ function OAuthCallbackContent() {
       if (error) {
         trace('oauth_callback_error_param', { hasError: true });
         logClientError('OAuth callback returned an error');
-        setError(`${t('auth.oauthLoginFailed')}: ${error}`);
+        // Hodnota z adresy sa nikdy nevypíše surová: známy kód sa preloží, inak ostane všeobecný text (nález 395).
+        const message = googleOAuthErrorMessage(error, t);
+        setError(message);
         setStatus('error');
-        
+
         // Pošli error správu do parent okna
         if (window.opener) {
           trace('oauth_callback_postmessage_error');
@@ -78,7 +81,7 @@ function OAuthCallbackContent() {
           window.opener.postMessage({
             type: 'OAUTH_ERROR',
             nonce: oauthNonce,
-            error: `${t('auth.oauthLoginFailed')}: ${error}`
+            error: message
           }, window.location.origin);
         }
         

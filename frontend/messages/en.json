@@ -4927,6 +4927,14 @@
     "user_report_duplicate": "You have already reported this user.",
     "user_report_reason_required": "A reason is required and can't be empty.",
     "user_report_reason_too_long": "The reason can be at most 100 characters long.",
-    "user_report_description_too_long": "The description can be at most 2000 characters long."
+    "user_report_description_too_long": "The description can be at most 2000 characters long.",
+    "no_code": "Google login was cancelled or not completed. Please try again.",
+    "invalid_state": "Your Google login expired or could not be verified. Please try again.",
+    "google_credentials_not_configured": "Logging in with Google isn't available right now. Please try again later.",
+    "token_exchange_failed": "Google login could not be completed. Please try again.",
+    "no_access_token": "Google login could not be completed. Please try again.",
+    "user_info_failed": "We couldn't load your details from your Google account. Please try again.",
+    "no_email": "We couldn't get an email address from your Google account, so the login can't be completed. Please try a different Google account.",
+    "oauth_failed": "Google login could not be completed. Please try again."
   }
 }
