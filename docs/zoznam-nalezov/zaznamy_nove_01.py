@@ -159,7 +159,17 @@ NEW_ITEMS_ZAZNAMY = [
               '`portfolio/views.py` a `serializers.py`, nahlasovanie fotiek v `photo_reports.py`), hlášky 2FA po rozhodnutí R12, '
               'preklad textov obmedzenia počtu požiadaviek (429) a predvolené hlášky DRF (`required`, `blank`, `max_length`, '
               '`invalid`, `invalid_choice`, `invalid_image`); drafty profilu (`profile_drafts`) ostali zámerne bez kódu, lebo ich '
-              'používateľ neuvidí.',
+              'používateľ neuvidí.'
+              ' RUČNÝ TEST K72 (4. oblasť a Google, krok 21) neprešiel (majiteľ, 3. 12. 2026): v 4. oblasti kvôli nálezu 402 '
+              '(záverečné uloženie profilu ukázalo slovenskú hlášku) a nálezu 403 (jedno písmeno v mene na mobile), pri Google '
+              'kvôli nálezu 401. Doplnok 3. 12. 2026 (K73, agent): SÚHRNNÉ ULOŽENIE PROFILU (položka (3) rozhodnutia R99) je '
+              'OPRAVENÉ nálezom 402 (commit `d73733fc`, karta `karty/K73_opravy_po_rucnom_teste_K72.md`): nový súbor '
+              '`profile/profileSaveError.ts` a minimálna úprava `ProfileModule.tsx` (563 → 561 riadkov; výnimka z pravidla 500 '
+              'riadkov len pre záverečné uloženie, majiteľ 3. 12. 2026, R99 možnosť A); prvá chyba prvého poľa sa ukáže v jazyku '
+              'rozhrania podľa `error_codes`. Chyby fotky profilu (položky (1) a (2) rozhodnutia R99: nahratie a odstránenie fotky '
+              'v `ProfileModule.tsx`) ostávajú po slovensky bez výnimky a nález 385 ich eviduje ako zvyšok; majiteľ sa opýta, keď '
+              'príde rad na ne (R93). ZVYŠOK sa po K73 zmenšil len o súhrnné uloženie profilu, ostatné položky zvyšku z doplnku K72 '
+              'platia.',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
     dict(n=391, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='opätovné odoslanie verifikačného emailu prezrádza, či je email zaregistrovaný a overený (odpoveď 400 alebo 200); '
@@ -206,57 +216,6 @@ NEW_ITEMS_ZAZNAMY = [
               'všeobecným textom ako `BioModal.tsx`; ku každému oknu test chyby servera (slovenčina aj angličtina). Súvisí: 385 (4. '
               'oblasť). Odhad: nízky · S.',
          dec=None, src='agent, čítanie kódu pri práci na 4. oblasti nálezu 385 (K72, 3. 12. 2026)'),
-    dict(n=401, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
-         kratko='stránka návratu z Google ukáže chybu prihlásenia po slovensky aj pri angličtine: text sa vypočíta pri prvom '
-                'vykreslení, kým je jazyk ešte slovenský, a ten istý text dostane aj otváracie okno',
-         what='Ručný test K72 (majiteľ, 3. 12. 2026, počítač aj mobil, rozhranie v angličtine, šesť z deviatich neúspešných kontrol): '
-              '`/auth/callback?error=no_code` ukáže nadpis a tlačidlo po anglicky, ale text chyby po slovensky; '
-              '`?error=invalid_state` ukáže všeobecné „OAuth prihlásenie zlyhalo“ namiesto očakávanej vety „Your Google login expired '
-              'or could not be verified. Please try again.“; neznámy kód ukáže všeobecný text po slovensky namiesto angličtiny. '
-              '`frontend/src/app/auth/callback/page.tsx:73` vypočíta text `googleOAuthErrorMessage(error, t)` v jednorazovom efekte '
-              '(`handledRef`, riadky 42 až 46; závislosti `[searchParams, theme, t]` na riadku 124), uloží ho do stavu a pošle '
-              'otváraciemu oknu (`postMessage`, riadok 82). `LanguageProvider` začína v slovenčine (`LanguageContext.tsx:96`) a '
-              'uložený jazyk číta až v neskoršom efekte (riadok 114); efekt potomka sa spustí pred efektom rodiča, takže `t` je pri '
-              'prvom a jedinom spracovaní slovenské: nadpis a tlačidlo (počítajú sa pri každom vykreslení) sa prepnú na angličtinu, '
-              'hotový text chyby ostane po slovensky. Otváracie okno ukáže ten istý text (`useGoogleLogin.ts:245`). Testy K72 to '
-              'nezachytili, lebo `jest.setup.js:39` nahrádza `LanguageContext` pevnou slovenčinou. DÔKAZ: ručný test majiteľa a '
-              'čítanie kódu; v prehliadači agentom neskúšané. NEVYSVETLENÉ: prečo pri `invalid_state` ukáže stránka všeobecný text a '
-              'nie konkrétnu slovenskú vetu: podľa kódu aj podľa testu s pevnou slovenčinou má ukázať konkrétnu vetu „Prihlásenie cez '
-              'Google vypršalo alebo sa ho nepodarilo overiť. Skúste to prosím znova.“ (majiteľ použil adresu '
-              '`/auth/callback?error=invalid_state`).',
-         note='JASNÉ. Zaradenie PRED NASADENÍM, dopad stredný: viditeľná chyba v jazyku rozhrania po neprešlom ručnom teste K72 '
-              '(opravná dávka). Rozhodnutie majiteľa nie je potrebné: vzhľad sa nemení (R49 sa nedotýka), mení sa len to, kedy sa '
-              'text zostaví. NÁVRH: stránka si zapamätá kód chyby (nie hotový text) a text zostaví pri každom vykreslení z aktuálneho '
-              '`t`; otváracie okno dostane popri `error` aj `error_code` a text preloží vo vlastnom jazyku (pole `error` ostáva, '
-              'takže správy bez `error_code`, napríklad z E2E pomocníka `googleLoginAudit.ts`, sa čítajú ako doteraz); nový súbor '
-              'testov so skutočným `LanguageProvider` (bez globálneho pevného jazyka) pre každý kód a pre neznámy kód v slovenčine aj '
-              'angličtine, vrátane adresy `?error=invalid_state`; ak sa všeobecný text pri `invalid_state` ukáže aj tam, nájde sa '
-              'jeho príčina v tom istom nálezi. Súvisí: 395 a 399 (K72), 385. Dopad na E2E: žiadny očakávaný (potvrdí Codex). Odhad: '
-              'stredný · S.',
-         dec=None, src='ručný test majiteľa po K72 (3. 12. 2026)'),
-    dict(n=402, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
-         kratko='záverečné uloženie profilu (`ProfileModule.tsx`) ukáže chybu servera po slovensky aj pri angličtine (telefón „12345“); '
-                'okná profilu v úprave server nevolajú, takže preklad z K72 sa pri nich nepoužije',
-         what='Ručný test K72 (majiteľ, 3. 12. 2026, počítač aj mobil, angličtina, dve z deviatich neúspešných kontrol): telefón '
-              '„12345“ ukáže slovenskú hlášku „Zadajte platné telefónne číslo“ namiesto „Enter a valid phone number“. Formulár úpravy '
-              'profilu sa ukáže len s `onEditableUserUpdate` (`ProfileMobileView.tsx:173`, `ProfileDesktopView.tsx:109`), a vtedy '
-              'okná a polia server nevolajú, len menia koncept (`ContactModal.tsx:31` a `NameModal.tsx:66`: vetva `if '
-              '(onEditableUserUpdate)`; `useProfileEditFormDesktop.ts:183`, `handlePhoneSave`). Priame vetvy okien s prekladom z K72 '
-              '(`firstTranslatedFieldMessage`) sa z obrazovky preto nedajú dosiahnuť. Server sa volá až pri záverečnom uložení '
-              '(`ProfileModule.tsx:297`) a jeho `catch` (riadky 319 až 326) ukáže prvý text z `validation_errors` tak, ako ho server '
-              'poslal (po slovensky), a preklad podľa `error_codes` nepoužije. Je to položka (3) rozhodnutia R99, ktorú K72 poznala a '
-              'nechala otvorenú (manuál K72 ju uvádza ako „nie je chyba tejto dávky“). Odpoveď servera pre `phone` nesie '
-              '`error_codes.phone = [phone_invalid]` (`backend/accounts/views/profile.py`, `validation_envelope_response`). DÔKAZ: '
-              'ručný test majiteľa a čítanie kódu; v prehliadači agentom neskúšané.',
-         note='JASNÉ. Zaradenie PRED NASADENÍM, dopad stredný: viditeľná chyba v jazyku rozhrania po neprešlom ručnom teste K72 '
-              '(opravná dávka). Výnimka z pravidla 500 riadkov: `ProfileModule.tsx` má 563 riadkov; majiteľ 3. 12. 2026 povolil (R99, '
-              'možnosť A) minimálnu úpravu VÝHRADNE pre záverečné uloženie profilu. NÁVRH: nový súbor s funkciou, ktorá z chyby '
-              'vyberie prvú chybu spomedzi polí v poradí zo servera v jazyku rozhrania (`translatedFieldMessages`) a inak text zo '
-              'servera (slovenčina ostáva ako doteraz); v `ProfileModule.tsx` nahradiť riadky 320 až 326 jedným volaním tak, aby sa '
-              'súbor nezväčšil; nový súbor testov (slovenčina aj angličtina; `phone_invalid`, `name_too_short`, chyba bez kódu, chyba '
-              'bez textu). Nerieši chyby fotky profilu (položky (1) a (2) R99): tie ostávajú bez výnimky v 385. Súvisí: 385 (4. '
-              'oblasť), 400, 403, R99. Dopad na E2E: žiadny (E2E beží v slovenčine). Odhad: stredný · S.',
-         dec='ROZHODNUTIE R99', src='ručný test majiteľa po K72 (3. 12. 2026)'),
     dict(n=403, bucket=P, imp=S_, eff=ES, pkg='Profil a identita',
          kratko='mobil: okno Meno pri úprave profilu „uloží“ meno s jedným písmenom bez overenia a zavrie sa; server ho odmietne až pri '
                 'záverečnom uložení (na počítači hneď pri opustení poľa)',

@@ -73,6 +73,37 @@ DONE_SINCE_ZAZNAMY = [
               'prešiel. V prehliadači s účtom Google neskúšané. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #356, 3. 12. 2026 o 07:38 UTC, merge `94e94b21`).'
               ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'),
+    dict(n=401, vetva='K73', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K73, PR čaká na otvorenie; commit `28d1c674`; čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po '
+              'K72 (3. 12. 2026, počítač aj mobil, rozhranie v angličtine). PRÍČINA: `app/auth/callback/page.tsx` vypočítal text '
+              'chyby `googleOAuthErrorMessage(error, t)` v jednorazovom efekte pri prvom vykreslení, kým `LanguageProvider` ešte '
+              'začínal v slovenčine (uložený jazyk číta až v neskoršom efekte, `LanguageContext.tsx:114`; efekt potomka beží pred '
+              'efektom rodiča), uložil ho do stavu a poslal aj otvárajúcemu oknu; nadpis a tlačidlo sa počítajú pri každom '
+              'vykreslení, preto sa prepli na angličtinu a hotový text ostal po slovensky. Testy K72 to nezachytili, lebo '
+              '`jest.setup.js` nahrádza `LanguageContext` pevnou slovenčinou. OPRAVA: stránka ukladá kód chyby (známy kód alebo '
+              '`null`) a text zostaví pri každom vykreslení; správa `OAUTH_ERROR` nesie popri `error` aj `error_code`; okno '
+              'prihlásenia (`useGoogleLogin.ts`) zostaví text vo svojom jazyku cez novú `googleOAuthPopupErrorText` '
+              '(`lib/googleOAuthErrors.ts`); staršie hlásenie bez `error_code` (E2E pomocník, staršie okno) ukáže `error` ako '
+              'doteraz. OVERENIE: nové súbory `page.languageTiming.test.tsx` (72 testov, skutočný `LanguageProvider`; pred opravou '
+              'padlo 61), `googleOAuthErrors.popup.test.ts` (45) a `useGoogleLogin.errorCode.test.tsx` (13); dva staršie súbory '
+              'dostali očakávané pole `error_code`; 22 zámerných zásahov do kódu, všetky zachytené; tsc, ESLint (žiadny nový nález), '
+              'kontroly prekladov a celý Jest (805 sád a 13 407 testov) prešli. NEVYSVETLENÉ: prečo pri `invalid_state` ukázala '
+              'stránka všeobecný text, hoci podľa kódu aj testov má ukázať konkrétnu vetu; overí sa v kroku 22 manuálu. Dopad na E2E: '
+              'žiadny.'),
+    dict(n=402, vetva='K73', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K73, PR čaká na otvorenie; commit `d73733fc`; čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po '
+              'K72 (3. 12. 2026, počítač aj mobil, rozhranie v angličtine: telefón „12345“). PRÍČINA: okná úprav profilu server '
+              'nevolajú (len menia koncept: `ContactModal.tsx:31`, `NameModal.tsx:66`), takže preklad z K72 sa pri nich nepoužije; na '
+              'server ide všetko naraz až pri záverečnom uložení a `catch` v `ProfileModule.tsx` ukázal prvý text z '
+              '`validation_errors` tak, ako ho server poslal (po slovensky), bez prekladu podľa `error_codes` (položka 3 rozhodnutia '
+              'R99). OPRAVA: nový `profile/profileSaveError.ts` s `profileSaveErrorMessage`: prvá chyba prvého poľa v poradí zo '
+              'servera v jazyku rozhrania (pomocníci z `lib/apiFieldErrors.ts`, aj s parametrami textu), slovenčina ostáva pri texte '
+              'zo servera, bez chyby poľa všeobecná hláška uloženia; v `ProfileModule.tsx` jedno volanie nahradilo štyri riadky (563 '
+              '→ 561 riadkov; výnimka z pravidla 500 riadkov podľa R99, možnosť A). OVERENIE: nové súbory `profileSaveError.test.ts` '
+              '(46 testov) a `ProfileModule.saveErrorLanguage.test.tsx` (10, skutočný `LanguageProvider`; pred opravou padlo 6); 13 '
+              'zámerných zásahov do kódu, všetky zachytené; tsc, ESLint, kontroly prekladov a celý Jest (805 sád a 13 407 testov) '
+              'prešli. Chyby fotky profilu (položky (1) a (2) rozhodnutia R99) sa neriešili, ostávajú v nálezoch 385. Dopad na E2E: '
+              'žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
