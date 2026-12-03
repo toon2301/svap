@@ -275,4 +275,22 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 2. 12. 2026: možnosť A. Upraviť na zrozumiteľné znenie bez interných a technických názvov; nové znenia uviesť '
                 'v záverečnej správe.',
          datum='2. 12. 2026'),
+    dict(id='R99', tema='Chyby fotky profilu a súhrnné uloženie profilu v `ProfileModule.tsx` (563 riadkov): výnimka z pravidla 500 riadkov na '
+              'preklad textov chýb',
+         otazka='`frontend/src/components/dashboard/modules/ProfileModule.tsx` má 563 riadkov, takže sa podľa pravidla 500 riadkov '
+                'nemení. V K72 (4. oblasť nálezu 385) sa preložili chyby polí v šiestich oknách profilu a v prepínačoch viditeľnosti, '
+                'no tento súbor číta chyby priamo z odpovede servera, takže v iných jazykoch ako slovenčina ostanú slovenské tieto tri '
+                'miesta: (1) chyba pri nahratí fotky profilu (riadky 402 až 412; server posiela `image_too_large` a '
+                '`image_type_not_allowed` s číslom a zoznamom prípon v `error_field_params`), (2) chyba pri odstránení fotky (riadky '
+                '462 až 469) a (3) súhrnné hlásenie pri uložení profilu (riadky 323 až 326). Ide o zriedkavé chyby (fotka nad limit, '
+                'zlý typ súboru, odmietnuté uloženie). Možnosti: (A) povoliť minimálnu úpravu `ProfileModule.tsx`: tri miesta nahradia '
+                'čítanie `avatarErrors?.[0] || data?.message || data?.error` a `firstMsg` volaním pomocníkov '
+                '`firstTranslatedFieldMessage` a `getApiErrorMessage` (odhadom niekoľko riadkov, bez zmeny vzhľadu a bez zmeny textov v '
+                'slovenčine; nový súbor testov); (B) nezasahovať: chyby fotky profilu a súhrnné uloženie ostanú v slovenčine a nález '
+                '385 ich eviduje ako zvyšok; (C) najprv rozdeliť `ProfileModule.tsx` na menšie súbory (samostatná dávka bez zmeny '
+                'správania) a až potom meniť texty.',
+         odporucanie='A: zmena je malá a rovnaká ako v ostatných oknách profilu, takže používateľ s angličtinou neuvidí pri nahratí fotky '
+                    'slovenský text; delenie súboru (C) je väčší zásah, ktorý s prekladom nesúvisí.',
+         kedy='Pred opravou chýb fotky profilu a súhrnného uloženia profilu v `ProfileModule.tsx` (zvyšok 4. oblasti nálezu 385); kód '
+              'sa dovtedy nemení.'),
 ]

@@ -144,27 +144,25 @@ FRONTA = [
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
     dict(n='385', davka='K32',
-         co='Chybové hlášky zo servera, zvyšné oblasti chybových kódov (profil a zmazanie účtu, ostatné časti backendu: Nástenka a '
-            'fotky v nej, správy a ich obrázky, upozornenia, kontakt, položky portfólia) v rovnakom postupe ako 1. až 3. oblasť '
-            '(R96): `error_code` popri texte, `error_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, '
-            'kľúče `apiErrors.*` v šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do nového zoznamu '
-            '`SUBORY_OBLASTI_4` v `test_api_error_codes_catalogs.py`.',
-         preco='JASNÉ (postup schválil majiteľ R96 a platí pre všetky oblasti; 1. oblasť (recenzie a žiadosti, K69) a 2. oblasť '
-               '(prihlásenie, registrácia, overenie emailu a obnova hesla, K70) sú zlúčené a ich ručné testy prešli, 3. oblasť '
-               '(ponuky a nahrávanie fotiek, K71) je hotová vo vetve K71 a čaká na zlúčenie a ručný test). Ďalšia oblasť: profil a '
-               'zmazanie účtu (vrátane `NameValidator`, `PhoneValidator`, `URLValidator.validate_url`, `BioValidator`, '
-               '`SecurityValidator`, `accounts/views/user_reports.py:60`) s `error_params` pri chybách polí formulára, aby sa '
-               'preložili aj `image_too_large` a `image_type_not_allowed` z validátora fotiek pri avatare; potom ostatné časti '
-               'backendu a nakoniec 2FA po R12, texty 429 a predvolené hlášky DRF. Spolu s ďalšou oblasťou sa môže urobiť nález '
-               '395 (Google prihlásenie, rovnaká dávka K32). Veľká práca (L), po oblastiach. Pýtať sa majiteľa len na to, čo mení '
-               'schválené správanie (R93).'),
-    dict(n='395', davka='K32',
-         co='Google prihlásenie: pri chybe ukázať preklad podľa hodnoty `error` z adresy namiesto surového reťazca (zoznam '
-            'povolených hodnôt, `apiErrors.*` v šiestich jazykoch, všeobecný text pri neznámej hodnote) a upraviť test '
-            '`page.test.tsx`; frontend, backend sa nemení.',
-         preco='JASNÉ (hlavná oprava je len frontend a rovnaký spôsob ako v nálezoch 385 a 390). Rovnaká dávka K32 ako nález 385, aby '
-               'sa mohla urobiť spolu s jeho ďalšou oblasťou. Nepovinné presmerovanie JSON chýb štartu (backend) je NEJASNÉ a čaká na '
-               'rozhodnutie majiteľa. Zapísané na žiadosť majiteľa 2. 12. 2026.'),
+         co='Chybové hlášky zo servera, zvyšné oblasti chybových kódov (ostatné časti backendu: Nástenka a fotky v nej, správy a '
+            'ich obrázky, upozornenia, kontakt, položky portfólia, nahlasovanie fotiek; potom 2FA po R12, texty 429 a predvolené '
+            'hlášky DRF; chyby fotky profilu v `ProfileModule.tsx` podľa R99) v rovnakom postupe ako 1. až 4. oblasť (R96 a R98): '
+            '`error_code` popri texte, `error_params` alebo `error_field_params` pri texte s číslom, preklad cez `apiError.ts` a '
+            '`apiFieldErrors.ts`, kľúče `apiErrors.*` v šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať '
+            'do nového zoznamu `SUBORY_OBLASTI_5` v `test_api_error_codes_catalogs.py`.',
+         preco='JASNÉ (postup schválil majiteľ R96 a platí pre všetky oblasti; 1. až 3. oblasť (recenzie a žiadosti K69, prihlásenie '
+               'a registrácia K70, ponuky a nahrávanie fotiek K71) sú zlúčené a ich ručné testy prešli, 4. oblasť (profil, zmazanie '
+               'účtu a nahlásenie používateľa, K72) je hotová vo vetve K72 a čaká na zlúčenie a ručný test). Ďalšia oblasť: ostatné '
+               'časti backendu (Nástenka vrátane nahrávania fotiek v nej `feed_uploads.py` a `feedImageUpload.ts`, správy a ich '
+               'obrázky, upozornenia, kontakt, položky portfólia a ich poradie, `photo_reports.py` s textom „reason“ bez '
+               'diakritiky); nakoniec 2FA po R12, texty 429 a predvolené hlášky DRF. Chyby fotky profilu a súhrnné uloženie v '
+               '`ProfileModule.tsx` (563 riadkov) čakajú na rozhodnutie R99. Veľká práca (L), po oblastiach. Pýtať sa majiteľa len '
+               'na to, čo mení schválené správanie (R93).'),
+    dict(n='400', davka='K32',
+         co='Okná Web, Instagram, LinkedIn, Facebook, YouTube, Profesia a WhatsApp ukážu pri chybe uloženia toast s textom chyby '
+            'poľa v jazyku rozhrania (rovnako ako ostatných šesť okien profilu), s testami.',
+         preco='JASNÉ (agent overil čítaním kódu všetkých siedmich okien; oprava používa existujúci toast a pomocníka z K72, nemení '
+               'vzhľad). Najlepšie hneď po 385, lebo používa rovnakého pomocníka a rovnaké kľúče.'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',
