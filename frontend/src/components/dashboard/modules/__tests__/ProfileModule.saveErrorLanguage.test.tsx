@@ -91,17 +91,20 @@ const user: User = {
   profile_completeness: 50,
 };
 
-/** Odpoveď 400 servera: telefón s neplatnou dĺžkou (v ručnom teste K72 číslo „12345“), text po slovensky a kód. */
-const telefonNeplatnaDlzka = {
+/**
+ * Odpoveď 400 servera pre telefón „12345“ z ručného testu K72: číslo je kratšie ako deväť znakov, preto ho server odmietne
+ * kódom `phone_invalid` (kód `phone_invalid_length` je len pre číslo dlhšie ako 15 znakov); text je po slovensky.
+ */
+const telefon12345 = {
   isAxiosError: true,
   response: {
     status: 400,
     data: {
       error: 'Neplatné údaje',
       error_code: 'invalid_data',
-      validation_errors: { phone: [SK.apiErrors.phone_invalid_length] },
-      details: { phone: [SK.apiErrors.phone_invalid_length] },
-      error_codes: { phone: ['phone_invalid_length'] },
+      validation_errors: { phone: [SK.apiErrors.phone_invalid] },
+      details: { phone: [SK.apiErrors.phone_invalid] },
+      error_codes: { phone: ['phone_invalid'] },
     },
   },
 };
@@ -140,17 +143,17 @@ afterEach(() => {
 });
 
 describe('ProfileModule: chyba záverečného uloženia v jazyku rozhrania', () => {
-  it.each(JAZYKY)('jazyk %s: telefón s neplatnou dĺžkou ukáže preložený text, nie slovenský zo servera', async (jazyk) => {
-    await ulozProfil(jazyk, telefonNeplatnaDlzka);
+  it.each(JAZYKY)('jazyk %s: telefón „12345“ ukáže preložený text, nie slovenský zo servera', async (jazyk) => {
+    await ulozProfil(jazyk, telefon12345);
 
-    expect(toast.error).toHaveBeenCalledWith(KATALOGY[jazyk].apiErrors.phone_invalid_length);
-    expect(toast.error).not.toHaveBeenCalledWith(SK.apiErrors.phone_invalid_length);
+    expect(toast.error).toHaveBeenCalledWith(KATALOGY[jazyk].apiErrors.phone_invalid);
+    expect(toast.error).not.toHaveBeenCalledWith(SK.apiErrors.phone_invalid);
   });
 
   it('slovenčina ukáže text zo servera bez zmeny', async () => {
-    await ulozProfil('sk', telefonNeplatnaDlzka);
+    await ulozProfil('sk', telefon12345);
 
-    expect(toast.error).toHaveBeenCalledWith(SK.apiErrors.phone_invalid_length);
+    expect(toast.error).toHaveBeenCalledWith(SK.apiErrors.phone_invalid);
   });
 
   it('prvá chyba prvého poľa v poradí zo servera, aj keď ďalšie pole má tiež chybu', async () => {
@@ -182,7 +185,7 @@ describe('ProfileModule: chyba záverečného uloženia v jazyku rozhrania', () 
   });
 
   it('po chybe sa úprava neukončí a zmeny sa vrátia späť na pôvodné údaje', async () => {
-    const { onEditCancel, onUserUpdate } = await ulozProfil('en', telefonNeplatnaDlzka);
+    const { onEditCancel, onUserUpdate } = await ulozProfil('en', telefon12345);
 
     expect(onEditCancel).not.toHaveBeenCalled();
     const vratenie = onUserUpdate.mock.calls.at(-1)?.[0] as (predchadzajuci: User | null) => User | null;
