@@ -125,12 +125,18 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='403', davka='po K73',
-         co='Mobil: okno Meno pri úprave profilu jedno písmeno hneď odmietne (podľa rozhodnutia R100: možnosti A, B alebo C).',
-         preco='NEJASNÉ (čaká na rozhodnutie majiteľa R100; majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402; kód okna sa dovtedy '
-               'nemení).',
-         caka=('majiteľ', 'rozhodnutie R100: kedy má mobil odmietnuť meno s jedným písmenom (možnosti A, B a C v rozhodnutí); majiteľ 3. 12. '
-                   '2026: rozhodneme po oprave nálezu 402; kód okna Meno sa dovtedy nemení')),
+    dict(n='403', davka='K74',
+         co='Meno s jedným písmenom sa odmietne hneď s hláškou `apiErrors.name_too_short` na mobile (okno Meno) aj na počítači '
+            '(pole mena pri opustení); na počítači sa pri odmietnutí zo servera ukáže hláška namiesto tichého návratu pôvodného '
+            'mena (R100, možnosť A).',
+         preco='JASNÉ (R100 zodpovedané 3. 12. 2026: možnosť A, mobil aj počítač; K74 variant 1 podľa R102; kontrola v mobilnom '
+               'zobrazení aj v zobrazení pre počítač v Chromiu a testom so skutočným jazykom).'),
+    dict(n='400', davka='K74',
+         co='Okná Web a LinkedIn (mobil) ukážu pri chybe uloženia preložený toast ako okno Kontaktný email; ostatné okná '
+            '(Instagram, Facebook, YouTube, Profesia, WhatsApp) sa nemenia, lebo v produkcii ukladajú len koncept alebo sa '
+            'nevykresľujú (R101).',
+         preco='JASNÉ (R101 zodpovedané 3. 12. 2026: oprava podľa návrhu; zapojenie overené skúšobným testom ako v produkcii; oprava '
+               'používa existujúci toast a pomocníka z K72, nemení vzhľad).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
@@ -166,11 +172,6 @@ FRONTA = [
                '(R99 možnosť A, K73); chyby fotky profilu v `ProfileModule.tsx` (563 riadkov, položky (1) a (2) rozhodnutia R99) '
                'výnimku nemajú: ostávajú bez zmeny a majiteľ sa opýta, keď príde rad na ne. Veľká práca (L), po oblastiach. Pýtať '
                'sa majiteľa len na to, čo mení schválené správanie (R93).'),
-    dict(n='400', davka='K32',
-         co='Okná Web, Instagram, LinkedIn, Facebook, YouTube, Profesia a WhatsApp ukážu pri chybe uloženia toast s textom chyby '
-            'poľa v jazyku rozhrania (rovnako ako ostatných šesť okien profilu), s testami.',
-         preco='JASNÉ (agent overil čítaním kódu všetkých siedmich okien; oprava používa existujúci toast a pomocníka z K72, nemení '
-               'vzhľad). Najlepšie hneď po 385, lebo používa rovnakého pomocníka a rovnaké kľúče.'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',
