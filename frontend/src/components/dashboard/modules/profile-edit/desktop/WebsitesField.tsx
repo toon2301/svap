@@ -81,36 +81,45 @@ export default function WebsitesField({
         </button>
       </div>
 
-      {additionalWebsites.map((additionalWebsite, index) => (
-        <div key={index} className="relative mb-2">
-          <input
-            type="text"
-          inputMode="url"
-            value={additionalWebsite}
-            onChange={(e) => {
-              const newWebsites = [...additionalWebsites];
-              newWebsites[index] = e.target.value;
-              setAdditionalWebsites(newWebsites);
-            }}
-            onBlur={handleAdditionalWebsitesBlur}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleAdditionalWebsitesBlur();
-            }}
-            maxLength={255}
-            className="w-full px-3 py-2 pr-12 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-black text-gray-900 dark:text-white focus:ring-1 focus:ring-purple-300 focus:border-transparent"
-            placeholder="example.com"
-          />
-          <button
-            type="button"
-            onClick={() => handleRemoveAdditional(index)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      ))}
+      {additionalWebsites.map((additionalWebsite, index) => {
+        const tooLong = Array.from(additionalWebsite.trim()).length > 200;
+        return (
+          <div key={index} className="relative mb-2">
+            <input
+              type="text"
+              inputMode="url"
+              aria-label={`${t('profile.website', 'Web')} ${index + 2}`}
+              aria-invalid={tooLong}
+              aria-describedby={tooLong ? `extra-web-error-${index}` : undefined}
+              value={additionalWebsite}
+              onChange={(e) => {
+                const newWebsites = [...additionalWebsites];
+                newWebsites[index] = e.target.value;
+                setAdditionalWebsites(newWebsites);
+              }}
+              onBlur={handleAdditionalWebsitesBlur}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleAdditionalWebsitesBlur();
+              }}
+              maxLength={255}
+              className="w-full px-3 py-2 pr-12 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-black text-gray-900 dark:text-white focus:ring-1 focus:ring-purple-300 focus:border-transparent"
+              placeholder="example.com"
+            />
+            <button
+              type="button"
+              onClick={() => handleRemoveAdditional(index)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            {tooLong && (
+              <p id={`extra-web-error-${index}`} className="text-sm text-red-600">{t('apiErrors.url_too_long')}</p>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

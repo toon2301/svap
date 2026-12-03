@@ -69,6 +69,17 @@ describe('apiFieldErrors: všeobecné kódy DRF podľa poľa', () => {
     });
   });
 
+  it('zoradí indexované chyby a pri chýbajúcom kóde zachová text konkrétnej položky', () => {
+    registrujPrekladac('en');
+    const data = {
+      details: { additional_websites: { 3: ['Dlhá'], 1: ['Neplatná', 'Pôvodný text'] } },
+      error_codes: { additional_websites: { 3: ['max_length'], 1: ['invalid'] } },
+    };
+    expect(translatedFieldMessages(data, 'additional_websites')).toEqual([
+      en.apiErrors.url_invalid, 'Pôvodný text', en.apiErrors.url_too_long,
+    ]);
+  });
+
   describe('max_length', () => {
     it.each(PRELOZENE_JAZYKY.flatMap((jazyk) => POLIA_S_ADRESOU.map((pole) => [jazyk, pole] as const)))(
       'jazyk %s, pole %s: príliš dlhá adresa sa preloží podľa kódu url_too_long',

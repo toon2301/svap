@@ -7,7 +7,7 @@ import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
 import { getApiErrorMessage } from '../../requests/requestsApi';
-import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
+import { firstTranslatedFieldMessage, indexedFieldMessages, responseData } from '@/lib/apiFieldErrors';
 
 interface WebsiteModalProps {
   isOpen: boolean;
@@ -29,17 +29,25 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
   const safeAdditionalWebsites = Array.isArray(additionalWebsites) ? additionalWebsites : [];
   const safeOriginalAdditionalWebsites = Array.isArray(originalAdditionalWebsites) ? originalAdditionalWebsites : [];
 
+  const additionalInputs = React.useRef<(HTMLInputElement | null)[]>([]);
+  const showAdditionalError = (index: number, message: string) => {
+    additionalInputs.current[index]?.focus();
+    toast.error(`${t('profile.website', 'Web')} ${index + 2}: ${message}`);
+  };
+
   const handleSave = async () => {
+    const rows = safeAdditionalWebsites.map((url, index) => ({ url, index })).filter(row => row.url.trim());
+    const main = (website || '').trim();
+    const submitted = rows.slice(0, main ? 4 : 5);
+    const tooLong = submitted.find(row => Array.from(row.url.trim()).length > 200);
+    if (tooLong) {
+      showAdditionalError(tooLong.index, t('apiErrors.url_too_long'));
+      return;
+    }
+    const extras = submitted.map(row => row.url);
     try {
-      const main = (website || '').trim();
-      let extras = safeAdditionalWebsites.filter((w) => (w || '').trim());
-      const mainCount = main ? 1 : 0;
-      const allowedAdditional = Math.max(0, 5 - mainCount);
-      if (extras.length > allowedAdditional) {
-        extras = extras.slice(0, allowedAdditional);
-        setAdditionalWebsites(extras);
-      }
       if (onEditableUserUpdate) {
+        if (rows.length > submitted.length) setAdditionalWebsites(extras);
         onEditableUserUpdate({ website: main, additional_websites: extras });
         setOriginalWebsite?.(main);
         setOriginalAdditionalWebsites?.(extras);
@@ -50,10 +58,18 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
       onUserUpdate && response.data?.user && onUserUpdate(response.data.user);
       setOriginalWebsite && setOriginalWebsite(main);
       setOriginalAdditionalWebsites && setOriginalAdditionalWebsites(extras);
+      if (rows.length > submitted.length) setAdditionalWebsites(extras);
       onClose();
     } catch (e: unknown) {
       // Chyba servera (napr. neplatná adresa) sa ukáže ako v okne Kontaktný email; okno ostane otvorené (nález 400).
-      const msg = firstTranslatedFieldMessage(responseData(e), ['website', 'additional_websites']);
+      const data = responseData(e);
+      const mainError = firstTranslatedFieldMessage(data, ['website']);
+      const [item] = indexedFieldMessages(data, 'additional_websites');
+      if (!mainError && item && submitted[item.index]) {
+        showAdditionalError(submitted[item.index].index, item.message);
+        return;
+      }
+      const msg = mainError ?? firstTranslatedFieldMessage(data, ['additional_websites']);
       toast.error(msg ?? getApiErrorMessage(e, t('profile.saveFailed', 'Nepodarilo sa uložiť.')));
     }
   };
@@ -100,6 +116,8 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
             <input
               type="text"
               inputMode="url"
+              ref={node => { additionalInputs.current[index] = node; }}
+              aria-label={`${t('profile.website', 'Web')} ${index + 2}`}
               value={additionalWebsite}
               onChange={(e) => {
                 const newWebsites = [...safeAdditionalWebsites];

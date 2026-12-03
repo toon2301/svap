@@ -204,6 +204,26 @@ describe('okno Web: chyba servera pri uložení', () => {
     expect(f.zatvorenieOkna).not.toHaveBeenCalled();
   });
 
+  it('príliš dlhý druhý web označí pri uložení a neodošle ho', async () => {
+    const f = vykresliOkno('en', 'website', { additionalWebsites: ['ok.example', 'a'.repeat(201)] });
+    await ulozit('en');
+    expect(screen.getAllByRole('textbox')[2]).toHaveFocus();
+    expect(toast.error).toHaveBeenCalledWith(`${en.profile.website} 3: ${en.apiErrors.url_too_long}`);
+    expect(patchMock).not.toHaveBeenCalled();
+    expect(f.zatvorenieOkna).not.toHaveBeenCalled();
+  });
+
+  it('chybu druhého odoslaného webu priradí k správnemu vstupu aj po vynechaní prázdneho', async () => {
+    patchMock.mockRejectedValueOnce(chybaServera({
+      validation_errors: { additional_websites: { 1: ['Chybná adresa'] } },
+      error_codes: { additional_websites: { 1: ['invalid'] } },
+    }));
+    vykresliOkno('en', 'website', { additionalWebsites: ['', 'ok.example', 'iný web'] });
+    await ulozit('en');
+    expect(screen.getAllByRole('textbox')[3]).toHaveFocus();
+    expect(toast.error).toHaveBeenCalledWith(`${en.profile.website} 4: ${en.apiErrors.url_invalid}`);
+  });
+
   it('chyba v dodatočnom webe sa ukáže preložená', async () => {
     patchMock.mockRejectedValueOnce(chybaServera(obalka('additional_websites', TEXT_DALSI_WEB_NEPLATNY, 'url_invalid')));
     const f = vykresliOkno('en', 'website', { website: '', additionalWebsites: ['a b c'] });
