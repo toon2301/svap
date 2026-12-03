@@ -31,7 +31,9 @@ export function useGoogleLogin(callbacks: Callbacks) {
   const mounted = useRef(true);
   const active = useRef<ActiveAttempt | null>(null);
   const latestCallbacks = useRef(callbacks);
+  const latestTranslate = useRef(t);
   latestCallbacks.current = callbacks;
+  latestTranslate.current = t;
 
   useEffect(() => {
     mounted.current = true;
@@ -172,7 +174,7 @@ export function useGoogleLogin(callbacks: Callbacks) {
         if (mounted.current) router.push('/dashboard');
       } catch (error) {
         fail(error instanceof SessionVerificationError
-          ? t('auth.sessionVerificationFailed') : t('auth.googleLoginFailed'));
+          ? latestTranslate.current('auth.sessionVerificationFailed') : latestTranslate.current('auth.googleLoginFailed'));
       } finally {
         if (current()) {
           attempt.cancel();
@@ -212,7 +214,7 @@ export function useGoogleLogin(callbacks: Callbacks) {
             return;
           }
           if (status !== 401) {
-            fail(t(status === 429 ? 'auth.tooManyRequests' : 'auth.sessionVerificationFailed'), true);
+            fail(latestTranslate.current(status === 429 ? 'auth.tooManyRequests' : 'auth.sessionVerificationFailed'), true);
             return;
           }
           if (index < 2 && !await wait(index === 0 ? 500 : 1500)) return;
@@ -244,7 +246,7 @@ export function useGoogleLogin(callbacks: Callbacks) {
         void complete();
       } else {
         // Text zostaví toto okno v jazyku rozhrania z kódu v hlásení (nález 401); staršie hlásenie bez kódu ukáže `error`.
-        fail(googleOAuthPopupErrorText(event.data, t));
+        fail(googleOAuthPopupErrorText(event.data, latestTranslate.current));
       }
     }
 

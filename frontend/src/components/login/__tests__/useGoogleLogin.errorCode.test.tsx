@@ -19,15 +19,15 @@ const mockPush = jest.fn();
 let mockKatalog: Katalog = en as unknown as Katalog;
 
 /** Prekladač ako v aplikácii: hodnota z katalógu v zvolenom jazyku, inak `fallback`, inak samotný kľúč. */
-const mockTranslate = (key: string, fallback?: string): string => {
+const mockTranslatorFor = (katalog: Katalog) => (key: string, fallback?: string): string => {
   const [oblast, kluc] = key.split('.');
-  const hodnota = (mockKatalog as unknown as Record<string, Record<string, string>>)[oblast]?.[kluc];
+  const hodnota = (katalog as unknown as Record<string, Record<string, string>>)[oblast]?.[kluc];
   return typeof hodnota === 'string' ? hodnota : (fallback ?? key);
 };
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ refreshUser: mockRefreshUser }) }));
-jest.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ t: mockTranslate }) }));
+jest.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ t: mockTranslatorFor(mockKatalog) }) }));
 jest.mock('@/utils/csrf', () => ({ fetchCsrfToken: jest.fn() }));
 jest.mock('@/lib/api', () => ({
   api: { get: jest.fn(), defaults: { baseURL: 'https://backend.example.test/api' } },
@@ -95,6 +95,19 @@ describe('hlásenie s kódom chyby', () => {
     await message({ type: 'OAUTH_ERROR', nonce, error: sk.apiErrors.no_code, error_code: 'no_code' });
 
     expect(onError).toHaveBeenCalledWith(cs.apiErrors.no_code);
+  });
+
+  it('po zmene jazyka počas otvoreného pokusu ukáže chybu v novom jazyku', async () => {
+    mockKatalog = sk as unknown as Katalog;
+    const { view, nonce } = begin();
+    mockKatalog = en as unknown as Katalog;
+    view.rerender();
+
+    await message({ type: 'OAUTH_ERROR', nonce, error_code: 'no_code' });
+
+    expect(window.open).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(en.apiErrors.no_code);
   });
 
   it('kód null (neznáma hodnota v adrese) ukáže všeobecný text v jazyku okna', async () => {
