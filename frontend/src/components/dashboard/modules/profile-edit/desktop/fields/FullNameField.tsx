@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import type { User } from '@/types';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { isFullNameTooShort } from '../../shared/fullNameCheck';
 
 interface FullNameFieldProps {
   editableUser: User;
@@ -15,10 +17,24 @@ interface FullNameFieldProps {
   onBlur?: () => void;
 }
 
+/** Posledné prijaté meno z rozpracovanej úpravy, tak ako sa ukazuje v poli (pri načítaní aj pri návrate po odmietnutí). */
+function acceptedFullName(
+  accountType: 'personal' | 'business',
+  companyName: string | undefined,
+  draftFirstName: string | undefined,
+  firstName: string,
+  lastName: string,
+): string {
+  if (accountType === 'business') return companyName || '';
+  const firstNameToUse = firstName || draftFirstName || '';
+  return firstNameToUse && lastName ? `${firstNameToUse} ${lastName}` : firstNameToUse || lastName || '';
+}
+
 /**
  * Meno / Názov field (desktop) – používa editableUser, sync na blur bez API.
  * - personal: parsovanie do first_name/last_name
  * - business: ukladanie do company_name
+ * Meno s jedným písmenom sa odmietne hneď (R100): hláška a návrat na posledné prijaté meno.
  */
 export default function FullNameField({
   editableUser,
@@ -35,19 +51,19 @@ export default function FullNameField({
   const [fullNameInput, setFullNameInput] = useState('');
 
   useEffect(() => {
-    if (accountType === 'business') {
-      const nameToUse = editableUser.company_name || '';
-      setFullNameInput(nameToUse);
-    } else {
-      const firstNameToUse = firstName || editableUser.first_name || '';
-      const fullName =
-        firstNameToUse && lastName ? `${firstNameToUse} ${lastName}` : firstNameToUse || lastName || '';
-      setFullNameInput(fullName);
-    }
+    setFullNameInput(acceptedFullName(accountType, editableUser.company_name, editableUser.first_name, firstName, lastName));
   }, [firstName, lastName, accountType, editableUser.company_name, editableUser.first_name, editableUser.last_name]);
 
   const handleBlur = () => {
     const trimmedValue = fullNameInput.trim().slice(0, 25);
+
+    // Nezmenené meno sa neposudzuje, aby samotné prejdenie poľa nevyvolalo hlášku pri starom uloženom mene.
+    const accepted = acceptedFullName(accountType, editableUser.company_name, editableUser.first_name, firstName, lastName);
+    if (trimmedValue !== accepted.trim() && isFullNameTooShort(trimmedValue, accountType)) {
+      toast.error(t('apiErrors.name_too_short', 'Meno musí mať aspoň 2 znaky'));
+      setFullNameInput(accepted);
+      return;
+    }
 
     if (accountType === 'business') {
       const newCompanyName = trimmedValue;

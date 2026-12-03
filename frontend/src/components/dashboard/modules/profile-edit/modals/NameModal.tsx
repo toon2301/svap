@@ -8,6 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
 import { getApiErrorMessage } from '../../requests/requestsApi';
 import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
+import { isFullNameTooShort } from '../shared/fullNameCheck';
 
 interface NameModalProps {
   isOpen: boolean;
@@ -62,6 +63,12 @@ export default function NameModal({ isOpen, firstName, lastName, originalFirstNa
   const handleSave = async () => {
     // Obmedziť na 25 znakov
     const trimmedValue = inputValue.trim().slice(0, 25);
+
+    // Meno s jedným písmenom sa odmietne hneď (R100); okno ostane otvorené, aby ho používateľ opravil.
+    if (isFullNameTooShort(trimmedValue, accountType)) {
+      toast.error(t('apiErrors.name_too_short', 'Meno musí mať aspoň 2 znaky'));
+      return;
+    }
 
     if (onEditableUserUpdate) {
       if (accountType === 'business') {
