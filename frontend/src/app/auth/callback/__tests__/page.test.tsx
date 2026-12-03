@@ -57,7 +57,11 @@ it.each([
 ])('includes the originating popup nonce in error callback %s', async (query, error) => {
   mountCallback(query);
   expect(postMessage).toHaveBeenCalledTimes(1);
-  expect(postMessage).toHaveBeenCalledWith({ type: 'OAUTH_ERROR', nonce: NONCE, error }, window.location.origin);
+  // `error_code` je `null`: neznáma hodnota z adresy sa neposiela ďalej (nález 401), text pre staršie okná ostáva v `error`.
+  expect(postMessage).toHaveBeenCalledWith(
+    { type: 'OAUTH_ERROR', nonce: NONCE, error, error_code: null },
+    window.location.origin,
+  );
   expect(screen.getByRole('heading', { name: 'auth.loginError' })).toBeVisible();
   expect(sessionStorage.getItem('oauth_nonce')).toBe(NONCE);
   expect(closePopup).not.toHaveBeenCalled();

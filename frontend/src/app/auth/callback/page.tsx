@@ -6,14 +6,20 @@ import { useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { googleOAuthErrorMessage } from '@/lib/googleOAuthErrors';
+import {
+  googleOAuthErrorMessage,
+  knownGoogleOAuthErrorCode,
+  type GoogleOAuthErrorCode,
+} from '@/lib/googleOAuthErrors';
 import { logClientDebug, logClientError } from '@/utils/clientLogging';
 
 /** Show the provider result and send one attempt-scoped completion message to the opener. */
 function OAuthCallbackContent() {
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-  const [error, setError] = useState<string>('');
+  // Kód chyby (nie hotový text): text sa zostavuje pri vykreslení, lebo jazyk sa načíta až po prvom spracovaní adresy.
+  // `null` je všeobecný text (neznáma hodnota v adrese alebo adresa bez výsledku).
+  const [errorCode, setErrorCode] = useState<GoogleOAuthErrorCode | null>(null);
   const { theme } = useTheme();
   const { t } = useLanguage();
   const handledRef = useRef(false);
@@ -70,8 +76,10 @@ function OAuthCallbackContent() {
         trace('oauth_callback_error_param', { hasError: true });
         logClientError('OAuth callback returned an error');
         // Hodnota z adresy sa nikdy nevypíše surová: známy kód sa preloží, inak ostane všeobecný text (nález 395).
-        const message = googleOAuthErrorMessage(error, t);
-        setError(message);
+        // Text sa tu nezostavuje: efekt beží pri prvom vykreslení, kým je jazyk ešte slovenský, takže by v ňom ostal
+        // navždy (nález 401). Stránka uloží kód a text zostaví pri vykreslení; otvárajúcemu oknu ide kód.
+        const code = knownGoogleOAuthErrorCode(error);
+        setErrorCode(code);
         setStatus('error');
 
         // Pošli error správu do parent okna
@@ -81,7 +89,9 @@ function OAuthCallbackContent() {
           window.opener.postMessage({
             type: 'OAUTH_ERROR',
             nonce: oauthNonce,
-            error: message
+            // `error` je len text pre staršie okná prihlásenia bez `error_code`; nové okno ho nepoužije.
+            error: googleOAuthErrorMessage(code, t),
+            error_code: code
           }, window.location.origin);
         }
         
@@ -110,12 +120,16 @@ function OAuthCallbackContent() {
         return;
       }
 
-      setError(t('auth.oauthLoginFailed'));
       setStatus('error');
       trace('oauth_callback_unexpected_state');
       if (window.opener) {
         trace('oauth_callback_postmessage_generic_error');
-        window.opener.postMessage({ type: 'OAUTH_ERROR', nonce: oauthNonce, error: t('auth.oauthLoginFailed') }, window.location.origin);
+        window.opener.postMessage({
+          type: 'OAUTH_ERROR',
+          nonce: oauthNonce,
+          error: t('auth.oauthLoginFailed'),
+          error_code: null,
+        }, window.location.origin);
       }
       setTimeout(() => window.close(), 3000);
     };
@@ -165,7 +179,7 @@ function OAuthCallbackContent() {
               {t('auth.loginError')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300 mb-4">
-              {error}
+              {googleOAuthErrorMessage(errorCode, t)}
             </p>
             <button
               onClick={() => window.close()}

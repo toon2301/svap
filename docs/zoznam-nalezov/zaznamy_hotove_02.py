@@ -38,7 +38,7 @@ DONE_SINCE_ZAZNAMY = [
               'súboroch žiadny nový nález a celý Jest (794 sád a 12 988 testov) prešiel. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #355, 2. 12. 2026 o 19:04 UTC, merge `ff0da502`).'
               ' RUČNÝ TEST MAJITEĽA (2. 12. 2026): prešiel. Podľa správy majiteľa z 2. 12. 2026 (ručné testy K71: 100 % úspešné).'),
-    dict(n=395, vetva='K72', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=395, vetva='K72', pr='#356', zlucene=True, rucny_test='neprešiel',
          text='HOTOVÉ (K72, PR čaká na otvorenie; commity `be5b446e` (backend), `7eeb3c2f` (frontend) a `39fca86b` (doplnené testy); '
               'čaká na zlúčenie a ručný test). HLÁSENIE: agent pri príprave K71 (2. 12. 2026), zapísané na žiadosť majiteľa. '
               'ROZHODNUTIE: R97 (2. 12. 2026: možnosť B, aj backendová časť Google prihlásenia, pokiaľ mapovanie neodhalí väčšie '
@@ -58,8 +58,10 @@ DONE_SINCE_ZAZNAMY = [
               'ich so zoznamom kódov vo frontende); upravené dve očakávania v `page.test.tsx` (neznáma hodnota ukáže všeobecný text); '
               'skúšobné zásahy do kódu: 10 na backende a 14 vo frontende, všetky zachytené (jeden na backende a päť vo frontende až '
               'po doplnení testov alebo po zopakovaní v čistej kópii, podrobnosti v karte); tsc, ESLint (žiadny nový nález), kontroly '
-              'prekladov, celý backend (2 942 testov) a celý Jest (800 sád a 13 221 testov) prešli. Dopad na E2E: žiadny.'),
-    dict(n=399, vetva='K72', pr=None, zlucene=False, rucny_test='caka',
+              'prekladov, celý backend (2 942 testov) a celý Jest (800 sád a 13 221 testov) prešli. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #356, 3. 12. 2026 o 07:38 UTC, merge `94e94b21`).'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'),
+    dict(n=399, vetva='K72', pr='#356', zlucene=True, rucny_test='neprešiel',
          text='HOTOVÉ (K72, PR čaká na otvorenie; commity `be5b446e` a `39fca86b`; čaká na zlúčenie a ručný test). HLÁSENIE: agent '
               'pri oprave nálezu 395 (K72, 3. 12. 2026). PRÍČINA: `google_oauth_simple.py:184` presmeroval zrušené prihlásenie '
               '(`no_code`) na pevnú adresu `http://localhost:3000/auth/callback/`. OPRAVA: okno sa vráti na callback, s ktorým sa '
@@ -68,7 +70,40 @@ DONE_SINCE_ZAZNAMY = [
               'šesť testov triedy `ZrusenePrihlasenieKodTests` v `test_google_oauth_error_redirects.py` (callback zo štartu, bez '
               '`state`, neznámy `state`, cudzia adresa v cache, zmazanie cookie, ostatné chyby sa nezmenili); zámerné pokazenia kódu '
               '(návrat pevnej adresy, ignorovanie callbacku zo štartu, nezmazanie cookie) sú zachytené; celý backend (2 942 testov) '
-              'prešiel. V prehliadači s účtom Google neskúšané. Dopad na E2E: žiadny.'),
+              'prešiel. V prehliadači s účtom Google neskúšané. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #356, 3. 12. 2026 o 07:38 UTC, merge `94e94b21`).'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'),
+    dict(n=401, vetva='K73', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K73, PR čaká na otvorenie; commit `28d1c674`; čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po '
+              'K72 (3. 12. 2026, počítač aj mobil, rozhranie v angličtine). PRÍČINA: `app/auth/callback/page.tsx` vypočítal text '
+              'chyby `googleOAuthErrorMessage(error, t)` v jednorazovom efekte pri prvom vykreslení, kým `LanguageProvider` ešte '
+              'začínal v slovenčine (uložený jazyk číta až v neskoršom efekte, `LanguageContext.tsx:114`; efekt potomka beží pred '
+              'efektom rodiča), uložil ho do stavu a poslal aj otvárajúcemu oknu; nadpis a tlačidlo sa počítajú pri každom '
+              'vykreslení, preto sa prepli na angličtinu a hotový text ostal po slovensky. Testy K72 to nezachytili, lebo '
+              '`jest.setup.js` nahrádza `LanguageContext` pevnou slovenčinou. OPRAVA: stránka ukladá kód chyby (známy kód alebo '
+              '`null`) a text zostaví pri každom vykreslení; správa `OAUTH_ERROR` nesie popri `error` aj `error_code`; okno '
+              'prihlásenia (`useGoogleLogin.ts`) zostaví text vo svojom jazyku cez novú `googleOAuthPopupErrorText` '
+              '(`lib/googleOAuthErrors.ts`); staršie hlásenie bez `error_code` (E2E pomocník, staršie okno) ukáže `error` ako '
+              'doteraz. OVERENIE: nové súbory `page.languageTiming.test.tsx` (72 testov, skutočný `LanguageProvider`; pred opravou '
+              'padlo 61), `googleOAuthErrors.popup.test.ts` (45) a `useGoogleLogin.errorCode.test.tsx` (13); dva staršie súbory '
+              'dostali očakávané pole `error_code`; 22 zámerných zásahov do kódu, všetky zachytené; tsc, ESLint (žiadny nový nález), '
+              'kontroly prekladov a celý Jest (805 sád a 13 407 testov) prešli. NEVYSVETLENÉ: prečo pri `invalid_state` ukázala '
+              'stránka všeobecný text, hoci podľa kódu aj testov má ukázať konkrétnu vetu; overí sa v kroku 22 manuálu. Dopad na E2E: '
+              'žiadny.'),
+    dict(n=402, vetva='K73', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K73, PR čaká na otvorenie; commit `d73733fc`; čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po '
+              'K72 (3. 12. 2026, počítač aj mobil, rozhranie v angličtine: telefón „12345“). PRÍČINA: okná úprav profilu server '
+              'nevolajú (len menia koncept: `ContactModal.tsx:31`, `NameModal.tsx:66`), takže preklad z K72 sa pri nich nepoužije; na '
+              'server ide všetko naraz až pri záverečnom uložení a `catch` v `ProfileModule.tsx` ukázal prvý text z '
+              '`validation_errors` tak, ako ho server poslal (po slovensky), bez prekladu podľa `error_codes` (položka 3 rozhodnutia '
+              'R99). OPRAVA: nový `profile/profileSaveError.ts` s `profileSaveErrorMessage`: prvá chyba prvého poľa v poradí zo '
+              'servera v jazyku rozhrania (pomocníci z `lib/apiFieldErrors.ts`, aj s parametrami textu), slovenčina ostáva pri texte '
+              'zo servera, bez chyby poľa všeobecná hláška uloženia; v `ProfileModule.tsx` jedno volanie nahradilo štyri riadky (563 '
+              '→ 561 riadkov; výnimka z pravidla 500 riadkov podľa R99, možnosť A). OVERENIE: nové súbory `profileSaveError.test.ts` '
+              '(46 testov) a `ProfileModule.saveErrorLanguage.test.tsx` (10, skutočný `LanguageProvider`; pred opravou padlo 6); 13 '
+              'zámerných zásahov do kódu, všetky zachytené; tsc, ESLint, kontroly prekladov a celý Jest (805 sád a 13 407 testov) '
+              'prešli. Chyby fotky profilu (položky (1) a (2) rozhodnutia R99) sa neriešili, ostávajú v nálezoch 385. Dopad na E2E: '
+              'žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

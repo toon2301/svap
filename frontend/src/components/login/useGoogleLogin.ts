@@ -7,6 +7,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { api, endpoints } from '@/lib/api';
 import { SessionVerificationError } from '@/lib/authSessionVerification';
 import { getCurrentAccountId } from '@/lib/currentAccount';
+import { googleOAuthPopupErrorText } from '@/lib/googleOAuthErrors';
 import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePhase2 } from '@/lib/mobileOnboardingSession';
 import { fetchCsrfToken } from '@/utils/csrf';
 
@@ -30,7 +31,9 @@ export function useGoogleLogin(callbacks: Callbacks) {
   const mounted = useRef(true);
   const active = useRef<ActiveAttempt | null>(null);
   const latestCallbacks = useRef(callbacks);
+  const latestTranslate = useRef(t);
   latestCallbacks.current = callbacks;
+  latestTranslate.current = t;
 
   useEffect(() => {
     mounted.current = true;
@@ -171,7 +174,7 @@ export function useGoogleLogin(callbacks: Callbacks) {
         if (mounted.current) router.push('/dashboard');
       } catch (error) {
         fail(error instanceof SessionVerificationError
-          ? t('auth.sessionVerificationFailed') : t('auth.googleLoginFailed'));
+          ? latestTranslate.current('auth.sessionVerificationFailed') : latestTranslate.current('auth.googleLoginFailed'));
       } finally {
         if (current()) {
           attempt.cancel();
@@ -211,7 +214,7 @@ export function useGoogleLogin(callbacks: Callbacks) {
             return;
           }
           if (status !== 401) {
-            fail(t(status === 429 ? 'auth.tooManyRequests' : 'auth.sessionVerificationFailed'), true);
+            fail(latestTranslate.current(status === 429 ? 'auth.tooManyRequests' : 'auth.sessionVerificationFailed'), true);
             return;
           }
           if (index < 2 && !await wait(index === 0 ? 500 : 1500)) return;
@@ -242,8 +245,8 @@ export function useGoogleLogin(callbacks: Callbacks) {
       if (event.data.type === 'OAUTH_SUCCESS') {
         void complete();
       } else {
-        fail(typeof event.data.error === 'string' && event.data.error
-          ? event.data.error : t('auth.googleLoginFailed'));
+        // Text zostaví toto okno v jazyku rozhrania z kódu v hlásení (nález 401); staršie hlásenie bez kódu ukáže `error`.
+        fail(googleOAuthPopupErrorText(event.data, latestTranslate.current));
       }
     }
 

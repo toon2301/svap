@@ -125,6 +125,12 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
+    dict(n='403', davka='po K73',
+         co='Mobil: okno Meno pri úprave profilu jedno písmeno hneď odmietne (podľa rozhodnutia R100: možnosti A, B alebo C).',
+         preco='NEJASNÉ (čaká na rozhodnutie majiteľa R100; majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402; kód okna sa dovtedy '
+               'nemení).',
+         caka=('majiteľ', 'rozhodnutie R100: kedy má mobil odmietnuť meno s jedným písmenom (možnosti A, B a C v rozhodnutí); majiteľ 3. 12. '
+                   '2026: rozhodneme po oprave nálezu 402; kód okna Meno sa dovtedy nemení')),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
@@ -151,13 +157,15 @@ FRONTA = [
             '`apiFieldErrors.ts`, kľúče `apiErrors.*` v šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať '
             'do nového zoznamu `SUBORY_OBLASTI_5` v `test_api_error_codes_catalogs.py`.',
          preco='JASNÉ (postup schválil majiteľ R96 a platí pre všetky oblasti; 1. až 3. oblasť (recenzie a žiadosti K69, prihlásenie '
-               'a registrácia K70, ponuky a nahrávanie fotiek K71) sú zlúčené a ich ručné testy prešli, 4. oblasť (profil, zmazanie '
-               'účtu a nahlásenie používateľa, K72) je hotová vo vetve K72 a čaká na zlúčenie a ručný test). Ďalšia oblasť: ostatné '
+               'a registrácia K70, ponuky a nahrávanie fotiek K71) sú zlúčené a ich ručné testy prešli; 4. oblasť (profil, zmazanie '
+               'účtu a nahlásenie používateľa, K72) je zlúčená (PR #356), jej ručný test 3. 12. 2026 neprešiel a opravy idú vo vetve '
+               'K73: nálezy 401 a 402 sú hotové, 403 čaká na rozhodnutie R100). Ďalšia oblasť: ostatné '
                'časti backendu (Nástenka vrátane nahrávania fotiek v nej `feed_uploads.py` a `feedImageUpload.ts`, správy a ich '
                'obrázky, upozornenia, kontakt, položky portfólia a ich poradie, `photo_reports.py` s textom „reason“ bez '
-               'diakritiky); nakoniec 2FA po R12, texty 429 a predvolené hlášky DRF. Chyby fotky profilu a súhrnné uloženie v '
-               '`ProfileModule.tsx` (563 riadkov) čakajú na rozhodnutie R99. Veľká práca (L), po oblastiach. Pýtať sa majiteľa len '
-               'na to, čo mení schválené správanie (R93).'),
+               'diakritiky); nakoniec 2FA po R12, texty 429 a predvolené hlášky DRF. Súhrnné uloženie profilu je hotové nálezom 402 '
+               '(R99 možnosť A, K73); chyby fotky profilu v `ProfileModule.tsx` (563 riadkov, položky (1) a (2) rozhodnutia R99) '
+               'výnimku nemajú: ostávajú bez zmeny a majiteľ sa opýta, keď príde rad na ne. Veľká práca (L), po oblastiach. Pýtať '
+               'sa majiteľa len na to, čo mení schválené správanie (R93).'),
     dict(n='400', davka='K32',
          co='Okná Web, Instagram, LinkedIn, Facebook, YouTube, Profesia a WhatsApp ukážu pri chybe uloženia toast s textom chyby '
             'poľa v jazyku rozhrania (rovnako ako ostatných šesť okien profilu), s testami.',

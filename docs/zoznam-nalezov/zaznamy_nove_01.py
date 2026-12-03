@@ -159,7 +159,17 @@ NEW_ITEMS_ZAZNAMY = [
               '`portfolio/views.py` a `serializers.py`, nahlasovanie fotiek v `photo_reports.py`), hlášky 2FA po rozhodnutí R12, '
               'preklad textov obmedzenia počtu požiadaviek (429) a predvolené hlášky DRF (`required`, `blank`, `max_length`, '
               '`invalid`, `invalid_choice`, `invalid_image`); drafty profilu (`profile_drafts`) ostali zámerne bez kódu, lebo ich '
-              'používateľ neuvidí.',
+              'používateľ neuvidí.'
+              ' RUČNÝ TEST K72 (4. oblasť a Google, krok 21) neprešiel (majiteľ, 3. 12. 2026): v 4. oblasti kvôli nálezu 402 '
+              '(záverečné uloženie profilu ukázalo slovenskú hlášku) a nálezu 403 (jedno písmeno v mene na mobile), pri Google '
+              'kvôli nálezu 401. Doplnok 3. 12. 2026 (K73, agent): SÚHRNNÉ ULOŽENIE PROFILU (položka (3) rozhodnutia R99) je '
+              'OPRAVENÉ nálezom 402 (commit `d73733fc`, karta `karty/K73_opravy_po_rucnom_teste_K72.md`): nový súbor '
+              '`profile/profileSaveError.ts` a minimálna úprava `ProfileModule.tsx` (563 → 561 riadkov; výnimka z pravidla 500 '
+              'riadkov len pre záverečné uloženie, majiteľ 3. 12. 2026, R99 možnosť A); prvá chyba prvého poľa sa ukáže v jazyku '
+              'rozhrania podľa `error_codes`. Chyby fotky profilu (položky (1) a (2) rozhodnutia R99: nahratie a odstránenie fotky '
+              'v `ProfileModule.tsx`) ostávajú po slovensky bez výnimky a nález 385 ich eviduje ako zvyšok; majiteľ sa opýta, keď '
+              'príde rad na ne (R93). ZVYŠOK sa po K73 zmenšil len o súhrnné uloženie profilu, ostatné položky zvyšku z doplnku K72 '
+              'platia.',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
     dict(n=391, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='opätovné odoslanie verifikačného emailu prezrádza, či je email zaregistrovaný a overený (odpoveď 400 alebo 200); '
@@ -206,4 +216,22 @@ NEW_ITEMS_ZAZNAMY = [
               'všeobecným textom ako `BioModal.tsx`; ku každému oknu test chyby servera (slovenčina aj angličtina). Súvisí: 385 (4. '
               'oblasť). Odhad: nízky · S.',
          dec=None, src='agent, čítanie kódu pri práci na 4. oblasti nálezu 385 (K72, 3. 12. 2026)'),
+    dict(n=403, bucket=P, imp=S_, eff=ES, pkg='Profil a identita',
+         kratko='mobil: okno Meno pri úprave profilu „uloží“ meno s jedným písmenom bez overenia a zavrie sa; server ho odmietne až pri '
+                'záverečnom uložení (na počítači hneď pri opustení poľa)',
+         what='Ručný test K72 (majiteľ, 3. 12. 2026, mobil, jedna z deviatich neúspešných kontrol): v okne Meno sa dá „uložiť“ meno z '
+              'jedného písmena; na počítači sa to nevezme. `NameModal.tsx:66` (vetva `if (onEditableUserUpdate)`) v úprave profilu '
+              'len zapíše meno do konceptu, zavrie okno a nič neoverí (`ProfileEditModals.tsx:260` odovzdáva `onEditableUserUpdate` '
+              'vždy). Server (`NameValidator.validate_name`, `backend/swaply/validators.py:93`: najmenej 2 znaky, kód '
+              '`name_too_short`) meno odmietne až pri záverečnom uložení (`ProfileModule.tsx:297`), takže používateľ do vtedy vidí v '
+              'zozname meno „A“ ako uložené. Na počítači sa meno posiela na server hneď pri opustení poľa '
+              '(`useProfileEditFormDesktop.ts:117-159`, `handleFullNameBlur`) a pri odmietnutí sa vráti pôvodné meno bez hlášky. '
+              'Manuál K72 (krok 21, prvý bod) očakával toast po „Uložiť“ v okne Meno, čo okno v úprave profilu nikdy nerobí. DÔKAZ: '
+              'ručný test majiteľa a čítanie kódu; v prehliadači agentom neskúšané.',
+         note='NEJASNÉ: čaká na rozhodnutie majiteľa (R100: okno Meno hneď skontroluje meno, pošle ho na server, alebo sa overí až '
+              'pri záverečnom uložení). Majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402. Kód sa dovtedy nemení. Zaradenie PRED '
+              'NASADENÍM, dopad stredný: viditeľná chyba na mobile (meno sa tvári ako uložené). Po oprave 402 záverečné uloženie '
+              'ukáže hlášku „The name must be at least 2 characters long“ (v angličtine) a meno neuloží. Súvisí: 402, 400, 385. '
+              'Odhad: stredný · S.',
+         dec='ROZHODNUTIE R100', src='ručný test majiteľa po K72 (3. 12. 2026)'),
 ]
