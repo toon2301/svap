@@ -1,10 +1,13 @@
 'use client';
 
 import React from 'react';
+import toast from 'react-hot-toast';
 import { User } from '@/types';
 import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
+import { getApiErrorMessage } from '../../requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface WebsiteModalProps {
   isOpen: boolean;
@@ -48,8 +51,10 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
       setOriginalWebsite && setOriginalWebsite(main);
       setOriginalAdditionalWebsites && setOriginalAdditionalWebsites(extras);
       onClose();
-    } catch (e) {
-      console.error('Chyba pri ukladaní webu:', e);
+    } catch (e: unknown) {
+      // Chyba servera (napr. neplatná adresa) sa ukáže ako v okne Kontaktný email; okno ostane otvorené (nález 400).
+      const msg = firstTranslatedFieldMessage(responseData(e), ['website', 'additional_websites']);
+      toast.error(msg ?? getApiErrorMessage(e, t('profile.saveFailed', 'Nepodarilo sa uložiť.')));
     }
   };
 
