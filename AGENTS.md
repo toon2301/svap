@@ -14,6 +14,7 @@ Tento súbor platí pre každého agenta, ktorý v repozitári pracuje. Kód, ko
 - Nič nevypisuj z odpovedí servera ani z textov stránky. Z výpisov chýb môžu ísť len cesty bez ID a slugov, názvy parametrov, počty a časy.
 - PR otvára a zlučuje len majiteľ. Agent vetvu nahrá (push) a napíše, čo je v nej. Odpovede a uzatváranie vlákien na GitHube robí tiež majiteľ.
 - Nikdy nezmäkčuj test, aby prešiel: nezvyšuj timeouty ani tolerancie, nepreskakuj ani nevypínaj testy a nepridávaj automatické opakovania bez dôkazu o príčine.
+- Pred odovzdaním urob kontrolu po sebe podľa `docs/zoznam-nalezov/POSTUP.md`, časť 12 (cesta používateľa pred kódom, test so skutočným jazykom, vlastná kontrola v prehliadači, manuál prejdený proti kódu, hraničné vstupy, vlastný diff a pri každom tvrdení uvedené, ako je overené); platí pre oboch agentov (rozhodnutie majiteľa R103, 3. 12. 2026). Mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone.
 
 ## Dvaja agenti, dve oblasti
 
