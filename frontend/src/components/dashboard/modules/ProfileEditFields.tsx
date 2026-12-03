@@ -8,6 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { getProfileDisplayName } from '@/lib/profileDisplayName';
 import MasterToggle from './notifications/MasterToggle';
 import { getApiErrorMessage } from './requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface ProfileEditFieldsProps {
   user: User;
@@ -147,11 +148,8 @@ export default function ProfileEditFields({
                     onUserUpdate(response.data.user);
                   }
                 } catch (error: any) {
-                  const data = error?.response?.data;
-                  const details = data?.validation_errors ?? data?.details;
-                  const raw = details?.ico_visible ?? details?.ico;
-                  const msg = Array.isArray(raw) ? raw[0] : typeof raw === 'string' ? raw : null;
-                  const message = (typeof msg === 'string' ? msg : null) ?? getApiErrorMessage(error, t('profile.icoSaveFailed', 'IČO sa nepodarilo uložiť.'));
+                  const msg = firstTranslatedFieldMessage(responseData(error), ['ico_visible', 'ico']);
+                  const message = msg ?? getApiErrorMessage(error, t('profile.icoSaveFailed', 'IČO sa nepodarilo uložiť.'));
                   toast.error(message);
                 }
               }}
@@ -232,10 +230,8 @@ export default function ProfileEditFields({
                     onUserUpdate(response.data.user);
                   }
                 } catch (error: any) {
-                  const data = error?.response?.data;
-                  const details = data?.validation_errors ?? data?.details;
-                  const msg = details?.contact_email_visible?.[0] ?? details?.contact_email?.[0];
-                  const message = typeof msg === 'string' ? msg : getApiErrorMessage(error, t('profile.contactEmailSaveFailed', 'Kontaktný email sa nepodarilo uložiť.'));
+                  const msg = firstTranslatedFieldMessage(responseData(error), ['contact_email_visible', 'contact_email']);
+                  const message = msg ?? getApiErrorMessage(error, t('profile.contactEmailSaveFailed', 'Kontaktný email sa nepodarilo uložiť.'));
                   toast.error(message);
                 }
               }}

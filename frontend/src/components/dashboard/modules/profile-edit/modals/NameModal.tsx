@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
 import { getApiErrorMessage } from '../../requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface NameModalProps {
   isOpen: boolean;
@@ -120,11 +121,7 @@ export default function NameModal({ isOpen, firstName, lastName, originalFirstNa
         onClose();
       }
     } catch (e: any) {
-      const data = e?.response?.data;
-      const details = data?.validation_errors ?? data?.details;
-      const firstMsg = [details?.first_name?.[0], details?.last_name?.[0], details?.company_name?.[0]].find(
-        (m): m is string => typeof m === 'string'
-      );
+      const firstMsg = firstTranslatedFieldMessage(responseData(e), ['first_name', 'last_name', 'company_name']);
       const message = firstMsg ?? getApiErrorMessage(e, t('profile.nameSaveFailed', 'Meno sa nepodarilo uložiť. Skontrolujte zadané údaje.'));
       toast.error(message);
       if (accountType === 'business') {

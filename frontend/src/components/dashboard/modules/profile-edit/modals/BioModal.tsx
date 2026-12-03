@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
 import { getApiErrorMessage } from '../../requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface BioModalProps {
   isOpen: boolean;
@@ -35,9 +36,7 @@ export default function BioModal({ isOpen, bio, originalBio, setBio, setOriginal
       setOriginalBio && setOriginalBio(bio);
       onClose();
     } catch (e: any) {
-      const data = e?.response?.data;
-      const details = data?.validation_errors ?? data?.details;
-      const bioMsg = typeof details?.bio?.[0] === 'string' ? details.bio[0] : null;
+      const bioMsg = firstTranslatedFieldMessage(responseData(e), ['bio']);
       const message = bioMsg ?? getApiErrorMessage(e, t('profile.bioSaveFailed', 'Bio sa nepodarilo uložiť.'));
       toast.error(message);
     }

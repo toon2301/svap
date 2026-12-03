@@ -8,6 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
 import LocationSection from '../../skills/skillDescriptionModal/sections/LocationSection';
 import { getApiErrorMessage } from '../../requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface LocationModalProps {
   isOpen: boolean;
@@ -77,11 +78,9 @@ export default function LocationModal({
       setOriginalDistrict && setOriginalDistrict(districtTrimmed);
       onClose();
     } catch (e: any) {
-      const data = e?.response?.data;
-      const details = data?.validation_errors ?? data?.details;
-      const errorMessage = details?.location?.[0] || details?.district?.[0] ||
+      const errorMessage = firstTranslatedFieldMessage(responseData(e), ['location', 'district']) ??
         getApiErrorMessage(e, t('profile.locationSaveFailed', 'Lokalitu sa nepodarilo uložiť.'));
-      toast.error(typeof errorMessage === 'string' ? errorMessage : t('profile.locationSaveFailed', 'Lokalitu sa nepodarilo uložiť.'));
+      toast.error(errorMessage);
       setLocationError(''); // Bez červeného textu pod poliami – stačí toast hore
     } finally {
       setIsSaving(false);
