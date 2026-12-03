@@ -18,6 +18,7 @@ from swaply.empty_upload import (
     is_empty_multipart_request,
 )
 
+from ..api_errors import validation_envelope_response
 from ..authentication import invalidate_user_auth_cache
 from ..serializers import UserProfileSerializer
 
@@ -122,9 +123,8 @@ def update_profile_view(request):
             status=status.HTTP_200_OK,
         )
 
-    return Response(
-        {"error": "Neplatné údaje", "details": serializer.errors, "validation_errors": serializer.errors},
-        status=status.HTTP_400_BAD_REQUEST,
+    return validation_envelope_response(
+        "Neplatné údaje", "invalid_data", serializer.errors, status.HTTP_400_BAD_REQUEST
     )
 
 

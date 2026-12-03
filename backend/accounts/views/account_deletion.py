@@ -24,6 +24,7 @@ from rest_framework.response import Response
 from swaply.rate_limiting import account_deletion_rate_limit
 
 from ..account_deletion import anonymize_user
+from ..api_errors import error_response
 from ..models import AccountDeletionRequest
 from .auth import _clear_auth_cookies
 
@@ -45,18 +46,19 @@ def delete_account_view(request):
 
     # Účty bez hesla (OAuth) musia použiť email-potvrdzovací flow.
     if not user.has_usable_password():
-        return Response(
-            {
-                "error": "Účet nemá heslo. Použite potvrdenie cez email.",
-                "code": "password_not_set",
-            },
-            status=status.HTTP_400_BAD_REQUEST,
+        response = error_response(
+            "Účet nemá heslo. Použite potvrdenie cez email.",
+            "account_password_not_set",
+            status.HTTP_400_BAD_REQUEST,
         )
+        # Staršie pole `code` ostáva vedľa `error_code` (klienti ho už čítajú).
+        response.data["code"] = "password_not_set"
+        return response
 
     password = request.data.get("password") or ""
     if not password or not user.check_password(password):
-        return Response(
-            {"error": "Nesprávne heslo."}, status=status.HTTP_403_FORBIDDEN
+        return error_response(
+            "Nesprávne heslo.", "account_password_wrong", status.HTTP_403_FORBIDDEN
         )
 
     anonymize_user(user)
@@ -100,8 +102,8 @@ def confirm_account_deletion_view(request):
     """Krok 2 (OAuth/bez hesla): potvrdí zmazanie účtu cez token z emailu."""
     token = str(request.data.get("token") or "").strip()
     if not token:
-        return Response(
-            {"error": "Chýba token."}, status=status.HTTP_400_BAD_REQUEST
+        return error_response(
+            "Chýba token.", "account_deletion_token_missing", status.HTTP_400_BAD_REQUEST
         )
 
     # Celá operácia (lock tokenu → anonymizácia → označenie tokenu) je v JEDNEJ
@@ -116,15 +118,17 @@ def confirm_account_deletion_view(request):
                     .get(token=token)
                 )
             except (AccountDeletionRequest.DoesNotExist, ValueError, ValidationError):
-                return Response(
-                    {"error": "Neplatný alebo expirovaný odkaz."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Neplatný alebo expirovaný odkaz.",
+                    "account_deletion_link_invalid",
+                    status.HTTP_400_BAD_REQUEST,
                 )
 
             if deletion_request.is_used or deletion_request.is_expired():
-                return Response(
-                    {"error": "Odkaz expiroval alebo už bol použitý."},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return error_response(
+                    "Odkaz expiroval alebo už bol použitý.",
+                    "account_deletion_link_used",
+                    status.HTTP_400_BAD_REQUEST,
                 )
 
             anonymize_user(deletion_request.user)
@@ -135,9 +139,10 @@ def confirm_account_deletion_view(request):
             deletion_request.save(update_fields=["is_used", "used_at"])
     except Exception:
         logger.error("Account deletion confirm failed")
-        return Response(
-            {"error": "Zmazanie účtu zlyhalo. Skúste to znova neskôr."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return error_response(
+            "Zmazanie účtu zlyhalo. Skúste to znova neskôr.",
+            "account_deletion_failed",
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
     return Response(

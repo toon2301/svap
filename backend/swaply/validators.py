@@ -89,20 +89,23 @@ class NameValidator:
     def validate_name(cls, name, field_name="Meno"):
         """Validuje meno alebo priezvisko"""
         if not name:
-            raise ValidationError(_(f"{field_name} je povinné"))
-
+            raise ValidationError(_(f"{field_name} je povinné"), code="name_required")
         if len(name.strip()) < 2:
-            raise ValidationError(_(f"{field_name} musí mať aspoň 2 znaky"))
-
+            raise ValidationError(
+                _(f"{field_name} musí mať aspoň 2 znaky"), code="name_too_short"
+            )
         if len(name.strip()) > 50:
-            raise ValidationError(_(f"{field_name} môže mať maximálne 50 znakov"))
+            raise ValidationError(
+                _(f"{field_name} môže mať maximálne 50 znakov"), code="name_too_long"
+            )
 
         # Kontrola na neplatné znaky (písmená, čísla, medzery, pomlčky)
         if not re.match(
             r"^[a-zA-Z0-9áčďéěíĺľňóôŕšťúýžÁČĎÉĚÍĹĽŇÓÔŔŠŤÚÝŽ\s-]+$", name.strip()
         ):
             raise ValidationError(
-                _(f"{field_name} môže obsahovať len písmená, čísla, medzery a pomlčky")
+                _(f"{field_name} môže obsahovať len písmená, čísla, medzery a pomlčky"),
+                code="name_invalid_characters",
             )
 
         return name.strip()
@@ -123,11 +126,15 @@ class PhoneValidator:
         clean_phone = re.sub(r"[\s\-]", "", phone)
 
         if not cls.PHONE_REGEX.match(clean_phone):
-            raise ValidationError(_("Zadajte platné telefónne číslo"))
+            raise ValidationError(
+                _("Zadajte platné telefónne číslo"), code="phone_invalid"
+            )
 
         # Kontrola dĺžky
         if len(clean_phone) < 9 or len(clean_phone) > 15:
-            raise ValidationError(_("Telefónne číslo má neplatnú dĺžku"))
+            raise ValidationError(
+                _("Telefónne číslo má neplatnú dĺžku"), code="phone_invalid_length"
+            )
 
         return phone
 
@@ -190,11 +197,12 @@ class URLValidator:
 
         if not url.startswith(("http://", "https://")):
             raise ValidationError(
-                _(f"{field_name} musí začínať s http:// alebo https://")
+                _(f"{field_name} musí začínať s http:// alebo https://"),
+                code="url_scheme_required",
             )
 
         if len(url) > 200:
-            raise ValidationError(_(f"{field_name} je príliš dlhá"))
+            raise ValidationError(_(f"{field_name} je príliš dlhá"), code="url_too_long")
 
         return url
 
@@ -209,7 +217,9 @@ class BioValidator:
             return None  # Bio je voliteľné
 
         if len(bio.strip()) > 150:
-            raise ValidationError(_("Bio môže mať maximálne 150 znakov"))
+            raise ValidationError(
+                _("Bio môže mať maximálne 150 znakov"), code="bio_too_long"
+            )
 
         return bio.strip()
 

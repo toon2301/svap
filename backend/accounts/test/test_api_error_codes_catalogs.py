@@ -11,10 +11,13 @@ nečitateľnej fotky; bez `code` ide o predvolený kód moderácie). Potom over�
   s názvom poľa, ktoré kód nemá v texte),
 - v katalógoch nie je kód, ktorý žiadny z prečítaných súborov ani Django neposiela,
 - v prečítaných súboroch nezostala chyba bez kódu (`Response({"error": …})`, `ValidationError` bez `code`),
-  okrem výnimiek zapísaných nižšie aj s dôvodom.
+  okrem výnimiek zapísaných nižšie aj s dôvodom,
+- chyby prihlásenia cez Google, ktoré nejdú v JSON, ale ako `?error=<kód>` v presmerovaní okna na frontendový callback
+  (`google_oauth_simple.py`, nález 395), majú preklad v katalógoch a zhodujú sa so zoznamom `GOOGLE_OAUTH_ERROR_CODES`
+  vo frontende (`googleOAuthErrors.ts`).
 
-Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_4` a podobne. Zo súborov, ktoré slúžia viacerým
-oblastiam (`swaply/validators.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`).
+Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_5` a podobne. Zo súborov, ktoré slúžia viacerým
+oblastiam (`swaply/validators.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`, `FUNKCIE_OBLASTI_4`).
 """
 
 import ast
@@ -65,16 +68,33 @@ SUBORY_OBLASTI_3 = (
 )
 # Zo súborov spoločných pre viac oblastí sa pre oblasť 3 berú len tieto funkcie (celý súbor patrí do oblasti 2).
 FUNKCIE_OBLASTI_3 = {"swaply/validators.py": {"validate_image_file"}}
-SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3
+# Oblasť 4: uloženie profilu (validácie polí a odpoveď s chybami), zmazanie účtu a nahlásenie používateľa. Fotky avatara
+# patria do oblasti 3, texty bez kódu v konceptoch (`save_draft_view` a ďalšie) sú vo `VYNECHANE_FUNKCIE`.
+SUBORY_OBLASTI_4 = (
+    "accounts/profile_validation_mixin.py",
+    "accounts/views/profile.py",
+    "accounts/views/account_deletion.py",
+    "accounts/views/user_reports.py",
+)
+# Validátory mena, telefónu, odkazov sociálnych sietí a bio z `swaply/validators.py` patria do oblasti 4.
+FUNKCIE_OBLASTI_4 = {
+    "swaply/validators.py": {"validate_name", "validate_phone", "validate_url", "validate_bio"}
+}
+# Funkcie zo spoločných súborov, ktoré sa čítajú napriek `VYNECHANE_FUNKCIE` (zlúčené oblasti 3 a 4).
+FUNKCIE_OBLASTI = {
+    cesta: FUNKCIE_OBLASTI_3.get(cesta, set()) | FUNKCIE_OBLASTI_4.get(cesta, set())
+    for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
+}
+SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4
 TVAR_KODU = re.compile(r"^[a-z][a-z0-9_]*$")
 
 # Funkcie, ktorých chyby patria do inej oblasti alebo nie sú pre používateľa: zámerne bez kódu v tejto oblasti.
 VYNECHANE_FUNKCIE = {
     # Hlavná kontrola ping slúži aplikácii na overenie prihlásenia a používateľ jej text nevidí.
     "accounts/views/auth.py": {"ping_view"},
-    # Validátory profilu a vstupov patria do ďalších oblastí nálezu 385 (profil); `validate_image_file` patrí do
-    # oblasti 3 (`FUNKCIE_OBLASTI_3`); `PasswordValidator.validate_password` nikto nevolá (heslá kontroluje Django
-    # cez `AUTH_PASSWORD_VALIDATORS`).
+    # Validátory mena, telefónu, odkazov a bio patria do oblasti 4 (`FUNKCIE_OBLASTI_4`), `validate_image_file` do oblasti 3
+    # (`FUNKCIE_OBLASTI_3`). `PasswordValidator.validate_password` a `SecurityValidator.validate_input_safety` nikto
+    # nevolá (heslá kontroluje Django cez `AUTH_PASSWORD_VALIDATORS`, profil sanitizuje HTML cez bleach).
     "swaply/validators.py": {
         "validate_password",
         "validate_name",
@@ -84,6 +104,8 @@ VYNECHANE_FUNKCIE = {
         "validate_input_safety",
         "validate_image_file",
     },
+    # Koncepty údajov (`/auth/draft/…`) frontend nevolá a ich texty používateľ nikdy nevidí.
+    "accounts/views/profile.py": {"save_draft_view", "get_draft_view", "clear_draft_view"},
 }
 # Texty, ktoré ostávajú bez kódu, kým majiteľ nerozhodne o dvojfázovom overení (R12, nález 235).
 VYNECHANE_TEXTY = {
@@ -101,6 +123,12 @@ EXTERNE_KODY = {
     "password_entirely_numeric": ("48215390716", None),
     "password_too_similar": ("sonda@example.com", {"username": "sonda", "email": "sonda@example.com"}),
 }
+# Google prihlásenie (nález 395): chyby nejdú v JSON, ale ako `?error=<kód>` v presmerovaní okna na frontendový callback.
+# Kódy sa čítajú z volaní _with_oauth_error; zoznam, ktorý pozná frontend, je v `googleOAuthErrors.ts`.
+SUBOR_GOOGLE_PRIHLASENIA = "accounts/views/google_oauth_simple.py"
+ZOZNAM_GOOGLE_VO_FRONTENDE = (
+    BACKEND_DIR.parent / "frontend" / "src" / "lib" / "googleOAuthErrors.ts"
+)
 
 
 def _text_alebo_none(uzol):
@@ -197,6 +225,29 @@ def precitaj_kody(cesta, len_funkcie=None):
     return kody, bez_kodu
 
 
+def precitaj_kody_presmerovania(cesta=SUBOR_GOOGLE_PRIHLASENIA):
+    """Kódy odovzdané do _with_oauth_error pri presmerovaní okna."""
+    strom = ast.parse((BACKEND_DIR / cesta).read_text(encoding="utf-8"))
+    kody = set()
+    for uzol in ast.walk(strom):
+        if isinstance(uzol, ast.Call) and isinstance(uzol.func, ast.Name) and uzol.func.id == "_with_oauth_error":
+            kod = _text_alebo_none(uzol.args[1])
+            assert kod, f"{cesta}:{uzol.lineno}: chýba textový kód presmerovania"
+            kody.add(kod)
+    return kody
+
+
+def precitaj_zoznam_google_z_frontendu(cesta=ZOZNAM_GOOGLE_VO_FRONTENDE):
+    """Kódy z poľa `GOOGLE_OAUTH_ERROR_CODES` vo frontende (čítanie textu zdrojového súboru, nič sa nespúšťa)."""
+    pole = re.search(
+        r"GOOGLE_OAUTH_ERROR_CODES\s*=\s*\[(.*?)\]\s*as const",
+        cesta.read_text(encoding="utf-8"),
+        re.DOTALL,
+    )
+    assert pole, "V googleOAuthErrors.ts chýba pole GOOGLE_OAUTH_ERROR_CODES"
+    return set(re.findall(r"'([a-z][a-z0-9_]*)'", pole.group(1)))
+
+
 def vsetky_kody(subory=SUBORY_OBLASTI, funkcie=None):
     """Kódy zo všetkých súborov (predvolene všetkých oblastí) a miesta, kde chýba kód.
 
@@ -221,10 +272,12 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
     def setUpClass(cls):
         """Prečíta kódy zo zdrojov a šesť katalógov."""
         super().setUpClass()
-        cls.kody, cls.bez_kodu = vsetky_kody(funkcie=FUNKCIE_OBLASTI_3)
+        cls.kody, cls.bez_kodu = vsetky_kody(funkcie=FUNKCIE_OBLASTI)
         cls.kody_1, _ = vsetky_kody(SUBORY_OBLASTI_1)
         cls.kody_2, _ = vsetky_kody(SUBORY_OBLASTI_2)
         cls.kody_3, _ = vsetky_kody(SUBORY_OBLASTI_3, FUNKCIE_OBLASTI_3)
+        cls.kody_4, _ = vsetky_kody(SUBORY_OBLASTI_4, FUNKCIE_OBLASTI_4)
+        cls.kody_google = precitaj_kody_presmerovania()
         cls.katalogy = {
             jazyk: json.loads(
                 (MESSAGES_DIR / f"{jazyk}.json").read_text(encoding="utf-8")
@@ -233,12 +286,19 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 41 a 22 kódov a žiadny sa neopakuje; kód tvoria malé písmená, číslice a podčiarkovníky."""
+        """Oblasti majú 47, 41, 22 a 31 kódov a opakujú sa len tri kódy oblasti 4 s oblasťou 2; kód tvoria malé písmená,
+        číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 41)
         self.assertEqual(len(self.kody_3), 22)
+        self.assertEqual(len(self.kody_4), 31)
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
+        # Profil používa obálku chýb `invalid_data` z prihlásenia a kódy odkazov z `normalize_url` (oblasť 2).
+        self.assertEqual(
+            set(self.kody_4) & set(self.kody_2), {"invalid_data", "url_scheme_required", "url_too_long"}
+        )
+        self.assertEqual(set(self.kody_4) & (set(self.kody_1) | set(self.kody_3)), set())
         for kod in self.kody:
             self.assertRegex(kod, TVAR_KODU)
 
@@ -249,7 +309,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
 
     def test_kazdy_kod_ma_preklad_vo_vsetkych_siestich_jazykoch(self):
         """Kód z backendu (aj z Djanga) chýba v katalógu: používateľ by v tom jazyku videl slovenský text."""
-        vsetky = set(self.kody) | set(EXTERNE_KODY)
+        vsetky = set(self.kody) | set(EXTERNE_KODY) | self.kody_google
         for jazyk, katalog in self.katalogy.items():
             chybajuce = sorted(vsetky - set(katalog))
             self.assertEqual(chybajuce, [], f"{jazyk}: chýbajú preklady kódov")
@@ -258,9 +318,25 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
 
     def test_katalogy_nemaju_kod_ktory_backend_neposiela(self):
         """Kľúč v `apiErrors` bez kódu v prečítaných súboroch: pridaj súbor do `SUBORY_OBLASTI_*` alebo kľúč zmaž."""
-        poslane = set(self.kody) | set(EXTERNE_KODY)
+        poslane = set(self.kody) | set(EXTERNE_KODY) | self.kody_google
         for jazyk, katalog in self.katalogy.items():
             self.assertEqual(sorted(set(katalog) - poslane), [], jazyk)
+
+    def test_presmerovania_google_posielaju_osem_kodov_v_spravnom_tvare(self):
+        """Prihlásenie cez Google presmeruje okno s ôsmimi kódmi (štart aj callback) a žiadny nie je aj v JSON chybách."""
+        self.assertEqual(len(self.kody_google), 8)
+        self.assertEqual(self.kody_google & set(self.kody), set())
+        for kod in self.kody_google:
+            self.assertRegex(kod, TVAR_KODU)
+
+    @unittest.skipUnless(
+        ZOZNAM_GOOGLE_VO_FRONTENDE.is_file(),
+        "Zdrojové súbory frontendu nie sú v tomto prostredí k dispozícii.",
+    )
+    def test_zoznam_google_kodov_vo_frontende_sedi_s_backendom(self):
+        """Frontend preloží len kódy zo svojho zoznamu: nový kód na backende bez zápisu vo frontende by sa ukázal ako
+        všeobecná chyba a kód vo frontende, ktorý backend neposiela, by visel naprázdno."""
+        self.assertEqual(precitaj_zoznam_google_z_frontendu(), self.kody_google)
 
     def test_externe_kody_naozaj_vyrobi_django(self):
         """Každý externý kód vyvolá validátor hesla Djanga (nový kód by v katalógu visel naprázdno)."""

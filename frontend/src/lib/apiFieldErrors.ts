@@ -7,6 +7,9 @@
  *
  * Funkcie tu vrátia text chyby v jazyku rozhrania, ak je pre kód preklad (`translateApiErrorCode`), inak text zo servera
  * bez zmeny. Slovenčina ostáva pri texte zo servera. Nič z odpovede sa nevypisuje.
+ *
+ * Text s číslom alebo zoznamom (4. oblasť: fotka avatara pri uložení profilu) má pri poli hodnoty v `error_field_params`:
+ * `{ avatar: [{ max_mb: 5 }] }`, v rovnakom poradí ako `error_codes`; chyba bez parametrov tam má `null`.
  */
 import { translateApiErrorCode } from './apiErrorTranslation';
 
@@ -34,6 +37,12 @@ export function fieldErrorCode(data: unknown, field: string, index: number): str
   return typeof code === 'string' ? code : undefined;
 }
 
+/** Parametre textu chyby poľa pre dosadenie do prekladu (`error_field_params[pole][index]`), ak ich server poslal. */
+export function fieldErrorParams(data: unknown, field: string, index: number): unknown {
+  const params = asRecord(asRecord(data)?.error_field_params)?.[field];
+  return Array.isArray(params) ? params[index] : undefined;
+}
+
 /**
  * Texty chýb jedného poľa v jazyku rozhrania (v poradí zo servera). Prázdne alebo nepísané hodnoty sa vynechajú;
  * pole bez chyby dá prázdny zoznam.
@@ -44,9 +53,24 @@ export function translatedFieldMessages(data: unknown, field: string): string[] 
   const messages: string[] = [];
   items.forEach((item, index) => {
     if (typeof item !== 'string' || item.trim() === '') return;
-    messages.push(translateApiErrorCode(fieldErrorCode(data, field, index)) ?? item);
+    messages.push(
+      translateApiErrorCode(fieldErrorCode(data, field, index), fieldErrorParams(data, field, index)) ?? item,
+    );
   });
   return messages;
+}
+
+/**
+ * Prvá chyba spomedzi polí `fields` v jazyku rozhrania: text prvej chyby prvého poľa v zadanom poradí, ktoré nejakú má.
+ * Používajú ju okná profilu, ktoré ukladajú jedno alebo dve polia a ukážu jedno hlásenie. Bez chyby v týchto poliach
+ * je výsledok `undefined` a volajúci použije celkové hlásenie (`getApiErrorMessage`).
+ */
+export function firstTranslatedFieldMessage(data: unknown, fields: readonly string[]): string | undefined {
+  for (const field of fields) {
+    const [first] = translatedFieldMessages(data, field);
+    if (first !== undefined) return first;
+  }
+  return undefined;
 }
 
 /**

@@ -7,6 +7,7 @@ import { User } from '@/types';
 import { api } from '@/lib/api';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
 import { getApiErrorMessage } from '../../requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface IcoModalProps {
   isOpen: boolean;
@@ -46,10 +47,7 @@ export default function IcoModal({ isOpen, ico, icoVisible, originalIco, origina
       setOriginalIcoVisible && setOriginalIcoVisible(icoVisible);
       onClose();
     } catch (e: unknown) {
-      const err = e as { response?: { data?: { validation_errors?: Record<string, unknown>; details?: Record<string, unknown> } } };
-      const raw = (err?.response?.data?.validation_errors ?? err?.response?.data?.details)?.ico;
-      const msg = Array.isArray(raw) ? raw[0] : typeof raw === 'string' ? raw : null;
-      const message = (typeof msg === 'string' ? msg : null) ?? getApiErrorMessage(e, t('profile.icoSaveFailed', 'IČO sa nepodarilo uložiť.'));
+      const message = firstTranslatedFieldMessage(responseData(e), ['ico']) ?? getApiErrorMessage(e, t('profile.icoSaveFailed', 'IČO sa nepodarilo uložiť.'));
       toast.error(message);
     }
   };

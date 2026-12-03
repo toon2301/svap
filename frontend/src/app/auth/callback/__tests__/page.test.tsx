@@ -49,8 +49,9 @@ afterEach(() => {
 });
 
 it.each([
-  ['error=access_denied', 'auth.oauthLoginFailed: access_denied'],
-  ['oauth=success&error=access_denied', 'auth.oauthLoginFailed: access_denied'],
+  // Neznáma hodnota z adresy sa nevypíše (nález 395): ostane len všeobecný text.
+  ['error=access_denied', 'auth.oauthLoginFailed'],
+  ['oauth=success&error=access_denied', 'auth.oauthLoginFailed'],
   ['', 'auth.oauthLoginFailed'],
   ['oauth=unexpected', 'auth.oauthLoginFailed'],
 ])('includes the originating popup nonce in error callback %s', async (query, error) => {

@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
 import { getApiErrorMessage } from '../../requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface ContactEmailModalProps {
   isOpen: boolean;
@@ -57,9 +58,8 @@ export default function ContactEmailModal({
       setOriginalContactEmailVisible && setOriginalContactEmailVisible(contactEmailVisible);
       onClose();
     } catch (e: unknown) {
-      const err = e as { response?: { data?: { validation_errors?: { contact_email?: string[] }; details?: { contact_email?: string[] } } } };
-      const msg = (err?.response?.data?.validation_errors ?? err?.response?.data?.details)?.contact_email?.[0];
-      const message = typeof msg === 'string' ? msg : getApiErrorMessage(e, t('profile.contactEmailSaveFailed', 'Kontaktný email sa nepodarilo uložiť.'));
+      const msg = firstTranslatedFieldMessage(responseData(e), ['contact_email']);
+      const message = msg ?? getApiErrorMessage(e, t('profile.contactEmailSaveFailed', 'Kontaktný email sa nepodarilo uložiť.'));
       toast.error(message);
     }
   };
@@ -100,10 +100,8 @@ export default function ContactEmailModal({
               if (onUserUpdate && response?.data?.user) onUserUpdate(response.data.user);
               setOriginalContactEmailVisible?.(newVal);
             } catch (e: unknown) {
-              const err = e as { response?: { data?: { validation_errors?: Record<string, string[]>; details?: Record<string, string[]> } } };
-              const fields = err?.response?.data?.validation_errors ?? err?.response?.data?.details;
-              const msg = fields?.contact_email_visible?.[0] ?? fields?.contact_email?.[0];
-              toast.error(typeof msg === 'string' ? msg : getApiErrorMessage(e, t('profile.contactEmailSaveFailed', 'Kontaktný email sa nepodarilo uložiť.')));
+              const msg = firstTranslatedFieldMessage(responseData(e), ['contact_email_visible', 'contact_email']);
+              toast.error(msg ?? getApiErrorMessage(e, t('profile.contactEmailSaveFailed', 'Kontaktný email sa nepodarilo uložiť.')));
               setContactEmailVisible(contactEmailVisible);
             }
           }}

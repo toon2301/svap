@@ -250,4 +250,47 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 1. 12. 2026: schvaľuje navrhovaný postup. Štyri hlášky s internými názvami sa upravia aj v slovenčine, aby '
                 'boli zrozumiteľné používateľom.',
          datum='1. 12. 2026'),
+    dict(id='R97', tema='Nález 395 (Google prihlásenie): aj backendová časť, tri JSON chyby štartu presmerovať na prihlasovaciu stránku '
+              '(možnosť B)',
+         otazka='Hlavná oprava nálezu 395 je len frontend (preklad hodnoty `error` z adresy `/auth/callback`). Tri chyby pri samotnom '
+                'štarte prihlásenia cez Google (`google_oauth_simple.py` riadky 64, 149 a 159: nenastavené Client ID a dve všeobecné '
+                'zlyhania servera, odpoveď 500 s JSON) ukáže okno ako holú stránku so slovenským textom. Možnosti: (A) len frontend, '
+                'štart bez zmeny; (B) aj tieto tri chyby presmerovať na `/auth/callback?error=<kód>`, aby ich okno preložilo; (C) štart '
+                'nikdy nemeniť.',
+         odporucanie='A: ide o zriedkavé chyby servera, kolo ostane menšie a odpoveď koncového bodu sa nezmení.',
+         kedy='Nález 395 (K72); súvisí s nálezom 385.',
+         odpoved='Majiteľ 2. 12. 2026: možnosť B. Opraviť aj backendovú časť Google prihlásenia, pokiaľ mapovanie neodhalí väčšie '
+                'riziko; ak áno, najprv sa opýtať.',
+         datum='2. 12. 2026'),
+    dict(id='R98', tema='Slovenské hlášky s internými a technickými názvami sa upravia na zrozumiteľné znenie (možnosť A), aj v ďalších '
+              'oblastiach nálezu 385',
+         otazka='R96 sa týkal štyroch hlášok. V ďalších oblastiach nálezu 385 sú ďalšie texty s internými názvami: „Typ účtu môže byť '
+                'iba \'individual\' alebo \'company\'.“ (`profile_serializer_mixins.py`) a „Pole reason je povinné a nesmie byť prázdne.“ '
+                '(`user_reports.py`) v 4. oblasti, podobný text pri nahlasovaní fotky (`photo_reports.py`, bez diakritiky) a anglický '
+                'technický text v správach (`messaging/api/serializers.py`: „active_conversation_id is required when visible is '
+                'true.“). Možnosti: (A) upraviť na zrozumiteľné slovenské znenie bez interných názvov a nové znenia uviesť v záverečnej '
+                'správe; (B) len pridať kód a preklady, slovenčina ostane; (C) pýtať sa pri každom texte zvlášť.',
+         odporucanie='A, rovnako ako pri R96.',
+         kedy='4. oblasť nálezu 385 (K72); platí pre všetky ďalšie oblasti nálezu.',
+         odpoved='Majiteľ 2. 12. 2026: možnosť A. Upraviť na zrozumiteľné znenie bez interných a technických názvov; nové znenia uviesť '
+                'v záverečnej správe.',
+         datum='2. 12. 2026'),
+    dict(id='R99', tema='Chyby fotky profilu a súhrnné uloženie profilu v `ProfileModule.tsx` (563 riadkov): výnimka z pravidla 500 riadkov na '
+              'preklad textov chýb',
+         otazka='`frontend/src/components/dashboard/modules/ProfileModule.tsx` má 563 riadkov, takže sa podľa pravidla 500 riadkov '
+                'nemení. V K72 (4. oblasť nálezu 385) sa preložili chyby polí v šiestich oknách profilu a v prepínačoch viditeľnosti, '
+                'no tento súbor číta chyby priamo z odpovede servera, takže v iných jazykoch ako slovenčina ostanú slovenské tieto tri '
+                'miesta: (1) chyba pri nahratí fotky profilu (riadky 402 až 412; server posiela `image_too_large` a '
+                '`image_type_not_allowed` s číslom a zoznamom prípon v `error_field_params`), (2) chyba pri odstránení fotky (riadky '
+                '462 až 469) a (3) súhrnné hlásenie pri uložení profilu (riadky 323 až 326). Ide o zriedkavé chyby (fotka nad limit, '
+                'zlý typ súboru, odmietnuté uloženie). Možnosti: (A) povoliť minimálnu úpravu `ProfileModule.tsx`: tri miesta nahradia '
+                'čítanie `avatarErrors?.[0] || data?.message || data?.error` a `firstMsg` volaním pomocníkov '
+                '`firstTranslatedFieldMessage` a `getApiErrorMessage` (odhadom niekoľko riadkov, bez zmeny vzhľadu a bez zmeny textov v '
+                'slovenčine; nový súbor testov); (B) nezasahovať: chyby fotky profilu a súhrnné uloženie ostanú v slovenčine a nález '
+                '385 ich eviduje ako zvyšok; (C) najprv rozdeliť `ProfileModule.tsx` na menšie súbory (samostatná dávka bez zmeny '
+                'správania) a až potom meniť texty.',
+         odporucanie='A: zmena je malá a rovnaká ako v ostatných oknách profilu, takže používateľ s angličtinou neuvidí pri nahratí fotky '
+                    'slovenský text; delenie súboru (C) je väčší zásah, ktorý s prekladom nesúvisí.',
+         kedy='Pred opravou chýb fotky profilu a súhrnného uloženia profilu v `ProfileModule.tsx` (zvyšok 4. oblasti nálezu 385); kód '
+              'sa dovtedy nemení.'),
 ]
