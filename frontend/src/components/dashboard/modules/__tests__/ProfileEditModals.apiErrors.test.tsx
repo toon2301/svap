@@ -211,13 +211,13 @@ describe('okno kontaktného emailu: chyba servera pri uložení', () => {
     await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(TEXT));
   });
 
-  it('predvolený kód DRF nemá preklad, takže text zo servera ostane aj v anglickom rozhraní', async () => {
+  it('predvolený kód DRF sa preloží podľa poľa, takže anglické rozhranie ukáže anglický text (audit K74)', async () => {
     setApiErrorTranslator(anglickyPrekladac);
     mockPatch.mockRejectedValueOnce(chybaServera(obalka('contact_email', TEXT, 'invalid')));
     render(vykresli());
     ulozit();
 
-    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(TEXT));
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(en.apiErrors.email_invalid));
   });
 
   it('kód z katalógu sa preloží (kontaktný email používa rovnakú cestu ako ostatné okná)', async () => {
