@@ -28,6 +28,7 @@ from .google_oauth_helpers import (  # noqa: E402, F401
     _clear_oauth_state_cookie,
     _frontend_callback_from_state_cache,
     _login_error_callback,
+    _with_oauth_error,
     _normalize_frontend_callback,
     _oauth_trace,
     _set_oauth_state_cookie,
@@ -63,7 +64,7 @@ def google_login_view(request):
         }:
             logger.error("Google OAuth Client ID nie je nastavený v settings")
             return redirect(
-                f"{_login_error_callback(request)}?error=google_credentials_not_configured"
+                _with_oauth_error(_login_error_callback(request), "google_credentials_not_configured")
             )
 
         default_frontend_callback = getattr(
@@ -146,14 +147,14 @@ def google_login_view(request):
         except Exception as e:
             _oauth_trace("google_login_state_cookie_failed", error=str(e)[:120])
             logger.error(f"Google login state cookie error: {str(e)}")
-            return redirect(f"{frontend_callback}?error=oauth_failed")
+            return redirect(_with_oauth_error(frontend_callback, "oauth_failed"))
 
         return response
 
     except Exception as e:
         _oauth_trace("google_login_exception", error=str(e)[:120])
         logger.error(f"Google login view error: {str(e)}")
-        return redirect(f"{_login_error_callback(request)}?error=oauth_failed")
+        return redirect(_with_oauth_error(_login_error_callback(request), "oauth_failed"))
 
 
 @api_view(["GET"])
@@ -186,7 +187,7 @@ def google_callback_view(request):
             frontend_callback = _frontend_callback_from_state_cache(
                 oauth_state, default_callback
             )
-            response = redirect(f"{frontend_callback}?error=no_code")
+            response = redirect(_with_oauth_error(frontend_callback, "no_code"))
             _clear_oauth_state_cookie(response, request_path=request.path)
             return response
 
@@ -194,7 +195,7 @@ def google_callback_view(request):
         if not oauth_state or not oauth_state.strip():
             _oauth_trace("google_callback_invalid_state_missing")
             logger.warning("Google OAuth callback: state parameter missing")
-            response = redirect(f"{default_callback}?error=invalid_state")
+            response = redirect(_with_oauth_error(default_callback, "invalid_state"))
             _clear_oauth_state_cookie(response, request_path=request.path)
             return response
         try:
@@ -214,7 +215,7 @@ def google_callback_view(request):
             )
             _oauth_trace("google_callback_invalid_state_exception")
             logger.warning("Google OAuth callback: state cookie missing, invalid or expired")
-            response = redirect(f"{frontend_callback}?error=invalid_state")
+            response = redirect(_with_oauth_error(frontend_callback, "invalid_state"))
             _clear_oauth_state_cookie(response, request_path=request.path)
             return response
 
@@ -232,7 +233,7 @@ def google_callback_view(request):
         ):
             logger.error("Google OAuth credentials not configured")
             return redirect(
-                f"{frontend_callback}?error=google_credentials_not_configured"
+                _with_oauth_error(frontend_callback, "google_credentials_not_configured")
             )
 
         # Vymen authorization code za access token
@@ -275,7 +276,7 @@ def google_callback_view(request):
                 error_message = "token_exchange_failed"
 
             return redirect(
-                f"{frontend_callback}?error=token_exchange_failed"
+                _with_oauth_error(frontend_callback, "token_exchange_failed")
             )
 
         token_json = token_response.json()
@@ -284,7 +285,7 @@ def google_callback_view(request):
         if not access_token:
             _oauth_trace("google_callback_no_access_token")
             logger.error("No access token received")
-            return redirect(f"{frontend_callback}?error=no_access_token")
+            return redirect(_with_oauth_error(frontend_callback, "no_access_token"))
 
         # Získaj používateľské údaje
         user_info_url = "https://www.googleapis.com/oauth2/v2/userinfo"
@@ -300,7 +301,7 @@ def google_callback_view(request):
                 status=user_info_response.status_code,
             )
             logger.error(f"User info request failed: {user_info_response.text}")
-            return redirect(f"{frontend_callback}?error=user_info_failed")
+            return redirect(_with_oauth_error(frontend_callback, "user_info_failed"))
 
         user_info = user_info_response.json()
         email = user_info.get("email")
@@ -308,7 +309,7 @@ def google_callback_view(request):
         if not email:
             _oauth_trace("google_callback_no_email")
             logger.error("No email in user info")
-            return redirect(f"{frontend_callback}?error=no_email")
+            return redirect(_with_oauth_error(frontend_callback, "no_email"))
 
         # Získaj alebo vytvor používateľa
         try:
@@ -453,6 +454,6 @@ def google_callback_view(request):
                 )
         except Exception:
             frontend_callback = default_callback
-        response = redirect(f"{frontend_callback}?error=oauth_failed")
+        response = redirect(_with_oauth_error(frontend_callback, "oauth_failed"))
         _clear_oauth_state_cookie(response, request_path=request.path)
         return response

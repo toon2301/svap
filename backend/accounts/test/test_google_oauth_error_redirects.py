@@ -7,7 +7,7 @@ adresa `localhost`) a ochranu pred presmerovaním na cudziu adresu.
 """
 
 from unittest.mock import patch
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -72,6 +72,20 @@ class ChybyStartuPrihlaseniaTests(TestCase):
         _je_presmerovanie_s_chybou(
             self, odpoved, vlastny, "google_credentials_not_configured"
         )
+
+    def test_chyba_zachova_parametre_a_fragment(self):
+        """Existujúce chyby nahradí jediný aktuálny kód, aj pri opakovaných a prázdnych parametroch."""
+        callback = FRONTEND + "?next=%2Fdashboard&tag=a&error=old&tag=b&empty=&error=older#navrat"
+        with override_settings(GOOGLE_OAUTH2_CLIENT_ID=""):
+            odpoved = self.client.get(self.url, {"callback": callback})
+        self.assertEqual(odpoved.status_code, status.HTTP_302_FOUND)
+        adresa = urlparse(odpoved["Location"])
+        self.assertEqual(adresa._replace(query="", fragment="").geturl(), FRONTEND)
+        self.assertEqual(adresa.fragment, "navrat")
+        self.assertEqual(parse_qsl(adresa.query, keep_blank_values=True), [
+            ("next", "/dashboard"), ("tag", "a"), ("tag", "b"), ("empty", ""),
+            ("error", "google_credentials_not_configured"),
+        ])
 
     def test_cudzi_callback_sa_pri_chybe_nahradi_predvolenym(self):
         """Ochrana pred presmerovaním na cudziu adresu platí aj pre chybu, nielen pre úspešný štart."""
@@ -176,6 +190,15 @@ class ZrusenePrihlasenieKodTests(TestCase):
         )
         _je_presmerovanie_s_chybou(self, odpoved, vlastny, "no_code")
         self.assertNotIn("localhost", odpoved["Location"])
+
+    def test_zrusenie_zachova_ciel_navratu(self):
+        """Po návrate od Googlu majú cieľ a dôvod zrušenia samostatné parametre."""
+        state = self._zacni_prihlasenie(FRONTEND + "?next=%2Fdashboard")
+        odpoved = self.client.get(self.callback_url, {"error": "access_denied", "state": state})
+        self.assertEqual(odpoved.status_code, status.HTTP_302_FOUND)
+        self.assertEqual(parse_qsl(urlparse(odpoved["Location"]).query), [
+            ("next", "/dashboard"), ("error", "no_code"),
+        ])
 
     def test_bez_state_ide_okno_na_predvoleny_callback(self):
         """Bez `state` sa nedá zistiť callback zo štartu, preto sa použije predvolený zo servera."""

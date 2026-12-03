@@ -50,6 +50,15 @@ def _normalize_frontend_callback(candidate: str | None, default_callback: str) -
     return candidate
 
 
+def _with_oauth_error(callback: str, code: str) -> str:
+    """Pridá aktuálny kód chyby do overenej adresy a zachová ostatné parametre aj fragment."""
+    parts = urllib.parse.urlsplit(callback)
+    pairs = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+    query = [(key, value) for key, value in pairs if key != "error"]
+    query.append(("error", code))
+    return parts._replace(query=urllib.parse.urlencode(query)).geturl()
+
+
 def _login_error_callback(request) -> str:
     """
     Frontendový callback, na ktorý sa presmeruje chyba štartu prihlásenia (nález 395).
