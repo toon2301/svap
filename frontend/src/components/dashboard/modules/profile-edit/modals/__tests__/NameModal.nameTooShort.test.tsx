@@ -144,7 +144,7 @@ describe('NameModal: meno s jedným písmenom sa odmietne hneď (R100)', () => {
 
     await napisAUloz('sk', 'A');
 
-    expect(toast.error).toHaveBeenCalledWith(sk.apiErrors.name_too_short);
+    expect(toast.error).toHaveBeenCalledWith(sk.apiErrors.company_name_too_short);
     expect(f.onEditableUserUpdate).not.toHaveBeenCalled();
     expect(f.onClose).not.toHaveBeenCalled();
   });

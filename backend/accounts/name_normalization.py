@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any, TypedDict
 
+from rest_framework import serializers
+
 
 class NormalizedProfileNameFields(TypedDict):
     """Trojica mien profilu, ktorá sa ukladá do `first_name`, `last_name` a `company_name`."""
@@ -18,6 +20,15 @@ def clean_name_value(value: Any) -> str:
     if not isinstance(value, str):
         value = str(value)
     return value.strip()
+
+
+def validate_company_name_length(value: str) -> None:
+    """Odmietne jednoznakový názov firmy; prázdny názov rieši príslušný serializér."""
+    if len(clean_name_value(value)) == 1:
+        raise serializers.ValidationError(
+            {"company_name": "Názov firmy musí mať aspoň 2 znaky."},
+            code="company_name_too_short",
+        )
 
 
 def build_individual_display_name(first_name: Any, last_name: Any) -> str:

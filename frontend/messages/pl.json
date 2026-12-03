@@ -4908,6 +4908,7 @@
     "phone_invalid_length": "Numer telefonu ma nieprawidłową długość",
     "bio_too_long": "Bio może mieć najwyżej 150 znaków",
     "profile_user_type_invalid": "Typ konta może być tylko kontem osobistym lub firmowym.",
+    "company_name_too_short": "Nazwa firmy musi mieć co najmniej 2 znaki.",
     "company_name_required": "Nazwa firmy jest wymagana.",
     "full_name_too_long": "Imię i nazwisko razem mogą mieć najwyżej 35 znaków, łącznie ze spacjami.",
     "websites_limit_reached": "Maksymalna liczba linków do stron internetowych to 5 (główna strona + dodatkowe).",

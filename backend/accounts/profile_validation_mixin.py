@@ -24,6 +24,7 @@ from .name_normalization import (
     carry_display_name_on_type_switch,
     clean_name_value,
     normalize_profile_name_fields,
+    validate_company_name_length,
 )
 
 
@@ -121,6 +122,16 @@ class ProfileValidationMixin:
                 {"company_name": "Názov firmy je povinný."},
                 code="company_name_required",
             )
+
+        # Starý názov neblokuje úpravu nesúvisiaceho poľa.
+        if next_user_type == UserType.COMPANY and (
+            instance is None
+            or next_user_type != current_user_type
+            or "company_name" in validated
+            or normalized_names["company_name"]
+            != clean_name_value(getattr(instance, "company_name", ""))
+        ):
+            validate_company_name_length(normalized_names["company_name"])
 
         # Ak sa mení first_name alebo last_name, skontroluj celkovú dĺžku
         if next_user_type == UserType.INDIVIDUAL and (

@@ -144,7 +144,7 @@ describe('FullNameField: meno s jedným písmenom sa odmietne hneď (R100)', () 
     fireEvent.change(pole, { target: { value: 'A' } });
     fireEvent.blur(pole);
 
-    expect(toast.error).toHaveBeenCalledWith(sk.apiErrors.name_too_short);
+    expect(toast.error).toHaveBeenCalledWith(sk.apiErrors.company_name_too_short);
     expect(f.onEditableUserUpdate).not.toHaveBeenCalled();
     expect(f.onBlur).not.toHaveBeenCalled();
     expect(pole).toHaveValue('Studio Anton');

@@ -60,7 +60,9 @@ export default function FullNameField({
     // Nezmenené meno sa neposudzuje, aby samotné prejdenie poľa nevyvolalo hlášku pri starom uloženom mene.
     const accepted = acceptedFullName(accountType, editableUser.company_name, editableUser.first_name, firstName, lastName);
     if (trimmedValue !== accepted.trim() && isFullNameTooShort(trimmedValue, accountType)) {
-      toast.error(t('apiErrors.name_too_short', 'Meno musí mať aspoň 2 znaky'));
+      toast.error(accountType === 'business'
+        ? t('apiErrors.company_name_too_short', 'Názov firmy musí mať aspoň 2 znaky.')
+        : t('apiErrors.name_too_short', 'Meno musí mať aspoň 2 znaky'));
       setFullNameInput(accepted);
       return;
     }

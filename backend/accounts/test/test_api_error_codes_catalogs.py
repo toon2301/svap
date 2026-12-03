@@ -48,6 +48,7 @@ SUBORY_OBLASTI_1 = (
 # iným oblastiam (profil, fotky): jeho funkcie z iných oblastí sú vo `VYNECHANE_FUNKCIE`.
 SUBORY_OBLASTI_2 = (
     "accounts/auth_serializers.py",
+    "accounts/name_normalization.py",
     "accounts/views/auth_registration_views.py",
     "accounts/views/auth.py",
     "accounts/views/password_reset.py",
@@ -72,6 +73,7 @@ FUNKCIE_OBLASTI_3 = {"swaply/validators.py": {"validate_image_file"}}
 # patria do oblasti 3, texty bez kódu v konceptoch (`save_draft_view` a ďalšie) sú vo `VYNECHANE_FUNKCIE`.
 SUBORY_OBLASTI_4 = (
     "accounts/profile_validation_mixin.py",
+    "accounts/name_normalization.py",
     "accounts/views/profile.py",
     "accounts/views/account_deletion.py",
     "accounts/views/user_reports.py",
@@ -286,17 +288,23 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 41, 22 a 31 kódov a opakujú sa len tri kódy oblasti 4 s oblasťou 2; kód tvoria malé písmená,
+        """Oblasti majú 47, 42, 22 a 32 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé písmená,
         číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
-        self.assertEqual(len(self.kody_2), 41)
+        self.assertEqual(len(self.kody_2), 42)
         self.assertEqual(len(self.kody_3), 22)
-        self.assertEqual(len(self.kody_4), 31)
+        self.assertEqual(len(self.kody_4), 32)
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
         # Profil používa obálku chýb `invalid_data` z prihlásenia a kódy odkazov z `normalize_url` (oblasť 2).
         self.assertEqual(
-            set(self.kody_4) & set(self.kody_2), {"invalid_data", "url_scheme_required", "url_too_long"}
+            set(self.kody_4) & set(self.kody_2),
+            {
+                "invalid_data",
+                "company_name_too_short",
+                "url_scheme_required",
+                "url_too_long",
+            },
         )
         self.assertEqual(set(self.kody_4) & (set(self.kody_1) | set(self.kody_3)), set())
         for kod in self.kody:

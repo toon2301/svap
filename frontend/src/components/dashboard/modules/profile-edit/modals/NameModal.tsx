@@ -66,7 +66,9 @@ export default function NameModal({ isOpen, firstName, lastName, originalFirstNa
 
     // Meno s jedným písmenom sa odmietne hneď (R100); okno ostane otvorené, aby ho používateľ opravil.
     if (isFullNameTooShort(trimmedValue, accountType)) {
-      toast.error(t('apiErrors.name_too_short', 'Meno musí mať aspoň 2 znaky'));
+      toast.error(accountType === 'business'
+        ? t('apiErrors.company_name_too_short', 'Názov firmy musí mať aspoň 2 znaky.')
+        : t('apiErrors.name_too_short', 'Meno musí mať aspoň 2 znaky'));
       return;
     }
 

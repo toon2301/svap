@@ -4908,6 +4908,7 @@
     "phone_invalid_length": "Die Telefonnummer hat eine ungültige Länge",
     "bio_too_long": "Die Bio darf höchstens 150 Zeichen lang sein",
     "profile_user_type_invalid": "Als Kontotyp ist nur ein Privatkonto oder ein Firmenkonto möglich.",
+    "company_name_too_short": "Der Firmenname muss mindestens 2 Zeichen lang sein.",
     "company_name_required": "Der Firmenname ist erforderlich.",
     "full_name_too_long": "Der vollständige Name (Vor- und Nachname) darf höchstens 35 Zeichen lang sein, einschließlich Leerzeichen.",
     "websites_limit_reached": "Die maximale Anzahl an Website-Links beträgt 5 (Hauptwebsite + weitere).",

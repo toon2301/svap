@@ -4908,6 +4908,7 @@
     "phone_invalid_length": "A telefonszám hossza érvénytelen",
     "bio_too_long": "A bio legfeljebb 150 karakter lehet",
     "profile_user_type_invalid": "A fiók típusa csak személyes vagy üzleti fiók lehet.",
+    "company_name_too_short": "A cégnévnek legalább 2 karakterből kell állnia.",
     "company_name_required": "A cégnév megadása kötelező.",
     "full_name_too_long": "A teljes név (vezetéknév és keresztnév) legfeljebb 35 karakter lehet, szóközökkel együtt.",
     "websites_limit_reached": "A weboldal-hivatkozások maximális száma 5 (fő weboldal + további).",
