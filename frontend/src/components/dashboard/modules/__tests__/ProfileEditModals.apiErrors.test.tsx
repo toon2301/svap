@@ -237,3 +237,54 @@ describe('okno kontaktného emailu: chyba servera pri uložení', () => {
     await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('Invalid data'));
   });
 });
+
+describe('okná s dvoma poľami: server vráti chyby oboch polí naraz', () => {
+  /** Obálka s chybou v dvoch poliach; okno ukáže jedno hlásenie, a to chybu prvého poľa podľa svojho poradia. */
+  const obalkaDvochPoli = (prve: [string, string, string], druhe: [string, string, string]) => ({
+    error: 'Neplatné údaje',
+    error_code: 'invalid_data',
+    details: { [prve[0]]: [prve[1]], [druhe[0]]: [druhe[1]] },
+    validation_errors: { [prve[0]]: [prve[1]], [druhe[0]]: [druhe[1]] },
+    error_codes: { [prve[0]]: [prve[2]], [druhe[0]]: [druhe[2]] },
+  });
+
+  it('okno mena ukáže najprv chybu mena a až potom priezviska', async () => {
+    setApiErrorTranslator(anglickyPrekladac);
+    mockPatch.mockRejectedValueOnce(
+      chybaServera(
+        obalkaDvochPoli(
+          ['last_name', 'Meno môže mať maximálne 50 znakov', 'name_too_long'],
+          ['first_name', 'Meno musí mať aspoň 2 znaky', 'name_too_short'],
+        ),
+      ),
+    );
+    render(
+      <NameModal isOpen firstName="A" lastName="" originalFirstName="" originalLastName="" setFirstName={noop} setLastName={noop} onClose={noop} user={{} as User} />,
+    );
+    ulozit();
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(en.apiErrors.name_too_short));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).not.toHaveBeenCalledWith(en.apiErrors.name_too_long);
+  });
+
+  it('okno lokality ukáže najprv chybu lokality a až potom okresu', async () => {
+    setApiErrorTranslator(anglickyPrekladac);
+    mockPatch.mockRejectedValueOnce(
+      chybaServera(
+        obalkaDvochPoli(
+          ['district', 'Okres môže mať maximálne 100 znakov', 'district_too_long'],
+          ['location', 'Lokácia môže mať maximálne 25 znakov', 'location_too_long'],
+        ),
+      ),
+    );
+    render(
+      <LocationModal isOpen location="Bratislava" district="Okres" originalLocation="" originalDistrict="" setLocation={noop} setDistrict={noop} onClose={noop} />,
+    );
+    ulozit();
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(en.apiErrors.location_too_long));
+    expect(mockToastError).toHaveBeenCalledTimes(1);
+    expect(mockToastError).not.toHaveBeenCalledWith(en.apiErrors.district_too_long);
+  });
+});

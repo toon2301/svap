@@ -97,6 +97,20 @@ describe('translatedFieldMessages s parametrami', () => {
     ]);
   });
 
+  it('parametre sa berú z poľa, ktorého chyba sa prekladá, nie vždy z avatara', () => {
+    setApiErrorTranslator(anglickyPrekladac);
+    const data = {
+      validation_errors: {
+        avatar: ['Obrázok je príliš veľký. Maximálna veľkosť je 5MB.'],
+        photo: ['Obrázok je príliš veľký. Maximálna veľkosť je 7MB.'],
+      },
+      error_codes: { avatar: ['image_too_large'], photo: ['image_too_large'] },
+      error_field_params: { avatar: [{ max_mb: 5 }], photo: [{ max_mb: 7 }] },
+    };
+    expect(translatedFieldMessages(data, 'photo')).toEqual(['The image is too large. The maximum size is 7 MB.']);
+    expect(translatedFieldMessages(data, 'avatar')).toEqual(['The image is too large. The maximum size is 5 MB.']);
+  });
+
   it('v slovenčine (bez prekladača) ostáva text zo servera aj s parametrami', () => {
     const data = {
       validation_errors: { avatar: ['Obrázok je príliš veľký. Maximálna veľkosť je 5MB.'] },

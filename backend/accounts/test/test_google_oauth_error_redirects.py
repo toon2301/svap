@@ -104,6 +104,18 @@ class ChybyStartuPrihlaseniaTests(TestCase):
         self.assertNotIn(_OAUTH_STATE_COOKIE_NAME, odpoved.cookies)
         self.assertNotIn("accounts.google.com", odpoved["Location"])
 
+    @patch("accounts.views.google_oauth_simple._set_oauth_state_cookie")
+    @patch("accounts.views.google_oauth_simple.cache")
+    def test_chyba_cookie_pri_vypadku_cache_ide_na_predvolenu_adresu(
+        self, cache_mock, nastav_cookie
+    ):
+        """Bez cache sa vlastný callback nezapamätá a štart použije predvolenú adresu, takže aj chyba ide na ňu."""
+        cache_mock.set.side_effect = RuntimeError("cache")
+        nastav_cookie.side_effect = RuntimeError("cookie")
+        vlastny = "https://app.svaply.test/prihlasenie/spat"
+        odpoved = self.client.get(self.url, {"callback": vlastny})
+        _je_presmerovanie_s_chybou(self, odpoved, FRONTEND, "oauth_failed")
+
     @patch("accounts.views.google_oauth_simple.secrets.token_urlsafe")
     def test_neocakavana_vynimka_pri_starte_presmeruje_s_kodom_oauth_failed(
         self, token
