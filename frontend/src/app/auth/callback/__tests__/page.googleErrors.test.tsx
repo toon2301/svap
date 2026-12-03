@@ -65,7 +65,7 @@ describe.each(GOOGLE_OAUTH_ERROR_CODES)('chyba prihlásenia cez Google s kódom 
     expect(screen.getByText(sk.apiErrors[kod])).toBeVisible();
     expect(postMessage).toHaveBeenCalledTimes(1);
     expect(postMessage).toHaveBeenCalledWith(
-      { type: 'OAUTH_ERROR', nonce: NONCE, error: sk.apiErrors[kod] },
+      { type: 'OAUTH_ERROR', nonce: NONCE, error: sk.apiErrors[kod], error_code: kod },
       window.location.origin,
     );
   });
@@ -76,7 +76,7 @@ describe.each(GOOGLE_OAUTH_ERROR_CODES)('chyba prihlásenia cez Google s kódom 
 
     expect(screen.getByText(en.apiErrors[kod])).toBeVisible();
     expect(postMessage).toHaveBeenCalledWith(
-      { type: 'OAUTH_ERROR', nonce: NONCE, error: en.apiErrors[kod] },
+      { type: 'OAUTH_ERROR', nonce: NONCE, error: en.apiErrors[kod], error_code: kod },
       window.location.origin,
     );
   });
@@ -109,7 +109,7 @@ describe('neznáma hodnota chyby v adrese', () => {
     expect(screen.getByText(sk.auth.oauthLoginFailed)).toBeVisible();
     expect(screen.queryByText(hodnota, { exact: false })).toBeNull();
     expect(postMessage).toHaveBeenCalledWith(
-      { type: 'OAUTH_ERROR', nonce: NONCE, error: sk.auth.oauthLoginFailed },
+      { type: 'OAUTH_ERROR', nonce: NONCE, error: sk.auth.oauthLoginFailed, error_code: null },
       window.location.origin,
     );
   });
@@ -119,8 +119,9 @@ describe('neznáma hodnota chyby v adrese', () => {
     otvorCallback('error=no_email');
 
     expect(screen.getByText(sk.auth.oauthLoginFailed)).toBeVisible();
+    // Kód je známy, takže ide ďalej: otvárajúce okno ho preloží vo svojom katalógu.
     expect(postMessage).toHaveBeenCalledWith(
-      { type: 'OAUTH_ERROR', nonce: NONCE, error: sk.auth.oauthLoginFailed },
+      { type: 'OAUTH_ERROR', nonce: NONCE, error: sk.auth.oauthLoginFailed, error_code: 'no_email' },
       window.location.origin,
     );
   });

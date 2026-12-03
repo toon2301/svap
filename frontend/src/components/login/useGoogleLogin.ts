@@ -7,6 +7,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { api, endpoints } from '@/lib/api';
 import { SessionVerificationError } from '@/lib/authSessionVerification';
 import { getCurrentAccountId } from '@/lib/currentAccount';
+import { googleOAuthPopupErrorText } from '@/lib/googleOAuthErrors';
 import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePhase2 } from '@/lib/mobileOnboardingSession';
 import { fetchCsrfToken } from '@/utils/csrf';
 
@@ -242,8 +243,8 @@ export function useGoogleLogin(callbacks: Callbacks) {
       if (event.data.type === 'OAUTH_SUCCESS') {
         void complete();
       } else {
-        fail(typeof event.data.error === 'string' && event.data.error
-          ? event.data.error : t('auth.googleLoginFailed'));
+        // Text zostaví toto okno v jazyku rozhrania z kódu v hlásení (nález 401); staršie hlásenie bez kódu ukáže `error`.
+        fail(googleOAuthPopupErrorText(event.data, t));
       }
     }
 
