@@ -292,5 +292,25 @@ DECISIONS_ZAZNAMY = [
          odporucanie='A: zmena je malá a rovnaká ako v ostatných oknách profilu, takže používateľ s angličtinou neuvidí pri nahratí fotky '
                     'slovenský text; delenie súboru (C) je väčší zásah, ktorý s prekladom nesúvisí.',
          kedy='Pred opravou chýb fotky profilu a súhrnného uloženia profilu v `ProfileModule.tsx` (zvyšok 4. oblasti nálezu 385); kód '
-              'sa dovtedy nemení.'),
+              'sa dovtedy nemení.',
+         odpoved='Majiteľ 3. 12. 2026: možnosť A, povolená minimálna úprava `ProfileModule.tsx` VÝHRADNE pre záverečné uloženie profilu '
+                '(položka (3), `catch` v `handleSave`); používa ju nález 402 (K73). Chyby fotky profilu (položky (1) a (2)) výnimku '
+                'nemajú: ostávajú otvorené v nálezu 385 a majiteľ sa opýta, keď na ne príde rad (rozhodnutie sa nedáva do zásoby, R93).',
+         datum='3. 12. 2026'),
+    dict(id='R100', tema='Mobil: okno Meno pri úprave profilu a meno s jedným písmenom (403)',
+         otazka='V úprave profilu na mobile okno Meno po „Uložiť“ len zapíše meno do konceptu a zavrie sa bez overenia; server meno s '
+                'jedným písmenom odmietne až pri záverečnom uložení profilu (po oprave 402 s hláškou v jazyku rozhrania). Na počítači '
+                'sa meno posiela na server hneď pri opustení poľa a pri odmietnutí sa vráti pôvodné. Majiteľ pri ručnom teste K72 (3. '
+                '12. 2026) označil, že mobil jedno písmeno „umožňuje uložiť“. Možnosti: (A) okno Meno hneď skontroluje aspoň 2 znaky v '
+                'každej časti mena (a ukáže toast s rovnakým preloženým textom ako server, `apiErrors.name_too_short`); koncept sa '
+                'nezmení a okno ostane otvorené; pravidlo sa v kóde zopakuje a server ostáva rozhodujúci pri záverečnom uložení; (B) '
+                'okno Meno pošle meno na server hneď (ako počítač): pri odmietnutí ukáže hlášku, pri úspechu sa meno uloží ešte pred '
+                'záverečným „Uložiť“, takže ho „Zrušiť“ už nevráti; (C) nechať overenie až pri záverečnom uložení (po oprave 402 s '
+                'hláškou v jazyku rozhrania) a len upraviť popis ručného testu.',
+         odporucanie='A: zachová sa doterajší koncept (meno sa uloží až záverečným „Uložiť“ a „Zrušiť“ ho vráti), mobil odmietne jedno '
+                    'písmeno hneď ako počítač a hláška je už preložená v šiestich jazykoch (`apiErrors.name_too_short`); riziko je '
+                    'zopakované pravidlo, ktoré kryje test. B mení zaužívané správanie (meno sa uloží skôr, než používateľ potvrdí úpravu), '
+                    'C nechá mobil pôsobiť, akoby meno uložil.',
+         kedy='Pred opravou nálezu 403 (mobilné okno Meno pri úprave profilu); majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402. '
+              'Kód okna sa dovtedy nemení.'),
 ]

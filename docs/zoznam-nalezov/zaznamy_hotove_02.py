@@ -38,7 +38,7 @@ DONE_SINCE_ZAZNAMY = [
               'súboroch žiadny nový nález a celý Jest (794 sád a 12 988 testov) prešiel. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #355, 2. 12. 2026 o 19:04 UTC, merge `ff0da502`).'
               ' RUČNÝ TEST MAJITEĽA (2. 12. 2026): prešiel. Podľa správy majiteľa z 2. 12. 2026 (ručné testy K71: 100 % úspešné).'),
-    dict(n=395, vetva='K72', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=395, vetva='K72', pr='#356', zlucene=True, rucny_test='neprešiel',
          text='HOTOVÉ (K72, PR čaká na otvorenie; commity `be5b446e` (backend), `7eeb3c2f` (frontend) a `39fca86b` (doplnené testy); '
               'čaká na zlúčenie a ručný test). HLÁSENIE: agent pri príprave K71 (2. 12. 2026), zapísané na žiadosť majiteľa. '
               'ROZHODNUTIE: R97 (2. 12. 2026: možnosť B, aj backendová časť Google prihlásenia, pokiaľ mapovanie neodhalí väčšie '
@@ -58,8 +58,10 @@ DONE_SINCE_ZAZNAMY = [
               'ich so zoznamom kódov vo frontende); upravené dve očakávania v `page.test.tsx` (neznáma hodnota ukáže všeobecný text); '
               'skúšobné zásahy do kódu: 10 na backende a 14 vo frontende, všetky zachytené (jeden na backende a päť vo frontende až '
               'po doplnení testov alebo po zopakovaní v čistej kópii, podrobnosti v karte); tsc, ESLint (žiadny nový nález), kontroly '
-              'prekladov, celý backend (2 942 testov) a celý Jest (800 sád a 13 221 testov) prešli. Dopad na E2E: žiadny.'),
-    dict(n=399, vetva='K72', pr=None, zlucene=False, rucny_test='caka',
+              'prekladov, celý backend (2 942 testov) a celý Jest (800 sád a 13 221 testov) prešli. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #356, 3. 12. 2026 o 07:38 UTC, merge `94e94b21`).'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'),
+    dict(n=399, vetva='K72', pr='#356', zlucene=True, rucny_test='neprešiel',
          text='HOTOVÉ (K72, PR čaká na otvorenie; commity `be5b446e` a `39fca86b`; čaká na zlúčenie a ručný test). HLÁSENIE: agent '
               'pri oprave nálezu 395 (K72, 3. 12. 2026). PRÍČINA: `google_oauth_simple.py:184` presmeroval zrušené prihlásenie '
               '(`no_code`) na pevnú adresu `http://localhost:3000/auth/callback/`. OPRAVA: okno sa vráti na callback, s ktorým sa '
@@ -68,7 +70,9 @@ DONE_SINCE_ZAZNAMY = [
               'šesť testov triedy `ZrusenePrihlasenieKodTests` v `test_google_oauth_error_redirects.py` (callback zo štartu, bez '
               '`state`, neznámy `state`, cudzia adresa v cache, zmazanie cookie, ostatné chyby sa nezmenili); zámerné pokazenia kódu '
               '(návrat pevnej adresy, ignorovanie callbacku zo štartu, nezmazanie cookie) sú zachytené; celý backend (2 942 testov) '
-              'prešiel. V prehliadači s účtom Google neskúšané. Dopad na E2E: žiadny.'),
+              'prešiel. V prehliadači s účtom Google neskúšané. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #356, 3. 12. 2026 o 07:38 UTC, merge `94e94b21`).'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -125,6 +125,22 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
+    dict(n='401', davka='K73',
+         co='Google prihlásenie: stránka `/auth/callback` ukáže text chyby v jazyku rozhrania (kód v stave, text pri vykreslení) a '
+            'otváracie okno dostane kód chyby; testy so skutočným poskytovateľom jazyka.',
+         preco='JASNÉ (opravná dávka po neprešlom ručnom teste K72, 3. 12. 2026; príčina je v kóde prečítaná; ide pred ostatnými '
+               'položkami podľa časti 8 postupu).'),
+    dict(n='402', davka='K73',
+         co='Záverečné uloženie profilu: chyba servera (telefón, meno a ďalšie polia) sa ukáže v jazyku rozhrania; minimálna úprava '
+            '`ProfileModule.tsx` podľa R99 (možnosť A, len záverečné uloženie) a nový pomocník.',
+         preco='JASNÉ (opravná dávka po neprešlom ručnom teste K72, 3. 12. 2026; majiteľ 3. 12. 2026 povolil výnimku R99 A len pre '
+               'záverečné uloženie profilu).'),
+    dict(n='403', davka='po K73',
+         co='Mobil: okno Meno pri úprave profilu jedno písmeno hneď odmietne (podľa rozhodnutia R100: možnosti A, B alebo C).',
+         preco='NEJASNÉ (čaká na rozhodnutie majiteľa R100; majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402; kód okna sa dovtedy '
+               'nemení).',
+         caka=('majiteľ', 'rozhodnutie R100: kedy má mobil odmietnuť meno s jedným písmenom (možnosti A, B a C v rozhodnutí); majiteľ 3. 12. '
+                   '2026: rozhodneme po oprave nálezu 402; kód okna Meno sa dovtedy nemení')),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
