@@ -14,10 +14,11 @@ type Katalog = { apiErrors?: Record<string, string> };
 
 const KATALOGY: Record<string, Katalog> = { sk, cs, pl, en, de, hu };
 
-/** Kódy z backendu: vlastné (41) a kódy validátorov hesla z Djanga (4). */
+/** Kódy z backendu: vlastné (42) a kódy validátorov hesla z Djanga (4). */
 const KODY_OBLASTI_2 = [
   'register_passwords_mismatch',
   'register_company_name_required',
+  'company_name_too_short',
   'register_email_taken',
   'register_username_required',
   'register_username_too_long',
@@ -64,10 +65,10 @@ const KODY_OBLASTI_2 = [
 ];
 
 describe('katalógy chybových kódov apiErrors: prihlásenie a registrácia (2. oblasť)', () => {
-  it('oblasť má 45 kódov a katalóg spolu 150 kľúčov (oblasti 1 až 4 a chyby prihlásenia cez Google)', () => {
-    expect(KODY_OBLASTI_2).toHaveLength(45);
-    expect(new Set(KODY_OBLASTI_2).size).toBe(45);
-    expect(Object.keys(sk.apiErrors)).toHaveLength(150);
+  it('oblasť má 46 kódov a katalóg spolu 151 kľúčov (oblasti 1 až 4 a chyby prihlásenia cez Google)', () => {
+    expect(KODY_OBLASTI_2).toHaveLength(46);
+    expect(new Set(KODY_OBLASTI_2).size).toBe(46);
+    expect(Object.keys(sk.apiErrors)).toHaveLength(151);
   });
 
   it.each(Object.keys(KATALOGY))('jazyk %s má preklad každého kódu 2. oblasti', (jazyk) => {
