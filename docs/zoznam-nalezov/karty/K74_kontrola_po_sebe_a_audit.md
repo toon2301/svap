@@ -127,7 +127,7 @@ Audit som robil v Chromiu proti lokálnemu skutočnému backendu (mobilné zobra
 - ESLint na 14 zmenených súboroch: 3 chyby a 10 varovaní, **rovnaké ako pri verzii z `main` `83b1489d`** (`ProfileEditModals.test.tsx` 2 chyby, `NameModal.tsx` 1 chyba a 5 varovaní, `LinkedinModal.tsx` 2 a `WebsiteModal.tsx` 3 varovania; porovnané spustením ESLintu nad verziou z `main`); nový nález nie je. Nové súbory majú 0 problémov.
 - Skúšobné zásahy do nového kódu spolu: **34 z 34 zachytených** (403: 9, 400: 13, 404: 12).
 - Kópia, v ktorej bežali kontroly, sa zhoduje s `frontend/src` a `frontend/messages` vo vetve (porovnané súbor po súbore).
-- Backend sa v tejto dávke nemenil, jeho testy sa nespúšťali.
+- Pri pôvodnej oprave sa backend nemenil. Po doplnení serverovej kontroly názvu firmy prešlo 87 cielených backendových testov na SQLite.
 
 ## Priznanie: čo som pokazil a ako som to opravil
 

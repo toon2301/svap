@@ -118,6 +118,7 @@ function vykresliOkno(jazyk: Jazyk, okno: OknoProfilu, hodnoty: HodnotyOkna = {}
     </LanguageProvider>,
   );
   return {
+    setAdditionalWebsites: props.setAdditionalWebsites as jest.Mock,
     onUserUpdate: props.onUserUpdate as jest.Mock,
     onEditableUserUpdate: props.onEditableUserUpdate as jest.Mock,
     zatvorenieOkna: (okno === 'website' ? props.setIsWebsiteModalOpen : props.setIsLinkedinModalOpen) as jest.Mock,
@@ -202,6 +203,49 @@ describe('okno Web: chyba servera pri uložení', () => {
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(toast.error).toHaveBeenCalledWith(TEXT_WEB_NEPLATNY);
     expect(f.zatvorenieOkna).not.toHaveBeenCalled();
+  });
+
+  it('pri šiestich adresách ponechá všetky vstupy a upozorní na limit', async () => {
+    const extras = ['a.test', 'b.test', 'c.test', 'd.test', 'e.test'];
+    const f = vykresliOkno('en', 'website', { website: 'main.test', additionalWebsites: extras });
+    await ulozit('en');
+    expect(toast.error).toHaveBeenCalledWith(en.apiErrors.websites_limit_reached);
+    expect(screen.getAllByRole('textbox').map(input => (input as HTMLInputElement).value)).toEqual(['main.test', ...extras]);
+    expect(f.setAdditionalWebsites).not.toHaveBeenCalled();
+    expect(patchMock).not.toHaveBeenCalled();
+    expect(f.zatvorenieOkna).not.toHaveBeenCalled();
+  });
+
+  it.each(['main.test', ''])('pri piatich adresách odošle celý zoznam (hlavný web „%s“)', async website => {
+    const extras = ['a.test', 'b.test', 'c.test', 'd.test'];
+    if (!website) extras.push('e.test');
+    patchMock.mockResolvedValueOnce({ data: {} });
+    const f = vykresliOkno('en', 'website', { website, additionalWebsites: extras });
+    await ulozit('en');
+    expect(patchMock).toHaveBeenCalledWith('/auth/profile/', { website, additional_websites: extras });
+    expect(f.zatvorenieOkna).toHaveBeenCalledTimes(1);
+  });
+
+  it('počas čakania uzamkne adresy a po odmietnutí zameria správny vstup a dovolí nové uloženie', async () => {
+    let reject!: (reason: unknown) => void;
+    patchMock.mockReturnValueOnce(new Promise((_, odmietni) => { reject = odmietni; }));
+    vykresliOkno('en', 'website', { additionalWebsites: ['a.test', 'b.test'] });
+    await ulozit('en');
+    screen.getAllByRole('textbox').forEach(input => expect(input).toHaveAttribute('readonly'));
+    screen.getAllByRole('button').forEach(button => expect(button).toBeDisabled());
+    await ulozit('en');
+    expect(patchMock).toHaveBeenCalledTimes(1);
+    await act(async () => reject(chybaServera({
+      validation_errors: { additional_websites: { 1: ['Chybná adresa'] } },
+      error_codes: { additional_websites: { 1: ['invalid'] } },
+    })));
+    expect(screen.getAllByRole('textbox')[2]).toHaveFocus();
+    expect(toast.error).toHaveBeenCalledWith(`${en.profile.website} 3: ${en.apiErrors.url_invalid}`);
+    screen.getAllByRole('textbox').forEach(input => expect(input).not.toHaveAttribute('readonly'));
+    screen.getAllByRole('button').forEach(button => expect(button).toBeEnabled());
+    patchMock.mockResolvedValueOnce({ data: {} });
+    await ulozit('en');
+    expect(patchMock).toHaveBeenCalledTimes(2);
   });
 
   it('príliš dlhý druhý web označí pri uložení a neodošle ho', async () => {

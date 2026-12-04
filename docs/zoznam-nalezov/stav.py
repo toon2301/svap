@@ -92,10 +92,7 @@ STAV = dict(
         '`3d0b74ce`), PR #322 je zoznam 200 a karta K57, PR #321 je K56, PR #320 je zoznam 199 a karta K56, PR #319 je K55, PR '
         '#318 karta K55 (vetva 198), PR #317 je K54, PR #316 zoznam 197, PR #315 je K53, PR #314 zoznam 196, PR #313 je K52, PR '
         '#312 zoznam 195, PR #311 je K51, PR #310 zoznam 194, PR #309 je K50, PR #308 zoznam 193, PR #307 je K49, PR #306 je '
-        'K48, PR #305 zoznam 192); register: 21. 10. 2026 + PR #193. Zlučuje tri zdroje: (1) pôvodný zoznam 1–172 (viedol sa v '
-        'samostatnej konverzácii), (2) nálezy z práce na vetvách od 127 (čísla 173–403) a (3) evidenciu OW- / TEST- / APP- / '
-        'TECH- z `docs/testing/findings-register.md`, ktorá ostáva podrobným denníkom týchto položiek. Súčasťou sú aj kontroly '
-        'z 26. 10. 2026 (`pip-audit`, `npm audit`, prehľad repozitára a nasadzovacích súborov).',
+        'K48, PR #305 zoznam 192)',
     register='21. 10. 2026 + PR #193',
 )
 

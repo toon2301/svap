@@ -29,6 +29,8 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
   const safeAdditionalWebsites = Array.isArray(additionalWebsites) ? additionalWebsites : [];
   const safeOriginalAdditionalWebsites = Array.isArray(originalAdditionalWebsites) ? originalAdditionalWebsites : [];
 
+  const [saving, setSaving] = React.useState(false);
+  const pending = React.useRef(false);
   const additionalInputs = React.useRef<(HTMLInputElement | null)[]>([]);
   const showAdditionalError = (index: number, message: string) => {
     additionalInputs.current[index]?.focus();
@@ -36,9 +38,13 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
   };
 
   const handleSave = async () => {
-    const rows = safeAdditionalWebsites.map((url, index) => ({ url, index })).filter(row => row.url.trim());
+    if (pending.current) return;
+    const submitted = safeAdditionalWebsites.map((url, index) => ({ url, index })).filter(row => row.url.trim());
     const main = (website || '').trim();
-    const submitted = rows.slice(0, main ? 4 : 5);
+    if (submitted.length + (main ? 1 : 0) > 5) {
+      toast.error(t('apiErrors.websites_limit_reached'));
+      return;
+    }
     const tooLong = submitted.find(row => Array.from(row.url.trim()).length > 200);
     if (tooLong) {
       showAdditionalError(tooLong.index, t('apiErrors.url_too_long'));
@@ -47,18 +53,18 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
     const extras = submitted.map(row => row.url);
     try {
       if (onEditableUserUpdate) {
-        if (rows.length > submitted.length) setAdditionalWebsites(extras);
         onEditableUserUpdate({ website: main, additional_websites: extras });
         setOriginalWebsite?.(main);
         setOriginalAdditionalWebsites?.(extras);
         onClose();
         return;
       }
+      pending.current = true;
+      setSaving(true);
       const response = await api.patch('/auth/profile/', { website: main, additional_websites: extras });
       onUserUpdate && response.data?.user && onUserUpdate(response.data.user);
       setOriginalWebsite && setOriginalWebsite(main);
       setOriginalAdditionalWebsites && setOriginalAdditionalWebsites(extras);
-      if (rows.length > submitted.length) setAdditionalWebsites(extras);
       onClose();
     } catch (e: unknown) {
       // Chyba servera (napr. neplatná adresa) sa ukáže ako v okne Kontaktný email; okno ostane otvorené (nález 400).
@@ -71,6 +77,9 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
       }
       const msg = mainError ?? firstTranslatedFieldMessage(data, ['additional_websites']);
       toast.error(msg ?? getApiErrorMessage(e, t('profile.saveFailed', 'Nepodarilo sa uložiť.')));
+    } finally {
+      pending.current = false;
+      setSaving(false);
     }
   };
 
@@ -81,12 +90,13 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
   };
 
   return (
-    <MobileFullScreenModal isOpen={isOpen} title={t('profile.website', 'Web')} onBack={handleBack} onSave={handleSave}>
+    <MobileFullScreenModal isOpen={isOpen} title={t('profile.website', 'Web')} busy={saving} onBack={handleBack} onSave={handleSave}>
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.website', 'Web')}</label>
         <div className="flex items-center gap-2">
           <input
             type="text"
+            readOnly={saving}
             inputMode="url"
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
@@ -94,7 +104,7 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
             className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-black text-gray-900 dark:text-white focus:ring-1 focus:ring-purple-300 focus:border-transparent"
             placeholder="example.com"
           />
-          <button
+          <button disabled={saving}
             onClick={() => {
               const mainCount = (website || '').trim() ? 1 : 0;
               const total = mainCount + safeAdditionalWebsites.length;
@@ -115,6 +125,7 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
           <div className="flex items-center gap-2">
             <input
               type="text"
+              readOnly={saving}
               inputMode="url"
               ref={node => { additionalInputs.current[index] = node; }}
               aria-label={`${t('profile.website', 'Web')} ${index + 2}`}
@@ -128,7 +139,7 @@ export default function WebsiteModal({ isOpen, website, additionalWebsites, orig
               className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-black text-gray-900 dark:text-white focus:ring-1 focus:ring-purple-300 focus:border-transparent"
               placeholder="example.com"
             />
-            <button
+            <button disabled={saving}
               onClick={() => {
                 const newWebsites = safeAdditionalWebsites.filter((_, i) => i !== index);
                 setAdditionalWebsites(newWebsites);
