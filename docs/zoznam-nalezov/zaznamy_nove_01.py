@@ -250,4 +250,65 @@ NEW_ITEMS_ZAZNAMY = [
               'katalógu nie je); súbor má 389 riadkov, vzhľad sa nemení (existujúce oznámenie); test so skutočným jazykom a '
               'prepínačmi zapojenými ako v produkcii, v novom súbore. Súvisí: 400, 385 (4. oblasť). Odhad: nízky · S.',
          dec=None, src='agent, kontrola po sebe (rovnaký vzor ako 400) pri audite K72 a K73 (K74, 3. 12. 2026)'),
+    dict(n=408, bucket=P, imp=S_, eff=ES, pkg='Profil a identita',
+         kratko='meno s priezviskom z jedného písmena: mobil ho odmietne, počítač len pri uloženom mene a server pri uložení; '
+                'schválené: priezvisko od 1 znaku všade, meno od 2 (R105)',
+         what='Ručný test K74 (majiteľ, 4. 12. 2026): meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na '
+              'počítači povolilo a na mobile odmietlo toastom o dvoch znakoch. Zmapovanie na `main` `931e5b74` (agent, 4. 12. 2026): '
+              '(1) mobil: `NameModal.tsx` pri „Uložiť“ volá `isFullNameTooShort` (`profile-edit/shared/fullNameCheck.ts:25`), ktorá '
+              'odmietne meno aj priezvisko pod 2 znaky (priezvisko je posledné slovo, meno zvyšok) a posúdi aj nezmenené uložené '
+              'meno. (2) počítač: `FullNameField.tsx` volá tú istú funkciu pri opustení poľa a Enteri, ale len ak sa napísané meno '
+              'líši od prijatého: uložené „Jana B“ (napríklad účet zaregistrovaný ako jedno pole) pri samotnom prejdení poľa prejde a '
+              'pole ho v koncepte rozdelí na meno „Jana“ a priezvisko „B“, kým novo napísané „Jana B“ sa odmietne rovnako ako na '
+              'mobile. (3) server: záverečné uloženie (`ProfileModule.tsx:93` `buildPatchPayload` posiela `first_name` aj `last_name` '
+              'pri každom uložení osobného účtu) odmietne `last_name` pod 2 znaky kódom `name_too_short` '
+              '(`ProfileValidationMixin.validate_last_name` → `NameValidator.validate_name`, `swaply/validators.py:89`; test '
+              '`test_chyby_poli_nesu_kod_a_nezmeneny_text` s priezviskom „B“), takže priezvisko z jedného písmena sa zatiaľ nedá '
+              'uložiť nikde; registrácia dĺžku mena nekontroluje (celé meno ide do `first_name`, `last_name` je prázdne: '
+              '`useRegisterForm.ts:343`). Rozdiel, ktorý majiteľ videl na počítači, vysvetľuje pravdepodobne už uložené meno '
+              '(hypotéza; presné kroky majiteľa som nevidel). DÔKAZ: test so skutočnými komponentmi (`ProfileEditFormDesktop`, '
+              '`NameModal`) pod skutočným `LanguageProvider` a serverový skúšobný test v kópii (serializér profilu: `last_name` „B“ '
+              'odmietnuté, „Bo“ platné; registrácia s jednoznakovým priezviskom prešla); v prehliadači a na skutočnom iPhone '
+              'neskúšané.',
+         note='JASNÉ (správanie schválil majiteľ, R105: priezvisko od 1 znaku na mobile aj počítači, jednoznakové meno „A“ ostáva '
+              'odmietnuté). Zaradenie PRED, dopad stredný: viditeľný rozdiel medzi zariadeniami a priezvisko z jedného písmena sa '
+              'zatiaľ nedá uložiť nikde. NÁVRH (technické rozhodnutia agent, R93): najmenšia dĺžka priezviska 1 a mena 2 (názov firmy '
+              'ostáva od 2) na dvoch miestach. Server: `NameValidator.validate_name` dostane voliteľnú najmenšiu dĺžku (predvolene 2 '
+              'ako doteraz, pre `last_name` 1); `validators.py` má 499 riadkov, preto sa logika mena presunie do nového modulu a '
+              '`NameValidator` ostane tenký obal (importy a testy fungujú), nový modul sa pridá do zoznamu súborov v '
+              '`test_api_error_codes_catalogs.py`. Frontend: len `fullNameCheck.ts` (priezvisko sa už nekontroluje); mobil aj počítač '
+              'ju používajú spolu, takže stačí jedna zmena. Texty hlášok sa nemenia. Bez zvláštneho pravidla na druh znaku (pri '
+              'jednom znaku platí rovnaký zoznam povolených znakov ako pri dlhšom priezvisku; zmena zoznamu znakov patrí k nálezu '
+              '409). Existujúce testy, ktoré fixujú starú hranicu (`fullNameCheck.test.ts`, `NameModal.nameTooShort.test.tsx`, '
+              '`FullNameField.nameTooShort.test.tsx` a prípad s priezviskom „B“ v `test_api_error_codes_profile.py`), sa upravia '
+              'podľa rozhodnutia R105, nie preto, aby prešli; nové testy idú do nových súborov (server: priezvisko 1, 2 a 51 znakov, '
+              'meno 1 znak, uloženie profilu; frontend: pravidlo, mobil aj počítač so skutočným jazykom). Krok manuálu po K75 vrátane '
+              'firemného názvu, ktorý sa ručne netestoval. `NameModal.tsx` (190 riadkov), `FullNameField.tsx` (143) aj '
+              '`fullNameCheck.ts` (34) sú pod 500 riadkov. Dopad na E2E: žiadny (overí sa hľadaním v `frontend/e2e` pri oprave). '
+              'Súvisí: 403, 404, 409. Odhad: stredný · S.',
+         dec='ROZHODNUTIE R105', src='majiteľ, ručný test K74 (4. 12. 2026), zmapované agentom (K75)'),
+    dict(n=409, bucket=P, imp=V, eff=ES, pkg='Profil a identita',
+         kratko='server odmietne uloženie profilu pri mene s bežnými písmenami (ä, ř, ů, ł, ő, ű) alebo s bodkou či apostrofom, hoci ho '
+                'registrácia pustí; účet s takým menom nevie uložiť žiadnu zmenu profilu',
+         what='Mapovanie nálezu 408 (K75, 4. 12. 2026), hľadanie rovnakého vzoru (R103 bod 5): `NameValidator.validate_name` '
+              '(`swaply/validators.py:89`) povolí len `a–z`, číslice, medzery, pomlčky a písmená `áčďéěíĺľňóôŕšťúýž` s ich veľkými '
+              'tvarmi; iné znaky odmietne kódom `name_invalid_characters` (volajú ho `ProfileValidationMixin.validate_first_name` a '
+              '`validate_last_name`). Záverečné uloženie profilu (`ProfileModule.tsx:93` `buildPatchPayload`) posiela `first_name` '
+              'pri každom uložení osobného účtu, preto účet s takým menom nevie uložiť žiadnu zmenu profilu. Registrácia znakový '
+              'zoznam zámerne nemá (`auth_serializers.py:125`, komentár pri `validate_username`) a celé meno ukladá do `first_name`, '
+              'takže účet s menom „Jana Mäsiar“ sa zaregistruje a potom už profil neuloží. DÔKAZ (serverový skúšobný test v kópii na '
+              '`main` `931e5b74`, po behu zmazaný): registrácia `Jana Mäsiar`, `Petr Dvořák` a `Ing. Jana Nová` prešla; následné '
+              '`PATCH /auth/profile/` s týmto menom a zmenou `bio` vrátilo HTTP 400 s kódom `name_invalid_characters` (pri `Jana '
+              'Kováč` HTTP 200); samotný validátor odmietol `Mäsiar`, `Müller`, `Dvořák`, `Łukasz`, `Szűcs`, `Zoë` a `O\'Brien` a '
+              'prijal `Kováč`, `Šťastná`, `Žofia` a `Anna-Mária`. Hláška „Meno môže obsahovať len písmená, čísla, medzery a pomlčky“ '
+              'je pri písmene ä zavádzajúca. V prehliadači a na skutočnom iPhone neskúšané; cestu používateľa som overil čítaním kódu '
+              'frontendu (`buildPatchPayload`) a serverovým testom.',
+         note='NEJASNÉ vo veci pravidla: ktoré znaky povoliť, rozhoduje majiteľ (R106; kód sa dovtedy nemení). Zaradenie PRED, dopad '
+              'vysoký: úprava profilu pre mená so znakmi mimo zoznamu nefunguje; je na hrane HNEĎ (základný tok), preto odporúčam '
+              'hneď do K75 spolu s nálezom 408 (rovnaká funkcia a rovnaký súbor testov). Možnosti A, B a C sú v R106; odporúčanie A '
+              '(všetky písmená Unicode, medzera, pomlčka, apostrof, bodka). Pri oprave overiť: slug a hľadanie pri diakritike '
+              '(`User.save`, `search_lookups.py`), dĺžku `name_too_long` v znakoch, jednotný text hlášky, existujúce testy '
+              '`NameValidator` (nemenia sa, pridajú sa prípady) a či ďalšie miesta majú vlastný zoznam znakov. Súvisí: 408, 403. '
+              'Odhad: vysoký · S.',
+         dec='ROZHODNUTIE R106', src='agent, mapovanie nálezu 408 (K75, 4. 12. 2026)'),
 ]

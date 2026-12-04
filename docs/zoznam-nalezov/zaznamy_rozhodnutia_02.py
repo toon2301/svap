@@ -18,4 +18,44 @@ DECISIONS_ZAZNAMY = [
                     'viditeľné (potom pripravím návrh s obrázkami); A je prijateľné, ak štyri sekundy nepovažuje za problém. Súvisí: 405, '
                     '403, 400.',
          kedy='Pred opravou nálezu 405; kód sa nemení, kým majiteľ neodpovie.'),
+    dict(id='R105', tema='Priezvisko z jedného písmena: jednotná kontrola na mobile, počítači a serveri (nález 408)',
+         otazka='Ručný test K74 (majiteľ, 4. 12. 2026): meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na '
+                'počítači povolilo a na mobile odmietlo. Zmapovanie (agent, 4. 12. 2026, nález 408; test so zapojením ako v produkcii, '
+                'serverový skúšobný test a čítanie kódu, v prehliadači neskúšané): okno Meno na mobile aj pole mena na počítači '
+                'používajú tú istú kontrolu `isFullNameTooShort` (K74: meno aj priezvisko aspoň 2 znaky). Pole na počítači ju neuplatní '
+                'len na meno, ktoré sa nezmenilo oproti prijatému (samotné prejdenie poľa nič neposudzuje), takže už uložené „Jana B“ '
+                'prejde a novo napísané „Jana B“ sa odmietne rovnako ako na mobile; mobilné okno posudzuje aj nezmenené uložené meno. '
+                'Server pri záverečnom uložení odmietne `last_name` pod 2 znaky kódom `name_too_short` (`NameValidator.validate_name`), '
+                'kým registrácia dĺžku mena nekontroluje. Možnosti: (A) priezvisko od 1 znaku na mobile, počítači aj serveri, meno '
+                'ostáva od 2 znakov (názov firmy tiež od 2); (B) zmena len vo frontende: mobil a počítač priezvisko z jedného písmena '
+                'pustia, no server ho pri záverečnom uložení odmietne (`name_too_short`), teda presne tá chyba, ktorú K74 odstránil; '
+                '(C) zjednotiť opačne: priezvisko od 2 znakov aj pri už uloženom mene na počítači.',
+         odporucanie='A: schválené správanie sa dá dosiahnuť len ak ho pripustí aj server (B by priezvisko ukázalo ako prijaté a zamietlo až '
+                    'pri uložení celého profilu). Zmena servera je malá (voliteľná najmenšia dĺžka v `NameValidator.validate_name`: '
+                    'priezvisko 1, meno 2) a existujúci test s priezviskom „B“ v `test_api_error_codes_profile.py` sa upraví podľa tohto '
+                    'rozhodnutia, nie preto, aby prešiel. Súvisí: 403, 404, 409.',
+         kedy='Pred opravou nálezu 408 (K75).',
+         odpoved='Majiteľ 4. 12. 2026 (po ručnom teste K74): schválené riešenie: upraviť mobil podľa počítača, aby povoľoval aj '
+                'jednoznakové priezvisko. Samotné jednoznakové meno „A“ musí zostať nepovolené.',
+         datum='4. 12. 2026'),
+    dict(id='R106', tema='Meno a priezvisko: ktoré znaky povoliť na serveri a kedy to opraviť (nález 409)',
+         otazka='Nález 409 (agent, 4. 12. 2026, mapovanie 408): server pri záverečnom uložení profilu povolí v mene a priezvisku len '
+                'písmená a–z a `áčďéěíĺľňóôŕšťúýž` (aj veľké), číslice, medzery a pomlčky; všetko ostatné odmietne kódom '
+                '`name_invalid_characters` (`swaply/validators.py`, `NameValidator.validate_name`). Odmietnuté sú napríklad Mäsiar, '
+                'Müller, Dvořák, Łukasz, Szűcs, Zoë a O\'Brien, ale aj „Jana N.“ s bodkou. Registrácia znaky nekontroluje (celé meno ide '
+                'do `first_name`), takže sa účet s takým menom zaregistruje, no každé záverečné uloženie profilu (posiela `first_name` '
+                'vždy) vráti HTTP 400 a používateľ s ním nevie uložiť žiadnu zmenu. Hláška „Meno môže obsahovať len písmená, čísla, '
+                'medzery a pomlčky“ je pri písmene ä zavádzajúca. Dôkaz: serverový skúšobný test v kópii (registrácia prešla, `PATCH '
+                '/auth/profile/` vrátil 400), v prehliadači neskúšané. Čo má server povoliť? (A) všetky písmená Unicode (každý znak, '
+                'pre ktorý platí `isalpha()`) plus medzeru, pomlčku, apostrof a bodku; číslice ostanú povolené ako doteraz a dĺžka '
+                '(meno 2 až 50 znakov, priezvisko 1 až 50 podľa R105) sa nemení; (B) len písmená šiestich jazykov aplikácie (ä ö ü ß ř '
+                'ů ł ą ę ć ń ś ź ż ő ű a podobne) a apostrof s bodkou; azbuka a iné písma by sa odmietali; (C) zrušiť zoznam povolených '
+                'znakov a odmietať len riadiace znaky a `< > &`. A kedy: (1) hneď v K75 spolu s 408 (rovnaká funkcia), alebo (2) neskôr '
+                'v samostatnej dávke.',
+         odporucanie='A v K75: bežné mená v češtine, poľštine, nemčine, maďarčine aj slovenčine (ä, ř, ů, ł, ő, ű) sa dajú uložiť bez '
+                    'zoznamu písmen, ktorý by sa musel udržiavať, a bezpečnosť ostáva (písmeno, medzera, pomlčka, apostrof ani bodka '
+                    'nevytvoria HTML). Zmena je malá a ide do tej istej funkcie ako 408, takže ju urobím spolu (rovnaký súbor testov, menej '
+                    'opráv). Pri oprave overím aj slug a hľadanie pri diakritike a počítanie dĺžky v znakoch. Nález je na hrane HNEĎ '
+                    '(úprava profilu pre mená so znakmi mimo zoznamu nefunguje), preto odporúčam K75, nie neskôr. Súvisí: 408, 403.',
+         kedy='Pred opravou nálezu 409; kód sa nemení, kým majiteľ neodpovie.'),
 ]

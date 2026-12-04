@@ -110,7 +110,7 @@ DONE_SINCE_ZAZNAMY = [
               'žiadny.'
               ' ZLÚČENÉ (PR #357, 3. 12. 2026 o 11:37 UTC, merge `83b1489d`).'
               ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): prešiel. Majiteľ 3. 12. 2026: všetkých 11 vykonaných testov prešlo, bez nových nálezov. Nepovinné skutočné zrušenie prihlásenia cez Google sa nevykonalo (majiteľ nemá vhodný účet Google), takže správanie nálezov 395 a 399 v skutočnom prostredí nie je overené; overené je len cez stránku návratu.'),
-    dict(n=403, vetva='K74', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=403, vetva='K74', pr='#358', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K74, PR čaká na otvorenie; commity `4f96015d` (oprava) a `766aaca0` (oprava dvoch súborov testov, ktoré táto '
               'oprava rozbila); čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po K72 (3. 12. 2026, mobil): v okne '
               'Meno sa dalo „uložiť“ meno z jedného písmena. ROZHODNUTIE: R100 (majiteľ 3. 12. 2026, možnosť A): meno s jedným '
@@ -137,8 +137,10 @@ DONE_SINCE_ZAZNAMY = [
               '`ProfileEditModals.apiErrors.test.tsx` používali jedno písmeno ako platné meno; zlyhali 2 sady a 33 testov); opravil '
               'to `766aaca0` a celý Jest prešiel (811 sád a 13 603 testov). Dopad na E2E: žiadny (v `frontend/e2e` nie je test, ktorý '
               'by ukladal meno cez okno Meno alebo overoval jeho hlášky; `profile-entry-scroll.spec.ts` len vstupuje do úpravy '
-              'profilu tlačidlom).'),
-    dict(n=400, vetva='K74', pr=None, zlucene=False, rucny_test='caka',
+              'profilu tlačidlom).'
+              ' ZLÚČENÉ (PR #358, 4. 12. 2026 o 08:18 UTC, merge `931e5b74`).'
+              ' RUČNÝ TEST MAJITEĽA (4. 12. 2026): prešiel. Podľa správy majiteľa prešli všetky kroky okrem jedného rozdielu: meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na počítači povolilo a na mobile odmietlo; je to nový nález 408 (schválené riešenie v R105, oprava v K75), nie chyba opráv 403, 400 a 404. Samotné jednoznakové meno „A“ ostalo odmietnuté. Samostatná kontrola dĺžky názvu firmy sa ručne netestovala (kryjú ju testy; ručne sa preverí v kroku manuálu po K75).'),
+    dict(n=400, vetva='K74', pr='#358', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K74, PR čaká na otvorenie; commit `a872b3b8`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri práci na 4. '
               'oblasti nálezu 385 (K72, 3. 12. 2026), čítanie kódu; v K74 overené v prehliadači. ROZHODNUTIE: R101 (majiteľ 3. 12. '
               '2026): oprava Webu a LinkedInu podľa návrhu; ostatné okná sa nemenia. PRÍČINA: okná Web (`WebsiteModal.tsx`) a '
@@ -156,8 +158,10 @@ DONE_SINCE_ZAZNAMY = [
               'zachytených; kontrola v Chromiu po oprave (mobilné zobrazenie, slovensky aj anglicky): Web aj LinkedIn ukážu toast, '
               'okno ostane otvorené; mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone; celý Jest prešiel (811 sád a '
               '13 603 testov). Dopad na E2E: žiadny (v `frontend/e2e` nie je test, ktorý by ukladal Web alebo LinkedIn cez tieto '
-              'okná).'),
-    dict(n=404, vetva='K74', pr=None, zlucene=False, rucny_test='caka',
+              'okná).'
+              ' ZLÚČENÉ (PR #358, 4. 12. 2026 o 08:18 UTC, merge `931e5b74`).'
+              ' RUČNÝ TEST MAJITEĽA (4. 12. 2026): prešiel. Podľa správy majiteľa prešli všetky kroky okrem jedného rozdielu: meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na počítači povolilo a na mobile odmietlo; je to nový nález 408 (schválené riešenie v R105, oprava v K75), nie chyba opráv 403, 400 a 404. Samotné jednoznakové meno „A“ ostalo odmietnuté. Samostatná kontrola dĺžky názvu firmy sa ručne netestovala (kryjú ju testy; ručne sa preverí v kroku manuálu po K75).'),
+    dict(n=404, vetva='K74', pr='#358', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K74, PR čaká na otvorenie; commit `ffb86314`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri audite K72 a '
               'K73 v Chromiu (K74, 3. 12. 2026). PRÍČINA: server posiela pri neplatnej adrese sociálnej siete a kontaktnom e-maile '
               'všeobecný kód DRF `invalid` a pri adrese nad 200 znakov `max_length`; katalóg `apiErrors` pre ne nemá preklad, takže '
@@ -175,7 +179,9 @@ DONE_SINCE_ZAZNAMY = [
               'prešiel (811 sád a 13 603 testov). POČÍTANIE PODĽA R102: v audite som počítal príčiny chýb (päť: dve opravené týmto '
               'nálezom a tri len evidované: 405, 406 a 407), nie jedenásť dvojíc pole a kód. Majiteľ schválil počítanie podľa príčin aj ponechanie opravy 404.'
               ' Dopad na E2E: žiadny (v `frontend/e2e` '
-              'nie je test, ktorý by overoval hlášky polí Web, LinkedIn alebo Kontaktný email).'),
+              'nie je test, ktorý by overoval hlášky polí Web, LinkedIn alebo Kontaktný email).'
+              ' ZLÚČENÉ (PR #358, 4. 12. 2026 o 08:18 UTC, merge `931e5b74`).'
+              ' RUČNÝ TEST MAJITEĽA (4. 12. 2026): prešiel. Podľa správy majiteľa prešli všetky kroky okrem jedného rozdielu: meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na počítači povolilo a na mobile odmietlo; je to nový nález 408 (schválené riešenie v R105, oprava v K75), nie chyba opráv 403, 400 a 404. Samotné jednoznakové meno „A“ ostalo odmietnuté. Samostatná kontrola dĺžky názvu firmy sa ručne netestovala (kryjú ju testy; ručne sa preverí v kroku manuálu po K75).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

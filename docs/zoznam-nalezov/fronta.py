@@ -125,6 +125,16 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
+    dict(n='408', davka='K75',
+         co='Priezvisko z jedného písmena (R105): server, mobil a počítač (priezvisko od 1 znaku, meno od 2, názov firmy od 2), '
+            'nové testy v nových súboroch, úprava testov starej hranice podľa R105, krok manuálu.',
+         preco='JASNÉ (správanie schválil majiteľ R105; zmapované 4. 12. 2026 testom so zapojením ako v produkcii a serverovým '
+               'skúšobným testom; obsah dávky K75 čaká na potvrdenie majiteľa).'),
+    dict(n='409', davka='K75',
+         co='Znaky v mene a priezvisku na serveri (ä, ř, ł, ő, bodka, apostrof) podľa R106: úprava pravidla v `NameValidator`, '
+            'testy s mapou znakov, slug a hľadanie pri diakritike; ide spolu s 408.',
+         preco='NEJASNÉ (čaká na rozhodnutie R106 o povolených znakoch; ide spolu s 408, rovnaká funkcia).',
+         caka=('majiteľ', 'rozhodnutie R106: ktoré znaky povoliť v mene a priezvisku a či v K75 (možnosti A, B a C v R106)')),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
