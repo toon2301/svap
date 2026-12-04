@@ -38,7 +38,7 @@ DONE_SINCE_ZAZNAMY = [
               'súboroch žiadny nový nález a celý Jest (794 sád a 12 988 testov) prešiel. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #355, 2. 12. 2026 o 19:04 UTC, merge `ff0da502`).'
               ' RUČNÝ TEST MAJITEĽA (2. 12. 2026): prešiel. Podľa správy majiteľa z 2. 12. 2026 (ručné testy K71: 100 % úspešné).'),
-    dict(n=395, vetva='K72', pr='#356', zlucene=True, rucny_test='neprešiel',
+    dict(n=395, vetva='K72', pr='#356', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K72, PR čaká na otvorenie; commity `be5b446e` (backend), `7eeb3c2f` (frontend) a `39fca86b` (doplnené testy); '
               'čaká na zlúčenie a ručný test). HLÁSENIE: agent pri príprave K71 (2. 12. 2026), zapísané na žiadosť majiteľa. '
               'ROZHODNUTIE: R97 (2. 12. 2026: možnosť B, aj backendová časť Google prihlásenia, pokiaľ mapovanie neodhalí väčšie '
@@ -60,8 +60,9 @@ DONE_SINCE_ZAZNAMY = [
               'po doplnení testov alebo po zopakovaní v čistej kópii, podrobnosti v karte); tsc, ESLint (žiadny nový nález), kontroly '
               'prekladov, celý backend (2 942 testov) a celý Jest (800 sád a 13 221 testov) prešli. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #356, 3. 12. 2026 o 07:38 UTC, merge `94e94b21`).'
-              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'),
-    dict(n=399, vetva='K72', pr='#356', zlucene=True, rucny_test='neprešiel',
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): prešiel. Opakovanie ručného testu po oprave vo vetve K73 (opravná dávka): prešlo (majiteľ 3. 12. 2026).'),
+    dict(n=399, vetva='K72', pr='#356', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K72, PR čaká na otvorenie; commity `be5b446e` a `39fca86b`; čaká na zlúčenie a ručný test). HLÁSENIE: agent '
               'pri oprave nálezu 395 (K72, 3. 12. 2026). PRÍČINA: `google_oauth_simple.py:184` presmeroval zrušené prihlásenie '
               '(`no_code`) na pevnú adresu `http://localhost:3000/auth/callback/`. OPRAVA: okno sa vráti na callback, s ktorým sa '
@@ -72,8 +73,9 @@ DONE_SINCE_ZAZNAMY = [
               '(návrat pevnej adresy, ignorovanie callbacku zo štartu, nezmazanie cookie) sú zachytené; celý backend (2 942 testov) '
               'prešiel. V prehliadači s účtom Google neskúšané. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #356, 3. 12. 2026 o 07:38 UTC, merge `94e94b21`).'
-              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'),
-    dict(n=401, vetva='K73', pr=None, zlucene=False, rucny_test='caka',
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): neprešiel. Ručný test majiteľa 3. 12. 2026 (počítač aj mobil, rozhranie v angličtine): prešli 3 kontroly, neprešlo 9, 2 nepovinné sa preskočili (chýbal vhodný účet Google). Príčiny: nález 401 (stránka návratu z Google: kódy no_code, invalid_state a neznámy kód, PC aj mobil), nález 402 (telefón „12345“ pri záverečnom uložení profilu, PC aj mobil) a nález 403 (meno s jedným písmenom na mobile; čaká na rozhodnutie R100). Oprava ide ako opravná dávka K73.'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): prešiel. Opakovanie ručného testu po oprave vo vetve K73 (opravná dávka): prešlo (majiteľ 3. 12. 2026).'),
+    dict(n=401, vetva='K73', pr='#357', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K73, PR čaká na otvorenie; commit `28d1c674`; čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po '
               'K72 (3. 12. 2026, počítač aj mobil, rozhranie v angličtine). PRÍČINA: `app/auth/callback/page.tsx` vypočítal text '
               'chyby `googleOAuthErrorMessage(error, t)` v jednorazovom efekte pri prvom vykreslení, kým `LanguageProvider` ešte '
@@ -89,8 +91,10 @@ DONE_SINCE_ZAZNAMY = [
               'dostali očakávané pole `error_code`; 22 zámerných zásahov do kódu, všetky zachytené; tsc, ESLint (žiadny nový nález), '
               'kontroly prekladov a celý Jest (805 sád a 13 407 testov) prešli. NEVYSVETLENÉ: prečo pri `invalid_state` ukázala '
               'stránka všeobecný text, hoci podľa kódu aj testov má ukázať konkrétnu vetu; overí sa v kroku 22 manuálu. Dopad na E2E: '
-              'žiadny.'),
-    dict(n=402, vetva='K73', pr=None, zlucene=False, rucny_test='caka',
+              'žiadny.'
+              ' ZLÚČENÉ (PR #357, 3. 12. 2026 o 11:37 UTC, merge `83b1489d`).'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): prešiel. Majiteľ 3. 12. 2026: všetkých 11 vykonaných testov prešlo, bez nových nálezov. Nepovinné skutočné zrušenie prihlásenia cez Google sa nevykonalo (majiteľ nemá vhodný účet Google), takže správanie nálezov 395 a 399 v skutočnom prostredí nie je overené; overené je len cez stránku návratu.'),
+    dict(n=402, vetva='K73', pr='#357', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K73, PR čaká na otvorenie; commit `d73733fc`; čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po '
               'K72 (3. 12. 2026, počítač aj mobil, rozhranie v angličtine: telefón „12345“). PRÍČINA: okná úprav profilu server '
               'nevolajú (len menia koncept: `ContactModal.tsx:31`, `NameModal.tsx:66`), takže preklad z K72 sa pri nich nepoužije; na '
@@ -103,7 +107,75 @@ DONE_SINCE_ZAZNAMY = [
               '(46 testov) a `ProfileModule.saveErrorLanguage.test.tsx` (10, skutočný `LanguageProvider`; pred opravou padlo 6); 13 '
               'zámerných zásahov do kódu, všetky zachytené; tsc, ESLint, kontroly prekladov a celý Jest (805 sád a 13 407 testov) '
               'prešli. Chyby fotky profilu (položky (1) a (2) rozhodnutia R99) sa neriešili, ostávajú v nálezoch 385. Dopad na E2E: '
-              'žiadny.'),
+              'žiadny.'
+              ' ZLÚČENÉ (PR #357, 3. 12. 2026 o 11:37 UTC, merge `83b1489d`).'
+              ' RUČNÝ TEST MAJITEĽA (3. 12. 2026): prešiel. Majiteľ 3. 12. 2026: všetkých 11 vykonaných testov prešlo, bez nových nálezov. Nepovinné skutočné zrušenie prihlásenia cez Google sa nevykonalo (majiteľ nemá vhodný účet Google), takže správanie nálezov 395 a 399 v skutočnom prostredí nie je overené; overené je len cez stránku návratu.'),
+    dict(n=403, vetva='K74', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K74, PR čaká na otvorenie; commity `4f96015d` (oprava) a `766aaca0` (oprava dvoch súborov testov, ktoré táto '
+              'oprava rozbila); čaká na zlúčenie a ručný test). HLÁSENIE: ručný test majiteľa po K72 (3. 12. 2026, mobil): v okne '
+              'Meno sa dalo „uložiť“ meno z jedného písmena. ROZHODNUTIE: R100 (majiteľ 3. 12. 2026, možnosť A): meno s jedným '
+              'písmenom odmietnuť okamžite a ukázať hlášku na mobile aj na počítači. PRÍČINA: `NameModal.tsx` (vetva '
+              '`onEditableUserUpdate`) zapísal meno len do konceptu, zavrel okno a nič neoveril; server meno odmietne (kód '
+              '`name_too_short`) až pri záverečnom uložení. Na počítači pole mena (`FullNameField.tsx`) tiež nič neoverilo a pri '
+              'opustení poľa neodišla na server žiadna požiadavka (zmerané v Chromiu proti skutočnému backendu: 0 volaní PATCH; '
+              '`handleFullNameBlur` v `useProfileEditFormDesktop.ts:117` sa volá, ale na server nič nepošle; podľa čítania kódu '
+              'porovnáva hodnoty z vykreslenia pred zmenou, príčinu som ladením nepotvrdil), takže jedno písmeno ostalo v poli ako '
+              'prijaté až do záverečného uloženia. Pôvodný opis nálezu („na počítači sa meno posiela na server hneď pri opustení poľa '
+              'a pri odmietnutí sa vráti pôvodné bez hlášky“) teda nebol presný; týmto zápisom je opravený. OPRAVA: nový '
+              '`profile-edit/shared/fullNameCheck.ts` (`isFullNameTooShort`: meno aj priezvisko po orezaní aspoň 2 znaky ako na '
+              'serveri, pri firme celý názov; dĺžka v znakoch, nie v jednotkách UTF-16); `NameModal.tsx` kontroluje meno pred zápisom '
+              'do konceptu a ukáže toast `apiErrors.name_too_short` v jazyku rozhrania, okno ostane otvorené a nič sa nezapíše; '
+              '`FullNameField.tsx` pri opustení poľa meno kratšie ako 2 znaky vráti na posledné prijaté a ukáže ten istý toast; '
+              'nezmenené (staré) meno sa neposudzuje, aby samotné prejdenie poľom nevyvolalo hlášku pri starom uloženom mene. Vzhľad '
+              'sa nemení (existujúci toast, R49 sa nedotýka). OVERENIE: nové súbory testov `fullNameCheck.test.ts` (22), '
+              '`NameModal.nameTooShort.test.tsx` (14) a `FullNameField.nameTooShort.test.tsx` (14), skutočný `LanguageProvider`, šesť '
+              'jazykov; 9 zámerných pokazení nového kódu, všetkých 9 zachytených; kontrola v Chromiu proti lokálnemu skutočnému '
+              'backendu (mobilné zobrazenie 390 × 844 s dotykom a zobrazenie pre počítač 1280 × 900, slovensky aj anglicky): pred '
+              'zmenou okno Meno „A“ zavrelo bez hlášky (mobil) a pole ostalo s „A“ bez požiadavky (počítač), po zmene je hláška v '
+              'oboch a PATCH neodíde; mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone. Commit `4f96015d` som pred '
+              'odovzdaním overil len v jednom priečinku a rozbil dva staršie súbory testov (`ProfileEditModals.test.tsx` a '
+              '`ProfileEditModals.apiErrors.test.tsx` používali jedno písmeno ako platné meno; zlyhali 2 sady a 33 testov); opravil '
+              'to `766aaca0` a celý Jest prešiel (811 sád a 13 603 testov). Dopad na E2E: žiadny (v `frontend/e2e` nie je test, ktorý '
+              'by ukladal meno cez okno Meno alebo overoval jeho hlášky; `profile-entry-scroll.spec.ts` len vstupuje do úpravy '
+              'profilu tlačidlom).'),
+    dict(n=400, vetva='K74', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K74, PR čaká na otvorenie; commit `a872b3b8`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri práci na 4. '
+              'oblasti nálezu 385 (K72, 3. 12. 2026), čítanie kódu; v K74 overené v prehliadači. ROZHODNUTIE: R101 (majiteľ 3. 12. '
+              '2026): oprava Webu a LinkedInu podľa návrhu; ostatné okná sa nemenia. PRÍČINA: okná Web (`WebsiteModal.tsx`) a '
+              'LinkedIn (`LinkedinModal.tsx`) volajú server priamo (`ProfileEditModals` im nedáva `onEditableUserUpdate`) a pri chybe '
+              'v `catch` len zapísali do konzoly: neplatná adresa alebo príliš dlhý text neukázali nič a okno ostalo otvorené bez '
+              'odozvy. Kontrola v Chromiu proti skutočnému backendu: PATCH 400 a žiadne oznámenie. OPRAVA: v `catch` oboch okien '
+              'toast s textom prvej chyby poľa (`website` a `additional_websites`, resp. `linkedin`) preloženým podľa kódu '
+              '(`firstTranslatedFieldMessage`), inak celkové hlásenie `profile.saveFailed` v jazyku rozhrania, rovnako ako okno '
+              'Kontaktný email; okno ostáva otvorené, aby používateľ adresu opravil. Vzhľad sa nemení (existujúci toast, R49 sa '
+              'nedotýka). OSTATNÉ OKNÁ (bez zmeny podľa R101): Instagram, Facebook, YouTube a Profesia v produkcii ukladajú len '
+              'koncept a `WhatsAppModal` sa nevykresľuje, takže ich `console.error` pri chybe servera nie je dosiahnuteľný (overené '
+              'čítaním `ProfileEditModals.tsx`); chybu týchto polí ukáže záverečné uloženie profilu. OVERENIE: nový súbor testov '
+              '`ProfileEditModals.websiteLinkedinErrors.test.tsx` (36 testov, skutočný `LanguageProvider`, šesť jazykov, okná '
+              'zapojené cez `ProfileEditModals`; proti pôvodným oknám padá 34 z 36); 13 zámerných pokazení nového kódu, všetkých 13 '
+              'zachytených; kontrola v Chromiu po oprave (mobilné zobrazenie, slovensky aj anglicky): Web aj LinkedIn ukážu toast, '
+              'okno ostane otvorené; mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone; celý Jest prešiel (811 sád a '
+              '13 603 testov). Dopad na E2E: žiadny (v `frontend/e2e` nie je test, ktorý by ukladal Web alebo LinkedIn cez tieto '
+              'okná).'),
+    dict(n=404, vetva='K74', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K74, PR čaká na otvorenie; commit `ffb86314`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri audite K72 a '
+              'K73 v Chromiu (K74, 3. 12. 2026). PRÍČINA: server posiela pri neplatnej adrese sociálnej siete a kontaktnom e-maile '
+              'všeobecný kód DRF `invalid` a pri adrese nad 200 znakov `max_length`; katalóg `apiErrors` pre ne nemá preklad, takže '
+              '`translateApiErrorCode` vrátil `undefined` a ostal slovenský text zo servera. OPRAVA: v `lib/apiFieldErrors.ts` nová '
+              'funkcia `specificFieldCode` zmení všeobecný kód podľa poľa na kód, ktorý preklad má: `invalid` na `url_invalid` pri '
+              '`website`, `additional_websites`, `linkedin`, `facebook`, `instagram` a `youtube` a na `email_invalid` pri '
+              '`contact_email`; `max_length` na `url_too_long` pri šiestich poliach s adresou. Iné polia a iné kódy ostávajú bez '
+              'zmeny, slovenčina ostáva pri texte zo servera. OVERENIE: nové súbory testov `apiFieldErrors.vseobecneKodyDrf.test.ts` '
+              '(87 testov, šesť jazykov, slovenčina bez prekladača, nemapované polia, viac chýb v poradí) a '
+              '`ProfileEditModals.vseobecneKodyDrf.test.tsx` (22 testov, skutočný `LanguageProvider`, okná LinkedIn, Kontaktný email '
+              'a Web zapojené cez `ProfileEditModals`); upravený test e-mailu v `ProfileEditModals.apiErrors.test.tsx`, ktorý '
+              'pripínal slovenský text v anglickom rozhraní; 12 zámerných pokazení nového kódu, všetkých 12 zachytených; kontrola v '
+              'Chromiu po oprave (mobilné zobrazenie aj počítač, angličtina): všetky miesta ukážu preklad z katalógu, slovenčina '
+              'ostáva textom zo servera ako doteraz; mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone; celý Jest '
+              'prešiel (811 sád a 13 603 testov). POČÍTANIE PODĽA R102: v audite som počítal príčiny chýb (päť: dve opravené týmto '
+              'nálezom a tri len evidované: 405, 406 a 407), nie jedenásť dvojíc pole a kód. Majiteľ schválil počítanie podľa príčin aj ponechanie opravy 404.'
+              ' Dopad na E2E: žiadny (v `frontend/e2e` '
+              'nie je test, ktorý by overoval hlášky polí Web, LinkedIn alebo Kontaktný email).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

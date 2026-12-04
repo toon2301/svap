@@ -163,6 +163,13 @@ class RegistraciaKodyTests(APITestCase):
             data["error_codes"]["non_field_errors"], ["register_passwords_mismatch"]
         )
 
+    def test_firma_s_jednoznakovym_nazvom_ma_kod_na_poli(self):
+        """Registrácia nemôže uložiť jednoznakový názov ani pri platnom používateľskom mene."""
+        data = self._chyba(user_type="company", company_name="A")
+        self.assertEqual(
+            data["error_codes"]["company_name"], ["company_name_too_short"]
+        )
+
     def test_firma_bez_nazvu_ma_kod(self):
         data = self._chyba(user_type="company")
         self.assertEqual(

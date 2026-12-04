@@ -112,10 +112,11 @@ describe('ProfileEditModals', () => {
     const setOriginalFirstName = jest.fn();
     const setOriginalLastName = jest.fn();
 
+    // Meno aj priezvisko majú aspoň dva znaky: jedno písmeno okno odmietne ešte pred serverom (nález 403).
     renderModals({
       isNameModalOpen: true,
-      firstName: 'A',
-      lastName: 'B',
+      firstName: 'Al',
+      lastName: 'Bo',
       setIsNameModalOpen,
       setOriginalFirstName,
       setOriginalLastName,
@@ -127,12 +128,12 @@ describe('ProfileEditModals', () => {
 
     await waitFor(() => {
       expect(api.patch).toHaveBeenCalledWith('/auth/profile/', {
-        first_name: 'A',
-        last_name: 'B',
+        first_name: 'Al',
+        last_name: 'Bo',
         company_name: '',
       });
-      expect(setOriginalFirstName).toHaveBeenCalledWith('A');
-      expect(setOriginalLastName).toHaveBeenCalledWith('B');
+      expect(setOriginalFirstName).toHaveBeenCalledWith('Al');
+      expect(setOriginalLastName).toHaveBeenCalledWith('Bo');
       expect(setIsNameModalOpen).toHaveBeenCalledWith(false);
     });
   });

@@ -43,18 +43,59 @@ export function fieldErrorParams(data: unknown, field: string, index: number): u
   return Array.isArray(params) ? params[index] : undefined;
 }
 
+/** Polia profilu s adresou (web, ďalšie weby a sociálne siete): server ich overuje poľom `URLField` s limitom 200 znakov. */
+const URL_FIELDS: readonly string[] = ['website', 'additional_websites', 'linkedin', 'facebook', 'instagram', 'youtube'];
+
+/**
+ * Konkrétny kód chyby poľa. Server posiela pri neplatnej adrese a e-maile a pri dlhej adrese všeobecné kódy poľa DRF
+ * (`invalid`, `max_length`), ktorým sa kód sám nevie priradiť k poľu, preto pre ne katalóg `apiErrors` nemá preklad
+ * a v inom jazyku než slovenčina by ostal text zo servera (audit K74). Tu sa podľa poľa zmenia na kód, ktorý preklad
+ * má; iný kód alebo pole ostáva bez zmeny.
+ */
+function specificFieldCode(field: string, code: string | undefined): string | undefined {
+  if (code === 'invalid') {
+    if (field === 'contact_email') return 'email_invalid';
+    if (URL_FIELDS.includes(field)) return 'url_invalid';
+  }
+  if (code === 'max_length' && URL_FIELDS.includes(field)) return 'url_too_long';
+  return code;
+}
+
+/** Chyby položiek zoznamu DRF. Text a kód patria tej istej položke aj pri vynechaných indexoch. */
+export function indexedFieldMessages(data: unknown, field: string): { index: number; message: string }[] {
+  const errors = asRecord(readFieldErrors(data)?.[field]);
+  const codes = asRecord(asRecord(data)?.error_codes)?.[field];
+  const byIndex = asRecord(codes);
+  const messages: { index: number; message: string }[] = [];
+  for (const [key, items] of Object.entries(errors ?? {})) {
+    if (!/^(0|[1-9]\d*)$/.test(key) || !Array.isArray(items)) continue;
+    const itemCodes = byIndex?.[key];
+    items.forEach((text, position) => {
+      if (typeof text !== 'string' || !text.trim()) return;
+      const code = Array.isArray(itemCodes) ? itemCodes[position] : undefined;
+      const translated = translateApiErrorCode(specificFieldCode(field, typeof code === 'string' ? code : undefined));
+      messages.push({ index: Number(key), message: translated ?? text });
+    });
+  }
+  return messages;
+}
+
 /**
  * Texty chýb jedného poľa v jazyku rozhrania (v poradí zo servera). Prázdne alebo nepísané hodnoty sa vynechajú;
  * pole bez chyby dá prázdny zoznam.
  */
 export function translatedFieldMessages(data: unknown, field: string): string[] {
   const list = readFieldErrors(data)?.[field];
+  if (asRecord(list)) return indexedFieldMessages(data, field).map(({ message }) => message);
   const items = Array.isArray(list) ? list : typeof list === 'string' ? [list] : [];
   const messages: string[] = [];
   items.forEach((item, index) => {
     if (typeof item !== 'string' || item.trim() === '') return;
     messages.push(
-      translateApiErrorCode(fieldErrorCode(data, field, index), fieldErrorParams(data, field, index)) ?? item,
+      translateApiErrorCode(
+        specificFieldCode(field, fieldErrorCode(data, field, index)),
+        fieldErrorParams(data, field, index),
+      ) ?? item,
     );
   });
   return messages;

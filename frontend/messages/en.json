@@ -4908,6 +4908,7 @@
     "phone_invalid_length": "The phone number has an invalid length",
     "bio_too_long": "The bio can be at most 150 characters long",
     "profile_user_type_invalid": "The account type can only be a personal or a business account.",
+    "company_name_too_short": "The company name must be at least 2 characters long.",
     "company_name_required": "The company name is required.",
     "full_name_too_long": "The full name (first and last name) can be at most 35 characters long, including spaces.",
     "websites_limit_reached": "The maximum number of website links is 5 (main website + additional ones).",

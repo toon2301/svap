@@ -396,6 +396,50 @@ class UlozenieProfiluKodyTests(APITestCase):
             response, "company_name", "company_name_required", "Názov firmy je povinný."
         )
 
+    def test_firma_potrebuje_dva_znaky(self):
+        """Pri prepnutí aj úprave firmy sa overí názov zaslaný samostatne."""
+        self._over(
+            self._uloz({"user_type": "company", "company_name": " A "}),
+            "company_name",
+            "company_name_too_short",
+            "Názov firmy musí mať aspoň 2 znaky.",
+        )
+        self.assertEqual(
+            self._uloz({"user_type": "company", "company_name": "AB"}).status_code, 200
+        )
+        self._over(
+            self._uloz({"company_name": "A", "last_name": ""}),
+            "company_name",
+            "company_name_too_short",
+            "Názov firmy musí mať aspoň 2 znaky.",
+        )
+
+    def test_povodny_kratky_nazov_firmy_neblokuje_zmenu_bio(self):
+        """Starý účet môže zmeniť iný údaj, kým upravený názov už musí splniť minimum."""
+        self.pouzivatel.user_type = "company"
+        self.pouzivatel.company_name = "A"
+        self.pouzivatel.save(update_fields=["user_type", "company_name"])
+        self.assertEqual(self._uloz({"bio": "Nový opis"}).status_code, 200)
+        self.pouzivatel.refresh_from_db()
+        self.assertEqual(self.pouzivatel.company_name, "A")
+
+    def test_dlhy_druhy_web_ma_kod_na_rovnakom_indexe(self):
+        """Obálka zachová pozíciu neplatnej adresy v texte aj kóde."""
+        response = self._uloz(
+            {
+                "additional_websites": [
+                    "https://a.example",
+                    "https://b.example/" + "a" * 190,
+                ]
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+        telo = response.json()
+        self.assertEqual(
+            telo["error_codes"]["additional_websites"], {"1": ["max_length"]}
+        )
+        self.assertTrue(telo["validation_errors"]["additional_websites"]["1"][0])
+
     def test_viac_ako_pat_webov_ma_kod_na_poli_additional_websites(self):
         """Hlavný web a päť ďalších je šesť odkazov: chyba je pri `additional_websites` s vlastným kódom."""
         response = self._uloz(

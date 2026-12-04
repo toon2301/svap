@@ -4908,6 +4908,7 @@
     "phone_invalid_length": "Telefónne číslo má neplatnú dĺžku",
     "bio_too_long": "Bio môže mať maximálne 150 znakov",
     "profile_user_type_invalid": "Typ účtu môže byť iba osobný alebo firemný.",
+    "company_name_too_short": "Názov firmy musí mať aspoň 2 znaky.",
     "company_name_required": "Názov firmy je povinný.",
     "full_name_too_long": "Celé meno (meno a priezvisko) môže mať maximálne 35 znakov vrátane medzier.",
     "websites_limit_reached": "Maximálny počet webových odkazov je 5 (hlavný web + dodatočné).",

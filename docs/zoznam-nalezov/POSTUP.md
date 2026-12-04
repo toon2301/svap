@@ -6,6 +6,8 @@
 > systému (`README.md`, časť „Postup s kolegom“). Čo tento postup neupravuje, platí `README.md` a `AGENTS.md`.
 >
 > **Doplnenie z 30. 11. 2026 (R93):** rozhodnutia majiteľa sa robia pri nálezoch, ktoré sa práve riešia, nie do zásoby (časť 9).
+>
+> **Doplnenie z 3. 12. 2026 (R103):** každá dávka, ktorá mení kód alebo testy, sa končí kontrolou po sebe (časť 12); dodržiavajú ju obaja agenti.
 
 Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami). Cieľ: obaja agenti (**agent** a **kolega**) vedia sami,
 čo je ďalší krok, bez toho, aby všetko išlo cez jedného z nich, a zoznam nálezov zostáva jediným miestom, kde je vidieť stav práce.
@@ -60,12 +62,13 @@ Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami).
    tohto nálezu (časť 9).
 3. **Oprava.** Malé logické commity (prvý riadok najviac 72 znakov, po slovensky), jeden nález = jeden commit. Nový test v novom súbore
    s názvami po slovensky; `tsc`, ESLint a celý Jest; zámerné zásahy do kódu (mutácie) dokazujú, že testy chybu zachytia. Súbory nad
-   500 riadkov sa nemenia (len sa nahlásia). Čo je mimo úlohy, len nahlás.
+   500 riadkov sa nemenia (len sa nahlásia). Čo je mimo úlohy, len nahlás. Pred zápisom do zoznamu urob **kontrolu po sebe** (časť 12).
 4. **Zápis do zoznamu** (časť 4): každý hotový nález `hotove`, nové nálezy `novy`, poradie `fronta …`, hlavička a denník `zmena`.
    Ak dávka vyžaduje ručný test, doplň jeho kroky do `sablony/dymovy_test.md` (podmienený krok „Len po dávke K<n>“, samostatný
    posledný commit). Zápis je súčasťou vetvy dávky (posledné commity); samostatná vetva „len zoznam“ vzniká, len keď sa kód nemenil.
 5. **Overenie a push.** `python docs/zoznam-nalezov/build.py --check` musí prejsť; `git push -u origin K<n>` bez force.
-6. **Správa majiteľovi** (po slovensky, krátko): čo je vo vetve, výsledky kontrol, **Dopad na E2E** (žiadny, alebo špec a čo upraviť),
+6. **Správa majiteľovi** (po slovensky, krátko): čo je vo vetve, výsledky kontrol (pri každom tvrdení, ako je overené: časť 12, bod 7),
+   **Dopad na E2E** (žiadny, alebo špec a čo upraviť),
    po každom kole CodeRabbitu riadok **Ďalšia kontrola: netreba / odporúčam / treba** s dôvodom (R81), kroky ručného testu (ak sú
    požadované) a čo čaká na rozhodnutie. Pripomienky botov rieši vlastník vetvy: overí ich voči kódu a opraví oprávnené.
 
@@ -192,3 +195,30 @@ otázky a či sa čísla neopakovali. Po dvoch kolách majiteľ rozhodne, či po
 - **Zamrznuté (už sa neaktualizuje):** príbeh „Ako to išlo“ a „Postup s kolegom“ v `README.md`, text schválenia vo `fronta.SCHVALENE`
   a popisy vĺn `stav.PORADIE[*].co`. Skript z vĺn odstraňuje len čísla hotových nálezov, aby kontrola vĺn nehlásila zastarané položky;
   história ostáva v denníku zmien, v `hotove*.py` a v PR.
+
+## 12. Kontrola po sebe (R103)
+
+Platí pre každého agenta, ktorý mení kód alebo testy (agent aj kolega; pri E2E ju Codex uplatní primerane). Vznikla z dávky K72, ktorá
+potrebovala opravnú dávku K73, lebo sa overoval kód, nie to, čo vidí používateľ: testy aj zámerné zásahy do kódu prešli, no obrazovka v
+anglickom rozhraní ukázala slovenský text a niektoré opravené miesta sa v produkcii nikdy nespustia. Karta dávky má oddiel „Kontrola po
+sebe“ a pri každom z nasledujúcich bodov v ňom je, čo sa urobilo a s akým výsledkom (alebo prečo bod nepatrí k tejto dávke).
+
+1. **Cesta používateľa pred kódom.** Pred zmenou zisti, odkiaľ sa kód v produkcii volá a s akými `props` (nie z názvu súboru). Napíš
+   „dosiahnuteľné“ alebo „nedosiahnuteľné“ aj s dôkazom (test, ktorý komponent vykreslí zapojený ako v produkcii, alebo prehliadač).
+   Nález sa zapíše a oprava sa robí až po tomto overení. Kód, ktorý sa v produkcii nespustí, sa neopisuje ako opravený.
+2. **Testy so skutočným jazykom.** Všetko, čo ukazuje text, testuj so skutočným `LanguageProvider` a uloženým jazykom (`appLocale`), nie
+   len s globálnym mockom z `jest.setup.js`, ktorý pevne dáva slovenčinu a skrýva chyby načítania jazyka.
+3. **Vlastná kontrola v Chromiu.** Čo používateľ vidí, pozri v skutočnom prehliadači (Playwright, Chromium) v mobilnom zobrazení aj na
+   počítači, v slovenčine aj angličtine; pri obrazovkách po prihlásení nasimuluj odpovede API (`page.route`) a uveď, čo si videl.
+   **Mobilné zobrazenie v Chromiu nie je skutočný iPhone:** neoverí Safari, klávesnicu iOS, bezpečné okraje ani PWA. Čo od nich závisí,
+   ostáva ručnému testu majiteľa na iPhone a v správe sa to tak aj uvedie.
+4. **Manuál prejdi sám.** Každý krok ručného testu, ktorý píšeš do `sablony/dymovy_test.md`, najprv prejdi proti kódu: presná cesta v
+   aplikácii a čo sa naozaj ukáže (okno, ktoré ukladá len koncept, nemá toast pri uložení okna), a skontroluj ho aj proti vete „Nie je
+   chyba tejto dávky“. Krok, ktorý sa nedá urobiť tak, ako je napísaný, oprav pred odovzdaním.
+5. **Hraničné vstupy a rovnaký vzor inde.** Vyskúšaj prázdne a príliš dlhé hodnoty, adresu s ďalšími parametrami, iný jazyk a výpadok
+   siete. Po oprave vyhľadaj rovnaký vzor inde v kóde (`grep`) a uveď výsledok: nájdené a opravené, nájdené a len nahlásené, nenájdené.
+6. **Vlastný diff ako cudzí.** Pred pushom prečítaj celý diff, akoby ho písal niekto iný: čo chýba, čo sa môže rozbiť, kde kód robí
+   niečo iné, než hovorí popis alebo karta.
+7. **Označ, ako je to overené.** Pri každom tvrdení v karte a v správe majiteľovi uveď jeden zo spôsobov: **prehliadač** (Chromium,
+   mobilné zobrazenie alebo počítač), **skutočný iPhone** (len ručný test majiteľa), **test so zapojením ako v produkcii** alebo **len
+   čítanie kódu**. Slovo „hotové“ sa bez tohto označenia nepoužíva; čo nie je overené, sa tak aj nazve.

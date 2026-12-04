@@ -1,10 +1,13 @@
 'use client';
 
 import React from 'react';
+import toast from 'react-hot-toast';
 import { User } from '@/types';
 import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import MobileFullScreenModal from '../shared/MobileFullScreenModal';
+import { getApiErrorMessage } from '../../requests/requestsApi';
+import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
 
 interface LinkedinModalProps {
   isOpen: boolean;
@@ -31,8 +34,10 @@ export default function LinkedinModal({ isOpen, linkedin, originalLinkedin, setL
       onUserUpdate && response.data?.user && onUserUpdate(response.data.user);
       setOriginalLinkedin && setOriginalLinkedin(linkedin);
       onClose();
-    } catch (e) {
-      console.error('Chyba pri ukladaní LinkedIn:', e);
+    } catch (e: unknown) {
+      // Chyba servera (napr. neplatná adresa) sa ukáže ako v okne Kontaktný email; okno ostane otvorené (nález 400).
+      const msg = firstTranslatedFieldMessage(responseData(e), ['linkedin']);
+      toast.error(msg ?? getApiErrorMessage(e, t('profile.saveFailed', 'Nepodarilo sa uložiť.')));
     }
   };
   const handleBack = () => {

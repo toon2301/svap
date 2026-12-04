@@ -312,5 +312,46 @@ DECISIONS_ZAZNAMY = [
                     'zopakované pravidlo, ktoré kryje test. B mení zaužívané správanie (meno sa uloží skôr, než používateľ potvrdí úpravu), '
                     'C nechá mobil pôsobiť, akoby meno uložil.',
          kedy='Pred opravou nálezu 403 (mobilné okno Meno pri úprave profilu); majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402. '
-              'Kód okna sa dovtedy nemení.'),
+              'Kód okna sa dovtedy nemení.',
+         odpoved='Majiteľ 3. 12. 2026: možnosť A. Meno s jedným písmenom odmietnuť okamžite a zobraziť chybovú hlášku na mobile aj na '
+                'počítači. Spresnenie po kontrole K74: najmenej dva znaky platia aj pre názov firmy na mobile, počítači a serveri.',
+         datum='3. 12. 2026'),
+    dict(id='R101', tema='Nález 400: okná Web a LinkedIn pri chybe uloženia nič neukážu (oprava len týchto dvoch okien)',
+         otazka='Rozbor zapojenia okien profilu na mobile (agent, 3. 12. 2026, skúšobný test so zapojením ako v produkcii na `main` '
+                '`83b1489d`): okná Meno, Bio, Lokalita, Kontakt, IČO, Profesia, Instagram, Facebook a YouTube ukladajú len koncept (na '
+                'server ide všetko až pri záverečnom uložení), preto sa ich `catch` v produkcii nikdy nespustí; okná Kontaktný email, '
+                'Web a LinkedIn ukladajú hneď na server (`ProfileEditModals.tsx` im `onEditableUserUpdate` neodovzdáva). Kontaktný '
+                'email pri chybe ukáže toast, Web (`WebsiteModal.tsx:51`) a LinkedIn (`LinkedinModal.tsx:34`) nič; `WhatsAppModal` sa '
+                'nikde nevykresľuje. Otázka: súhlas s opravou okien Web a LinkedIn preloženým toastom ako v okne Kontaktný email '
+                '(rovnaký toast, nie redizajn) a s tým, že mŕtve vetvy v ostatných oknách sa nemenia?',
+         odporucanie='Áno: najmenšia zmena, nemení správanie ani vzhľad a opravuje len to, čo používateľ naozaj dosiahne. Pôvodný text '
+                    'nálezu 400 (sedem okien) sa upraví na dve okná.',
+         kedy='Pred opravou nálezu 400 (K74).',
+         odpoved='Majiteľ 3. 12. 2026: schvaľujem opravu Webu a LinkedInu podľa návrhu.',
+         datum='3. 12. 2026'),
+    dict(id='R102', tema='K74: obsah dávky (variant 1) a audit K72 a K73',
+         otazka='Variant 1 (odporúčaný): menšia opravná dávka: štart (zápis K73), nález 403 podľa R100, nález 400 (Web a LinkedIn) a '
+                'audit K72 a K73 so skutočnou obrazovkou (tabuľka „akcia, miesto v kóde, čo používateľ uvidí pri chybe“ pre profil, '
+                'zmazanie účtu, nahlásenie používateľa a Google prihlásenie); zvyšná 5. oblasť nálezu 385 až v K75. Variant 2: 5. '
+                'oblasť nálezu 385 hneď v K74. Čo s chybami, ktoré audit nájde?',
+         odporucanie='Variant 1: veľký balík nových textov nám dával opravné kolá. Audit len zisťuje: chyby sa zapíšu s dôkazom, opravy nad '
+                    'rámec 403 a 400 až po schválení majiteľa.',
+         kedy='Pred začiatkom K74.',
+         odpoved='Majiteľ 3. 12. 2026: K74 variant 1, menšia opravná dávka vrátane auditu K72 a K73. Ak audit objaví viac ako päť chýb, '
+                'evidovať všetky (limit piatich nových nálezov na dávku z `POSTUP.md`, časť 6, sa pre audit neuplatní), ale bez '
+                'schválenia majiteľa ich neopravovať. Majiteľ po kontrole K74 schválil ponechanie opravy 404. Limit sa počíta podľa '
+                'samostatných príčin; tá istá chyba na viacerých miestach sa počíta raz.',
+         datum='3. 12. 2026'),
+    dict(id='R103', tema='Kontrola po sebe (sedem bodov) v POSTUP.md pre oboch agentov',
+         otazka='Doplniť do `POSTUP.md` oddiel „Kontrola po sebe“ so siedmimi bodmi: (1) cesta používateľa pred kódom (odkiaľ sa kód v '
+                'produkcii volá a s akými props; nález sa zapíše až po overení dosiahnuteľnosti), (2) testy so skutočným '
+                '`LanguageProvider` a uloženým jazykom, (3) vlastná kontrola v Chromiu (mobil aj počítač, slovenčina aj angličtina), '
+                '(4) každý krok manuálu prejsť sám proti kódu, (5) hraničné vstupy a hľadanie rovnakého vzoru inde, (6) vlastný diff '
+                'prečítať ako cudzí, (7) pri každom tvrdení uviesť, ako je overené (prehliadač, test so zapojením ako v produkcii, len '
+                'čítanie kódu)? Platilo by to aj pre kolegu.',
+         odporucanie='Áno: K72 si vyžiadala opravnú dávku K73 práve preto, že sa overoval kód, nie to, čo vidí používateľ.',
+         kedy='K74 (po opravnej dávke K73).',
+         odpoved='Majiteľ 3. 12. 2026: schvaľujem doplnenie všetkých siedmich bodov kontroly po sebe; postup majú dodržiavať obaja '
+                'agenti. Mobilné zobrazenie v Chromiu treba rozlišovať od testovania na skutočnom iPhone.',
+         datum='3. 12. 2026'),
 ]

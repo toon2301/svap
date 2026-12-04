@@ -13,7 +13,10 @@ from .models import (
     UserType,
     decrypt_mfa_secret,
 )
-from .name_normalization import normalize_profile_name_fields
+from .name_normalization import (
+    normalize_profile_name_fields,
+    validate_company_name_length,
+)
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
@@ -93,6 +96,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     "Názov firmy je povinný.", code="register_company_name_required"
                 )
+            validate_company_name_length(attrs["company_name"])
 
         normalized_names = normalize_profile_name_fields(
             user_type=attrs.get("user_type", UserType.INDIVIDUAL),

@@ -51,13 +51,14 @@ type Okno = { nazov: string; vykresli: () => React.ReactElement; pole: string; t
 const OKNA: Okno[] = [
   {
     nazov: 'meno',
+    // Meno s jedným písmenom okno odmietne ešte pred serverom (nález 403), preto sa tu server odmieta pre nepovolené znaky.
     vykresli: () => (
-      <NameModal isOpen firstName="A" lastName="" originalFirstName="" originalLastName="" setFirstName={noop} setLastName={noop} onClose={noop} user={{} as User} />
+      <NameModal isOpen firstName="Jana <b>" lastName="Testová" originalFirstName="" originalLastName="" setFirstName={noop} setLastName={noop} onClose={noop} user={{} as User} />
     ),
     pole: 'first_name',
-    text: 'Meno musí mať aspoň 2 znaky',
-    kod: 'name_too_short',
-    anglicky: 'The name must be at least 2 characters long',
+    text: 'Meno môže obsahovať len písmená, čísla, medzery a pomlčky',
+    kod: 'name_invalid_characters',
+    anglicky: 'The name can only contain letters, numbers, spaces and hyphens',
   },
   {
     nazov: 'názov firmy',
@@ -210,13 +211,13 @@ describe('okno kontaktného emailu: chyba servera pri uložení', () => {
     await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(TEXT));
   });
 
-  it('predvolený kód DRF nemá preklad, takže text zo servera ostane aj v anglickom rozhraní', async () => {
+  it('predvolený kód DRF sa preloží podľa poľa, takže anglické rozhranie ukáže anglický text (audit K74)', async () => {
     setApiErrorTranslator(anglickyPrekladac);
     mockPatch.mockRejectedValueOnce(chybaServera(obalka('contact_email', TEXT, 'invalid')));
     render(vykresli());
     ulozit();
 
-    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(TEXT));
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(en.apiErrors.email_invalid));
   });
 
   it('kód z katalógu sa preloží (kontaktný email používa rovnakú cestu ako ostatné okná)', async () => {
@@ -254,16 +255,16 @@ describe('okná s dvoma poľami: server vráti chyby oboch polí naraz', () => {
       chybaServera(
         obalkaDvochPoli(
           ['last_name', 'Meno môže mať maximálne 50 znakov', 'name_too_long'],
-          ['first_name', 'Meno musí mať aspoň 2 znaky', 'name_too_short'],
+          ['first_name', 'Meno môže obsahovať len písmená, čísla, medzery a pomlčky', 'name_invalid_characters'],
         ),
       ),
     );
     render(
-      <NameModal isOpen firstName="A" lastName="" originalFirstName="" originalLastName="" setFirstName={noop} setLastName={noop} onClose={noop} user={{} as User} />,
+      <NameModal isOpen firstName="Jana <b>" lastName="Testová" originalFirstName="" originalLastName="" setFirstName={noop} setLastName={noop} onClose={noop} user={{} as User} />,
     );
     ulozit();
 
-    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(en.apiErrors.name_too_short));
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(en.apiErrors.name_invalid_characters));
     expect(mockToastError).toHaveBeenCalledTimes(1);
     expect(mockToastError).not.toHaveBeenCalledWith(en.apiErrors.name_too_long);
   });

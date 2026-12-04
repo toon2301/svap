@@ -125,12 +125,6 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='403', davka='po K73',
-         co='Mobil: okno Meno pri úprave profilu jedno písmeno hneď odmietne (podľa rozhodnutia R100: možnosti A, B alebo C).',
-         preco='NEJASNÉ (čaká na rozhodnutie majiteľa R100; majiteľ 3. 12. 2026: rozhodneme po oprave nálezu 402; kód okna sa dovtedy '
-               'nemení).',
-         caka=('majiteľ', 'rozhodnutie R100: kedy má mobil odmietnuť meno s jedným písmenom (možnosti A, B a C v rozhodnutí); majiteľ 3. 12. '
-                   '2026: rozhodneme po oprave nálezu 402; kód okna Meno sa dovtedy nemení')),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
@@ -166,11 +160,6 @@ FRONTA = [
                '(R99 možnosť A, K73); chyby fotky profilu v `ProfileModule.tsx` (563 riadkov, položky (1) a (2) rozhodnutia R99) '
                'výnimku nemajú: ostávajú bez zmeny a majiteľ sa opýta, keď príde rad na ne. Veľká práca (L), po oblastiach. Pýtať '
                'sa majiteľa len na to, čo mení schválené správanie (R93).'),
-    dict(n='400', davka='K32',
-         co='Okná Web, Instagram, LinkedIn, Facebook, YouTube, Profesia a WhatsApp ukážu pri chybe uloženia toast s textom chyby '
-            'poľa v jazyku rozhrania (rovnako ako ostatných šesť okien profilu), s testami.',
-         preco='JASNÉ (agent overil čítaním kódu všetkých siedmich okien; oprava používa existujúci toast a pomocníka z K72, nemení '
-               'vzhľad). Najlepšie hneď po 385, lebo používa rovnakého pomocníka a rovnaké kľúče.'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',
@@ -219,4 +208,16 @@ FRONTA = [
                'majiteľa o zámere, R93: opýtať sa, keď príde rad; PO, nízky dopad, S).',
          caka=('majiteľ', 'rozhodnutie: ako sa má správať opätovné odoslanie verifikácie pri neexistujúcom emaile (možnosti A, B a C v texte '
                    'nálezu)')),
+    dict(n='405', davka='po K74',
+         co='Oznámenie na mobile neprekrýva hlavičku celoobrazovkových okien (podľa odpovede na R104).',
+         preco='NEJASNÉ (vzhľad podľa R49: čaká na odpoveď majiteľa na R104; kód sa nemení).',
+         caka=('majiteľ', 'odpoveď na rozhodnutie R104 (oznámenie na mobile prekrýva hlavičku okien)')),
+    dict(n='406', davka='po K74',
+         co='Zmazanie účtu: hláška „Nesprávne heslo“ len pri kóde `account_password_wrong`, pri inom 403 všeobecná chyba zmazania '
+            '(malá oprava v `DeleteAccountSection.tsx` a test so skutočným jazykom).',
+         preco='JASNÉ (okrajový prípad, dopad nízky; po K74 a po rozhodnutí o poradí; netýka sa vzhľadu).'),
+    dict(n='407', davka='po K74',
+         co='Prepínače viditeľnosti kontaktu a profesie (mobil) ukážu oznámenie pri chybe uloženia ako prepínač IČO (malá oprava v '
+            '`ProfileEditFields.tsx` a test so skutočným jazykom).',
+         preco='JASNÉ (okrajový prípad, dopad nízky; netýka sa vzhľadu; po K74 a po rozhodnutí o poradí).'),
 ]
