@@ -29,10 +29,10 @@ const JAZYKY = Object.keys(KATALOGY) as Array<keyof typeof KATALOGY>;
 
 const osobnyUcet: User = {
   id: 1,
-  username: 'anton-user',
-  email: 'anton@example.com',
-  first_name: 'Anton',
-  last_name: 'Chudjačik',
+  username: 'tester',
+  email: 'tester@example.com',
+  first_name: 'Jana',
+  last_name: 'Testová',
   user_type: 'individual',
   is_verified: true,
   is_public: true,
@@ -57,8 +57,8 @@ function vykresliPole(jazyk: keyof typeof KATALOGY) {
       <FullNameField
         editableUser={osobnyUcet}
         accountType="personal"
-        firstName="Anton"
-        lastName="Chudjačik"
+        firstName="Jana"
+        lastName="Testová"
         setFirstName={funkcie.setFirstName}
         setLastName={funkcie.setLastName}
         onEditableUserUpdate={funkcie.onEditableUserUpdate}
@@ -127,6 +127,6 @@ describe('FullNameField: priezvisko z jedného písmena sa prijme (R105)', () =>
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(toast.error).toHaveBeenCalledWith(KATALOGY[jazyk].apiErrors.name_too_short);
     expect(f.onEditableUserUpdate).not.toHaveBeenCalled();
-    expect(pole).toHaveValue('Anton Chudjačik');
+    expect(pole).toHaveValue('Jana Testová');
   });
 });
