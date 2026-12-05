@@ -11,9 +11,13 @@
 /** Najmenší počet znakov mena a názvu firmy; rovnaký ako na serveri (priezvisko nemá dolnú hranicu, stačí 1 znak). */
 export const MIN_NAME_LENGTH = 2;
 
-/** Dĺžka sa počíta ako na serveri (Python `len`): podľa kódových bodov, nie podľa dvojíc UTF-16. */
+/**
+ * Dĺžka sa počíta ako na serveri (Python `len` po zložení na NFC): podľa kódových bodov, nie podľa dvojíc UTF-16,
+ * a rozložená diakritika (písmeno + kombinujúce znamienko, napríklad z kopírovania) sa berie ako jedno písmeno
+ * (nález 409). Server meno pred kontrolou tiež zloží na NFC, takže počty znakov sa zhodujú.
+ */
 function nameLength(value: string): number {
-  return Array.from(value).length;
+  return Array.from(value.normalize('NFC')).length;
 }
 
 /**

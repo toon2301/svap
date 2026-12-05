@@ -35,9 +35,9 @@ class ProfileValidationMixin:
     def validate_first_name(self, value):
         """Validácia mena"""
         if value:
-            # NameValidator je allowlist (len písmená/čísla/medzery/pomlčky) –
-            # nebezpečné znaky pre HTML/SQL injekciu sám odmietne. Neblokujeme
-            # legitímne mená kvôli zhode s SQL kľúčovým slovom.
+            # NameValidator je allowlist (písmená Unicode, čísla, medzery, pomlčka,
+            # apostrof a bodka; R106 A) – nebezpečné znaky pre HTML/SQL injekciu sám
+            # odmietne. Neblokujeme legitímne mená kvôli zhode s SQL kľúčovým slovom.
             return NameValidator.validate_name(value, "Meno")
         return value
 
