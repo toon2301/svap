@@ -114,6 +114,27 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('5. 12. 2026',
+      'Vetva K75 (agent, 5. 12. 2026), MAPOVANIE 5. OBLASTI NÁLEZU 385 BEZ ZMENY KÓDU (R107 variant 1; kód aplikácie sa týmto '
+      'zápisom nemení). (1) KARTY: `karty/K75_podklady_oblast5.md` (podklady na ďalšie dávky: 14 častí 5A až 5N s '
+      'frontendovými čítačmi, dosiahnuteľnosťou, návrhom kódov, testami, pascami a inventárom textov; navrhované poradie '
+      'dávok K76 až K81, otázky pre majiteľa, čo je neoverené a postup zápisu do zoznamu), '
+      '`karty/K75_opravy_po_rucnom_teste_K74.md` (karta dávky: tabuľka commitov, prostredie, spoločné pasce, kontrola po sebe '
+      'R103, dopad na E2E, ručné kroky) a `karty/K75_sken_oblast5.py` (reprodukovateľný sken backendu: 296 miest s textom '
+      'chyby, z toho 179 mimo 1. až 4. oblasti: 146 bez kódu, 33 s kódom). (2) ČO MAPOVANIE ZISTILO: pri každej časti sa '
+      'dohľadali frontendové čítače a ukázalo sa, že veľa textov používateľ nikdy neuvidí (časti D: 5C, 5F, 5I, 5K, takmer '
+      'celá 5H, lajk ponuky, mŕtve vetvy `dashboard/profile` PUT a PATCH a `dashboard/settings`): tie nedostanú kód a v K81 '
+      'sa zapíšu ako výnimky s dôvodom. Reálna práca je v častiach 5A, 5B, 5D, 5E, 5G a 5J; štyri z deviatich viet 429 (pri '
+      'správach) sú bez diakritiky a tri z nich používateľ určite vidí (`getMessagingErrorMessage`). Dosiahnuteľnosť je odhad '
+      'z čítania kódu, v prehliadači sa neoverovala (kapitola 8 podkladov). (3) NOVÉ NÁLEZY cez skript: 411 (pokazené '
+      'kódovanie piatich textov obľúbených v `favorites.py`) a 412 (500, 502 a 504 ukážu anglickú vetu; skúšobný Jest test '
+      'pri 500 a 502 sa spustil v kópii mimo repozitára a zmazal); 410 je zapísaný skôr. (4) DOPLNOK K 385 (ručne v '
+      '`zaznamy_nove_01.py`, precedens K64, lebo `zapis.py` poznámku existujúceho nálezu meniť nevie): odkazy na karty, stav '
+      'každej časti medzi `STAV 5. OBLASTI` a `KONIEC STAVU 5. OBLASTI` a pravidlo, že od K76 sa ďalší doplnok nepridáva '
+      '(poznámka má 18 137 znakov, strop zápisu je 20 000). (5) FRONTA: položka 385 prepísaná (`fronta odstran` a `pridaj` na '
+      'rovnaké poradie 12, dávky K76 až K81, text odkazuje na podklady). Navrhované poradie: K76 = 412, 411 a 5A (410 je vo '
+      'fronte skôr a má vlastnú otázku pre majiteľa), K77 = 5B, K78 = 5E, K79 = 5D, K80 = 5J, 5G a 5H, K81 = výnimky pre '
+      'časti D, kontrolný test `SUBORY_OBLASTI_5`, 5L, 5M a zatvorenie 385 (po súhlase majiteľa). Dopad na E2E: žiadny.'),
+    ('5. 12. 2026',
       'Vetva K75 (agent, 5. 12. 2026; z `main` `931e5b74`), pokračovanie po odpovediach majiteľa; kód aplikácie sa zatiaľ '
       'nemení. (1) ODPOVEDE MAJITEĽA (správa „Suhlasim s tvojimi odporúčaniami“, 5. 12. 2026), zapísané cez skript (commit '
       '`3664ad96`): R104 možnosť B (oznámenie na mobile nezachytáva ťuknutia), R106 možnosť A (všetky písmená Unicode, '

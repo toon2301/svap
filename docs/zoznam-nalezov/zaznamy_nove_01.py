@@ -169,7 +169,23 @@ NEW_ITEMS_ZAZNAMY = [
               'rozhrania podľa `error_codes`. Chyby fotky profilu (položky (1) a (2) rozhodnutia R99: nahratie a odstránenie fotky '
               'v `ProfileModule.tsx`) ostávajú po slovensky bez výnimky a nález 385 ich eviduje ako zvyšok; majiteľ sa opýta, keď '
               'príde rad na ne (R93). ZVYŠOK sa po K73 zmenšil len o súhrnné uloženie profilu, ostatné položky zvyšku z doplnku K72 '
-              'platia.',
+              'platia.'
+              ' Doplnok 5. 12. 2026 (K75, agent; R107 variant 1): MAPOVANIE 5. OBLASTI BEZ ZMENY KÓDU je hotové. Plné znenie (14 '
+              'častí 5A až 5N: súbory, frontendové čítače, dosiahnuteľnosť A až D, návrh kódov, testy, pasce a inventár textov; '
+              'poradie dávok, otázky pre majiteľa, neoverené a postup zápisu do zoznamu) je v `karty/K75_podklady_oblast5.md`, '
+              'karta dávky v `karty/K75_opravy_po_rucnom_teste_K74.md` a sken (reprodukovateľný) v `karty/K75_sken_oblast5.py`. '
+              'Sken našiel 296 miest s textom chyby, z toho 179 mimo 1. až 4. oblasti. Veľa textov používateľ NIKDY neuvidí (časti '
+              'D): tie nedostanú kód a v K81 sa zapíšu ako výnimky s dôvodom. Nové nálezy z mapovania: 410 (e-mail na reset hesla '
+              'bez `html.escape`), 411 (pokazené znaky obľúbených) a 412 (500, 502 a 504 ukážu anglickú vetu). STAV 5. OBLASTI (k '
+              '5. 12. 2026, K75): 5A čaká (K76). 5B čaká (K77). 5C D (výnimka v K81). 5D čaká (K79; najprv otázka o výnimke z '
+              'pravidla 500 riadkov). 5E čaká (K78; po nálezu 411). 5F D (K81). 5G čaká (K80). 5H len `push_preferences_view` '
+              '(K80), zvyšok D. 5I D (K81). 5J: nález 412 v K76, zvyšok v K80. 5K D (K81). 5L čaká na otázku majiteľa (K81). 5M '
+              'čaká na R12. 5N rozhodne agent (K81). K76 = 412, 411 a 5A (nález 410 je vo fronte skôr a má vlastnú otázku pre '
+              'majiteľa). KONIEC STAVU 5. OBLASTI. PRAVIDLÁ: 385 sa nezatvára, kým nie sú hotové všetky časti (zatvorenie sa pýta '
+              'vždy). Pred každou časťou prečítaj kapitoly 1 až 4 podkladov a danú časť, potom `zapis.py stav`; dosiahnuteľnosť v '
+              'podkladoch je odhad z kódu, nie z prehliadača. Poznámka má po K75 18 137 znakov (strop zápisu je 20 000): nepridávaj'
+              ' doplnok, nahraď len vety medzi `STAV 5. OBLASTI` a `KONIEC STAVU 5. OBLASTI` a podrobnosti píš do karty dávky a do '
+              'denníka (`zapis.py zmena`).',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
     dict(n=391, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='opätovné odoslanie verifikačného emailu prezrádza, či je email zaregistrovaný a overený (odpoveď 400 alebo 200); '
