@@ -11,6 +11,8 @@ from django.conf import settings
 from django.core.validators import URLValidator as _DjangoURLValidator
 import bleach
 
+from swaply.name_validation import MIN_FIRST_NAME_LENGTH, validate_person_name
+
 logger = logging.getLogger("swaply")
 
 
@@ -83,32 +85,12 @@ class PasswordValidator:
 
 
 class NameValidator:
-    """Validátor pre mená a priezviská"""
+    """Validátor pre mená a priezviská (pravidlá sú v `swaply/name_validation.py`)"""
 
     @classmethod
-    def validate_name(cls, name, field_name="Meno"):
+    def validate_name(cls, name, field_name="Meno", min_length=MIN_FIRST_NAME_LENGTH):
         """Validuje meno alebo priezvisko"""
-        if not name:
-            raise ValidationError(_(f"{field_name} je povinné"), code="name_required")
-        if len(name.strip()) < 2:
-            raise ValidationError(
-                _(f"{field_name} musí mať aspoň 2 znaky"), code="name_too_short"
-            )
-        if len(name.strip()) > 50:
-            raise ValidationError(
-                _(f"{field_name} môže mať maximálne 50 znakov"), code="name_too_long"
-            )
-
-        # Kontrola na neplatné znaky (písmená, čísla, medzery, pomlčky)
-        if not re.match(
-            r"^[a-zA-Z0-9áčďéěíĺľňóôŕšťúýžÁČĎÉĚÍĹĽŇÓÔŔŠŤÚÝŽ\s-]+$", name.strip()
-        ):
-            raise ValidationError(
-                _(f"{field_name} môže obsahovať len písmená, čísla, medzery a pomlčky"),
-                code="name_invalid_characters",
-            )
-
-        return name.strip()
+        return validate_person_name(name, field_name, min_length)
 
 
 class PhoneValidator:

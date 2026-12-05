@@ -123,7 +123,6 @@ describe('FullNameField: meno s jedným písmenom sa odmietne hneď (R100)', () 
   });
 
   it.each([
-    ['Jana T', 'priezvisko z jedného písmena'],
     ['A Nováková', 'meno z jedného písmena'],
   ])('meno „%s“ (%s) sa odmietne', (meno) => {
     const f = vykresliPole('sk');

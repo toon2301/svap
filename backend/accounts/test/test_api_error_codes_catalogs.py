@@ -74,6 +74,7 @@ FUNKCIE_OBLASTI_3 = {"swaply/validators.py": {"validate_image_file"}}
 SUBORY_OBLASTI_4 = (
     "accounts/profile_validation_mixin.py",
     "accounts/name_normalization.py",
+    "swaply/name_validation.py",
     "accounts/views/profile.py",
     "accounts/views/account_deletion.py",
     "accounts/views/user_reports.py",

@@ -1,12 +1,20 @@
 # K74: kontrola po sebe, meno s jedným písmenom (403), okná Web a LinkedIn (400) a audit K72 a K73 (404; nové 405 až 407)
 
-**Stav: hotové vo vetve K74 (commity `b1962baf` (štart), `f04e98d0` (`POSTUP.md`, časť 12), `4f96015d` (nález 403), `766aaca0` (oprava testov, ktoré `4f96015d` rozbil), `a872b3b8` (nález 400) a `ffb86314` (nález 404); zápis do zoznamu, karta, krok 23 manuálu a poznámky sú v ďalších commitoch vetvy); čaká na otvorenie PR, zlúčenie a ručný test (krok 23 manuálu `sablony/dymovy_test.md`).** Karta vznikla 3. 12. 2026 vo vetve K74 z `main` `83b1489d` (po PR #357: K73). Ide o malú opravnú dávku podľa rozhodnutí R100 až R103, nie o položku fronty.
+**Stav: zlúčené (PR #358, merge `931e5b74`, 4. 12. 2026 o 08:18 UTC); ručný test K74 prešiel 4. 12. 2026 s jedným novým nálezom (408; schválené riešenie R105, oprava je v K75). Vo vetve K74 boli hotové (commity `b1962baf` (štart), `f04e98d0` (`POSTUP.md`, časť 12), `4f96015d` (nález 403), `766aaca0` (oprava testov, ktoré `4f96015d` rozbil), `a872b3b8` (nález 400) a `ffb86314` (nález 404); zápis do zoznamu, karta, krok 23 manuálu a poznámky sú v ďalších commitoch vetvy) a majiteľ k nim pridal päť commitov (kontrola dĺžky názvu firmy na serveri pri registrácii a úprave profilu `5e48d9aa`, priradenie chyby webovej adresy ku konkrétnemu poľu `2f7046a4`, spresnenie ručného testu `4bfca565`, krátky názov firmy v testoch katalógu chýb `50270157` a zachovanie adries pri limite a počas ukladania `6aa08e7f`); ručný test: krok 23 manuálu `sablony/dymovy_test.md`.** Karta vznikla 3. 12. 2026 vo vetve K74 z `main` `83b1489d` (po PR #357: K73). Ide o malú opravnú dávku podľa rozhodnutí R100 až R103, nie o položku fronty.
 
 ## Východisko
 
 Ručný test K73 (majiteľ, 3. 12. 2026): všetkých 11 vykonaných testov prešlo, bez nových nálezov. Nepovinné skutočné zrušenie prihlásenia cez Google sa nevykonalo (majiteľ nemá vhodný účet Google), takže nálezy 395 a 399 sú overené testami a stránkou návratu, nie skutočným zrušením na obrazovke súhlasu Google.
 
 Majiteľ 3. 12. 2026 schválil: „R100 – možnosť A. Meno s jedným písmenom odmietnuť okamžite a zobraziť chybovú hlášku na mobile aj PC. Nález 400: Schvaľujem opravu Webu a LinkedInu podľa návrhu. K74 – variant 1. Schvaľujem menšiu opravnú dávku vrátane auditu K72 a K73. Ak objavíš viac ako päť chýb, eviduj všetky, ale bez môjho schválenia ich neopravuj. POSTUP.md: Schvaľujem doplnenie všetkých siedmich bodov kontroly po sebe. Chcem, aby tento postup dodržiavali obaja agenti. Rozlišuj však mobilné zobrazenie v Chromiu od testovania na skutočnom iPhone.“ Zvyšná 5. oblasť nálezu 385 (Nástenka a fotky v nej, správy, upozornenia, kontakt) ide až v K75.
+
+## Výsledok ručného testu (majiteľ, 4. 12. 2026)
+
+Ostatné testy prešli bez problémov. Majiteľ nahlásil jeden nový nález (408, rozdielna validácia mena): meno s priezviskom z jedného písmena sa podľa neho na počítači povolí a na mobile odmietne. Schválené riešenie (R105): upraviť mobil podľa počítača, aby povoľoval aj jednoznakové priezvisko; samotné jednoznakové meno „A“ musí zostať nepovolené. Samostatná validácia názvu firmy sa netestovala. Zápis: `rucny-test` K74 `prešiel` (rozdiel nie je chyba opráv 403, 400 a 404, ale nové pravidlo priezviska).
+
+Zmapovanie nálezu 408 (agent, 4. 12. 2026, na `main` `931e5b74`; test so zapojením ako v produkcii a serverový skúšobný test, v prehliadači neskúšané): počítač a mobil používajú tú istú kontrolu `isFullNameTooShort`; počítač ju neuplatní len na už uložené meno (samotné prejdenie poľa nič neposudzuje), novo napísané „Jana B“ sa na počítači odmietne rovnako ako na mobile. Server pri záverečnom uložení odmietne `last_name` pod 2 znaky (`name_too_short`), takže priezvisko z jedného písmena sa zatiaľ nedá uložiť nikde. Oprava preto zahŕňa server aj frontend (K75, čaká na schválenie obsahu). Pri tom sa našiel nález 409 (server odmietne uloženie profilu pri mene s písmenami ä, ř, ł, ő a podobnými, rozhodnutie R106).
+
+Otvorené po ručnom teste: 408 a 409 (K75), 405 (čaká na R104), 406 a 407 (návrh do K75), zvyšná 5. oblasť nálezu 385. Názov firmy sa ručne neoveril: pridá sa do kroku manuálu po K75.
 
 ## Kontrola po sebe (R103; `POSTUP.md`, časť 12)
 

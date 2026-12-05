@@ -169,7 +169,23 @@ NEW_ITEMS_ZAZNAMY = [
               'rozhrania podľa `error_codes`. Chyby fotky profilu (položky (1) a (2) rozhodnutia R99: nahratie a odstránenie fotky '
               'v `ProfileModule.tsx`) ostávajú po slovensky bez výnimky a nález 385 ich eviduje ako zvyšok; majiteľ sa opýta, keď '
               'príde rad na ne (R93). ZVYŠOK sa po K73 zmenšil len o súhrnné uloženie profilu, ostatné položky zvyšku z doplnku K72 '
-              'platia.',
+              'platia.'
+              ' Doplnok 5. 12. 2026 (K75, agent; R107 variant 1): MAPOVANIE 5. OBLASTI BEZ ZMENY KÓDU je hotové. Plné znenie (14 '
+              'častí 5A až 5N: súbory, frontendové čítače, dosiahnuteľnosť A až D, návrh kódov, testy, pasce a inventár textov; '
+              'poradie dávok, otázky pre majiteľa, neoverené a postup zápisu do zoznamu) je v `karty/K75_podklady_oblast5.md`, '
+              'karta dávky v `karty/K75_opravy_po_rucnom_teste_K74.md` a sken (reprodukovateľný) v `karty/K75_sken_oblast5.py`. '
+              'Sken našiel 296 miest s textom chyby, z toho 179 mimo 1. až 4. oblasti. Veľa textov používateľ NIKDY neuvidí (časti '
+              'D): tie nedostanú kód a v K81 sa zapíšu ako výnimky s dôvodom. Nové nálezy z mapovania: 410 (e-mail na reset hesla '
+              'bez `html.escape`), 411 (pokazené znaky obľúbených) a 412 (500, 502 a 504 ukážu anglickú vetu). STAV 5. OBLASTI (k '
+              '5. 12. 2026, K75): 5A čaká (K76). 5B čaká (K77). 5C D (výnimka v K81). 5D čaká (K79; najprv otázka o výnimke z '
+              'pravidla 500 riadkov). 5E čaká (K78; po nálezu 411). 5F D (K81). 5G čaká (K80). 5H len `push_preferences_view` '
+              '(K80), zvyšok D. 5I D (K81). 5J: nález 412 v K76, zvyšok v K80. 5K D (K81). 5L čaká na otázku majiteľa (K81). 5M '
+              'čaká na R12. 5N rozhodne agent (K81). K76 = 412, 411 a 5A (nález 410 je vo fronte skôr a má vlastnú otázku pre '
+              'majiteľa). KONIEC STAVU 5. OBLASTI. PRAVIDLÁ: 385 sa nezatvára, kým nie sú hotové všetky časti (zatvorenie sa pýta '
+              'vždy). Pred každou časťou prečítaj kapitoly 1 až 4 podkladov a danú časť, potom `zapis.py stav`; dosiahnuteľnosť v '
+              'podkladoch je odhad z kódu, nie z prehliadača. Poznámka má po K75 18 137 znakov (strop zápisu je 20 000): nepridávaj'
+              ' doplnok, nahraď len vety medzi `STAV 5. OBLASTI` a `KONIEC STAVU 5. OBLASTI` a podrobnosti píš do karty dávky a do '
+              'denníka (`zapis.py zmena`).',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
     dict(n=391, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='opätovné odoslanie verifikačného emailu prezrádza, či je email zaregistrovaný a overený (odpoveď 400 alebo 200); '
@@ -198,56 +214,30 @@ NEW_ITEMS_ZAZNAMY = [
               'Súvisí: 385 (K70: oblasť prihlásenia a registrácie; kódy chýb tohto koncového bodu sa pridajú tam bez zmeny '
               'správania). Odhad: nízky · S.',
          dec=None, src='agent, čítanie kódu pri práci na nálezoch 385 a 390 (K70, 1. 12. 2026)'),
-    dict(n=405, bucket=P, imp=N, eff=ES, pkg='Profil a identita',
-         kratko='mobil: oznámenie (toast) prekrýva hlavičku celoobrazovkových okien vrátane tlačidiel ← a ✓ na štyri sekundy; po chybe '
-                'nejde hneď ťuknúť na ✓ znova (čaká na rozhodnutie R104, vzhľad)',
-         what='Audit K72 a K73 (K74, 3. 12. 2026) v Chromiu, mobilné zobrazenie 390 × 844 s dotykom (nie skutočný iPhone): oznámenie '
-              'sa na mobile zobrazuje cez celú šírku hore, 12 px pod hornou hranou (`components/providers.tsx:71–84`: `position` '
-              '`top-center`, `left` a `right` 12 px, `width` 100 %, trvanie 4 s). V okne Meno po zadaní „A“ a ťuknutí na ✓ sa ukáže '
-              'hláška „Meno musí mať aspoň 2 znaky“ a `document.elementFromPoint` v strede tlačidla ✓ (338 až 382 px, výška 40 px) '
-              'vráti oznámenie, nie tlačidlo; oznámenie zmizlo po približne 6 s od ťuknutia (meranie vrátane čakania skriptu). Platí '
-              'pre všetky okná na celú obrazovku s tlačidlami v hlavičke a pre každé oznámenie, nielen pre nové hlášky K74. DÔKAZ: '
-              'meranie v Chromiu (`elementFromPoint`) a čítanie kódu; na skutočnom iPhone neoverené.',
-         note='NEJASNÉ: zmena pozície alebo správania oznámení mení vzhľad, takže podľa R49 najprv rozhodne majiteľ (otázka R104 s '
-              'tromi možnosťami). Zaradenie PRED (viditeľné na mobile), dopad nízky: oznámenie zmizne samo a používateľ môže po '
-              'chvíli ťuknúť znova. Kód sa nemení, kým majiteľ neodpovie. Súvisí: 403, 400. Odhad: nízky · S.',
-         dec='ROZHODNUTIE R104', src='agent, audit K72 a K73 v Chromiu (K74, 3. 12. 2026)'),
-    dict(n=406, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
-         kratko='zmazanie účtu: každé 403 sa ukáže ako „Nesprávne heslo“, hoci server posiela dôvod `account_password_wrong` len pri '
-                'zlom hesle',
-         what='Audit K72 a K73 (K74, 3. 12. 2026): `DeleteAccountSection.tsx:84` ukáže pri účte s heslom na každú odpoveď 403 vetu '
-              '„Nesprávne heslo. Skúste znova.“ a okno nechá otvorené. Server vracia 403 s kódom `account_password_wrong` pri zlom '
-              'alebo prázdnom hesle (`backend/accounts/views/account_deletion.py:61`), no 403 môže prísť aj z iného dôvodu '
-              '(nedostupný ochranný token CSRF po jednom automatickom opakovaní v `lib/api.ts:293`, zakázaný prístup), a vtedy '
-              'používateľ dostane zavádzajúcu hlášku a heslo mení zbytočne. DÔKAZ: čítanie kódu (`DeleteAccountSection.tsx:84`, '
-              '`account_deletion.py:61`, `lib/api.ts:293`); zlé heslo, 500 a výpadok siete som v Chromiu vyskúšal (správne hlášky, '
-              'účet sa nezmaže), 403 z iného dôvodu som v prehliadači nevyvolal.',
-         note='JASNÉ. Zaradenie PO, dopad nízky (okrajové správanie, opakovanie CSRF 403 je zriedkavé). NÁVRH: ukázať „Nesprávne '
-              'heslo“ len pri `error_code` `account_password_wrong` (pomocník `responseData` z `lib/apiFieldErrors.ts`), pri inom 403 '
-              'všeobecné `deleteAccount.errorToast`; test so skutočným jazykom a oba prípady. Súbor `DeleteAccountSection.tsx` má '
-              'menej ako 500 riadkov. Súvisí: 385 (4. oblasť). Odhad: nízky · S.',
-         dec=None, src='agent, audit K72 a K73 (K74, 3. 12. 2026)'),
-    dict(n=407, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
-         kratko='mobil: prepínače „Skryť kontakt“ a „Skryť profesiu“ pri chybe uloženia nič neukážu a prepínač sa nepohne, kým '
-                'prepínače „Skryť IČO“ a „Skryť kontaktný email“ ukážu oznámenie',
-         what='Audit K72 a K73 (K74, 3. 12. 2026), rovnaký vzor ako nález 400 (kontrola po sebe, R103 bod 5): '
-              '`ProfileEditFields.tsx:191` (viditeľnosť kontaktu) a `:287` (viditeľnosť profesie) majú v `catch` len `console.error`. '
-              'Prepínač (`MasterToggle`) je riadený zvonka: jeho poloha je len `enabled={!(user.phone_visible ?? false)}` a klik volá '
-              '`onChange(!enabled)`, takže pri neúspešnom uložení sa `onUserUpdate` nezavolá, prepínač sa nepohne a používateľ '
-              'nedostane žiadnu odpoveď. Prepínače IČO (`:153`) a kontaktného e-mailu (`:235`) v tom istom súbore ukážu oznámenie. '
-              'Existujúci test `ProfileEditFields.apiErrors.test.tsx` pokrýva len tieto dva; pre kontakt a profesiu test chyby '
-              'uloženia nie je. Komponent `ProfileEditFields` sa používa len v `ProfileEditFormMobile.tsx`, preto len mobil. Chybu '
-              'uloženia vyvolá napríklad výpadok siete alebo vypršaná relácia (hypotéza). DÔKAZ: len čítanie kódu (v prehliadači '
-              'neskúšané) a vyhľadanie rovnakého vzoru v `frontend/src` (`Chyba pri ukladan`): okná Facebook, Instagram, YouTube, '
-              'Profesia a WhatsApp majú rovnaký `catch`, ale v produkcii sa nedosiahne (ukladajú len koncept alebo sa nevykresľujú, '
-              'pozri 400); recenzie chybu ukážu (`OfferReviewsView.tsx:655` ju hneď vyhodí do okna recenzie, '
-              '`useConfirmDeleteReview.ts:63` za zápisom do konzoly ukáže oznámenie); `useFormValidation.ts:169` ukladá len lokálny '
-              'koncept formulára do prehliadača.',
-         note='JASNÉ. Dopad nízky: hodnota na serveri ostane pôvodná, nič sa nestratí, používateľ len nevie, prečo sa prepínač '
-              'nepohol. NÁVRH: rovnaké oznámenie ako pri prepínači IČO: pri kontakte '
-              '`firstTranslatedFieldMessage(responseData(error), [\'phone_visible\', \'phone\'])` so záložným `profile.phoneSaveFailed`, '
-              'pri profesii `[\'job_title_visible\', \'job_title\']` so záložným `profile.saveFailed` (špecifický kľúč pre profesiu v '
-              'katalógu nie je); súbor má 389 riadkov, vzhľad sa nemení (existujúce oznámenie); test so skutočným jazykom a '
-              'prepínačmi zapojenými ako v produkcii, v novom súbore. Súvisí: 400, 385 (4. oblasť). Odhad: nízky · S.',
-         dec=None, src='agent, kontrola po sebe (rovnaký vzor ako 400) pri audite K72 a K73 (K74, 3. 12. 2026)'),
+    dict(n=410, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='e-mail na reset hesla vkladá meno používateľa do HTML bez escapovania; registrácia cez API pustí značky v `first_name` '
+                'a e-mail ich pošle ako HTML',
+         what='Zistené pri mapovaní nálezu 409 (K75, 5. 12. 2026), mimo rozsahu K75. `accounts/services/password_reset_email.py:111` '
+              'berie `greeting_name = user.first_name or "používateľ"` a `_html_body` (r. 29 až 37) ho vkladá priamo do f-reťazca '
+              'HTML (`<p>Ahoj {greeting_name},</p>`) bez `html.escape`. Registrácia (`UserRegistrationSerializer` v '
+              '`accounts/auth_serializers.py`) nemá pri `first_name` žiadnu kontrolu znakov (`validate_username` ju zámerne nemá a '
+              '`first_name` nemá vlastný validátor; frontend ho posiela z napísaného mena, `useRegisterForm.ts:343`), takže volanie '
+              'API s `first_name` obsahujúcim značky ich uloží tak, ako prišli. `password_reset_request_view` '
+              '(`accounts/views/password_reset.py:68` až 101) pošle e-mail každému aktívnemu účtu s daným e-mailom, aj neoverenému '
+              '(kontroluje len `is_active`). Možný postup: niekto zaregistruje účet na cudziu e-mailovú adresu, na ktorej ešte nie je '
+              'účet, s `first_name` ako odkaz v HTML, požiada o reset hesla a adresát dostane skutočný e-mail od Svaply s cudzím '
+              'odkazom v pozdrave. Ostatné e-maily sú v poriadku: kontaktný formulár escapuje (`accounts/views/contact.py:31` '
+              '`html.escape`), overovací e-mail, e-mail o zmazaní účtu a upozornenie na hlásenie chyby sú len text bez HTML. DÔKAZ: '
+              'serverový skúšobný test v kópii 5. 12. 2026 (po behu zmazaný): registrácia cez `accounts:register` s `first_name` `<a '
+              'href="https://x.sk">klik</a>` vrátila 201, hodnota sa uložila bez zmeny, `_html_body(...)` ju obsahuje ako značku a '
+              'účet bol aktívny a neoverený. V skutočnom e-maile a v poštovom klientovi neskúšané (poštové programy HTML upravujú '
+              'rôzne).',
+         note='JASNÉ. Zaradenie PRED, dopad stredný (podvrhnutý odkaz v skutočnom e-maile od Svaply; vyžaduje priame volanie API a '
+              'cudziu e-mailovú adresu bez účtu). NÁVRH: v `_html_body` escapovať `greeting_name` cez `html.escape` pred vložením do '
+              'HTML; textová verzia (`_text_body`) sa nemení; test v novom súbore: meno so značkou a znakom `&` sa v HTML tele ukáže '
+              'ako text (`&lt;a href`), meno s apostrofom (napríklad O\'Brien) sa zobrazí správne a bez mena platí „používateľ“. '
+              'Otázka pre majiteľa až pri oprave (R93): má registrácia obmedziť znaky `first_name` (dnes zámerne nie, aby sa dali '
+              'použiť bežné mená)? Oprava escapovania ju nepotrebuje. Nález 409 do profilu pustí viac znakov, ale nie `<`, `>` ani '
+              '`&`, takže ho nezhoršuje. Súvisí: 409, 391 (oblasť registrácie a e-mailov). Odhad: nízky · S.',
+         dec=None, src='agent, mapovanie nálezu 409 (K75, 5. 12. 2026)'),
 ]

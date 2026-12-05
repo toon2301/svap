@@ -188,7 +188,9 @@ export default function ProfileEditFields({
                   onUserUpdate(response.data.user);
                 }
               } catch (error) {
-                console.error('Chyba pri ukladaní viditeľnosti kontaktu:', error);
+                // Prepínač sa ukladá hneď po ťuknutí, takže chybu ukáže oznámenie ako pri prepínači IČO (nález 407).
+                const msg = firstTranslatedFieldMessage(responseData(error), ['phone_visible', 'phone']);
+                toast.error(msg ?? getApiErrorMessage(error, t('profile.phoneSaveFailed', 'Telefón sa nepodarilo uložiť.')));
               }
             }}
             label={t('profile.showContactPublic', 'Skryť kontakt')}
@@ -284,7 +286,9 @@ export default function ProfileEditFields({
                     onUserUpdate(response.data.user);
                   }
                 } catch (error) {
-                  console.error('Chyba pri ukladaní viditeľnosti profese:', error);
+                  // Rovnako ako pri kontakte: chybu ukáže oznámenie, nielen konzola (nález 407).
+                  const msg = firstTranslatedFieldMessage(responseData(error), ['job_title_visible', 'job_title']);
+                  toast.error(msg ?? getApiErrorMessage(error, t('profile.saveFailed', 'Nepodarilo sa uložiť.')));
                 }
               }}
               label={t('profile.showProfessionPublic', 'Skryť profesiu')}
