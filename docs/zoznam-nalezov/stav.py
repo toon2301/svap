@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='4. 12. 2026',
+    datum='5. 12. 2026',
     kod='`main` `931e5b74` (po PR #358: K74 (agent, kolo 10; zlúčený 4. 12. 2026 o 08:18 UTC, ručný test K74 prešiel 4. 12. '
         '2026: ostatné kroky bez problémov, jediný rozdiel je nový nález 408 (priezvisko z jedného písmena); samostatná '
         'kontrola dĺžky názvu firmy sa ručne netestovala): nález 403 (meno s jedným písmenom sa odmietne hneď na mobile aj na '
@@ -113,6 +113,21 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('5. 12. 2026',
+      'Vetva K75 (agent, 5. 12. 2026; z `main` `931e5b74`), pokračovanie po odpovediach majiteľa; kód aplikácie sa zatiaľ '
+      'nemení. (1) ODPOVEDE MAJITEĽA (správa „Suhlasim s tvojimi odporúčaniami“, 5. 12. 2026), zapísané cez skript (commit '
+      '`3664ad96`): R104 možnosť B (oznámenie na mobile nezachytáva ťuknutia), R106 možnosť A (všetky písmená Unicode, '
+      'medzera, pomlčka, apostrof a bodka; v K75) a nové R107 (K75 podľa variantu 1: nálezy 408, 409, 405, 406 a 407 a karta '
+      'mapovania 5. oblasti nálezu 385 bez zmeny kódu; kód 5. oblasti po menších častiach od K76); fronta K75 má poradie 408, '
+      '409, 405, 406, 407. (2) PODROBNÉ MAPOVANIE (požiadavka majiteľa: zápis má byť taký dôkladný, aby agent pri kroku '
+      'opravy všetkému porozumel aj bez tejto konverzácie): poznámky nálezov 405 až 409 majú plán opravy po krokoch so '
+      'súbormi a riadkami (platia pre `3664ad96`), nové testy (súbory a prípady), staré testy na úpravu s dôvodom, skúšobné '
+      'zásahy, pasce, nechané veci, overenie v prehliadači a dopad na E2E (žiadny, hľadanie v `frontend/e2e/**` 5. 12. 2026); '
+      'všetkých päť je JASNÝCH. Poznámky sú doplnené ručne v `zaznamy_nove_01.py` cez formátovač skriptu '
+      '(`zapis_format.nalez`), lebo `zapis.py` text existujúceho nálezu meniť nevie (precedens K64); `build.py --check` a '
+      '`pytest docs/zoznam-nalezov/testy` (761 testov) prešli. (3) NOVÝ NÁLEZ 410 (cez skript, fronta poradie 6): e-mail na '
+      'reset hesla vkladá meno do HTML bez escapovania a registrácia cez API pustí značky v `first_name` (skúšobný test v '
+      'kópii 5. 12. 2026, po behu zmazaný); zistené pri mapovaní nálezu 409, mimo rozsahu K75.'),
     ('4. 12. 2026',
       'Vetva K75 (agent, kolo 11 po skúške; z `main` `931e5b74`), 4. 12. 2026: štart po ručnom teste K74, zápis nálezov 408 a '
       '409 a návrh obsahu K75; kód aplikácie sa zatiaľ nemení (čaká na schválenie obsahu majiteľom). (1) ŠTART podľa '

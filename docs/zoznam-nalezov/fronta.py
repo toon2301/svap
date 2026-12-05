@@ -147,6 +147,11 @@ FRONTA = [
          co='Prepínače viditeľnosti kontaktu a profesie (mobil) ukážu oznámenie pri chybe uloženia ako prepínač IČO (malá oprava v '
             '`ProfileEditFields.tsx` a test so skutočným jazykom).',
          preco='JASNÉ (okrajový prípad, dopad nízky; majiteľ 5. 12. 2026 schválil zaradenie do K75, R107; netýka sa vzhľadu).'),
+    dict(n='410', davka='e-mail na reset hesla',
+         co='E-mail na reset hesla: `html.escape` pri mene v HTML tele (`password_reset_email.py`) a test; malá oprava, jeden '
+            'súbor.',
+         preco='JASNÉ (dôkaz je skúšobný test 5. 12. 2026; rozsah K75 schválil majiteľ ako variant 1, preto až po ňom; otázka o '
+               'znakoch `first_name` pri registrácii sa kladie až pri oprave, R93).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
