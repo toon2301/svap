@@ -131,10 +131,22 @@ FRONTA = [
          preco='JASNÉ (správanie schválil majiteľ R105; zmapované 4. 12. 2026 testom so zapojením ako v produkcii a serverovým '
                'skúšobným testom; obsah dávky K75 čaká na potvrdenie majiteľa).'),
     dict(n='409', davka='K75',
-         co='Znaky v mene a priezvisku na serveri (ä, ř, ł, ő, bodka, apostrof) podľa R106: úprava pravidla v `NameValidator`, '
-            'testy s mapou znakov, slug a hľadanie pri diakritike; ide spolu s 408.',
-         preco='NEJASNÉ (čaká na rozhodnutie R106 o povolených znakoch; ide spolu s 408, rovnaká funkcia).',
-         caka=('majiteľ', 'rozhodnutie R106: ktoré znaky povoliť v mene a priezvisku a či v K75 (možnosti A, B a C v R106)')),
+         co='Znaky v mene a priezvisku na serveri podľa R106 A: všetky písmená Unicode, medzera, pomlčka, apostrof a bodka, číslice '
+            'ako doteraz; úprava pravidla v novom module mena (spolu s 408), testy s mapou znakov, slug a hľadanie pri diakritike.',
+         preco='JASNÉ (majiteľ 5. 12. 2026 schválil R106 možnosť A v K75, R107; ide spolu s 408, rovnaká funkcia; podrobný plán opravy '
+               'je v texte nálezov 408 a 409).'),
+    dict(n='405', davka='K75',
+         co='Oznámenie na mobile nezachytáva ťuknutia (`pointer-events: none`, R104 možnosť B): ťuknutie prejde na tlačidlo pod '
+            'ním; vzhľad sa nemení; test so skutočným nastavením oznámení.',
+         preco='JASNÉ (majiteľ 5. 12. 2026 schválil R104 možnosť B v K75, R107; vzhľad sa nemení, takže R49 nie je dotknuté).'),
+    dict(n='406', davka='K75',
+         co='Zmazanie účtu: hláška „Nesprávne heslo“ len pri kóde `account_password_wrong`, pri inom 403 všeobecná chyba zmazania '
+            '(malá oprava v `DeleteAccountSection.tsx` a test so skutočným jazykom).',
+         preco='JASNÉ (okrajový prípad, dopad nízky; majiteľ 5. 12. 2026 schválil zaradenie do K75, R107; netýka sa vzhľadu).'),
+    dict(n='407', davka='K75',
+         co='Prepínače viditeľnosti kontaktu a profesie (mobil) ukážu oznámenie pri chybe uloženia ako prepínač IČO (malá oprava v '
+            '`ProfileEditFields.tsx` a test so skutočným jazykom).',
+         preco='JASNÉ (okrajový prípad, dopad nízky; majiteľ 5. 12. 2026 schválil zaradenie do K75, R107; netýka sa vzhľadu).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
@@ -218,16 +230,4 @@ FRONTA = [
                'majiteľa o zámere, R93: opýtať sa, keď príde rad; PO, nízky dopad, S).',
          caka=('majiteľ', 'rozhodnutie: ako sa má správať opätovné odoslanie verifikácie pri neexistujúcom emaile (možnosti A, B a C v texte '
                    'nálezu)')),
-    dict(n='405', davka='po K74',
-         co='Oznámenie na mobile neprekrýva hlavičku celoobrazovkových okien (podľa odpovede na R104).',
-         preco='NEJASNÉ (vzhľad podľa R49: čaká na odpoveď majiteľa na R104; kód sa nemení).',
-         caka=('majiteľ', 'odpoveď na rozhodnutie R104 (oznámenie na mobile prekrýva hlavičku okien)')),
-    dict(n='406', davka='po K74',
-         co='Zmazanie účtu: hláška „Nesprávne heslo“ len pri kóde `account_password_wrong`, pri inom 403 všeobecná chyba zmazania '
-            '(malá oprava v `DeleteAccountSection.tsx` a test so skutočným jazykom).',
-         preco='JASNÉ (okrajový prípad, dopad nízky; po K74 a po rozhodnutí o poradí; netýka sa vzhľadu).'),
-    dict(n='407', davka='po K74',
-         co='Prepínače viditeľnosti kontaktu a profesie (mobil) ukážu oznámenie pri chybe uloženia ako prepínač IČO (malá oprava v '
-            '`ProfileEditFields.tsx` a test so skutočným jazykom).',
-         preco='JASNÉ (okrajový prípad, dopad nízky; netýka sa vzhľadu; po K74 a po rozhodnutí o poradí).'),
 ]

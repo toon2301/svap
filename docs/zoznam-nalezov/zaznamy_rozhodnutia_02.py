@@ -17,7 +17,12 @@ DECISIONS_ZAZNAMY = [
          odporucanie='B: najmenšia zmena (jeden riadok štýlu), vzhľad ostáva a tlačidlá fungujú; C len ak majiteľ chce, aby ✓ ostalo '
                     'viditeľné (potom pripravím návrh s obrázkami); A je prijateľné, ak štyri sekundy nepovažuje za problém. Súvisí: 405, '
                     '403, 400.',
-         kedy='Pred opravou nálezu 405; kód sa nemení, kým majiteľ neodpovie.'),
+         kedy='Pred opravou nálezu 405; kód sa nemení, kým majiteľ neodpovie.',
+         odpoved='Majiteľ 5. 12. 2026 (správa „Suhlasim s tvojimi odporúčaniami“ na moju správu, v ktorej bola pri R104 odporúčaná '
+                'možnosť B): schválená možnosť B, oznámenie na mobile nezachytáva ťuknutia (`pointer-events: none`), takže ťuknutie '
+                'prejde na tlačidlo pod ním; vzhľad sa nemení. Nález 405 ide do K75. Možnosť C (oznámenie nižšie, pod hlavičkou okna) '
+                'sa nevolila; ak ju majiteľ neskôr bude chcieť, ide podľa R49 najprv návrh s obrázkami.',
+         datum='5. 12. 2026'),
     dict(id='R105', tema='Priezvisko z jedného písmena: jednotná kontrola na mobile, počítači a serveri (nález 408)',
          otazka='Ručný test K74 (majiteľ, 4. 12. 2026): meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na '
                 'počítači povolilo a na mobile odmietlo. Zmapovanie (agent, 4. 12. 2026, nález 408; test so zapojením ako v produkcii, '
@@ -57,5 +62,27 @@ DECISIONS_ZAZNAMY = [
                     'nevytvoria HTML). Zmena je malá a ide do tej istej funkcie ako 408, takže ju urobím spolu (rovnaký súbor testov, menej '
                     'opráv). Pri oprave overím aj slug a hľadanie pri diakritike a počítanie dĺžky v znakoch. Nález je na hrane HNEĎ '
                     '(úprava profilu pre mená so znakmi mimo zoznamu nefunguje), preto odporúčam K75, nie neskôr. Súvisí: 408, 403.',
-         kedy='Pred opravou nálezu 409; kód sa nemení, kým majiteľ neodpovie.'),
+         kedy='Pred opravou nálezu 409; kód sa nemení, kým majiteľ neodpovie.',
+         odpoved='Majiteľ 5. 12. 2026 (správa „Suhlasim s tvojimi odporúčaniami“ na moju správu, v ktorej bola pri R106 odporúčaná '
+                'možnosť A v K75): schválená možnosť A (server v mene a priezvisku povolí všetky písmená Unicode, medzeru, pomlčku, '
+                'apostrof a bodku; číslice ostanú povolené ako doteraz; dĺžka mena a priezviska sa nemení) a oprava hneď v K75 spolu s '
+                'nálezom 408 (rovnaká funkcia `NameValidator`). Technické podrobnosti, ktoré schválené správanie nemenia (napríklad '
+                'ktorý znak sa berie ako apostrof), rozhoduje agent podľa R93 a uvádza ich v nálezoch 408 a 409.',
+         datum='5. 12. 2026'),
+    dict(id='R107', tema='K75: obsah dávky (variant 1) a odklad kódu 5. oblasti nálezu 385 po menších častiach od K76',
+         otazka='Variant 1 (odporúčaný): 408 a 409 spolu (rovnaká funkcia `NameValidator`), 405 podľa R104 (možnosť B), 406 a 407 z '
+                'auditu K74 (malé a jasné) a karta mapovania 5. oblasti nálezu 385 bez zmeny kódu; samotný kód 5. oblasti 385 po '
+                'menších častiach od K76. Variant 2: 408 a 409 a prvá časť 5. oblasti 385 s kódom (napríklad Nástenka a fotky v nej). '
+                'Variant 3: 408 a 409 a celá 5. oblasť 385 naraz (R102 ju zaradil do K75; veľká práca L, riziko opravného kola ako po '
+                'K72). Pri 5. oblasti 385 ide o odklad oproti R102.',
+         odporucanie='Variant 1: veľký balík nových textov dával opravné kolá (dôvod R102 aj R103); K75 má opraviť pravidlá mena, ktoré '
+                    'majiteľ videl pri ručnom teste a ktoré blokujú úpravu profilu, a pripraviť 5. oblasť tak, aby sa dala robiť po menších '
+                    'častiach a každá s ručným testom.',
+         kedy='Pred začiatkom kódu K75.',
+         odpoved='Majiteľ 5. 12. 2026: „Suhlasim s tvojimi odporúčaniami.“ (na moju správu s variantmi 1 až 3 a s otázkami R106 a R104): '
+                'K75 podľa variantu 1 (408, 409, 406, 407, 405 a karta mapovania 5. oblasti nálezu 385 bez zmeny kódu); kód 5. oblasti '
+                '385 po menších častiach od K76. Súčasne odpovede na R106 (možnosť A, v K75) a R104 (možnosť B). Majiteľ dodal '
+                'požiadavku: po mapovaní má byť zápis do zoznamu taký dôkladný, aby agent pri ďalšom kroku opravy všetkému úplne '
+                'porozumel (bez konverzácie, v ktorej sa mapovalo).',
+         datum='5. 12. 2026'),
 ]
