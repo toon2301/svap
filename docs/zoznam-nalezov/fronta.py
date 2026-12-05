@@ -125,28 +125,12 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='408', davka='K75',
-         co='Priezvisko z jedného písmena (R105): server, mobil a počítač (priezvisko od 1 znaku, meno od 2, názov firmy od 2), '
-            'nové testy v nových súboroch, úprava testov starej hranice podľa R105, krok manuálu.',
-         preco='JASNÉ (správanie schválil majiteľ R105; zmapované 4. 12. 2026 testom so zapojením ako v produkcii a serverovým '
-               'skúšobným testom; obsah dávky K75 čaká na potvrdenie majiteľa).'),
-    dict(n='409', davka='K75',
-         co='Znaky v mene a priezvisku na serveri podľa R106 A: všetky písmená Unicode, medzera, pomlčka, apostrof a bodka, číslice '
-            'ako doteraz; úprava pravidla v novom module mena (spolu s 408), testy s mapou znakov, slug a hľadanie pri diakritike.',
-         preco='JASNÉ (majiteľ 5. 12. 2026 schválil R106 možnosť A v K75, R107; ide spolu s 408, rovnaká funkcia; podrobný plán opravy '
-               'je v texte nálezov 408 a 409).'),
-    dict(n='405', davka='K75',
-         co='Oznámenie na mobile nezachytáva ťuknutia (`pointer-events: none`, R104 možnosť B): ťuknutie prejde na tlačidlo pod '
-            'ním; vzhľad sa nemení; test so skutočným nastavením oznámení.',
-         preco='JASNÉ (majiteľ 5. 12. 2026 schválil R104 možnosť B v K75, R107; vzhľad sa nemení, takže R49 nie je dotknuté).'),
-    dict(n='406', davka='K75',
-         co='Zmazanie účtu: hláška „Nesprávne heslo“ len pri kóde `account_password_wrong`, pri inom 403 všeobecná chyba zmazania '
-            '(malá oprava v `DeleteAccountSection.tsx` a test so skutočným jazykom).',
-         preco='JASNÉ (okrajový prípad, dopad nízky; majiteľ 5. 12. 2026 schválil zaradenie do K75, R107; netýka sa vzhľadu).'),
-    dict(n='407', davka='K75',
-         co='Prepínače viditeľnosti kontaktu a profesie (mobil) ukážu oznámenie pri chybe uloženia ako prepínač IČO (malá oprava v '
-            '`ProfileEditFields.tsx` a test so skutočným jazykom).',
-         preco='JASNÉ (okrajový prípad, dopad nízky; majiteľ 5. 12. 2026 schválil zaradenie do K75, R107; netýka sa vzhľadu).'),
+    dict(n='413', davka='prepínače viditeľnosti v zozname polí (mobil)',
+         co='Mobilný formulár úpravy profilu: prepínače „Skryť kontakt“, „Skryť profesiu“, „Skryť IČO“ a „Skryť kontaktný email“ sa '
+            'po úspešnom uložení pohnú a „Uložiť“ neprepíše uloženú hodnotu starou (zapojenie pracovnej kópie a lokálnych stavov; '
+            'podľa rozhodnutia majiteľa A alebo B).',
+         preco='NEJASNÉ (čaká na rozhodnutie majiteľa: A ukladať hneď alebo B ukladať cez „Uložiť“; dôkaz je skúška v prehliadači 5. '
+               '12. 2026; plán, testy a pasce sú v poznámke nálezu 413; súvisí 407).'),
     dict(n='410', davka='e-mail na reset hesla',
          co='E-mail na reset hesla: `html.escape` pri mene v HTML tele (`password_reset_email.py`) a test; malá oprava, jeden '
             'súbor.',

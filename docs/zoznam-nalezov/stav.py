@@ -114,6 +114,31 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('5. 12. 2026',
+      'Vetva K75 (agent, 5. 12. 2026; z `main` `931e5b74`), OPRAVY HOTOVÉ A ZAPÍSANÉ; PR čaká na otvorenie (otvára ho '
+      'majiteľ). (1) COMMITY KÓDU (každý nález má vlastný commit): `e5ad9c7c` (408, server), `fcd90286` (408, frontend; '
+      'server a frontend sa nasadzujú spolu), `e17c294e` (409), `da7d44ed` (405), `d5678d44` (406), `37fd6f40` (407). Pri '
+      'každom: nový test v novom súbore (popisy po slovensky, skutočný `LanguageProvider` a uložený jazyk, slovensky aj '
+      'anglicky), zámerné zásahy do kódu v kópii mimo repozitára (408: 9 na serveri a 10 vo frontende, 409: 18 a 4, 405: 7, '
+      '406: 8, 407: 20; všetky zachytené) a kontrola v Chromiu proti lokálnemu skutočnému backendu (mobil 390 × 844 s dotykom '
+      'aj počítač 1280 × 900, slovensky aj anglicky); skutočný iPhone sa neoveroval. Staré testy sa zmenili len pri 408 (R105 '
+      'mení hranicu): `test_api_error_codes_profile.py`, `fullNameCheck.test.ts`, `NameModal.nameTooShort.test.tsx` a '
+      '`FullNameField.nameTooShort.test.tsx`; pri 409, 405, 406 a 407 sa žiadny starý test nemenil. (2) PLNÉ BEHY NA FINÁLNOM '
+      'KÓDE: backend 3 060 testov prešlo (24 preskočených), Jest 818 sád a 13 706 testov prešlo, `tsc --noEmit` bez chýb, '
+      'kontroly prekladov prešli, ESLint v zmenených súboroch bez nového nálezu (5 starých v `ProfileEditFields.tsx`, rovnaké '
+      'na `main`). (3) ZÁPIS (cez skript): päť `hotove` (408, 409, 405, 406, 407; `rucny_test: caka`); texty majú hlásenie, '
+      'príčinu, opravu, testy, overenie, neoverené veci, technické rozhodnutia agenta (R93) a nahlásené veci, aby ďalší agent '
+      'nemusel nič hľadať v konverzácii; nový nález 413; jedna poznámka bez čísla v `poznamky.md` (odkaz na profil). (4) '
+      'OPRAVY MAPOVANIA, ktoré sa ukázali pri oprave: pri 407 mapovanie z čítania kódu tvrdilo, že sa po úspešnom uložení '
+      'prepínač pohne a hodnota ostane; v prehliadači sa ukázalo, že sa NEPOHNE a „Uložiť“ potom prepíše hodnotu na serveri '
+      'starou, preto 413; pri 409 mapovanie tvrdilo, že sa odkaz na profil pri zmene mena nemení, no `User.save` ho '
+      'pregeneruje (text hotového nálezu je opravený, poznámka je v `poznamky.md`). (5) NOVÝ NÁLEZ 413 (cez skript, fronta): '
+      'všetky štyri prepínače viditeľnosti v mobilnom formulári úpravy profilu („Skryť kontakt“, „Skryť profesiu“, „Skryť '
+      'IČO“, „Skryť kontaktný email“) po úspešnom uložení nič neukážu a „Uložiť“ potom prepíše hodnotu na serveri pôvodnou '
+      '(súkromie: kontakt sa znova ukáže verejne; kód je v `main`, platí aj na produkcii); kód sa nemení, kým majiteľ '
+      'nevyberie možnosť A alebo B (odporúčanie agenta B; pri B je commit `37fd6f40` zbytočný). (6) ĎALEJ V TEJ ISTEJ VETVE: '
+      'karta `karty/K75_opravy_po_rucnom_teste_K74.md` sa dopĺňa (commity, prostredie, kontrola po sebe) a krok 24 manuálu v '
+      '`sablony/dymovy_test.md` ide ako posledný commit vetvy. Dopad na E2E: žiadny.'),
+    ('5. 12. 2026',
       'Vetva K75 (agent, 5. 12. 2026), MAPOVANIE 5. OBLASTI NÁLEZU 385 BEZ ZMENY KÓDU (R107 variant 1; kód aplikácie sa týmto '
       'zápisom nemení). (1) KARTY: `karty/K75_podklady_oblast5.md` (podklady na ďalšie dávky: 14 častí 5A až 5N s '
       'frontendovými čítačmi, dosiahnuteľnosťou, návrhom kódov, testami, pascami a inventárom textov; navrhované poradie '
