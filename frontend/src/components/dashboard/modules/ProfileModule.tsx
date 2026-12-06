@@ -21,6 +21,7 @@ import {
 } from './profile/profileTabQuery';
 import { useProfileFreshEntry } from './profile/useProfileFreshEntry';
 import { useProfileActionLock } from './profile/useProfileActionLock';
+import { buildPatchPayload, type ProfilePatchKey } from './profile/profilePatch';
 import { profileSaveErrorMessage } from './profile/profileSaveError';
 
 /** Hlboká kópia user objektu (1 level, arrays cez spread). */
@@ -31,74 +32,12 @@ function deepCloneUser(u: User): User {
   };
 }
 
-const PROFILE_PATCH_KEYS = [
-  'first_name',
-  'last_name',
-  'user_type',
-  'phone',
-  'phone_visible',
-  'contact_email',
-  'contact_email_visible',
-  'job_title',
-  'job_title_visible',
-  'bio',
-  'location',
-  'district',
-  'ico',
-  'ico_visible',
-  'company_name',
-  'website',
-  'additional_websites',
-  'linkedin',
-  'facebook',
-  'instagram',
-  'youtube',
-  'is_public',
-] as const satisfies readonly (keyof User)[];
-
-type ProfilePatchKey = (typeof PROFILE_PATCH_KEYS)[number];
-type ProfilePatchPayload = Partial<Pick<User, ProfilePatchKey>>;
-
-function assignProfilePatchField<K extends ProfilePatchKey>(
-  target: ProfilePatchPayload,
-  source: User,
-  key: K
-): void {
-  const value = source[key];
-  if (value !== undefined && value !== null && (value !== '' || key === 'last_name')) {
-    target[key] = value;
-  }
-}
-
 function assignUserField<K extends keyof User>(
   target: Partial<User>,
   source: User,
   key: K
 ): void {
   target[key] = source[key];
-}
-
-function shouldIncludeProfilePatchKey(editable: User, key: ProfilePatchKey): boolean {
-  const isCompany = editable.user_type === 'company';
-  if (isCompany && (key === 'first_name' || key === 'last_name')) {
-    return false;
-  }
-  if (!isCompany && key === 'company_name') {
-    return false;
-  }
-  return true;
-}
-
-/** Writable polia pre PATCH (bez read-only). */
-function buildPatchPayload(editable: User): ProfilePatchPayload {
-  const payload: ProfilePatchPayload = {};
-  for (const key of PROFILE_PATCH_KEYS) {
-    if (!shouldIncludeProfilePatchKey(editable, key)) {
-      continue;
-    }
-    assignProfilePatchField(payload, editable, key);
-  }
-  return payload;
 }
 
 type UserUpdateArg = User | ((prev: User | null) => User | null);
@@ -290,7 +229,7 @@ export default function ProfileModule({
     // Deterministic rollback snapshot (full user object).
     const previousUser = deepCloneUser(latestUserRef.current);
     try {
-      const payload = buildPatchPayload(toSave);
+      const payload = buildPatchPayload(toSave, previousUser);
       // Optimistic update: apply only fields we actually PATCH.
       const optimisticPartial: Partial<User> = payload;
       mergeUserIfChanged(optimisticPartial);
