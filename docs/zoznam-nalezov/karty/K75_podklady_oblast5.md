@@ -26,7 +26,7 @@ nahrávanie fotiek), 4. K72 a K73 (profil, zmazanie účtu, nahlásenie použív
   `venv/` a hľadá `ValidationError(...)`, výnimky DRF s textom, `Response`/`JsonResponse` so slovníkom s kľúčom `error`, `message`, `detail`, `reason` alebo `non_field_errors`,
   `HttpResponseForbidden` a podobné, `error_messages` v poliach serializérov, `BasePermission.message` a správy WebSocketu. Pri každom zaznamená súbor, riadok, druh, stav odpovede, či nesie kód
   (`code=` pri výnimkách, kľúč `error_code` alebo `code` pri odpovediach) a text. Pomocníkov `error_response`, `json_error_response` a `validation_envelope_response` (kód nesú vždy) neeviduje.
-- Výsledok po oprave skenu na K75: **299 nálezov spolu, z toho 182 mimo súborov 1. až 4. oblasti** (tie sú pokryté testami `SUBORY_OBLASTI_1` až `SUBORY_OBLASTI_4`), z nich **149 bez kódu a 33 s kódom**.
+- Výsledok po oprave skenu na K75: **299 výskytov hlásení vrátane úspešných odpovedí**, z toho **182 mimo súborov 1. až 4. oblasti** (tie sú pokryté testami `SUBORY_OBLASTI_1` až `SUBORY_OBLASTI_4`), z nich **149 bez kódu a 33 s kódom**.
   „S kódom“ znamená len, že sken videl kľúč `code` alebo `error_code`; **neznamená, že preklad existuje**: preloží sa len `error_code` (a `error_codes`) cez `lib/apiError.ts`; starší `code` číta
   frontend len na vybraných miestach (`translateReportError` pre `description_required`, `translatePortfolioApiError`, `getMessagingErrorMessage` pre štyri kódy správ, `skills.*` pri ponukách,
   `normalizeOfferWatchApiError` pri sledovaniach).

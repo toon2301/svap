@@ -94,7 +94,7 @@ Kontajner je dočasný; `node_modules` a virtuálne prostredie sa môžu strati�
 
 Plné znenie je v samostatnom dokumente **`karty/K75_podklady_oblast5.md`** (sken `karty/K75_sken_oblast5.py`). Čo z neho vyplýva (pre rýchlu orientáciu, nie náhrada):
 
-- Sken backendu našiel 299 miest s textom chyby, z toho **182 mimo 1. až 4. oblasti** (149 bez kódu, 33 s kódom); rozdelené do častí **5A až 5N**.
+- Sken zachytil **299 výskytov hlásení** vrátane úspešných odpovedí. Z nich **182** je mimo súborov 1. až 4. oblasti (149 bez kódu, 33 s kódom).
 - Pri každej časti som dohľadal aj frontendové čítače (kde používateľ text uvidí). **Veľa textov používateľ nikdy neuvidí** (5C, 5F, 5I, 5K, takmer celé 5H, lajk ponuky a mŕtve vetvy v 5E): tie sa nepreklápajú na kódy,
   zapíšu sa ako výnimky s dôvodom. Reálna práca: **5A** nahlasovanie, **5B** Nástenka, **5D** správy, **5E** obľúbené, lajky, vyhľadávanie, **5G** kontakt, **5J** centrálne hlášky (vrátane 9 viet 429, 4 z nich bez diakritiky pri správach).
 - Nové nálezy: **410** (e-mail na reset hesla bez `html.escape`), **411** (pokazené kódovanie piatich textov obľúbených), **412** (anglická hláška pri 500, 502 a 504 vo frontende).

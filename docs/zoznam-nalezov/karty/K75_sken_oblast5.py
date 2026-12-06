@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Sken backendu (parser Pythonu, bez testov a migrácií): chybové texty používateľom viditeľné v odpovediach.
+"""Sken backendu (parser Pythonu, bez testov a migrácií): inventár textov na overenie vo frontende.
 
-Hľadá miesta, kde backend posiela text chyby: `ValidationError(...)`, výnimky DRF s textom, `Response`/`JsonResponse` so slovníkom s
-kľúčom `error`/`message`/`detail` a stavom 4xx/5xx, `HttpResponseForbidden(...)` a podobné, `error_messages` v poliach serializérov,
+Hľadá texty vo výnimkách aj odpovediach: `ValidationError(...)`, výnimky DRF s textom, `Response`/`JsonResponse` so slovníkom s
+kľúčom `error`/`message`/`detail` aj pri úspešnom stave, `HttpResponseForbidden(...)` a podobné, `error_messages` v poliach serializérov,
 `BasePermission.message` a správy WebSocketu. Pri každom zaznamená, či má kód (`code=` pri výnimkách, kľúč `error_code` pri odpovediach)
 a stav odpovede. Pomocníci `error_response`, `json_error_response` a `validation_envelope_response` kód vždy nesú, preto sa neevidujú.
 Výstup: JSON so zoznamom nálezov (súbor, riadok, druh, stav, kód, text, funkcia).
