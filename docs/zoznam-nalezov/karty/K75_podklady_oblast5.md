@@ -26,7 +26,7 @@ nahrávanie fotiek), 4. K72 a K73 (profil, zmazanie účtu, nahlásenie použív
   `venv/` a hľadá `ValidationError(...)`, výnimky DRF s textom, `Response`/`JsonResponse` so slovníkom s kľúčom `error`, `message`, `detail`, `reason` alebo `non_field_errors`,
   `HttpResponseForbidden` a podobné, `error_messages` v poliach serializérov, `BasePermission.message` a správy WebSocketu. Pri každom zaznamená súbor, riadok, druh, stav odpovede, či nesie kód
   (`code=` pri výnimkách, kľúč `error_code` alebo `code` pri odpovediach) a text. Pomocníkov `error_response`, `json_error_response` a `validation_envelope_response` (kód nesú vždy) neeviduje.
-- Výsledok na `main` `931e5b74`: **296 nálezov spolu, z toho 179 mimo súborov 1. až 4. oblasti** (tie sú pokryté testami `SUBORY_OBLASTI_1` až `SUBORY_OBLASTI_4`), z nich **146 bez kódu a 33 s kódom**.
+- Výsledok po oprave skenu na K75: **299 nálezov spolu, z toho 182 mimo súborov 1. až 4. oblasti** (tie sú pokryté testami `SUBORY_OBLASTI_1` až `SUBORY_OBLASTI_4`), z nich **149 bez kódu a 33 s kódom**.
   „S kódom“ znamená len, že sken videl kľúč `code` alebo `error_code`; **neznamená, že preklad existuje**: preloží sa len `error_code` (a `error_codes`) cez `lib/apiError.ts`; starší `code` číta
   frontend len na vybraných miestach (`translateReportError` pre `description_required`, `translatePortfolioApiError`, `getMessagingErrorMessage` pre štyri kódy správ, `skills.*` pri ponukách,
   `normalizeOfferWatchApiError` pri sledovaniach).
@@ -93,9 +93,9 @@ nahrávanie fotiek), 4. K72 a K73 (profil, zmazanie účtu, nahlásenie použív
 | 5B | Nástenka: príspevky, komentáre, úpravy, označenia, zdieľanie | 31 (10) + 7 zo slovníkov | M | áno (A, B) | 5 miest čítajúcich `data.error` | starší `code` frontend nečíta; pasca `error_response` |
 | 5C | Nástenka: nahrávanie fotiek | 16 (1) | – | **nie (D)** | žiadny (ukážu sa len názvy súborov) | bez kódu, výnimka s dôvodom |
 | 5D | správy | 23 (8) + 4 vety 429 | M | áno (A, B) | `messagingApi.ts` (**542 r.**) | **súbory nad 500 riadkov: otázka majiteľovi** |
-| 5E | obľúbené, lajky, vyhľadávanie, verejný profil | 25 (9) | M | áno (A, B), lajk ponuky nie | `foreignProfileHelpers.ts`, `useSearchApi.tsx` | pokazené znaky (nález 411) |
+| 5E | obľúbené, lajky, vyhľadávanie, verejný profil | 27 (10) | M | áno (A, B), lajk ponuky nie | `foreignProfileHelpers.ts`, `useSearchApi.tsx` | pokazené znaky (nález 411) |
 | 5F | ponuky: polia karty, sledovania, limity | 19 (4) | – | **nie (D)** | `offerWatchApi.ts` číta len kód | `offer_serializers.py` má 499 r. |
-| 5G | kontakt a nahlásenie chyby aplikácie | 7 (3) | S | áno (B) | `ContactPage.tsx` | nahlásenie chyby text nezobrazuje |
+| 5G | kontakt a nahlásenie chyby aplikácie | 8 (3) | S | áno (B) | `ContactPage.tsx` | nahlásenie chyby text nezobrazuje |
 | 5H | upozornenia (push) a úvodné obrazovky | 16 (4) | S | takmer nie (C, D) | `useNotificationPreferences.ts` | súvisí s 412 |
 | 5I | portfólio: položky a poradie | 6 (2) | – | **nie (D)** | `portfolioApiErrors.ts` (kód už číta) | `portfolio/views.py` má 507 r. |
 | 5J | centrálne a systémové hlášky | 5 (3) + DRF obálka + 9 viet 429 | M | áno (B) | `apiError.ts`, `messagingApi.ts` | súvisí s 412; vety 429 bez diakritiky |
@@ -362,6 +362,7 @@ Spolu 23 textov v 8 súboroch (s kódom 1, bez kódu 22; anglicky 7, bez diakrit
   `profile/ProfileOffersSection.tsx`, `ProfileOfferCard.tsx`, `ProfileOffersMobileSection.tsx`) ukážu pevný preložený text `reviews.likeUpdateFailed`, takže `offer_likes.py` je **D**.
   (4) Koncový bod `dashboard/profile/` volá frontend len metódou GET (`ProfileModule.tsx:200`, chyby ignoruje) a `dashboard/settings/` nevolá vôbec: vetvy PUT a PATCH v `profile.py` a celé
   `dashboard_settings_view` sú **D** (mŕtvy kód z pohľadu frontendu; len sa zapíše, nemaže sa). Čítače zoznamu lajkujúcich (`offer_likers.py`, `profile_likes.py` `…/likes/`) som nezisťoval.
+- Blokovanie profilu (`accounts/views/user_blocks.py`): UI používa `profile/useBlockUserAction.ts::blockErrorMessage`. Pri 404 zobrazí preklad `profile.blockUnavailable`, pri 400 `profile.blockFailed`. Obe surové hodnoty sú preto v tejto obrazovke **D**.
 - **Dosiahnuteľnosť:** „Parameter q môže mať maximálne 100 znakov.“ (`search.py:84`, `search_global.py:110` s `MAX_Q_LEN`) = **A alebo B** (v `components/search` ani `modules/search` som `maxLength`
   vyhľadávacieho poľa nenašiel, dlhé vyhľadávanie teda dorazí na server a `useSearchApi.tsx` ukáže slovenský text aj v angličtine); „Používateľ nebol nájdený“ pri obľúbených = **B**;
   „vlastný profil do obľúbených“ a „lajk vlastnému profilu“ = **C alebo B** (UI zrejme tlačidlo pri vlastnom profile nemá, neoverené); „Invalid query parameter.“ (anglicky,
@@ -378,7 +379,7 @@ Spolu 23 textov v 8 súboroch (s kódom 1, bez kódu 22; anglicky 7, bez diakrit
 
 **Inventár textov časti 5E** (Obľúbené, lajky, vyhľadávanie a verejný profil):
 
-Spolu 25 textov v 9 súboroch (s kódom 0, bez kódu 25; anglicky 8, bez diakritiky 9, pokazené znaky 5).
+Spolu 27 textov v 10 súboroch (s kódom 0, bez kódu 27; anglicky 8, bez diakritiky 11, pokazené znaky 5).
 
 | Súbor:riadok | Miesto | Stav | Kód dnes | Text (skrátený) | Testy BE/FE/E2E | Poznámka |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -407,6 +408,8 @@ Spolu 25 textov v 9 súboroch (s kódom 0, bez kódu 25; anglicky 8, bez diakrit
 | `accounts/views/search.py:83` | `search_view` | 400 bad request | nie | „Parameter q môže mať maximálne 100 znakov.“ | 0/0/0 |  |
 | `accounts/views/search_global.py:109` | `global_search_view` | 400 bad request | nie | „Parameter q môže mať maximálne {…} znakov.“ | 0/0/0 |  |
 | `accounts/views/search_global.py:119` | `global_search_view` | 400 bad request | nie | „Invalid query parameter.“ | 3/0/0 | anglicky |
+| `accounts/views/user_blocks.py:109` | `user_block_detail_view` | 400 | nie | `cannot_block_self` | 1/0/0 | technická hodnota, D |
+| `accounts/views/user_blocks.py:136` | `user_block_detail_view` | 404 | nie | `user_not_found` | 3/1/0 | technická hodnota, D |
 
 ### 5F. Ponuky: polia karty, sledovania a limity (veľkosť S; text používateľ NEVIDÍ, bez kódu)
 
@@ -467,7 +470,7 @@ Spolu 19 textov v 4 súboroch (s kódom 4, bez kódu 15; anglicky 0, bez diakrit
 
 **Inventár textov časti 5G** (Kontakt a nahlásenie chyby aplikácie):
 
-Spolu 7 textov v 3 súboroch (s kódom 0, bez kódu 7; anglicky 0, bez diakritiky 0, pokazené znaky 0).
+Spolu 8 textov v 3 súboroch (s kódom 0, bez kódu 8; anglicky 0, bez diakritiky 0, pokazené znaky 0).
 
 | Súbor:riadok | Miesto | Stav | Kód dnes | Text (skrátený) | Testy BE/FE/E2E | Poznámka |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -475,6 +478,7 @@ Spolu 7 textov v 3 súboroch (s kódom 0, bez kódu 7; anglicky 0, bez diakritik
 | `accounts/contact_serializers.py:40` | `ContactFormSerializer.validate_message` | ValidationError | nie | „Správa je povinná.“ | 0/0/0 |  |
 | `accounts/contact_serializers.py:42` | `ContactFormSerializer.validate_message` | ValidationError | nie | „Správa môže mať maximálne 2000 znakov.“ | 0/0/0 |  |
 | `accounts/contact_serializers.py:54` | `ContactFormSerializer.validate_message` | ValidationError | nie | „Správa je povinná.“ | 0/0/0 |  |
+| `accounts/contact_serializers.py:67` | `ContactFormSerializer.validate` | ValidationError | nie | „CAPTCHA je povinná.“ | 0/0/0 | pole `captcha_token`, D |
 | `accounts/views/contact.py:114` | `contact_form_view` | 200 ok | nie | „Ďakujeme. Vaša správa bola odoslaná.“ | 0/0/0 |  |
 | `accounts/views/contact.py:133` | `contact_form_view` | 500 internal server error | nie | „Chyba pri odosielaní správy. Skúste to neskôr.“ | 0/0/0 |  |
 | `accounts/views/contact.py:138` | `contact_form_view` | 200 ok | nie | „Ďakujeme. Vaša správa bola odoslaná.“ | 0/0/0 |  |

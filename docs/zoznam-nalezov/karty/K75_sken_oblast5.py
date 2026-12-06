@@ -23,12 +23,13 @@ DRF_VYNIMKY = {'PermissionDenied', 'NotFound', 'ParseError', 'AuthenticationFail
                'MethodNotAllowed', 'NotAcceptable', 'UnsupportedMediaType', 'APIException'}
 HTTP_ODPOVEDE = {'HttpResponseForbidden', 'HttpResponseBadRequest', 'HttpResponseNotFound', 'HttpResponseNotAllowed',
                  'HttpResponseServerError', 'HttpResponseGone'}
-KLUCE_TEXTU = {'error', 'message', 'detail', 'reason', 'non_field_errors'}
+KLUCE_TEXTU = ('error', 'message', 'detail', 'reason', 'non_field_errors')
 KLUCE_KODU = {'error_code', 'code'}
 POMOCNICI_S_KODOM = {'error_response', 'json_error_response', 'validation_envelope_response'}
 
 
 def meno_volania(uzol):
+    """Vráti názov volanej funkcie alebo posledný člen metódy."""
     f = uzol.func
     if isinstance(f, ast.Name):
         return f.id
@@ -62,14 +63,19 @@ def text_z_uzla(uzol):
     return None
 
 
-def vyzera_ako_text(t):
-    """Zjavne ľudský text (viac slov alebo diakritika), nie kľúč ako `invalid` alebo `error`."""
-    if not t:
-        return False
-    return (' ' in t.strip()) or any(ord(c) > 127 for c in t)
+def texty_validacie(uzol):
+    """Rozbalí literály aj vnorené zoznamy a n-tice chýb jedného poľa."""
+    if isinstance(uzol, (ast.List, ast.Tuple)):
+        for prvok in uzol.elts:
+            yield from texty_validacie(prvok)
+    else:
+        text = text_z_uzla(uzol)
+        if text and text.strip():
+            yield text
 
 
 def stav_z_volania(uzol):
+    """Prečíta pomenovaný parameter status pri vytváraní odpovede."""
     for k in uzol.keywords:
         if k.arg == 'status':
             v = k.value
@@ -82,6 +88,7 @@ def stav_z_volania(uzol):
 
 
 def je_chybovy_stav(stav):
+    """Rozpozná číselný alebo pomenovaný stav chyby HTTP."""
     if stav is None:
         return False
     if stav.startswith('HTTP_'):
@@ -91,18 +98,22 @@ def je_chybovy_stav(stav):
 
 
 class Skener(ast.NodeVisitor):
+    """Zbiera chybové literály a kontext ich použitia v jednom module."""
     def __init__(self, cesta):
+        """Pripraví zoznam nálezov a zásobníky názvov pre zdrojový súbor."""
         self.cesta = cesta
         self.funkcie = []
         self.triedy = []
         self.nalezy = []
 
     def pridaj(self, uzol, druh, text, kod, stav=None, pole=None):
+        """Zapíše text, pole a miesto nálezu do výstupného zoznamu."""
         self.nalezy.append(dict(
             subor=self.cesta, riadok=uzol.lineno, druh=druh, stav=stav, kod=kod, pole=pole,
             text=(text or '')[:140], funkcia='.'.join(self.triedy + self.funkcie[-1:]) or '<modul>'))
 
     def visit_ClassDef(self, uzol):
+        """Zachytí správu oprávnenia a spracuje telo triedy v jej kontexte."""
         self.triedy.append(uzol.name)
         # BasePermission.message = "..."
         zakladne = {b.id if isinstance(b, ast.Name) else getattr(b, 'attr', '') for b in uzol.bases}
@@ -110,12 +121,13 @@ class Skener(ast.NodeVisitor):
             for s in uzol.body:
                 if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'message' for t in s.targets):
                     t = text_z_uzla(s.value)
-                    if vyzera_ako_text(t):
+                    if t and t.strip():
                         self.pridaj(s, 'permission.message', t, False)
         self.generic_visit(uzol)
         self.triedy.pop()
 
     def visit_FunctionDef(self, uzol):
+        """Počas prechodu telom funkcie uchováva jej názov pre hlásenie."""
         self.funkcie.append(uzol.name)
         self.generic_visit(uzol)
         self.funkcie.pop()
@@ -123,6 +135,7 @@ class Skener(ast.NodeVisitor):
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_Call(self, uzol):
+        """Zaznamená chybové hodnoty v podporovaných volaniach a prejde ich potomkov."""
         meno = meno_volania(uzol)
         if meno == 'ValidationError':
             kod = any(k.arg == 'code' for k in uzol.keywords) or len(uzol.args) > 1
@@ -130,26 +143,20 @@ class Skener(ast.NodeVisitor):
                 prvy = uzol.args[0]
                 if isinstance(prvy, ast.Dict):
                     for k, v in zip(prvy.keys, prvy.values):
-                        t = text_z_uzla(v)
-                        if vyzera_ako_text(t):
-                            nazov = k.value if isinstance(k, ast.Constant) else '?'
-                            self.pridaj(uzol, 'ValidationError(dict)', t, kod, pole=nazov)
-                elif isinstance(prvy, (ast.List, ast.Tuple)):
-                    for v in prvy.elts:
-                        t = text_z_uzla(v)
-                        if vyzera_ako_text(t):
-                            self.pridaj(uzol, 'ValidationError(list)', t, kod)
+                        nazov = k.value if isinstance(k, ast.Constant) else '?'
+                        for text in texty_validacie(v):
+                            self.pridaj(uzol, 'ValidationError(dict)', text, kod, pole=nazov)
                 else:
-                    t = text_z_uzla(prvy)
-                    if vyzera_ako_text(t):
-                        self.pridaj(uzol, 'ValidationError', t, kod)
+                    druh = 'ValidationError(list)' if isinstance(prvy, (ast.List, ast.Tuple)) else 'ValidationError'
+                    for text in texty_validacie(prvy):
+                        self.pridaj(uzol, druh, text, kod)
         elif meno in DRF_VYNIMKY and uzol.args:
             t = text_z_uzla(uzol.args[0])
-            if vyzera_ako_text(t):
+            if t and t.strip():
                 self.pridaj(uzol, 'vynimka DRF: ' + meno, t, any(k.arg == 'code' for k in uzol.keywords))
         elif meno in HTTP_ODPOVEDE and uzol.args:
             t = text_z_uzla(uzol.args[0])
-            if vyzera_ako_text(t) or t:
+            if t and t.strip():
                 self.pridaj(uzol, meno, t, False)
         elif meno in {'Response', 'JsonResponse', 'JSONResponse'} and uzol.args and isinstance(uzol.args[0], ast.Dict):
             d = uzol.args[0]
@@ -159,7 +166,7 @@ class Skener(ast.NodeVisitor):
             for kluc in KLUCE_TEXTU:
                 if kluc in kluce:
                     t = text_z_uzla(kluce[kluc])
-                    if vyzera_ako_text(t):
+                    if t and t.strip():
                         self.pridaj(uzol, meno + '[' + kluc + ']', t, ma_kod, stav=stav or '200?')
         elif meno in {'CharField', 'EmailField', 'IntegerField', 'ChoiceField', 'URLField', 'ImageField', 'FileField',
                       'DecimalField', 'ListField', 'BooleanField', 'DateField', 'DateTimeField', 'FloatField',
@@ -168,7 +175,7 @@ class Skener(ast.NodeVisitor):
                 if k.arg == 'error_messages' and isinstance(k.value, ast.Dict):
                     for kk, vv in zip(k.value.keys, k.value.values):
                         t = text_z_uzla(vv)
-                        if vyzera_ako_text(t):
+                        if t and t.strip():
                             self.pridaj(uzol, 'error_messages', t, False, pole=getattr(kk, 'value', '?'))
         elif meno in {'send_json', 'send'} and uzol.args and isinstance(uzol.args[0], ast.Dict):
             d = uzol.args[0]
@@ -176,12 +183,13 @@ class Skener(ast.NodeVisitor):
             for kluc in KLUCE_TEXTU:
                 if kluc in kluce:
                     t = text_z_uzla(kluce[kluc])
-                    if vyzera_ako_text(t):
+                    if t and t.strip():
                         self.pridaj(uzol, 'websocket[' + kluc + ']', t, any(k in kluce for k in KLUCE_KODU))
         self.generic_visit(uzol)
 
 
 def hlavne():
+    """Prejde backend a uloží nálezy do zadaného súboru JSON."""
     if len(sys.argv) != 2:
         print('Použitie: python3 K75_sken_oblast5.py vystup.json', file=sys.stderr)
         sys.exit(2)
@@ -197,7 +205,8 @@ def hlavne():
         s = Skener(str(p.relative_to(ROOT)))
         s.visit(strom)
         vysledok.extend(s.nalezy)
-    json.dump(vysledok, open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(sys.argv[1], 'w', encoding='utf-8') as vystup:
+        json.dump(vysledok, vystup, ensure_ascii=False, indent=1)
     print('nálezov spolu:', len(vysledok))
 
 
