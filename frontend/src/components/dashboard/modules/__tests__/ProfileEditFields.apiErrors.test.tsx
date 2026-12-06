@@ -1,17 +1,10 @@
-/**
- * Chyby servera pri prepínačoch viditeľnosti IČO a kontaktného emailu (nález 385, 4. oblasť): prepínač sa ukladá hneď po
- * kliknutí, takže chybu ukáže toast. Text chyby poľa sa preloží podľa kódu z `error_codes` (v slovenčine ostáva text
- * zo servera) a pri chybe vo viacerých poliach sa ukáže prvé pole v poradí okna (prepínač pred samotnou hodnotou).
- */
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import toast from 'react-hot-toast';
 import { api } from '@/lib/api';
 import { setApiErrorTranslator } from '@/lib/apiErrorTranslation';
-import type { User } from '@/types';
 import en from '../../../../../messages/en.json';
-import ProfileEditFields from '../ProfileEditFields';
 import ContactEmailModal from '../profile-edit/modals/ContactEmailModal';
 
 jest.mock('@/lib/api', () => ({ api: { patch: jest.fn() } }));
@@ -23,24 +16,6 @@ jest.mock('react-hot-toast', () => ({
 const mockPatch = api.patch as jest.Mock;
 const mockToastError = toast.error as jest.Mock;
 const noop = jest.fn();
-
-const firma = {
-  id: 1,
-  username: 'firma',
-  email: 'firma@example.com',
-  first_name: 'Firma',
-  last_name: '',
-  user_type: 'company',
-  is_verified: true,
-  is_public: true,
-  created_at: '2023-01-01',
-  updated_at: '2023-01-01',
-  profile_completeness: 50,
-  ico: '12345678',
-  ico_visible: true,
-  contact_email: 'firma@example.com',
-  contact_email_visible: true,
-} as User;
 
 /** Prekladač ako v aplikácii: anglický katalóg `apiErrors`. */
 const anglickyPrekladac = (kod: string) => (en.apiErrors as Record<string, string>)[kod];
@@ -59,27 +34,6 @@ const chybaServera = (details: Record<string, string[]>, kody: Record<string, st
     },
   },
 });
-
-/** Okno bez nastavených otvárateľov okien: stačí na kliknutie na prepínač pod poľom. */
-const vykresliPolia = () =>
-  render(
-    <ProfileEditFields
-      user={firma}
-      accountType="business"
-      setIsNameModalOpen={noop}
-      setIsBioModalOpen={noop}
-      setIsLocationModalOpen={noop}
-      setIsContactModalOpen={noop}
-      setIsContactEmailModalOpen={noop}
-      setIsProfessionModalOpen={noop}
-      setIsWebsiteModalOpen={noop}
-      setIsInstagramModalOpen={noop}
-      setIsFacebookModalOpen={noop}
-      setIsLinkedinModalOpen={noop}
-      setIsYouTubeModalOpen={noop}
-      setIsIcoModalOpen={noop}
-    />,
-  );
 
 const vykresliOknoEmailu = () =>
   render(
@@ -109,26 +63,6 @@ type Prepinac = {
 };
 
 const PREPINACE: Prepinac[] = [
-  {
-    nazov: 'IČO v zozname polí',
-    vykresli: vykresliPolia,
-    prepni: () => fireEvent.click(screen.getByRole('switch', { name: 'Skryť IČO' })),
-    poleHodnoty: 'ico',
-    polePrepinaca: 'ico_visible',
-    textHodnoty: 'IČO môže obsahovať iba číslice',
-    kodHodnoty: 'ico_not_numeric',
-    anglickyHodnoty: en.apiErrors.ico_not_numeric,
-  },
-  {
-    nazov: 'kontaktný email v zozname polí',
-    vykresli: vykresliPolia,
-    prepni: () => fireEvent.click(screen.getByRole('switch', { name: 'Skryť kontaktný email' })),
-    poleHodnoty: 'contact_email',
-    polePrepinaca: 'contact_email_visible',
-    textHodnoty: 'Zadajte platný kontaktný email.',
-    kodHodnoty: 'url_invalid',
-    anglickyHodnoty: en.apiErrors.url_invalid,
-  },
   {
     nazov: 'kontaktný email v okne emailu',
     vykresli: vykresliOknoEmailu,

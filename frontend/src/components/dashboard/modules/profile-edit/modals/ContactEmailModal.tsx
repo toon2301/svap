@@ -42,6 +42,10 @@ export default function ContactEmailModal({
 
   const handleSave = async () => {
     if (onEditableUserUpdate) {
+      if (contactEmail.trim() && !contactEmail.includes('@')) {
+        toast.error(t('apiErrors.email_invalid', 'Zadajte platnú emailovú adresu'));
+        return;
+      }
       onEditableUserUpdate({ contact_email: contactEmail, contact_email_visible: contactEmailVisible });
       setOriginalContactEmail?.(contactEmail);
       setOriginalContactEmailVisible?.(contactEmailVisible);
@@ -85,14 +89,14 @@ export default function ContactEmailModal({
       </div>
       <div className="flex items-center gap-2 mt-4">
         <button
+          type="button"
+          role="switch"
+          aria-checked={!contactEmailVisible}
+          aria-label={t('profile.hideContactEmailPublic', 'Skryť kontaktný email verejne')}
           onClick={async () => {
             const newVal = !contactEmailVisible;
             setContactEmailVisible(newVal);
-            if (onEditableUserUpdate) {
-              onEditableUserUpdate({ contact_email_visible: newVal });
-              setOriginalContactEmailVisible?.(newVal);
-              return;
-            }
+            if (onEditableUserUpdate) return;
             try {
               const response = await api.patch('/auth/profile/', {
                 contact_email_visible: newVal,

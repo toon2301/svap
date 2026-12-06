@@ -335,6 +335,7 @@ export default function ProfileEditModals({
         setOriginalContactEmailVisible={setOriginalContactEmailVisible}
         onClose={() => setIsContactEmailModalOpen(false)}
         onUserUpdate={onUserUpdate}
+        onEditableUserUpdate={onEditableUserUpdate}
       />
 
       {/* Modal pre úpravu profese */}
