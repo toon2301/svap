@@ -90,7 +90,7 @@ def _favorite_users_queryset(owner):
 
 def _favorite_user_not_found():
     return Response(
-        {"error": "PouÅ¾Ã­vateÄ¾ nebol nÃ¡jdenÃ½."},
+        {"error": "Používateľ nebol nájdený."},
         status=status.HTTP_404_NOT_FOUND,
     )
 
@@ -99,7 +99,7 @@ def _favorite_user_not_found():
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def dashboard_favorites_view(request):
-    """Dashboard favorites - sprÃ¡va obÄ¾ÃºbenÃ½ch pouÅ¾Ã­vateÄ¾ov."""
+    """Dashboard favorites - správa obľúbených používateľov."""
     if request.method == "GET":
         users = FavoriteUserListItemSerializer(
             _favorite_users_queryset(request.user),
@@ -116,13 +116,13 @@ def dashboard_favorites_view(request):
 
     if item_type != "user":
         return Response(
-            {"error": "PodporovanÃ© sÃº iba obÄ¾ÃºbenÃ­ pouÅ¾Ã­vatelia."},
+            {"error": "Podporované sú iba obľúbení používatelia."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
     if int(item_id) == int(request.user.id):
         return Response(
-            {"error": "NemÃ´Å¾ete si pridaÅ¥ vlastnÃ½ profil do obÄ¾ÃºbenÃ½ch."},
+            {"error": "Nemôžete si pridať vlastný profil do obľúbených."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -165,7 +165,7 @@ def dashboard_favorites_view(request):
             )
         return Response(
             {
-                "message": "PouÅ¾Ã­vateÄ¾ bol pridanÃ½ do obÄ¾ÃºbenÃ½ch.",
+                "message": "Používateľ bol pridaný do obľúbených.",
                 "type": item_type,
                 "id": item_id,
                 "is_favorited": True,
@@ -176,7 +176,7 @@ def dashboard_favorites_view(request):
     FavoriteUser.objects.filter(user=request.user, favorite_user=target_user).delete()
     return Response(
         {
-            "message": "PouÅ¾Ã­vateÄ¾ bol odstrÃ¡nenÃ½ z obÄ¾ÃºbenÃ½ch.",
+            "message": "Používateľ bol odstránený z obľúbených.",
             "type": item_type,
             "id": item_id,
             "is_favorited": False,
