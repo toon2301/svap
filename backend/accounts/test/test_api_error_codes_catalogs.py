@@ -231,7 +231,7 @@ def precitaj_kody(cesta, len_funkcie=None):
         elif nazov in {"Response", "JsonResponse"} and uzol.args and isinstance(uzol.args[0], ast.Dict):
             kluce = [_text_alebo_none(k) for k in uzol.args[0].keys]
             if "error" in kluce and "error_code" in kluce:
-                hodnoty = dict(zip(kluce, uzol.args[0].values))
+                hodnoty = dict(zip(kluce, uzol.args[0].values, strict=True))
                 kod, text = _text_alebo_none(hodnoty["error_code"]), _text_alebo_none(hodnoty["error"])
             elif "error" in kluce:
                 bez_kodu.append(f"{cesta}:{uzol.lineno} {nazov} s error bez kódu")
