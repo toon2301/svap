@@ -85,4 +85,17 @@ DECISIONS_ZAZNAMY = [
                 'požiadavku: po mapovaní má byť zápis do zoznamu taký dôkladný, aby agent pri ďalšom kroku opravy všetkému úplne '
                 'porozumel (bez konverzácie, v ktorej sa mapovalo).',
          datum='5. 12. 2026'),
+    dict(id='R108', tema='413: prepínače viditeľnosti v zozname polí na mobile: ukladať hneď, alebo až cez „Uložiť“',
+         otazka='Majú sa štyri prepínače v zozname polí úpravy profilu na mobile („Skryť kontakt“, „Skryť profesiu“, „Skryť IČO“ a '
+                '„Skryť kontaktný email“) ukladať HNEĎ po ťuknutí (možnosť A, ako dnes), alebo až cez „Uložiť“ ako všetky ostatné '
+                'polia, okná a počítačový formulár (možnosť B)? Dnes sa prepínač po úspešnom uložení vizuálne nepohne a ťuknutie na '
+                '„Uložiť“ potom na serveri prepíše hodnotu pôvodnou (súkromie: skrytý kontakt sa znova ukáže verejne).',
+         odporucanie='Možnosť B: prepínač v zozname mení len koncept, na server nepíše; „Uložiť“ uloží všetko jedným uložením a „Zrušiť“ '
+                    'zmenu zahodí. Dôvody: jeden model pre celý formulár, okná aj počítač; odpadá súbeh dvoch uložení; menej kódu (zaniknú '
+                    'chybové vetvy z nálezu 407).',
+         kedy='Pred opravou nálezu 413.',
+         odpoved='Majiteľ 6. 12. 2026: potvrdil možnosť B (v karte K75 je schválenie zapísané; zápis do zoznamu sa dorovnal až v K76 na '
+                'jeho pokyn): prepínače menia len koncept a uložia sa pri „Uložiť“, „Zrušiť“ zmenu zahodí. Oprava je v kóde od PR #359 '
+                '(commit `1dbdb964`).',
+         datum='6. 12. 2026'),
 ]

@@ -125,12 +125,6 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='413', davka='prepínače viditeľnosti v zozname polí (mobil)',
-         co='Mobilný formulár úpravy profilu: prepínače „Skryť kontakt“, „Skryť profesiu“, „Skryť IČO“ a „Skryť kontaktný email“ sa '
-            'po úspešnom uložení pohnú a „Uložiť“ neprepíše uloženú hodnotu starou (zapojenie pracovnej kópie a lokálnych stavov; '
-            'podľa rozhodnutia majiteľa A alebo B).',
-         preco='NEJASNÉ (čaká na rozhodnutie majiteľa: A ukladať hneď alebo B ukladať cez „Uložiť“; dôkaz je skúška v prehliadači 5. '
-               '12. 2026; plán, testy a pasce sú v poznámke nálezu 413; súvisí 407).'),
     dict(n='410', davka='e-mail na reset hesla',
          co='E-mail na reset hesla: `html.escape` pri mene v HTML tele (`password_reset_email.py`) a test; malá oprava, jeden '
             'súbor.',
