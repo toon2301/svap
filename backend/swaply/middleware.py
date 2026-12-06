@@ -164,11 +164,13 @@ class GlobalErrorHandlingMiddleware(MiddlewareMixin):
                 },
             )
 
-        # Ak je to API request, vráť JSON response
+        # Ak je to API request, vráť JSON response. `error` je text po slovensky a `error_code` kód pre preklad vo
+        # frontende (`apiErrors.server_error`, nález 412); bez neho by sa v inom jazyku ukázala anglická veta.
         if is_api:
             return JsonResponse(
                 {
-                    "error": "Internal server error",
+                    "error": "Došlo k neočakávanej chybe. Skúste to znovu neskôr.",
+                    "error_code": "server_error",
                     "message": "Došlo k neočakávanej chybe. Skúste to znovu neskôr.",
                     "code": "INTERNAL_ERROR",
                     "timestamp": str(timezone.now()),

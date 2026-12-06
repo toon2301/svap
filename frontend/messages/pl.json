@@ -4936,6 +4936,7 @@
     "no_access_token": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie.",
     "user_info_failed": "Nie udało się pobrać danych z Twojego konta Google. Spróbuj ponownie.",
     "no_email": "Nie udało się uzyskać adresu e-mail z Twojego konta Google, dlatego nie można dokończyć logowania. Spróbuj użyć innego konta Google.",
-    "oauth_failed": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie."
+    "oauth_failed": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie.",
+    "server_error": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie później."
   }
 }

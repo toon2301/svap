@@ -4,7 +4,8 @@ Test prečíta zdrojové súbory oblastí nálezu 385 (stromom `ast`, nič sa ne
 chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, kód, …)`,
 `validation_envelope_response(text, kód, …)`, `field_error_response(pole, text, kód, …)` a
 `ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`) a `ModerationRejectedError(text, code=kód)` (výnimka
-nečitateľnej fotky; bez `code` ide o predvolený kód moderácie). Potom overí:
+nečitateľnej fotky; bez `code` ide o predvolený kód moderácie), ale aj slovník odpovede s kľúčmi `error` a `error_code`
+(`JsonResponse({"error": text, "error_code": kód, …})`, neočakávaná chyba servera v `swaply/middleware.py`). Potom overí:
 
 - každý kód má preklad vo všetkých šiestich katalógoch `frontend/messages/*.json` (`apiErrors.<kód>`),
 - slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom alebo
@@ -88,7 +89,12 @@ FUNKCIE_OBLASTI = {
     cesta: FUNKCIE_OBLASTI_3.get(cesta, set()) | FUNKCIE_OBLASTI_4.get(cesta, set())
     for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
 }
-SUBORY_OBLASTI = SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4
+# Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ len neočakávaná chyba servera
+# (stav 500, nález 412, K76); súbory ďalších častí nálezu 385 sa pridávajú sem.
+SUBORY_OBLASTI_5 = ("swaply/middleware.py",)
+SUBORY_OBLASTI = (
+    SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
+)
 TVAR_KODU = re.compile(r"^[a-z][a-z0-9_]*$")
 
 # Funkcie, ktorých chyby patria do inej oblasti alebo nie sú pre používateľa: zámerne bez kódu v tejto oblasti.
@@ -219,9 +225,14 @@ def precitaj_kody(cesta, len_funkcie=None):
             kod, text = _text_alebo_none(kwargs["code"]), _text_alebo_none(uzol.args[0])
         elif nazov in {"Response", "JsonResponse"} and uzol.args and isinstance(uzol.args[0], ast.Dict):
             kluce = [_text_alebo_none(k) for k in uzol.args[0].keys]
-            if "error" in kluce:
+            if "error" in kluce and "error_code" in kluce:
+                hodnoty = dict(zip(kluce, uzol.args[0].values))
+                kod, text = _text_alebo_none(hodnoty["error_code"]), _text_alebo_none(hodnoty["error"])
+            elif "error" in kluce:
                 bez_kodu.append(f"{cesta}:{uzol.lineno} {nazov} s error bez kódu")
-            continue
+                continue
+            else:
+                continue
         else:
             continue
         kody.setdefault(kod, set()).add(text)
@@ -280,6 +291,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         cls.kody_2, _ = vsetky_kody(SUBORY_OBLASTI_2)
         cls.kody_3, _ = vsetky_kody(SUBORY_OBLASTI_3, FUNKCIE_OBLASTI_3)
         cls.kody_4, _ = vsetky_kody(SUBORY_OBLASTI_4, FUNKCIE_OBLASTI_4)
+        cls.kody_5, _ = vsetky_kody(SUBORY_OBLASTI_5)
         cls.kody_google = precitaj_kody_presmerovania()
         cls.katalogy = {
             jazyk: json.loads(
@@ -289,12 +301,16 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22 a 32 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé písmená,
+        """Oblasti majú 47, 42, 22, 32 a 1 kód a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé písmená,
         číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 42)
         self.assertEqual(len(self.kody_3), 22)
         self.assertEqual(len(self.kody_4), 32)
+        self.assertEqual(set(self.kody_5), {"server_error"})
+        self.assertEqual(
+            set(self.kody_5) & (set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)), set()
+        )
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
         # Profil používa obálku chýb `invalid_data` z prihlásenia a kódy odkazov z `normalize_url` (oblasť 2).

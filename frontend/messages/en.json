@@ -4936,6 +4936,7 @@
     "no_access_token": "Google login could not be completed. Please try again.",
     "user_info_failed": "We couldn't load your details from your Google account. Please try again.",
     "no_email": "We couldn't get an email address from your Google account, so the login can't be completed. Please try a different Google account.",
-    "oauth_failed": "Google login could not be completed. Please try again."
+    "oauth_failed": "Google login could not be completed. Please try again.",
+    "server_error": "An unexpected error occurred. Please try again later."
   }
 }
