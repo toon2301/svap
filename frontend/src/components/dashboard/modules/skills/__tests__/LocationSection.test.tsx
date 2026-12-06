@@ -161,7 +161,7 @@ describe('LocationSection', () => {
 
     await waitFor(() => {
       expect(
-        screen.queryByText('NeplatnÃ½ okres. Vyber z navrhovanÃ½ch moÅ¾nostÃ­.'),
+        screen.queryByText('Neplatný okres. Vyber z navrhovaných možností.'),
       ).not.toBeInTheDocument();
     });
 
