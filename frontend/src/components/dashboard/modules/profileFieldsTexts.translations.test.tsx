@@ -87,6 +87,7 @@ describe.each(LOCALES)('texty profilu, jazyk %s (nález 176)', (locale) => {
       <ProfileEditFields
         user={{ id: 1, email: 'firma@example.test', ico: '', contact_email: '', company_name: 'Firma' } as unknown as User}
         accountType="business"
+        onVisibilityChange={noop}
         setIsNameModalOpen={noop}
         setIsBioModalOpen={noop}
         setIsLocationModalOpen={noop}

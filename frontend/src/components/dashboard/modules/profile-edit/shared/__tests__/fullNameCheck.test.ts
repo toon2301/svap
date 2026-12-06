@@ -9,9 +9,7 @@ describe('isFullNameTooShort: kontrola mena pred uložením (nález 403, R100)',
     ['A', 'jedno písmeno'],
     ['  A  ', 'jedno písmeno s medzerami okolo'],
     ['Á', 'jedno písmeno s diakritikou'],
-    ['Jana T', 'priezvisko z jedného písmena'],
     ['A Nováková', 'meno z jedného písmena'],
-    ['Jana Mária T', 'priezvisko z jedného písmena pri dvoch menách'],
     ['\u{1D400}', 'jeden znak mimo základnej roviny (server ho počíta ako jeden znak)'],
   ])('osobný účet: „%s“ (%s) je príliš krátke', (hodnota) => {
     expect(isFullNameTooShort(hodnota, 'personal')).toBe(true);
@@ -24,6 +22,8 @@ describe('isFullNameTooShort: kontrola mena pred uložením (nález 403, R100)',
     ['Jana Mária Nováková', 'dve mená a priezvisko'],
     ['Anna-Mária', 'meno s pomlčkou'],
     ['Jo Ka', 'najkratšie meno aj priezvisko'],
+    ['Jana T', 'priezvisko z jedného písmena (R105)'],
+    ['Jana Mária T', 'priezvisko z jedného písmena pri dvoch menách (R105)'],
     ['\u{1D400}\u{1D401}', 'dva znaky mimo základnej roviny'],
   ])('osobný účet: „%s“ (%s) nie je príliš krátke', (hodnota) => {
     expect(isFullNameTooShort(hodnota, 'personal')).toBe(false);

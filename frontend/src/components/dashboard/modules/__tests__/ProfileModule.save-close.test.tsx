@@ -42,6 +42,9 @@ jest.mock('../profile/ProfileDesktopView', () => ({
         <button type="button" onClick={() => onEditableUserUpdate?.({ last_name: '' })}>
           Clear last name
         </button>
+        <button type="button" onClick={() => onEditableUserUpdate?.({ contact_email: '' })}>
+          Vymazať kontaktný e-mail
+        </button>
         <button type="button" onClick={() => onEditSave?.(editableUser)}>
           Save
         </button>
@@ -164,6 +167,34 @@ describe('ProfileModule save close flow', () => {
         expect.objectContaining({ last_name: '' })
       );
     });
+  });
+
+  it('pri vymazaní firemnej adresy odošle prázdny kontaktný e-mail a zachová jeho viditeľnosť', async () => {
+    const company: User = { ...baseUser, user_type: 'company', contact_email: 'kontakt@example.test', contact_email_visible: true };
+    const saved = { ...company, contact_email: '' };
+    patchMock.mockResolvedValue({ data: { user: saved } });
+    const onClose = jest.fn();
+    render(<ProfileModule user={company} isEditMode onUserUpdate={jest.fn()} onEditCancel={onClose} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Vymazať kontaktný e-mail' }));
+    expect(patchMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledWith(saved));
+    expect(patchMock).toHaveBeenCalledTimes(1);
+    expect(patchMock).toHaveBeenCalledWith('/auth/profile/', expect.objectContaining({
+      contact_email: '', contact_email_visible: true,
+    }));
+  });
+
+  it.each([undefined, ''])('pri uložení firmy bez pôvodnej adresy (%s) neodošle pokyn na vymazanie', async (email) => {
+    const company: User = { ...baseUser, user_type: 'company', contact_email: email };
+    patchMock.mockResolvedValue({ data: { user: company } });
+    render(<ProfileModule user={company} isEditMode onUserUpdate={jest.fn()} onEditCancel={jest.fn()} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Vymazať kontaktný e-mail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(patchMock).toHaveBeenCalledTimes(1));
+    expect(patchMock.mock.calls[0][1]).not.toHaveProperty('contact_email');
   });
 
   it('shows a backend name validation error in a toast', async () => {

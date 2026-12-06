@@ -17,5 +17,72 @@ DECISIONS_ZAZNAMY = [
          odporucanie='B: najmenšia zmena (jeden riadok štýlu), vzhľad ostáva a tlačidlá fungujú; C len ak majiteľ chce, aby ✓ ostalo '
                     'viditeľné (potom pripravím návrh s obrázkami); A je prijateľné, ak štyri sekundy nepovažuje za problém. Súvisí: 405, '
                     '403, 400.',
-         kedy='Pred opravou nálezu 405; kód sa nemení, kým majiteľ neodpovie.'),
+         kedy='Pred opravou nálezu 405; kód sa nemení, kým majiteľ neodpovie.',
+         odpoved='Majiteľ 5. 12. 2026 (správa „Suhlasim s tvojimi odporúčaniami“ na moju správu, v ktorej bola pri R104 odporúčaná '
+                'možnosť B): schválená možnosť B, oznámenie na mobile nezachytáva ťuknutia (`pointer-events: none`), takže ťuknutie '
+                'prejde na tlačidlo pod ním; vzhľad sa nemení. Nález 405 ide do K75. Možnosť C (oznámenie nižšie, pod hlavičkou okna) '
+                'sa nevolila; ak ju majiteľ neskôr bude chcieť, ide podľa R49 najprv návrh s obrázkami.',
+         datum='5. 12. 2026'),
+    dict(id='R105', tema='Priezvisko z jedného písmena: jednotná kontrola na mobile, počítači a serveri (nález 408)',
+         otazka='Ručný test K74 (majiteľ, 4. 12. 2026): meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na '
+                'počítači povolilo a na mobile odmietlo. Zmapovanie (agent, 4. 12. 2026, nález 408; test so zapojením ako v produkcii, '
+                'serverový skúšobný test a čítanie kódu, v prehliadači neskúšané): okno Meno na mobile aj pole mena na počítači '
+                'používajú tú istú kontrolu `isFullNameTooShort` (K74: meno aj priezvisko aspoň 2 znaky). Pole na počítači ju neuplatní '
+                'len na meno, ktoré sa nezmenilo oproti prijatému (samotné prejdenie poľa nič neposudzuje), takže už uložené „Jana B“ '
+                'prejde a novo napísané „Jana B“ sa odmietne rovnako ako na mobile; mobilné okno posudzuje aj nezmenené uložené meno. '
+                'Server pri záverečnom uložení odmietne `last_name` pod 2 znaky kódom `name_too_short` (`NameValidator.validate_name`), '
+                'kým registrácia dĺžku mena nekontroluje. Možnosti: (A) priezvisko od 1 znaku na mobile, počítači aj serveri, meno '
+                'ostáva od 2 znakov (názov firmy tiež od 2); (B) zmena len vo frontende: mobil a počítač priezvisko z jedného písmena '
+                'pustia, no server ho pri záverečnom uložení odmietne (`name_too_short`), teda presne tá chyba, ktorú K74 odstránil; '
+                '(C) zjednotiť opačne: priezvisko od 2 znakov aj pri už uloženom mene na počítači.',
+         odporucanie='A: schválené správanie sa dá dosiahnuť len ak ho pripustí aj server (B by priezvisko ukázalo ako prijaté a zamietlo až '
+                    'pri uložení celého profilu). Zmena servera je malá (voliteľná najmenšia dĺžka v `NameValidator.validate_name`: '
+                    'priezvisko 1, meno 2) a existujúci test s priezviskom „B“ v `test_api_error_codes_profile.py` sa upraví podľa tohto '
+                    'rozhodnutia, nie preto, aby prešiel. Súvisí: 403, 404, 409.',
+         kedy='Pred opravou nálezu 408 (K75).',
+         odpoved='Majiteľ 4. 12. 2026 (po ručnom teste K74): schválené riešenie: upraviť mobil podľa počítača, aby povoľoval aj '
+                'jednoznakové priezvisko. Samotné jednoznakové meno „A“ musí zostať nepovolené.',
+         datum='4. 12. 2026'),
+    dict(id='R106', tema='Meno a priezvisko: ktoré znaky povoliť na serveri a kedy to opraviť (nález 409)',
+         otazka='Nález 409 (agent, 4. 12. 2026, mapovanie 408): server pri záverečnom uložení profilu povolí v mene a priezvisku len '
+                'písmená a–z a `áčďéěíĺľňóôŕšťúýž` (aj veľké), číslice, medzery a pomlčky; všetko ostatné odmietne kódom '
+                '`name_invalid_characters` (`swaply/validators.py`, `NameValidator.validate_name`). Odmietnuté sú napríklad Mäsiar, '
+                'Müller, Dvořák, Łukasz, Szűcs, Zoë a O\'Brien, ale aj „Jana N.“ s bodkou. Registrácia znaky nekontroluje (celé meno ide '
+                'do `first_name`), takže sa účet s takým menom zaregistruje, no každé záverečné uloženie profilu (posiela `first_name` '
+                'vždy) vráti HTTP 400 a používateľ s ním nevie uložiť žiadnu zmenu. Hláška „Meno môže obsahovať len písmená, čísla, '
+                'medzery a pomlčky“ je pri písmene ä zavádzajúca. Dôkaz: serverový skúšobný test v kópii (registrácia prešla, `PATCH '
+                '/auth/profile/` vrátil 400), v prehliadači neskúšané. Čo má server povoliť? (A) všetky písmená Unicode (každý znak, '
+                'pre ktorý platí `isalpha()`) plus medzeru, pomlčku, apostrof a bodku; číslice ostanú povolené ako doteraz a dĺžka '
+                '(meno 2 až 50 znakov, priezvisko 1 až 50 podľa R105) sa nemení; (B) len písmená šiestich jazykov aplikácie (ä ö ü ß ř '
+                'ů ł ą ę ć ń ś ź ż ő ű a podobne) a apostrof s bodkou; azbuka a iné písma by sa odmietali; (C) zrušiť zoznam povolených '
+                'znakov a odmietať len riadiace znaky a `< > &`. A kedy: (1) hneď v K75 spolu s 408 (rovnaká funkcia), alebo (2) neskôr '
+                'v samostatnej dávke.',
+         odporucanie='A v K75: bežné mená v češtine, poľštine, nemčine, maďarčine aj slovenčine (ä, ř, ů, ł, ő, ű) sa dajú uložiť bez '
+                    'zoznamu písmen, ktorý by sa musel udržiavať, a bezpečnosť ostáva (písmeno, medzera, pomlčka, apostrof ani bodka '
+                    'nevytvoria HTML). Zmena je malá a ide do tej istej funkcie ako 408, takže ju urobím spolu (rovnaký súbor testov, menej '
+                    'opráv). Pri oprave overím aj slug a hľadanie pri diakritike a počítanie dĺžky v znakoch. Nález je na hrane HNEĎ '
+                    '(úprava profilu pre mená so znakmi mimo zoznamu nefunguje), preto odporúčam K75, nie neskôr. Súvisí: 408, 403.',
+         kedy='Pred opravou nálezu 409; kód sa nemení, kým majiteľ neodpovie.',
+         odpoved='Majiteľ 5. 12. 2026 (správa „Suhlasim s tvojimi odporúčaniami“ na moju správu, v ktorej bola pri R106 odporúčaná '
+                'možnosť A v K75): schválená možnosť A (server v mene a priezvisku povolí všetky písmená Unicode, medzeru, pomlčku, '
+                'apostrof a bodku; číslice ostanú povolené ako doteraz; dĺžka mena a priezviska sa nemení) a oprava hneď v K75 spolu s '
+                'nálezom 408 (rovnaká funkcia `NameValidator`). Technické podrobnosti, ktoré schválené správanie nemenia (napríklad '
+                'ktorý znak sa berie ako apostrof), rozhoduje agent podľa R93 a uvádza ich v nálezoch 408 a 409.',
+         datum='5. 12. 2026'),
+    dict(id='R107', tema='K75: obsah dávky (variant 1) a odklad kódu 5. oblasti nálezu 385 po menších častiach od K76',
+         otazka='Variant 1 (odporúčaný): 408 a 409 spolu (rovnaká funkcia `NameValidator`), 405 podľa R104 (možnosť B), 406 a 407 z '
+                'auditu K74 (malé a jasné) a karta mapovania 5. oblasti nálezu 385 bez zmeny kódu; samotný kód 5. oblasti 385 po '
+                'menších častiach od K76. Variant 2: 408 a 409 a prvá časť 5. oblasti 385 s kódom (napríklad Nástenka a fotky v nej). '
+                'Variant 3: 408 a 409 a celá 5. oblasť 385 naraz (R102 ju zaradil do K75; veľká práca L, riziko opravného kola ako po '
+                'K72). Pri 5. oblasti 385 ide o odklad oproti R102.',
+         odporucanie='Variant 1: veľký balík nových textov dával opravné kolá (dôvod R102 aj R103); K75 má opraviť pravidlá mena, ktoré '
+                    'majiteľ videl pri ručnom teste a ktoré blokujú úpravu profilu, a pripraviť 5. oblasť tak, aby sa dala robiť po menších '
+                    'častiach a každá s ručným testom.',
+         kedy='Pred začiatkom kódu K75.',
+         odpoved='Majiteľ 5. 12. 2026: „Suhlasim s tvojimi odporúčaniami.“ (na moju správu s variantmi 1 až 3 a s otázkami R106 a R104): '
+                'K75 podľa variantu 1 (408, 409, 406, 407, 405 a karta mapovania 5. oblasti nálezu 385 bez zmeny kódu); kód 5. oblasti '
+                '385 po menších častiach od K76. Súčasne odpovede na R106 (možnosť A, v K75) a R104 (možnosť B). Majiteľ dodal '
+                'požiadavku: po mapovaní má byť zápis do zoznamu taký dôkladný, aby agent pri ďalšom kroku opravy všetkému úplne '
+                'porozumel (bez konverzácie, v ktorej sa mapovalo).',
+         datum='5. 12. 2026'),
 ]

@@ -4,7 +4,7 @@
  * Server posiela pri neplatnej adrese sociálnej siete a kontaktného e-mailu kód `invalid` a pri adrese dlhšej ako
  * 200 znakov kód `max_length` (kontrola v Chromiu proti skutočnému backendu). Katalóg `apiErrors` pre ne nemal preklad,
  * takže v angličtine okno ukázalo slovenský text zo servera. Test beží so skutočným `LanguageProvider` a uloženým jazykom,
- * ako v prehliadači, okná sú zapojené cez `ProfileEditModals` tak, ako ich zapája aplikácia, a kódy aj texty chýb sú tie,
+ * ako v prehliadači. E-mail sa tu skúša v režime priameho uloženia bez konceptu. Kódy a texty chýb sú tie,
  * ktoré posiela skutočný backend.
  */
 import React from 'react';
@@ -86,7 +86,7 @@ function vykresliOkno(jazyk: Jazyk, okno: OknoProfilu, hodnota: string) {
     user: pouzivatel,
     accountType: 'personal',
     onUserUpdate: jest.fn(),
-    onEditableUserUpdate: jest.fn(),
+    onEditableUserUpdate: okno === 'contactEmail' ? undefined : jest.fn(),
     additionalWebsites: [],
     originalAdditionalWebsites: [],
     setAdditionalWebsites: jest.fn(),

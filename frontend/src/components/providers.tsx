@@ -93,6 +93,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 fontWeight: 500,
                 maxWidth: useMobileToastLayout ? 'calc(100vw - 24px)' : '380px',
                 width: useMobileToastLayout ? '100%' : undefined,
+                // Na mobile oznámenie zakrýva hlavičku okien na celú obrazovku (tlačidlá ← a ✓) a ťuknutie
+                // prejde na prvok pod ním (nález 405, R104 B). Typové štýly (success, error) tento kľúč
+                // nemenia a dedia ho, takže stačí jedno miesto.
+                pointerEvents: useMobileToastLayout ? 'none' : undefined,
               },
               success: {
                 duration: 3000,

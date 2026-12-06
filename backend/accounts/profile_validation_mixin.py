@@ -9,6 +9,7 @@ Z `profile_serializer_mixins` sa dá importovať aj naďalej.
 
 from rest_framework import serializers
 
+from swaply.name_validation import MIN_LAST_NAME_LENGTH
 from swaply.validators import (
     BioValidator,
     HtmlSanitizer,
@@ -34,16 +35,18 @@ class ProfileValidationMixin:
     def validate_first_name(self, value):
         """Validácia mena"""
         if value:
-            # NameValidator je allowlist (len písmená/čísla/medzery/pomlčky) –
-            # nebezpečné znaky pre HTML/SQL injekciu sám odmietne. Neblokujeme
-            # legitímne mená kvôli zhode s SQL kľúčovým slovom.
+            # NameValidator je allowlist (písmená Unicode, čísla, medzery, pomlčka,
+            # apostrof a bodka; R106 A) – nebezpečné znaky pre HTML/SQL injekciu sám
+            # odmietne. Neblokujeme legitímne mená kvôli zhode s SQL kľúčovým slovom.
             return NameValidator.validate_name(value, "Meno")
         return value
 
     def validate_last_name(self, value):
-        """Validácia priezviska"""
+        """Validácia priezviska (aj jedno písmeno, R105; meno musí mať aspoň 2 znaky)."""
         if value:
-            return NameValidator.validate_name(value, "Priezvisko")
+            return NameValidator.validate_name(
+                value, "Priezvisko", min_length=MIN_LAST_NAME_LENGTH
+            )
         return value
 
     def validate_user_type(self, value):

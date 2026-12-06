@@ -325,10 +325,10 @@ class UlozenieProfiluKodyTests(APITestCase):
                 "Meno môže obsahovať len písmená, čísla, medzery a pomlčky",
             ),
             (
-                {"last_name": "B"},
+                {"last_name": "B" * 51},
                 "last_name",
-                "name_too_short",
-                "Priezvisko musí mať aspoň 2 znaky",
+                "name_too_long",
+                "Priezvisko môže mať maximálne 50 znakov",
             ),
             (
                 {"phone": "abc"},

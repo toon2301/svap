@@ -70,34 +70,4 @@ describe('ProfileEditFields', () => {
     fireEvent.click(socialsButtons[0]);
     expect(setters.setIsInstagramModalOpen).toHaveBeenCalledWith(true);
   });
-
-  it('toggles visibility switches without errors', () => {
-    const { api } = require('@/lib/api');
-    (api.patch as jest.Mock).mockResolvedValue({ data: { user: { ...user, phone_visible: true, job_title_visible: true } } });
-    const onUserUpdate = jest.fn();
-
-    const setters = {
-      setIsNameModalOpen: jest.fn(),
-      setIsBioModalOpen: jest.fn(),
-      setIsLocationModalOpen: jest.fn(),
-      setIsContactModalOpen: jest.fn(),
-      setIsProfessionModalOpen: jest.fn(),
-      setIsWebsiteModalOpen: jest.fn(),
-      setIsInstagramModalOpen: jest.fn(),
-      setIsFacebookModalOpen: jest.fn(),
-      setIsLinkedinModalOpen: jest.fn(),
-    } as any;
-
-    render(
-      <ProfileEditFields
-        user={user}
-        onUserUpdate={onUserUpdate}
-        {...setters}
-      />
-    );
-
-    const toggleButtons = document.querySelectorAll('button.relative.inline-flex');
-    expect(toggleButtons.length).toBeGreaterThan(0);
-    fireEvent.click(toggleButtons[0]);
-  });
 });

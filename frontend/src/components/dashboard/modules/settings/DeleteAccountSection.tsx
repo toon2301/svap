@@ -8,6 +8,7 @@ import type { User } from '../../../../types';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { api, endpoints } from '../../../../lib/api';
+import { responseData } from '../../../../lib/apiFieldErrors';
 
 interface DeleteAccountSectionProps {
   user: User;
@@ -80,8 +81,9 @@ export default function DeleteAccountSection({
     } catch (err: unknown) {
       submittingRef.current = false;
       setSubmitting(false);
-      const status = (err as { response?: { status?: number } })?.response?.status;
-      if (hasPassword && status === 403) {
+      // Zlé heslo pozná server podľa kódu `account_password_wrong` (403). Iné 403 (napríklad chýbajúci ochranný
+      // token CSRF alebo zakázaný prístup) nie je chyba hesla, takže pre ne ide všeobecná hláška (nález 406).
+      if (hasPassword && responseData(err)?.error_code === 'account_password_wrong') {
         setError(t('deleteAccount.wrongPassword', 'Nesprávne heslo. Skúste znova.'));
         return;
       }

@@ -126,7 +126,6 @@ describe('NameModal: meno s jedným písmenom sa odmietne hneď (R100)', () => {
   });
 
   it.each([
-    ['Jana T', 'priezvisko z jedného písmena'],
     ['A Nováková', 'meno z jedného písmena'],
     ['  A  ', 'jedno písmeno s medzerami okolo'],
   ])('meno „%s“ (%s) sa odmietne', async (meno) => {

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { User } from '../../../types';
 import UserAvatar from './profile/UserAvatar';
-import ProfileEditFields from './ProfileEditFields';
+import ProfileEditFields, { type VisibilityField } from './ProfileEditFields';
 import ProfileEditModals from './ProfileEditModals';
 import ProfileAvatarActionsModal from './profile/ProfileAvatarActionsModal';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -205,6 +205,20 @@ export default function ProfileEditFormMobile({
     }
   };
 
+  // Pri návrate z okna poľa sa obnovuje posledná hodnota konceptu.
+  const changeVisibility = (field: VisibilityField, visible: boolean) => {
+    const setters = {
+      phone_visible: [setPhoneVisible, setOriginalPhoneVisible],
+      job_title_visible: [setProfessionVisible, setOriginalProfessionVisible],
+      ico_visible: [setIcoVisible, setOriginalIcoVisible],
+      contact_email_visible: [setContactEmailVisible, setOriginalContactEmailVisible],
+    };
+    const [setVisible, setModalBaseline] = setters[field];
+    setVisible(visible);
+    setModalBaseline(visible);
+    onEditableUserUpdate?.({ [field]: visible });
+  };
+
   const buildMergedUser = (): User => ({
     ...editableUser,
     first_name: accountType === 'business' ? (firstName || '').trim() : (firstName || '').trim(),
@@ -253,8 +267,14 @@ export default function ProfileEditFormMobile({
 
       {/* List položiek */}
       <ProfileEditFields
-        user={editableUser}
-        onUserUpdate={onUserUpdate}
+        user={{
+          ...editableUser,
+          phone_visible: phoneVisible,
+          job_title_visible: professionVisible,
+          ico_visible: icoVisible,
+          contact_email_visible: contactEmailVisible,
+        }}
+        onVisibilityChange={changeVisibility}
         accountType={accountType}
         setIsNameModalOpen={setIsNameModalOpen}
         setIsBioModalOpen={setIsBioModalOpen}

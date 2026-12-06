@@ -1,18 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import toast from 'react-hot-toast';
+import React from 'react';
 import { User } from '../../../types';
-import { api } from '../../../lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getProfileDisplayName } from '@/lib/profileDisplayName';
 import MasterToggle from './notifications/MasterToggle';
-import { getApiErrorMessage } from './requests/requestsApi';
-import { firstTranslatedFieldMessage, responseData } from '@/lib/apiFieldErrors';
+
+export type VisibilityField = 'phone_visible' | 'job_title_visible' | 'ico_visible' | 'contact_email_visible';
 
 interface ProfileEditFieldsProps {
   user: User;
-  onUserUpdate?: (user: User) => void;
+  onVisibilityChange: (field: VisibilityField, visible: boolean) => void;
   accountType?: 'personal' | 'business';
   
   // Modal setters
@@ -32,7 +30,7 @@ interface ProfileEditFieldsProps {
 
 export default function ProfileEditFields({
   user,
-  onUserUpdate,
+  onVisibilityChange,
   accountType = 'personal',
   setIsNameModalOpen,
   setIsBioModalOpen,
@@ -139,20 +137,7 @@ export default function ProfileEditFields({
           <div className="mt-2">
             <MasterToggle
               enabled={!(user.ico_visible ?? false)}
-              onChange={async (newVisibility) => {
-                try {
-                  const response = await api.patch('/auth/profile/', {
-                    ico_visible: !newVisibility,
-                  });
-                  if (onUserUpdate && response.data?.user) {
-                    onUserUpdate(response.data.user);
-                  }
-                } catch (error: any) {
-                  const msg = firstTranslatedFieldMessage(responseData(error), ['ico_visible', 'ico']);
-                  const message = msg ?? getApiErrorMessage(error, t('profile.icoSaveFailed', 'IČO sa nepodarilo uložiť.'));
-                  toast.error(message);
-                }
-              }}
+              onChange={(hidden) => onVisibilityChange('ico_visible', !hidden)}
               label={t('profile.hideIco', 'Skryť IČO')}
             />
           </div>
@@ -179,18 +164,7 @@ export default function ProfileEditFields({
         <div className="mt-2">
           <MasterToggle
             enabled={!(user.phone_visible ?? false)}
-            onChange={async (newVisibility) => {
-              try {
-                const response = await api.patch('/auth/profile/', {
-                  phone_visible: !newVisibility,
-                });
-                if (onUserUpdate && response.data?.user) {
-                  onUserUpdate(response.data.user);
-                }
-              } catch (error) {
-                console.error('Chyba pri ukladaní viditeľnosti kontaktu:', error);
-              }
-            }}
+            onChange={(hidden) => onVisibilityChange('phone_visible', !hidden)}
             label={t('profile.showContactPublic', 'Skryť kontakt')}
           />
         </div>
@@ -221,20 +195,7 @@ export default function ProfileEditFields({
           <div className="mt-2">
             <MasterToggle
               enabled={!(user.contact_email_visible ?? false)}
-              onChange={async (newVisibility) => {
-                try {
-                  const response = await api.patch('/auth/profile/', {
-                    contact_email_visible: !newVisibility,
-                  });
-                  if (onUserUpdate && response.data?.user) {
-                    onUserUpdate(response.data.user);
-                  }
-                } catch (error: any) {
-                  const msg = firstTranslatedFieldMessage(responseData(error), ['contact_email_visible', 'contact_email']);
-                  const message = msg ?? getApiErrorMessage(error, t('profile.contactEmailSaveFailed', 'Kontaktný email sa nepodarilo uložiť.'));
-                  toast.error(message);
-                }
-              }}
+              onChange={(hidden) => onVisibilityChange('contact_email_visible', !hidden)}
               label={t('profile.hideContactEmail', 'Skryť kontaktný email')}
             />
           </div>
@@ -275,18 +236,7 @@ export default function ProfileEditFields({
           <div className="mt-2 px-4 pb-4">
             <MasterToggle
               enabled={!(user.job_title_visible ?? false)}
-              onChange={async (newVisibility) => {
-                try {
-                  const response = await api.patch('/auth/profile/', {
-                    job_title_visible: !newVisibility,
-                  });
-                  if (onUserUpdate && response.data?.user) {
-                    onUserUpdate(response.data.user);
-                  }
-                } catch (error) {
-                  console.error('Chyba pri ukladaní viditeľnosti profese:', error);
-                }
-              }}
+              onChange={(hidden) => onVisibilityChange('job_title_visible', !hidden)}
               label={t('profile.showProfessionPublic', 'Skryť profesiu')}
             />
           </div>
