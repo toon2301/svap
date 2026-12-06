@@ -4,12 +4,10 @@
 a mapovanie 5. oblasti nálezu 385 bez zmeny kódu; kód 5. oblasti ide od K76 po menších častiach). Majiteľ 5. 12. 2026 doplnil: mapovanie sa musí zapísať do zoznamu tak podrobne, aby agent pri ďalšom kroku
 opravy všetkému úplne rozumel (kontext konverzácie sa už dvakrát stratil, preto je všetko podstatné napísané v zozname a v kartách).
 
-**Stav k 5. 12. 2026 (po opravách):** opravy nálezov 408, 409, 405, 406 a 407 sú hotové a zapísané v zozname ako `hotove` (`rucny_test: caka`; PR otvára majiteľ). Každý hotový záznam má
+**Stav k 5. 12. 2026 (po opravách):** opravy nálezov 408, 409, 405, 406 a 407 sú hotové a zapísané v zozname ako `hotove` (`rucny_test: caka`; PR #359). Každý hotový záznam má
 samostatný text (hlásenie, rozhodnutie majiteľa, príčina, oprava, nové a zmenené testy, overenie, neoverené veci, technické rozhodnutia agenta podľa R93, nahlásené veci, dopad na E2E): 408, 409 a 405 sú v
 `zaznamy_hotove_02.py`, 406 a 407 v `zaznamy_hotove_03.py`. Pôvodné mapovanie (plán, pasce) po zápise `hotove` ostalo len v histórii gitu, preto je všetko podstatné v hotovom zázname. Mapovanie 5. oblasti nálezu
-385 je zapísané (bez zmeny kódu): rozpis častí 5A až 5N je v `karty/K75_podklady_oblast5.md`, nové nálezy 410, 411 a 412 sú v `zaznamy_nove_01.py` a `zaznamy_nove_02.py`. Pri oprave 407 sa ukázal **nový nález 413**
-(prepínače skrytia v mobilnom formulári po úspechu nič neukážu a „Uložiť“ ich hodnotu prepíše starou; `zaznamy_nove_02.py`; čaká na rozhodnutie majiteľa A/B, kód sa nemení). Čaká: otvorenie PR (majiteľ),
-nasadenie, ručný test (krok 24 manuálu) a rozhodnutie k 413.
+385 je zapísané (bez zmeny kódu): rozpis častí 5A až 5N je v `karty/K75_podklady_oblast5.md`, nové nálezy 410, 411 a 412 sú v `zaznamy_nove_01.py` a `zaznamy_nove_02.py`. Pri oprave 407 sa ukázal nález **413**. Majiteľ schválil možnosť B. V PR #359 už všetky štyri mobilné prepínače menia koncept a odošlú sa pri uložení profilu. Po zlúčení a nasadení čaká ručný krok 24.
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robí a v akom poradí; časť 2, ako sa v prostredí pracuje; časť 3, čo je spoločné pre viac nálezov; časť 4 odkazuje na mapovanie 5. oblasti; časť 5 je
 kontrola po sebe (R103); časť 6 dopad na E2E; časť 7 čo sa robí ručne po nasadení.
@@ -33,8 +31,7 @@ kontrola po sebe (R103); časť 6 dopad na E2E; časť 7 čo sa robí ručne po 
 Prípravné commity vetvy pred týmito opravami: `6a9c2651` (štart K75, zlúčenie K74, ručný test, nálezy 408 a 409), `1c837891` (karta K74), `33d9a323` (manuál: krok 23, priezvisko z jedného písmena sa už
 neskúša) a `46cdff1f` (poznámky o `validators.py` na hranici 500 riadkov).
 
-Pravidlá commitov (z `AGENTS.md`, `POSTUP.md` a `.cursor/rules/svaply.mdc`): jeden nález = jeden commit; prvý riadok najviac 72 znakov, po slovensky; pätičky `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` a
-`Claude-Session: https://claude.ai/code/session_01AqxMeGZ1JoZmBSvbjq5DCX`; manuálny krok je POSLEDNÝ commit dávky; agent len `git push -u origin K75` (nikdy `--force`), PR otvára a zlučuje majiteľ. Zápisy do zoznamu: najprv
+Pravidlá commitov (z `AGENTS.md`, `POSTUP.md` a `.cursor/rules/svaply.mdc`): jeden nález = jeden commit; prvý riadok najviac 72 znakov, po slovensky; manuálny krok je POSLEDNÝ commit dávky; agent len `git push -u origin K75` (nikdy `--force`), PR otvára a zlučuje majiteľ. Zápisy do zoznamu: najprv
 `zapis.py --na-sucho`, potom ostro, výstup presmerovať do súboru a čítať návratový kód (0 až 3; pri rúre `| tail` sa kód stratí), nakoniec `build.py` a `build.py --check`. Každý nález po oprave: `zapis.py hotove` s
 `rucny_test: "caka"`.
 
@@ -58,17 +55,17 @@ Kontajner je dočasný; `node_modules` a virtuálne prostredie sa môžu strati�
 - Skúška v prehliadači (R103 bod 3), postup z K75, ktorý fungoval: Chromium je v `/opt/pw-browsers/chromium` (`require('playwright')` funguje bez inštalácie; ak nie, `export NODE_PATH=$(npm root -g)`).
   (a) Backend (SQLite mimo repozitára): premenné `PYTHON_DOTENV_DISABLED=1`, `DEBUG=True`, `SECRET_KEY` (ľubovoľná lokálna hodnota), `ALLOWED_HOSTS=localhost,127.0.0.1`,
   `DATABASE_URL=sqlite:////<cesta>/db.sqlite3`, `CAPTCHA_ENABLED=False`, `RATE_LIMITING_ENABLED=False`, `RATE_LIMIT_DISABLED=True`, `SAFESEARCH_ENABLED=False`,
-  `EMAIL_BACKEND=django.core.mail.backends.locmem.EmailBackend`, `CORS_ALLOWED_ORIGINS` a `CSRF_TRUSTED_ORIGINS` na `http://localhost:3000,http://127.0.0.1:3000`; potom `cd backend && python manage.py migrate` a
-  `python manage.py runserver 127.0.0.1:8000 --noreload`.
+  `EMAIL_BACKEND=django.core.mail.backends.locmem.EmailBackend`, `CORS_ALLOWED_ORIGINS` a `CSRF_TRUSTED_ORIGINS` na `http://localhost:3000,http://127.0.0.1:3000`; potom `cd backend && <cesta>/venv-be/bin/python manage.py migrate` a
+  `<cesta>/venv-be/bin/python manage.py runserver 127.0.0.1:8000 --noreload`.
   (b) Frontend: `cd frontend && BACKEND_ORIGIN=http://127.0.0.1:8000 npx next dev` (port 3000; `/api` sa presmeruje na backend).
-  (c) Účet: osobný, overený účet (`is_verified=True`) sa vytvorí cez `manage.py shell` (`User.objects.create_user(...)`); firemný má `user_type` firmy (`UserType.COMPANY`). Heslo si agent zvolí lokálne a nezapisuje ho
+  (c) Účet: osobný, overený účet (`is_verified=True`) sa vytvorí cez `<cesta>/venv-be/bin/python manage.py shell` (`User.objects.create_user(...)`); firemný má `user_type` firmy (`UserType.COMPANY`). Heslo si agent zvolí lokálne a nezapisuje ho
   do repozitára, kariet ani výpisov.
-  (d) Skript: `chromium.launch()`; kontext pre mobil `viewport 390 × 844, hasTouch, isMobile`, pre počítač `1280 × 900`; jazyk cez `context.addInitScript` (`localStorage.appLocale` = `sk` alebo `en`); prihlásenie cez
+  (d) Skript: `chromium.launch()`; kontext pre obe zariadenia nastav cez `browser.newContext({ baseURL: "http://127.0.0.1:3000", ...options })`; pre mobil `viewport 390 × 844, hasTouch, isMobile`, pre počítač `1280 × 900`; jazyk cez `context.addInitScript` (`localStorage.appLocale` = `sk` alebo `en`); prihlásenie cez
   `context.request.post('/api/auth/login/', ...)` (cookie je spoločná so stránkou); chyby servera sa podvrhujú cez `page.route` (500, 400 s kódmi chýb, 403, prerušené spojenie). Výpis smie obsahovať len áno/nie, stavy,
   počty a časy (AGENTS.md: nič z textov stránky ani odpovedí servera); text hlášky sa porovná v skripte so súborom `frontend/messages/<jazyk>.json` a vypíše sa len zhoda.
   Mobilné zobrazenie v Chromiu (390 × 844 s dotykom) nenahrádza skutočný iPhone, a vždy sa to píše do správy. Skripty a výpisy z K75 boli v scratchpade relácie, ktorý sa po skončení stratí: čo sa videlo, je v časti
   OVERENIE hotových záznamov.
-- Všetky súbory v `docs/zoznam-nalezov/` sa zapisujú cez `zapis.py`; ručná úprava dátového súboru len tam, kde to skript nevie (precedens K64 a doplnky k 385 v K69 až K73), vždy s `build.py` a `build.py --check`.
+- Podporované dátové zápisy evidencie vykonáva `zapis.py`. Karty a manuál sa upravujú priamo; ručná úprava dátového súboru len tam, kde to skript nevie (precedens K64 a doplnky k 385 v K69 až K73), vždy s `build.py` a `build.py --check`.
 
 ## 3. Spoločné pasce (viac nálezov naraz)
 
@@ -97,7 +94,7 @@ Kontajner je dočasný; `node_modules` a virtuálne prostredie sa môžu strati�
 
 Plné znenie je v samostatnom dokumente **`karty/K75_podklady_oblast5.md`** (sken `karty/K75_sken_oblast5.py`). Čo z neho vyplýva (pre rýchlu orientáciu, nie náhrada):
 
-- Sken backendu našiel 296 miest s textom chyby, z toho **179 mimo 1. až 4. oblasti** (146 bez kódu, 33 s kódom); rozdelené do častí **5A až 5N**.
+- Sken backendu našiel 299 miest s textom chyby, z toho **182 mimo 1. až 4. oblasti** (149 bez kódu, 33 s kódom); rozdelené do častí **5A až 5N**.
 - Pri každej časti som dohľadal aj frontendové čítače (kde používateľ text uvidí). **Veľa textov používateľ nikdy neuvidí** (5C, 5F, 5I, 5K, takmer celé 5H, lajk ponuky a mŕtve vetvy v 5E): tie sa nepreklápajú na kódy,
   zapíšu sa ako výnimky s dôvodom. Reálna práca: **5A** nahlasovanie, **5B** Nástenka, **5D** správy, **5E** obľúbené, lajky, vyhľadávanie, **5G** kontakt, **5J** centrálne hlášky (vrátane 9 viet 429, 4 z nich bez diakritiky pri správach).
 - Nové nálezy: **410** (e-mail na reset hesla bez `html.escape`), **411** (pokazené kódovanie piatich textov obľúbených), **412** (anglická hláška pri 500, 502 a 504 vo frontende).
@@ -148,22 +145,20 @@ ako v produkcii** (Jest alebo pytest) alebo **len čítanie kódu**. Čo nie je 
 
 ## 6. Dopad na E2E
 
-**Žiadny.** Overené grepom po `frontend/e2e` (5. 12. 2026, po opravách; E2E som nespúšťal, to robí Codex): žiadny z 179 textov 5. oblasti sa v E2E nenachádza; E2E nepracuje s menom a priezviskom (408, 409: žiadna
+**Žiadny.** Overené grepom po `frontend/e2e` (5. 12. 2026, po opravách; E2E som nespúšťal, to robí Codex): žiadny zo 182 textov 5. oblasti sa v E2E nenachádza; E2E nepracuje s menom a priezviskom (408, 409: žiadna
 zhoda pre `first_name`, `last_name`, `NameModal`, `FullNameField`, `priezvisk`), s oznámeniami `react-hot-toast` (405: žiadna zhoda; súbory s `role="status"` patria panelu vyhľadávania a správcovi sledovania ponuky a
 `pointer-events-none` v `support/search-mobile-cards.ts` je trieda karty ponuky, nie oznámenie), so zmazaním účtu (406: `deleteAccount`, „Nesprávne heslo“ ani `account_password_wrong` sa v E2E nenachádzajú) ani s
-prepínačmi skrytia kontaktu, profesie, IČO a kontaktného e-mailu (407 a 413: žiadna zhoda pre `phone_visible`, `job_title_visible` a názvy prepínačov v oboch jazykoch). Nové nálezy 410 až 413 kód zatiaľ nemenia; pri ich
+prepínačmi skrytia kontaktu, profesie, IČO a kontaktného e-mailu (407 a 413: žiadna zhoda pre `phone_visible`, `job_title_visible` a názvy prepínačov v oboch jazykoch). Nové nálezy 410 až 412 kód zatiaľ nemenia; pri ich
 oprave treba dopad overiť znova: 410 (E2E má len `reset-password-colors.spec.ts`, farby stránky, nie text e-mailu), 411 (E2E používa obľúbených v `favorites-open-profile.spec.ts` a `support/favorite-profile.ts`, no
 pokazené texty nekontroluje), 412 (E2E nekontroluje anglickú vetu pri 500, 502 a 504), 413 (žiadna zhoda). Pri zmene niektorého z nich v neskorších dávkach to treba uviesť pod nadpisom „Dopad na E2E“ v popise vetvy.
 
 ## 7. Ručne po nasadení (majiteľ)
 
-Po zlúčení a nasadení vetvy `K75` je podrobný ručný krok **24 manuálu `sablony/dymovy_test.md`** (podmienený „Len po dávke K75“; je posledným commitom vetvy). Pokrýva 408 (aj názov firmy), 409, 405, 406 a 407 na
+Po zlúčení a nasadení vetvy `K75` je podrobný ručný krok **24 manuálu `sablony/dymovy_test.md`** (podmienený „Len po dávke K75“; je posledným commitom vetvy). Pokrýva 408 (aj názov firmy), 409, 405, 406, 407 a 413 na
 iPhone aj počítači. Dva body agent v Chromiu nevedel overiť a sú na iPhone jediné overenie: bod „Apostrof z klávesnice iPhone“ a bod „Oznámenie nezachytáva ťuknutia“ (iOS Safari). Mapovanie 5. oblasti nálezu 385
 si ručný test nevyžaduje (žiadna zmena kódu).
 
 Čo robí ďalší agent po návrate majiteľa (podľa `POSTUP.md`; vždy najprv `zapis.py --na-sucho`, výstup do súboru a kontrola návratového kódu, na konci `build.py` a `build.py --check`): po zlúčení
 `zapis.py zlucene --vetva K75 --pr <číslo> --merge <hash> --cas "<dátum a čas>"` a po ručnom teste `zapis.py rucny-test --vetva K75 --vysledok prešiel|neprešiel --datum "<dátum>" --poznamka "<ktorý bod kroku 24 a čo
-sa stalo>"`. Čo čaká na rozhodnutie majiteľa: **413** (možnosť A: prepínače ukladajú hneď a hneď sa pohnú; možnosť B: ukladajú až cez „Uložiť“, ako všetky ostatné polia a počítačový formulár, odporúčanie agenta;
-podrobnosti sú v poznámke nálezu 413; pri B je commit `37fd6f40` zbytočný a test s odkazom na 413 sa upraví alebo odstráni), text hlášky `name_invalid_characters` (nespomína apostrof a bodku), výnimka z pravidla 500
-riadkov pre správy (5D: `messagingApi.ts` 542 r., `conversation_views.py` 504 r.), 5L (R99 (1) a (2)) a R12. Návrh poradia ďalších dávok: K76 = 412 + 411 + 5A; nález 410 skôr, ak ho majiteľ chce skôr; 413 hneď po
-rozhodnutí.
+sa stalo>"`. Čo čaká na rozhodnutie majiteľa: text hlášky `name_invalid_characters` (nespomína apostrof a bodku), výnimka z pravidla 500
+riadkov pre správy (5D: `messagingApi.ts` 542 r., `conversation_views.py` 504 r.), 5L (R99 (1) a (2)) a R12. Návrh poradia ďalších dávok: K76 = 412 + 411 + 5A; nález 410 skôr, ak ho majiteľ chce skôr.
