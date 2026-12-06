@@ -11,6 +11,7 @@ nie použiteľný resetovací token.
 
 from __future__ import annotations
 
+import html
 import logging
 
 from django.conf import settings
@@ -27,14 +28,19 @@ PASSWORD_RESET_EMAIL_SUBJECT = "[Svaply] Reset hesla"
 
 
 def _html_body(*, greeting_name: str, reset_url: str) -> str:
-    """HTML verzia správy s odkazom na reset."""
+    """HTML verzia správy s odkazom na reset.
+
+    Meno zadáva používateľ pri registrácii (znaky ``first_name`` sa tam neobmedzujú), preto sa do HTML vkladá
+    escapované: značky v mene sa v e-maile ukážu ako text, nie ako odkaz alebo obsah (nález 410).
+    """
+    escaped_name = html.escape(greeting_name)
     return f"""
         <html>
         <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
             <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
                 <h2 style="color: #7C3AED;">Reset hesla - Svaply</h2>
 
-                <p>Ahoj {greeting_name},</p>
+                <p>Ahoj {escaped_name},</p>
 
                 <p>Dostali sme požiadavku na reset hesla pre váš účet v Svaply.</p>
 
