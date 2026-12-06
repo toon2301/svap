@@ -4937,6 +4937,13 @@
     "user_info_failed": "Nem sikerült betölteni az adataidat a Google-fiókodból. Próbáld újra.",
     "no_email": "A Google-fiókodból nem sikerült e-mail-címet lekérni, ezért a bejelentkezés nem fejezhető be. Próbálj meg másik Google-fiókot.",
     "oauth_failed": "A Google-bejelentkezést nem sikerült befejezni. Próbáld újra.",
-    "server_error": "Váratlan hiba történt. Próbáld újra később."
+    "server_error": "Váratlan hiba történt. Próbáld újra később.",
+    "report_reason_required": "Az ok megadása kötelező, és nem lehet üres.",
+    "report_reason_too_long": "Az ok legfeljebb 100 karakter lehet.",
+    "report_description_too_long": "A leírás legfeljebb 2000 karakter lehet.",
+    "photo_report_duplicate": "Ezt a fotót már jelentetted.",
+    "photo_report_own": "A saját fotódat nem jelentheted.",
+    "photo_report_not_found": "A fotó nem található.",
+    "feed_post_report_duplicate": "Ezt a bejegyzést már jelentetted."
   }
 }

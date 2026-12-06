@@ -4937,6 +4937,13 @@
     "user_info_failed": "Z vášho Google účtu sa nepodarilo načítať údaje. Skúste to prosím znova.",
     "no_email": "Z vášho Google účtu sa nepodarilo získať emailovú adresu, preto sa prihlásenie nedá dokončiť. Skúste iný účet Google.",
     "oauth_failed": "Google prihlásenie sa nepodarilo dokončiť. Skúste to prosím znova.",
-    "server_error": "Došlo k neočakávanej chybe. Skúste to znovu neskôr."
+    "server_error": "Došlo k neočakávanej chybe. Skúste to znovu neskôr.",
+    "report_reason_required": "Dôvod je povinný a nesmie byť prázdny.",
+    "report_reason_too_long": "Dôvod môže mať maximálne 100 znakov.",
+    "report_description_too_long": "Popis môže mať maximálne 2000 znakov.",
+    "photo_report_duplicate": "Túto fotku si už nahlásil.",
+    "photo_report_own": "Nemôžeš nahlásiť vlastnú fotku.",
+    "photo_report_not_found": "Fotka nebola nájdená.",
+    "feed_post_report_duplicate": "Tento príspevok si už nahlásil."
   }
 }

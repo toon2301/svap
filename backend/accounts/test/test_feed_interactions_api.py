@@ -358,7 +358,7 @@ class FeedPostReportApiTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("uz nahlasil", response.data["error"])
+        self.assertIn("už nahlásil", response.data["error"])
         self.assertEqual(FeedPostReport.objects.count(), 1)
 
     def test_report_with_other_reason_requires_description(self):

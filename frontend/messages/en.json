@@ -4937,6 +4937,13 @@
     "user_info_failed": "We couldn't load your details from your Google account. Please try again.",
     "no_email": "We couldn't get an email address from your Google account, so the login can't be completed. Please try a different Google account.",
     "oauth_failed": "Google login could not be completed. Please try again.",
-    "server_error": "An unexpected error occurred. Please try again later."
+    "server_error": "An unexpected error occurred. Please try again later.",
+    "report_reason_required": "A reason is required and can't be empty.",
+    "report_reason_too_long": "The reason can be at most 100 characters long.",
+    "report_description_too_long": "The description can be at most 2000 characters long.",
+    "photo_report_duplicate": "You have already reported this photo.",
+    "photo_report_own": "You can't report your own photo.",
+    "photo_report_not_found": "Photo not found.",
+    "feed_post_report_duplicate": "You have already reported this post."
   }
 }

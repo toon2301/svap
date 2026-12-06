@@ -89,9 +89,14 @@ FUNKCIE_OBLASTI = {
     cesta: FUNKCIE_OBLASTI_3.get(cesta, set()) | FUNKCIE_OBLASTI_4.get(cesta, set())
     for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
 }
-# Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ len neočakávaná chyba servera
-# (stav 500, nález 412, K76); súbory ďalších častí nálezu 385 sa pridávajú sem.
-SUBORY_OBLASTI_5 = ("swaply/middleware.py",)
+# Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ neočakávaná chyba servera
+# (stav 500, nález 412) a nahlasovanie fotiek a príspevkov (časť 5A, K76); súbory ďalších častí nálezu 385 sa
+# pridávajú sem.
+SUBORY_OBLASTI_5 = (
+    "swaply/middleware.py",
+    "accounts/views/photo_reports.py",
+    "accounts/views/feed_reports.py",
+)
 SUBORY_OBLASTI = (
     SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
 )
@@ -301,13 +306,25 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 1 kód a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé písmená,
-        číslice a podčiarkovníky."""
+        """Oblasti majú 47, 42, 22, 32 a 8 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
+        písmená, číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 42)
         self.assertEqual(len(self.kody_3), 22)
         self.assertEqual(len(self.kody_4), 32)
-        self.assertEqual(set(self.kody_5), {"server_error"})
+        self.assertEqual(
+            set(self.kody_5),
+            {
+                "server_error",
+                "report_reason_required",
+                "report_reason_too_long",
+                "report_description_too_long",
+                "photo_report_duplicate",
+                "photo_report_own",
+                "photo_report_not_found",
+                "feed_post_report_duplicate",
+            },
+        )
         self.assertEqual(
             set(self.kody_5) & (set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)), set()
         )
