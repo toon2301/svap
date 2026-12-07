@@ -31,6 +31,7 @@ import {
   updateFeedPostComment,
   type FeedPostComment,
 } from '@/lib/feedApi';
+import { feedServerErrorMessage } from './feedServerErrorMessage';
 
 type UseFeedCommentMutationsOptions = {
   postId: number;
@@ -99,10 +100,10 @@ export function useFeedCommentMutations({
       onCountChange?.(1);
     } catch (err) {
       if (!handleFeedPostErrorIfGone(err, postId, t)) {
-        const message =
-          (err as { response?: { data?: { error?: string } } })?.response?.data
-            ?.error || t('feed.commentCreateError', 'Komentár sa nepodarilo pridať.');
-        toast.error(message);
+        // Preklad podľa `error_code` v jazyku rozhrania, inak text zo servera, inak záložný text (nález 385, 5B).
+        toast.error(
+          feedServerErrorMessage(err, t('feed.commentCreateError', 'Komentár sa nepodarilo pridať.')),
+        );
       }
     } finally {
       setSubmitting(false);
@@ -133,11 +134,9 @@ export function useFeedCommentMutations({
     } catch (err) {
       // Príspevok mohol medzitým zmiznúť (nález 342): po 404, 403 a 410 sa najprv overí dopytom na detail.
       if (!(await handleCommentActionErrorIfPostGone(err, postId, t))) {
-        const message =
-          (err as { response?: { data?: { error?: string } } })?.response?.data
-            ?.error ||
-          t('feed.commentUpdateError', 'Komentár sa nepodarilo upraviť.');
-        toast.error(message);
+        toast.error(
+          feedServerErrorMessage(err, t('feed.commentUpdateError', 'Komentár sa nepodarilo upraviť.')),
+        );
       }
     } finally {
       setEditSubmitting(false);
@@ -176,10 +175,9 @@ export function useFeedCommentMutations({
     } catch (err) {
       // Príspevok mohol medzitým zmiznúť (nález 342): po 404, 403 a 410 sa najprv overí dopytom na detail.
       if (!(await handleCommentActionErrorIfPostGone(err, postId, t))) {
-        const message =
-          (err as { response?: { data?: { error?: string } } })?.response?.data
-            ?.error || t('feed.replyCreateError', 'Odpoveď sa nepodarilo pridať.');
-        toast.error(message);
+        toast.error(
+          feedServerErrorMessage(err, t('feed.replyCreateError', 'Odpoveď sa nepodarilo pridať.')),
+        );
       }
     } finally {
       setReplySubmitting(false);
