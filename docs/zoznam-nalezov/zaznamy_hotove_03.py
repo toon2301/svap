@@ -122,7 +122,7 @@ DONE_SINCE_ZAZNAMY = [
               '`support/page-activity-format.ts`, ktorý pomenúva `profile-edit-save`; žiadny E2E test tieto prepínače neprepína).'
               ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'
               ' RUČNÝ TEST MAJITEĽA (6. 12. 2026): prešiel. Majiteľ: všetky manuálne testy K75 prešli bez nových nálezov.'),
-    dict(n=414, vetva='K75', pr='#359', zlucene=True, rucny_test='caka',
+    dict(n=414, vetva='K75', pr='#359', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K75, PR #359; commit `22ed3ec7`; kód v PR napísal kolega, nález zapísal agent v K76 až po oprave). HLÁSENIE: v '
               'zozname ho nikto nezapísal a commit má len jednoriadkovú správu, preto je opis rekonštrukciou z kódu a testu (nie '
               'vlastnou skúškou v prehliadači): firemný účet nemohol vymazať kontaktný e-mail. Ak firma zmazala adresu (okno '
@@ -145,8 +145,9 @@ DONE_SINCE_ZAZNAMY = [
               'sa niektoré z nich dá cez „Uložiť“ vymazať inou cestou (okno ukladá samo), alebo sa po vymazaní vráti stará hodnota, '
               'som nezisťoval. Súvisí: 413 (rovnaký PR), 408 (`last_name` je výnimka z rovnakého pravidla). Dopad na E2E: žiadny (6. '
               '12. 2026: v `frontend/e2e/**` nie je `contact_email`).'
-              ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'),
-    dict(n=410, vetva='K76', pr='#360', zlucene=True, rucny_test='prešiel',
+              ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'
+              ' RUČNÝ TEST MAJITEĽA (7. 12. 2026): prešiel. Prešiel na počítači aj na mobile (správa majiteľa, 7. 12. 2026).'),
+    dict(n=410, vetva='K76', pr='#360', zlucene=True,
          text='HOTOVÉ (K76, PR čaká na otvorenie; commit `9739e889`; čaká na zlúčenie). HLÁSENIE: agent pri mapovaní nálezu 409 (K75, '
               '5. 12. 2026), mimo rozsahu K75. PRÍČINA: `backend/accounts/services/password_reset_email.py` (`_html_body`) vkladal '
               'meno používateľa (`greeting_name = user.first_name or "používateľ"`) priamo do HTML tela (`<p>Ahoj '
@@ -172,8 +173,8 @@ DONE_SINCE_ZAZNAMY = [
               'nie je súčasťou opravy (R109). Súvisí: 409, 391 (oblasť registrácie a e-mailov). Dopad na E2E: žiadny (6. 12. 2026: '
               '`frontend/e2e/**` neobsahuje e-mail na reset hesla ani jeho obsah).'
               ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
-              ' RUČNÝ TEST MAJITEĽA (7. 12. 2026): prešiel. Krok 25 manuálu po dávke K76 prešiel podľa správy majiteľa (7. 12. 2026) bez nových nálezov.'),
-    dict(n=411, vetva='K76', pr='#360', zlucene=True, rucny_test='prešiel',
+              ' RUČNÝ TEST NEVYKONANÝ (správa majiteľa, 7. 12. 2026): nález sa nedá bežne vyvolať, preto ho majiteľ ručne netestoval a ručný test sa nevyžaduje; overenie ostáva také, ako je opísané vyššie (automatické testy a kontrola kódu).'),
+    dict(n=411, vetva='K76', pr='#360', zlucene=True,
          text='HOTOVÉ (K76, PR čaká na otvorenie; commity `1f815cb0` (oprava textov) a `735716d6` (stráž proti návratu a oprava '
               'aserácie); čaká na zlúčenie). HLÁSENIE: agent pri mapovaní 5. oblasti nálezu 385 (K75, 5. 12. 2026). PRÍČINA: '
               '`backend/accounts/views/dashboard_views/favorites.py` mal v zdrojovom súbore (nie len vo výpise) dvojito zakódovaný '
@@ -214,8 +215,8 @@ DONE_SINCE_ZAZNAMY = [
               'obľúbených; 411 musel byť hotový pred ňou). Dopad na E2E: žiadny (6. 12. 2026: `frontend/e2e/**` neobsahuje pokazené '
               'texty ani texty chýb obľúbených; E2E len číta zoznam `GET /api/auth/dashboard/favorites/`, ktorého odpoveď sa nemení).'
               ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
-              ' RUČNÝ TEST MAJITEĽA (7. 12. 2026): prešiel. Krok 25 manuálu po dávke K76 prešiel podľa správy majiteľa (7. 12. 2026) bez nových nálezov.'),
-    dict(n=412, vetva='K76', pr='#360', zlucene=True, rucny_test='prešiel',
+              ' RUČNÝ TEST NEVYKONANÝ (správa majiteľa, 7. 12. 2026): nález sa nedá bežne vyvolať, preto ho majiteľ ručne netestoval a ručný test sa nevyžaduje; overenie ostáva také, ako je opísané vyššie (automatické testy a kontrola kódu).'),
+    dict(n=412, vetva='K76', pr='#360', zlucene=True,
          text='HOTOVÉ (K76, PR čaká na otvorenie; commity `6dab044a` (frontend) a `330d1cfd` (server a katalógy); čaká na zlúčenie). '
               'HLÁSENIE: agent pri mapovaní 5. oblasti nálezu 385 (K75, 5. 12. 2026), overené skúšobným testom `getApiErrorMessage` v '
               'kópii: pri odpovedi servera bez použiteľného textu (502 alebo 504 z brány s HTML či prázdnym telom, 403 z ochrany CSRF '
@@ -260,7 +261,7 @@ DONE_SINCE_ZAZNAMY = [
               '5J), 390 (okno odpovede vlastníka, podobný problém), 176. Dopad na E2E: žiadny (6. 12. 2026: `frontend/e2e/**` '
               'neobsahuje „Request failed“ ani „Internal server error“ ani `server_error`).'
               ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
-              ' RUČNÝ TEST MAJITEĽA (7. 12. 2026): prešiel. Krok 25 manuálu po dávke K76 prešiel podľa správy majiteľa (7. 12. 2026) bez nových nálezov.'),
+              ' RUČNÝ TEST NEVYKONANÝ (správa majiteľa, 7. 12. 2026): nález sa nedá bežne vyvolať, preto ho majiteľ ručne netestoval a ručný test sa nevyžaduje; overenie ostáva také, ako je opísané vyššie (automatické testy a kontrola kódu).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
