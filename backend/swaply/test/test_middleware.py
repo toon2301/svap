@@ -249,6 +249,7 @@ def test_security_headers_added():
 
 @patch("swaply.middleware.capture_reportable_exception")
 def test_global_error_handling_returns_json_for_api(mock_capture):
+    """Overí zaznamenanie výnimky a odpoveď API so stavom 500 a slovenskou správou vo formáte JSON."""
     rf = RequestFactory()
     request = rf.get("/api/test")
     exc = RuntimeError("boom")

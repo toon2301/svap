@@ -89,6 +89,7 @@ def _favorite_users_queryset(owner):
 
 
 def _favorite_user_not_found():
+    """Vráti odpoveď 404 so slovenskou správou o nenájdenom používateľovi."""
     return Response(
         {"error": "Používateľ nebol nájdený."},
         status=status.HTTP_404_NOT_FOUND,

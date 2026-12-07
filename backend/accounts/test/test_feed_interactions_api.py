@@ -348,6 +348,7 @@ class FeedPostReportApiTests(APITestCase):
         self.assertFalse(report.is_resolved)
 
     def test_duplicate_report_returns_friendly_400(self):
+        """Overí, že opakované nahlásenie príspevku vráti zrozumiteľnú chybu 400 a nevytvorí druhé hlásenie."""
         FeedPostReport.objects.create(
             post=self.post, reported_by=self.reporter, reason="spam"
         )

@@ -38,6 +38,7 @@ class OblubeniChybovyTextTests(APITestCase):
         self.url = reverse("accounts:dashboard_favorites")
 
     def tearDown(self):
+        """Po každom teste vyčistí vyrovnávaciu pamäť, aby jej obsah neovplyvnil ďalší test."""
         cache.clear()
 
     @staticmethod
