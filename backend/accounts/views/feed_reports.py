@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 def _report_duplicate_response() -> Response:
+    """Vráti chybu pre opakované nahlásenie toho istého príspevku používateľom."""
     return error_response(
         "Tento príspevok si už nahlásil.",
         "feed_post_report_duplicate",

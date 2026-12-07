@@ -85,7 +85,7 @@ VYNIMKY = {
 
 def pokazene_riadky(text):
     """Čísla riadkov (od 1), ktoré obsahujú pokazený znak."""
-    return [cislo for cislo, riadok in enumerate(text.splitlines(), 1) if POKAZENE_ZNAKY.search(riadok)]
+    return [cislo for cislo, riadok in enumerate(text.split("\n"), 1) if POKAZENE_ZNAKY.search(riadok)]
 
 
 def zdrojove_subory_backendu():
@@ -193,6 +193,11 @@ class VzorPokazenychZnakovTests(SimpleTestCase):
             for nazov, pokazit in (("cp1252", _pokaz_ako_cp1252), ("latin-1", _pokaz_ako_latin1)):
                 with self.subTest(pismeno=pismeno, pokazenie=nazov):
                     self.assertTrue(POKAZENE_ZNAKY.search(f"x {pokazit(pismeno)} y"))
+
+    def test_poskodene_polske_slovo_zostane_na_povodnom_riadku(self):
+        """Latin-1 pokazenie slova „są“ nesmie rozdeliť riadok ani posunúť čísla ďalších nálezov."""
+        pokazene = _pokaz_ako_latin1("są")
+        self.assertEqual(pokazene_riadky(f"są\n{pokazene}\nsą\n{pokazene}"), [2, 4])
 
     def test_pokazena_typografia_je_nahlasena(self):
         """Pomlčky, úvodzovky a výpustka pokazené ako cp1252 aj ako latin-1 vzor nájde."""

@@ -122,7 +122,7 @@ DONE_SINCE_ZAZNAMY = [
               '`support/page-activity-format.ts`, ktorý pomenúva `profile-edit-save`; žiadny E2E test tieto prepínače neprepína).'
               ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'
               ' RUČNÝ TEST MAJITEĽA (6. 12. 2026): prešiel. Majiteľ: všetky manuálne testy K75 prešli bez nových nálezov.'),
-    dict(n=414, vetva='K75', pr='#359', zlucene=True,
+    dict(n=414, vetva='K75', pr='#359', zlucene=True, rucny_test='caka',
          text='HOTOVÉ (K75, PR #359; commit `22ed3ec7`; kód v PR napísal kolega, nález zapísal agent v K76 až po oprave). HLÁSENIE: v '
               'zozname ho nikto nezapísal a commit má len jednoriadkovú správu, preto je opis rekonštrukciou z kódu a testu (nie '
               'vlastnou skúškou v prehliadači): firemný účet nemohol vymazať kontaktný e-mail. Ak firma zmazala adresu (okno '

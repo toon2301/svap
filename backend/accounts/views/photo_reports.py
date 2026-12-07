@@ -23,6 +23,7 @@ MAX_DESCRIPTION_LENGTH = 2000
 
 
 def _validate_report_payload(request):
+    """Overí dôvod a popis nahlásenia a vráti ich upravené hodnoty alebo chybovú odpoveď."""
     reason = request.data.get("reason")
     if reason is None or (isinstance(reason, str) and not reason.strip()):
         return None, None, error_response(
@@ -59,6 +60,7 @@ def _validate_report_payload(request):
 
 
 def _duplicate_response():
+    """Vráti chybu pre opakované nahlásenie tej istej fotky používateľom."""
     return error_response(
         "Túto fotku si už nahlásil.",
         "photo_report_duplicate",
@@ -67,6 +69,7 @@ def _duplicate_response():
 
 
 def _photo_not_found():
+    """Vráti chybu 404 pre nedostupnú fotku."""
     return error_response(
         "Fotka nebola nájdená.",
         "photo_report_not_found",
@@ -75,6 +78,7 @@ def _photo_not_found():
 
 
 def _own_photo_response():
+    """Odmietne nahlásenie vlastnej fotky odpoveďou 403."""
     return error_response(
         "Nemôžeš nahlásiť vlastnú fotku.",
         "photo_report_own",
