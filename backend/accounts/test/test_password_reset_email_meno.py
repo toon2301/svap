@@ -29,22 +29,26 @@ class _Rozbor(HTMLParser):
     """Zaznamená začiatočné značky v poradí, v akom sa v tele správy vyskytujú, a ich atribúty."""
 
     def __init__(self):
+        """Pripraví zoznamy značiek, cieľov odkazov a textov pre rozbor jednej správy."""
         super().__init__(convert_charrefs=True)
         self.znacky = []
         self.odkazy = []
         self.texty = []
 
     def handle_starttag(self, tag, attrs):
+        """Zaznamená otváraciu značku a pri odkaze aj hodnotu atribútu href."""
         self.znacky.append(tag)
         if tag == "a":
             self.odkazy.append(dict(attrs).get("href"))
 
     def handle_data(self, data):
+        """Uloží neprázdny úsek textu so zjednotenými medzerami."""
         if data.strip():
             self.texty.append(" ".join(data.split()))
 
 
 def _rozober(telo: str) -> _Rozbor:
+    """Spracuje celé HTML telo a vráti rozbor jeho značiek, odkazov a textov."""
     rozbor = _Rozbor()
     rozbor.feed(telo)
     rozbor.close()
@@ -70,6 +74,7 @@ class ResetEmailMenoTests(TestCase):
 
     @staticmethod
     def _html_telo(sprava) -> str:
+        """Vráti HTML telo z prvej alternatívy testovacej e-mailovej správy."""
         return sprava.alternatives[0][0]
 
     def test_znacka_v_mene_sa_v_html_tele_ukaze_ako_text(self):
