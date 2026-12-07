@@ -249,6 +249,7 @@ def test_security_headers_added():
 
 @patch("swaply.middleware.capture_reportable_exception")
 def test_global_error_handling_returns_json_for_api(mock_capture):
+    """Overí zaznamenanie výnimky a odpoveď API so stavom 500 a slovenskou správou vo formáte JSON."""
     rf = RequestFactory()
     request = rf.get("/api/test")
     exc = RuntimeError("boom")
@@ -260,7 +261,8 @@ def test_global_error_handling_returns_json_for_api(mock_capture):
     resp = mw.process_exception(request, exc)
     mock_capture.assert_called_once_with(exc, request)
     assert resp.status_code == 500
-    assert "Internal server error" in resp.content.decode("utf-8")
+    # JsonResponse zapisuje diakritiku ako \uXXXX, preto sa telo číta ako JSON (nález 412: text je po slovensky).
+    assert json.loads(resp.content)["error"] == "Došlo k neočakávanej chybe. Skúste to znovu neskôr."
 
 
 @override_settings(CSRF_ENFORCE_API=False)

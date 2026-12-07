@@ -14,6 +14,7 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import error_response
 from ..models import (
     FeedPostReport,
 )
@@ -24,9 +25,11 @@ logger = logging.getLogger(__name__)
 
 
 def _report_duplicate_response() -> Response:
-    return Response(
-        {"error": "Tento prispevok si uz nahlasil."},
-        status=status.HTTP_400_BAD_REQUEST,
+    """Vráti chybu pre opakované nahlásenie toho istého príspevku používateľom."""
+    return error_response(
+        "Tento príspevok si už nahlásil.",
+        "feed_post_report_duplicate",
+        status.HTTP_400_BAD_REQUEST,
     )
 
 
@@ -39,9 +42,9 @@ def feed_post_report_view(request, post_id: int):
     if post is None:
         return _post_not_found()
 
-    reason, description, error_response = _validate_report_payload(request)
-    if error_response is not None:
-        return error_response
+    reason, description, validation_error = _validate_report_payload(request)
+    if validation_error is not None:
+        return validation_error
 
     if FeedPostReport.objects.filter(post=post, reported_by=request.user).exists():
         return _report_duplicate_response()

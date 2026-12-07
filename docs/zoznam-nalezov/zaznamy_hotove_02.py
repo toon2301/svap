@@ -182,7 +182,7 @@ DONE_SINCE_ZAZNAMY = [
               'nie je test, ktorý by overoval hlášky polí Web, LinkedIn alebo Kontaktný email).'
               ' ZLÚČENÉ (PR #358, 4. 12. 2026 o 08:18 UTC, merge `931e5b74`).'
               ' RUČNÝ TEST MAJITEĽA (4. 12. 2026): prešiel. Podľa správy majiteľa prešli všetky kroky okrem jedného rozdielu: meno s priezviskom z jedného písmena (napríklad „Jana B“) sa podľa majiteľa na počítači povolilo a na mobile odmietlo; je to nový nález 408 (schválené riešenie v R105, oprava v K75), nie chyba opráv 403, 400 a 404. Samotné jednoznakové meno „A“ ostalo odmietnuté. Samostatná kontrola dĺžky názvu firmy sa ručne netestovala (kryjú ju testy; ručne sa preverí v kroku manuálu po K75).'),
-    dict(n=408, vetva='K75', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=408, vetva='K75', pr='#359', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K75, PR čaká na otvorenie; commity `e5ad9c7c` (server) a `fcd90286` (frontend), nasadiť sa majú spolu; čaká na '
               'zlúčenie a ručný test). HLÁSENIE: ručný test K74 (majiteľ, 4. 12. 2026): meno s priezviskom z jedného písmena '
               '(napríklad „Jana B“) sa podľa majiteľa na počítači povolilo a na mobile odmietlo toastom o dvoch znakoch. ROZHODNUTIE: '
@@ -237,8 +237,10 @@ DONE_SINCE_ZAZNAMY = [
               'ju preverí krok 24 manuálu po K75). NAHLÁSENÉ, NEOPRAVENÉ: registrácia dĺžku mena nekontroluje (celé meno ide do '
               '`first_name`, `useRegisterForm.ts`); hláška `name_too_short` ostala „Meno musí mať aspoň 2 znaky“ (po zmene ju vyvolá '
               'už len meno). Súvisí: 403, 404, 409. Dopad na E2E: žiadny (5. 12. 2026: `frontend/e2e/**` bez výskytu '
-              '`name_too_short`, `name_invalid_characters`, „aspoň 2 znaky“, `first_name` ani `last_name`).'),
-    dict(n=409, vetva='K75', pr=None, zlucene=False, rucny_test='caka',
+              '`name_too_short`, `name_invalid_characters`, „aspoň 2 znaky“, `first_name` ani `last_name`).'
+              ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'
+              ' RUČNÝ TEST MAJITEĽA (6. 12. 2026): prešiel. Majiteľ: všetky manuálne testy K75 prešli bez nových nálezov.'),
+    dict(n=409, vetva='K75', pr='#359', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K75, PR čaká na otvorenie; commit `e17c294e`; čaká na zlúčenie a ručný test). HLÁSENIE: agent pri mapovaní '
               'nálezu 408 (K75, 4. 12. 2026), hľadanie rovnakého vzoru (R103 bod 5): server odmietal meno a priezvisko so znakmi mimo '
               'zoznamu `a` až `z`, číslice, medzera, pomlčka a písmená `áčďéěíĺľňóôŕšťúýž` s veľkými tvarmi (napríklad ä, ř, ů, ł, ő, '
@@ -317,8 +319,10 @@ DONE_SINCE_ZAZNAMY = [
               'jednoznakový názov (`profile_validation_mixin.py`, `validate_company_name_length`), takže sa ho 409 netýka (čítanie '
               'kódu); (e) e-mail na reset hesla vkladá meno do HTML bez escapovania: nález 410 (týmito znakmi sa nezhoršuje, `<`, '
               '`>`, `&` a `"` ostávajú zakázané). Súvisí: 408, 403, 410. Dopad na E2E: žiadny (5. 12. 2026: `frontend/e2e/**` bez '
-              'textov a kódov hlášok mena).'),
-    dict(n=405, vetva='K75', pr=None, zlucene=False, rucny_test='caka',
+              'textov a kódov hlášok mena).'
+              ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'
+              ' RUČNÝ TEST MAJITEĽA (6. 12. 2026): prešiel. Majiteľ: všetky manuálne testy K75 prešli bez nových nálezov.'),
+    dict(n=405, vetva='K75', pr='#359', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K75, PR čaká na otvorenie; commit `da7d44ed`; čaká na zlúčenie a ručný test). HLÁSENIE: audit K72 a K73 '
               '(agent, K74, 3. 12. 2026) v Chromiu, mobilné zobrazenie 390 × 844 s dotykom: oznámenie (toast) sa na mobile zobrazuje '
               'cez celú šírku hore, 12 px pod hornou hranou, a na 3 až 5 sekúnd prekrýva hlavičku okien na celú obrazovku vrátane '
@@ -353,7 +357,9 @@ DONE_SINCE_ZAZNAMY = [
               '380 px) zakryť pravý horný roh okna s tlačidlom ×; nemerané a nemení sa (R104 sa týka mobilu). Trvanie oznámení sa '
               'nemenilo (4 s základné, 3 s úspech, 5 s chyba). Súvisí: 403, 400. Dopad na E2E: žiadny (5. 12. 2026: `frontend/e2e/**` '
               'oznámenia nepoužíva; zhody `pointer-events-none` v `e2e/support/search-mobile-cards.ts` sú trieda karty vyhľadávania a '
-              '`[role="status"]` v `e2e/search-cache-revalidation.spec.ts` je ukazovateľ obnovy vyhľadávania, nie oznámenie).'),
+              '`[role="status"]` v `e2e/search-cache-revalidation.spec.ts` je ukazovateľ obnovy vyhľadávania, nie oznámenie).'
+              ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'
+              ' RUČNÝ TEST MAJITEĽA (6. 12. 2026): prešiel. Majiteľ: všetky manuálne testy K75 prešli bez nových nálezov.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

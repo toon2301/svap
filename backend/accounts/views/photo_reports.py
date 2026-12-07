@@ -9,6 +9,7 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..api_errors import error_response
 from ..models import OfferedSkillImage, PhotoReport
 from ..services.report_validation import (
     description_required_response,
@@ -22,18 +23,21 @@ MAX_DESCRIPTION_LENGTH = 2000
 
 
 def _validate_report_payload(request):
+    """Overí dôvod a popis nahlásenia a vráti ich upravené hodnoty alebo chybovú odpoveď."""
     reason = request.data.get("reason")
     if reason is None or (isinstance(reason, str) and not reason.strip()):
-        return None, None, Response(
-            {"error": "Pole reason je povinne a nesmie byt prazdne."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return None, None, error_response(
+            "Dôvod je povinný a nesmie byť prázdny.",
+            "report_reason_required",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     reason = reason.strip() if isinstance(reason, str) else str(reason).strip()
     if len(reason) > MAX_REASON_LENGTH:
-        return None, None, Response(
-            {"error": "Dovod moze mat maximalne 100 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return None, None, error_response(
+            "Dôvod môže mať maximálne 100 znakov.",
+            "report_reason_too_long",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     description = request.data.get("description", "")
@@ -43,9 +47,10 @@ def _validate_report_payload(request):
         description.strip() if isinstance(description, str) else str(description).strip()
     )
     if len(description) > MAX_DESCRIPTION_LENGTH:
-        return None, None, Response(
-            {"error": "Popis moze mat maximalne 2000 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return None, None, error_response(
+            "Popis môže mať maximálne 2000 znakov.",
+            "report_description_too_long",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     if requires_description(reason) and not description:
@@ -55,9 +60,29 @@ def _validate_report_payload(request):
 
 
 def _duplicate_response():
-    return Response(
-        {"error": "Tuto fotku si uz nahlasil."},
-        status=status.HTTP_400_BAD_REQUEST,
+    """Vráti chybu pre opakované nahlásenie tej istej fotky používateľom."""
+    return error_response(
+        "Túto fotku si už nahlásil.",
+        "photo_report_duplicate",
+        status.HTTP_400_BAD_REQUEST,
+    )
+
+
+def _photo_not_found():
+    """Vráti chybu 404 pre nedostupnú fotku."""
+    return error_response(
+        "Fotka nebola nájdená.",
+        "photo_report_not_found",
+        status.HTTP_404_NOT_FOUND,
+    )
+
+
+def _own_photo_response():
+    """Odmietne nahlásenie vlastnej fotky odpoveďou 403."""
+    return error_response(
+        "Nemôžeš nahlásiť vlastnú fotku.",
+        "photo_report_own",
+        status.HTTP_403_FORBIDDEN,
     )
 
 
@@ -98,30 +123,21 @@ def offer_image_report_view(request, skill_id: int, image_id: int):
             .get(id=image_id, skill_id=skill_id)
         )
     except OfferedSkillImage.DoesNotExist:
-        return Response(
-            {"error": "Fotka nebola najdena."}, status=status.HTTP_404_NOT_FOUND
-        )
+        return _photo_not_found()
 
     offer = image.skill
     if offer.user_id == request.user.id:
-        return Response(
-            {"error": "Nahlasovanie vlastnej fotky nie je povolene."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
+        return _own_photo_response()
 
     if offer.is_hidden or not getattr(offer.user, "is_public", True):
-        return Response(
-            {"error": "Fotka nebola najdena."}, status=status.HTTP_404_NOT_FOUND
-        )
+        return _photo_not_found()
 
     if image.status == OfferedSkillImage.Status.REJECTED or not _offer_image_has_reportable_file(image):
-        return Response(
-            {"error": "Fotka nebola najdena."}, status=status.HTTP_404_NOT_FOUND
-        )
+        return _photo_not_found()
 
-    reason, description, error_response = _validate_report_payload(request)
-    if error_response is not None:
-        return error_response
+    reason, description, validation_error = _validate_report_payload(request)
+    if validation_error is not None:
+        return validation_error
 
     if PhotoReport.objects.filter(offer_image=image, reported_by=request.user).exists():
         return _duplicate_response()
@@ -152,30 +168,21 @@ def user_avatar_report_view(request, user_id: int):
             is_active=True,
         )
     except User.DoesNotExist:
-        return Response(
-            {"error": "Fotka nebola najdena."}, status=status.HTTP_404_NOT_FOUND
-        )
+        return _photo_not_found()
 
     if reported_user.id == request.user.id:
-        return Response(
-            {"error": "Nahlasovanie vlastnej fotky nie je povolene."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
+        return _own_photo_response()
 
     if not getattr(reported_user, "is_public", True):
-        return Response(
-            {"error": "Fotka nebola najdena."}, status=status.HTTP_404_NOT_FOUND
-        )
+        return _photo_not_found()
 
     avatar_name = getattr(getattr(reported_user, "avatar", None), "name", "") or ""
     if not avatar_name:
-        return Response(
-            {"error": "Fotka nebola najdena."}, status=status.HTTP_404_NOT_FOUND
-        )
+        return _photo_not_found()
 
-    reason, description, error_response = _validate_report_payload(request)
-    if error_response is not None:
-        return error_response
+    reason, description, validation_error = _validate_report_payload(request)
+    if validation_error is not None:
+        return validation_error
 
     if PhotoReport.objects.filter(
         reported_user=reported_user,

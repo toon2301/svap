@@ -4,8 +4,11 @@
  * Backend používa jednotný tvar (Shape V+): `data.error` je vždy ľudský string.
  * Pre spätnú kompatibilitu zachovávame fallback reťazec:
  *   data.error → data.detail → data.message → chyba poľa žiadosti → error.message → fallback
+ * `error.message` sa použije len pri chybe BEZ odpovede servera (obyčajná `Error` s vlastným textom z kódu).
  * Chyba axiosu bez odpovede servera (offline, výpadok, časový limit) nesie len anglickú technickú hlášku
- * („Network Error“), preto sa pri nej vždy vráti fallback (nález 306).
+ * („Network Error“), preto sa pri nej vždy vráti fallback (nález 306). Chyba S odpoveďou servera, ktorá nenesie
+ * použiteľný text (502 či 504 z brány, 403 z ochrany CSRF), má `error.message` rovnako anglickú („Request failed
+ * with status code 502“), preto sa fallback vráti aj pri nej (nález 412).
  *
  * Ak server k textu `error` pošle aj kód `error_code` a pre kód je preklad v jazyku rozhrania, zobrazí sa preklad
  * (nález 385, `translateApiErrorCode`), pri texte s číslom so zástupnými znakmi z `error_params`; inak text zo servera
@@ -52,19 +55,20 @@ function firstNonEmptyString(...values: unknown[]): string | undefined {
 
 /**
  * Text chyby API pre používateľa. Chyba axiosu bez odpovede servera (offline, výpadok, časový limit) vráti `fallback`,
- * nie anglickú hlášku knižnice; inak platí poradie z hlavičky súboru.
+ * nie anglickú hlášku knižnice; rovnako chyba s odpoveďou servera bez použiteľného textu; inak platí poradie z
+ * hlavičky súboru.
  */
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (isAxiosErrorWithoutResponse(error)) return fallback;
-  const data = (error as ApiErrorLike)?.response?.data;
+  const candidate = error as ApiErrorLike | null | undefined;
+  const data = candidate?.response?.data;
   const serverText = firstNonEmptyString(data?.error);
   if (serverText !== undefined) return translateApiErrorCode(data?.error_code, data?.error_params) ?? serverText;
-  return (
-    firstNonEmptyString(data?.detail, data?.message) ??
-    firstFieldMessage(data, REQUEST_FIELDS) ??
-    firstNonEmptyString((error as ApiErrorLike)?.message) ??
-    fallback
-  );
+  const otherText = firstNonEmptyString(data?.detail, data?.message) ?? firstFieldMessage(data, REQUEST_FIELDS);
+  if (otherText !== undefined) return otherText;
+  // Server odpovedal, ale bez použiteľného textu: `error.message` je technická anglická veta knižnice (nález 412).
+  if (candidate?.response) return fallback;
+  return firstNonEmptyString(candidate?.message) ?? fallback;
 }
 
 const REQUEST_FIELDS = [

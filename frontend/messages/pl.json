@@ -4936,6 +4936,14 @@
     "no_access_token": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie.",
     "user_info_failed": "Nie udało się pobrać danych z Twojego konta Google. Spróbuj ponownie.",
     "no_email": "Nie udało się uzyskać adresu e-mail z Twojego konta Google, dlatego nie można dokończyć logowania. Spróbuj użyć innego konta Google.",
-    "oauth_failed": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie."
+    "oauth_failed": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie.",
+    "server_error": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie później.",
+    "report_reason_required": "Powód jest wymagany i nie może być pusty.",
+    "report_reason_too_long": "Powód może mieć maksymalnie 100 znaków.",
+    "report_description_too_long": "Opis może mieć maksymalnie 2000 znaków.",
+    "photo_report_duplicate": "To zdjęcie zostało już przez Ciebie zgłoszone.",
+    "photo_report_own": "Nie możesz zgłosić własnego zdjęcia.",
+    "photo_report_not_found": "Nie znaleziono zdjęcia.",
+    "feed_post_report_duplicate": "Ten post został już przez Ciebie zgłoszony."
   }
 }

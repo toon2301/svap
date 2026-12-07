@@ -4936,6 +4936,14 @@
     "no_access_token": "Přihlášení přes Google se nepodařilo dokončit. Zkuste to prosím znovu.",
     "user_info_failed": "Z vašeho účtu Google se nepodařilo načíst údaje. Zkuste to prosím znovu.",
     "no_email": "Z vašeho účtu Google se nepodařilo získat emailovou adresu, proto přihlášení nelze dokončit. Zkuste jiný účet Google.",
-    "oauth_failed": "Přihlášení přes Google se nepodařilo dokončit. Zkuste to prosím znovu."
+    "oauth_failed": "Přihlášení přes Google se nepodařilo dokončit. Zkuste to prosím znovu.",
+    "server_error": "Došlo k neočekávané chybě. Zkuste to znovu později.",
+    "report_reason_required": "Důvod je povinný a nesmí být prázdný.",
+    "report_reason_too_long": "Důvod může mít maximálně 100 znaků.",
+    "report_description_too_long": "Popis může mít maximálně 2000 znaků.",
+    "photo_report_duplicate": "Tuto fotku jsi už nahlásil(a).",
+    "photo_report_own": "Nemůžeš nahlásit vlastní fotku.",
+    "photo_report_not_found": "Fotka nebyla nalezena.",
+    "feed_post_report_duplicate": "Tento příspěvek jsi už nahlásil(a)."
   }
 }

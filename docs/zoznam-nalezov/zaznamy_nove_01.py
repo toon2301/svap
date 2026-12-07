@@ -177,13 +177,17 @@ NEW_ITEMS_ZAZNAMY = [
               'Sken našiel 296 miest s textom chyby, z toho 179 mimo 1. až 4. oblasti. Veľa textov používateľ NIKDY neuvidí (časti '
               'D): tie nedostanú kód a v K81 sa zapíšu ako výnimky s dôvodom. Nové nálezy z mapovania: 410 (e-mail na reset hesla '
               'bez `html.escape`), 411 (pokazené znaky obľúbených) a 412 (500, 502 a 504 ukážu anglickú vetu). STAV 5. OBLASTI (k '
-              '5. 12. 2026, K75): 5A čaká (K76). 5B čaká (K77). 5C D (výnimka v K81). 5D čaká (K79; najprv otázka o výnimke z '
-              'pravidla 500 riadkov). 5E čaká (K78; po nálezu 411). 5F D (K81). 5G čaká (K80). 5H len `push_preferences_view` '
-              '(K80), zvyšok D. 5I D (K81). 5J: nález 412 v K76, zvyšok v K80. 5K D (K81). 5L čaká na otázku majiteľa (K81). 5M '
-              'čaká na R12. 5N rozhodne agent (K81). K76 = 412, 411 a 5A (nález 410 je vo fronte skôr a má vlastnú otázku pre '
-              'majiteľa). KONIEC STAVU 5. OBLASTI. PRAVIDLÁ: 385 sa nezatvára, kým nie sú hotové všetky časti (zatvorenie sa pýta '
+              '6. 12. 2026, K76): 5A HOTOVÉ (K76: 7 nových kódov nahlasovania fotiek a príspevkov, katalóg 152 → 159 kľúčov; '
+              'úspešné hlásenia 201 bez diakritiky ostávajú ako výnimka s dôvodom v K81, frontend ich nezobrazuje; postup a '
+              'overenie sú v `karty/K76_oprava_412_411_410_a_5A.md`). 5B čaká (K77; text „Prispevok nebol najdeny.“ pri nahlásení '
+              'zmazaného príspevku je potvrdený v prehliadači). 5C D (výnimka v K81). 5D čaká (K79; najprv otázka o výnimke z '
+              'pravidla 500 riadkov). 5E čaká (K78; nález 411 je hotový v K76; veta o nepodporovanom type v `favorites.py` má '
+              'gramatickú chybu). 5F D (K81). 5G čaká (K80). 5H len '
+              '`push_preferences_view` (K80), zvyšok D. 5I D (K81). 5J: nález 412 je hotový v K76, zvyšok v K80. 5K D (K81). 5L čaká '
+              'na otázku majiteľa (K81). 5M čaká na R12. 5N rozhodne agent (K81). K76 = 412, 411, 5A a 410 (všetko hotové). '
+              'KONIEC STAVU 5. OBLASTI. PRAVIDLÁ: 385 sa nezatvára, kým nie sú hotové všetky časti (zatvorenie sa pýta '
               'vždy). Pred každou časťou prečítaj kapitoly 1 až 4 podkladov a danú časť, potom `zapis.py stav`; dosiahnuteľnosť v '
-              'podkladoch je odhad z kódu, nie z prehliadača. Poznámka má po K75 18 137 znakov (strop zápisu je 20 000): nepridávaj'
+              'podkladoch je odhad z kódu, nie z prehliadača. Poznámka má po K76 18 516 znakov (strop zápisu je 20 000): nepridávaj'
               ' doplnok, nahraď len vety medzi `STAV 5. OBLASTI` a `KONIEC STAVU 5. OBLASTI` a podrobnosti píš do karty dávky a do '
               'denníka (`zapis.py zmena`).',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
@@ -214,30 +218,4 @@ NEW_ITEMS_ZAZNAMY = [
               'Súvisí: 385 (K70: oblasť prihlásenia a registrácie; kódy chýb tohto koncového bodu sa pridajú tam bez zmeny '
               'správania). Odhad: nízky · S.',
          dec=None, src='agent, čítanie kódu pri práci na nálezoch 385 a 390 (K70, 1. 12. 2026)'),
-    dict(n=410, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='e-mail na reset hesla vkladá meno používateľa do HTML bez escapovania; registrácia cez API pustí značky v `first_name` '
-                'a e-mail ich pošle ako HTML',
-         what='Zistené pri mapovaní nálezu 409 (K75, 5. 12. 2026), mimo rozsahu K75. `accounts/services/password_reset_email.py:111` '
-              'berie `greeting_name = user.first_name or "používateľ"` a `_html_body` (r. 29 až 37) ho vkladá priamo do f-reťazca '
-              'HTML (`<p>Ahoj {greeting_name},</p>`) bez `html.escape`. Registrácia (`UserRegistrationSerializer` v '
-              '`accounts/auth_serializers.py`) nemá pri `first_name` žiadnu kontrolu znakov (`validate_username` ju zámerne nemá a '
-              '`first_name` nemá vlastný validátor; frontend ho posiela z napísaného mena, `useRegisterForm.ts:343`), takže volanie '
-              'API s `first_name` obsahujúcim značky ich uloží tak, ako prišli. `password_reset_request_view` '
-              '(`accounts/views/password_reset.py:68` až 101) pošle e-mail každému aktívnemu účtu s daným e-mailom, aj neoverenému '
-              '(kontroluje len `is_active`). Možný postup: niekto zaregistruje účet na cudziu e-mailovú adresu, na ktorej ešte nie je '
-              'účet, s `first_name` ako odkaz v HTML, požiada o reset hesla a adresát dostane skutočný e-mail od Svaply s cudzím '
-              'odkazom v pozdrave. Ostatné e-maily sú v poriadku: kontaktný formulár escapuje (`accounts/views/contact.py:31` '
-              '`html.escape`), overovací e-mail, e-mail o zmazaní účtu a upozornenie na hlásenie chyby sú len text bez HTML. DÔKAZ: '
-              'serverový skúšobný test v kópii 5. 12. 2026 (po behu zmazaný): registrácia cez `accounts:register` s `first_name` `<a '
-              'href="https://x.sk">klik</a>` vrátila 201, hodnota sa uložila bez zmeny, `_html_body(...)` ju obsahuje ako značku a '
-              'účet bol aktívny a neoverený. V skutočnom e-maile a v poštovom klientovi neskúšané (poštové programy HTML upravujú '
-              'rôzne).',
-         note='JASNÉ. Zaradenie PRED, dopad stredný (podvrhnutý odkaz v skutočnom e-maile od Svaply; vyžaduje priame volanie API a '
-              'cudziu e-mailovú adresu bez účtu). NÁVRH: v `_html_body` escapovať `greeting_name` cez `html.escape` pred vložením do '
-              'HTML; textová verzia (`_text_body`) sa nemení; test v novom súbore: meno so značkou a znakom `&` sa v HTML tele ukáže '
-              'ako text (`&lt;a href`), meno s apostrofom (napríklad O\'Brien) sa zobrazí správne a bez mena platí „používateľ“. '
-              'Otázka pre majiteľa až pri oprave (R93): má registrácia obmedziť znaky `first_name` (dnes zámerne nie, aby sa dali '
-              'použiť bežné mená)? Oprava escapovania ju nepotrebuje. Nález 409 do profilu pustí viac znakov, ale nie `<`, `>` ani '
-              '`&`, takže ho nezhoršuje. Súvisí: 409, 391 (oblasť registrácie a e-mailov). Odhad: nízky · S.',
-         dec=None, src='agent, mapovanie nálezu 409 (K75, 5. 12. 2026)'),
 ]
