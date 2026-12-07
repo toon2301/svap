@@ -146,7 +146,7 @@ DONE_SINCE_ZAZNAMY = [
               'som nezisťoval. Súvisí: 413 (rovnaký PR), 408 (`last_name` je výnimka z rovnakého pravidla). Dopad na E2E: žiadny (6. '
               '12. 2026: v `frontend/e2e/**` nie je `contact_email`).'
               ' ZLÚČENÉ (PR #359, 6. 12. 2026 o 11:51 UTC, merge `1cde08b8`).'),
-    dict(n=410, vetva='K76', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=410, vetva='K76', pr='#360', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K76, PR čaká na otvorenie; commit `9739e889`; čaká na zlúčenie). HLÁSENIE: agent pri mapovaní nálezu 409 (K75, '
               '5. 12. 2026), mimo rozsahu K75. PRÍČINA: `backend/accounts/services/password_reset_email.py` (`_html_body`) vkladal '
               'meno používateľa (`greeting_name = user.first_name or "používateľ"`) priamo do HTML tela (`<p>Ahoj '
@@ -170,8 +170,10 @@ DONE_SINCE_ZAZNAMY = [
               'HTML upravujú rôzne; test číta HTML ako prehliadač); skutočné odoslanie e-mailu. NECHANÉ: ostatné e-maily sú len text '
               'alebo už escapujú (kontaktný formulár, `accounts/views/contact.py`); obmedzenie znakov `first_name` pri registrácii '
               'nie je súčasťou opravy (R109). Súvisí: 409, 391 (oblasť registrácie a e-mailov). Dopad na E2E: žiadny (6. 12. 2026: '
-              '`frontend/e2e/**` neobsahuje e-mail na reset hesla ani jeho obsah).'),
-    dict(n=411, vetva='K76', pr=None, zlucene=False, rucny_test='caka',
+              '`frontend/e2e/**` neobsahuje e-mail na reset hesla ani jeho obsah).'
+              ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
+              ' RUČNÝ TEST MAJITEĽA (7. 12. 2026): prešiel. Krok 25 manuálu po dávke K76 prešiel podľa správy majiteľa (7. 12. 2026) bez nových nálezov.'),
+    dict(n=411, vetva='K76', pr='#360', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K76, PR čaká na otvorenie; commity `1f815cb0` (oprava textov) a `735716d6` (stráž proti návratu a oprava '
               'aserácie); čaká na zlúčenie). HLÁSENIE: agent pri mapovaní 5. oblasti nálezu 385 (K75, 5. 12. 2026). PRÍČINA: '
               '`backend/accounts/views/dashboard_views/favorites.py` mal v zdrojovom súbore (nie len vo výpise) dvojito zakódovaný '
@@ -210,8 +212,10 @@ DONE_SINCE_ZAZNAMY = [
               '`hooks/useDashboardRouteParams.ts`; gramatika vety „Podporované sú iba obľúbení používatelia.“ (nedosiahnuteľná vetva, '
               'znenie som nemenil); stráž neprehľadáva `frontend/src` (rozšírenie je možné). Súvisí: 385 (časť 5E, kódy chýb '
               'obľúbených; 411 musel byť hotový pred ňou). Dopad na E2E: žiadny (6. 12. 2026: `frontend/e2e/**` neobsahuje pokazené '
-              'texty ani texty chýb obľúbených; E2E len číta zoznam `GET /api/auth/dashboard/favorites/`, ktorého odpoveď sa nemení).'),
-    dict(n=412, vetva='K76', pr=None, zlucene=False, rucny_test='caka',
+              'texty ani texty chýb obľúbených; E2E len číta zoznam `GET /api/auth/dashboard/favorites/`, ktorého odpoveď sa nemení).'
+              ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
+              ' RUČNÝ TEST MAJITEĽA (7. 12. 2026): prešiel. Krok 25 manuálu po dávke K76 prešiel podľa správy majiteľa (7. 12. 2026) bez nových nálezov.'),
+    dict(n=412, vetva='K76', pr='#360', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K76, PR čaká na otvorenie; commity `6dab044a` (frontend) a `330d1cfd` (server a katalógy); čaká na zlúčenie). '
               'HLÁSENIE: agent pri mapovaní 5. oblasti nálezu 385 (K75, 5. 12. 2026), overené skúšobným testom `getApiErrorMessage` v '
               'kópii: pri odpovedi servera bez použiteľného textu (502 alebo 504 z brány s HTML či prázdnym telom, 403 z ochrany CSRF '
@@ -254,7 +258,9 @@ DONE_SINCE_ZAZNAMY = [
               'chybe pri spracovaní požiadavky“ a „Neplatné údaje“ bez `error_code` (časť 5J) a anglické texty `Response({"detail": '
               '…})` v `onboarding.py` (časť 5H); CSRF 403 ostáva obyčajným textom (nie je určený používateľovi). Súvisí: 385 (5H, '
               '5J), 390 (okno odpovede vlastníka, podobný problém), 176. Dopad na E2E: žiadny (6. 12. 2026: `frontend/e2e/**` '
-              'neobsahuje „Request failed“ ani „Internal server error“ ani `server_error`).'),
+              'neobsahuje „Request failed“ ani „Internal server error“ ani `server_error`).'
+              ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
+              ' RUČNÝ TEST MAJITEĽA (7. 12. 2026): prešiel. Krok 25 manuálu po dávke K76 prešiel podľa správy majiteľa (7. 12. 2026) bez nových nálezov.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
