@@ -125,24 +125,12 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='410', davka='e-mail na reset hesla',
-         co='E-mail na reset hesla: `html.escape` pri mene v HTML tele (`password_reset_email.py`) a test; malá oprava, jeden '
-            'súbor.',
-         preco='JASNÉ (dôkaz je skúšobný test 5. 12. 2026; rozsah K75 schválil majiteľ ako variant 1, preto až po ňom; otázka o '
-               'znakoch `first_name` pri registrácii sa kladie až pri oprave, R93).'),
-    dict(n='412', davka='anglické texty chýb',
-         co='Chyby servera bez použiteľného textu: pomocník `getApiErrorMessage` nesmie ukázať vetu axiosu a odpoveď 500 má dostať '
-            'kód `server_error` s prekladom v šiestich jazykoch.',
-         preco='JASNÉ (dôkaz je spustený skúšobný test 5. 12. 2026; plán, testy a pasce sú v nálezu).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '
                'zdieľanie ponuky s textom na produkcii; kód sa nemení).',
          caka=('majiteľ', 'ručné overenie na produkcii: jedno zdieľanie ponuky s textom (na main sa nereprodukuje: kolega ani agent); kód sa '
                    'nemení')),
-    dict(n='411', davka='pokazené znaky obľúbených',
-         co='Pokazené kódovanie piatich textov obľúbených v `favorites.py` (+ stráž proti návratu a oprava jednej aserácie testu).',
-         preco='JASNÉ (dôkaz je čítanie zdrojového súboru, plán je v nálezu; dá sa spojiť s kódmi obľúbených v 385, časť 5E).'),
     dict(n='379', davka='dopyt po K60',
          co='Ponuka s fotkou zo starého nahrávania (schválená, ale bez `approved_key`) sa zdieľa bez náhľadu.',
          preco='NEJASNÉ (najprv dopyt len na čítanie v prostredí s dátami: koľko fotiek ponúk je schválených s prázdnym '
@@ -155,20 +143,22 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='385', davka='K76 až K81',
-         co='Chybové hlášky zo servera, 5. oblasť (zvyšok backendu) po častiach 5A až 5N podľa `karty/K75_podklady_oblast5.md`: K76 '
-            '= nálezy 412 a 411 a časť 5A (nahlasovanie), K77 = 5B (Nástenka), K78 = 5E (obľúbené, lajky, vyhľadávanie), K79 = 5D '
-            '(správy a vety 429 správ), K80 = 5J, 5G a 5H, K81 = výnimky pre časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, '
-            '5K), kontrolný test `SUBORY_OBLASTI_5`, 5L (R99), 5M (R12) a zatvorenie nálezu. Rovnaký postup ako 1. až 4. oblasť '
-            '(R96 a R98): `error_code` popri texte, `error_params` alebo `error_field_params` pri texte s číslom, preklad cez '
-            '`apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v šiestich jazykoch, backendové aj frontendové testy; súbory '
-            'oblasti pridať do `SUBORY_OBLASTI_5` v `test_api_error_codes_catalogs.py`.',
+    dict(n='385', davka='K77 až K81',
+         co='Chybové hlášky zo servera, 5. oblasť (zvyšok backendu) po častiach 5A až 5N podľa `karty/K75_podklady_oblast5.md`. '
+            'HOTOVÉ v K76: 5A (nahlasovanie fotiek a príspevkov, 7 kódov) a nálezy 411 a 412. ZOSTÁVA: K77 = 5B (Nástenka), K78 = '
+            '5E (obľúbené, lajky, vyhľadávanie), K79 = 5D (správy a vety 429 správ), K80 = 5J, 5G a 5H, K81 = výnimky pre časti, '
+            'ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K), kontrolný test `SUBORY_OBLASTI_5`, 5L (R99), 5M (R12) a zatvorenie '
+            'nálezu. Rovnaký postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
+            '`error_field_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
+            'šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do `SUBORY_OBLASTI_5` v '
+            '`test_api_error_codes_catalogs.py` (po K76 sú v ňom `swaply/middleware.py`, `photo_reports.py` a `feed_reports.py`).',
          preco='JASNÉ (5. oblasť je zmapovaná v K75 bez zmeny kódu: `karty/K75_podklady_oblast5.md` má pri každej časti súbory, '
                'frontendové čítače, dosiahnuteľnosť, návrh kódov, testy a pasce; stav častí je v poznámke nálezu medzi `STAV 5. '
-               'OBLASTI` a `KONIEC STAVU 5. OBLASTI`. Postup schválil majiteľ R96, platí pre všetky oblasti; 1. až 4. oblasť sú '
-               'zlúčené (4. oblasť aj s opravami z ručných testov, K73 a K74). Veľká práca (L), po častiach, každá s vlastnou dávkou. '
-               'Pýtať sa majiteľa len na to, čo mení schválené správanie (R93): výnimka z pravidla 500 riadkov pre správy (5D), chyby '
-               'fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie nálezu.)'),
+               'OBLASTI` a `KONIEC STAVU 5. OBLASTI`, postup K76 je v `karty/K76_oprava_412_411_410_a_5A.md`. Postup schválil majiteľ '
+               'R96, platí pre všetky oblasti; 1. až 4. oblasť sú zlúčené (4. oblasť aj s opravami z ručných testov, K73 a K74). Veľká '
+               'práca (L), po častiach, každá s vlastnou dávkou. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93): '
+               'výnimka z pravidla 500 riadkov pre správy (5D), chyby fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie '
+               'nálezu.)'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',

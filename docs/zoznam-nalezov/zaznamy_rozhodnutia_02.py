@@ -98,4 +98,22 @@ DECISIONS_ZAZNAMY = [
                 'jeho pokyn): prepínače menia len koncept a uložia sa pri „Uložiť“, „Zrušiť“ zmenu zahodí. Oprava je v kóde od PR #359 '
                 '(commit `1dbdb964`).',
          datum='6. 12. 2026'),
+    dict(id='R109', tema='K76: obsah dávky, nález 410 (meno pri registrácii) a nález 412 (text pri 502, 504 a CSRF)',
+         otazka='Otázky z návrhu K76 (agent, 6. 12. 2026). (1) Rozsah: nález 410 (e-mail na reset hesla bez `html.escape`) hneď v K76 '
+                '(A), alebo až v K77 (B). (2) Nález 410, meno pri registrácii: (A) len `html.escape` pri vkladaní mena do HTML tela '
+                'e-mailu, čo problém rieši úplne; (B) navyše obmedziť znaky `first_name` pri registrácii (zmena schváleného správania '
+                'registrácie, môže odmietnuť bežné mená; R106 do mena naopak pustil viac znakov). (3) Nález 412, text pri odpovedi '
+                'servera 502, 504 alebo 403 z ochrany CSRF bez použiteľného textu: (A) záložný text miesta, kde chyba nastala (už '
+                'preložený v katalógu); (B) jeden nový všeobecný text typu „Server je dočasne nedostupný“ vo všetkých miestach (nové '
+                'kľúče a zmena všetkých volajúcich miest).',
+         odporucanie='A pri všetkých troch. 410 je malá bezpečnostná oprava nezávislá od ostatných; escapovanie rieši nález úplne a nemení '
+                    'správanie registrácie; záložný text miesta už existuje v šiestich jazykoch a nemení volajúce miesta.',
+         kedy='Pred opravou nálezov 410 a 412 (K76); kód sa dovtedy nemenil.',
+         odpoved='Majiteľ 6. 12. 2026: „Schvaľujem plán K76. Pri otázkach 1–3 vyberám A, R108 potvrdzujem možnosť B.“ Teda: nález 410 je '
+                'v K76; jeho oprava je len `html.escape` mena v HTML tele e-mailu a znaky `first_name` pri registrácii sa neobmedzujú; '
+                'pri 502, 504 a 403 z CSRF sa ukáže záložný text miesta (nový všeobecný text sa nezavádza). K skúškam majiteľ určil: '
+                'pred každým commitom cielené testy, pred pushom kompletné testy; nové nálezy sa len zapisujú (neopravujú). Otázka 5 '
+                'návrhu (pravidlo „pred commitom meniacim správanie celý Jest“ v `POSTUP.md`) ostáva bez odpovede a `POSTUP.md` sa '
+                'nemení. Zápis R108 (413) je už v zozname od štartu K76.',
+         datum='6. 12. 2026'),
 ]
