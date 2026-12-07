@@ -20,13 +20,17 @@ const skKody = Object.keys(sk.apiErrors).sort();
 const ZASTUPNY_ZNAK = /\{(\w+)\}/g;
 
 /**
- * Preklady s číslom alebo zoznamom (nález 385, 3. oblasť): server pošle hodnoty v `error_params` a `translateApiErrorCode`
+ * Preklady s číslom alebo zoznamom (nález 385, 3. oblasť a časť 5B): server pošle hodnoty v `error_params` a `translateApiErrorCode`
  * ich dosadí; ak niektorá chýba, ukáže sa text zo servera, takže používateľ zástupný znak nikdy nevidí. Iný kód zástupný
  * znak nemá.
  */
 const ZASTUPNE_ZNAKY_KODOV: Record<string, string[]> = {
   image_too_large: ['max_mb'],
   image_type_not_allowed: ['allowed'],
+  // Nástenka (časť 5B): najväčší počet znakov a najväčší počet označených.
+  feed_comment_text_too_long: ['max'],
+  feed_post_text_too_long: ['max'],
+  feed_tag_limit_reached: ['max'],
 };
 
 /** Zástupné znaky v texte (bez zátvoriek) v abecednom poradí. */

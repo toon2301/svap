@@ -32,6 +32,12 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..feed_api_errors import (
+    caption_required_response,
+    comment_text_required_response,
+    comment_validation_error_response,
+    feed_error_response,
+)
 from ..feed_serializers import FeedPostCommentSerializer, FeedPostSerializer
 from ..models import FeedPost, FeedPostComment, FeedPostImage
 from .feed_comment_queries import _liked_comment_ids, post_comments_queryset
@@ -70,14 +76,6 @@ def _mark_post_edited(post: FeedPost) -> None:
     post.save(update_fields=["edited_at", "updated_at"])
 
 
-def _forbidden(message: str) -> Response:
-    """403, nie 404: obsah je na viditeľnom príspevku, existenciu netajíme.
-
-    Zhodné s odmietnutím pri mazaní cudzieho príspevku/komentára.
-    """
-    return Response({"error": message}, status=status.HTTP_403_FORBIDDEN)
-
-
 def edit_feed_post(request, post: FeedPost) -> Response:
     """PATCH príspevku – mení sa výhradne ``caption``.
 
@@ -99,7 +97,12 @@ def edit_feed_post(request, post: FeedPost) -> Response:
     to druhé ešte existuje, a príspevok by ostal prázdny.
     """
     if post.author_id != request.user.id:
-        return _forbidden("Na upravu prispevku nemas opravnenie.")
+        # 403, nie 404: príspevok je viditeľný, existenciu netajíme (zhodne s mazaním).
+        return feed_error_response(
+            "Na úpravu príspevku nemáš oprávnenie.",
+            "feed_post_edit_forbidden",
+            status.HTTP_403_FORBIDDEN,
+        )
 
     if "caption" not in request.data:
         # Nič na zmenu – vráť aktuálny stav a `edited_at` nechaj tak.
@@ -117,13 +120,7 @@ def edit_feed_post(request, post: FeedPost) -> Response:
             and not caption
             and not _has_content_photo(locked)
         ):
-            return Response(
-                {
-                    "error": "Volny prispevok musi mat text alebo fotku.",
-                    "code": "caption_required",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return caption_required_response()
 
         if caption != locked.caption:
             locked.caption = caption
@@ -155,14 +152,16 @@ def edit_feed_comment(
     nedotýkame, mení sa len text.
     """
     if comment.author_id != request.user.id:
-        return _forbidden("Na upravu komentara nemas opravnenie.")
+        # 403, nie 404: komentár je na viditeľnom príspevku, existenciu netajíme (zhodne s mazaním).
+        return feed_error_response(
+            "Na úpravu komentára nemáš oprávnenie.",
+            "feed_comment_edit_forbidden",
+            status.HTTP_403_FORBIDDEN,
+        )
 
     text = str(request.data.get("text") or "").strip()
     if not text:
-        return Response(
-            {"error": "Komentar nesmie byt prazdny.", "code": "text_required"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return comment_text_required_response()
 
     if text != comment.text:
         comment.text = text
@@ -170,13 +169,7 @@ def edit_feed_comment(
         try:
             comment.save(update_fields=["text", "edited_at"])
         except ValidationError as exc:
-            return Response(
-                {
-                    "error": " ".join(exc.messages),
-                    "code": getattr(exc, "code", None),
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return comment_validation_error_response(exc)
 
     # Vrcholový komentár sa doserializuje cez ten istý queryset ako zoznam:
     # nesie anotované počty a najmä OHRANIČENÝ náhľad odpovedí. Priamo zo
@@ -236,12 +229,11 @@ def feed_post_image_delete_view(request, post_id: int, image_id: int):
             locked.images.filter(_active_images_q()).exclude(pk=image.pk).exists()
         )
         if not locked.caption.strip() and not remaining:
-            return Response(
-                {
-                    "error": "Prispevok nesmie ostat bez textu aj bez fotky.",
-                    "code": "cannot_remove_last_content",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+            return feed_error_response(
+                "Príspevok nesmie ostať bez textu aj bez fotky.",
+                "feed_cannot_remove_last_content",
+                status.HTTP_400_BAD_REQUEST,
+                legacy_code="cannot_remove_last_content",
             )
 
         image.delete()

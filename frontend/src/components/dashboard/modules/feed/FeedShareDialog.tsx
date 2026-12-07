@@ -38,6 +38,7 @@ import { useEmojiInsertion } from './useEmojiInsertion';
 import { translateFeedActionError } from './feedActionErrors';
 import { emitFeedPostCreated } from './feedShareEvents';
 import type { FeedPost } from '@/lib/feedApi';
+import { feedServerErrorMessage } from './feedServerErrorMessage';
 
 const SHARE_CAPTION_MAX_LENGTH = 500;
 /** Zhodné s MAX_FEED_POST_TAGS na backende – limit validuje aj BE. */
@@ -139,16 +140,17 @@ export default function FeedShareDialog({
       }
     } catch (err) {
       // Skrytá/nedostupná ponuka či portfólio vracia z BE zrozumiteľnú hlášku –
-      // FE ju len zobrazí, validáciu neduplikuje. Sieťové a rate-limit chyby
-      // idú cez spoločný helper, nech sa správajú ako inde vo feede.
-      const serverMessage = (
-        err as { response?: { data?: { error?: string } } }
-      )?.response?.data?.error;
+      // FE ju len zobrazí, validáciu neduplikuje. Zobrazí sa preklad podľa
+      // `error_code` v jazyku rozhrania, inak text zo servera (nález 385, 5B).
+      // Keď server text nepošle (výpadok siete, brána), sieťové a rate-limit
+      // chyby idú cez spoločný helper, nech sa správajú ako inde vo feede.
       toast.error(
-        serverMessage ||
+        feedServerErrorMessage(
+          err,
           translateFeedActionError(t, err, () =>
             t('feed.shareError', 'Zdieľanie sa nepodarilo.'),
           ),
+        ),
       );
     } finally {
       setSubmitting(false);

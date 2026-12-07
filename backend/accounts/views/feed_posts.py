@@ -29,6 +29,13 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..feed_api_errors import (
+    caption_required_response,
+    feed_error_response,
+    login_required_response,
+    post_not_found_response,
+    post_validation_error_response,
+)
 from ..feed_serializers import FeedPostSerializer
 from ..models import FeedPost, OfferedSkill
 from ..services.feed_share_visibility import SHARE_REASON_MESSAGES
@@ -84,29 +91,35 @@ def _validation_error_response(exc: ValidationError) -> Response:
     # Rovnako sa tvári zdroj, ktorý sa zmazal medzi načítaním a vložením zdieľania.
     if code == "shared_source_missing" or code in SHARE_REASON_MESSAGES:
         return _shared_source_missing_response()
-    return Response(
-        {"error": " ".join(exc.messages), "code": code},
-        status=status.HTTP_400_BAD_REQUEST,
-    )
-
-
-def _bad_request(message: str, code: str) -> Response:
-    return Response(
-        {"error": message, "code": code}, status=status.HTTP_400_BAD_REQUEST
-    )
+    return post_validation_error_response(exc, code)
 
 
 def _shared_source_missing_response() -> Response:
     """Jednotná odpoveď pre „zdroj neexistuje ALEBO naň nemáš prístup"."""
-    return _bad_request(
-        "Zdielany obsah nie je dostupny.", "shared_source_missing"
+    return feed_error_response(
+        "Zdieľaný obsah nie je dostupný.",
+        "feed_shared_source_missing",
+        status.HTTP_400_BAD_REQUEST,
+        legacy_code="shared_source_missing",
     )
 
 
 def _post_not_found_response() -> Response:
     """404 pre príspevok, ktorý neexistuje, nie je viditeľný alebo ho medzitým zmazal iný request."""
-    return Response(
-        {"error": "Prispevok nebol najdeny."}, status=status.HTTP_404_NOT_FOUND
+    return post_not_found_response()
+
+
+def _shared_source_required_response() -> Response:
+    """400: typ príspevku je zdieľanie, ale chýba ID zdieľaného obsahu (ponuka, položka portfólia alebo príspevok).
+
+    Tri vetvy, ktoré sa dnes líšia len názvom parametra (`shared_offer_id` a ďalšie), majú
+    jednu vetu bez interných názvov (R98); starší kód `shared_source_required` ostáva.
+    """
+    return feed_error_response(
+        "Chýba zdieľaný obsah.",
+        "feed_shared_source_required",
+        status.HTTP_400_BAD_REQUEST,
+        legacy_code="shared_source_required",
     )
 
 
@@ -149,9 +162,15 @@ def _parse_bool(value) -> bool:
 
 
 def _create_feed_post(request) -> Response:
+    """POST príspevku: overí vstup, vytvorí príspevok s označeniami a vráti ho; chyby majú `error_code`."""
     post_type = str(request.data.get("post_type") or "").strip()
     if post_type not in FeedPost.PostType.values:
-        return _bad_request("Neplatny typ prispevku.", "invalid_post_type")
+        return feed_error_response(
+            "Neplatný typ príspevku.",
+            "feed_invalid_post_type",
+            status.HTTP_400_BAD_REQUEST,
+            legacy_code="invalid_post_type",
+        )
 
     caption = str(request.data.get("caption") or "").strip()
     offer_id = _parse_optional_id(request.data.get("shared_offer_id"))
@@ -162,13 +181,19 @@ def _create_feed_post(request) -> Response:
     # Kombinácie typ ↔ zdroj odmietni skôr, než by ich zrazil DB constraint
     # (IntegrityError by bola nič nehovoriaca 500-ka).
     if len(provided_sources) > 1:
-        return _bad_request(
-            "Zdielat mozno len jeden zdroj naraz.", "unexpected_shared_source"
+        return feed_error_response(
+            "Zdieľať možno len jeden zdroj naraz.",
+            "feed_multiple_shared_sources",
+            status.HTTP_400_BAD_REQUEST,
+            legacy_code="unexpected_shared_source",
         )
     if post_type == FeedPost.PostType.FREE_POST:
         if provided_sources:
-            return _bad_request(
-                "Volny prispevok nemoze zdielat obsah.", "unexpected_shared_source"
+            return feed_error_response(
+                "Voľný príspevok nemôže zdieľať obsah.",
+                "feed_free_post_cannot_share",
+                status.HTTP_400_BAD_REQUEST,
+                legacy_code="unexpected_shared_source",
             )
         # Text ALEBO fotka – prázdny príspevok nie.
         #
@@ -181,24 +206,16 @@ def _create_feed_post(request) -> Response:
         # uploadu, čo je architektonická zmena mimo tohto rozsahu. Proti
         # objemovému zneužitiu stojí ``api_rate_limit`` nad týmto endpointom.
         if not caption and not _parse_bool(request.data.get("will_attach_photo")):
-            return _bad_request(
-                "Volny prispevok musi mat text alebo fotku.", "caption_required"
-            )
+            return caption_required_response()
     elif post_type == FeedPost.PostType.SHARED_OFFER:
         if not offer_id:
-            return _bad_request(
-                "Chyba shared_offer_id.", "shared_source_required"
-            )
+            return _shared_source_required_response()
     elif post_type == FeedPost.PostType.SHARED_PORTFOLIO_ITEM:
         if not item_id:
-            return _bad_request(
-                "Chyba shared_portfolio_item_id.", "shared_source_required"
-            )
+            return _shared_source_required_response()
     else:  # SHARED_FEED_POST
         if not post_id:
-            return _bad_request(
-                "Chyba shared_feed_post_id.", "shared_source_required"
-            )
+            return _shared_source_required_response()
 
     shared_offer = None
     shared_item = None
@@ -229,8 +246,11 @@ def _create_feed_post(request) -> Response:
 
     tagged_user_ids = request.data.get("tagged_user_ids") or []
     if not isinstance(tagged_user_ids, (list, tuple)):
-        return _bad_request(
-            "tagged_user_ids musi byt zoznam.", "invalid_tagged_user_ids"
+        return feed_error_response(
+            "Zoznam označených používateľov nie je platný.",
+            "feed_invalid_tagged_user_ids",
+            status.HTTP_400_BAD_REQUEST,
+            legacy_code="invalid_tagged_user_ids",
         )
 
     try:
@@ -275,10 +295,7 @@ def feed_posts_view(request):
     """
     if request.method == "POST":
         if not request.user.is_authenticated:
-            return Response(
-                {"error": "Prihlasenie je povinne."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+            return login_required_response()
         return _create_feed_post(request)
 
     queryset = visible_feed_posts(request.user).annotate(
@@ -311,10 +328,7 @@ def feed_post_detail_view(request, post_id: int):
 
     if request.method == "PATCH":
         if not request.user.is_authenticated:
-            return Response(
-                {"error": "Prihlasenie je povinne."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+            return login_required_response()
         # Import až tu: `feed_edits` si berie helpery z tohto modulu, takže
         # import na úrovni súboru by uzavrel kruh.
         from .feed_edits import edit_feed_post
@@ -323,16 +337,14 @@ def feed_post_detail_view(request, post_id: int):
 
     if request.method == "DELETE":
         if not request.user.is_authenticated:
-            return Response(
-                {"error": "Prihlasenie je povinne."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+            return login_required_response()
         if post.author_id != request.user.id:
             # Príspevok je viditeľný, existenciu netajíme → 403, rovnako ako
             # pri zmazaní cudzieho komentára.
-            return Response(
-                {"error": "Na zmazanie prispevku nemas opravnenie."},
-                status=status.HTTP_403_FORBIDDEN,
+            return feed_error_response(
+                "Na zmazanie príspevku nemáš oprávnenie.",
+                "feed_post_delete_forbidden",
+                status.HTTP_403_FORBIDDEN,
             )
         with transaction.atomic():
             # Zámok riadku príspevku PRED odpojením zdieľaní a zmazaním. Zdieľanie vznikajúce súbežne

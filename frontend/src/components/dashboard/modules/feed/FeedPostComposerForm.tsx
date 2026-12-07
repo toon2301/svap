@@ -29,6 +29,7 @@ import type { GroupMemberCandidate } from '../messages/types';
 import { useEmojiInsertion } from './useEmojiInsertion';
 import { imagePickError, pickFeedImages } from './pickFeedImages';
 import { createFeedPost, getFeedPost, type FeedPost } from '@/lib/feedApi';
+import { feedServerErrorMessage } from './feedServerErrorMessage';
 import {
   FEED_IMAGE_ACCEPT,
   MAX_FEED_POST_IMAGES,
@@ -141,10 +142,10 @@ export default function FeedPostComposerForm({
         willAttachPhoto: files.length > 0,
       });
     } catch (err) {
-      const message =
-        (err as { response?: { data?: { error?: string } } })?.response?.data
-          ?.error || t('feed.composerError', 'Príspevok sa nepodarilo vytvoriť.');
-      toast.error(message);
+      // Preklad podľa `error_code` v jazyku rozhrania, inak text zo servera, inak záložný text (nález 385, 5B).
+      toast.error(
+        feedServerErrorMessage(err, t('feed.composerError', 'Príspevok sa nepodarilo vytvoriť.')),
+      );
       setSubmitting(false);
       return;
     }
