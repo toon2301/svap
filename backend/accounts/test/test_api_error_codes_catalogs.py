@@ -1,7 +1,8 @@
 """Chybové kódy z backendu a katalógy prekladov frontendu (nález 385, rozhodnutie R96).
 
 Test prečíta zdrojové súbory oblastí nálezu 385 (stromom `ast`, nič sa nespúšťa) a zistí, aké kódy
-chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, kód, …)`,
+chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, kód, …)`, `feed_error_response(text, kód, …)`
+(Nástenka, `accounts/feed_api_errors.py`),
 `validation_envelope_response(text, kód, …)`, `field_error_response(pole, text, kód, …)` a
 `ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`) a `ModerationRejectedError(text, code=kód)` (výnimka
 nečitateľnej fotky; bez `code` ide o predvolený kód moderácie), ale aj slovník odpovede s kľúčmi `error` a `error_code`
@@ -90,12 +91,18 @@ FUNKCIE_OBLASTI = {
     for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
 }
 # Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ neočakávaná chyba servera
-# (stav 500, nález 412) a nahlasovanie fotiek a príspevkov (časť 5A, K76); súbory ďalších častí nálezu 385 sa
-# pridávajú sem.
+# (stav 500, nález 412), nahlasovanie fotiek a príspevkov (časť 5A, K76) a príspevky, komentáre, úpravy, označenia a
+# zdieľanie na Nástenke (časť 5B, K77); súbory ďalších častí nálezu 385 sa pridávajú sem.
 SUBORY_OBLASTI_5 = (
     "swaply/middleware.py",
     "accounts/views/photo_reports.py",
     "accounts/views/feed_reports.py",
+    "accounts/feed_api_errors.py",
+    "accounts/views/feed_posts.py",
+    "accounts/views/feed_comments.py",
+    "accounts/views/feed_edits.py",
+    "accounts/views/feed_interaction_helpers.py",
+    "accounts/views/feed_tags.py",
 )
 SUBORY_OBLASTI = (
     SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
@@ -120,6 +127,9 @@ VYNECHANE_FUNKCIE = {
     },
     # Koncepty údajov (`/auth/draft/…`) frontend nevolá a ich texty používateľ nikdy nevidí.
     "accounts/views/profile.py": {"save_draft_view", "get_draft_view", "clear_draft_view"},
+    # Všeobecný stavebný kameň odpovedí Nástenky: text a kód dostáva z parametrov, takže nie je miestom chyby; doslovné
+    # texty a kódy sú vo volaniach, ktoré ho používajú (časť 5B).
+    "accounts/feed_api_errors.py": {"feed_error_response"},
 }
 # Texty, ktoré ostávajú bez kódu, kým majiteľ nerozhodne o dvojfázovom overení (R12, nález 235).
 VYNECHANE_TEXTY = {
@@ -210,7 +220,10 @@ def precitaj_kody(cesta, len_funkcie=None):
             continue
         nazov = _nazov_volania(uzol)
         kod = text = None
-        if nazov in {"error_response", "json_error_response"} and len(uzol.args) >= 3:
+        if (
+            nazov in {"error_response", "json_error_response", "feed_error_response"}
+            and len(uzol.args) >= 3
+        ):
             kod, text = _text_alebo_none(uzol.args[1]), _text_alebo_none(uzol.args[0])
         elif nazov == "validation_envelope_response" and len(uzol.args) >= 4:
             kod, text = _text_alebo_none(uzol.args[1]), _text_alebo_none(uzol.args[0])
@@ -306,7 +319,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 8 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
+        """Oblasti majú 47, 42, 22, 32 a 34 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
         písmená, číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 42)
@@ -323,6 +336,33 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "photo_report_own",
                 "photo_report_not_found",
                 "feed_post_report_duplicate",
+                # Časť 5B (K77): Nástenka, príspevky, komentáre, úpravy, označenia a zdieľanie.
+                "feed_login_required",
+                "feed_post_not_found",
+                "feed_comment_not_found",
+                "feed_tag_not_found",
+                "feed_post_delete_forbidden",
+                "feed_comment_delete_forbidden",
+                "feed_post_edit_forbidden",
+                "feed_comment_edit_forbidden",
+                "feed_comment_text_required",
+                "feed_reply_parent_invalid",
+                "feed_reply_parent_missing",
+                "feed_reply_depth_exceeded",
+                "feed_reply_anchor_invalid",
+                "feed_reply_anchor_missing",
+                "feed_comment_text_too_long",
+                "feed_post_text_too_long",
+                "feed_caption_required",
+                "feed_cannot_remove_last_content",
+                "feed_invalid_post_type",
+                "feed_multiple_shared_sources",
+                "feed_free_post_cannot_share",
+                "feed_shared_source_required",
+                "feed_shared_source_missing",
+                "feed_invalid_tagged_user_ids",
+                "feed_tag_blocked",
+                "feed_tag_limit_reached",
             },
         )
         self.assertEqual(

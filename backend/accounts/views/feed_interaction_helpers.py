@@ -6,10 +6,9 @@ označenia aj nahlásenia bez krížových importov medzi nimi.
 
 import logging
 
-from rest_framework import status
 from rest_framework.response import Response
 
-
+from ..feed_api_errors import comment_not_found_response, post_not_found_response
 from ..models import (
     FeedPost,
 )
@@ -19,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def _get_visible_post(request, post_id: int) -> FeedPost | None:
+    """Príspevok, ktorý je pre prihláseného (alebo anonyma) viditeľný, inak `None`."""
     return (
         visible_feed_posts(
             request.user,
@@ -30,12 +30,10 @@ def _get_visible_post(request, post_id: int) -> FeedPost | None:
 
 
 def _post_not_found() -> Response:
-    return Response(
-        {"error": "Prispevok nebol najdeny."}, status=status.HTTP_404_NOT_FOUND
-    )
+    """404 s kódom `feed_post_not_found` (nález 385, časť 5B)."""
+    return post_not_found_response()
 
 
 def _comment_not_found() -> Response:
-    return Response(
-        {"error": "Komentar nebol najdeny."}, status=status.HTTP_404_NOT_FOUND
-    )
+    """404 s kódom `feed_comment_not_found` (nález 385, časť 5B)."""
+    return comment_not_found_response()

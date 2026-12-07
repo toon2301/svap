@@ -12,6 +12,7 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import api_rate_limit
 
+from ..feed_api_errors import feed_error_response
 from ..models import (
     FeedPostTag,
 )
@@ -44,8 +45,10 @@ def feed_post_self_tag_view(request, post_id: int):
     if not deleted:
         # Nikdy označený nebol, alebo si to už odstránil – opakovanie nemá
         # padať, len povedať, že tam nič nie je.
-        return Response(
-            {"error": "Oznacenie nebolo najdene."}, status=status.HTTP_404_NOT_FOUND
+        return feed_error_response(
+            "Označenie nebolo nájdené.",
+            "feed_tag_not_found",
+            status.HTTP_404_NOT_FOUND,
         )
 
     # 204 ako feed_post_comment_detail_view – zhodný vzor pre jednoduché DELETE.
