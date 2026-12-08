@@ -66,7 +66,9 @@ class OblubeniKodyTests(APITestCase):
 
     def _pridaj(self, id_pouzivatela):
         """POST na pridanie používateľa s daným ID do obľúbených."""
-        return self.client.post(self.url, {"type": "user", "id": id_pouzivatela}, format="json")
+        return self.client.post(
+            self.url, {"type": "user", "id": id_pouzivatela}, format="json"
+        )
 
     def test_neznamy_pouzivatel_vrati_user_not_found(self):
         """Neznáme ID: 404, kód `user_not_found` a text bez `error_params`."""
@@ -99,7 +101,10 @@ class OblubeniKodyTests(APITestCase):
 
     def test_blokovanie_zachytene_po_zamku_vrati_user_not_found(self):
         """Blokovanie, ktoré vznikne až po prvom overení, dá rovnakú odpoveď 404 a nič sa neuloží."""
-        with patch("accounts.views.dashboard_views.favorites.user_block_exists_between", return_value=True):
+        with patch(
+            "accounts.views.dashboard_views.favorites.user_block_exists_between",
+            return_value=True,
+        ):
             odpoved = self._pridaj(self.cudzi.id)
 
         self.assertEqual(odpoved.status_code, status.HTTP_404_NOT_FOUND)
@@ -113,11 +118,16 @@ class OblubeniKodyTests(APITestCase):
         self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(
             odpoved.json(),
-            {"error": "Nemôžeš si pridať vlastný profil do obľúbených.", "error_code": "favorite_own_profile"},
+            {
+                "error": "Nemôžeš si pridať vlastný profil do obľúbených.",
+                "error_code": "favorite_own_profile",
+            },
         )
         self.assertFalse(FavoriteUser.objects.exists())
 
-    def test_iny_typ_odmietne_serializer_skor_a_kod_favorite_type_unsupported_ma_len_nahradna_vetva(self):
+    def test_iny_typ_odmietne_serializer_skor_a_kod_favorite_type_unsupported_ma_len_nahradna_vetva(
+        self,
+    ):
         """Iný typ než „user“ odmietne serializér ešte pred vetvou s kódom `favorite_type_unsupported`.
 
         Vetva je dnes nedostupná: kód sa s ňou posiela preto, aby chyba po pridaní ďalšieho typu do serializéra
@@ -125,12 +135,19 @@ class OblubeniKodyTests(APITestCase):
         """
         skutocna = self.client.post(self.url, {"type": "skill", "id": 5}, format="json")
         self.assertEqual(skutocna.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertNotEqual(skutocna.json().get("error_code"), "favorite_type_unsupported")
+        self.assertNotEqual(
+            skutocna.json().get("error_code"), "favorite_type_unsupported"
+        )
 
         serializer = MagicMock()
         serializer.validated_data = {"type": "skill", "id": 5}
-        with patch("accounts.views.dashboard_views.favorites.FavoriteMutationSerializer", return_value=serializer):
-            nahradna = self.client.post(self.url, {"type": "skill", "id": 5}, format="json")
+        with patch(
+            "accounts.views.dashboard_views.favorites.FavoriteMutationSerializer",
+            return_value=serializer,
+        ):
+            nahradna = self.client.post(
+                self.url, {"type": "skill", "id": 5}, format="json"
+            )
 
         self.assertEqual(nahradna.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(
@@ -146,8 +163,15 @@ class OblubeniKodyTests(APITestCase):
         odpovede = [
             self._pridaj(self.cudzi.id),
             self._pridaj(self.cudzi.id),
-            self.client.delete(self.url, {"type": "user", "id": self.cudzi.id}, format="json"),
-            self.client.delete(reverse("accounts:dashboard_favorite_user_detail", kwargs={"user_id": self.cudzi.id})),
+            self.client.delete(
+                self.url, {"type": "user", "id": self.cudzi.id}, format="json"
+            ),
+            self.client.delete(
+                reverse(
+                    "accounts:dashboard_favorite_user_detail",
+                    kwargs={"user_id": self.cudzi.id},
+                )
+            ),
         ]
 
         self.assertEqual([o.status_code for o in odpovede], [201, 200, 200, 200])
@@ -186,7 +210,10 @@ class LajkProfiluKodyTests(APITestCase):
                 self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
                 self.assertEqual(
                     odpoved.json(),
-                    {"error": "Nemôžeš označiť vlastný profil ako páči sa mi.", "error_code": "profile_like_own"},
+                    {
+                        "error": "Nemôžeš označiť vlastný profil ako páči sa mi.",
+                        "error_code": "profile_like_own",
+                    },
                 )
         self.assertFalse(ProfileLike.objects.exists())
 
@@ -215,7 +242,9 @@ class LajkProfiluKodyTests(APITestCase):
 
     def test_blokovanie_zachytene_po_zamku_vrati_user_not_found(self):
         """Blokovanie, ktoré vznikne až po prvom overení, dá rovnakú odpoveď 404 a lajk sa neuloží."""
-        with patch("accounts.views.profile_likes.user_block_exists_between", return_value=True):
+        with patch(
+            "accounts.views.profile_likes.user_block_exists_between", return_value=True
+        ):
             odpoved = self.client.post(self._url(self.vlastnik.id))
 
         self.assertEqual(odpoved.status_code, status.HTTP_404_NOT_FOUND)
@@ -256,10 +285,18 @@ class NacitanieCudzehoProfiluKodyTests(APITestCase):
         id_pouzivatela = ucet.id if ucet is not None else id_pouzivatela
         slug = ucet.slug if ucet is not None else slug
         return {
-            "detail podľa ID": reverse("accounts:dashboard_user_profile_detail", args=[id_pouzivatela]),
-            "detail podľa slugu": reverse("accounts:dashboard_user_profile_detail_by_slug", kwargs={"slug": slug}),
-            "ponuky podľa ID": reverse("accounts:dashboard_user_skills", args=[id_pouzivatela]),
-            "ponuky podľa slugu": reverse("accounts:dashboard_user_skills_by_slug", kwargs={"slug": slug}),
+            "detail podľa ID": reverse(
+                "accounts:dashboard_user_profile_detail", args=[id_pouzivatela]
+            ),
+            "detail podľa slugu": reverse(
+                "accounts:dashboard_user_profile_detail_by_slug", kwargs={"slug": slug}
+            ),
+            "ponuky podľa ID": reverse(
+                "accounts:dashboard_user_skills", args=[id_pouzivatela]
+            ),
+            "ponuky podľa slugu": reverse(
+                "accounts:dashboard_user_skills_by_slug", kwargs={"slug": slug}
+            ),
         }
 
     def test_verejny_profil_sa_nacita_bez_kodu_chyby(self):
@@ -274,14 +311,18 @@ class NacitanieCudzehoProfiluKodyTests(APITestCase):
 
     def test_neexistujuci_profil_vrati_user_not_found_na_vsetkych_adresach(self):
         """Neznáme ID aj neznámy slug: 404 s kódom `user_not_found` na všetkých štyroch adresách."""
-        for nazov, adresa in self._adresy(id_pouzivatela=999999, slug="takyto-profil-neexistuje").items():
+        for nazov, adresa in self._adresy(
+            id_pouzivatela=999999, slug="takyto-profil-neexistuje"
+        ).items():
             with self.subTest(adresa=nazov):
                 odpoved = self.client.get(adresa)
 
                 self.assertEqual(odpoved.status_code, status.HTTP_404_NOT_FOUND)
                 self.assertEqual(odpoved.json(), TELO_NENAJDENY)
 
-    def test_sukromny_neaktivny_a_blokovany_profil_maju_rovnaku_odpoved_ako_neexistujuci(self):
+    def test_sukromny_neaktivny_a_blokovany_profil_maju_rovnaku_odpoved_ako_neexistujuci(
+        self,
+    ):
         """Súkromný, neaktívny aj blokovaný profil sa tvária ako neexistujúce: rovnaké telo 404 na všetkých adresách."""
         blokovany = _pouzivatel("profil-kody-blokovany")
         UserBlock.objects.create(blocker=blokovany, blocked_user=self.divak)
@@ -323,7 +364,9 @@ class VyhladavanieKodyTests(APITestCase):
         """101 znakov: 400, kód `search_query_too_long` a `error_params` s číslom 100; text má číslo dosadené."""
         for nazov, adresa in self.verejne.items():
             with self.subTest(koncovy_bod=nazov):
-                odpoved = self.anonym.get(adresa, {"q": "a" * (SEARCH_MAX_QUERY_LENGTH + 1)})
+                odpoved = self.anonym.get(
+                    adresa, {"q": "a" * (SEARCH_MAX_QUERY_LENGTH + 1)}
+                )
 
                 self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
                 self.assertEqual(
@@ -338,25 +381,34 @@ class VyhladavanieKodyTests(APITestCase):
     def test_hladany_vyraz_s_limitom_znakov_prejde_aj_s_medzerami_na_okrajoch(self):
         """Presne 100 znakov prejde; medzery na okrajoch sa pred meraním orežú."""
         for nazov, adresa in self.verejne.items():
-            for q in ("a" * SEARCH_MAX_QUERY_LENGTH, "  " + "a" * SEARCH_MAX_QUERY_LENGTH + "  "):
+            for q in (
+                "a" * SEARCH_MAX_QUERY_LENGTH,
+                "  " + "a" * SEARCH_MAX_QUERY_LENGTH + "  ",
+            ):
                 with self.subTest(koncovy_bod=nazov, dlzka=len(q)):
                     odpoved = self.anonym.get(adresa, {"q": q})
 
                     self.assertEqual(odpoved.status_code, status.HTTP_200_OK)
                     self.assertNotIn("error_code", odpoved.json())
 
-    def test_neplatny_parameter_catalog_names_vrati_search_parameter_invalid_na_vsetkych_troch_koncovych_bodoch(self):
+    def test_neplatny_parameter_catalog_names_vrati_search_parameter_invalid_na_vsetkych_troch_koncovych_bodoch(
+        self,
+    ):
         """Neplatný JSON v `catalog_names`: 400 s rovnakým telom vo verejných aj dashboardovom vyhľadávaní."""
         adresy = {**self.verejne, "dashboard_search": self.dashboard}
         for nazov, adresa in adresy.items():
             klient = self.client if nazov == "dashboard_search" else self.anonym
             with self.subTest(koncovy_bod=nazov):
-                odpoved = klient.get(adresa, {"q": "loy", "catalog_names": "toto nie je json"})
+                odpoved = klient.get(
+                    adresa, {"q": "loy", "catalog_names": "toto nie je json"}
+                )
 
                 self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
                 self.assertEqual(odpoved.json(), TELO_NEPLATNY_PARAMETER)
 
-    def test_neplatna_krajina_a_okres_v_dashboardovom_vyhladavani_vratia_search_parameter_invalid(self):
+    def test_neplatna_krajina_a_okres_v_dashboardovom_vyhladavani_vratia_search_parameter_invalid(
+        self,
+    ):
         """Neznáma krajina, dlhý kód krajiny, okres bez krajiny, neznámy okres a príliš dlhý kód okresu: rovnaké telo."""
         neplatne = (
             {"country": "ZZ"},
@@ -375,7 +427,9 @@ class VyhladavanieKodyTests(APITestCase):
 
     def test_platne_parametre_dashboardoveho_vyhladavania_nemaju_kod_chyby(self):
         """Platná krajina a okres: 200 bez `error_code`."""
-        odpoved = self.client.get(self.dashboard, {"q": "Painter", "country": "SK", "district_code": "nitra"})
+        odpoved = self.client.get(
+            self.dashboard, {"q": "Painter", "country": "SK", "district_code": "nitra"}
+        )
 
         self.assertEqual(odpoved.status_code, status.HTTP_200_OK)
         self.assertNotIn("error_code", odpoved.json())
@@ -389,7 +443,9 @@ class VyhladavanieKodyTests(APITestCase):
         self.assertEqual(neplatny.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(neplatny.data, TELO_NEPLATNY_PARAMETER)
         self.assertEqual(dlhy.data["error_params"], {"max": SEARCH_MAX_QUERY_LENGTH})
-        self.assertEqual(iny_limit.data["error"], "Hľadaný výraz môže mať najviac 50 znakov.")
+        self.assertEqual(
+            iny_limit.data["error"], "Hľadaný výraz môže mať najviac 50 znakov."
+        )
         self.assertEqual(iny_limit.data["error_params"], {"max": 50})
 
     def test_slovensky_katalog_ma_rovnaky_text_ako_server_s_dosadenym_cislom(self):
@@ -401,7 +457,12 @@ class VyhladavanieKodyTests(APITestCase):
         odpoved = search_query_too_long_response()
 
         self.assertEqual(
-            katalog["search_query_too_long"].replace("{max}", str(odpoved.data["error_params"]["max"])),
+            katalog["search_query_too_long"].replace(
+                "{max}", str(odpoved.data["error_params"]["max"])
+            ),
             odpoved.data["error"],
         )
-        self.assertEqual(katalog["search_parameter_invalid"], invalid_search_parameter_response().data["error"])
+        self.assertEqual(
+            katalog["search_parameter_invalid"],
+            invalid_search_parameter_response().data["error"],
+        )

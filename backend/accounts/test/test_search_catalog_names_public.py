@@ -184,7 +184,10 @@ class _CatalogNamesPublicSearchTests:
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(
                     response.data,
-                    {"error": "Neplatný parameter vyhľadávania.", "error_code": "search_parameter_invalid"},
+                    {
+                        "error": "Neplatný parameter vyhľadávania.",
+                        "error_code": "search_parameter_invalid",
+                    },
                 )
 
     def test_neplatny_parameter_vrati_400_aj_bez_hladaneho_textu(self):

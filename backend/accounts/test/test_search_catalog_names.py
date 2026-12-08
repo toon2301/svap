@@ -286,7 +286,10 @@ class DashboardCatalogNamesSearchTests(APITestCase):
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(
                     response.data,
-                    {"error": "Neplatný parameter vyhľadávania.", "error_code": "search_parameter_invalid"},
+                    {
+                        "error": "Neplatný parameter vyhľadávania.",
+                        "error_code": "search_parameter_invalid",
+                    },
                 )
 
     def test_hlboko_vnorene_pole_znak_nul_a_surrogat_vratia_400_a_nie_chybu_servera(self):
@@ -298,7 +301,10 @@ class DashboardCatalogNamesSearchTests(APITestCase):
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(
                     response.data,
-                    {"error": "Neplatný parameter vyhľadávania.", "error_code": "search_parameter_invalid"},
+                    {
+                        "error": "Neplatný parameter vyhľadávania.",
+                        "error_code": "search_parameter_invalid",
+                    },
                 )
 
     def test_nazvy_zuzia_dopyt_aj_ked_text_nema_ziadne_slova(self):
