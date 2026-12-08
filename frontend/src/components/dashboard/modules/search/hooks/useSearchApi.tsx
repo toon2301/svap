@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type FormEvent
 import type { AxiosError } from 'axios';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api, endpoints } from '@/lib/api';
+import { getServerErrorText } from '@/lib/apiError';
 import { type SearchResults, type SearchSkill, type SearchUserResult } from '../types';
 import { type SearchStateProps } from './useSearchState';
 import { findCatalogSearchNames } from '../catalogSearchNames';
@@ -194,7 +195,7 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
         }
         reportDiagnostics({ source: 'network', state: 'error',
           httpStatus: diagnosticHttpStatus(apiError.response?.status) });
-        const responseError = typeof apiError.response?.data?.error === 'string' ? apiError.response.data.error : null;
+        const responseError = getServerErrorText(apiError);
         setError(apiError.response?.status === 429
           ? t('search.tooManyRequests', 'Prilis vela poziadaviek, skuste o chvilu.')
           : responseError || t('search.error', 'Chyba pri vyhladavani. Skuste to znova.'));

@@ -13,6 +13,9 @@
  * Ak server k textu `error` pošle aj kód `error_code` a pre kód je preklad v jazyku rozhrania, zobrazí sa preklad
  * (nález 385, `translateApiErrorCode`), pri texte s číslom so zástupnými znakmi z `error_params`; inak text zo servera
  * ako doteraz.
+ *
+ * Miesta, ktoré dosiaľ čítali len pole `error` a pri jeho absencii ukazujú vlastný záložný text (vyhľadávanie, obľúbené,
+ * lajk profilu), používajú `getServerErrorText`: ten ďalšie zdroje (`detail`, `message`, chyby polí) zámerne nečíta.
  */
 import { translateApiErrorCode } from './apiErrorTranslation';
 
@@ -69,6 +72,21 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
   // Server odpovedal, ale bez použiteľného textu: `error.message` je technická anglická veta knižnice (nález 412).
   if (candidate?.response) return fallback;
   return firstNonEmptyString(candidate?.message) ?? fallback;
+}
+
+/**
+ * Text chyby z poľa `error` odpovede servera: preklad podľa `error_code` v jazyku rozhrania (zástupné znaky z
+ * `error_params`), inak text zo servera; bez použiteľného `error` vráti `undefined` a volajúci ukáže vlastný záložný
+ * text (nález 385, časť 5E).
+ *
+ * Na rozdiel od `getApiErrorMessage` nečíta `detail`, `message` ani chyby polí a nikdy nepoužije správu výnimky, takže
+ * výpadok siete, odpoveď brány alebo ochrana CSRF neukážu technickú anglickú vetu, ale doterajší záložný text miesta.
+ */
+export function getServerErrorText(error: unknown): string | undefined {
+  const data = (error as ApiErrorLike | null | undefined)?.response?.data;
+  const serverText = firstNonEmptyString(data?.error);
+  if (serverText === undefined) return undefined;
+  return translateApiErrorCode(data?.error_code, data?.error_params) ?? serverText;
 }
 
 const REQUEST_FIELDS = [
