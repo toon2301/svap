@@ -87,6 +87,32 @@ describe.each(JAZYKY)('jazyk %s: chyba načítania profilu sa preloží až pri 
   });
 });
 
+describe.each(JAZYKY)('jazyk %s: parametre kódu zo servera sa prenesú až do prekladu', (jazyk) => {
+  // Žiadny kód akcií na profile dnes parametre nemá. Pomocné funkcie ich ale musia preniesť, aby neskôr pridaný
+  // kód so zástupným znakom nevypísal prázdne miesto alebo text bez čísla; preto sa tu berie existujúci kód s `{max}`.
+  const KOD = 'search_query_too_long';
+  const TEXT = 'Hľadaný výraz môže mať najviac 100 znakov.';
+  const data = { error: TEXT, error_code: KOD, error_params: { max: 100 } };
+  const preklad = () => (hodnota(jazyk, `apiErrors.${KOD}`) ?? '').replace('{max}', '100');
+
+  it('hláška akcie dosadí číslo zo servera', () => {
+    zaregistrujJazyk(jazyk);
+    const ocakavany = jazyk === 'sk' ? TEXT : preklad();
+
+    expect(ocakavany).toContain('100');
+    expect(profileActionErrorMessage(chyba(400, data), FALLBACK, tPreJazyk(jazyk))).toBe(ocakavany);
+  });
+
+  it('zaradenie chyby načítania nesie parametre a vykreslený text dosadí číslo', () => {
+    setApiErrorTranslator(null);
+    const zlyhanie = classifyProfileLoadFailure(chyba(500, data));
+
+    expect(zlyhanie).toEqual({ kind: 'server', message: TEXT, code: KOD, params: { max: 100 } });
+    expect(preklad()).toContain('100');
+    expect(profileLoadFailureMessage(zlyhanie, tPreJazyk(jazyk))).toBe(preklad());
+  });
+});
+
 describe('chyba profilu: čo sa nepreklada', () => {
   const t = tPreJazyk('en');
 
