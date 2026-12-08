@@ -20,6 +20,11 @@ from .dashboard_views.utils import (
     _sanitize_search_term,
     accent_insensitive_contains_q,
 )
+from .search_api_errors import (
+    SEARCH_MAX_QUERY_LENGTH,
+    invalid_search_parameter_response,
+    search_query_too_long_response,
+)
 from .search_query_builders import (
     capped_count,
     catalog_names_q,
@@ -29,6 +34,7 @@ from swaply.rate_limiting import search_rate_limit
 
 
 def _parse_decimal(value: str | None) -> Decimal | None:
+    """Prevedie text na `Decimal`; prázdny alebo neplatný vstup dá `None`."""
     if value is None:
         return None
     s = str(value).strip()
@@ -41,10 +47,8 @@ def _parse_decimal(value: str | None) -> Decimal | None:
 
 
 def _invalid_param():
-    return Response(
-        {"error": "Invalid query parameter."},
-        status=status.HTTP_400_BAD_REQUEST,
-    )
+    """Vráti odpoveď 400 s kódom `search_parameter_invalid` (spoločná s ostatnými koncovými bodmi vyhľadávania)."""
+    return invalid_search_parameter_response()
 
 
 @api_view(["GET"])
@@ -79,11 +83,8 @@ def search_view(request):
 
     # q (max 100)
     q = (request.query_params.get("q") or "").strip()
-    if len(q) > 100:
-        return Response(
-            {"error": "Parameter q môže mať maximálne 100 znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+    if len(q) > SEARCH_MAX_QUERY_LENGTH:
+        return search_query_too_long_response()
 
     try:
         catalog_names = parse_catalog_search_names(

@@ -19,6 +19,11 @@ from ..models import OfferedSkill
 from ..search_visibility import searchable_user_q
 from ..services.user_blocks import exclude_blocked_users
 from ..serializers import OfferedSkillSearchSerializer
+from .search_api_errors import (
+    SEARCH_MAX_QUERY_LENGTH,
+    invalid_search_parameter_response,
+    search_query_too_long_response,
+)
 from .search_query_builders import (
     capped_count,
     catalog_names_q,
@@ -36,10 +41,12 @@ DEFAULT_USERS_PAGE_SIZE = 24
 MAX_USERS_PAGE_SIZE = 50
 DEFAULT_OFFERS_PAGE_SIZE = 20
 MAX_OFFERS_PAGE_SIZE = 50
-MAX_Q_LEN = 100
+MAX_Q_LEN = SEARCH_MAX_QUERY_LENGTH
 
 
 class SearchUserResultSerializer(serializers.ModelSerializer):
+    """Jeden používateľ vo výsledkoch globálneho vyhľadávania: meno, slug, lokalita, sociálne siete a fotka."""
+
     display_name = serializers.CharField(read_only=True)
     avatar_url = serializers.SerializerMethodField()
 
@@ -61,6 +68,7 @@ class SearchUserResultSerializer(serializers.ModelSerializer):
         ]
 
     def get_avatar_url(self, obj):
+        """Vráti úplnú adresu fotky používateľa, alebo `None`, keď fotku nemá alebo sa nedá načítať."""
         try:
             if getattr(obj, "avatar", None) and hasattr(obj.avatar, "url"):
                 request = self.context.get("request")
@@ -72,10 +80,12 @@ class SearchUserResultSerializer(serializers.ModelSerializer):
 
 
 def _split_terms(q: str) -> list[str]:
+    """Rozdelí hľadaný výraz na slová (čiarka sa berie ako medzera)."""
     return [term for term in q.replace(",", " ").split() if term]
 
 
 def _parse_page_param(val: str | None, default: int = 1) -> int:
+    """Prevedie číslo stránky z adresy na celé číslo od 1; neplatná hodnota dá `default`."""
     try:
         n = int(val or default)
         return max(1, n)
@@ -84,6 +94,7 @@ def _parse_page_param(val: str | None, default: int = 1) -> int:
 
 
 def _parse_page_size(val: str | None, default: int, max_val: int) -> int:
+    """Prevedie veľkosť stránky z adresy na celé číslo od 1 do `max_val`; neplatná hodnota dá `default`."""
     try:
         n = int(val or default)
         return min(max_val, max(1, n))
@@ -106,20 +117,14 @@ def global_search_view(request):
     """
     q = (request.query_params.get("q") or "").strip()
     if len(q) > MAX_Q_LEN:
-        return Response(
-            {"error": f"Parameter q môže mať maximálne {MAX_Q_LEN} znakov."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return search_query_too_long_response(MAX_Q_LEN)
 
     try:
         catalog_names = parse_catalog_search_names(
             request.query_params.get("catalog_names")
         )
     except ValueError:
-        return Response(
-            {"error": "Invalid query parameter."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return invalid_search_parameter_response()
 
     if not q:
         return Response(

@@ -4970,6 +4970,12 @@
     "feed_shared_source_missing": "A megosztott tartalom nem érhető el.",
     "feed_invalid_tagged_user_ids": "A megjelölt felhasználók listája érvénytelen.",
     "feed_tag_blocked": "Ez a felhasználó nem jelölhető meg a köztetek lévő letiltás miatt.",
-    "feed_tag_limit_reached": "Egy bejegyzésben legfeljebb {max} felhasználó jelölhető meg."
+    "feed_tag_limit_reached": "Egy bejegyzésben legfeljebb {max} felhasználó jelölhető meg.",
+    "user_not_found": "A felhasználó nem található.",
+    "favorite_own_profile": "A saját profilodat nem adhatod hozzá a kedvencekhez.",
+    "favorite_type_unsupported": "A kedvencekhez csak felhasználókat lehet hozzáadni.",
+    "profile_like_own": "A saját profilodat nem kedvelheted.",
+    "search_query_too_long": "A keresett kifejezés legfeljebb {max} karakter hosszú lehet.",
+    "search_parameter_invalid": "Érvénytelen keresési paraméter."
   }
 }

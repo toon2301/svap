@@ -23,7 +23,7 @@ from accounts.models import ProfileLike, UserBlock
 
 User = get_user_model()
 
-NOT_FOUND_BODY = {"error": "Pouzivatel nebol najdeny"}
+NOT_FOUND_BODY = {"error": "Používateľ nebol nájdený.", "error_code": "user_not_found"}
 SUMMARY_FIELDS = {"id", "display_name", "slug", "user_type", "avatar_url"}
 
 

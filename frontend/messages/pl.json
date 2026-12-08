@@ -4970,6 +4970,12 @@
     "feed_shared_source_missing": "Udostępniana treść jest niedostępna.",
     "feed_invalid_tagged_user_ids": "Lista oznaczonych użytkowników jest nieprawidłowa.",
     "feed_tag_blocked": "Nie można oznaczyć tego użytkownika z powodu blokady między wami.",
-    "feed_tag_limit_reached": "W jednym poście można oznaczyć najwyżej {max} użytkowników."
+    "feed_tag_limit_reached": "W jednym poście można oznaczyć najwyżej {max} użytkowników.",
+    "user_not_found": "Nie znaleziono użytkownika.",
+    "favorite_own_profile": "Nie możesz dodać własnego profilu do ulubionych.",
+    "favorite_type_unsupported": "Do ulubionych można dodawać tylko użytkowników.",
+    "profile_like_own": "Nie możesz polubić własnego profilu.",
+    "search_query_too_long": "Wyszukiwana fraza może mieć najwyżej {max} znaków.",
+    "search_parameter_invalid": "Nieprawidłowy parametr wyszukiwania."
   }
 }

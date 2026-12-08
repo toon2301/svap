@@ -20,10 +20,10 @@ from accounts.models import FavoriteUser, UserBlock
 User = get_user_model()
 
 TEXT_NENAJDENY = "Používateľ nebol nájdený."
-TEXT_VLASTNY_PROFIL = "Nemôžete si pridať vlastný profil do obľúbených."
+TEXT_VLASTNY_PROFIL = "Nemôžeš si pridať vlastný profil do obľúbených."
 TEXT_PRIDANY = "Používateľ bol pridaný do obľúbených."
 TEXT_ODSTRANENY = "Používateľ bol odstránený z obľúbených."
-TEXT_NEPODPOROVANY_TYP = "Podporované sú iba obľúbení používatelia."
+TEXT_NEPODPOROVANY_TYP = "Medzi obľúbené sa dajú pridať iba používatelia."
 
 
 class OblubeniChybovyTextTests(APITestCase):

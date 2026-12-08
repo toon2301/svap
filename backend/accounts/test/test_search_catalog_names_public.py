@@ -182,7 +182,10 @@ class _CatalogNamesPublicSearchTests:
                     reverse(self.url_name), {"q": "loy", "catalog_names": raw}
                 )
                 self.assertEqual(response.status_code, 400)
-                self.assertEqual(response.data, {"error": "Invalid query parameter."})
+                self.assertEqual(
+                    response.data,
+                    {"error": "Neplatný parameter vyhľadávania.", "error_code": "search_parameter_invalid"},
+                )
 
     def test_neplatny_parameter_vrati_400_aj_bez_hladaneho_textu(self):
         """Parameter sa kontroluje vždy, nielen keď sa použije."""
