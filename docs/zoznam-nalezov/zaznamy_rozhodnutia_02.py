@@ -153,4 +153,30 @@ DECISIONS_ZAZNAMY = [
                 'rozsahu (časť 5D nálezu 385, bez zmeny vzhľadu, nález 385 sa nezatvára); pôvodná výnimka sa pri nahradení všeobecnou '
                 'hláškou naďalej zaznamenáva do serverových logov.',
          datum='8. 12. 2026'),
+    dict(id='R112', tema='K80: rozsah dávky, všeobecné chyby 404, 403 a 405 a postrehy z K79 (nález 385, časti 5J, 5G, 5H a zvyšok 5D)',
+         otazka='Otázky z návrhu K80 (agent, 8. 12. 2026). Otázka 1 (rozsah): (A) všetky štyri časti v K80 (5J spoločné chyby servera, '
+                '5G kontaktný formulár, 5H upozornenia, zvyšok 5D dôvody odmietnutia fotky v správach); (B) K80 len 5J a 5H, 5G a fotky '
+                'do ďalšej dávky (zatvorenie nálezu 385 by sa posunulo na K82). Otázka 2 (všeobecné chyby 404, 403 a 405): (A) ostane '
+                'slovenská všeobecná veta „Došlo k chybe pri spracovaní požiadavky“, len preložená do ostatných jazykov, bez zmeny '
+                'slovenčiny; (B) konkrétnejšie vety, napríklad „Položka už neexistuje.“ pre 404 a „Nemáte oprávnenie.“ pre 403 (dva '
+                'nové kódy a zmena viditeľného textu, R49). Otázka 3 (dva postrehy z K79, ktoré nie sú v zozname): zavádzajúca trvalá '
+                'veta „Používateľovi momentálne nie je možné napísať.“ pri každom zlyhaní otvorenia konverzácie (vzhľad R49) a '
+                'opakované volanie „otvoriť konverzáciu“ pri jednej návšteve: (A) zapísať ako nálezy pri zápise schválenia, oprava mimo '
+                'K80; (B) nezapisovať.',
+         odporucanie='Možnosť A pri všetkých troch otázkach. 1: časti 5J, 5G, 5H a 5D opravujú ten istý druh chyby (text chyby servera bez '
+                    'kódu ostáva v iných jazykoch po slovensky), spoločné pomocníky a testy sa použijú raz a rozdelenie by posunulo '
+                    'zatvorenie nálezu 385. 2: Nová slovenčina by menila viditeľný text bez schváleného vzhľadu (R49) a všeobecná veta je '
+                    'záloha pre chyby, ktoré používateľ pri bežnom použití nevidí. 3: Oba postrehy sú v kóde dokázané (súbor a riadok), no '
+                    'menia vzhľad alebo správanie mimo nálezu 385, preto patria do vlastných nálezov.',
+         kedy='Pred začiatkom práce na K80 (rozsah dávky a oprava spoločnej obálky chýb servera, časť 5J nálezu 385).',
+         odpoved='Majiteľ 8. 12. 2026: „Schvaľujem plán K80, pri všetkých troch otázkach vyberám A. Možný únik e-mailovej adresy do '
+                'logov zapíš ako samostatný nález. Nové nálezy zatiaľ neopravuj. Pracuj dôkladne, bezpečne a efektívne. Po úspešných '
+                'testoch a kontrolách odošli zmeny na vetvu K80.“ Teda: (1) K80 sú všetky štyri časti (5J spoločné chyby servera, 5G '
+                'kontaktný formulár, 5H upozornenia, zvyšok 5D dôvody odmietnutia fotky v správach), vzhľad sa nemení a nález 385 sa '
+                'nezatvára; (2) všeobecné chyby 404, 403 a 405 si ponechajú slovenskú všeobecnú vetu, doplní sa len jej preklad do '
+                'ostatných jazykov, bez nových viet; (3) dva postrehy z K79 sú nálezy 416 (trvalá veta po zlyhaní otvorenia '
+                'konverzácie, vzhľad R49) a 417 (opakované otvorenie konverzácie), oprava mimo K80; (4) možný únik e-mailovej adresy do '
+                'logov je samostatný nález 418; (5) nové nálezy sa len zapisujú a nikde sa neopravujú, kým majiteľ nerozhodne; (6) po '
+                'úspešných testoch a kontrolách sa zmeny odošlú na vetvu K80 (PR otvára majiteľ).',
+         datum='8. 12. 2026'),
 ]

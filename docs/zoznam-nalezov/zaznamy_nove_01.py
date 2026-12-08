@@ -182,7 +182,7 @@ NEW_ITEMS_ZAZNAMY = [
               '2026 na počítači aj na mobile; bez kódu ostávajú výnimky modelov, ktoré API nevie vyvolať, a `feed_uploads.py` (5C); '
               '`karty/K77_chyby_nastenky_5B.md`). 5C D (výnimka v K81). 5D HOTOVÉ (K79, PR #363, ručný test kroku 28 prešiel 8. 12. 2026 na 100 % bez nových nálezov; 18 kódov `messaging_*`, nový súbor `messaging/api/messaging_api_errors.py`; '
               'neznáma chyba pri akcii so skupinou dá `messaging_action_failed` a do logu ide len názov operácie a typ výnimky (`79e57b86`); R111 A: v `messagingApi.ts` len čítač chyby a v '
-              '`conversation_views.py` len miesto „sami so sebou“; všeobecné 404 bez kódu a dôvody odmietnutia fotky v správach sú v návrhu K80 (čaká na schválenie); '
+              '`conversation_views.py` len miesto „sami so sebou“; všeobecné 404 bez kódu a dôvody odmietnutia fotky v správach sú v dávke K80 (schválená 8. 12. 2026, R112; prebieha); '
               '`karty/K79_spravy_5D.md`). 5E HOTOVÉ (K78, PR #362, ručný test kroku 27 prešiel 8. 12. 2026 na počítači aj na mobile, '
               'všetkých 5 testov vrátane nepovinného; R110 A: v `app/search/page.tsx` len dve miesta čítania chyby; `user_not_found` '
               'v portfóliu a `user_blocks.py` sa zjednotí v K81; `karty/K78_obluby_lajky_vyhladavanie_5E.md`). 5F D (K81). 5G čaká '
