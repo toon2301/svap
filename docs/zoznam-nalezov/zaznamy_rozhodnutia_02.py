@@ -132,4 +132,25 @@ DECISIONS_ZAZNAMY = [
                 'pomocníka v novom súbore), nič iné; K78 je schválená v navrhovanom rozsahu (časť 5E nálezu 385, bez zmeny vzhľadu, '
                 'nález 385 sa nezatvára).',
          datum='8. 12. 2026'),
+    dict(id='R111', tema='K79: výnimka z pravidla 500 riadkov pre `messagingApi.ts` a `conversation_views.py` (časť 5D nálezu 385)',
+         otazka='Otázka z návrhu K79 (agent, 8. 12. 2026). Centrálny čítač chýb správ `getMessagingErrorMessage` je v '
+                '`frontend/src/components/dashboard/modules/messages/messagingApi.ts` (542 riadkov) a používa ho 14 súborov; backendový '
+                '`messaging/api/conversation_views.py` (504 riadkov) má jediné miesto, ktoré môže používateľ vidieť („Nemôžete začať '
+                'konverzáciu sami so sebou.“, len cez ručne upravenú adresu). Otázka 1 (`messagingApi.ts`): (A) minimálna úprava '
+                'čítača, preklad podľa `error_code` (asi 4 až 6 riadkov, logika v novom súbore; rovnaký precedens ako R99 a R110); (B) '
+                'čítač s pomocnými funkciami presunúť do nového súboru a z `messagingApi.ts` ich preexportovať (súbor klesne na asi 470 '
+                'riadkov); (C) správy bez prekladu. Otázka 2 (`conversation_views.py`): (A) povoliť úpravu asi 3 riadkov; (B) najprv '
+                'presunúť triedu `ConversationListPagination` (asi 40 riadkov) do nového súboru, aby súbor klesol pod 500; (C) miesto '
+                'nechať bez kódu a zapísať ako výnimku.',
+         odporucanie='Možnosť A pri oboch otázkach. Rieši chybu tam, kde ju používateľ vidí; zásah sú len pár riadkov a nová logika je v '
+                    'novom súbore. Možnosť B je väčší mechanický zásah, možnosť C nechá chyby správ bez prekladu (po slovensky alebo po '
+                    'anglicky).',
+         kedy='Pred opravou časti 5D nálezu 385 (K79), konkrétne pred úpravou `messagingApi.ts` a `conversation_views.py`.',
+         odpoved='Majiteľ 8. 12. 2026: „Schvaľujem K79 v navrhovanom rozsahu. Otázka 1 – A. Otázka 2 – A. Pri nahradení surových '
+                'technických chýb všeobecnou hláškou zachovaj zaznamenávanie pôvodnej výnimky do serverových logov.“ Teda: v '
+                '`messagingApi.ts` sa smie zmeniť len čítač `getMessagingErrorMessage` (preklad podľa `error_code`, nová logika v novom '
+                'súbore) a v `conversation_views.py` len miesto „sami so sebou“ (asi 3 riadky), nič iné; K79 je schválená v navrhovanom '
+                'rozsahu (časť 5D nálezu 385, bez zmeny vzhľadu, nález 385 sa nezatvára); pôvodná výnimka sa pri nahradení všeobecnou '
+                'hláškou naďalej zaznamenáva do serverových logov.',
+         datum='8. 12. 2026'),
 ]

@@ -4976,6 +4976,24 @@
     "favorite_type_unsupported": "Zu den Favoriten können nur Nutzer hinzugefügt werden.",
     "profile_like_own": "Du kannst dein eigenes Profil nicht liken.",
     "search_query_too_long": "Der Suchbegriff darf höchstens {max} Zeichen lang sein.",
-    "search_parameter_invalid": "Ungültiger Suchparameter."
+    "search_parameter_invalid": "Ungültiger Suchparameter.",
+    "messaging_open_rate_limited": "Zu viele Versuche, Konversationen zu öffnen. Bitte versuche es später erneut.",
+    "messaging_send_rate_limited": "Zu viele gesendete Nachrichten. Bitte versuche es später erneut.",
+    "messaging_mark_read_rate_limited": "Zu viele Anfragen, Nachrichten als gelesen zu markieren. Bitte versuche es später erneut.",
+    "messaging_request_action_rate_limited": "Zu viele Versuche, eine Nachrichtenanfrage zu bearbeiten. Bitte versuche es später erneut.",
+    "messaging_group_name_required": "Ein Gruppenname ist erforderlich.",
+    "messaging_group_limit_exceeded": "Eine Gruppe kann höchstens {max} Teilnehmer haben.",
+    "messaging_group_invite_self": "Du kannst dich nicht selbst einladen.",
+    "messaging_group_invitation_not_pending": "Die Einladung ist nicht mehr ausstehend.",
+    "messaging_group_owner_required": "Du hast keine Berechtigung.",
+    "messaging_group_access_denied": "Du hast keinen Zugriff.",
+    "messaging_group_not_found": "Die Gruppe existiert nicht mehr.",
+    "messaging_group_invitation_not_found": "Die Einladung existiert nicht mehr.",
+    "messaging_group_action_invalid": "Ungültige Aktion.",
+    "messaging_action_failed": "Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+    "messaging_pin_deleted_message": "Eine gelöschte Nachricht kann nicht angeheftet werden.",
+    "messaging_self_conversation": "Du kannst keine Konversation mit dir selbst beginnen.",
+    "messaging_shared_offer_unavailable": "Das Angebot ist nicht mehr verfügbar.",
+    "messaging_shared_profile_unavailable": "Das Profil ist nicht mehr verfügbar."
   }
 }

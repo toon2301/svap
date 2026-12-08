@@ -143,28 +143,33 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='385', davka='K79 až K81',
+    dict(n='385', davka='K80 až K81',
          co='Chybové hlášky zo servera, 5. oblasť (zvyšok backendu) po častiach 5A až 5N podľa `karty/K75_podklady_oblast5.md`. '
             'HOTOVÉ: 5A v K76 (nahlasovanie fotiek a príspevkov, 7 kódov), nálezy 411 a 412 v K76 a 5B v K77 (Nástenka: príspevky, '
             'komentáre, úpravy, označenia a zdieľanie, 26 kódov `feed_*`; zlúčené PR #361, ručný test kroku 26 prešiel 8. 12. 2026) a 5E v K78 '
-            '(obľúbené, lajk profilu, načítanie cudzieho profilu a vyhľadávanie, 6 kódov; vetva K78 čaká na zlúčenie a ručný test kroku 27). ZOSTÁVA: '
-            'K79 = 5D (správy a vety 429 správ), K80 = 5J, 5G a 5H, K81 = výnimky pre '
+            '(obľúbené, lajk profilu, načítanie cudzieho profilu a vyhľadávanie, 6 kódov; zlúčené PR #362, ručný test kroku 27 prešiel 8. 12. 2026) a 5D v K79 '
+            '(správy: chyby skupín, pripnutie správy, konverzácia so sebou, zdieľanie a štyri vety 429 správ, 18 kódov '
+            '`messaging_*`; vetva K79 čaká na zlúčenie a ručný test kroku 28). ZOSTÁVA: '
+            'K80 = 5J, 5G a 5H, K81 = výnimky pre '
             'časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K), kontrolný test `SUBORY_OBLASTI_5`, 5L (R99), 5M (R12) a '
             'zatvorenie nálezu. Rovnaký postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
             '`error_field_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
             'šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do `SUBORY_OBLASTI_5` v '
-            '`test_api_error_codes_catalogs.py` (po K78 sú v ňom `swaply/middleware.py`, `photo_reports.py`, `feed_reports.py`, '
+            '`test_api_error_codes_catalogs.py` (po K79 sú v ňom `swaply/middleware.py`, `photo_reports.py`, `feed_reports.py`, '
             'súbory Nástenky: `feed_api_errors.py`, `feed_posts.py`, `feed_comments.py`, `feed_edits.py`, '
             '`feed_interaction_helpers.py` a `feed_tags.py`, a súbory 5E: `favorites.py`, `profile_likes.py`, `public_profiles.py`, '
-            '`search_api_errors.py`, `search.py`, `search_global.py` a `dashboard_views/search.py`).',
+            '`search_api_errors.py`, `search.py`, `search_global.py` a `dashboard_views/search.py`, a súbory 5D: '
+            '`swaply/rate_limiting.py`, `messaging_api_errors.py` a `group_views.py`).',
          preco='JASNÉ (5. oblasť je zmapovaná v K75 bez zmeny kódu: `karty/K75_podklady_oblast5.md` má pri každej časti súbory, '
                'frontendové čítače, dosiahnuteľnosť, návrh kódov, testy a pasce; stav častí je v poznámke nálezu medzi `STAV 5. '
                'OBLASTI` a `KONIEC STAVU 5. OBLASTI`, postup K76 je v `karty/K76_oprava_412_411_410_a_5A.md` a postup K77 s '
                'overením a ručným krokom 26 v `karty/K77_chyby_nastenky_5B.md` a postup K78 s overením a ručným krokom 27 v '
-               '`karty/K78_obluby_lajky_vyhladavanie_5E.md`. Postup schválil majiteľ '
+               '`karty/K78_obluby_lajky_vyhladavanie_5E.md` a postup K79 s overením a ručným krokom 28 v '
+               '`karty/K79_spravy_5D.md`. Postup schválil majiteľ '
                'R96, platí pre všetky oblasti; 1. až 4. oblasť sú zlúčené (4. oblasť aj s opravami z ručných testov, K73 a K74). Veľká '
                'práca (L), po častiach, každá s vlastnou dávkou. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93): '
-               'výnimka z pravidla 500 riadkov pre správy (5D), chyby fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie '
+               'výnimka z pravidla 500 riadkov pre správy (5D) je zodpovedaná (R111, možnosť A: minimálna úprava `messagingApi.ts` a '
+               '`conversation_views.py`), ostáva chyby fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie '
                'nálezu.)'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '

@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { messagingServerErrorText } from './messagingServerErrorText';
 import type {
   ConversationPinStateResult,
   ConversationListItem,
@@ -189,12 +190,8 @@ export function getMessagingErrorMessage(
   if (imageReason) {
     return imageReason;
   }
-  const responseMessage =
-    (typeof error?.response?.data?.message === 'string' && error.response.data.message) ||
-    (typeof error?.response?.data?.error === 'string' && error.response.data.error) ||
-    (typeof error?.response?.data?.detail === 'string' && error.response.data.detail) ||
-    (typeof error?.message === 'string' && error.message) ||
-    null;
+  // Preklad podľa `error_code` v jazyku rozhrania, inak text zo servera (nález 385, časť 5D).
+  const responseMessage = messagingServerErrorText(err);
 
   if (status === 429) {
     return responseMessage || rateLimitFallback || fallback;

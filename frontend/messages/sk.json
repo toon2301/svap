@@ -4976,6 +4976,24 @@
     "favorite_type_unsupported": "Medzi obľúbené sa dajú pridať iba používatelia.",
     "profile_like_own": "Nemôžeš označiť vlastný profil ako páči sa mi.",
     "search_query_too_long": "Hľadaný výraz môže mať najviac {max} znakov.",
-    "search_parameter_invalid": "Neplatný parameter vyhľadávania."
+    "search_parameter_invalid": "Neplatný parameter vyhľadávania.",
+    "messaging_open_rate_limited": "Príliš veľa pokusov o otvorenie konverzácií. Skúste to prosím znova neskôr.",
+    "messaging_send_rate_limited": "Príliš veľa odoslaných správ. Skúste to prosím znova neskôr.",
+    "messaging_mark_read_rate_limited": "Príliš veľa požiadaviek na označenie správ ako prečítaných. Skúste to prosím znova neskôr.",
+    "messaging_request_action_rate_limited": "Príliš veľa pokusov o vybavenie žiadosti o správu. Skúste to prosím znova neskôr.",
+    "messaging_group_name_required": "Názov skupiny je povinný.",
+    "messaging_group_limit_exceeded": "Skupina môže mať maximálne {max} účastníkov.",
+    "messaging_group_invite_self": "Nemôžete pozvať samého seba.",
+    "messaging_group_invitation_not_pending": "Pozvánka už nie je čakajúca.",
+    "messaging_group_owner_required": "Nemáte oprávnenie.",
+    "messaging_group_access_denied": "Nemáte prístup.",
+    "messaging_group_not_found": "Skupina už neexistuje.",
+    "messaging_group_invitation_not_found": "Pozvánka už neexistuje.",
+    "messaging_group_action_invalid": "Neplatná akcia.",
+    "messaging_action_failed": "Akciu sa nepodarilo dokončiť. Skúste to prosím znova.",
+    "messaging_pin_deleted_message": "Zmazanú správu nie je možné pripnúť.",
+    "messaging_self_conversation": "Nemôžete začať konverzáciu sami so sebou.",
+    "messaging_shared_offer_unavailable": "Ponuka už nie je dostupná.",
+    "messaging_shared_profile_unavailable": "Profil už nie je dostupný."
   }
 }

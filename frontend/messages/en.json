@@ -4976,6 +4976,24 @@
     "favorite_type_unsupported": "Only users can be added to favorites.",
     "profile_like_own": "You can't like your own profile.",
     "search_query_too_long": "The search term can be at most {max} characters long.",
-    "search_parameter_invalid": "Invalid search parameter."
+    "search_parameter_invalid": "Invalid search parameter.",
+    "messaging_open_rate_limited": "Too many attempts to open conversations. Please try again later.",
+    "messaging_send_rate_limited": "Too many messages sent. Please try again later.",
+    "messaging_mark_read_rate_limited": "Too many requests to mark messages as read. Please try again later.",
+    "messaging_request_action_rate_limited": "Too many attempts to handle a message request. Please try again later.",
+    "messaging_group_name_required": "A group name is required.",
+    "messaging_group_limit_exceeded": "A group can have at most {max} participants.",
+    "messaging_group_invite_self": "You can't invite yourself.",
+    "messaging_group_invitation_not_pending": "The invitation is no longer pending.",
+    "messaging_group_owner_required": "You don't have permission.",
+    "messaging_group_access_denied": "You don't have access.",
+    "messaging_group_not_found": "The group no longer exists.",
+    "messaging_group_invitation_not_found": "The invitation no longer exists.",
+    "messaging_group_action_invalid": "Invalid action.",
+    "messaging_action_failed": "Couldn't complete the action. Please try again.",
+    "messaging_pin_deleted_message": "A deleted message can't be pinned.",
+    "messaging_self_conversation": "You can't start a conversation with yourself.",
+    "messaging_shared_offer_unavailable": "The offer is no longer available.",
+    "messaging_shared_profile_unavailable": "The profile is no longer available."
   }
 }

@@ -19,11 +19,14 @@ from ..services.offer_shares import (
     send_offer_share_to_recipients,
 )
 from . import notification_dispatch
+from .messaging_api_errors import shared_offer_unavailable_response
 from .serializers import MessageSerializer
 from .view_helpers import unread_payload_for_recipients
 
 
 class OfferShareSendSerializer(serializers.Serializer):
+    """Vstup zdieľania ponuky: ponuka a zoznam príjemcov."""
+
     shared_offer_id = serializers.IntegerField(min_value=1)
     recipient_user_ids = serializers.ListField(
         child=serializers.IntegerField(min_value=1),
@@ -32,6 +35,7 @@ class OfferShareSendSerializer(serializers.Serializer):
     )
 
     def validate_recipient_user_ids(self, value):
+        """Zjednotí zoznam príjemcov (bez duplicít); prázdny zoznam odmietne."""
         normalized = normalize_offer_share_recipient_ids(value)
         if not normalized:
             raise serializers.ValidationError("Vyberte aspoň jedného príjemcu.")
@@ -39,10 +43,13 @@ class OfferShareSendSerializer(serializers.Serializer):
 
 
 class OfferShareSendView(APIView):
+    """Odoslanie zdieľanej ponuky ako správy vybraným príjemcom."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(messaging_send_rate_limit)
     def post(self, request):
+        """Pošle ponuku príjemcom; ponuka, ktorú medzitým vylúčilo blokovanie, dá 404 s kódom `messaging_shared_offer_unavailable`."""
         serializer = OfferShareSendSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         shared_offers = (
@@ -80,10 +87,7 @@ class OfferShareSendView(APIView):
                 recipient_user_ids=serializer.validated_data["recipient_user_ids"],
             )
         except BlockedUserInteractionError:
-            return Response(
-                {"detail": "Not found."},
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            return shared_offer_unavailable_response()
 
         sent = []
         for delivery in result.sent:
