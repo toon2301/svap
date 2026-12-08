@@ -197,6 +197,21 @@ class SkupinaKodyCezKoncoveBodyTests(SkupinaZaklad):
         self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(odpoved.json(), TELO_POZVANIE_SEBA)
 
+    def test_opakovane_pozvanie_vrati_povodnu_cakajucu_pozvanku(self):
+        """Opätovné pozvanie vráti pôvodnú správu a ponechá jedinú čakajúcu pozvánku."""
+        konverzacia, pozvanka = self._skupina_s_pozvanym()
+        self.client.force_authenticate(user=self.vlastnik)
+
+        odpoved = self.client.post(
+            self._url_pozvania(konverzacia.id), {"user_id": self.cudzi.id}, format="json"
+        )
+
+        self.assertEqual(odpoved.status_code, status.HTTP_200_OK)
+        self.assertEqual(odpoved.json()["id"], pozvanka.message_id)
+        ulozena = GroupInvitation.objects.get(conversation=konverzacia, invited_user=self.cudzi)
+        self.assertEqual(ulozena.pk, pozvanka.pk)
+        self.assertEqual(ulozena.status, GroupInvitation.Status.PENDING)
+
     def test_pozvanie_uz_pritomneho_clena_vrati_kod_pozvanky_ktora_nie_je_cakajuca(
         self,
     ):

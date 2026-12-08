@@ -36,10 +36,12 @@ def invite_user_to_group(
     invited_user,
     already_locked: bool = False,
 ) -> GroupInvitationResult:
+    """Pozve používateľa do skupiny alebo vráti jeho existujúcu čakajúcu pozvánku."""
     if int(actor.id) == int(invited_user.id):
         raise CannotInviteSelf("Cannot invite yourself.")
 
     def _perform() -> GroupInvitationResult:
+        """Overí členstvo a vybaví pozvanie v uzamknutej skupine."""
         _ensure_group(conversation)
         # Len owner skupiny smie pozývať. Vynucujeme to aj na service vrstve
         # (nielen na API), aby permission check neobišiel žiadny vstupný bod.
@@ -55,7 +57,7 @@ def invite_user_to_group(
             ConversationParticipant.Status.INVITED,
         ):
             existing_invitation = (
-                GroupInvitation.objects.select_for_update()
+                GroupInvitation.objects.select_for_update(of=("self",))
                 .filter(
                     conversation=conversation,
                     invited_user=invited_user,

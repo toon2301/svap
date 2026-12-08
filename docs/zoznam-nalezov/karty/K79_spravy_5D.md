@@ -217,7 +217,9 @@ súbor v `frontend/e2e/**`, `frontend/playwright.config.ts` ani `docs/playwright
 Po zlúčení a nasadení vetvy `K79` je podrobný ručný krok **28 manuálu `sablony/dymovy_test.md`** (podmienený „Len po dávke K79“; je posledným commitom vetvy). Pokrýva bežné cesty (vytvorenie skupiny, prijatie
 pozvánky, správy, pripnutie, otvorenie konverzácie z profilu), výpadok siete pri odoslaní správy a nepovinne konverzáciu so sebou (len počítač) a tri chyby zo zastaraného okna (pozvánka, ktorá už nie je čakajúca; člen,
 ktorý skupinu opustil; pripnutie správy, ktorú autor vymazal), na iPhone aj počítači, slovensky a anglicky. Na iPhone testuj ako účet A v nainštalovanej aplikácii Svaply otvorenej z plochy (PWA). Účet B otvor v
-súkromnom okne Safari alebo na druhom zariadení. Pri teste na počítači otvor účet A v bežnom okne a účet B v súkromnom okne alebo na druhom zariadení. Ručne sa nedajú vyvolať: obmedzenia počtu požiadaviek (blok na
+súkromnom okne Safari alebo na druhom zariadení. Pri teste na počítači otvor účet A v bežnom okne a účet B v súkromnom okne alebo na druhom zariadení.
+Pri troch nepovinných skúškach so zastaraným oknom (prijatie pozvánky, odchod člena a pripnutie vymazanej správy) použi na iPhone druhé zariadenie s vlastným pripojením. Počas odpojenia iPhonu vykonaj druhý krok na zariadení, ktoré zostáva online.
+Ručne sa nedajú vyvolať: obmedzenia počtu požiadaviek (blok na
 5 až 15 minút), plná skupina, pozvanie samého seba, neplatná akcia pozvánky, skupina bez názvu, zdieľanie ponuky alebo profilu, ktoré medzitým zmizlo, a všeobecná chyba servera (kryjú ich testy a skúška v
 prehliadači). Agent neoveril v skutočnom prostredí: ako sa chyby ukážu na skutočnom iPhone, a skutočné zastarané okno na dvoch zariadeniach.
 
