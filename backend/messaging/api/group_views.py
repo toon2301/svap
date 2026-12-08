@@ -12,13 +12,6 @@ from swaply.rate_limiting import api_rate_limit
 from accounts.services.user_blocks import BlockedUserInteractionError
 from ..models import ConversationParticipant, GroupInvitation
 from ..services.groups import (
-    CannotInviteSelf,
-    ConversationNotGroup,
-    GroupLimitExceeded,
-    GroupNameRequired,
-    InvitationNotPending,
-    NotActiveGroupMember,
-    NotGroupOwner,
     create_group_conversation,
     delete_group,
     invite_user_to_group,
@@ -28,6 +21,7 @@ from ..services.groups import (
     update_group_conversation,
 )
 from . import notification_dispatch
+from .messaging_api_errors import group_error_response, invalid_group_action_response
 from .serializers import (
     GroupConversationCreateSerializer,
     GroupConversationUpdateSerializer,
@@ -44,40 +38,27 @@ User = get_user_model()
 
 
 def _group_error_response(exc: Exception):
+    """Odpoveď na výnimku skupinovej akcie: blokovanie ide starším kódom, ostatné chyby s `error_code`.
+
+    Blokovaný pár dostane neutrálne `recipient_unavailable` (text dodáva frontend v jazyku rozhrania), ostatné výnimky
+    prevedie `group_error_response` (kódy `messaging_*`, neznáme výnimky zaznamená do logov).
+    """
     if isinstance(exc, BlockedUserInteractionError):
         return Response(
             {"code": "recipient_unavailable"},
             status=status.HTTP_404_NOT_FOUND,
         )
-    if isinstance(exc, GroupNameRequired):
-        return Response({"error": "Názov skupiny je povinný."}, status=status.HTTP_400_BAD_REQUEST)
-    if isinstance(exc, GroupLimitExceeded):
-        return Response(
-            {"error": "Skupina môže mať maximálne 50 účastníkov."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-    if isinstance(exc, CannotInviteSelf):
-        return Response(
-            {"error": "Nemôžete pozvať samého seba."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-    if isinstance(exc, InvitationNotPending):
-        return Response(
-            {"error": "Pozvánka už nie je čakajúca."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-    if isinstance(exc, NotGroupOwner):
-        return Response({"error": "Nemáte oprávnenie."}, status=status.HTTP_403_FORBIDDEN)
-    if isinstance(exc, (ConversationNotGroup, NotActiveGroupMember)):
-        return Response({"error": "Nemáte prístup."}, status=status.HTTP_403_FORBIDDEN)
-    return Response({"error": str(exc) or "Neplatná akcia."}, status=status.HTTP_400_BAD_REQUEST)
+    return group_error_response(exc)
 
 
 class GroupConversationCreateView(APIView):
+    """Vytvorenie skupinovej konverzácie s pozvánkami pre vybraných používateľov."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(api_rate_limit)
     def post(self, request):
+        """Vytvorí skupinu (201) a upozorní pozvaných; chyby služby idú cez `_group_error_response`."""
         serializer = GroupConversationCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
@@ -113,10 +94,13 @@ class GroupConversationCreateView(APIView):
 
 
 class GroupConversationDetailView(APIView):
+    """Úprava názvu a zmazanie skupiny; obe akcie smie vykonať len vlastník skupiny."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(api_rate_limit)
     def patch(self, request, conversation_id: int):
+        """Premenuje skupinu a upozorní jej členov; chyby služby idú cez `_group_error_response`."""
         convo = _conversation_for_user_or_404(conversation_id=conversation_id, user=request.user)
         serializer = GroupConversationUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -142,6 +126,7 @@ class GroupConversationDetailView(APIView):
 
     @method_decorator(api_rate_limit)
     def delete(self, request, conversation_id: int):
+        """Zmaže skupinu (204) a upozorní jej členov; chyby služby idú cez `_group_error_response`."""
         convo = _conversation_for_user_or_404(conversation_id=conversation_id, user=request.user)
         try:
             result = delete_group(conversation=convo, actor=request.user)
@@ -158,10 +143,13 @@ class GroupConversationDetailView(APIView):
 
 
 class GroupInviteView(APIView):
+    """Pozvanie používateľa do skupiny; pozývať smie len vlastník skupiny."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(api_rate_limit)
     def post(self, request, conversation_id: int):
+        """Pozve používateľa (201, pri existujúcej čakajúcej pozvánke 200); chyby idú cez `_group_error_response`."""
         convo = _conversation_for_user_or_404(conversation_id=conversation_id, user=request.user)
         serializer = GroupInviteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -208,13 +196,16 @@ class GroupInviteView(APIView):
 
 
 class GroupInvitationResponseView(APIView):
+    """Prijatie alebo odmietnutie pozvánky do skupiny pozvaným používateľom."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(api_rate_limit)
     def post(self, request, invitation_id: int, action: str):
+        """Prijme (`accept`) alebo odmietne (`decline`) pozvánku; iná akcia dá 400 s kódom `messaging_group_action_invalid`."""
         invitation = get_object_or_404(GroupInvitation, id=invitation_id)
         if action not in {"accept", "decline"}:
-            return Response({"error": "Neplatná akcia."}, status=status.HTTP_400_BAD_REQUEST)
+            return invalid_group_action_response()
         try:
             result = respond_to_group_invitation(
                 invitation=invitation,
@@ -242,10 +233,13 @@ class GroupInvitationResponseView(APIView):
 
 
 class GroupMemberDetailView(APIView):
+    """Odstránenie člena zo skupiny; smie ho vykonať len vlastník skupiny."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(api_rate_limit)
     def delete(self, request, conversation_id: int, user_id: int):
+        """Odstráni člena alebo pozvaného (204) a upozorní skupinu; chyby služby idú cez `_group_error_response`."""
         convo = _conversation_for_user_or_404(conversation_id=conversation_id, user=request.user)
         try:
             result = remove_group_member(
@@ -266,10 +260,13 @@ class GroupMemberDetailView(APIView):
 
 
 class GroupLeaveView(APIView):
+    """Opustenie skupiny aktívnym členom; vlastník skupinu opustiť nemôže."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(api_rate_limit)
     def post(self, request, conversation_id: int):
+        """Opustí skupinu (200) a upozorní ostatných členov; chyby služby idú cez `_group_error_response`."""
         convo = _conversation_for_user_or_404(conversation_id=conversation_id, user=request.user)
         try:
             result = leave_group(conversation=convo, actor=request.user)

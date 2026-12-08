@@ -38,6 +38,10 @@ from ..services.messages import (
 )
 from ..services.pins import InvalidPinnedMessage, set_conversation_pinned_message
 from . import notification_dispatch
+from .messaging_api_errors import (
+    pinned_message_deleted_response,
+    self_conversation_response,
+)
 from .serializers import (
     MessageSerializer,
     PinMessageSerializer,
@@ -353,9 +357,12 @@ class DeleteMessageView(APIView):
 
 
 class PinMessageView(APIView):
+    """Pripnutie správy v konverzácii alebo zrušenie pripnutia (`message_id` je prázdne)."""
+
     permission_classes = [IsAuthenticated]
 
     def post(self, request, conversation_id: int):
+        """Pripne správu a upozorní účastníkov; zmazanú správu odmietne kódom `messaging_pin_deleted_message` (400)."""
         convo = _conversation_for_user_or_404(conversation_id=conversation_id, user=request.user)
         serializer = PinMessageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -370,8 +377,8 @@ class PinMessageView(APIView):
             return Response(status=status.HTTP_404_NOT_FOUND)
         except MessageNotFound:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        except InvalidPinnedMessage as exc:
-            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except InvalidPinnedMessage:
+            return pinned_message_deleted_response()
 
         pinned_message_data = (
             MessageSerializer(result.pinned_message, context={"request": request}).data
@@ -427,10 +434,7 @@ class StartDirectMessageView(APIView):
                 image=serializer.validated_data.get("image"),
             )
         except SelfConversationNotAllowed:
-            return Response(
-                {"error": "Nemôžete začať konverzáciu sami so sebou."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return self_conversation_response()
         except BlockedUserInteractionError:
             return _recipient_unavailable_response(not_found=True)
         except (MessageRequestLimitExceeded, MessageRequestActionNotAllowed) as exc:

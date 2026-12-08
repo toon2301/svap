@@ -39,6 +39,7 @@ from ..services.messages import (
 )
 from .conversation_search import apply_conversation_list_search
 from . import notification_dispatch
+from .messaging_api_errors import self_conversation_response
 from .serializers import (
     ConversationListItemSerializer,
     ConversationListQuerySerializer,
@@ -208,6 +209,7 @@ class OpenConversationView(APIView):
 
     @method_decorator(messaging_open_rate_limit)
     def post(self, request):
+        """Otvorí priamu konverzáciu s cieľovým používateľom (koncept alebo existujúcu); so sebou ju začať nemožno."""
         serializer = OpenConversationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         target_user_id = serializer.validated_data["target_user_id"]
@@ -223,10 +225,7 @@ class OpenConversationView(APIView):
                 require_started=True,
             )
         except SelfConversationNotAllowed:
-            return Response(
-                {"error": "Nemôžete začať konverzáciu sami so sebou."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return self_conversation_response()
 
         if existing is not None:
             convo = _conversation_list_queryset_for_user(request.user).filter(id=existing.id).first()

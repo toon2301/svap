@@ -4976,6 +4976,24 @@
     "favorite_type_unsupported": "Do ulubionych można dodawać tylko użytkowników.",
     "profile_like_own": "Nie możesz polubić własnego profilu.",
     "search_query_too_long": "Wyszukiwana fraza może mieć najwyżej {max} znaków.",
-    "search_parameter_invalid": "Nieprawidłowy parametr wyszukiwania."
+    "search_parameter_invalid": "Nieprawidłowy parametr wyszukiwania.",
+    "messaging_open_rate_limited": "Zbyt wiele prób otwarcia konwersacji. Spróbuj ponownie później.",
+    "messaging_send_rate_limited": "Zbyt wiele wysłanych wiadomości. Spróbuj ponownie później.",
+    "messaging_mark_read_rate_limited": "Zbyt wiele żądań oznaczenia wiadomości jako przeczytanych. Spróbuj ponownie później.",
+    "messaging_request_action_rate_limited": "Zbyt wiele prób rozpatrzenia prośby o wiadomość. Spróbuj ponownie później.",
+    "messaging_group_name_required": "Nazwa grupy jest wymagana.",
+    "messaging_group_limit_exceeded": "Grupa może mieć maksymalnie {max} uczestników.",
+    "messaging_group_invite_self": "Nie możesz zaprosić samego siebie.",
+    "messaging_group_invitation_not_pending": "Zaproszenie nie oczekuje już na odpowiedź.",
+    "messaging_group_owner_required": "Nie masz uprawnień.",
+    "messaging_group_access_denied": "Nie masz dostępu.",
+    "messaging_group_not_found": "Grupa już nie istnieje.",
+    "messaging_group_invitation_not_found": "Zaproszenie już nie istnieje.",
+    "messaging_group_action_invalid": "Nieprawidłowa akcja.",
+    "messaging_action_failed": "Nie udało się dokończyć akcji. Spróbuj ponownie.",
+    "messaging_pin_deleted_message": "Usuniętej wiadomości nie można przypiąć.",
+    "messaging_self_conversation": "Nie możesz rozpocząć konwersacji z samym sobą.",
+    "messaging_shared_offer_unavailable": "Oferta nie jest już dostępna.",
+    "messaging_shared_profile_unavailable": "Profil nie jest już dostępny."
   }
 }

@@ -146,16 +146,23 @@ def rate_limit(
     block_minutes=60,
     action="default",
     message=None,
+    error_code=None,
 ):
     """
     Decorator pre rate limiting
+
+    `error_code` (nález 385, časť 5D) je stabilný kód, ktorý ide v odpovedi 429 ako `error_code` popri texte
+    `message`, aby frontend ukázal preklad v jazyku rozhrania. Bez neho odpoveď kód nenesie.
     """
     if message is None:
         message = "Príliš veľa pokusov. Skúste to znovu neskôr."
 
     def decorator(view_func):
+        """Obalí pohľad kontrolou obmedzenia počtu požiadaviek pre danú akciu."""
+
         @wraps(view_func)
         def wrapper(request, *args, **kwargs):
+            """Pustí požiadavku do pohľadu, kým ju obmedzenie povoľuje; inak vráti 429 (s `error_code`, ak je zadaný)."""
             # Skontroluj, či je rate limiting povolený
             from django.conf import settings
 
@@ -244,18 +251,18 @@ def rate_limit(
                     },
                 )
 
-                return JsonResponse(
-                    {
-                        # Shape V+: "error" je ľudský string; "message" alias.
-                        "error": message,
-                        "message": message,
-                        "code": "RATE_LIMITED",
-                        "remaining_attempts": remaining,
-                        "reset_time": reset_time.isoformat() if reset_time else None,
-                        "timestamp": timezone.now().isoformat(),
-                    },
-                    status=429,
-                )
+                payload = {
+                    # Shape V+: "error" je ľudský string; "message" alias.
+                    "error": message,
+                    "message": message,
+                    "code": "RATE_LIMITED",
+                    "remaining_attempts": remaining,
+                    "reset_time": reset_time.isoformat() if reset_time else None,
+                    "timestamp": timezone.now().isoformat(),
+                }
+                if error_code:
+                    payload["error_code"] = error_code
+                return JsonResponse(payload, status=429)
 
             _rl_ms = (time.perf_counter() - _t0_rl) * 1000.0
             try:
@@ -352,21 +359,24 @@ messaging_open_rate_limit = rate_limit(
     window_minutes=5,
     block_minutes=15,
     action="messaging_open",
-    message="Prilis vela pokusov o otvorenie konverzacii. Skuste to prosim znova neskor.",
+    message="Príliš veľa pokusov o otvorenie konverzácií. Skúste to prosím znova neskôr.",
+    error_code="messaging_open_rate_limited",
 )
 messaging_send_rate_limit = rate_limit(
     max_attempts=120,
     window_minutes=5,
     block_minutes=10,
     action="messaging_send",
-    message="Prilis vela odoslanych sprav. Skuste to prosim znova neskor.",
+    message="Príliš veľa odoslaných správ. Skúste to prosím znova neskôr.",
+    error_code="messaging_send_rate_limited",
 )
 messaging_mark_read_rate_limit = rate_limit(
     max_attempts=300,
     window_minutes=5,
     block_minutes=5,
     action="messaging_mark_read",
-    message="Prilis vela poziadaviek na oznacenie sprav ako precitanych. Skuste to prosim znova neskor.",
+    message="Príliš veľa požiadaviek na označenie správ ako prečítaných. Skúste to prosím znova neskôr.",
+    error_code="messaging_mark_read_rate_limited",
 )
 # Prijatie/odmietnutie ziadosti o spravu – akcne operacie, limit zhodny s open.
 messaging_request_action_rate_limit = rate_limit(
@@ -374,7 +384,8 @@ messaging_request_action_rate_limit = rate_limit(
     window_minutes=5,
     block_minutes=15,
     action="messaging_request_action",
-    message="Prilis vela pokusov o spravu ziadosti. Skuste to prosim znova neskor.",
+    message="Príliš veľa pokusov o vybavenie žiadosti o správu. Skúste to prosím znova neskôr.",
+    error_code="messaging_request_action_rate_limited",
 )
 
 

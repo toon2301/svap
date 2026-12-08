@@ -4976,6 +4976,24 @@
     "favorite_type_unsupported": "A kedvencekhez csak felhasználókat lehet hozzáadni.",
     "profile_like_own": "A saját profilodat nem kedvelheted.",
     "search_query_too_long": "A keresett kifejezés legfeljebb {max} karakter hosszú lehet.",
-    "search_parameter_invalid": "Érvénytelen keresési paraméter."
+    "search_parameter_invalid": "Érvénytelen keresési paraméter.",
+    "messaging_open_rate_limited": "Túl sok próbálkozás a beszélgetések megnyitására. Próbáld újra később.",
+    "messaging_send_rate_limited": "Túl sok elküldött üzenet. Próbáld újra később.",
+    "messaging_mark_read_rate_limited": "Túl sok kérés az üzenetek olvasottnak jelölésére. Próbáld újra később.",
+    "messaging_request_action_rate_limited": "Túl sok próbálkozás az üzenetkérés kezelésére. Próbáld újra később.",
+    "messaging_group_name_required": "A csoport neve kötelező.",
+    "messaging_group_limit_exceeded": "Egy csoportnak legfeljebb {max} résztvevője lehet.",
+    "messaging_group_invite_self": "Saját magadat nem hívhatod meg.",
+    "messaging_group_invitation_not_pending": "A meghívó már nincs függőben.",
+    "messaging_group_owner_required": "Nincs jogosultságod.",
+    "messaging_group_access_denied": "Nincs hozzáférésed.",
+    "messaging_group_not_found": "A csoport már nem létezik.",
+    "messaging_group_invitation_not_found": "A meghívó már nem létezik.",
+    "messaging_group_action_invalid": "Érvénytelen művelet.",
+    "messaging_action_failed": "A műveletet nem sikerült befejezni. Próbáld újra.",
+    "messaging_pin_deleted_message": "A törölt üzenetet nem lehet kitűzni.",
+    "messaging_self_conversation": "Saját magaddal nem indíthatsz beszélgetést.",
+    "messaging_shared_offer_unavailable": "Az ajánlat már nem elérhető.",
+    "messaging_shared_profile_unavailable": "A profil már nem elérhető."
   }
 }

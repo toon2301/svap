@@ -19,6 +19,7 @@ from ..services.profile_shares import (
     send_profile_share_to_recipients,
 )
 from . import notification_dispatch
+from .messaging_api_errors import shared_profile_unavailable_response
 from .serializers import MessageSerializer
 from .view_helpers import unread_payload_for_recipients
 
@@ -26,6 +27,8 @@ User = get_user_model()
 
 
 class ProfileShareSendSerializer(serializers.Serializer):
+    """Vstup zdieľania profilu: zdieľaný používateľ a zoznam príjemcov."""
+
     shared_user_id = serializers.IntegerField(min_value=1)
     recipient_user_ids = serializers.ListField(
         child=serializers.IntegerField(min_value=1),
@@ -34,6 +37,7 @@ class ProfileShareSendSerializer(serializers.Serializer):
     )
 
     def validate_recipient_user_ids(self, value):
+        """Zjednotí zoznam príjemcov (bez duplicít); prázdny zoznam odmietne."""
         normalized = normalize_profile_share_recipient_ids(value)
         if not normalized:
             raise serializers.ValidationError("Vyberte aspoň jedného príjemcu.")
@@ -41,10 +45,13 @@ class ProfileShareSendSerializer(serializers.Serializer):
 
 
 class ProfileShareSendView(APIView):
+    """Odoslanie zdieľaného profilu ako správy vybraným príjemcom."""
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(messaging_send_rate_limit)
     def post(self, request):
+        """Pošle profil príjemcom; profil, ktorý medzitým vylúčilo blokovanie, dá 404 s kódom `messaging_shared_profile_unavailable`."""
         serializer = ProfileShareSendSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         shared_users = (
@@ -70,10 +77,7 @@ class ProfileShareSendView(APIView):
                 recipient_user_ids=serializer.validated_data["recipient_user_ids"],
             )
         except BlockedUserInteractionError:
-            return Response(
-                {"detail": "Not found."},
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            return shared_profile_unavailable_response()
 
         sent = []
         for delivery in result.sent:

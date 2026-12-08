@@ -6,7 +6,8 @@ chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, 
 `validation_envelope_response(text, kód, …)`, `field_error_response(pole, text, kód, …)` a
 `ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`) a `ModerationRejectedError(text, code=kód)` (výnimka
 nečitateľnej fotky; bez `code` ide o predvolený kód moderácie), ale aj slovník odpovede s kľúčmi `error` a `error_code`
-(`JsonResponse({"error": text, "error_code": kód, …})`, neočakávaná chyba servera v `swaply/middleware.py`). Potom overí:
+(`JsonResponse({"error": text, "error_code": kód, …})`, neočakávaná chyba servera v `swaply/middleware.py`) a obmedzenie
+počtu požiadaviek `rate_limit(message=text, error_code=kód)` (štyri obmedzenia správ v `swaply/rate_limiting.py`). Potom overí:
 
 - každý kód má preklad vo všetkých šiestich katalógoch `frontend/messages/*.json` (`apiErrors.<kód>`),
 - slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom alebo
@@ -92,8 +93,11 @@ FUNKCIE_OBLASTI = {
 }
 # Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ neočakávaná chyba servera
 # (stav 500, nález 412), nahlasovanie fotiek a príspevkov (časť 5A, K76), príspevky, komentáre, úpravy, označenia a
-# zdieľanie na Nástenke (časť 5B, K77) a obľúbení používatelia, lajk profilu, načítanie cudzieho profilu a vyhľadávanie
-# (časť 5E, K78); súbory ďalších častí nálezu 385 sa pridávajú sem.
+# zdieľanie na Nástenke (časť 5B, K77), obľúbení používatelia, lajk profilu, načítanie cudzieho profilu a vyhľadávanie
+# (časť 5E, K78) a skupiny v správach, pripnutie správy, konverzácia so sebou, zdieľanie ponuky a profilu v správe a štyri
+# obmedzenia počtu požiadaviek pre správy (časť 5D, K79); súbory ďalších častí nálezu 385 sa pridávajú sem. Zvyšok správ
+# (`message_views.py`, `conversation_views.py`, `offer_share_views.py`, `profile_share_views.py`, `serializers.py`) sem
+# zatiaľ nepatrí: jeho texty bez kódu rieši časť 5J (K80) a výnimky časť K81.
 SUBORY_OBLASTI_5 = (
     "swaply/middleware.py",
     "accounts/views/photo_reports.py",
@@ -111,6 +115,9 @@ SUBORY_OBLASTI_5 = (
     "accounts/views/search.py",
     "accounts/views/search_global.py",
     "accounts/views/dashboard_views/search.py",
+    "swaply/rate_limiting.py",
+    "messaging/api/messaging_api_errors.py",
+    "messaging/api/group_views.py",
 )
 SUBORY_OBLASTI = (
     SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
@@ -237,6 +244,12 @@ def precitaj_kody(cesta, len_funkcie=None):
             kod, text = _text_alebo_none(uzol.args[1]), _text_alebo_none(uzol.args[0])
         elif nazov == "field_error_response" and len(uzol.args) >= 4:
             kod, text = _text_alebo_none(uzol.args[2]), _text_alebo_none(uzol.args[1])
+        elif nazov == "rate_limit":
+            kwargs = {k.arg: k.value for k in uzol.keywords}
+            if "error_code" not in kwargs:
+                continue  # ostatné obmedzenia počtu požiadaviek nesú len text; jeden kód pre ne rieši časť 5J (K80)
+            kod = _text_alebo_none(kwargs["error_code"])
+            text = _text_alebo_none(kwargs.get("message"))
         elif nazov == "ValidationError" and uzol.args:
             kwargs = {k.arg: k.value for k in uzol.keywords}
             if "code" not in kwargs:
@@ -327,7 +340,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 40 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
+        """Oblasti majú 47, 42, 22, 32 a 58 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
         písmená, číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 42)
@@ -378,6 +391,26 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "profile_like_own",
                 "search_query_too_long",
                 "search_parameter_invalid",
+                # Časť 5D (K79): správy (štyri obmedzenia počtu požiadaviek, skupiny, pripnutie, konverzácia so sebou,
+                # zdieľanie ponuky a profilu v správe).
+                "messaging_open_rate_limited",
+                "messaging_send_rate_limited",
+                "messaging_mark_read_rate_limited",
+                "messaging_request_action_rate_limited",
+                "messaging_group_name_required",
+                "messaging_group_limit_exceeded",
+                "messaging_group_invite_self",
+                "messaging_group_invitation_not_pending",
+                "messaging_group_owner_required",
+                "messaging_group_access_denied",
+                "messaging_group_not_found",
+                "messaging_group_invitation_not_found",
+                "messaging_group_action_invalid",
+                "messaging_action_failed",
+                "messaging_pin_deleted_message",
+                "messaging_self_conversation",
+                "messaging_shared_offer_unavailable",
+                "messaging_shared_profile_unavailable",
             },
         )
         self.assertEqual(

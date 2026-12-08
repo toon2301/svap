@@ -33,6 +33,8 @@ const ZASTUPNE_ZNAKY_KODOV: Record<string, string[]> = {
   feed_tag_limit_reached: ['max'],
   // Vyhľadávanie (časť 5E): najväčší počet znakov hľadaného výrazu.
   search_query_too_long: ['max'],
+  // Správy (časť 5D): najväčší počet účastníkov skupiny.
+  messaging_group_limit_exceeded: ['max'],
 };
 
 /** Zástupné znaky v texte (bez zátvoriek) v abecednom poradí. */
