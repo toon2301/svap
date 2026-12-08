@@ -97,7 +97,10 @@ FUNKCIE_OBLASTI_4 = {
 # K80), uloženie volieb upozornení (časť 5H, K80) a kontaktný formulár (časť 5G, K80); súbory ďalších častí nálezu 385 sa
 # pridávajú sem. Zvyšok správ
 # (`message_views.py`, `conversation_views.py`, `offer_share_views.py`, `profile_share_views.py`, `serializers.py`) sem
-# zatiaľ nepatrí: jeho texty bez kódu rieši časť 5J (K80) a výnimky časť K81.
+# zatiaľ nepatrí: jeho zostávajúce texty bez kódu (napríklad „Either text or image is required.“) rozhranie nahradí vetou
+# všeobecnej obálky chýb a posúdi ich kontrolný test oblasti v K81. Dôvod odmietnutia fotky v správe
+# (`messaging/api/message_image_errors.py`, časť 5D, K80) sem tiež nepatrí: jeho kódy sú v oblasti 3 pri
+# `validate_image_file` a pomocník ich len prenáša.
 SUBORY_OBLASTI_5 = (
     "swaply/middleware.py",
     "accounts/views/photo_reports.py",
