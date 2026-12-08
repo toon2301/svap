@@ -199,7 +199,7 @@ ani zmenené `data-testid`, štítky ani rozloženie); mení sa len text chyby, 
 ## 7. Ručne po nasadení (majiteľ) a čo robí ďalší agent
 
 Po zlúčení a nasadení vetvy `K78` je podrobný ručný krok **27 manuálu `sablony/dymovy_test.md`** (podmienený „Len po dávke K78“; je posledným commitom vetvy). Pokrýva úspešné cesty (obľúbené a lajk bežného profilu,
-hľadanie), obľúbené a lajk na profile, ktorý medzitým zmizol alebo ma zablokoval, a príliš dlhý hľadaný výraz na `/search` (cez „Zobraziť všetko“ z nástenky), na iPhone aj počítači, slovensky a anglicky. Použi dve oddelené relácie. Účet A prihlás v bežnom okne a účet B v súkromnom okne. Môžeš použiť aj dve zariadenia, každé s iným účtom. Ručne sa nedajú vyvolať: obľúbené a lajk vlastného profilu (tlačidlá tam nie sú), nepodporovaný typ, neplatné parametre
+hľadanie), obľúbené a lajk na profile, ktorý medzitým zmizol alebo ma zablokoval, a príliš dlhý hľadaný výraz na `/search` (cez „Zobraziť všetko“ z nástenky), na iPhone aj počítači, slovensky a anglicky. Na iPhone testuj ako účet A v nainštalovanej aplikácii Svaply otvorenej z plochy (PWA). Účet B otvor v súkromnom okne Safari alebo na druhom zariadení. Pri teste na počítači otvor účet A v bežnom okne a účet B v súkromnom okne alebo na druhom zariadení. Ručne sa nedajú vyvolať: obľúbené a lajk vlastného profilu (tlačidlá tam nie sú), nepodporovaný typ, neplatné parametre
 hľadania a chyba 500 (kryjú ich testy a skúška v prehliadači). Agent neoveril v skutočnom prostredí: ako sa chyby ukážu na skutočnom iPhone.
 
 **Zápis po zlúčení** (`zapis.py zlucene` a `rucny-test` pre K78 nefungujú, časť 3, bod 9). Každý zápis najprv vyskúšaj s `--na-sucho` pred názvom príkazu, výstup presmeruj do súboru a skontroluj návratový kód:
