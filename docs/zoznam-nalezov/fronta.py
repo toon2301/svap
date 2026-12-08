@@ -149,7 +149,7 @@ FRONTA = [
             'komentáre, úpravy, označenia a zdieľanie, 26 kódov `feed_*`; zlúčené PR #361, ručný test kroku 26 prešiel 8. 12. 2026) a 5E v K78 '
             '(obľúbené, lajk profilu, načítanie cudzieho profilu a vyhľadávanie, 6 kódov; zlúčené PR #362, ručný test kroku 27 prešiel 8. 12. 2026) a 5D v K79 '
             '(správy: chyby skupín, pripnutie správy, konverzácia so sebou, zdieľanie a štyri vety 429 správ, 18 kódov '
-            '`messaging_*`; vetva K79 čaká na zlúčenie a ručný test kroku 28). ZOSTÁVA: '
+            '`messaging_*`; zlúčené PR #363, ručný test kroku 28 prešiel 8. 12. 2026). ZOSTÁVA: '
             'K80 = 5J, 5G a 5H, K81 = výnimky pre '
             'časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K), kontrolný test `SUBORY_OBLASTI_5`, 5L (R99), 5M (R12) a '
             'zatvorenie nálezu. Rovnaký postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
