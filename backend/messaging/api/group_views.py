@@ -37,7 +37,7 @@ from .view_helpers import (
 User = get_user_model()
 
 
-def _group_error_response(exc: Exception):
+def _group_error_response(exc: Exception, *, operation: str):
     """Odpoveď na výnimku skupinovej akcie: blokovanie ide starším kódom, ostatné chyby s `error_code`.
 
     Blokovaný pár dostane neutrálne `recipient_unavailable` (text dodáva frontend v jazyku rozhrania), ostatné výnimky
@@ -48,7 +48,7 @@ def _group_error_response(exc: Exception):
             {"code": "recipient_unavailable"},
             status=status.HTTP_404_NOT_FOUND,
         )
-    return group_error_response(exc)
+    return group_error_response(exc, operation=operation)
 
 
 class GroupConversationCreateView(APIView):
@@ -68,7 +68,7 @@ class GroupConversationCreateView(APIView):
                 invited_user_ids=serializer.validated_data.get("invited_user_ids") or [],
             )
         except Exception as exc:
-            return _group_error_response(exc)
+            return _group_error_response(exc, operation="create_group_conversation")
 
         data = _serialize_conversation_for_user(
             request=request,
@@ -111,7 +111,7 @@ class GroupConversationDetailView(APIView):
                 name=serializer.validated_data.get("name"),
             )
         except Exception as exc:
-            return _group_error_response(exc)
+            return _group_error_response(exc, operation="update_group_conversation")
 
         if result.changed:
             event = {
@@ -131,7 +131,7 @@ class GroupConversationDetailView(APIView):
         try:
             result = delete_group(conversation=convo, actor=request.user)
         except Exception as exc:
-            return _group_error_response(exc)
+            return _group_error_response(exc, operation="delete_group")
 
         event = {
             "type": "messaging_group_deleted",
@@ -169,7 +169,7 @@ class GroupInviteView(APIView):
                 invited_user=target,
             )
         except Exception as exc:
-            return _group_error_response(exc)
+            return _group_error_response(exc, operation="invite_user_to_group")
 
         event = {
             "type": "messaging_message",
@@ -213,7 +213,7 @@ class GroupInvitationResponseView(APIView):
                 accept=action == "accept",
             )
         except Exception as exc:
-            return _group_error_response(exc)
+            return _group_error_response(exc, operation="respond_to_group_invitation")
 
         event = {
             "type": "messaging_group_invitation_updated",
@@ -248,7 +248,7 @@ class GroupMemberDetailView(APIView):
                 user_id=user_id,
             )
         except Exception as exc:
-            return _group_error_response(exc)
+            return _group_error_response(exc, operation="remove_group_member")
 
         event = {
             "type": "messaging_group_members_updated",
@@ -271,7 +271,7 @@ class GroupLeaveView(APIView):
         try:
             result = leave_group(conversation=convo, actor=request.user)
         except Exception as exc:
-            return _group_error_response(exc)
+            return _group_error_response(exc, operation="leave_group")
 
         event = {
             "type": "messaging_group_members_updated",

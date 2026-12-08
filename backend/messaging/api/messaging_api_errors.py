@@ -36,12 +36,12 @@ GROUP_NOT_FOUND_TEXT = "Conversation not found."
 INVITATION_NOT_FOUND_TEXT = "Invitation not found."
 
 
-def group_error_response(exc: Exception):
+def group_error_response(exc: Exception, *, operation: str = "group_action"):
     """Odpoveď s kódom pre výnimku skupinovej akcie (vytvorenie, úprava, pozvanie, členstvo, zmazanie).
 
     Známe výnimky služieb skupín (`GroupServiceError` a podtriedy) a `ValueError` zo zámku konverzácie alebo pozvánky
     dostanú vlastný kód a text po slovensky, stavy ostávajú ako doteraz (400 a 403). Akúkoľvek inú výnimku (chyba v
-    kóde alebo v databáze) zaznamená do logov servera aj s pôvodnou výnimkou a trasovaním a používateľ dostane len
+    kóde alebo v databáze) zaznamená do logov servera názvom operácie a typom výnimky a používateľ dostane len
     všeobecnú vetu `messaging_action_failed`, nie text výnimky.
     """
     if isinstance(exc, GroupNameRequired):
@@ -93,11 +93,12 @@ def group_error_response(exc: Exception):
             "messaging_group_invitation_not_found",
             status.HTTP_400_BAD_REQUEST,
         )
-    # Neznáma výnimka: do odpovede ide všeobecná veta, pôvodná výnimka sa zaznamená do logov servera.
+    exception_type = type(exc).__name__
     logger.error(
-        "Neočakávaná chyba pri akcii so skupinou správ",
-        exc_info=exc,
-        extra={"exception_type": type(exc).__name__},
+        "Neočakávaná chyba pri akcii so skupinou správ (%s, %s)",
+        operation,
+        exception_type,
+        extra={"exception_type": exception_type},
     )
     return error_response(
         "Akciu sa nepodarilo dokončiť. Skúste to prosím znova.",

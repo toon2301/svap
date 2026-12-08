@@ -3,7 +3,7 @@
 Každá chyba akcie so skupinou (vytvorenie, úprava, pozvánka, členstvo, zmazanie) nesie popri slovenskom texte (`error`)
 aj stabilný kód `error_code`, podľa ktorého frontend ukáže preklad v jazyku rozhrania (`apiErrors.<kód>`). Stavy
 odpovedí ostali ako doteraz (400 a 403). Neznáma výnimka už nepošle používateľovi text výnimky: dostane všeobecnú vetu
-`messaging_action_failed` a pôvodná výnimka sa zaznamená do logov servera. Blokovanie ostáva starým kódom
+`messaging_action_failed` a server zaznamená operáciu a typ výnimky. Blokovanie ostáva starým kódom
 `recipient_unavailable` (text dodáva frontend v jazyku rozhrania).
 """
 
@@ -583,7 +583,7 @@ class SkupinaMapovanieVynimiekTests(SkupinaZaklad):
 
 
 class SkupinaNeocakavanaChybaTests(SkupinaZaklad):
-    """Neznáma výnimka: používateľ dostane len všeobecnú vetu s kódom, pôvodná výnimka ide do logov servera."""
+    """Neznáma výnimka: používateľ dostane len všeobecnú vetu s kódom, server zaznamená operáciu a typ výnimky."""
 
     LOGGER = "messaging.api.messaging_api_errors"
 
@@ -612,24 +612,21 @@ class SkupinaNeocakavanaChybaTests(SkupinaZaklad):
         self.assertNotIn(text_vynimky, odpoved.content.decode("utf-8"))
         self.assertNotIn("modul.py", odpoved.content.decode("utf-8"))
 
-    def test_povodna_vynimka_sa_zaznamena_do_logov_servera(self):
-        """Do logov ide jeden záznam úrovne ERROR s pôvodnou výnimkou, jej trasovaním a názvom typu výnimky."""
-        vynimka = RuntimeError("Interná chyba služby skupín")
-
-        _, zaznamy = self._vyvolaj_chybu(vynimka)
+    def test_log_obsahuje_operaciu_a_typ_bez_citlivych_udajov(self):
+        """Produkčný záznam identifikuje operáciu a typ chyby bez textu výnimky a trasovania."""
+        citlivy_text = "sukromny-udaj@example.test"
+        _, zaznamy = self._vyvolaj_chybu(RuntimeError(citlivy_text))
 
         self.assertEqual(len(zaznamy), 1)
         zaznam = zaznamy[0]
         self.assertEqual(zaznam.levelno, logging.ERROR)
-        self.assertEqual(
-            zaznam.getMessage(), "Neočakávaná chyba pri akcii so skupinou správ"
-        )
-        self.assertIs(zaznam.exc_info[1], vynimka)
+        self.assertIsNone(zaznam.exc_info)
         self.assertEqual(zaznam.exception_type, "RuntimeError")
-        # Naformátovaný záznam (ako ho vidí log servera) nesie pôvodnú výnimku aj trasovanie.
-        naformatovany = logging.Formatter().format(zaznam)
-        self.assertIn("RuntimeError: Interná chyba služby skupín", naformatovany)
-        self.assertIn("Traceback", naformatovany)
+        vystup = logging.Formatter().format(zaznam)
+        self.assertIn("create_group_conversation", vystup)
+        self.assertIn("RuntimeError", vystup)
+        self.assertNotIn(citlivy_text, vystup)
+        self.assertNotIn("Traceback", vystup)
 
     def test_rozne_typy_neznamych_vynimiek_dostanu_rovnaku_odpoved_a_zaznam(self):
         """Aj chyba databázy, `KeyError` a `ValueError` s iným textom dostanú všeobecnú vetu a záznam v logoch."""
@@ -646,7 +643,7 @@ class SkupinaNeocakavanaChybaTests(SkupinaZaklad):
                 self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
                 self.assertEqual(odpoved.json(), TELO_VSEOBECNE)
                 self.assertEqual(len(zaznamy), 1)
-                self.assertIs(zaznamy[0].exc_info[1], vynimka)
+                self.assertIsNone(zaznamy[0].exc_info)
                 self.assertEqual(zaznamy[0].exception_type, type(vynimka).__name__)
 
     def test_znama_chyba_sa_do_logov_nezapisuje(self):
@@ -723,3 +720,4 @@ class SkupinaNeocakavanaChybaTests(SkupinaZaklad):
                 self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
                 self.assertEqual(odpoved.json(), TELO_VSEOBECNE)
                 self.assertEqual(len(zaznamy.records), 1)
+                self.assertIn(sluzba, zaznamy.records[0].getMessage())
