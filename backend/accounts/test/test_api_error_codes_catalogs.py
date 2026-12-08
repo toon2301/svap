@@ -22,7 +22,8 @@ bez vlastného textu a kódu dostane všeobecný `rate_limited` a vetu z konšt�
   vo frontende (`googleOAuthErrors.ts`).
 
 Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_5` a podobne. Zo súborov, ktoré slúžia viacerým
-oblastiam (`swaply/validators.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`, `FUNKCIE_OBLASTI_4`).
+oblastiam (`swaply/validators.py`, `accounts/views/push.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`,
+`FUNKCIE_OBLASTI_4`, `FUNKCIE_OBLASTI_5`).
 """
 
 import ast
@@ -88,16 +89,13 @@ SUBORY_OBLASTI_4 = (
 FUNKCIE_OBLASTI_4 = {
     "swaply/validators.py": {"validate_name", "validate_phone", "validate_url", "validate_bio"}
 }
-# Funkcie zo spoločných súborov, ktoré sa čítajú napriek `VYNECHANE_FUNKCIE` (zlúčené oblasti 3 a 4).
-FUNKCIE_OBLASTI = {
-    cesta: FUNKCIE_OBLASTI_3.get(cesta, set()) | FUNKCIE_OBLASTI_4.get(cesta, set())
-    for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
-}
 # Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ neočakávaná chyba servera
 # (stav 500, nález 412), nahlasovanie fotiek a príspevkov (časť 5A, K76), príspevky, komentáre, úpravy, označenia a
 # zdieľanie na Nástenke (časť 5B, K77), obľúbení používatelia, lajk profilu, načítanie cudzieho profilu a vyhľadávanie
 # (časť 5E, K78) a skupiny v správach, pripnutie správy, konverzácia so sebou, zdieľanie ponuky a profilu v správe a štyri
-# obmedzenia počtu požiadaviek pre správy (časť 5D, K79); súbory ďalších častí nálezu 385 sa pridávajú sem. Zvyšok správ
+# obmedzenia počtu požiadaviek pre správy (časť 5D, K79), všeobecná obálka chýb a obmedzenie počtu požiadaviek (časť 5J,
+# K80) a uloženie volieb upozornení (časť 5H, K80); súbory ďalších častí nálezu 385 sa
+# pridávajú sem. Zvyšok správ
 # (`message_views.py`, `conversation_views.py`, `offer_share_views.py`, `profile_share_views.py`, `serializers.py`) sem
 # zatiaľ nepatrí: jeho texty bez kódu rieši časť 5J (K80) a výnimky časť K81.
 SUBORY_OBLASTI_5 = (
@@ -121,6 +119,16 @@ SUBORY_OBLASTI_5 = (
     "messaging/api/messaging_api_errors.py",
     "messaging/api/group_views.py",
 )
+# Z `accounts/views/push.py` sa pre oblasť 5 berie len uloženie volieb upozornení (časť 5H, K80): ostatné koncové body
+# (verejný kľúč, registrácia a zrušenie odberu push) používateľovi chybu neukážu, frontend ich zapíše len do konzoly.
+FUNKCIE_OBLASTI_5 = {"accounts/views/push.py": {"push_preferences_view"}}
+# Funkcie zo spoločných súborov, ktoré sa čítajú napriek `VYNECHANE_FUNKCIE` (zlúčené oblasti 3, 4 a 5).
+FUNKCIE_OBLASTI = {
+    cesta: FUNKCIE_OBLASTI_3.get(cesta, set())
+    | FUNKCIE_OBLASTI_4.get(cesta, set())
+    | FUNKCIE_OBLASTI_5.get(cesta, set())
+    for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys() | FUNKCIE_OBLASTI_5.keys()
+}
 SUBORY_OBLASTI = (
     SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
 )
@@ -363,7 +371,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         cls.kody_2, _ = vsetky_kody(SUBORY_OBLASTI_2)
         cls.kody_3, _ = vsetky_kody(SUBORY_OBLASTI_3, FUNKCIE_OBLASTI_3)
         cls.kody_4, _ = vsetky_kody(SUBORY_OBLASTI_4, FUNKCIE_OBLASTI_4)
-        cls.kody_5, _ = vsetky_kody(SUBORY_OBLASTI_5)
+        cls.kody_5, _ = vsetky_kody(SUBORY_OBLASTI_5, FUNKCIE_OBLASTI_5)
         cls.kody_google = precitaj_kody_presmerovania()
         cls.katalogy = {
             jazyk: json.loads(
