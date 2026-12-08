@@ -65,10 +65,10 @@ const KODY_OBLASTI_2 = [
 ];
 
 describe('katalógy chybových kódov apiErrors: prihlásenie a registrácia (2. oblasť)', () => {
-  it('oblasť má 46 kódov a katalóg spolu 212 kľúčov (oblasti 1 až 4, chyby prihlásenia cez Google, neočakávaná chyba servera, nahlasovanie fotiek a príspevkov, Nástenka, obľúbení používatelia, lajk profilu, vyhľadávanie, správy, všeobecná chyba požiadavky a všeobecné obmedzenie počtu požiadaviek)', () => {
+  it('oblasť má 46 kódov a katalóg spolu 215 kľúčov (oblasti 1 až 4, chyby prihlásenia cez Google, neočakávaná chyba servera, nahlasovanie fotiek a príspevkov, Nástenka, obľúbení používatelia, lajk profilu, vyhľadávanie, správy, všeobecná chyba požiadavky, obmedzenie počtu požiadaviek a kontaktný formulár)', () => {
     expect(KODY_OBLASTI_2).toHaveLength(46);
     expect(new Set(KODY_OBLASTI_2).size).toBe(46);
-    expect(Object.keys(sk.apiErrors)).toHaveLength(212);
+    expect(Object.keys(sk.apiErrors)).toHaveLength(215);
   });
 
   it.each(Object.keys(KATALOGY))('jazyk %s má preklad každého kódu 2. oblasti', (jazyk) => {

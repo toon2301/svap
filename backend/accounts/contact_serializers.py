@@ -12,7 +12,8 @@ import bleach
 
 class ContactFormSerializer(serializers.Serializer):
     email = serializers.CharField(max_length=254)
-    message = serializers.CharField(max_length=2000)
+    # Najviac 2000 znakov kontroluje `validate_message` (s kódom `contact_message_too_long`), a to pred čistením cez bleach.
+    message = serializers.CharField()
     captcha_token = serializers.CharField(
         required=False, allow_blank=True, write_only=True
     )
@@ -37,10 +38,13 @@ class ContactFormSerializer(serializers.Serializer):
     def validate_message(self, value):
         value = value.strip() if isinstance(value, str) else ""
         if not value:
-            raise serializers.ValidationError(_("Správa je povinná."))
+            raise serializers.ValidationError(
+                _("Správa je povinná."), code="contact_message_required"
+            )
         if len(value) > 2000:
             raise serializers.ValidationError(
-                _("Správa môže mať maximálne 2000 znakov.")
+                _("Správa môže mať maximálne 2000 znakov."),
+                code="contact_message_too_long",
             )
         # Sanitizácia HTML/XSS cez bleach (tags=[] odstráni všetky tagy vrátane
         # <script>). Neblokujeme legitímny text s bežnými slovami ako
@@ -51,7 +55,9 @@ class ContactFormSerializer(serializers.Serializer):
         # (napr. "<script></script>" alebo "<div></div>") sa odstráni celý a
         # nepredstavuje platnú správu.
         if not cleaned:
-            raise serializers.ValidationError(_("Správa je povinná."))
+            raise serializers.ValidationError(
+                _("Správa je povinná."), code="contact_message_required"
+            )
         return cleaned
 
     def validate(self, attrs):

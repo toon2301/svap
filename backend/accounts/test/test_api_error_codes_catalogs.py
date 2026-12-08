@@ -94,7 +94,7 @@ FUNKCIE_OBLASTI_4 = {
 # zdieľanie na Nástenke (časť 5B, K77), obľúbení používatelia, lajk profilu, načítanie cudzieho profilu a vyhľadávanie
 # (časť 5E, K78) a skupiny v správach, pripnutie správy, konverzácia so sebou, zdieľanie ponuky a profilu v správe a štyri
 # obmedzenia počtu požiadaviek pre správy (časť 5D, K79), všeobecná obálka chýb a obmedzenie počtu požiadaviek (časť 5J,
-# K80) a uloženie volieb upozornení (časť 5H, K80); súbory ďalších častí nálezu 385 sa
+# K80), uloženie volieb upozornení (časť 5H, K80) a kontaktný formulár (časť 5G, K80); súbory ďalších častí nálezu 385 sa
 # pridávajú sem. Zvyšok správ
 # (`message_views.py`, `conversation_views.py`, `offer_share_views.py`, `profile_share_views.py`, `serializers.py`) sem
 # zatiaľ nepatrí: jeho texty bez kódu rieši časť 5J (K80) a výnimky časť K81.
@@ -118,6 +118,8 @@ SUBORY_OBLASTI_5 = (
     "swaply/rate_limiting.py",
     "messaging/api/messaging_api_errors.py",
     "messaging/api/group_views.py",
+    "accounts/views/contact.py",
+    "accounts/contact_serializers.py",
 )
 # Z `accounts/views/push.py` sa pre oblasť 5 berie len uloženie volieb upozornení (časť 5H, K80): ostatné koncové body
 # (verejný kľúč, registrácia a zrušenie odberu push) používateľovi chybu neukážu, frontend ich zapíše len do konzoly.
@@ -164,6 +166,9 @@ VYNECHANE_TEXTY = {
         "Neplatný 2FA kód.",
         "Vyžaduje sa 2FA kód.",
     },
+    # Kontaktný formulár: chybu poľa `captcha_token` stránka nečíta (ukáže všeobecnú vetu rozhrania), preto ostáva bez kódu
+    # (časť 5G, K80); validátor CAPTCHA má vlastný kód `captcha_required` s inou vetou (bez bodky).
+    "accounts/contact_serializers.py": {"CAPTCHA je povinná."},
 }
 # Kódy, ktoré neposiela náš kód, ale Django (`AUTH_PASSWORD_VALIDATORS`): kód -> čím sa vyvolá.
 EXTERNE_KODY = {
@@ -194,9 +199,12 @@ def _text_alebo_none(uzol):
 
 
 def _prvy_text_chyby(uzol):
-    """Text chyby z prvého argumentu `ValidationError`: reťazec alebo slovník `{pole: text}`."""
+    """Text chyby z prvého argumentu `ValidationError`: reťazec alebo slovník `{pole: text}` či `{pole: [text]}`."""
     if isinstance(uzol, ast.Dict) and len(uzol.values) == 1:
-        return _text_alebo_none(uzol.values[0])
+        hodnota = uzol.values[0]
+        if isinstance(hodnota, ast.List) and len(hodnota.elts) == 1:
+            hodnota = hodnota.elts[0]
+        return _text_alebo_none(hodnota)
     return _text_alebo_none(uzol)
 
 
@@ -381,7 +389,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 62 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
+        """Oblasti majú 47, 42, 22, 32 a 65 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
         `invalid_data` všeobecnej obálky chýb (oblasť 5, časť 5J), ktorý má aj oblasť 2 a 4; kód tvoria malé písmená,
         číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
@@ -461,6 +469,10 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "request_failed",
                 "rate_limited",
                 "search_rate_limited",
+                # Časť 5G (K80): kontaktný formulár (správa povinná, správa príliš dlhá, odoslanie e-mailu zlyhalo).
+                "contact_message_required",
+                "contact_message_too_long",
+                "contact_send_failed",
             },
         )
         # Oblasť 5 sa s ostatnými prekrýva len v kóde `invalid_data` (text „Neplatné údaje“ je rovnaký).

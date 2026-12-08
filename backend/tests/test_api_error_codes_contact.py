@@ -1,0 +1,126 @@
+"""Chybové kódy kontaktného formulára (nález 385, časť 5G, K80, R112).
+
+Chyby polí (400) ostávajú ako doteraz (`{"message": [text]}`) a navyše nesú `error_codes` s kódmi, podľa ktorých
+frontend ukáže vetu v jazyku rozhrania: správa po vyčistení prázdna `contact_message_required`, správa nad 2000 znakov
+`contact_message_too_long`, neplatná adresa `email_invalid` (kód z validátora e-mailu). Zlyhanie odoslania e-mailu (500)
+nesie `error_code: "contact_send_failed"`. Úspešná odpoveď a odpoveď na vyplnenú pascu (honeypot) sa nemenia.
+"""
+
+from unittest.mock import patch
+
+from django.core import mail
+from django.test import override_settings
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from accounts import contact_serializers
+
+POTVRDENIE = {"message": "Ďakujeme. Vaša správa bola odoslaná."}
+
+
+@override_settings(
+    CAPTCHA_ENABLED=False,
+    RATE_LIMITING_ENABLED=False,
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SUPPORT_EMAIL="info@svaply.com",
+)
+class KontaktneChybyTests(APITestCase):
+    """Kontaktný formulár: kódy chýb polí a chyby odoslania."""
+
+    def setUp(self):
+        """Adresa kontaktného formulára a základná platná požiadavka."""
+        self.url = reverse("contact")
+        self.platna = {
+            "email": "meno@example.com",
+            "message": "Potrebujem pomoc s účtom.",
+        }
+
+    def _posli(self, **zmeny):
+        """Odošle platnú požiadavku s prepísanými poľami."""
+        return self.client.post(self.url, {**self.platna, **zmeny}, format="json")
+
+    def test_sprava_po_vycisteni_prazdna_vrati_kod_a_nic_neodosle(self):
+        """Správa zložená len z tagov sa po čistení vyprázdni: 400 s kódom `contact_message_required`."""
+        for text in ("<script></script>", "<div></div>", "   <br>  "):
+            with self.subTest(sprava=text):
+                odpoved = self._posli(message=text)
+
+                self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
+                telo = odpoved.json()
+                self.assertEqual(telo["message"], ["Správa je povinná."])
+                self.assertEqual(
+                    telo["error_codes"], {"message": ["contact_message_required"]}
+                )
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_sprava_nad_dvetisic_znakov_vrati_kod_a_nic_neodosle(self):
+        """Správa s 2001 znakmi: 400 s kódom `contact_message_too_long` a doterajšou vetou po slovensky."""
+        odpoved = self._posli(message="a" * 2001)
+
+        self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
+        telo = odpoved.json()
+        self.assertEqual(telo["message"], ["Správa môže mať maximálne 2000 znakov."])
+        self.assertEqual(telo["error_codes"], {"message": ["contact_message_too_long"]})
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_hranica_dvetisic_znakov_prejde_aj_s_medzerami_okolo(self):
+        """Správa s presne 2000 znakmi (aj s medzerami okolo, ktoré sa orežú) sa odošle."""
+        for text in ("a" * 2000, "  " + "a" * 2000 + "  "):
+            with self.subTest(dlzka=len(text)):
+                mail.outbox.clear()
+                odpoved = self._posli(message=text)
+
+                self.assertEqual(odpoved.status_code, status.HTTP_200_OK)
+                self.assertEqual(len(mail.outbox), 1)
+
+    def test_velmi_dlha_sprava_sa_odmietne_pred_cistenim_cez_bleach(self):
+        """Kontrola dĺžky ide pred čistením, takže obrovská správa nezaťaží `bleach` (ochrana pred zahltením)."""
+        with patch.object(contact_serializers.bleach, "clean") as cistenie:
+            odpoved = self._posli(message="a" * 300_000)
+
+        self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            odpoved.json()["error_codes"], {"message": ["contact_message_too_long"]}
+        )
+        cistenie.assert_not_called()
+
+    def test_neplatny_email_vrati_kod_z_validatora(self):
+        """Adresa, ktorú validátor e-mailu odmietne (napr. diakritika v doméne), nesie jeho kód `email_invalid`."""
+        for adresa in ("not-an-email", "meno@škola.sk"):
+            with self.subTest(adresa=adresa):
+                odpoved = self._posli(email=adresa)
+
+                self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
+                telo = odpoved.json()
+                self.assertEqual(telo["email"], ["Zadajte platnú emailovú adresu"])
+                self.assertEqual(telo["error_codes"], {"email": ["email_invalid"]})
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_zlyhanie_odoslania_vrati_500_s_kodom(self):
+        """Zlyhanie odoslania e-mailu: 500 s doterajšou vetou a `error_code` `contact_send_failed`."""
+        with patch(
+            "accounts.views.contact._send_contact_email",
+            side_effect=Exception("chyba odoslania"),
+        ):
+            odpoved = self._posli()
+
+        self.assertEqual(odpoved.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(
+            odpoved.json(),
+            {
+                "error": "Chyba pri odosielaní správy. Skúste to neskôr.",
+                "error_code": "contact_send_failed",
+            },
+        )
+
+    def test_uspech_a_vyplnena_pasca_ostavaju_bez_zmeny(self):
+        """Úspešné odoslanie aj vyplnená pasca (honeypot) vrátia rovnakú odpoveď 200 bez chybového kódu."""
+        uspech = self._posli()
+        pasca = self._posli(website="https://spam.example.com")
+
+        self.assertEqual(uspech.status_code, status.HTTP_200_OK)
+        self.assertEqual(uspech.json(), POTVRDENIE)
+        self.assertEqual(pasca.status_code, status.HTTP_200_OK)
+        self.assertEqual(pasca.json(), POTVRDENIE)
+        self.assertEqual(len(mail.outbox), 1)
