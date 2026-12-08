@@ -148,7 +148,7 @@ FRONTA = [
             'HOTOVÉ: 5A v K76 (nahlasovanie fotiek a príspevkov, 7 kódov), nálezy 411 a 412 v K76 a 5B v K77 (Nástenka: príspevky, '
             'komentáre, úpravy, označenia a zdieľanie, 26 kódov `feed_*`; zlúčené PR #361, ručný test kroku 26 prešiel 8. 12. 2026) a 5E v K78 '
             '(obľúbené, lajk profilu, načítanie cudzieho profilu a vyhľadávanie, 6 kódov; zlúčené PR #362, ručný test kroku 27 prešiel 8. 12. 2026). ZOSTÁVA: '
-            'K79 = 5D (správy a vety 429 správ), K80 = 5J, 5G a 5H, K81 = výnimky pre '
+            'K79 = 5D (správy a vety 429 správ; schválené 8. 12. 2026, rozpracované), K80 = 5J, 5G a 5H, K81 = výnimky pre '
             'časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K), kontrolný test `SUBORY_OBLASTI_5`, 5L (R99), 5M (R12) a '
             'zatvorenie nálezu. Rovnaký postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
             '`error_field_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
@@ -164,7 +164,8 @@ FRONTA = [
                '`karty/K78_obluby_lajky_vyhladavanie_5E.md`. Postup schválil majiteľ '
                'R96, platí pre všetky oblasti; 1. až 4. oblasť sú zlúčené (4. oblasť aj s opravami z ručných testov, K73 a K74). Veľká '
                'práca (L), po častiach, každá s vlastnou dávkou. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93): '
-               'výnimka z pravidla 500 riadkov pre správy (5D), chyby fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie '
+               'výnimka z pravidla 500 riadkov pre správy (5D) je zodpovedaná (R111, možnosť A: minimálna úprava `messagingApi.ts` a '
+               '`conversation_views.py`), ostáva chyby fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie '
                'nálezu.)'),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '

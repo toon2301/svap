@@ -182,8 +182,9 @@ NEW_ITEMS_ZAZNAMY = [
               'overenie sú v `karty/K76_oprava_412_411_410_a_5A.md`). 5B HOTOVÉ (K77, PR #361, zlúčené 7. 12. 2026, ručný test kroku 26 prešiel 8. 12. 2026 na počítači aj na mobile; 26 kódov `feed_*`, katalóg 159 → 185 '
               'kľúčov, nový súbor `accounts/feed_api_errors.py`, päť miest frontendu cez `feedServerErrorMessage.ts`; bez kódu '
               'ostávajú výnimky modelov, ktoré API nevie vyvolať, a `feed_uploads.py` (5C); postup, overenie a krok 26 sú v '
-              '`karty/K77_chyby_nastenky_5B.md`). 5C D (výnimka v K81). 5D čaká (K79; najprv otázka o výnimke z '
-              'pravidla 500 riadkov). 5E HOTOVÉ (K78, PR #362, zlúčené 8. 12. 2026, ručný test kroku 27 prešiel 8. 12. 2026; R110 A: v `app/search/page.tsx` len dve '
+              '`karty/K77_chyby_nastenky_5B.md`). 5C D (výnimka v K81). 5D rozpracované (K79, schválené 8. 12. 2026; R111 A: '
+              'minimálna úprava `messagingApi.ts` a `conversation_views.py`). 5E HOTOVÉ (K78, PR #362, zlúčené 8. 12. 2026, ručný test '
+              'kroku 27 prešiel 8. 12. 2026 na počítači aj na mobile, všetkých 5 testov vrátane nepovinného; R110 A: v `app/search/page.tsx` len dve '
               'miesta čítania chyby; 6 kódov `user_not_found`, `favorite_own_profile`, `favorite_type_unsupported`, `profile_like_own`, '
               '`search_query_too_long` a `search_parameter_invalid`, katalóg 185 → 191 kľúčov, nový súbor `views/search_api_errors.py`, nový '
               '`getServerErrorText`; `user_not_found` v portfóliu a `user_blocks.py` sa zjednotí v K81; postup, overenie a krok 27 sú v '
@@ -192,7 +193,7 @@ NEW_ITEMS_ZAZNAMY = [
               'na otázku majiteľa (K81). 5M čaká na R12. 5N rozhodne agent (K81). K77 = 5B (hotové), K78 = 5E (hotové). '
               'KONIEC STAVU 5. OBLASTI. PRAVIDLÁ: 385 sa nezatvára, kým nie sú hotové všetky časti (zatvorenie sa pýta '
               'vždy). Pred každou časťou prečítaj kapitoly 1 až 4 podkladov a danú časť, potom `zapis.py stav`; dosiahnuteľnosť v '
-              'podkladoch je odhad z kódu, nie z prehliadača. Poznámka má po K79 19 242 znakov (strop zápisu je 20 000): nepridávaj'
+              'podkladoch je odhad z kódu, nie z prehliadača. Poznámka má po K79 19 359 znakov (strop zápisu je 20 000): nepridávaj'
               ' doplnok, nahraď len vety medzi `STAV 5. OBLASTI` a `KONIEC STAVU 5. OBLASTI` a podrobnosti píš do karty dávky a do '
               'denníka (`zapis.py zmena`).',
          dec='ROZHODNUTIE R85', src='rozhodnutie majiteľa R85 (iv), 29. 11. 2026; sonda K63 a sken backendu K66'),
