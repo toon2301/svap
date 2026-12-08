@@ -23,7 +23,7 @@ POTVRDENIE = {"message": "Ďakujeme. Vaša správa bola odoslaná."}
     CAPTCHA_ENABLED=False,
     RATE_LIMITING_ENABLED=False,
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-    SUPPORT_EMAIL="info@svaply.com",
+    SUPPORT_EMAIL="podpora@example.com",
 )
 class KontaktneChybyTests(APITestCase):
     """Kontaktný formulár: kódy chýb polí a chyby odoslania."""
