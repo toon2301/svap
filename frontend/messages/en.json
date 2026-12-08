@@ -4970,6 +4970,12 @@
     "feed_shared_source_missing": "The shared content isn't available.",
     "feed_invalid_tagged_user_ids": "The list of tagged users isn't valid.",
     "feed_tag_blocked": "This user can't be tagged because of a block between you.",
-    "feed_tag_limit_reached": "You can tag at most {max} users in one post."
+    "feed_tag_limit_reached": "You can tag at most {max} users in one post.",
+    "user_not_found": "User not found.",
+    "favorite_own_profile": "You can't add your own profile to favorites.",
+    "favorite_type_unsupported": "Only users can be added to favorites.",
+    "profile_like_own": "You can't like your own profile.",
+    "search_query_too_long": "The search term can be at most {max} characters long.",
+    "search_parameter_invalid": "Invalid search parameter."
   }
 }

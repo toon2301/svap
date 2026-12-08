@@ -91,8 +91,9 @@ FUNKCIE_OBLASTI = {
     for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
 }
 # Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ neočakávaná chyba servera
-# (stav 500, nález 412), nahlasovanie fotiek a príspevkov (časť 5A, K76) a príspevky, komentáre, úpravy, označenia a
-# zdieľanie na Nástenke (časť 5B, K77); súbory ďalších častí nálezu 385 sa pridávajú sem.
+# (stav 500, nález 412), nahlasovanie fotiek a príspevkov (časť 5A, K76), príspevky, komentáre, úpravy, označenia a
+# zdieľanie na Nástenke (časť 5B, K77) a obľúbení používatelia, lajk profilu, načítanie cudzieho profilu a vyhľadávanie
+# (časť 5E, K78); súbory ďalších častí nálezu 385 sa pridávajú sem.
 SUBORY_OBLASTI_5 = (
     "swaply/middleware.py",
     "accounts/views/photo_reports.py",
@@ -103,6 +104,13 @@ SUBORY_OBLASTI_5 = (
     "accounts/views/feed_edits.py",
     "accounts/views/feed_interaction_helpers.py",
     "accounts/views/feed_tags.py",
+    "accounts/views/dashboard_views/favorites.py",
+    "accounts/views/profile_likes.py",
+    "accounts/views/dashboard_views/public_profiles.py",
+    "accounts/views/search_api_errors.py",
+    "accounts/views/search.py",
+    "accounts/views/search_global.py",
+    "accounts/views/dashboard_views/search.py",
 )
 SUBORY_OBLASTI = (
     SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
@@ -319,7 +327,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 34 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
+        """Oblasti majú 47, 42, 22, 32 a 40 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
         písmená, číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 42)
@@ -363,6 +371,13 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "feed_invalid_tagged_user_ids",
                 "feed_tag_blocked",
                 "feed_tag_limit_reached",
+                # Časť 5E (K78): obľúbení používatelia, lajk profilu, načítanie cudzieho profilu a vyhľadávanie.
+                "user_not_found",
+                "favorite_own_profile",
+                "favorite_type_unsupported",
+                "profile_like_own",
+                "search_query_too_long",
+                "search_parameter_invalid",
             },
         )
         self.assertEqual(

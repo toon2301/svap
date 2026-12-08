@@ -5,6 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from accounts.api_errors import error_response
 from accounts.models import FavoriteUser
 from accounts.name_normalization import get_canonical_display_name
 from accounts.services.user_blocks import (
@@ -18,11 +19,15 @@ User = get_user_model()
 
 
 class FavoriteMutationSerializer(serializers.Serializer):
+    """Telo požiadavky na pridanie alebo odobratie obľúbeného: typ (dnes iba `user`) a ID používateľa."""
+
     type = serializers.ChoiceField(choices=("user",))
     id = serializers.IntegerField(min_value=1)
 
 
 class FavoriteUserListItemSerializer(serializers.ModelSerializer):
+    """Jedna položka zoznamu obľúbených: ID, slug, adresa fotky a zobrazované meno obľúbeného používateľa."""
+
     id = serializers.IntegerField(source="favorite_user_id", read_only=True)
     slug = serializers.CharField(source="favorite_user.slug", read_only=True, allow_null=True)
     avatar_url = serializers.SerializerMethodField()
@@ -33,6 +38,7 @@ class FavoriteUserListItemSerializer(serializers.ModelSerializer):
         fields = ["id", "slug", "avatar_url", "display_name"]
 
     def get_avatar_url(self, obj):
+        """Vráti úplnú adresu fotky obľúbeného používateľa, alebo `None`, keď fotku nemá alebo sa nedá načítať."""
         favorite_user = getattr(obj, "favorite_user", None)
         if favorite_user is None:
             return None
@@ -46,6 +52,7 @@ class FavoriteUserListItemSerializer(serializers.ModelSerializer):
         return None
 
     def get_display_name(self, obj):
+        """Vráti zobrazované meno obľúbeného používateľa (osoba, firma alebo používateľské meno), inak prázdny reťazec."""
         favorite_user = getattr(obj, "favorite_user", None)
         if favorite_user is None:
             return ""
@@ -59,6 +66,7 @@ class FavoriteUserListItemSerializer(serializers.ModelSerializer):
 
 
 def _favorite_users_queryset(owner):
+    """Vráti obľúbených používateľov vlastníka bez neaktívnych, súkromných, správcovských a blokovaných účtov."""
     queryset = (
         FavoriteUser.objects.filter(
             user=owner,
@@ -89,10 +97,15 @@ def _favorite_users_queryset(owner):
 
 
 def _favorite_user_not_found():
-    """Vráti odpoveď 404 so slovenskou správou o nenájdenom používateľovi."""
-    return Response(
-        {"error": "Používateľ nebol nájdený."},
-        status=status.HTTP_404_NOT_FOUND,
+    """Vráti odpoveď 404 s kódom `user_not_found` pre používateľa, ktorého sa nedá nájsť ani zobraziť.
+
+    Rovnaká odpoveď ide pri neexistujúcom, neaktívnom, súkromnom, správcovskom aj blokovanom účte,
+    aby sa z nej nedalo zistiť, ktorý z týchto prípadov nastal.
+    """
+    return error_response(
+        "Používateľ nebol nájdený.",
+        "user_not_found",
+        status.HTTP_404_NOT_FOUND,
     )
 
 
@@ -100,7 +113,11 @@ def _favorite_user_not_found():
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def dashboard_favorites_view(request):
-    """Dashboard favorites - správa obľúbených používateľov."""
+    """Dashboard favorites - správa obľúbených používateľov.
+
+    GET vráti zoznam, POST pridá používateľa a DELETE ho odoberie. Chyby nesú `error_code`:
+    `favorite_type_unsupported`, `favorite_own_profile` (400) a `user_not_found` (404).
+    """
     if request.method == "GET":
         users = FavoriteUserListItemSerializer(
             _favorite_users_queryset(request.user),
@@ -116,15 +133,17 @@ def dashboard_favorites_view(request):
     item_id = serializer.validated_data["id"]
 
     if item_type != "user":
-        return Response(
-            {"error": "Podporované sú iba obľúbení používatelia."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Medzi obľúbené sa dajú pridať iba používatelia.",
+            "favorite_type_unsupported",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     if int(item_id) == int(request.user.id):
-        return Response(
-            {"error": "Nemôžete si pridať vlastný profil do obľúbených."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Nemôžeš si pridať vlastný profil do obľúbených.",
+            "favorite_own_profile",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     try:

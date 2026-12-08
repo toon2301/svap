@@ -9,6 +9,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from accounts.api_errors import error_response
 from accounts.models import ProfileLike
 from accounts.realtime import notify_user
 from accounts.services.notifications import create_profile_liked_notification
@@ -26,6 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 def _profile_like_payload(*, profile_user_id: int, viewer_id: int) -> dict:
+    """Vráti stav lajku profilu pre diváka: či ho dal on a koľko lajkov má profil spolu."""
     return {
         "profile_user_id": profile_user_id,
         "is_profile_liked_by_me": ProfileLike.objects.filter(
@@ -94,14 +96,16 @@ def profile_like_view(request, user_id: int):
         return privacy_resp
 
     if int(profile_user.id) == int(request.user.id):
-        return Response(
-            {"error": "Nemozes dat like vlastnemu profilu."},
-            status=status.HTTP_400_BAD_REQUEST,
+        return error_response(
+            "Nemôžeš označiť vlastný profil ako páči sa mi.",
+            "profile_like_own",
+            status.HTTP_400_BAD_REQUEST,
         )
 
     if request.method == "POST":
 
         def notify_profile_owner():
+            """Pošle vlastníkovi profilu notifikáciu o lajku; zlyhanie len zaloguje a lajk nezruší."""
             try:
                 create_profile_liked_notification(
                     profile_user=profile_user,

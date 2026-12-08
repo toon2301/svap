@@ -12,6 +12,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from accounts.api_errors import error_response
 from accounts.cache_versioning import next_cache_version_token
 from accounts.services.user_blocks import exclude_blocked_users
 from swaply.rate_limiting import api_rate_limit
@@ -31,14 +32,17 @@ DASHBOARD_USER_SKILLS_CACHE_VERSION_TTL_SECONDS = int(
 
 
 def _not_found():
+    """Vráti odpoveď 404 s kódom `user_not_found` pre profil, ktorý sa divákovi nesmie ukázať."""
     # Do not disclose whether the profile exists or is private.
-    return Response(
-        {"error": "Pouzivatel nebol najdeny"},
-        status=status.HTTP_404_NOT_FOUND,
+    return error_response(
+        "Používateľ nebol nájdený.",
+        "user_not_found",
+        status.HTTP_404_NOT_FOUND,
     )
 
 
 def _enforce_public_or_owner(request, user) -> Response | None:
+    """Vráti `_not_found()`, keď je profil súkromný a divák nie je jeho vlastník; inak `None`."""
     is_owner = bool(
         getattr(request.user, "is_authenticated", False) and user.id == request.user.id
     )

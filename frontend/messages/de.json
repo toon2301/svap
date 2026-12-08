@@ -4970,6 +4970,12 @@
     "feed_shared_source_missing": "Der geteilte Inhalt ist nicht verfügbar.",
     "feed_invalid_tagged_user_ids": "Die Liste der markierten Personen ist ungültig.",
     "feed_tag_blocked": "Diese Person kann wegen einer Blockierung zwischen euch nicht markiert werden.",
-    "feed_tag_limit_reached": "In einem Beitrag können höchstens {max} Personen markiert werden."
+    "feed_tag_limit_reached": "In einem Beitrag können höchstens {max} Personen markiert werden.",
+    "user_not_found": "Nutzer wurde nicht gefunden.",
+    "favorite_own_profile": "Du kannst dein eigenes Profil nicht zu den Favoriten hinzufügen.",
+    "favorite_type_unsupported": "Zu den Favoriten können nur Nutzer hinzugefügt werden.",
+    "profile_like_own": "Du kannst dein eigenes Profil nicht liken.",
+    "search_query_too_long": "Der Suchbegriff darf höchstens {max} Zeichen lang sein.",
+    "search_parameter_invalid": "Ungültiger Suchparameter."
   }
 }

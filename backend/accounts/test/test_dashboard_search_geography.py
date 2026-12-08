@@ -119,7 +119,13 @@ class DashboardSearchGeographyTests(APITestCase):
             with self.subTest(params=params):
                 response = self.client.get(self.url, {"q": "Painter", **params})
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-                self.assertEqual(response.data, {"error": "Invalid query parameter."})
+                self.assertEqual(
+                    response.data,
+                    {
+                        "error": "Neplatný parameter vyhľadávania.",
+                        "error_code": "search_parameter_invalid",
+                    },
+                )
 
     def test_country_filter_does_not_guess_user_country_from_profile_text(self):
         matching_user = User.objects.create_user(

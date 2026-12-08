@@ -4970,6 +4970,12 @@
     "feed_shared_source_missing": "Sdílený obsah není dostupný.",
     "feed_invalid_tagged_user_ids": "Seznam označených uživatelů není platný.",
     "feed_tag_blocked": "Tohoto uživatele nelze označit kvůli blokování mezi vámi.",
-    "feed_tag_limit_reached": "V jednom příspěvku lze označit nejvýše {max} uživatelů."
+    "feed_tag_limit_reached": "V jednom příspěvku lze označit nejvýše {max} uživatelů.",
+    "user_not_found": "Uživatel nebyl nalezen.",
+    "favorite_own_profile": "Nemůžeš si přidat vlastní profil do oblíbených.",
+    "favorite_type_unsupported": "Mezi oblíbené lze přidat pouze uživatele.",
+    "profile_like_own": "Nemůžeš označit vlastní profil jako líbí se mi.",
+    "search_query_too_long": "Hledaný výraz může mít nejvýše {max} znaků.",
+    "search_parameter_invalid": "Neplatný parametr vyhledávání."
   }
 }

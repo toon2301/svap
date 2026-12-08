@@ -20,6 +20,7 @@ from ...models import OfferedSkill
 from ...search_visibility import searchable_user_q
 from ...serializers import OfferedSkillSerializer
 from ...viewer_location_cache import get_viewer_location_snapshot
+from ..search_api_errors import invalid_search_parameter_response
 from ..search_query_builders import (
     SMART_KEYWORD_INDEX,  # noqa: F401 - znovu exportované pre `recommendations.py`
     _build_legacy_skills_page_qs,
@@ -98,6 +99,7 @@ def _serialize_search_skills_page(request, page_skill_ids):
 
 
 def _record_dashboard_search_timing(request, **entries) -> None:
+    """Zapíše časy jednotlivých krokov vyhľadávania do hlavičky `Server-Timing`; zlyhanie ignoruje."""
     try:
         base_req = getattr(request, "_request", request)
         st = getattr(base_req, "_server_timing", None)
@@ -137,46 +139,28 @@ def dashboard_search_view(request):
     try:
         catalog_names = parse_catalog_search_names(request.GET.get("catalog_names"))
     except ValueError:
-        return Response(
-            {"error": "Invalid query parameter."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return invalid_search_parameter_response()
     if not raw_query:
         catalog_names = ()
 
     if raw_country_filter and len(raw_country_filter) != 2:
-        return Response(
-            {"error": "Invalid query parameter."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return invalid_search_parameter_response()
     country_filter = normalize_offer_country_code(raw_country_filter)
     if raw_country_filter and not country_filter:
-        return Response(
-            {"error": "Invalid query parameter."},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return invalid_search_parameter_response()
 
     district_filter = ""
     if raw_district_filter:
         if len(raw_district_filter) > 80:
-            return Response(
-                {"error": "Invalid query parameter."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return invalid_search_parameter_response()
         if not country_filter:
-            return Response(
-                {"error": "Invalid query parameter."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return invalid_search_parameter_response()
         district_entry = get_offer_district_entry(
             country_filter,
             raw_district_filter,
         )
         if not district_entry:
-            return Response(
-                {"error": "Invalid query parameter."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return invalid_search_parameter_response()
         district_filter = district_entry["code"]
 
     offer_type = ((request.GET.get("offer_type") or "").strip().lower())

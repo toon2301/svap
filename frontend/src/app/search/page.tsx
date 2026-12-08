@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { api, endpoints } from '@/lib/api';
+import { getServerErrorText } from '@/lib/apiError';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import SearchOfferCard from '@/components/search/SearchOfferCard';
@@ -221,11 +222,8 @@ function SearchResultsContent() {
       setIsCapped(false);
       setPage(1);
       setTotalPages(0);
-      const msg = err && typeof err === 'object' && 'response' in err
-        ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
-        : null;
       // Prázdny text znamená, že server žiadnu správu neposlal: ukáže sa preložená všeobecná hláška (pri vykreslení).
-      setError(typeof msg === 'string' ? msg : '');
+      setError(getServerErrorText(err) ?? '');
     } finally {
       if (isCurrent()) setLoading(false);
     }
@@ -320,10 +318,7 @@ function SearchResultsContent() {
       setGlobalUsersCapped(false);
       setGlobalOffersCapped(false);
       setGlobalUsersTotalPages(0);
-      const msg = err && typeof err === 'object' && 'response' in err
-        ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
-        : null;
-      setGlobalError(typeof msg === 'string' ? msg : '');
+      setGlobalError(getServerErrorText(err) ?? '');
     } finally {
       if (isCurrent()) setGlobalLoading(false);
     }

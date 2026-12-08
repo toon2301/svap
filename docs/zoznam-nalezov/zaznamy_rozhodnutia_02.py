@@ -116,4 +116,20 @@ DECISIONS_ZAZNAMY = [
                 'návrhu (pravidlo „pred commitom meniacim správanie celý Jest“ v `POSTUP.md`) ostáva bez odpovede a `POSTUP.md` sa '
                 'nemení. Zápis R108 (413) je už v zozname od štartu K76.',
          datum='6. 12. 2026'),
+    dict(id='R110', tema='K78: výnimka z pravidla 500 riadkov pre `app/search/page.tsx` (časť 5E nálezu 385)',
+         otazka='Otázka z návrhu K78 (agent, 8. 12. 2026). Verejná stránka vyhľadávania `app/search/page.tsx` (663 riadkov) volá '
+                '`/auth/search/` a `/auth/search/global/` a text chyby zo servera ukáže tak, ako prišiel (čítanie na r. 225 a 324, '
+                'zobrazenie na r. 451 a 495), takže dlhé hľadanie (vstupné pole nemá `maxLength`) a chyba servera 500 sa ukážu po '
+                'slovensky aj v anglickom rozhraní. Možnosti: (A) minimálna úprava stránky: dva výrazy sa nahradia volaním nového '
+                'pomocníka, súbor sa skráti o asi 5 riadkov (rovnaký precedens ako R99 pri `ProfileModule.tsx`); (B) stránku nemeniť, '
+                'texty tam ostanú po slovensky a zapíšu sa ako výnimka s dôvodom do K81; (C) server by dlhé hľadanie na `/search` '
+                'potichu skrátil na 100 znakov ako dashboardové vyhľadávanie (mení schválené správanie a nerieši chybu 500).',
+         odporucanie='Možnosť A. Rieši obe chyby tam, kde ich používateľ vidí; zásah sú len dva výrazy a súbor sa nezväčší. Možnosť B nechá '
+                    'v anglickom rozhraní slovenskú vetu, možnosť C mení správanie servera a chybu 500 nerieši.',
+         kedy='Pred opravou časti 5E nálezu 385 (K78), konkrétne pred úpravou `app/search/page.tsx`.',
+         odpoved='Majiteľ 8. 12. 2026: „Schvaľujem K78. Otázka 1 – A, povoľujem minimálnu úpravu súboru nad 500 riadkov.“ Teda: v '
+                '`app/search/page.tsx` sa smú zmeniť len dve miesta, ktoré čítajú text chyby servera (nahradia sa volaním nového '
+                'pomocníka v novom súbore), nič iné; K78 je schválená v navrhovanom rozsahu (časť 5E nálezu 385, bez zmeny vzhľadu, '
+                'nález 385 sa nezatvára).',
+         datum='8. 12. 2026'),
 ]

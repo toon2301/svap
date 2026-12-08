@@ -13,6 +13,10 @@
  * `{max_mb}`; server pošle hodnoty v `error_params` (`{"max_mb": 5}`) a tu sa dosadia. Ak server niektorú hodnotu
  * neposlal (chyba poľa formulára ich nenesie), preklad sa nepoužije a ostane text zo servera, aby sa používateľovi
  * nikdy neukázal text so zástupným znakom.
+ *
+ * Prekladač provider zaregistruje až v efekte, takže pri samotnej zmene jazyka je pri vykresľovaní ešte starý. Text, ktorý
+ * sa má po zmene jazyka prepísať hneď (chyba načítania profilu), preto preloží `translateApiErrorCodeWith` pomocou `t`
+ * aktuálneho jazyka; ostatné miesta čítajú chybu pri udalosti, keď je prekladač už aktuálny, a používajú `translateApiErrorCode`.
  */
 
 export type ApiErrorTranslator = (code: string) => string | undefined;
@@ -56,9 +60,21 @@ function fillPlaceholders(template: string, params: unknown): string | undefined
  * chýba hodnota zástupného znaku; volajúci vtedy použije text zo servera.
  */
 export function translateApiErrorCode(code: unknown, params?: unknown): string | undefined {
-  if (!activeTranslator || typeof code !== 'string' || !ERROR_CODE_PATTERN.test(code)) return undefined;
+  return translateApiErrorCodeWith(activeTranslator, code, params);
+}
+
+/**
+ * To isté ako `translateApiErrorCode`, ale s prekladačom zadaným volajúcim (napr. cez `t` aktuálneho jazyka) namiesto
+ * zaregistrovaného; bez prekladača (`null`) vráti `undefined`.
+ */
+export function translateApiErrorCodeWith(
+  translator: ApiErrorTranslator | null,
+  code: unknown,
+  params?: unknown,
+): string | undefined {
+  if (!translator || typeof code !== 'string' || !ERROR_CODE_PATTERN.test(code)) return undefined;
   try {
-    const translated = activeTranslator(code);
+    const translated = translator(code);
     if (typeof translated !== 'string' || translated.trim() === '') return undefined;
     return fillPlaceholders(translated, params);
   } catch {
