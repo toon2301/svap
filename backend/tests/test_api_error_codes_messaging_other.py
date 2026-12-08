@@ -3,7 +3,7 @@ a zdieľanie ponuky alebo profilu.
 
 Štyri obmedzenia počtu požiadaviek pre správy (otvorenie konverzácie, odoslanie správy, označenie ako prečítanej,
 vybavenie žiadosti o správu) majú slovenské vety s diakritikou a popri texte nesú v odpovedi 429 aj `error_code`.
-Ostatné obmedzenia bez `error_code` ostali nezmenené. Pripnutie zmazanej správy, konverzácia so sebou a zdieľanie
+Ostatné obmedzenia nesú všeobecný kód `rate_limited` (časť 5J, K80). Pripnutie zmazanej správy, konverzácia so sebou a zdieľanie
 ponuky alebo profilu, ktoré medzitým zmizli, nesú kód v odpovedi 400 alebo 404.
 """
 
@@ -225,15 +225,15 @@ class ObmedzeniaPoctuPoziadaviekTests(SpravyZaklad):
             with self.subTest(akcia=akcia):
                 self.assertEqual(katalog[kod], text)
 
-    def test_obmedzenie_bez_kodu_chyby_nezmeni_telo_odpovede(self):
-        """Obmedzenie bez `error_code` (ostatné koncové body) posiela telo 429 bez tohto kľúča a s vlastnou vetou."""
+    def test_obmedzenie_bez_kodu_a_vety_posiela_vseobecny_kod_a_vetu(self):
+        """Obmedzenie bez `error_code` a `message` (ostatné koncové body) posiela všeobecný kód `rate_limited`
+        a všeobecnú vetu (časť 5J, K80); doterajšie kľúče odpovede ostávajú."""
 
         @rate_limit(
             max_attempts=5,
             window_minutes=10,
             block_minutes=10,
             action="kody_sprav_bez_kodu",
-            message="Vlastná veta obmedzenia.",
         )
         def pohlad(request):
             """Skúšobný pohľad, ktorý vždy odpovie 200."""
@@ -258,14 +258,17 @@ class ObmedzeniaPoctuPoziadaviekTests(SpravyZaklad):
         self.assertEqual(prva.status_code, status.HTTP_200_OK)
         self.assertEqual(druha.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         telo = json.loads(druha.content)
-        self.assertNotIn("error_code", telo)
-        self.assertEqual(telo["error"], "Vlastná veta obmedzenia.")
-        self.assertEqual(telo["message"], "Vlastná veta obmedzenia.")
+        self.assertEqual(telo["error_code"], "rate_limited")
+        self.assertEqual(telo["error"], "Príliš veľa pokusov. Skúste to znovu neskôr.")
+        self.assertEqual(
+            telo["message"], "Príliš veľa pokusov. Skúste to znovu neskôr."
+        )
         self.assertEqual(telo["code"], "RATE_LIMITED")
         self.assertEqual(
             set(telo),
             {
                 "error",
+                "error_code",
                 "message",
                 "code",
                 "remaining_attempts",

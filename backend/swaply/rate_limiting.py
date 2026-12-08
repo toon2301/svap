@@ -140,6 +140,14 @@ class RateLimiter:
         return data["first_attempt"] + timezone.timedelta(minutes=self.window_minutes)
 
 
+# Všeobecný kód a veta odpovede 429 (nález 385, časť 5J, R112): jeden kód pre všetky obmedzenia, ktoré nemajú vlastný (štyri
+# obmedzenia správ majú vlastné kódy, časť 5D, a vyhľadávanie, ktorého veta sa ukazuje na stránke vyhľadávania). Veta je tá
+# istá, akú dosiaľ dostával `api_rate_limit`; frontend ju v iných jazykoch než slovenčina nahradí prekladom
+# `apiErrors.rate_limited`. Strážny test katalógov číta obe konštanty zo súboru.
+DEFAULT_RATE_LIMIT_ERROR_CODE = "rate_limited"
+DEFAULT_RATE_LIMIT_MESSAGE = "Príliš veľa pokusov. Skúste to znovu neskôr."
+
+
 def rate_limit(
     max_attempts=5,
     window_minutes=15,
@@ -151,18 +159,22 @@ def rate_limit(
     """
     Decorator pre rate limiting
 
-    `error_code` (nález 385, časť 5D) je stabilný kód, ktorý ide v odpovedi 429 ako `error_code` popri texte
-    `message`, aby frontend ukázal preklad v jazyku rozhrania. Bez neho odpoveď kód nenesie.
+    `error_code` je stabilný kód, ktorý ide v odpovedi 429 ako `error_code` popri texte `message`, aby frontend ukázal
+    preklad v jazyku rozhrania (nález 385). Obmedzenie bez vlastného kódu a textu (väčšina) dostane všeobecný
+    `DEFAULT_RATE_LIMIT_ERROR_CODE` a `DEFAULT_RATE_LIMIT_MESSAGE`; vlastný text musí mať aj vlastný kód (obmedzenia správ
+    a vyhľadávania), inak by ho frontend v iných jazykoch nahradil všeobecným prekladom.
     """
     if message is None:
-        message = "Príliš veľa pokusov. Skúste to znovu neskôr."
+        message = DEFAULT_RATE_LIMIT_MESSAGE
+    if error_code is None:
+        error_code = DEFAULT_RATE_LIMIT_ERROR_CODE
 
     def decorator(view_func):
         """Obalí pohľad kontrolou obmedzenia počtu požiadaviek pre danú akciu."""
 
         @wraps(view_func)
         def wrapper(request, *args, **kwargs):
-            """Pustí požiadavku do pohľadu, kým ju obmedzenie povoľuje; inak vráti 429 (s `error_code`, ak je zadaný)."""
+            """Pustí požiadavku do pohľadu, kým ju obmedzenie povoľuje; inak vráti 429 s textom a `error_code`."""
             # Skontroluj, či je rate limiting povolený
             from django.conf import settings
 
@@ -254,14 +266,13 @@ def rate_limit(
                 payload = {
                     # Shape V+: "error" je ľudský string; "message" alias.
                     "error": message,
+                    "error_code": error_code,
                     "message": message,
                     "code": "RATE_LIMITED",
                     "remaining_attempts": remaining,
                     "reset_time": reset_time.isoformat() if reset_time else None,
                     "timestamp": timezone.now().isoformat(),
                 }
-                if error_code:
-                    payload["error_code"] = error_code
                 return JsonResponse(payload, status=429)
 
             _rl_ms = (time.perf_counter() - _t0_rl) * 1000.0
@@ -291,7 +302,6 @@ login_rate_limit = rate_limit(
     window_minutes=1,
     block_minutes=5,
     action="login",
-    message="Príliš veľa pokusov. Skúste znova o chvíľu.",
 )
 register_rate_limit = rate_limit(
     max_attempts=3, window_minutes=15, block_minutes=30, action="register"
@@ -332,6 +342,7 @@ search_rate_limit = rate_limit(
     block_minutes=60,
     action="search",
     message="Príliš veľa vyhľadávaní. Skúste to prosím o chvíľu.",
+    error_code="search_rate_limited",
 )
 # Zmazanie účtu / žiadosť o zmazanie: citlivá akcia – prísny limit per IP.
 account_deletion_rate_limit = rate_limit(
@@ -345,14 +356,12 @@ contact_form_rate_limit = rate_limit(
     window_minutes=60,
     block_minutes=60,
     action="contact_form",
-    message="Príliš veľa pokusov. Skúste to neskôr.",
 )
 bug_report_rate_limit = rate_limit(
     max_attempts=5,
     window_minutes=60,
     block_minutes=60,
     action="bug_report",
-    message="Príliš veľa hlásení. Skúste to prosím neskôr.",
 )
 messaging_open_rate_limit = rate_limit(
     max_attempts=30,

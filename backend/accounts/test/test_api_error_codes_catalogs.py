@@ -7,7 +7,9 @@ chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, 
 `ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`) a `ModerationRejectedError(text, code=kód)` (výnimka
 nečitateľnej fotky; bez `code` ide o predvolený kód moderácie), ale aj slovník odpovede s kľúčmi `error` a `error_code`
 (`JsonResponse({"error": text, "error_code": kód, …})`, neočakávaná chyba servera v `swaply/middleware.py`) a obmedzenie
-počtu požiadaviek `rate_limit(message=text, error_code=kód)` (štyri obmedzenia správ v `swaply/rate_limiting.py`). Potom overí:
+počtu požiadaviek `rate_limit(message=text, error_code=kód)` (štyri obmedzenia správ v `swaply/rate_limiting.py`); obmedzenie
+bez vlastného textu a kódu dostane všeobecný `rate_limited` a vetu z konštánt `DEFAULT_RATE_LIMIT_*` toho istého súboru
+(časť 5J, K80), vlastný text bez vlastného kódu sa hlási ako chyba. Potom overí:
 
 - každý kód má preklad vo všetkých šiestich katalógoch `frontend/messages/*.json` (`apiErrors.<kód>`),
 - slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom alebo
@@ -199,6 +201,21 @@ def _nazov_volania(uzol):
     return None
 
 
+def _predvolene_obmedzenie(strom):
+    """Predvolený `(kód, text)` obmedzenia počtu požiadaviek z konštánt `DEFAULT_RATE_LIMIT_*` modulu alebo `None`."""
+    hodnoty = {}
+    for uzol in strom.body:
+        if (
+            isinstance(uzol, ast.Assign)
+            and len(uzol.targets) == 1
+            and isinstance(uzol.targets[0], ast.Name)
+        ):
+            hodnoty[uzol.targets[0].id] = _text_alebo_none(uzol.value)
+    kod = hodnoty.get("DEFAULT_RATE_LIMIT_ERROR_CODE")
+    text = hodnoty.get("DEFAULT_RATE_LIMIT_MESSAGE")
+    return (kod, text) if kod and text else None
+
+
 def _funkcie(strom):
     """Zoznam `(názov, prvý riadok, posledný riadok)` všetkých funkcií a metód v súbore."""
     return [
@@ -225,6 +242,7 @@ def precitaj_kody(cesta, len_funkcie=None):
     funkcie = _funkcie(strom)
     vynechane_funkcie = VYNECHANE_FUNKCIE.get(cesta, set()) if len_funkcie is None else set()
     vynechane_texty = VYNECHANE_TEXTY.get(cesta, set())
+    predvolene_obmedzenie = _predvolene_obmedzenie(strom)
     kody = {}
     bez_kodu = []
     for uzol in ast.walk(strom):
@@ -246,10 +264,25 @@ def precitaj_kody(cesta, len_funkcie=None):
             kod, text = _text_alebo_none(uzol.args[2]), _text_alebo_none(uzol.args[1])
         elif nazov == "rate_limit":
             kwargs = {k.arg: k.value for k in uzol.keywords}
+            if "error_code" not in kwargs and "message" in kwargs:
+                # Vlastná veta bez vlastného kódu: frontend by ju v iných jazykoch nahradil všeobecným prekladom.
+                bez_kodu.append(
+                    f"{cesta}:{uzol.lineno} rate_limit s message bez error_code"
+                )
+                continue
+            if "error_code" not in kwargs and predvolene_obmedzenie is None:
+                bez_kodu.append(
+                    f"{cesta}:{uzol.lineno} rate_limit bez error_code a bez konštánt DEFAULT_RATE_LIMIT_*"
+                )
+                continue
             if "error_code" not in kwargs:
-                continue  # ostatné obmedzenia počtu požiadaviek nesú len text; jeden kód pre ne rieši časť 5J (K80)
-            kod = _text_alebo_none(kwargs["error_code"])
-            text = _text_alebo_none(kwargs.get("message"))
+                kod, text = predvolene_obmedzenie
+            else:
+                kod = _text_alebo_none(kwargs["error_code"])
+                if "message" in kwargs:
+                    text = _text_alebo_none(kwargs["message"])
+                else:
+                    text = predvolene_obmedzenie[1] if predvolene_obmedzenie else None
         elif nazov == "ValidationError" and uzol.args:
             kwargs = {k.arg: k.value for k in uzol.keywords}
             if "code" not in kwargs:
@@ -340,7 +373,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 60 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
+        """Oblasti majú 47, 42, 22, 32 a 62 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
         `invalid_data` všeobecnej obálky chýb (oblasť 5, časť 5J), ktorý má aj oblasť 2 a 4; kód tvoria malé písmená,
         číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
@@ -413,9 +446,13 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "messaging_shared_offer_unavailable",
                 "messaging_shared_profile_unavailable",
                 # Časť 5J (K80, R112): všeobecná obálka chýb DRF (`custom_exception_handler`): `invalid_data` pri 400
-                # (ten istý kód a text ako pri prihlásení a profile) a `request_failed` pri ostatných stavoch.
+                # (ten istý kód a text ako pri prihlásení a profile) a `request_failed` pri ostatných stavoch;
+                # `rate_limited` je všeobecný kód odpovede 429 pre obmedzenia bez vlastného kódu, `search_rate_limited`
+                # kód vyhľadávania, ktoré si drží doterajšiu vetu (na stránke vyhľadávania sa ukazuje).
                 "invalid_data",
                 "request_failed",
+                "rate_limited",
+                "search_rate_limited",
             },
         )
         # Oblasť 5 sa s ostatnými prekrýva len v kóde `invalid_data` (text „Neplatné údaje“ je rovnaký).
