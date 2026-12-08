@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api } from '@/lib/api';
+import { contactFormErrors, type ContactFormErrors } from './contactErrors';
 
 const ParticlesBackground = lazy(() => import('../ParticlesBackground'));
 
@@ -23,12 +24,6 @@ const sectionMotion = {
 interface ContactFormData {
   email: string;
   message: string;
-}
-
-interface ContactFormErrors {
-  general?: string;
-  email?: string;
-  message?: string;
 }
 
 function SocialLinks({ t }: { t: (key: string, fallback?: string) => string }) {
@@ -166,47 +161,8 @@ export default function ContactPage() {
       });
       setIsSuccess(true);
     } catch (error: unknown) {
-      const err = error as {
-        response?: {
-          status?: number;
-          data?: Record<string, unknown>;
-        };
-      };
-      const data = err.response?.data;
-
-      if (err.response?.status === 429) {
-        setErrors({
-          general: t(
-            'contact.errors.rateLimited',
-            'Príliš veľa pokusov. Skúste to neskôr.'
-          ),
-        });
-        return;
-      }
-
-      if (data && typeof data === 'object') {
-        const fieldErrors: ContactFormErrors = {};
-        if (Array.isArray(data.email) && data.email[0]) {
-          fieldErrors.email = String(data.email[0]);
-        }
-        if (Array.isArray(data.message) && data.message[0]) {
-          fieldErrors.message = String(data.message[0]);
-        }
-        if (typeof data.error === 'string') {
-          fieldErrors.general = data.error;
-        }
-        if (Object.keys(fieldErrors).length > 0) {
-          setErrors(fieldErrors);
-          return;
-        }
-      }
-
-      setErrors({
-        general: t(
-          'contact.errors.general',
-          'Nepodarilo sa odoslať správu. Skúste to neskôr.'
-        ),
-      });
+      // Text chyby v jazyku rozhrania podľa kódu zo servera (nález 385, časť 5G).
+      setErrors(contactFormErrors(error, t));
     } finally {
       setIsLoading(false);
     }
