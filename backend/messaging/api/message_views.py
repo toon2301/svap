@@ -38,6 +38,7 @@ from ..services.messages import (
 )
 from ..services.pins import InvalidPinnedMessage, set_conversation_pinned_message
 from . import notification_dispatch
+from .message_image_errors import message_image_rejection
 from .messaging_api_errors import (
     pinned_message_deleted_response,
     self_conversation_response,
@@ -264,7 +265,10 @@ class SendMessageView(APIView):
             return empty_multipart_response(request, EMPTY_MESSAGE_UPLOAD)
         convo = _conversation_for_user_or_404(conversation_id=conversation_id, user=request.user)
         serializer = SendMessageSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        # Odmietnutá fotka ide ako `error` s kódom (nález 385, časť 5D); iné chyby validácie ako doteraz.
+        rejection = message_image_rejection(serializer)
+        if rejection is not None:
+            return rejection
         try:
             result = send_message(
                 conversation=convo,
@@ -417,7 +421,9 @@ class StartDirectMessageView(APIView):
         if is_empty_multipart_request(request):
             return empty_multipart_response(request, EMPTY_MESSAGE_UPLOAD)
         serializer = StartDirectMessageSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        rejection = message_image_rejection(serializer)
+        if rejection is not None:
+            return rejection
 
         target_user_id = serializer.validated_data["target_user_id"]
         target = get_object_or_404(User, id=target_user_id, is_active=True)

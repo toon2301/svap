@@ -3,6 +3,7 @@ from __future__ import annotations
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.urls import reverse
 from rest_framework import serializers
+from rest_framework.exceptions import ErrorDetail
 
 from swaply.validators import validate_image_file
 from ..models import GroupInvitation, Message
@@ -19,6 +20,7 @@ from .user_serialization import (  # noqa: F401
 from .conversation_serializers import ConversationListItemSerializer  # noqa: F401
 
 def _validate_message_image(image):
+    """Skontroluje fotku správy; pri odmietnutí nesie chyba poľa `image` aj kód z validátora (`ErrorDetail.code`)."""
     if not image:
         return
     try:
@@ -26,7 +28,11 @@ def _validate_message_image(image):
         if hasattr(image, "seek"):
             image.seek(0)
     except DjangoValidationError as exc:
-        raise serializers.ValidationError({"image": list(exc.messages)}) from exc
+        # Kód (napr. `image_too_large`) ostáva pri texte, podľa neho pohľad pošle `error_code` (`message_image_errors.py`).
+        code = getattr(exc, "code", None) or "invalid"
+        raise serializers.ValidationError(
+            {"image": [ErrorDetail(text, code=code) for text in exc.messages]}
+        ) from exc
 
 
 def _reject_group_avatar_fields(serializer):
