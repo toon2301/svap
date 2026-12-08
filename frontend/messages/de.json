@@ -4938,6 +4938,7 @@
     "no_email": "Von deinem Google-Konto konnte keine E-Mail-Adresse abgerufen werden, daher kann die Anmeldung nicht abgeschlossen werden. Bitte versuche es mit einem anderen Google-Konto.",
     "oauth_failed": "Die Google-Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
     "server_error": "Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später erneut.",
+    "request_failed": "Bei der Verarbeitung der Anfrage ist ein Fehler aufgetreten",
     "report_reason_required": "Ein Grund ist erforderlich und darf nicht leer sein.",
     "report_reason_too_long": "Der Grund darf höchstens 100 Zeichen lang sein.",
     "report_description_too_long": "Die Beschreibung darf höchstens 2000 Zeichen lang sein.",

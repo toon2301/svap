@@ -4938,6 +4938,7 @@
     "no_email": "Z vašeho účtu Google se nepodařilo získat emailovou adresu, proto přihlášení nelze dokončit. Zkuste jiný účet Google.",
     "oauth_failed": "Přihlášení přes Google se nepodařilo dokončit. Zkuste to prosím znovu.",
     "server_error": "Došlo k neočekávané chybě. Zkuste to znovu později.",
+    "request_failed": "Při zpracování požadavku došlo k chybě",
     "report_reason_required": "Důvod je povinný a nesmí být prázdný.",
     "report_reason_too_long": "Důvod může mít maximálně 100 znaků.",
     "report_description_too_long": "Popis může mít maximálně 2000 znaků.",

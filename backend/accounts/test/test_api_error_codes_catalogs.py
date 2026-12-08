@@ -340,8 +340,9 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 58 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
-        písmená, číslice a podčiarkovníky."""
+        """Oblasti majú 47, 42, 22, 32 a 60 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
+        `invalid_data` všeobecnej obálky chýb (oblasť 5, časť 5J), ktorý má aj oblasť 2 a 4; kód tvoria malé písmená,
+        číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 42)
         self.assertEqual(len(self.kody_3), 22)
@@ -411,10 +412,16 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "messaging_self_conversation",
                 "messaging_shared_offer_unavailable",
                 "messaging_shared_profile_unavailable",
+                # Časť 5J (K80, R112): všeobecná obálka chýb DRF (`custom_exception_handler`): `invalid_data` pri 400
+                # (ten istý kód a text ako pri prihlásení a profile) a `request_failed` pri ostatných stavoch.
+                "invalid_data",
+                "request_failed",
             },
         )
+        # Oblasť 5 sa s ostatnými prekrýva len v kóde `invalid_data` (text „Neplatné údaje“ je rovnaký).
         self.assertEqual(
-            set(self.kody_5) & (set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)), set()
+            set(self.kody_5) & (set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)),
+            {"invalid_data"},
         )
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())

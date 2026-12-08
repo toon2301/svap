@@ -4938,6 +4938,7 @@
     "no_email": "A Google-fiókodból nem sikerült e-mail-címet lekérni, ezért a bejelentkezés nem fejezhető be. Próbálj meg másik Google-fiókot.",
     "oauth_failed": "A Google-bejelentkezést nem sikerült befejezni. Próbáld újra.",
     "server_error": "Váratlan hiba történt. Próbáld újra később.",
+    "request_failed": "Hiba történt a kérés feldolgozása közben",
     "report_reason_required": "Az ok megadása kötelező, és nem lehet üres.",
     "report_reason_too_long": "Az ok legfeljebb 100 karakter lehet.",
     "report_description_too_long": "A leírás legfeljebb 2000 karakter lehet.",
