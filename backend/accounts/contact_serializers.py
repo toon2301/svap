@@ -11,6 +11,12 @@ import bleach
 
 
 class ContactFormSerializer(serializers.Serializer):
+    """Vstup kontaktného formulára: e-mail odosielateľa, správa, CAPTCHA a skrytá pasca.
+
+    Chyby polí nesú kód (`email_invalid`, `contact_message_required`,
+    `contact_message_too_long`), podľa ktorého frontend ukáže vetu v jazyku rozhrania.
+    """
+
     email = serializers.CharField(max_length=254)
     # Najviac 2000 znakov kontroluje `validate_message` (s kódom `contact_message_too_long`), a to pred čistením cez bleach.
     message = serializers.CharField()
@@ -36,6 +42,10 @@ class ContactFormSerializer(serializers.Serializer):
         return EmailValidator.validate_email(value.strip())
 
     def validate_message(self, value):
+        """Overí a vyčistí správu: je povinná, má najviac 2000 znakov a neobsahuje HTML značky.
+
+        Dĺžka sa kontroluje pred čistením cez bleach, aby ho veľmi dlhý vstup nezaťažil.
+        """
         value = value.strip() if isinstance(value, str) else ""
         if not value:
             raise serializers.ValidationError(
