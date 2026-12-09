@@ -8,10 +8,10 @@ a po úspešných testoch a kontrolách odoslať zmeny na vetvu K80; požiadal o
 **Stav k 9. 12. 2026:** časti 5J (každá chyba, ktorú DRF vie spracovať, a každé obmedzenie počtu požiadaviek bez vlastného kódu nesie `error_code` a má preklad v jazyku rozhrania), 5G (kontaktný formulár), 5H
 (uloženie volieb upozornení) a zvyšok 5D (dôvody odmietnutia fotky v správe) sú hotové a zapísané v poznámke nálezu 385 (blok „STAV 5. OBLASTI“) a v denníku zmien. Nález 385 ostáva otvorený (zatvorenie je v K81 so
 súhlasom majiteľa). Nové nálezy 416, 417 a 418 sa len zapísali (commit `365a293d`, pred prácou na kóde) a v K80 sa neopravujú. Ručný krok po nasadení je **krok 29** manuálu `sablony/dymovy_test.md` (posledný commit
-vetvy). Vetva čaká na zlúčenie a ručný test; `zapis.py zlucene` a `rucny-test` pre ňu zatiaľ nefungujú (karta K77, časť 3, bod 9, a časť 7 tejto karty).
+vetvy). Po otvorení PR #364 (9. 12. 2026) našla kontrola CodeRabbitu tri pripomienky (jednu k serveru, dve k manuálu) a Codex nenašiel nič; všetky tri sa overili ako oprávnené a opravili sa v tej istej vetve (časť 8). Vetva čaká na zlúčenie a ručný test; `zapis.py zlucene` a `rucny-test` pre ňu zatiaľ nefungujú (karta K77, časť 3, bod 9, a časť 7 tejto karty).
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časť 2, ako sa v prostredí pracuje (dopĺňa karty K75 až K79); časť 3, čo je spoločné pre viac častí; časť 4, kam sa 385 posunul
-a čo K80 zistil; časť 5 je kontrola po sebe (R103); časť 6 dopad na E2E; časť 7 čo sa robí ručne po nasadení a čo robí ďalší agent.
+a čo K80 zistil; časť 5 je kontrola po sebe (R103); časť 6 dopad na E2E; časť 7 čo sa robí ručne po nasadení a čo robí ďalší agent; časť 8 kontrola PR #364 (CodeRabbit a Codex) a oprava jej pripomienok.
 
 ## 1. Obsah dávky a poradie commitov
 
@@ -29,7 +29,10 @@ a čo K80 zistil; časť 5 je kontrola po sebe (R103); časť 6 dopad na E2E; č
 | 9 | 5D (frontend): fotky v správach | nový test `messagingApi.fotkaSpravy.test.tsx` (10 testov): `getMessagingErrorMessage` ukáže dôvod v jazyku rozhrania; `messagingApi.ts` (539 r.) sa nemení | schválený rozsah K80, R112 | poznámka 385 | `4e30fe5c` | hotovo |
 | 10 | stráž | komentár stráže zodpovedá stavu zvyšku správ; nové riadky v tvare `black` (stráž má 576 r., predtým 507; zmena je +88 −19 riadkov a patrí do jej účelu) | | | `c8c814c3`, `c073d5bc` | hotovo |
 | – | zápis a karta | `zapis.py zmena` (denník), fronta (385 na K81), blok stavu v poznámke 385, hlavička stavu, táto karta | | zoznam | commit „Zoznam: …“ | hotovo |
-| 11 | manuál | `sablony/dymovy_test.md`: nový podmienený krok 29 „Len po dávke K80“ a oprava poslednej odrážky kroku 28 | | krok 29 | posledný commit vetvy (`git log -1 --format=%h -- docs/zoznam-nalezov/sablony/dymovy_test.md`) | musí ostať posledný |
+| 11 | manuál | `sablony/dymovy_test.md`: nový podmienený krok 29 „Len po dávke K80“ a oprava poslednej odrážky kroku 28 | | krok 29 | `1ad48af6` (oprava po kontrole PR je v poslednom riadku tejto tabuľky) | hotovo |
+| po PR | 5G (server): prázdna správa | po kontrole PR #364: `contact_serializers.py` (87 → 89 r.) má `message = CharField(allow_blank=True)`, takže prázdna správa a správa len z medzier dostanú `contact_message_required` namiesto predvoleného `blank` (bez prekladu); dva nové testy v `test_api_error_codes_contact.py` (7 → 9) | pripomienka CodeRabbitu | časť 8, bod 1 | `13017411` | hotovo |
+| po PR | zápis a karta | doplnenie tejto karty (časť 8), denník zmien, hlavička stavu, fronta a poznámka 385 | | zoznam | commit „Zoznam: …“ | hotovo |
+| po PR | manuál: dve opravy kroku 29 | `sablony/dymovy_test.md`: v bode „Skupina, ktorú medzitým vymazal vlastník“ je druhé okno tiež účet A (skupinu môže vymazať len vlastník); obmedzenie vyhľadávania je samostatná položka s vlastným kódom a vetou | pripomienky CodeRabbitu | krok 29 | posledný commit vetvy (`git log -1 --format=%h -- docs/zoznam-nalezov/sablony/dymovy_test.md`) | musí ostať posledný |
 
 Pravidlá commitov (z `AGENTS.md`, `POSTUP.md` a `.cursor/rules/svaply.mdc`): jedna časť = jeden commit (server a frontend sú osobitne); prvý riadok najviac 72 znakov, po slovensky (`K80: …` pre kód, `Zoznam: …` pre zápisy,
 `Manuál: …` pre manuál); manuálny krok je POSLEDNÝ commit dávky; agent len `git push -u origin K80` (nikdy `--force`), PR otvára a zlučuje majiteľ. Zápisy do zoznamu: najprv `zapis.py --na-sucho` (globálny prepínač
@@ -53,7 +56,8 @@ už stráž odmietne (inak by ho frontend v iných jazykoch nahradil všeobecný
 ostávajú výnimkou pre K81; kód `invalid_data` už v katalógoch je, nový kľúč nevznikol;
 (d) **5G server:** pole `message` už nemá `max_length=2000`, limit kontroluje `validate_message` s kódom `contact_message_too_long`, a to pred čistením cez bleach (veľmi dlhý vstup bleach nezaťaží; stráži to test). Doteraz
 bola táto kontrola nedosiahnuteľná: pole odmietlo vstup skôr predvolenou vetou DRF. Limit ostáva 2000 znakov (aj s medzerami okolo; hranicu kryje test), pole `email` si drží `max_length=254` (regulárny výraz validátora by
-inak bežal na dlhom vstupe). Chyba poľa `captcha_token` ostáva bez kódu (stránka ju nečíta, ukáže všeobecnú vetu rozhrania); je to zapísaná výnimka v strážnom teste. Úspech a vyplnená pasca (honeypot) sa nemenia, pôvodná
+inak bežal na dlhom vstupe). Chyba poľa `captcha_token` ostáva bez kódu (stránka ju nečíta, ukáže všeobecnú vetu rozhrania); je to zapísaná výnimka v strážnom teste. Pole `message` má aj `allow_blank=True` (doplnené po kontrole PR #364, časť 8, bod 1): prázdna správa a správa len z medzier tak dôjdu do `validate_message` a dostanú
+`contact_message_required`; inak by ich pole odmietlo skôr s predvoleným kódom DRF `blank`, ktorý nemá preklad. Úspech a vyplnená pasca (honeypot) sa nemenia, pôvodná
 výnimka pri zlyhaní odoslania sa zaznamenáva do logu ako doteraz (únik adresy do Sentry rieši nález 418, nie K80);
 (e) **5G frontend:** logika chýb je v novom `contactErrors.ts`, aby `ContactPage.tsx` ostala malý (353 r.); pri 429 a pri odpovedi bez použiteľného textu stránka ukáže vetu rozhrania (`contact.errors.rateLimited`,
 `contact.errors.general`), ako doteraz; sieťová chyba a telo bez textu nepadnú;
@@ -122,8 +126,8 @@ zásahy v kópii a skúšku v prehliadači vrátane pascí). Doplnky z K80:
 6. **Veľkosť súborov:** produkčné súbory zmenené v K80 majú pod 500 riadkov (`middleware.py` 387, `rate_limiting.py` 425, `push.py` 149, `contact.py` 152, `contact_serializers.py` 87, `message_views.py` 475,
    `serializers.py` 302, `ContactPage.tsx` 353; nové `message_image_errors.py` 49 a `contactErrors.ts` 48). `messagingApi.ts` (539 r.) a `conversation_views.py` (503 r.) K80 nemenil. Nové testové súbory: backendové najviac
    293 riadkov, frontendové najviac 285; stráž kódov má 576 r. (predtým 507; testový súbor, zmena patrí do jej účelu).
-7. **Limit zápisu:** poznámka nálezu 385 má po K80 19 511 znakov (strop 20 000, `NAJVIAC_ZNAKOV`; po K79 19 171, pred záverečným zápisom K80 19 297; blok „STAV 5. OBLASTI“ narástol zo 1 636 na 1 850 znakov). Nepridávať doplnok: nahradiť len vety medzi `STAV 5. OBLASTI` a `KONIEC STAVU 5. OBLASTI` a podrobnosti písať do karty
-   dávky a do denníka (`zapis.py zmena`). Do K81 ostáva 489 znakov.
+7. **Limit zápisu:** poznámka nálezu 385 má po K80 19 566 znakov (strop 20 000, `NAJVIAC_ZNAKOV`; po K79 19 171, pred záverečným zápisom K80 19 297, po ňom 19 511 a po kontrole PR #364 19 566: pribudla veta o zvyšku 5G; blok „STAV 5. OBLASTI“ narástol zo 1 636 na 1 905 znakov). Nepridávať doplnok: nahradiť len vety medzi `STAV 5. OBLASTI` a `KONIEC STAVU 5. OBLASTI` a podrobnosti písať do karty
+   dávky a do denníka (`zapis.py zmena`). Do K81 ostáva 434 znakov.
 8. **Znaky Unicode pri zápise súborov cez nástroje:** pozri kartu K75, časť 3, bod 8.
 9. **Medzera v `zapis.py` pre dávku s časťou nálezu** je rovnaká ako pri K77, K78 a K79 (karta K77, časť 3, bod 9): `zapis.py zlucene --vetva K80` aj `rucny-test --vetva K80` skončia s návratovým kódom 2, lebo K80
    žiadny nález neuzavrela (385 ostáva otvorený a nálezy 416 až 418 sa neopravujú). Zlúčenie a ručný test sa zapíšu cez `zapis.py zmena` (denník) a úpravu bloku „STAV 5. OBLASTI“ v poznámke 385; podrobne v časti 7.
@@ -134,7 +138,7 @@ zásahy v kópii a skúšku v prehliadači vrátane pascí). Doplnky z K80:
 
 Stav častí 5. oblasti (plné znenie v `karty/K75_podklady_oblast5.md` a v poznámke nálezu 385): **5A hotová (K76)**, **5B hotová (K77)**, **5E hotová (K78)**, **5D hotová (K79 skupiny, pripnutie, konverzácia so sebou a
 štyri obmedzenia správ; K80 dôvody odmietnutia fotky; čaká na zlúčenie a ručný test)**, **5J hotová (K76: odpoveď bez textu a chyba servera, nález 412; K80: obálka a jeden kód 429)**, **5G hotová (K80)**, **5H len
-uloženie volieb upozornení (K80)**; K81: výnimky pre časti D s dôvodmi (5C, 5F, 5I, 5K, zvyšok 5E a 5H) a kontrolný test úplnosti `SUBORY_OBLASTI_5`, preskúmanie 5N, 5L (R99 (1) a (2)) po odpovedi majiteľa, 5M po R12 a
+uloženie volieb upozornení (K80)**; K81: výnimky pre časti D s dôvodmi (5C, 5F, 5I, 5K, zvyšok 5E, zvyšok 5G a 5H) a kontrolný test úplnosti `SUBORY_OBLASTI_5`, preskúmanie 5N, 5L (R99 (1) a (2)) po odpovedi majiteľa, 5M po R12 a
 zatvorenie nálezu (len po súhlase majiteľa). Fronta: položka 385 je na K81.
 
 Čo K80 zistil, čo sa týka ďalších častí (nezmenené, len nahlásené):
@@ -152,7 +156,7 @@ zatvorenie nálezu (len po súhlase majiteľa). Fronta: položka 385 je na K81.
    zvyšných dvoch (neprípustné polia avatara skupiny a prítomnosť v konverzácii) som to neskúmal. K81 ich má posúdiť medzi výnimkami s dôvodom (alebo v 5N), nie ich potichu prekladať.
 4. **Kontaktný formulár: čo ukáže používateľ.** Chyby polí a zlyhanie odoslania sú teraz v jazyku rozhrania. Obmedzenie počtu pokusov (429) stránka ukáže vlastnou vetou `contact.errors.rateLimited` (stránka vetu servera
    ignoruje; kód `rate_limited` sa v tejto odpovedi pošle, ale rozhranie ho nepotrebuje). Správu nad 2000 znakov a prázdnu správu stránka odmietne sama pred odoslaním vlastnou vetou rozhrania; server odpoveď s kódom
-   pošle len pri zmenenej požiadavke alebo pri správe, ktorá je po vyčistení prázdna (napríklad `<b></b>`).
+   pošle len pri zmenenej požiadavke (prázdna správa, správa len z medzier) alebo pri správe, ktorá je po vyčistení prázdna (napríklad `<b></b>`).
 5. **Nález 417 zmeraný (agent, K80; prehliadač, nie produkčné nasadenie).** Stránka `/dashboard/messages?targetUserId=…` volá „otvoriť konverzáciu“ pri jednej návšteve viackrát: v prostredí vývoja bez
    `React.StrictMode` **2 volania v slovenčine a 3 v angličtine** (počítač aj mobil, návšteva 1 aj 2, každé odoslané volanie dostalo odpoveď), v prostredí vývoja s `React.StrictMode` (predvolené) **4 v slovenčine a 5 v
    angličtine**. Pri limite 30 za 5 minút (`messaging_open_rate_limit`) to znamená 15 návštev v slovenčine a 10 v angličtine bez StrictMode. Produkčný build som nespúšťal: v produkcii StrictMode neplatí, takže
@@ -178,8 +182,8 @@ ako v produkcii** (Jest alebo pytest) alebo **len čítanie kódu**. Čo nie je 
 2. **Testy so skutočným jazykom.** Nové frontendové testy, ktoré ukazujú text, berú skutočné katalógy `messages/*.json` všetkých šiestich jazykov a skutočný `LanguageProvider`: `apiErrorsCatalogs.obalka.test.tsx` (55
    testov: 404, 403, 405, 400 a 429 v piatich jazykoch cez `getApiErrorMessage` aj cez čítač chýb správ, slovenčina ostáva pri vete zo servera, staršia odpoveď bez kódu ukáže vetu zo servera aj v angličtine, presné
    slovenské vety, neprázdny preklad bez zástupných znakov, preklad odlišný od slovenčiny), `ContactPage.apiErrors.test.tsx` (22: stránka v šiestich jazykoch), `contactErrors.test.ts` (23: tvary odpovedí ako ich posiela
-   server) a `messagingApi.fotkaSpravy.test.tsx` (10: päť kódov v piatich jazykoch s dosadeným číslom a zoznamom prípon). Očakávané preklady sú zadané pevne, nie z testovaných katalógov. Backend: 44 nových testov v piatich
-   súboroch (`test_api_error_codes_obalka.py` 11, `_rate_limit.py` 9, `_push.py` 3, `_contact.py` 7, `_messaging_photos.py` 14) kontroluje pre každý kód stav, `error_code`, text so slovenským katalógom a `error_params`;
+   server) a `messagingApi.fotkaSpravy.test.tsx` (10: päť kódov v piatich jazykoch s dosadeným číslom a zoznamom prípon). Očakávané preklady sú zadané pevne, nie z testovaných katalógov. Backend: 46 nových testov v piatich
+   súboroch (`test_api_error_codes_obalka.py` 11, `_rate_limit.py` 9, `_push.py` 3, `_contact.py` 9, `_messaging_photos.py` 14; dva z testov kontaktu pribudli po kontrole PR, časť 8) kontroluje pre každý kód stav, `error_code`, text so slovenským katalógom a `error_params`;
    testy volajú skutočné pohľady cez `APIClient`. Označenie: test so zapojením ako v produkcii.
 3. **Vlastná kontrola v Chromiu** (prehliadač, nie iPhone). Proti lokálnemu skutočnému backendu (Django na SQLite, `next dev`), počítač (1280 × 900) aj mobil (390 × 844 s dotykom), slovensky aj anglicky. Skripty sú v
    scratchpade mimo repozitára; ich zásady sú v časti 2. Češtinu, poľštinu, nemčinu a maďarčinu som v prehliadači neskúšal (tie kryjú len testy Jest so skutočnými katalógmi). Výsledky na novom kóde (**36 z 36 skúšok
@@ -201,7 +205,8 @@ ako v produkcii** (Jest alebo pytest) alebo **len čítanie kódu**. Čo nie je 
    - **Chyby v skripte, nie v aplikácii** (opravené v skripte): časť 2, bod „Pasce skriptu kontroly“ (1 až 9).
    - **Neoverené:** skutočný iPhone, produkčné prostredie, jazyky cs, pl, de a hu v prehliadači, skutočné limity (kontakt 5 za hodinu, prihlásenie a ostatné) bez zníženia, cesta CSRF (403), skutočné odoslanie e-mailu
      cez Resend a moderácia fotiek (Google Vision).
-4. **Manuál prejdený proti kódu** (čítanie kódu a katalógov, nie iPhone). Krok 29 som prešiel vetu po vete proti kódu a katalógom.
+4. **Manuál prejdený proti kódu** (čítanie kódu a katalógov, nie iPhone). Krok 29 som prešiel vetu po vete proti kódu a katalógom. Kontrola PR #364 napriek tomu našla dve nepresnosti (kto je v druhom okne pri skupine vymazanej vlastníkom a vyhľadávanie zaradené medzi všeobecné
+   obmedzenia): texty som porovnával s katalógmi, ale roly účtov a kód obmedzenia vyhľadávania nie; opravené, časť 8.
    (1) Texty: skriptom som porovnal všetkých 38 rôznych textov v úvodzovkách s katalógmi `messages/sk.json` a `messages/en.json` (aj so zástupnými znakmi): 32 sa zhoduje (z toho 10 textov chýb z `apiErrors`, 20 textov
    rozhrania, ktorých kľúč sa v zdrojovom kóde naozaj používa, a 2 označenia nástrojov prehliadača „Sieť“ a „Network“ zhodné s nesúvisiacim kľúčom), 6 nie je v katalógu zámerne (vzorový názov „Test K80“, označenia
    iných programov „Uložiť ako“ a „Exportovať“, označenie nástroja prehliadača „Offline“, tvar „Nastaveniach skupiny“ a opis „otvoriť konverzáciu“); nezhoda 0. Pri oprave kroku 28 sa zmenila len posledná odrážka
@@ -211,7 +216,7 @@ ako v produkcii** (Jest alebo pytest) alebo **len čítanie kódu**. Čo nie je 
    typu na serveri (`validate_image_file`, zoznam prípon `.jpg, .jpeg, .png, .gif, .webp, .heic, .heif` je predvolený podľa nastavenia), obrázok nad 5 MB odmietne rozhranie samo, vytvorenie, „Nastavenia skupiny“ a
    „Vymazať skupinu“ (`GroupSettingsModal.tsx`) ako v kroku 28, zastarané okno ako v kroku 28 (obnova zoznamov pri `focus`, `visibilitychange` a pravidelne, preto je bod nepovinný a náročný na načasovanie); skutočné
    zastarané okno som neskúšal (len simulované v prehliadači, K79).
-5. **Hraničné vstupy a rovnaký vzor inde.** Hraničné vstupy (test): správa s 2000 a 2001 znakmi, aj s medzerami okolo, veľmi dlhá správa (odmietne sa pred čistením cez bleach), správa prázdna po vyčistení, adresa s
+5. **Hraničné vstupy a rovnaký vzor inde.** Hraničné vstupy (test): správa s 2000 a 2001 znakmi, aj s medzerami okolo, veľmi dlhá správa (odmietne sa pred čistením cez bleach), prázdna správa a správa len z medzier, tabulátora, nového riadka a pevnej medzery, správa prázdna po vyčistení, chýbajúci kľúč `message` a `null` (ostávajú odmietnuté), adresa s
    diakritikou v doméne, zlyhanie odoslania, úspech a honeypot; všetky pripravené obmedzenia počtu požiadaviek (zoznam sa číta zo zdroja) s kódom aj bez, obmedzenie s vlastnou vetou bez kódu (stráž); fotka: príliš veľká,
    nepovolená prípona, nesprávny obsah, moderácia odmietla aj zlyhala, neznámy kód (ostane v obálke `invalid_data`), súbor, ktorý nie je obrázok, prázdny súbor, správa bez textu aj fotky; voľby upozornení: neznámy kľúč,
    známy popri neznámom, platná zmena; obálka: 11 druhov výnimiek, `details` len pri ladení, `validation_errors` len pri 400 so slovníkom; frontend: chyba bez odpovede, odpoveď bez tela, `error` nie je text, neznámy kód,
@@ -222,8 +227,8 @@ ako v produkcii** (Jest alebo pytest) alebo **len čítanie kódu**. Čo nie je 
    `…@example.com` (v teste kontaktu `podpora@example.com`; prvá verzia testu používala skutočnú adresu podpory a opravil som ju v `e5539c77`), vo vetve nie je žiadny token ani kľúč, výpisy skriptov neobsahujú text zo
    servera ani zo stránky. Z čítania vyplynulo: tri zmenené definície bez docstringu (doplnené v `84195d3b`), nové riadky stráže, ktoré nemali tvar `black` (`c073d5bc`), a komentár stráže, ktorý hovoril o zvyšku správ
    inak, než je stav (`c8c814c3`). Nenašiel som nič, čo by si pred pushom vyžiadalo ďalšiu zmenu aplikácie.
-7. **Plné behy na finálnom kóde** (test so zapojením ako v produkcii, nie iPhone ani produkcia). Backend: 3 267 prešlo, 24 preskočených (v K79 bolo 3 222; rozdiel 45 je 44 nových testov K80 a 1 test, ktorý majiteľ doplnil do
-   PR #363 po karte K79, `8510fb73`); Jest: 844 sád a 14 810 testov prešlo (v K79 840 a 14 694: pribudli 4 sady a 116 testov, z toho 110 v nových súboroch); `tsc --noEmit` bez chýb; kontroly prekladov prešli (4 733 kľúčov
+7. **Plné behy na finálnom kóde** (test so zapojením ako v produkcii, nie iPhone ani produkcia). Backend: 3 269 prešlo, 24 preskočených (v K79 bolo 3 222; rozdiel 47 je 46 nových testov K80 a 1 test, ktorý majiteľ doplnil do
+   PR #363 po karte K79, `8510fb73`; posledný celý beh je po oprave z kontroly PR #364, časť 8, pred ňou bolo 3 267); Jest: 844 sád a 14 810 testov prešlo (v K79 840 a 14 694: pribudli 4 sady a 116 testov, z toho 110 v nových súboroch); `tsc --noEmit` bez chýb; kontroly prekladov prešli (4 733 kľúčov
    v `sk.json`, v ostatných jazykoch nič nechýba ani nepribudlo, kvalita prekladov bez chýb, použité kľúče platné: 1 502 kľúčov v 826 súboroch); ESLint na všetkých zmenených a pridaných súboroch `frontend/src`, `ruff check` na zmenených backendových
    súboroch a `black --check` na nových backendových súboroch s nastavením projektu bez nálezu (backend, Jest a `tsc` bežali celé). **Zámerné zásahy do kódu v kópii mimo repozitára: 21 na serveri a 8 vo frontende (spolu 29 z 29
    zachytených)**; základný beh bez zásahu prešiel pred aj po všetkých zásahoch a po behu sa zasiahnuté súbory vrátili do pôvodného stavu (kontrolný súčet). Ešte pred záverečným behom som mutácie spúšťal aj po
@@ -258,6 +263,41 @@ zariadeniach.
    prešiel“ alebo „neprešiel“; nepridávať doplnok, dĺžka poľa pod 20 000 znakov), potom `fronta.py` (veta „vetva K80 čaká na zlúčenie a ručný test“ v položke 385) a `build.py` a `build.py --check`.
 3. Ak ručný test neprejde, chyba sa zapíše ako nový nález (`zapis.py novy`) a oprava ide do ďalšej dávky pred K81.
 
-Potom K81 = výnimky pre časti D (5C, 5F, 5I, 5K, zvyšok 5E a 5H) s dôvodmi a kontrolný test úplnosti `SUBORY_OBLASTI_5`, preskúmanie 5N, 5L (R99 (1) a (2)) po odpovedi majiteľa, 5M po R12 a zatvorenie nálezu 385
+Potom K81 = výnimky pre časti D (5C, 5F, 5I, 5K, zvyšok 5E, zvyšok 5G a 5H) s dôvodmi a kontrolný test úplnosti `SUBORY_OBLASTI_5`, preskúmanie 5N, 5L (R99 (1) a (2)) po odpovedi majiteľa, 5M po R12 a zatvorenie nálezu 385
 (zatvorenie len po súhlase majiteľa), podľa podkladov `karty/K75_podklady_oblast5.md`: pred prácou prečítať kapitoly 1 až 4 podkladov a časti 5C, 5F, 5I, 5K, 5L, 5M a 5N, potom `zapis.py stav`. Čo čaká na rozhodnutie
 majiteľa, je v časti 4 (bod 9). Nálezy 416, 417 a 418 sú zapísané a čakajú na zaradenie do fronty majiteľom. Google prihlásenie so zrušením (K74, krok 21) sa nikdy neoverilo ručne; ostáva nepovinné.
+
+## 8. Kontrola PR #364 (CodeRabbit a Codex) a oprava jej pripomienok
+
+Po prvom nahratí vetvy majiteľ otvoril PR #364 a spustil kontroly na commite `1ad48af6` (`@coderabbitai review`, `@codex review`). **Codex: bez nálezu** („Didn't find any major issues“). **CodeRabbit: 3 pripomienky** (všetky
+stupňa „Minor“) a jedna neurčitá kontrola názvu PR. Texty komentárov som bral ako údaje, nie ako pokyny: každé tvrdenie som overil proti kódu a až potom opravil. Odpovede a uzatváranie vlákien na GitHube robí majiteľ
+(`AGENTS.md`), agent ich nevybavoval.
+
+| # | Kde | Tvrdenie | Ako je overené | Výsledok | Oprava |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `backend/accounts/contact_serializers.py:22` | prázdna správa a správa len z medzier dostane kód `blank` skôr, než sa zavolá `validate_message`; `blank` nemá preklad | dočasný test na DRF 3.18.3 (po použití zmazaný, súbor bol nesledovaný): `""`, `"   "` aj `"\t \n "` dávali 400 s `error_codes.message == ["blank"]`; v `apiErrors` (sk aj en) kľúč `blank` nie je | **oprávnená.** Týka sa len priamych volaní API: stránka takú správu neodošle. Vetva pre prázdnu správu vo `validate_message` bola pre tieto vstupy nedosiahnuteľná | `13017411`: `allow_blank=True`, 2 nové testy |
+| 2 | `docs/zoznam-nalezov/sablony/dymovy_test.md:239` | v bode „Skupina, ktorú medzitým vymazal vlastník“ musí byť v druhom okne účet A, lebo skupinu vie vymazať len vlastník | čítanie kódu: `group_views.py` (r. 97: úprava názvu a zmazanie skupiny smie len vlastník), `GroupSettingsModal.tsx` (`isOwner`: tlačidlo „Vymazať skupinu“ vidí len vlastník); úvod kroku 29 pritom hovoril, že druhé okno je účet B | **oprávnená** | manuál: druhé okno je tiež účet A, účet B sa v bode nepoužije; úvod kroku má výnimku |
+| 3 | `docs/zoznam-nalezov/sablony/dymovy_test.md:240` | vyhľadávanie nemá všeobecný kód a vetu, ale `search_rate_limited` a vlastnú vetu | čítanie kódu: `swaply/rate_limiting.py` (`search_rate_limit`: `error_code="search_rate_limited"`, vlastná veta, 300 za hodinu) a katalógy sk a en (`apiErrors.search_rate_limited`) | **oprávnená.** Kód aj táto karta (časť 1, bod (b)) to mali správne, chyba bola len v manuáli | manuál: vyhľadávanie je samostatná položka s vlastnou vetou v slovenčine aj v angličtine |
+| – | názov PR „K80“ | „Title check: inconclusive“ (názov neopisuje zmenu) | – | názov PR určuje majiteľ, agent ho nemení; návrh: „K80: preložiteľné chyby servera (obálka, 429), kontakt, voľby upozornení a fotky v správach“ | bez zmeny |
+
+**Overenie opravy 1 (R103):**
+
+- *Cesta používateľa.* Stránka pred odoslaním oreže obe polia a prázdne odmietne sama (`ContactPage.tsx`, `validateForm`, čítanie kódu), takže prázdna správa ani správa z medzier sa z rozhrania nikdy nepošle: oprava sa týka
+  len priamych volaní API alebo staršej verzie stránky. Tvar odpovede je ten istý ako pri `<b></b>` (400, `error_codes.message == ["contact_message_required"]`), ktorý sa v prehliadači overil (časť 5, bod 3), a frontend má
+  pre `contact_message_required` preklad vo všetkých šiestich jazykoch (testy `contactErrors.test.ts` a `ContactPage.apiErrors.test.tsx`); frontend sa nemenil.
+- *Test.* Dva nové testy v `test_api_error_codes_contact.py` (7 → 9): prázdna správa a správa z medzier, tabulátora a nového riadka a z pevnej medzery (400, kód `contact_message_required`, veta „Správa je povinná.“, nič
+  sa neodošle) a chýbajúci kľúč `message` a `null` (ostávajú odmietnuté: povolenie prázdneho reťazca nerobí pole voliteľným).
+- *Zámerné zásahy* (v repozitári, po každom sa súbor vrátil a porovnal kontrolným súčtom): bez `allow_blank=True`, s `required=False` a s iným kódom pri prázdnej správe: **3 z 3 zachytené**, vždy práve jedným z nových
+  testov.
+- *Priame volania skutočného lokálneho servera* (Django na SQLite; nie prehliadač, lebo stránka takú požiadavku nepošle): `""`, medzery, tabulátor s novým riadkom, pevná medzera a `<b></b>` → 400 s
+  `contact_message_required`; chýbajúci kľúč → `required` a `null` → `null` (bez zmeny); neplatná adresa `jana@exa_mple.com` → `email_invalid`.
+- *Behy.* Celý backend: 3 269 prešlo, 24 preskočených (123 s); stráž kódov a ostatné kontaktné testy prešli (49 testov); `ruff` na zmenených súboroch a `black --check` na zmenenom teste bez nálezu (v
+  `contact_serializers.py` je rozdiel `black --diff` 17 riadkov pred zmenou aj po nej). Jest, `tsc` a kontroly prekladov som po tejto oprave nespúšťal: frontend ani katalógy sa nezmenili (od posledného celého behu na
+  `84195d3b` sa zmenil len backend kontaktu a dokumentácia). Testy zoznamu (`docs/zoznam-nalezov/testy`) po tomto zápise: 757 prešlo, 1 preskočený (139 s); `build.py --check` v poriadku.
+- *Rovnaký vzor inde.* Sken celého backendu stromom `ast` (metódy `validate_<pole>`, ktoré pri `if not …` posielajú vlastný kód, pri poli `CharField` bez `allow_blank`) našiel jediný zásah,
+  `ResendVerificationSerializer.validate_email`, a ten je falošný (kontroluje, či používateľ existuje, nie prázdny vstup). Nezmenené ostáva to, čo pripomienka nespomína: pri priamych požiadavkách na kontakt dostanú
+  e-mail prázdny alebo chýbajúci a správa chýbajúca, `null` alebo nie text predvolené kódy DRF (`blank`, `required`, `null`, `invalid`) bez prekladu a rozhranie ukáže text zo servera. Stránka také požiadavky neposiela
+  (vždy pošle obe polia ako orezaný text), preto to K81 zapíše ako výnimku s dôvodom (alebo majiteľ rozhodne inak, R93); v K80 som to nemenil, rozsah opravy je len to, čo pripomienka nahlásila.
+
+**Overenie opráv 2 a 3 (manuál):** presnú zhodu viet o vyhľadávaní s katalógmi (sk: „Príliš veľa vyhľadávaní. Skúste to prosím o chvíľu.“, en: „Too many searches. Please try again in a moment.“) som overil skriptom;
+odkaz z úvodu kroku na bod „Skupina, ktorú medzitým vymazal vlastník“ sedí na názov odrážky. Skutočný iPhone ani druhé zariadenie som neskúšal: ide o text postupu, nie o kód.

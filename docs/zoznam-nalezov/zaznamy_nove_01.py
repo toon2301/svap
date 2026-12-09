@@ -186,7 +186,7 @@ NEW_ITEMS_ZAZNAMY = [
               '`messaging/api/serializers.py` ostávajú pre K81). 5E HOTOVÉ (K78, PR #362, ručný test kroku 27 prešiel 8. 12. 2026 na počítači aj na mobile, '
               'všetkých 5 testov vrátane nepovinného; R110 A: v `app/search/page.tsx` len dve miesta čítania chyby; `user_not_found` '
               'v portfóliu a `user_blocks.py` sa zjednotí v K81; `karty/K78_obluby_lajky_vyhladavanie_5E.md`). 5F D (K81). 5G HOTOVÉ (K80; '
-              'kontaktný formulár, kódy `contact_*`; čaká na zlúčenie a ručný test, krok 29). 5H len `push_preferences_view` HOTOVÉ (K80), '
+              'kontaktný formulár, kódy `contact_*`; čaká na zlúčenie a ručný test, krok 29; predvolené kódy DRF pri priamych požiadavkách D v K81). 5H len `push_preferences_view` HOTOVÉ (K80), '
               'zvyšok D (K81). 5I D (K81). 5J HOTOVÉ (nález 412 v K76; K80: obálka `request_failed` a `invalid_data`, jeden kód 429 '
               '`rate_limited` (vyhľadávanie `search_rate_limited`) a všeobecné 404 z K79; čaká na zlúčenie a ručný test, krok 29; '
               '`karty/K80_obalka_kontakt_fotky_5J_5G_5H.md`). 5K D (K81). 5L čaká na otázku majiteľa (K81). 5M čaká na R12. 5N rozhodne '

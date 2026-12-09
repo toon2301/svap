@@ -154,7 +154,7 @@ FRONTA = [
             'formulár: 3 kódy `contact_*`, uloženie volieb upozornení a dôvody odmietnutia fotky v správach; schválená '
             '8. 12. 2026, R112; vetva K80 čaká na zlúčenie a ručný test, krok 29). ZOSTÁVA: '
             'K81 = výnimky pre '
-            'časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K, zvyšok 5E a 5H), kontrolný test `SUBORY_OBLASTI_5`, preskúmanie 5N, '
+            'časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K, zvyšok 5E, zvyšok 5G a 5H), kontrolný test `SUBORY_OBLASTI_5`, preskúmanie 5N, '
             '5L (R99), 5M (R12) a zatvorenie nálezu. Rovnaký postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
             '`error_field_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
             'šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do `SUBORY_OBLASTI_5` v '
