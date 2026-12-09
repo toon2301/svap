@@ -185,6 +185,17 @@ class PremenaChybFotkyTests(SimpleTestCase):
                 self.assertEqual(vysledok, {"avatar": hodnota})
         self.assertEqual(map_drf_image_errors({"bio": []}, ("avatar",)), {"bio": []})
 
+    def test_chyby_pola_v_n_tici_sa_premenia_na_zoznam(self):
+        """DRF posiela zoznamy, ale n-tica chýb sa spracuje rovnako; výsledok je zoznam."""
+        chyba = _chyba("Text od DRF.", "invalid_image")
+
+        vysledok = map_drf_image_errors({"avatar": (chyba,)}, ("avatar",))
+
+        self.assertIsInstance(vysledok["avatar"], list)
+        self.assertEqual(
+            [prvok.code for prvok in vysledok["avatar"]], ["image_invalid_content"]
+        )
+
     def test_vstup_sa_nemeni_a_poradie_aj_pocet_chyb_ostavaju(self):
         """Výsledok je nový slovník; pri viacerých chybách poľa ostane poradie a každá chyba sa spracuje zvlášť."""
         prva = _chyba("Text od DRF.", "invalid_image")
