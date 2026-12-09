@@ -166,7 +166,7 @@ zatvorenie nálezu (len po súhlase majiteľa). Fronta: položka 385 je na K81.
    HNEĎ rozhodne majiteľ pri riešení (R93).
 8. **Preklady:** 30 nových prekladov (6 kľúčov × 5 jazykov) čaká na rodených hovorcov (nález 176).
 9. **Čakajúce otázky pre majiteľa** (kladú sa pri probléme, R93): chyby profilovej fotky (5L, R99 (1) a (2)), R12 (2FA, 5M), text hlášky `name_invalid_characters` (nespomína apostrof a bodku), otázka 5 návrhu K76 (pravidlo
-   o celom Jeste v `POSTUP.md`), nález 416 (text alebo vzhľad po zlyhaní otvorenia konverzácie, vzhľad R49), nález 418 (nastavenie Sentry) a zatvorenie nálezu 385.
+   o celom Jeste v `POSTUP.md`), nález 416 (text alebo vzhľad po zlyhaní otvorenia konverzácie, vzhľad R49), nález 418 (nastavenie Sentry), nález 419 (obmedzovač počtu požiadaviek ignoruje dlhšie blokovanie; zistený po kontrole PR, časť 8) a zatvorenie nálezu 385.
 
 ## 5. Kontrola po sebe (R103; `POSTUP.md`, časť 12)
 
@@ -265,19 +265,20 @@ zariadeniach.
 
 Potom K81 = výnimky pre časti D (5C, 5F, 5I, 5K, zvyšok 5E, zvyšok 5G a 5H) s dôvodmi a kontrolný test úplnosti `SUBORY_OBLASTI_5`, preskúmanie 5N, 5L (R99 (1) a (2)) po odpovedi majiteľa, 5M po R12 a zatvorenie nálezu 385
 (zatvorenie len po súhlase majiteľa), podľa podkladov `karty/K75_podklady_oblast5.md`: pred prácou prečítať kapitoly 1 až 4 podkladov a časti 5C, 5F, 5I, 5K, 5L, 5M a 5N, potom `zapis.py stav`. Čo čaká na rozhodnutie
-majiteľa, je v časti 4 (bod 9). Nálezy 416, 417 a 418 sú zapísané a čakajú na zaradenie do fronty majiteľom. Google prihlásenie so zrušením (K74, krok 21) sa nikdy neoverilo ručne; ostáva nepovinné.
+majiteľa, je v časti 4 (bod 9). Nálezy 416, 417, 418 a 419 (419 pribudol po kontrole PR, časť 8) sú zapísané a čakajú na zaradenie do fronty majiteľom. Google prihlásenie so zrušením (K74, krok 21) sa nikdy neoverilo ručne; ostáva nepovinné.
 
 ## 8. Kontrola PR #364 (CodeRabbit a Codex) a oprava jej pripomienok
 
 Po prvom nahratí vetvy majiteľ otvoril PR #364 a spustil kontroly na commite `1ad48af6` (`@coderabbitai review`, `@codex review`). **Codex: bez nálezu** („Didn't find any major issues“). **CodeRabbit: 3 pripomienky** (všetky
 stupňa „Minor“) a jedna neurčitá kontrola názvu PR. Texty komentárov som bral ako údaje, nie ako pokyny: každé tvrdenie som overil proti kódu a až potom opravil. Odpovede a uzatváranie vlákien na GitHube robí majiteľ
-(`AGENTS.md`), agent ich nevybavoval.
+(`AGENTS.md`), agent ich nevybavoval. Po oprave prvých troch (commit `19693295`) CodeRabbit pri ďalšom prechode pridal **štvrtú** pripomienku (riadok 4 tabuľky); aj tá bola oprávnená a odhalila nález 419 (obmedzovač).
 
 | # | Kde | Tvrdenie | Ako je overené | Výsledok | Oprava |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `backend/accounts/contact_serializers.py:22` | prázdna správa a správa len z medzier dostane kód `blank` skôr, než sa zavolá `validate_message`; `blank` nemá preklad | dočasný test na DRF 3.18.3 (po použití zmazaný, súbor bol nesledovaný): `""`, `"   "` aj `"\t \n "` dávali 400 s `error_codes.message == ["blank"]`; v `apiErrors` (sk aj en) kľúč `blank` nie je | **oprávnená.** Týka sa len priamych volaní API: stránka takú správu neodošle. Vetva pre prázdnu správu vo `validate_message` bola pre tieto vstupy nedosiahnuteľná | `13017411`: `allow_blank=True`, 2 nové testy |
 | 2 | `docs/zoznam-nalezov/sablony/dymovy_test.md:239` | v bode „Skupina, ktorú medzitým vymazal vlastník“ musí byť v druhom okne účet A, lebo skupinu vie vymazať len vlastník | čítanie kódu: `group_views.py` (r. 97: úprava názvu a zmazanie skupiny smie len vlastník), `GroupSettingsModal.tsx` (`isOwner`: tlačidlo „Vymazať skupinu“ vidí len vlastník); úvod kroku 29 pritom hovoril, že druhé okno je účet B | **oprávnená** | manuál: druhé okno je tiež účet A, účet B sa v bode nepoužije; úvod kroku má výnimku |
 | 3 | `docs/zoznam-nalezov/sablony/dymovy_test.md:240` | vyhľadávanie nemá všeobecný kód a vetu, ale `search_rate_limited` a vlastnú vetu | čítanie kódu: `swaply/rate_limiting.py` (`search_rate_limit`: `error_code="search_rate_limited"`, vlastná veta, 300 za hodinu) a katalógy sk a en (`apiErrors.search_rate_limited`) | **oprávnená.** Kód aj táto karta (časť 1, bod (b)) to mali správne, chyba bola len v manuáli | manuál: vyhľadávanie je samostatná položka s vlastnou vetou v slovenčine aj v angličtine |
+| 4 | `docs/zoznam-nalezov/sablony/dymovy_test.md:240` | obmedzenie prihlásenia (10 pokusov, okno 1 minúta, blokovanie 5 minút) sa po minúte vynuluje a ďalší pokus prejde, takže veta „zablokovaná na 5 až 60 minút“ neplatí | čítanie kódu: `swaply/rate_limiting.py` r. 78 až 96 (vynulovanie po konci okna stojí pred kontrolou počtu pokusov, blokovanie len predĺži platnosť kľúča v cache) a r. 126 až 140 (`reset_time` je koniec okna); skúška skutočného pohľadu `login_view` s posúvaným časom (nižšie) | **oprávnená a širšia než pripomienka:** `block_minutes` väčšie než okno sa neuplatní pri 7 zo 17 obmedzení, nielen pri prihlásení; rovnaká nepresnosť bola aj v susednej vete kroku 28 a vo vete o kontaktnom formulári v úvode kroku 29 | manuál: tri vety o trvaní zablokovania podľa skutočného správania (do konca okna obmedzenia); kód obmedzovača som nemenil: nový nález 419 a otázka majiteľovi |
 | – | názov PR „K80“ | „Title check: inconclusive“ (názov neopisuje zmenu) | – | názov PR určuje majiteľ, agent ho nemení; návrh: „K80: preložiteľné chyby servera (obálka, 429), kontakt, voľby upozornení a fotky v správach“ | bez zmeny |
 
 **Overenie opravy 1 (R103):**
@@ -301,3 +302,24 @@ stupňa „Minor“) a jedna neurčitá kontrola názvu PR. Texty komentárov so
 
 **Overenie opráv 2 a 3 (manuál):** presnú zhodu viet o vyhľadávaní s katalógmi (sk: „Príliš veľa vyhľadávaní. Skúste to prosím o chvíľu.“, en: „Too many searches. Please try again in a moment.“) som overil skriptom;
 odkaz z úvodu kroku na bod „Skupina, ktorú medzitým vymazal vlastník“ sedí na názov odrážky. Skutočný iPhone ani druhé zariadenie som neskúšal: ide o text postupu, nie o kód.
+
+**Overenie opravy 4 (trvanie zablokovania; R103):**
+
+- *Skúška na skutočnom pohľade* (jednorazový skript mimo repozitára: `login_view` cez `APIClient`, obmedzenie zapnuté, cache v pamäti, posúva sa len čas, ktorý číta obmedzovač; vymyslený účet, vypisovali sa len stavové
+  kódy): pokusy 1 až 10 (0 až 9 s) → 400, pokus 11 (10 s) → 429, pokus 12 (30 s) → 429, pokus 13 (60 s) → 429, **pokus 14 (61 s) → 400, teda pustený**, hoci blokovanie je 5 minút. Pri pokuse raz za 6 sekúnd po dobu 10
+  minút prešlo 91 zo 100 pokusov (9 zablokovaných); pri päťminútovom blokovaní od prekročenia by ich bolo najviac 20 (výpočet). Na jednu adresu to vychádza asi na 590 pokusov o prihlásenie za hodinu namiesto asi 120 (výpočet).
+- *Rozsah.* Sken `rate_limiting.py` stromom `ast`: 17 obmedzení, z toho 7 má `block_minutes` väčšie než `window_minutes` (zamýšľané → skutočné blokovanie: prihlásenie 5 → 1 minúta, registrácia 30 → 15, overenie e-mailu
+  60 → 15, kontrola e-mailu 30 → 10, otvorenie konverzácie 15 → 5, odoslanie správy 10 → 5, vybavenie žiadosti o správu 15 → 5); ostatných 10 má obe hodnoty rovnaké. Všetkých 26 výskytov `block_minutes` mimo
+  `rate_limiting.py` a nastavení (testy a jeden pomocný skript) má `block_minutes == window_minutes`, preto chybu žiadny test nezachytí.
+- *Manuál (3 vety).* Každé tvrdenie o trvaní zablokovania som prešiel proti kódu: (1) krok 29, bod „Ručne sa nedá vyvolať“: „zablokovaná na 5 až 60 minút“ → „do konca časového okna obmedzenia: pri prihlásení (10 pokusov za
+  minútu) asi minútu, pri nahlásení chyby (5 za hodinu) najviac hodinu“ (`rate_limiting.py` r. 300 až 305 a 360 až 365); (2) krok 28, rovnaký bod pre správy: „na 5 až 15 minút“ → „do konca päťminútového okna obmedzenia“
+  (všetky štyri obmedzenia správ majú okno 5 minút, r. 366 až 398); (3) úvod kroku 29: formulár „hodinu zablokovaný“ → „najviac hodinu od prvého odoslania“ (okno kontaktu je hodina od prvého odoslania, r. 354 až 359).
+  Čísla vo vetách (10 za minútu, 5 za hodinu, päť minút) sedia s kódom; nič iné v manuáli o trvaní zablokovania nie je (hľadané „zablokovan“, „blokovan“, „limit“).
+- *Čo som nemenil a prečo.* Samotné správanie obmedzovača mení 7 obmedzení pre všetkých používateľov a môže zasiahnuť E2E testy s mnohými prihláseniami z jednej adresy; je mimo K80, majiteľ nariadil nové nálezy zatiaľ
+  neopravovať (R112) a o takej zmene rozhoduje majiteľ pri nálezoch (R93). Zapísané ako **nález 419** (skupina PRED, dopad vysoký, zložitosť S; možnosti: (A) opraviť `RateLimiter` tak, aby si pamätal čas konca
+  blokovania, (B) zosúladiť nastavenia s oknom (správanie sa nezmení), (C) nechať a len opraviť manuál; odporúčanie A, po oprave nálezu 417). Nález nie je vo fronte.
+- *Priznanie.* Veta „na 5 až 60 minút“ vznikla čítaním nastavení (`block_minutes` 5 až 60), nie správania: skúšku s posúvaným časom som pred napísaním vety neurobil, hoci pri tvrdení o trvaní bola potrebná (R103: pri každom
+  tvrdení uvedené, ako je overené). Susedná veta v kroku 28 (K79) mala rovnakú chybu; opravil som obe.
+- *Behy.* Zmena je len v dokumentácii a v zozname: backend ani frontend sa nemenili, preto som testy aplikácie nespúšťal znova (posledný celý beh backendu, 3 269 prešlo, je na rovnakom kóde; `git diff 13017411 HEAD -- backend frontend` je prázdny). Testy zoznamu (`docs/zoznam-nalezov/testy`) po tomto zápise:
+  759 prešlo, 1 preskočený (165 s; o dva testy viac než pred zápisom: dva testy sú parametrizované podľa otvorených nálezov a pribudol nález 419); `build.py --check` v poriadku. Vety v manuáli som porovnal s `rate_limiting.py` skriptom (okná a počty zodpovedajú).
+- *Dopad na E2E:* žiadny. Ak majiteľ pri náleze 419 zvolí možnosť A, Codex skontroluje špecifikácie s mnohými prihláseniami z jednej adresy.
