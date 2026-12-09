@@ -132,7 +132,9 @@ FUNKCIE_OBLASTI = {
     cesta: FUNKCIE_OBLASTI_3.get(cesta, set())
     | FUNKCIE_OBLASTI_4.get(cesta, set())
     | FUNKCIE_OBLASTI_5.get(cesta, set())
-    for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys() | FUNKCIE_OBLASTI_5.keys()
+    for cesta in FUNKCIE_OBLASTI_3.keys()
+    | FUNKCIE_OBLASTI_4.keys()
+    | FUNKCIE_OBLASTI_5.keys()
 }
 SUBORY_OBLASTI = (
     SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
@@ -479,10 +481,10 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
             },
         )
         # Oblasť 5 sa s ostatnými prekrýva len v kóde `invalid_data` (text „Neplatné údaje“ je rovnaký).
-        self.assertEqual(
-            set(self.kody_5) & (set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)),
-            {"invalid_data"},
+        ostatne_oblasti = (
+            set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)
         )
+        self.assertEqual(set(self.kody_5) & ostatne_oblasti, {"invalid_data"})
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
         # Profil používa obálku chýb `invalid_data` z prihlásenia a kódy odkazov z `normalize_url` (oblasť 2).
