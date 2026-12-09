@@ -23,6 +23,7 @@ import { useProfileFreshEntry } from './profile/useProfileFreshEntry';
 import { useProfileActionLock } from './profile/useProfileActionLock';
 import { buildPatchPayload, type ProfilePatchKey } from './profile/profilePatch';
 import { profileSaveErrorMessage } from './profile/profileSaveError';
+import { profilePhotoErrorMessage } from './profile/profilePhotoError';
 
 /** Hlboká kópia user objektu (1 level, arrays cez spread). */
 function deepCloneUser(u: User): User {
@@ -42,17 +43,6 @@ function assignUserField<K extends keyof User>(
 
 type UserUpdateArg = User | ((prev: User | null) => User | null);
 type ProfileEditCloseTarget = Pick<User, 'id' | 'slug'>;
-type ProfileApiError = {
-  response?: {
-    data?: {
-      code?: string;
-      details?: Record<string, string[]>;
-      validation_errors?: Record<string, string[]>;
-      message?: string;
-      error?: string;
-    };
-  };
-};
 
 interface ProfileModuleProps {
   user: User;
@@ -335,18 +325,13 @@ export default function ProfileModule({
         URL.revokeObjectURL(previewUrlForThisAction);
         avatarPreviewUrlRef.current = null;
       }
-      const data = (error as ProfileApiError)?.response?.data;
-      const details = data?.validation_errors ?? data?.details;
-      const avatarErrors: string[] | undefined = details?.avatar;
       // Prázdne telo požiadavky (chyba iOS/WebKit) nemá text od servera – má vlastnú preloženú hlášku.
-      const message =
-        data?.code === 'empty_avatar_upload'
-          ? t('profile.photoUploadEmpty', 'Fotka sa nedostala na server. Skúste ju nahrať znova.')
-          : avatarErrors?.[0] ||
-            data?.message ||
-            data?.error ||
-            t('profile.photoUploadError', 'Nepodarilo sa nahrať fotku. Skús to znova.');
-      toast.error(message);
+      toast.error(
+        profilePhotoErrorMessage(error, {
+          fallback: t('profile.photoUploadError', 'Nepodarilo sa nahrať fotku. Skús to znova.'),
+          emptyUpload: t('profile.photoUploadEmpty', 'Fotka sa nedostala na server. Skúste ju nahrať znova.'),
+        }),
+      );
     } finally {
       endAction(actionId);
     }
@@ -395,15 +380,11 @@ export default function ProfileModule({
       if (!isActionActive(actionId)) return;
       // Deterministic rollback: restore exact snapshot from before the action.
       onUserUpdate(() => previousUser);
-      const data = (e as ProfileApiError)?.response?.data;
-      const details = data?.validation_errors ?? data?.details;
-      const avatarErrors: string[] | undefined = details?.avatar;
-      const message =
-        avatarErrors?.[0] ||
-        data?.message ||
-        data?.error ||
-        t('profile.photoRemovedError', 'Nepodarilo sa odstrániť fotku. Skúste znova.');
-      toast.error(message);
+      toast.error(
+        profilePhotoErrorMessage(e, {
+          fallback: t('profile.photoRemovedError', 'Nepodarilo sa odstrániť fotku. Skúste znova.'),
+        }),
+      );
     } finally {
       endAction(actionId);
     }
