@@ -524,5 +524,8 @@ class UlozenieProfiluKodyTests(APITestCase):
             format="multipart",
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["error_codes"], {"avatar": ["invalid_image"]})
+        # Predvolený kód DRF `invalid_image` sa premenil na kód fotiek (K81); podrobnosti sú v novom súbore testov.
+        self.assertEqual(
+            response.data["error_codes"], {"avatar": ["image_invalid_content"]}
+        )
         self.assertNotIn("error_field_params", response.data)

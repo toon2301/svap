@@ -2,9 +2,10 @@
 
 Fotku správy kontroluje `validate_image_file`. Odmietnutú fotku server pošle ako `error` s `error_code` (pri veľkosti
 a prípone aj s `error_params`) a bez `validation_errors.image`, aby frontend ukázal preklad podľa kódu a nie slovenský
-text. Slovenské vety sa nemenia a kódy sú tie isté, aké fotky už majú v katalógoch (`apiErrors`). Ostatné chyby poľa
-`image`, ktoré posiela DRF (súbor, ktorý nie je obrázok, prázdny súbor, neznáma prípona), a chýbajúci text aj fotka
-ostávajú v obálke `invalid_data` ako doteraz.
+text. Slovenské vety sa nemenia a kódy sú tie isté, aké fotky už majú v katalógoch (`apiErrors`). Predvolené chyby poľa
+`image`, ktoré posiela DRF (súbor, ktorý nie je obrázok, prázdny súbor, neznáma prípona), sa od K81 premenia na tie isté
+kódy (podrobné testy sú v `test_api_error_codes_image_defaults.py`); chýbajúci text aj fotka ostáva v obálke
+`invalid_data` ako doteraz.
 """
 
 import io
@@ -21,6 +22,7 @@ from django.test import override_settings
 from django.urls import reverse
 from PIL import Image
 from rest_framework import status
+from rest_framework.exceptions import ErrorDetail, ValidationError
 from rest_framework.test import APITestCase
 
 from messaging.api.message_image_errors import message_image_rejection
@@ -237,27 +239,23 @@ class OdmietnutaFotkaSpravyTests(APITestCase):
         self.assertEqual(odpoved.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Message.objects.count(), 1)
 
-    def test_subor_ktory_nie_je_obrazok_ostava_v_obalke_invalid_data(self):
-        """Chyba poľa `image` od DRF (súbor nie je obrázok) sa nemení: obálka `invalid_data` s `validation_errors.image`."""
+    def test_subor_ktory_nie_je_obrazok_vrati_kod_obsahu_fotky(self):
+        """Súbor, ktorý nie je obrázok (predvolená chyba DRF `invalid_image`): `image_invalid_content` ako pri nepovolenom obsahu."""
         odpoved = self._odosli("fotka.jpg", NOT_AN_IMAGE)
 
-        self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
-        telo = odpoved.json()
-        self.assertEqual(telo["error_code"], "invalid_data")
-        self.assertEqual(len(telo["validation_errors"]["image"]), 1)
-        self.assertEqual(Message.objects.count(), 0)
+        self._over_odmietnutie(odpoved, "image_invalid_content", TEXT_NEPLATNY_OBSAH)
 
-    def test_prazdny_subor_a_neznama_pripona_ostavaju_v_obalke_invalid_data(self):
-        """Prázdny súbor a prípona, ktorú nepozná ani Pillow, ostávajú ako doteraz v `validation_errors.image`."""
-        for nazov, obsah in (("fotka.jpg", b""), ("fotka.txt", _png())):
-            with self.subTest(subor=nazov):
-                odpoved = self._odosli(nazov, obsah)
-
-                self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
-                telo = odpoved.json()
-                self.assertEqual(telo["error_code"], "invalid_data")
-                self.assertIn("image", telo["validation_errors"])
-        self.assertEqual(Message.objects.count(), 0)
+    def test_prazdny_subor_a_neznama_pripona_vratia_kody_fotiek(self):
+        """Prázdny súbor (`empty`) je `image_invalid_content`, prípona, ktorú nepozná Pillow (`invalid_extension`), `image_type_not_allowed`."""
+        self._over_odmietnutie(
+            self._odosli("fotka.jpg", b""), "image_invalid_content", TEXT_NEPLATNY_OBSAH
+        )
+        self._over_odmietnutie(
+            self._odosli("fotka.txt", _png()),
+            "image_type_not_allowed",
+            f"Neplatný typ súboru. Povolené sú: {POVOLENE_PRIPONY_TEXT}.",
+            {"allowed": POVOLENE_PRIPONY_TEXT},
+        )
 
     def test_sprava_bez_textu_aj_fotky_ostava_v_obalke_invalid_data(self):
         """Prázdna správa (ani text, ani fotka) sa nemení: obálka `invalid_data` bez `error_params`."""
@@ -283,11 +281,17 @@ class OdmietnutaFotkaSpravyTests(APITestCase):
         )
 
     def test_odmietnutie_pouziva_len_znamy_kod_fotky(self):
-        """Chyba poľa `image` s iným kódom než kódy validátora fotiek sa nepremení na `error_code`, ale vyhodí sa ako doteraz."""
-        fotka = SimpleUploadedFile("fotka.jpg", NOT_AN_IMAGE, content_type="image/jpeg")
-        serializer = SendMessageSerializer(data={"image": fotka})
+        """Chyba poľa `image` s iným kódom než kódy fotiek sa nepremení na `error_code`, ale vyhodí sa ako doteraz."""
 
-        with self.assertRaises(Exception) as kontext:
-            message_image_rejection(serializer)
+        class SerializerSNeznamouChybou:
+            """Serializér s chybou poľa `image`, ktorej kód aplikácia nepozná (napr. `no_name`)."""
 
-        self.assertEqual(kontext.exception.__class__.__name__, "ValidationError")
+            errors = {"image": [ErrorDetail("Nepoznaná chyba.", code="no_name")]}
+
+            def is_valid(self):
+                return False
+
+        with self.assertRaises(ValidationError) as kontext:
+            message_image_rejection(SerializerSNeznamouChybou())
+
+        self.assertEqual(kontext.exception.get_codes(), {"image": ["no_name"]})
