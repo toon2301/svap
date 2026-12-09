@@ -142,7 +142,7 @@ NEW_ITEMS_ZAZNAMY = [
               '`rate_limiting.py`; zamýšľané → skutočné blokovanie): prihlásenie 5 → 1 minúta (r. 300), registrácia 30 → 15 (r. 306), '
               'overenie e-mailu 60 → 15 (r. 325), kontrola e-mailu 30 → 10 (r. 351), otvorenie konverzácie 15 → 5 (r. 366), odoslanie '
               'správy 10 → 5 (r. 374) a vybavenie žiadosti o správu 15 → 5 (r. 391). Ostatných 10 obmedzení má `block_minutes` rovné '
-              '`window_minutes`, tam rozdiel nie je. Všetkých 26 výskytov `block_minutes` mimo `rate_limiting.py` a nastavení (testy '
+              '`window_minutes`, tam sa zablokovanie dnes končí s oknom (od prvého pokusu); či to zodpovedá nastaveniu, záleží na výklade (pozri UPRESNENIE v poznámke). Všetkých 26 výskytov `block_minutes` mimo `rate_limiting.py` a nastavení (testy '
               'a jeden pomocný skript; sken) má `block_minutes == window_minutes`, preto chybu žiadny test nezachytí; komentár v '
               'teste (r. 181) hovorí, že „v reálnom prostredí by sa rate limit resetoval po window_minutes“. Správanie je staré, K80 '
               'ho nemení. SÚVISÍ S MANUÁLOM: krok 29 (a krok 28) tvrdil, že po prekročení je účet alebo adresa zablokovaná na 5 až 60 '
@@ -150,7 +150,7 @@ NEW_ITEMS_ZAZNAMY = [
               'oprave obmedzovača treba tie vety upraviť znova.',
          note='NEJASNÉ: oprava obmedzovača zmení správanie všetkých 7 dotknutých obmedzení pre všetkých používateľov, preto rozhodne '
               'majiteľ pri riešení nálezu (R93). Možnosti: (A) opraviť `RateLimiter`: po prekročení uložiť čas konca blokovania '
-              '(`blocked_until` = teraz + `block_minutes`) a do jeho uplynutia odmietať každý pokus; `reset_time` v odpovedi 429 '
+              '(`blocked_until` = `first_attempt` + väčšie z `window_minutes` a `block_minutes`, uložený pri prvom odmietnutom pokuse; pozri UPRESNENIE na konci poznámky) a do jeho uplynutia odmietať každý pokus; `reset_time` v odpovedi 429 '
               'potom ukáže koniec blokovania. Zodpovedá zámeru kódu (komentár „Nastav dlhšie blokovanie“, názvy nastavení); dôsledok '
               'je skutočne dlhšie zablokovanie (prihlásenie 1 → 5 minút, registrácia 15 → 30, overenie e-mailu 15 → 60, kontrola '
               'e-mailu 10 → 30, správy 5 → 10 až 15), ktoré dopadne aj na poctivých používateľov za spoločnou adresou (škola, firma, '
@@ -170,6 +170,20 @@ NEW_ITEMS_ZAZNAMY = [
               '(zámer sa dá vyčítať len z kódu). Do fronty nezaradené (R112: nové nálezy sa v K80 neopravujú). Odhad: S (A: zmena '
               '`is_allowed` a tri testy; B: sedem hodnôt a komentáre). AKTUALIZÁCIA 9. 12. 2026 (R113): majiteľ vybral možnosť A '
               'a poradie až po nálezu 417; nález je vo fronte (417, potom 419) a v K80 sa neopravuje; pri oprave sa treba opýtať na '
-              'dĺžky blokovania, ak by niektorá vzbudila pochybnosť (R93).',
+              'dĺžky blokovania, ak by niektorá vzbudila pochybnosť (R93). '
+              'UPRESNENIE 9. 12. 2026 (5. pripomienka CodeRabbitu k PR #364; overené skutočnou triedou `RateLimiter` s '
+              'posúvaným časom): pri rovnakom okne a blokovaní (kontakt: 5 pokusov, 60 a 60 minút) sa prekročenie v minúte 20 '
+              'dnes skončí v minúte 60 (v minúte 60 ešte zablokovaný, o sekundu neskôr pustený); pravidlo `blocked_until` = '
+              '`teraz` + `block_minutes` by ho predĺžilo do minúty 80, čo protirečilo tvrdeniu, že obmedzenie s rovnakými '
+              'hodnotami sa správa ako doteraz. Preto je oprava A spresnená: `blocked_until` = `first_attempt` + väčšie z '
+              '`window_minutes` a `block_minutes`, uložený pri prvom odmietnutom pokuse (zablokovanie sa počíta od prvého '
+              'pokusu v okne, nie od prekročenia). Pri 10 obmedzeniach s rovnakými hodnotami sa nezmení nič; pri 7 s dlhším '
+              'blokovaním je zablokovanie `block_minutes` od prvého pokusu v okne (od prekročenia o 0 až `window_minutes` '
+              'kratšie, napríklad pri prihlásení 4 až 5 minút). Testy navyše: prekročenie neskoro v okne pri rovnakých '
+              'hodnotách (pustený až po konci okna), okraj (presne na konci okna ešte zablokovaný) a presne `max_attempts` '
+              'pokusov a potom pauza dlhšia než okno (pustený ako dnes). Počítanie od prekročenia by predĺžilo zablokovanie aj '
+              'pri 10 obmedzeniach s rovnakými hodnotami, vrátane všeobecného obmedzenia API (1000 za hodinu) a vyhľadávania '
+              '(300 za hodinu), a zmenilo by aj vety o kontaktnom formulári v manuáli; to by bola širšia zmena, o ktorej by '
+              'rozhodol majiteľ pri oprave (R93).',
          dec='ROZHODNUTIE R113', src='overenie 4. pripomienky CodeRabbitu k PR #364 (agent, K80, 9. 12. 2026), skúška skutočného pohľadu `login_view` s posúvaným časom'),
 ]

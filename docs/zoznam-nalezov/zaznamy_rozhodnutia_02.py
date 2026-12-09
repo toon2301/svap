@@ -191,7 +191,16 @@ DECISIONS_ZAZNAMY = [
                     '`block_minutes` pustený; obmedzenie s `block_minutes` rovným oknu sa správa ako doteraz) a až po oprave nálezu 417, '
                     'ktorý zbytočne míňa limit otvárania konverzácií (po oprave A by zablokovanie trvalo 15 minút namiesto 5). Zmena mení '
                     'správanie pre všetkých používateľov a E2E (Codex skontroluje špecifikácie s mnohými prihláseniami z jednej adresy); '
-                    'vety o trvaní zablokovania v manuáli (kroky 28 a 29) treba po oprave upraviť.',
+                    'vety o trvaní zablokovania v manuáli (kroky 28 a 29) treba po oprave upraviť. '
+                    'UPRESNENIE 9. 12. 2026 (5. pripomienka CodeRabbitu k PR #364): „pokus po `block_minutes` pustený“ znamená '
+                    '`block_minutes` od prvého pokusu v okne a koniec zablokovania je `blocked_until` = `first_attempt` + väčšie z '
+                    '`window_minutes` a `block_minutes`, uložený pri prvom odmietnutom pokuse; zablokovanie sa teda nepočíta od '
+                    'prekročenia (`teraz` + `block_minutes`). Tak ostane pravdivé, že obmedzenie s `block_minutes` rovným '
+                    '`window_minutes` (10 zo 17) sa správa ako doteraz (kontakt, 5 pokusov za 60 minút: prekročenie v minúte 20 sa '
+                    'skončí v minúte 60, nie 80), a zmení sa len 7 obmedzení s dlhším blokovaním; čísla v otázke (prihlásenie 1 → 5 '
+                    'minút a ďalšie) sú dĺžky od prvého pokusu v okne, od prekročenia je zablokovanie o 0 až `window_minutes` '
+                    'kratšie. Počítanie od prekročenia by predĺžilo zablokovanie aj pri týchto 10 obmedzeniach (vrátane všeobecného '
+                    'obmedzenia API a vyhľadávania); o ňom by rozhodol majiteľ pri oprave nálezu 419 (R93).',
          kedy='Pred opravou nálezu 419 (obmedzovač počtu požiadaviek); otázka položená v správe po kontrole PR #364 vo vetve K80 (9. '
               '12. 2026), odpoveď prišla v ten istý deň.',
          odpoved='Majiteľ 9. 12. 2026: „Vyberám A. Opravu naplánuj až po náleze 417. Zatiaľ nič neopravuj a pokračuj podľa pôvodného '

@@ -189,11 +189,16 @@ FRONTA = [
     dict(n='419', davka='po 417',
          co='Obmedzovač počtu požiadaviek ignoruje `block_minutes`, ak je väčšie než okno (7 zo 17 obmedzení; pri prihlásení sa '
             'adresa po prekročení pustí po 61 sekundách namiesto po 5 minútach). Oprava A (rozhodnutie majiteľa R113): '
-            '`RateLimiter.is_allowed` po prekročení uloží čas konca blokovania (teraz + `block_minutes`) a do jeho uplynutia '
-            'odmietne každý pokus; `get_reset_time` vráti koniec blokovania; testy s posúvaným časom (pokus po konci okna stále '
-            'zablokovaný, po `block_minutes` pustený, obmedzenie s `block_minutes` rovným oknu sa správa ako doteraz); po oprave '
-            'upraviť vety o trvaní zablokovania v manuáli (kroky 28 a 29) a v popise vetvy uviesť „Dopad na E2E“ pre Codexa '
-            '(špecifikácie s mnohými prihláseniami z jednej adresy). Zatiaľ sa neopravuje.',
+            '`RateLimiter.is_allowed` pri prvom odmietnutom pokuse uloží čas konca blokovania `blocked_until` = '
+            '`first_attempt` + väčšie z `window_minutes` a `block_minutes` (počíta sa od prvého pokusu v okne, nie od '
+            'prekročenia) a do jeho uplynutia odmietne každý pokus; `get_reset_time` vráti koniec blokovania. Pri '
+            '`block_minutes` rovnom `window_minutes` (10 zo 17 obmedzení) je výsledok rovnaký ako dnes: zablokovaný do konca '
+            'okna, nie `block_minutes` od prekročenia. Testy s posúvaným časom: obmedzenie s dlhším blokovaním (pokus po '
+            'konci okna stále zablokovaný, po `block_minutes` od prvého pokusu pustený), obmedzenie s rovnakými hodnotami '
+            '(prekročenie v minúte 20 z 60: pustený až po minúte 60, nie 80; presne v minúte 60 ešte zablokovaný) a presne '
+            '`max_attempts` pokusov a potom pauza dlhšia než okno (pustený ako dnes); po oprave upraviť vety o trvaní '
+            'zablokovania v manuáli (kroky 28 a 29) a v popise vetvy uviesť „Dopad na E2E“ pre Codexa (špecifikácie s mnohými '
+            'prihláseniami z jednej adresy). Zatiaľ sa neopravuje.',
          preco='JASNÉ (majiteľ 9. 12. 2026 vybral možnosť A a poradie až po nálezu 417, R113; PRED, dopad vysoký, S; zmena mení '
                'správanie všetkých 7 dotknutých obmedzení, preto sa pri oprave ešte opýtať, ak by niektorá dĺžka vzbudila pochybnosť, '
                'R93).',
