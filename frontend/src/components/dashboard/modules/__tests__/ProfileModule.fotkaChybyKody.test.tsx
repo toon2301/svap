@@ -206,6 +206,17 @@ describe('ProfileModule: chyby avatara podľa kódu', () => {
         expect(toast.error).toHaveBeenCalledWith('Nepodarilo sa nahrať fotku. Skús to znova.'),
       );
     });
+
+    it('prázdne telo požiadavky (chyba iOS/WebKit) ukáže vlastný text nahratia a nie záložný', async () => {
+      patchMock.mockRejectedValue({ isAxiosError: true, response: { status: 400, data: { code: 'empty_avatar_upload' } } });
+
+      await uploadAndWait();
+
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith('Fotka sa nedostala na server. Skúste ju nahrať znova.'),
+      );
+      expect(toast.error).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('nahratie fotky v češtine', () => {

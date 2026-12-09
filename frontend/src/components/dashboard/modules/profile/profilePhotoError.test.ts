@@ -169,6 +169,13 @@ describe('poradie zdrojov textu', () => {
     expect(volanie(chyba)).toBe(KATALOGY.en.apiErrors.invalid_data);
   });
 
+  it('prázdne nahratie má prednosť pred chybou poľa aj pred celkovou chybou servera', () => {
+    const odpoved = chybaFotky(OBSAH.kod, OBSAH.text).response.data;
+    const chyba = { isAxiosError: true, response: { status: 400, data: { ...odpoved, code: 'empty_avatar_upload' } } };
+
+    expect(volanie(chyba)).toBe(PRAZDNE_NAHRANIE);
+  });
+
   it('odstránenie fotky (bez textu pre prázdne nahratie) nepoužije kód `empty_avatar_upload`', () => {
     const chyba = { isAxiosError: true, response: { status: 400, data: { code: 'empty_avatar_upload' } } };
 
