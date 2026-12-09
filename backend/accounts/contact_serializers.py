@@ -18,8 +18,10 @@ class ContactFormSerializer(serializers.Serializer):
     """
 
     email = serializers.CharField(max_length=254)
+    # Prázdnu správu aj správu len z medzier odmieta `validate_message` s kódom `contact_message_required`; preto
+    # `allow_blank=True`: inak by ich pole odmietlo skôr s predvoleným kódom `blank`, ktorý frontend nepreloží.
     # Najviac 2000 znakov kontroluje `validate_message` (s kódom `contact_message_too_long`), a to pred čistením cez bleach.
-    message = serializers.CharField()
+    message = serializers.CharField(allow_blank=True)
     captcha_token = serializers.CharField(
         required=False, allow_blank=True, write_only=True
     )

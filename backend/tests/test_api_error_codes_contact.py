@@ -1,8 +1,9 @@
 """Chybové kódy kontaktného formulára (nález 385, časť 5G, K80, R112).
 
 Chyby polí (400) ostávajú ako doteraz (`{"message": [text]}`) a navyše nesú `error_codes` s kódmi, podľa ktorých
-frontend ukáže vetu v jazyku rozhrania: správa po vyčistení prázdna `contact_message_required`, správa nad 2000 znakov
-`contact_message_too_long`, neplatná adresa `email_invalid` (kód z validátora e-mailu). Zlyhanie odoslania e-mailu (500)
+frontend ukáže vetu v jazyku rozhrania: prázdna správa, správa len z medzier a správa po vyčistení prázdna
+`contact_message_required`, správa nad 2000 znakov `contact_message_too_long`, neplatná adresa `email_invalid` (kód
+z validátora e-mailu). Zlyhanie odoslania e-mailu (500)
 nesie `error_code: "contact_send_failed"`. Úspešná odpoveď a odpoveď na vyplnenú pascu (honeypot) sa nemenia.
 """
 
@@ -52,6 +53,32 @@ class KontaktneChybyTests(APITestCase):
                 self.assertEqual(
                     telo["error_codes"], {"message": ["contact_message_required"]}
                 )
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_prazdna_sprava_a_sprava_len_z_medzier_vrati_kod_a_nic_neodosle(self):
+        """Prázdna správa aj správa len z medzier a bielych znakov: 400 s kódom `contact_message_required`, nie `blank`."""
+        for text in ("", "   ", "\t \n ", " "):
+            with self.subTest(dlzka=len(text)):
+                odpoved = self._posli(message=text)
+
+                self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
+                telo = odpoved.json()
+                self.assertEqual(telo["message"], ["Správa je povinná."])
+                self.assertEqual(
+                    telo["error_codes"], {"message": ["contact_message_required"]}
+                )
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_pole_spravy_ostava_povinne_chybajuci_kluc_aj_null(self):
+        """Povolenie prázdneho reťazca nerobí pole voliteľným: chýbajúci kľúč aj `null` sa odmietnu a nič sa neodošle."""
+        telo_bez_spravy = {"email": "meno@example.com"}
+        telo_s_null = {"email": "meno@example.com", "message": None}
+        for nazov, telo in (("bez_kluca", telo_bez_spravy), ("null", telo_s_null)):
+            with self.subTest(pripad=nazov):
+                odpoved = self.client.post(self.url, telo, format="json")
+
+                self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("message", odpoved.json())
         self.assertEqual(len(mail.outbox), 0)
 
     def test_sprava_nad_dvetisic_znakov_vrati_kod_a_nic_neodosle(self):
