@@ -7,8 +7,8 @@ a po úspešných testoch a kontrolách odoslať zmeny na vetvu K80; požiadal o
 
 **Stav k 9. 12. 2026:** časti 5J (každá chyba, ktorú DRF vie spracovať, a každé obmedzenie počtu požiadaviek bez vlastného kódu nesie `error_code` a má preklad v jazyku rozhrania), 5G (kontaktný formulár), 5H
 (uloženie volieb upozornení) a zvyšok 5D (dôvody odmietnutia fotky v správe) sú hotové a zapísané v poznámke nálezu 385 (blok „STAV 5. OBLASTI“) a v denníku zmien. Nález 385 ostáva otvorený (zatvorenie je v K81 so
-súhlasom majiteľa). Nové nálezy 416, 417 a 418 sa len zapísali (commit `365a293d`, pred prácou na kóde) a v K80 sa neopravujú. Ručný krok po nasadení je **krok 29** manuálu `sablony/dymovy_test.md` (posledný commit
-vetvy). Po otvorení PR #364 (9. 12. 2026) našla kontrola CodeRabbitu tri pripomienky (jednu k serveru, dve k manuálu) a Codex nenašiel nič; všetky tri sa overili ako oprávnené a opravili sa v tej istej vetve (časť 8). Vetva čaká na zlúčenie a ručný test; `zapis.py zlucene` a `rucny-test` pre ňu zatiaľ nefungujú (karta K77, časť 3, bod 9, a časť 7 tejto karty).
+súhlasom majiteľa). Nové nálezy 416, 417 a 418 sa len zapísali (commit `365a293d`, pred prácou na kóde) a v K80 sa neopravujú; štvrtý, 419, pribudol po kontrole PR (časť 8). Ručný krok po nasadení je **krok 29** manuálu
+`sablony/dymovy_test.md` (jeho poslednú úpravu urobil `b89b2fe4`; po nej už vo vetve nasleduje len zápis rozhodnutia R113 do zoznamu a karty). Po otvorení PR #364 (9. 12. 2026) našla kontrola CodeRabbitu tri pripomienky (jednu k serveru, dve k manuálu) a Codex nenašiel nič; všetky tri sa overili ako oprávnené a opravili sa v tej istej vetve. Štvrtá pripomienka (trvanie zablokovania) prišla po oprave prvých troch, bola tiež oprávnená a odhalila nález 419; majiteľ k nemu vybral možnosť A a opravu naplánoval až po náleze 417 (R113), takže sa v K80 neopravuje (časť 8). Vetva čaká na zlúčenie a ručný test; `zapis.py zlucene` a `rucny-test` pre ňu zatiaľ nefungujú (karta K77, časť 3, bod 9, a časť 7 tejto karty).
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časť 2, ako sa v prostredí pracuje (dopĺňa karty K75 až K79); časť 3, čo je spoločné pre viac častí; časť 4, kam sa 385 posunul
 a čo K80 zistil; časť 5 je kontrola po sebe (R103); časť 6 dopad na E2E; časť 7 čo sa robí ručne po nasadení a čo robí ďalší agent; časť 8 kontrola PR #364 (CodeRabbit a Codex) a oprava jej pripomienok.
@@ -32,11 +32,15 @@ a čo K80 zistil; časť 5 je kontrola po sebe (R103); časť 6 dopad na E2E; č
 | 11 | manuál | `sablony/dymovy_test.md`: nový podmienený krok 29 „Len po dávke K80“ a oprava poslednej odrážky kroku 28 | | krok 29 | `1ad48af6` (oprava po kontrole PR je v poslednom riadku tejto tabuľky) | hotovo |
 | po PR | 5G (server): prázdna správa | po kontrole PR #364: `contact_serializers.py` (87 → 89 r.) má `message = CharField(allow_blank=True)`, takže prázdna správa a správa len z medzier dostanú `contact_message_required` namiesto predvoleného `blank` (bez prekladu); dva nové testy v `test_api_error_codes_contact.py` (7 → 9) | pripomienka CodeRabbitu | časť 8, bod 1 | `13017411` | hotovo |
 | po PR | zápis a karta | doplnenie tejto karty (časť 8), denník zmien, hlavička stavu, fronta a poznámka 385 | | zoznam | commit „Zoznam: …“ | hotovo |
-| po PR | manuál: dve opravy kroku 29 | `sablony/dymovy_test.md`: v bode „Skupina, ktorú medzitým vymazal vlastník“ je druhé okno tiež účet A (skupinu môže vymazať len vlastník); obmedzenie vyhľadávania je samostatná položka s vlastným kódom a vetou | pripomienky CodeRabbitu | krok 29 | posledný commit vetvy (`git log -1 --format=%h -- docs/zoznam-nalezov/sablony/dymovy_test.md`) | musí ostať posledný |
+| po PR | manuál: dve opravy kroku 29 | `sablony/dymovy_test.md`: v bode „Skupina, ktorú medzitým vymazal vlastník“ je druhé okno tiež účet A (skupinu môže vymazať len vlastník); obmedzenie vyhľadávania je samostatná položka s vlastným kódom a vetou | pripomienky CodeRabbitu | krok 29 | `19693295` (neskôr doplnený `b89b2fe4`, nižšie) | hotovo |
+| po PR 2 | zápis: nález 419 | nový nález 419 (obmedzovač počtu požiadaviek ignoruje dlhšie blokovanie; PRED, dopad vysoký, zložitosť S), otázka majiteľovi s možnosťami A, B a C, denník, hlavička stavu a karta | pripomienka CodeRabbitu | časť 8, riadok 4 | `cfbb814d` | hotovo |
+| po PR 2 | manuál: trvanie zablokovania | `sablony/dymovy_test.md`: tri vety o trvaní zablokovania podľa skutočného správania obmedzovača (krok 29 dvakrát, krok 28 raz) | pripomienka CodeRabbitu | krok 28 a 29 | `b89b2fe4` | hotovo |
+| po R113 | zápis: rozhodnutie majiteľa | rozhodnutie R113 (možnosť A, oprava nálezu 419 až po náleze 417), fronta 385, 417, 419, odkaz na R113 a aktualizácia poznámok 417 a 419, denník, hlavička stavu a karta; kód ani manuál sa nemenia | pokyn majiteľa (R113) | časť 8 | commit „Zoznam: …“ | hotovo |
 
 Pravidlá commitov (z `AGENTS.md`, `POSTUP.md` a `.cursor/rules/svaply.mdc`): jedna časť = jeden commit (server a frontend sú osobitne); prvý riadok najviac 72 znakov, po slovensky (`K80: …` pre kód, `Zoznam: …` pre zápisy,
 `Manuál: …` pre manuál); manuálny krok je POSLEDNÝ commit dávky; agent len `git push -u origin K80` (nikdy `--force`), PR otvára a zlučuje majiteľ. Zápisy do zoznamu: najprv `zapis.py --na-sucho` (globálny prepínač
 pred podpríkazom), potom ostro, výstup presmerovať do súboru a čítať návratový kód (0 až 3; pri rúre `| tail` sa kód stratí), nakoniec `build.py` a `build.py --check`.
+Výnimka vo vetve K80: rozhodnutie majiteľa R113 prišlo až po poslednej úprave manuálu (`b89b2fe4`), preto po nej nasleduje ešte jeden commit „Zoznam: …“; manuál sa v ňom nemení.
 
 **Rozhodnutia majiteľa, o ktoré sa dávka opiera:** R96 a R98 (postup pre všetky oblasti nálezu 385: `error_code` popri texte, `error_params` pri texte s číslom, preklad na frontende cez katalógy `apiErrors`, texty bez
 názvov polí), R111 (`messagingApi.ts` a `conversation_views.py` sa v K80 nemenia, takže výnimka nad 500 riadkov sa nepoužila) a R112 (rozsah K80, možnosť A pri všetkých troch otázkach; nové nálezy 416 až 418 sa
@@ -166,7 +170,8 @@ zatvorenie nálezu (len po súhlase majiteľa). Fronta: položka 385 je na K81.
    HNEĎ rozhodne majiteľ pri riešení (R93).
 8. **Preklady:** 30 nových prekladov (6 kľúčov × 5 jazykov) čaká na rodených hovorcov (nález 176).
 9. **Čakajúce otázky pre majiteľa** (kladú sa pri probléme, R93): chyby profilovej fotky (5L, R99 (1) a (2)), R12 (2FA, 5M), text hlášky `name_invalid_characters` (nespomína apostrof a bodku), otázka 5 návrhu K76 (pravidlo
-   o celom Jeste v `POSTUP.md`), nález 416 (text alebo vzhľad po zlyhaní otvorenia konverzácie, vzhľad R49), nález 418 (nastavenie Sentry), nález 419 (obmedzovač počtu požiadaviek ignoruje dlhšie blokovanie; zistený po kontrole PR, časť 8) a zatvorenie nálezu 385.
+   o celom Jeste v `POSTUP.md`), nález 416 (text alebo vzhľad po zlyhaní otvorenia konverzácie, vzhľad R49), nález 418 (nastavenie Sentry), výnimka z pravidla 500 riadkov pri oprave nálezu 417 (súbor `DraftConversationDetail.tsx` má 527 riadkov, časť 8) a zatvorenie nálezu 385.
+   Nález 419 už nečaká: majiteľ vybral možnosť A a opravu naplánoval po náleze 417 (R113, časť 8).
 
 ## 5. Kontrola po sebe (R103; `POSTUP.md`, časť 12)
 
@@ -247,7 +252,7 @@ Skúste to neskôr.“, „Došlo k chybe pri spracovaní požiadavky“, „Nep
 
 ## 7. Ručne po nasadení (majiteľ) a čo robí ďalší agent
 
-Po zlúčení a nasadení vetvy `K80` je podrobný ručný krok **29 manuálu `sablony/dymovy_test.md`** (podmienený „Len po dávke K80“; je posledným commitom vetvy). Pokrýva kontaktný formulár (neplatná adresa a prázdna
+Po zlúčení a nasadení vetvy `K80` je podrobný ručný krok **29 manuálu `sablony/dymovy_test.md`** (podmienený „Len po dávke K80“; jeho poslednú úpravu urobil `b89b2fe4`, po nej už vo vetve nasleduje len zápis do zoznamu a karty). Pokrýva kontaktný formulár (neplatná adresa a prázdna
 správa v angličtine, bežná cesta v slovenčine s jedným skutočným odoslaním), nepovinne fotku nepovoleného typu v správe (BMP alebo TIFF, len počítač) a nepovinne správu do skupiny, ktorú medzitým vymazal vlastník
 (zastarané okno), na počítači aj na iPhone, slovensky a anglicky. **Kontaktný formulár pustí najviac 5 odoslaní za hodinu z jednej siete (počíta sa aj odmietnuté)**: body kroku 29 sú rozdelené tak, aby sa doň
 vošli (3 odoslania); ak sa ukáže „Príliš veľa pokusov. Skúste to neskôr.“, nie je to chyba, formulár je hodinu zablokovaný. Na iPhone testuj formulár v Safari a fotky a zastarané okno ako účet A v nainštalovanej aplikácii
@@ -265,7 +270,7 @@ zariadeniach.
 
 Potom K81 = výnimky pre časti D (5C, 5F, 5I, 5K, zvyšok 5E, zvyšok 5G a 5H) s dôvodmi a kontrolný test úplnosti `SUBORY_OBLASTI_5`, preskúmanie 5N, 5L (R99 (1) a (2)) po odpovedi majiteľa, 5M po R12 a zatvorenie nálezu 385
 (zatvorenie len po súhlase majiteľa), podľa podkladov `karty/K75_podklady_oblast5.md`: pred prácou prečítať kapitoly 1 až 4 podkladov a časti 5C, 5F, 5I, 5K, 5L, 5M a 5N, potom `zapis.py stav`. Čo čaká na rozhodnutie
-majiteľa, je v časti 4 (bod 9). Nálezy 416, 417, 418 a 419 (419 pribudol po kontrole PR, časť 8) sú zapísané a čakajú na zaradenie do fronty majiteľom. Google prihlásenie so zrušením (K74, krok 21) sa nikdy neoverilo ručne; ostáva nepovinné.
+majiteľa, je v časti 4 (bod 9). Nálezy 416, 417, 418 a 419 (419 pribudol po kontrole PR, časť 8) sú zapísané; vo fronte sú po 385 nálezy 417 a 419 (R113, časť 8: oprava 419 až po 417), nálezy 416 a 418 čakajú na zaradenie majiteľom. Google prihlásenie so zrušením (K74, krok 21) sa nikdy neoverilo ručne; ostáva nepovinné.
 
 ## 8. Kontrola PR #364 (CodeRabbit a Codex) a oprava jej pripomienok
 
@@ -317,9 +322,18 @@ odkaz z úvodu kroku na bod „Skupina, ktorú medzitým vymazal vlastník“ se
   Čísla vo vetách (10 za minútu, 5 za hodinu, päť minút) sedia s kódom; nič iné v manuáli o trvaní zablokovania nie je (hľadané „zablokovan“, „blokovan“, „limit“).
 - *Čo som nemenil a prečo.* Samotné správanie obmedzovača mení 7 obmedzení pre všetkých používateľov a môže zasiahnuť E2E testy s mnohými prihláseniami z jednej adresy; je mimo K80, majiteľ nariadil nové nálezy zatiaľ
   neopravovať (R112) a o takej zmene rozhoduje majiteľ pri nálezoch (R93). Zapísané ako **nález 419** (skupina PRED, dopad vysoký, zložitosť S; možnosti: (A) opraviť `RateLimiter` tak, aby si pamätal čas konca
-  blokovania, (B) zosúladiť nastavenia s oknom (správanie sa nezmení), (C) nechať a len opraviť manuál; odporúčanie A, po oprave nálezu 417). Nález nie je vo fronte.
+  blokovania, (B) zosúladiť nastavenia s oknom (správanie sa nezmení), (C) nechať a len opraviť manuál; odporúčanie A, po oprave nálezu 417). Nález bol pri zápise mimo fronty; po rozhodnutí majiteľa (R113, nižšie) je vo fronte po 417.
 - *Priznanie.* Veta „na 5 až 60 minút“ vznikla čítaním nastavení (`block_minutes` 5 až 60), nie správania: skúšku s posúvaným časom som pred napísaním vety neurobil, hoci pri tvrdení o trvaní bola potrebná (R103: pri každom
   tvrdení uvedené, ako je overené). Susedná veta v kroku 28 (K79) mala rovnakú chybu; opravil som obe.
 - *Behy.* Zmena je len v dokumentácii a v zozname: backend ani frontend sa nemenili, preto som testy aplikácie nespúšťal znova (posledný celý beh backendu, 3 269 prešlo, je na rovnakom kóde; `git diff 13017411 HEAD -- backend frontend` je prázdny). Testy zoznamu (`docs/zoznam-nalezov/testy`) po tomto zápise:
   759 prešlo, 1 preskočený (165 s; o dva testy viac než pred zápisom: dva testy sú parametrizované podľa otvorených nálezov a pribudol nález 419); `build.py --check` v poriadku. Vety v manuáli som porovnal s `rate_limiting.py` skriptom (okná a počty zodpovedajú).
 - *Dopad na E2E:* žiadny. Ak majiteľ pri náleze 419 zvolí možnosť A, Codex skontroluje špecifikácie s mnohými prihláseniami z jednej adresy.
+
+**Rozhodnutie majiteľa k nálezu 419 (R113; zápis bez zmeny kódu):**
+
+- *Čo majiteľ rozhodol (9. 12. 2026).* Z možností A, B a C vybral **A** (opraviť `RateLimiter` tak, aby sa zablokovanie držalo celé `block_minutes`) a opravu naplánoval až po náleze 417. Zatiaľ sa nič neopravuje a K80 pokračuje podľa pôvodného plánu: majiteľ zlúči PR #364, spraví ručný test kroku 29 a až potom nasleduje návrh K81.
+- *Čo je zapísané.* Rozhodnutie R113 (`zapis.py rozhodnutie`); nález 419 nesie odkaz na R113 a v poznámke aktualizáciu; poradie vo fronte 358, 379, 176, 385, **417**, **419**, 262, 24… (nález 419 má `po` 417). Nález 417 som musel zaradiť do fronty, lebo skript žiada, aby závislosť, ktorú nález 419 uvádza v `po`, bola vo fronte skôr než on sám; 417 je skupina PO a dopad nízky, takže jeho miesto pred ostatnými nálezmi vyplýva z toho, že 419 (PRED, dopad vysoký) musí byť až po ňom, nie z jeho vlastnej dôležitosti; presné miesto oboch vo fronte je môj návrh podľa pravidiel poradia a majiteľ ho môže zmeniť (`zapis.py fronta presun`). Nálezy 416 a 418 ostávajú mimo fronty a čakajú na majiteľa.
+- *Upozornenie k oprave 417.* Účinok, ktorý nález 417 opravuje, je v `DraftConversationDetail.tsx` (r. 74 až 115, závislosti `[t, targetUserId]`), a ten má 9. 12. 2026 **527 riadkov**, teda nad pravidlom 500 riadkov (`AGENTS.md`). Preto sa pri 417 treba opýtať majiteľa na výnimku alebo iný spôsob (R93; výnimka z pravidla sa pýta vždy); nález 419 čaká až za ním. Zapísané v poznámke nálezu 417 aj vo fronte (u 417 s označením NEJASNÉ).
+- *Po oprave 419.* Vety o trvaní zablokovania v krokoch 28 a 29 manuálu sú dnes napísané podľa správania s chybou obmedzovača; po oprave ich treba upraviť (blokovanie potom potrvá celé `block_minutes`, napríklad pri prihlásení päť minút).
+- *Čo som nemenil.* Žiadny kód aplikácie (`git diff 13017411..HEAD -- backend frontend` je prázdny a pracovný strom sa týchto priečinkov nedotýka) ani manuál (`sablony/dymovy_test.md` je nezmenený). Nálezy 416 až 419 ostávajú neopravené (R112).
+- *Ako je to overené.* Zápis cez `zapis.py` (najprv `--na-sucho`, potom ostro, výstupy v súboroch, návratové kódy 0); v `stav.py` som porovnal modul pred a po zápise: zmenila sa len jedna veta v hlavičke a pribudol jeden záznam denníka, ostatné hodnoty sú rovnaké; `build.py --check` v poriadku; poradie fronty som vypísal z dát. Testy zoznamu (`docs/zoznam-nalezov/testy`, bežia na dočasnej kópii dát): **760 prešlo, 0 preskočených** (174 s). Pred zápisom bolo 759 a 1 preskočený: preskočený bol prípad `[2-16]` testu `test_fronta_presun_zmeni_poradie_a_ostatne_ostane`, ktorý potrebuje frontu s aspoň 16 záznamami, a tá mala 14; po zaradení 417 a 419 ich je 16, takže sa test vykonal a prešiel (počet testov sa nezmenil, nepribudol žiadny).

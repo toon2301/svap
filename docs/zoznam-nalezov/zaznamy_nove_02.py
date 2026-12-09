@@ -78,7 +78,9 @@ NEW_ITEMS_ZAZNAMY = [
               'používateľ limit 30 za 5 minút nedosiahne; pri dvoch volaniach na návštevu stačí 15 návštev, a vtedy sa ukáže '
               'zavádzajúca veta z nálezu 416). Neoverené: presný počet volaní v prehliadači pri zmene jazyka (postreh kolegu bol z '
               'prehliadača; agent ho zmeria pri kontrole K80 a uvedie v karte K80). Súvisí s nálezom 416. Do fronty nezaradené '
-              '(R112). Odhad: S.',
+              '(R112). Odhad: S. AKTUALIZÁCIA 9. 12. 2026 (R113): na pokyn majiteľa je vo fronte pred nálezom 419, ktorý sa opraví '
+              'až po ňom; v K80 sa neopravuje. NOVÉ ZISTENIE: `DraftConversationDetail.tsx` má 9. 12. 2026 527 riadkov (nad '
+              'pravidlom 500), takže pred opravou treba výnimku majiteľa alebo iný spôsob (R93: opýtať sa, keď príde rad).',
          dec=None, src='postreh kolegu v K79 (karta K79, 8. 12. 2026), potvrdené čítaním kódu (agent, K80); zápis schválil majiteľ 8. 12. 2026 (R112, otázka 3)'),
     dict(n=418, bucket=P, imp=V, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='E-mailové adresy a texty z formulárov môžu odísť do Sentry: telo požiadavky aj lokálne premenné sa posielajú '
@@ -166,6 +168,8 @@ NEW_ITEMS_ZAZNAMY = [
               '`first_attempt` z uloženej hodnoty, nie z platnosti kľúča, takže čítanie kódu a skúška s pamäťovou cache by sa mali '
               'zhodovať); ktoré E2E testy robia veľa prihlásení z jednej adresy (patrí Codexovi); či majiteľ chcel dlhšie blokovanie '
               '(zámer sa dá vyčítať len z kódu). Do fronty nezaradené (R112: nové nálezy sa v K80 neopravujú). Odhad: S (A: zmena '
-              '`is_allowed` a tri testy; B: sedem hodnôt a komentáre).',
-         dec=None, src='overenie 4. pripomienky CodeRabbitu k PR #364 (agent, K80, 9. 12. 2026), skúška skutočného pohľadu `login_view` s posúvaným časom'),
+              '`is_allowed` a tri testy; B: sedem hodnôt a komentáre). AKTUALIZÁCIA 9. 12. 2026 (R113): majiteľ vybral možnosť A '
+              'a poradie až po nálezu 417; nález je vo fronte (417, potom 419) a v K80 sa neopravuje; pri oprave sa treba opýtať na '
+              'dĺžky blokovania, ak by niektorá vzbudila pochybnosť (R93).',
+         dec='ROZHODNUTIE R113', src='overenie 4. pripomienky CodeRabbitu k PR #364 (agent, K80, 9. 12. 2026), skúška skutočného pohľadu `login_view` s posúvaným časom'),
 ]

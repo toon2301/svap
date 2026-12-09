@@ -179,4 +179,26 @@ DECISIONS_ZAZNAMY = [
                 'logov je samostatný nález 418; (5) nové nálezy sa len zapisujú a nikde sa neopravujú, kým majiteľ nerozhodne; (6) po '
                 'úspešných testoch a kontrolách sa zmeny odošlú na vetvu K80 (PR otvára majiteľ).',
          datum='8. 12. 2026'),
+    dict(id='R113', tema='Nález 419: oprava obmedzovača počtu požiadaviek (blokovanie dlhšie než okno) a jej poradie po nálezu 417',
+         otazka='Otázka z kontroly PR #364 (agent, K80, 9. 12. 2026), nález 419: `RateLimiter` ignoruje `block_minutes`, ak je väčšie '
+                'než `window_minutes` (7 zo 17 obmedzení); pri prihlásení sa adresa po prekročení pustí po 61 sekundách namiesto po 5 '
+                'minútach. Možnosti: (A) opraviť `RateLimiter`: po prekročení uložiť čas konca blokovania a do jeho uplynutia odmietať '
+                'každý pokus; blokovania sa skutočne predĺžia (prihlásenie 1 → 5 minút, registrácia 15 → 30, overenie e-mailu 15 → 60, '
+                'kontrola e-mailu 10 → 30, správy 5 → 10 až 15), čo pocítia aj poctiví používatelia za spoločnou adresou; (B) nastaviť '
+                '`block_minutes` rovné `window_minutes` v 7 obmedzeniach (správanie sa nezmení, ochrana prihlásenia ostane na asi 590 '
+                'pokusoch za hodinu na adresu); (C) nechať a len opraviť manuál (v K80 už urobené).',
+         odporucanie='Možnosť A, s testom s posúvaným časom (11. pokus zablokovaný, pokus po konci okna stále zablokovaný, pokus po '
+                    '`block_minutes` pustený; obmedzenie s `block_minutes` rovným oknu sa správa ako doteraz) a až po oprave nálezu 417, '
+                    'ktorý zbytočne míňa limit otvárania konverzácií (po oprave A by zablokovanie trvalo 15 minút namiesto 5). Zmena mení '
+                    'správanie pre všetkých používateľov a E2E (Codex skontroluje špecifikácie s mnohými prihláseniami z jednej adresy); '
+                    'vety o trvaní zablokovania v manuáli (kroky 28 a 29) treba po oprave upraviť.',
+         kedy='Pred opravou nálezu 419 (obmedzovač počtu požiadaviek); otázka položená v správe po kontrole PR #364 vo vetve K80 (9. '
+              '12. 2026), odpoveď prišla v ten istý deň.',
+         odpoved='Majiteľ 9. 12. 2026: „Vyberám A. Opravu naplánuj až po náleze 417. Zatiaľ nič neopravuj a pokračuj podľa pôvodného '
+                'plánu.“ Teda: (1) nález 419 sa opraví možnosťou A (`RateLimiter` si zapamätá čas konca blokovania); dĺžky blokovania '
+                'ostávajú podľa nastavení v kóde a ak by niektorá vzbudila pochybnosť (napríklad 5 minút pri prihlásení pre spoločné '
+                'adresy), agent sa opýta pri oprave (R93); (2) oprava 419 je naplánovaná až po oprave nálezu 417: vo fronte je 417 skôr '
+                'a 419 má závislosť `po` 417; (3) zatiaľ sa nič neopravuje: nálezy 416 až 419 ostávajú neopravené (R112 platí) a K80 sa '
+                'nemení; (4) pôvodný plán pokračuje: majiteľ zlúči PR #364 a urobí ručný test kroku 29, potom K81.',
+         datum='9. 12. 2026'),
 ]

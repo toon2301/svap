@@ -176,6 +176,28 @@ FRONTA = [
                'výnimka z pravidla 500 riadkov pre správy (5D) je zodpovedaná (R111, možnosť A: minimálna úprava `messagingApi.ts` a '
                '`conversation_views.py`), ostáva chyby fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie '
                'nálezu.)'),
+    dict(n='417', davka='pred 419',
+         co='Stránka písania novému používateľovi (`/dashboard/messages?targetUserId=…`) volá „otvoriť konverzáciu“ pri jednej '
+            'návšteve viackrát, lebo účinok v `DraftConversationDetail.tsx` (r. 74 až 115) závisí od `t`, ktoré dostane novú '
+            'identitu pri každej zmene jazyka. Oprava: účinok nemá závisieť od `t` (texty chýb sa vezmú v `catch` z poslednej '
+            'hodnoty, napríklad cez `useRef`), takže sa spustí len pri zmene `targetUserId`; test; vzhľad sa nemení. Poradie určil '
+            'majiteľ (R113): ide pred nález 419. Zatiaľ sa neopravuje.',
+         preco='NEJASNÉ (súbor `DraftConversationDetail.tsx` má dnes 527 riadkov, nad pravidlom 500: pred opravou treba výnimku '
+               'majiteľa alebo iný spôsob, R93: opýtať sa, keď príde rad; zistené 9. 12. 2026 pri plánovaní). Inak je oprava malá a '
+               'nemení vzhľad (PO, nízky dopad, S). Zaradené na pokyn majiteľa (R113): musí byť pred nálezom 419, lebo po oprave '
+               'obmedzovača by dvojité volania z tohto nálezu častejšie viedli k 15-minútovému zablokovaniu otvárania konverzácií.'),
+    dict(n='419', davka='po 417',
+         co='Obmedzovač počtu požiadaviek ignoruje `block_minutes`, ak je väčšie než okno (7 zo 17 obmedzení; pri prihlásení sa '
+            'adresa po prekročení pustí po 61 sekundách namiesto po 5 minútach). Oprava A (rozhodnutie majiteľa R113): '
+            '`RateLimiter.is_allowed` po prekročení uloží čas konca blokovania (teraz + `block_minutes`) a do jeho uplynutia '
+            'odmietne každý pokus; `get_reset_time` vráti koniec blokovania; testy s posúvaným časom (pokus po konci okna stále '
+            'zablokovaný, po `block_minutes` pustený, obmedzenie s `block_minutes` rovným oknu sa správa ako doteraz); po oprave '
+            'upraviť vety o trvaní zablokovania v manuáli (kroky 28 a 29) a v popise vetvy uviesť „Dopad na E2E“ pre Codexa '
+            '(špecifikácie s mnohými prihláseniami z jednej adresy). Zatiaľ sa neopravuje.',
+         preco='JASNÉ (majiteľ 9. 12. 2026 vybral možnosť A a poradie až po nálezu 417, R113; PRED, dopad vysoký, S; zmena mení '
+               'správanie všetkých 7 dotknutých obmedzení, preto sa pri oprave ešte opýtať, ak by niektorá dĺžka vzbudila pochybnosť, '
+               'R93).',
+         po=['417']),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',
