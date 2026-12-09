@@ -132,8 +132,14 @@ def push_preferences_view(request):
 
     serializer = PushPreferencesSerializer(data=request.data, partial=True)
     if not serializer.is_valid():
+        # `invalid_data`: ten istý kód a veta ako pri prihlásení, profile a všeobecnej obálke chýb (nález 385, časť 5H).
         return Response(
-            {"error": "Neplatné údaje", "details": serializer.errors, "validation_errors": serializer.errors},
+            {
+                "error": "Neplatné údaje",
+                "error_code": "invalid_data",
+                "details": serializer.errors,
+                "validation_errors": serializer.errors,
+            },
             status=status.HTTP_400_BAD_REQUEST,
         )
 

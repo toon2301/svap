@@ -17,6 +17,7 @@ from rest_framework.response import Response
 
 from swaply.rate_limiting import contact_form_rate_limit
 
+from ..api_errors import error_response, serializer_errors_response
 from ..contact_serializers import ContactFormSerializer
 
 logger = logging.getLogger(__name__)
@@ -106,9 +107,18 @@ def _send_contact_email(*, user_email: str, message: str) -> None:
 @permission_classes([AllowAny])
 @contact_form_rate_limit
 def contact_form_view(request):
+    """Prijme správu z kontaktného formulára a pošle ju e-mailom podpore.
+
+    Neplatný vstup dostane 400 s chybami polí a ich kódmi (`error_codes`), vyplnená pasca
+    (honeypot) rovnakú odpoveď ako úspech a zlyhanie odoslania 500 s kódom
+    `contact_send_failed`; pôvodná výnimka sa zaznamená do logu.
+    """
     serializer = ContactFormSerializer(data=request.data)
     if not serializer.is_valid():
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        # Chyby polí ako doteraz a navyše `error_codes` s kódmi (nález 385, časť 5G).
+        return serializer_errors_response(
+            serializer.errors, status.HTTP_400_BAD_REQUEST
+        )
 
     if serializer.validated_data.get("_honeypot"):
         return Response(
@@ -130,9 +140,10 @@ def contact_form_view(request):
                 "email_port": getattr(settings, "EMAIL_PORT", None),
             },
         )
-        return Response(
-            {"error": _("Chyba pri odosielaní správy. Skúste to neskôr.")},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        return error_response(
+            _("Chyba pri odosielaní správy. Skúste to neskôr."),
+            "contact_send_failed",
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
     return Response(

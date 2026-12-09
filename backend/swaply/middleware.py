@@ -184,7 +184,12 @@ class GlobalErrorHandlingMiddleware(MiddlewareMixin):
 
 def custom_exception_handler(exc, context):
     """
-    Custom exception handler pre DRF
+    Custom exception handler pre DRF.
+
+    Chyby, ktoré DRF vie spracovať (400, 401, 403, 404, 405 a ďalšie), zabalí do jednotnej obálky s textom `error` po
+    slovensky a kódom `error_code` (`invalid_data` pri 400, inak `request_failed`), podľa ktorého frontend ukáže
+    preklad v jazyku rozhrania. Neočakávané chyby (iné než `APIException`, `Http404` a `PermissionDenied`) vráti ako
+    `None` a spracuje ich `GlobalErrorHandlingMiddleware`.
     """
     # Získaj štandardnú response
     response = exception_handler(exc, context)
@@ -239,22 +244,39 @@ def custom_exception_handler(exc, context):
         # "message" ponechávame ako alias pre spätnú kompatibilitu (FE číta oboje).
         # "validation_errors" sa plní vždy pri 400 (nie len v DEBUG), aby na ňom
         # frontend vedel zobraziť chyby polí aj v produkcii; "details" len v DEBUG.
-        message = "Došlo k chybe pri spracovaní požiadavky"
-        if response.status_code == 400:
-            message = "Neplatné údaje"
-
-        custom_response_data = {
-            "error": message,
-            "message": message,
+        # "error_code" (nález 385, časť 5J, R112) je kód pre preklad vo frontende (`apiErrors.<kód>`): `invalid_data` pri
+        # 400 a `request_failed` pri ostatných stavoch (404, 403, 405 a ďalšie); bez neho by sa v inom jazyku než
+        # slovenčina ukázal slovenský text. Staršie pole "code" (trieda HTTP chyby, napr. NOT_FOUND) ostáva bez zmeny.
+        # Dva doslovné slovníky (nie premenná) sú zámer: strážny test katalógov prekladov číta kód aj text z doslovného
+        # slovníka odpovede.
+        extra = {
             "code": get_error_code(response.status_code),
             "details": response.data if settings.DEBUG else None,
             "timestamp": str(timezone.now()),
         }
 
         if response.status_code == 400 and isinstance(response.data, dict):
-            custom_response_data["validation_errors"] = response.data
+            extra["validation_errors"] = response.data
 
-        return Response(custom_response_data, status=response.status_code)
+        if response.status_code == 400:
+            return Response(
+                {
+                    "error": "Neplatné údaje",
+                    "error_code": "invalid_data",
+                    "message": "Neplatné údaje",
+                    **extra,
+                },
+                status=response.status_code,
+            )
+        return Response(
+            {
+                "error": "Došlo k chybe pri spracovaní požiadavky",
+                "error_code": "request_failed",
+                "message": "Došlo k chybe pri spracovaní požiadavky",
+                **extra,
+            },
+            status=response.status_code,
+        )
 
     return response
 

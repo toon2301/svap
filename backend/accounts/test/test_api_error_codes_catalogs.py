@@ -7,7 +7,9 @@ chýb posielajú: `error_response(text, kód, …)`, `json_error_response(text, 
 `ValidationError(text, code=kód)` (DRF aj Django, text aj v `_(…)`) a `ModerationRejectedError(text, code=kód)` (výnimka
 nečitateľnej fotky; bez `code` ide o predvolený kód moderácie), ale aj slovník odpovede s kľúčmi `error` a `error_code`
 (`JsonResponse({"error": text, "error_code": kód, …})`, neočakávaná chyba servera v `swaply/middleware.py`) a obmedzenie
-počtu požiadaviek `rate_limit(message=text, error_code=kód)` (štyri obmedzenia správ v `swaply/rate_limiting.py`). Potom overí:
+počtu požiadaviek `rate_limit(message=text, error_code=kód)` (štyri obmedzenia správ v `swaply/rate_limiting.py`); obmedzenie
+bez vlastného textu a kódu dostane všeobecný `rate_limited` a vetu z konštánt `DEFAULT_RATE_LIMIT_*` toho istého súboru
+(časť 5J, K80), vlastný text bez vlastného kódu sa hlási ako chyba. Potom overí:
 
 - každý kód má preklad vo všetkých šiestich katalógoch `frontend/messages/*.json` (`apiErrors.<kód>`),
 - slovenský katalóg obsahuje presne text, ktorý posiela server (okrem textov s poradovým číslom alebo
@@ -20,7 +22,8 @@ počtu požiadaviek `rate_limit(message=text, error_code=kód)` (štyri obmedzen
   vo frontende (`googleOAuthErrors.ts`).
 
 Pri ďalšej oblasti nálezu 385 sa jej súbory pridajú do `SUBORY_OBLASTI_5` a podobne. Zo súborov, ktoré slúžia viacerým
-oblastiam (`swaply/validators.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`, `FUNKCIE_OBLASTI_4`).
+oblastiam (`swaply/validators.py`, `accounts/views/push.py`), sa berú len funkcie danej oblasti (`FUNKCIE_OBLASTI_3`,
+`FUNKCIE_OBLASTI_4`, `FUNKCIE_OBLASTI_5`).
 """
 
 import ast
@@ -86,18 +89,18 @@ SUBORY_OBLASTI_4 = (
 FUNKCIE_OBLASTI_4 = {
     "swaply/validators.py": {"validate_name", "validate_phone", "validate_url", "validate_bio"}
 }
-# Funkcie zo spoločných súborov, ktoré sa čítajú napriek `VYNECHANE_FUNKCIE` (zlúčené oblasti 3 a 4).
-FUNKCIE_OBLASTI = {
-    cesta: FUNKCIE_OBLASTI_3.get(cesta, set()) | FUNKCIE_OBLASTI_4.get(cesta, set())
-    for cesta in FUNKCIE_OBLASTI_3.keys() | FUNKCIE_OBLASTI_4.keys()
-}
 # Oblasť 5: Nástenka, správy, upozornenia, kontakt a centrálne odpovede servera. Zatiaľ neočakávaná chyba servera
 # (stav 500, nález 412), nahlasovanie fotiek a príspevkov (časť 5A, K76), príspevky, komentáre, úpravy, označenia a
 # zdieľanie na Nástenke (časť 5B, K77), obľúbení používatelia, lajk profilu, načítanie cudzieho profilu a vyhľadávanie
 # (časť 5E, K78) a skupiny v správach, pripnutie správy, konverzácia so sebou, zdieľanie ponuky a profilu v správe a štyri
-# obmedzenia počtu požiadaviek pre správy (časť 5D, K79); súbory ďalších častí nálezu 385 sa pridávajú sem. Zvyšok správ
+# obmedzenia počtu požiadaviek pre správy (časť 5D, K79), všeobecná obálka chýb a obmedzenie počtu požiadaviek (časť 5J,
+# K80), uloženie volieb upozornení (časť 5H, K80) a kontaktný formulár (časť 5G, K80); súbory ďalších častí nálezu 385 sa
+# pridávajú sem. Zvyšok správ
 # (`message_views.py`, `conversation_views.py`, `offer_share_views.py`, `profile_share_views.py`, `serializers.py`) sem
-# zatiaľ nepatrí: jeho texty bez kódu rieši časť 5J (K80) a výnimky časť K81.
+# zatiaľ nepatrí: jeho zostávajúce texty bez kódu (napríklad „Either text or image is required.“) rozhranie nahradí vetou
+# všeobecnej obálky chýb a posúdi ich kontrolný test oblasti v K81. Dôvod odmietnutia fotky v správe
+# (`messaging/api/message_image_errors.py`, časť 5D, K80) sem tiež nepatrí: jeho kódy sú v oblasti 3 pri
+# `validate_image_file` a pomocník ich len prenáša.
 SUBORY_OBLASTI_5 = (
     "swaply/middleware.py",
     "accounts/views/photo_reports.py",
@@ -118,7 +121,21 @@ SUBORY_OBLASTI_5 = (
     "swaply/rate_limiting.py",
     "messaging/api/messaging_api_errors.py",
     "messaging/api/group_views.py",
+    "accounts/views/contact.py",
+    "accounts/contact_serializers.py",
 )
+# Z `accounts/views/push.py` sa pre oblasť 5 berie len uloženie volieb upozornení (časť 5H, K80): ostatné koncové body
+# (verejný kľúč, registrácia a zrušenie odberu push) používateľovi chybu neukážu, frontend ich zapíše len do konzoly.
+FUNKCIE_OBLASTI_5 = {"accounts/views/push.py": {"push_preferences_view"}}
+# Funkcie zo spoločných súborov, ktoré sa čítajú napriek `VYNECHANE_FUNKCIE` (zlúčené oblasti 3, 4 a 5).
+FUNKCIE_OBLASTI = {
+    cesta: FUNKCIE_OBLASTI_3.get(cesta, set())
+    | FUNKCIE_OBLASTI_4.get(cesta, set())
+    | FUNKCIE_OBLASTI_5.get(cesta, set())
+    for cesta in FUNKCIE_OBLASTI_3.keys()
+    | FUNKCIE_OBLASTI_4.keys()
+    | FUNKCIE_OBLASTI_5.keys()
+}
 SUBORY_OBLASTI = (
     SUBORY_OBLASTI_1 + SUBORY_OBLASTI_2 + SUBORY_OBLASTI_3 + SUBORY_OBLASTI_4 + SUBORY_OBLASTI_5
 )
@@ -154,6 +171,9 @@ VYNECHANE_TEXTY = {
         "Neplatný 2FA kód.",
         "Vyžaduje sa 2FA kód.",
     },
+    # Kontaktný formulár: chybu poľa `captcha_token` stránka nečíta (ukáže všeobecnú vetu rozhrania), preto ostáva bez kódu
+    # (časť 5G, K80); validátor CAPTCHA má vlastný kód `captcha_required` s inou vetou (bez bodky).
+    "accounts/contact_serializers.py": {"CAPTCHA je povinná."},
 }
 # Kódy, ktoré neposiela náš kód, ale Django (`AUTH_PASSWORD_VALIDATORS`): kód -> čím sa vyvolá.
 EXTERNE_KODY = {
@@ -184,9 +204,12 @@ def _text_alebo_none(uzol):
 
 
 def _prvy_text_chyby(uzol):
-    """Text chyby z prvého argumentu `ValidationError`: reťazec alebo slovník `{pole: text}`."""
+    """Text chyby z prvého argumentu `ValidationError`: reťazec alebo slovník `{pole: text}` či `{pole: [text]}`."""
     if isinstance(uzol, ast.Dict) and len(uzol.values) == 1:
-        return _text_alebo_none(uzol.values[0])
+        hodnota = uzol.values[0]
+        if isinstance(hodnota, ast.List) and len(hodnota.elts) == 1:
+            hodnota = hodnota.elts[0]
+        return _text_alebo_none(hodnota)
     return _text_alebo_none(uzol)
 
 
@@ -197,6 +220,21 @@ def _nazov_volania(uzol):
     if isinstance(uzol.func, ast.Attribute):
         return uzol.func.attr
     return None
+
+
+def _predvolene_obmedzenie(strom):
+    """Predvolený `(kód, text)` obmedzenia počtu požiadaviek z konštánt `DEFAULT_RATE_LIMIT_*` modulu alebo `None`."""
+    hodnoty = {}
+    for uzol in strom.body:
+        if (
+            isinstance(uzol, ast.Assign)
+            and len(uzol.targets) == 1
+            and isinstance(uzol.targets[0], ast.Name)
+        ):
+            hodnoty[uzol.targets[0].id] = _text_alebo_none(uzol.value)
+    kod = hodnoty.get("DEFAULT_RATE_LIMIT_ERROR_CODE")
+    text = hodnoty.get("DEFAULT_RATE_LIMIT_MESSAGE")
+    return (kod, text) if kod and text else None
 
 
 def _funkcie(strom):
@@ -225,6 +263,7 @@ def precitaj_kody(cesta, len_funkcie=None):
     funkcie = _funkcie(strom)
     vynechane_funkcie = VYNECHANE_FUNKCIE.get(cesta, set()) if len_funkcie is None else set()
     vynechane_texty = VYNECHANE_TEXTY.get(cesta, set())
+    predvolene_obmedzenie = _predvolene_obmedzenie(strom)
     kody = {}
     bez_kodu = []
     for uzol in ast.walk(strom):
@@ -246,10 +285,25 @@ def precitaj_kody(cesta, len_funkcie=None):
             kod, text = _text_alebo_none(uzol.args[2]), _text_alebo_none(uzol.args[1])
         elif nazov == "rate_limit":
             kwargs = {k.arg: k.value for k in uzol.keywords}
+            if "error_code" not in kwargs and "message" in kwargs:
+                # Vlastná veta bez vlastného kódu: frontend by ju v iných jazykoch nahradil všeobecným prekladom.
+                bez_kodu.append(
+                    f"{cesta}:{uzol.lineno} rate_limit s message bez error_code"
+                )
+                continue
+            if "error_code" not in kwargs and predvolene_obmedzenie is None:
+                bez_kodu.append(
+                    f"{cesta}:{uzol.lineno} rate_limit bez error_code a bez konštánt DEFAULT_RATE_LIMIT_*"
+                )
+                continue
             if "error_code" not in kwargs:
-                continue  # ostatné obmedzenia počtu požiadaviek nesú len text; jeden kód pre ne rieši časť 5J (K80)
-            kod = _text_alebo_none(kwargs["error_code"])
-            text = _text_alebo_none(kwargs.get("message"))
+                kod, text = predvolene_obmedzenie
+            else:
+                kod = _text_alebo_none(kwargs["error_code"])
+                if "message" in kwargs:
+                    text = _text_alebo_none(kwargs["message"])
+                else:
+                    text = predvolene_obmedzenie[1] if predvolene_obmedzenie else None
         elif nazov == "ValidationError" and uzol.args:
             kwargs = {k.arg: k.value for k in uzol.keywords}
             if "code" not in kwargs:
@@ -330,7 +384,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         cls.kody_2, _ = vsetky_kody(SUBORY_OBLASTI_2)
         cls.kody_3, _ = vsetky_kody(SUBORY_OBLASTI_3, FUNKCIE_OBLASTI_3)
         cls.kody_4, _ = vsetky_kody(SUBORY_OBLASTI_4, FUNKCIE_OBLASTI_4)
-        cls.kody_5, _ = vsetky_kody(SUBORY_OBLASTI_5)
+        cls.kody_5, _ = vsetky_kody(SUBORY_OBLASTI_5, FUNKCIE_OBLASTI_5)
         cls.kody_google = precitaj_kody_presmerovania()
         cls.katalogy = {
             jazyk: json.loads(
@@ -340,8 +394,9 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 58 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2; kód tvoria malé
-        písmená, číslice a podčiarkovníky."""
+        """Oblasti majú 47, 42, 22, 32 a 65 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
+        `invalid_data` všeobecnej obálky chýb (oblasť 5, časť 5J), ktorý má aj oblasť 2 a 4; kód tvoria malé písmená,
+        číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
         self.assertEqual(len(self.kody_2), 42)
         self.assertEqual(len(self.kody_3), 22)
@@ -411,11 +466,25 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "messaging_self_conversation",
                 "messaging_shared_offer_unavailable",
                 "messaging_shared_profile_unavailable",
+                # Časť 5J (K80, R112): všeobecná obálka chýb DRF (`custom_exception_handler`): `invalid_data` pri 400
+                # (ten istý kód a text ako pri prihlásení a profile) a `request_failed` pri ostatných stavoch;
+                # `rate_limited` je všeobecný kód odpovede 429 pre obmedzenia bez vlastného kódu, `search_rate_limited`
+                # kód vyhľadávania, ktoré si drží doterajšiu vetu (na stránke vyhľadávania sa ukazuje).
+                "invalid_data",
+                "request_failed",
+                "rate_limited",
+                "search_rate_limited",
+                # Časť 5G (K80): kontaktný formulár (správa povinná, správa príliš dlhá, odoslanie e-mailu zlyhalo).
+                "contact_message_required",
+                "contact_message_too_long",
+                "contact_send_failed",
             },
         )
-        self.assertEqual(
-            set(self.kody_5) & (set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)), set()
+        # Oblasť 5 sa s ostatnými prekrýva len v kóde `invalid_data` (text „Neplatné údaje“ je rovnaký).
+        ostatne_oblasti = (
+            set(self.kody_1) | set(self.kody_2) | set(self.kody_3) | set(self.kody_4)
         )
+        self.assertEqual(set(self.kody_5) & ostatne_oblasti, {"invalid_data"})
         self.assertEqual(set(self.kody_1) & set(self.kody_2), set())
         self.assertEqual(set(self.kody_3) & (set(self.kody_1) | set(self.kody_2)), set())
         # Profil používa obálku chýb `invalid_data` z prihlásenia a kódy odkazov z `normalize_url` (oblasť 2).

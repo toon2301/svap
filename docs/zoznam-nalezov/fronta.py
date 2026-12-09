@@ -143,34 +143,71 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='385', davka='K80 až K81',
+    dict(n='385', davka='K81',
          co='Chybové hlášky zo servera, 5. oblasť (zvyšok backendu) po častiach 5A až 5N podľa `karty/K75_podklady_oblast5.md`. '
             'HOTOVÉ: 5A v K76 (nahlasovanie fotiek a príspevkov, 7 kódov), nálezy 411 a 412 v K76 a 5B v K77 (Nástenka: príspevky, '
             'komentáre, úpravy, označenia a zdieľanie, 26 kódov `feed_*`; zlúčené PR #361, ručný test kroku 26 prešiel 8. 12. 2026) a 5E v K78 '
             '(obľúbené, lajk profilu, načítanie cudzieho profilu a vyhľadávanie, 6 kódov; zlúčené PR #362, ručný test kroku 27 prešiel 8. 12. 2026) a 5D v K79 '
             '(správy: chyby skupín, pripnutie správy, konverzácia so sebou, zdieľanie a štyri vety 429 správ, 18 kódov '
-            '`messaging_*`; vetva K79 čaká na zlúčenie a ručný test kroku 28). ZOSTÁVA: '
-            'K80 = 5J, 5G a 5H, K81 = výnimky pre '
-            'časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K), kontrolný test `SUBORY_OBLASTI_5`, 5L (R99), 5M (R12) a '
-            'zatvorenie nálezu. Rovnaký postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
+            '`messaging_*`; zlúčené PR #363, ručný test kroku 28 prešiel 8. 12. 2026) a 5J, 5G, 5H a zvyšok 5D v K80 (obálka '
+            'chýb servera `request_failed` a `invalid_data`, jeden kód 429 `rate_limited` a `search_rate_limited`, kontaktný '
+            'formulár: 3 kódy `contact_*`, uloženie volieb upozornení a dôvody odmietnutia fotky v správach; schválená '
+            '8. 12. 2026, R112; vetva K80 čaká na zlúčenie a ručný test, krok 29). ZOSTÁVA: '
+            'K81 = výnimky pre '
+            'časti, ktoré používateľ nikdy neuvidí (5C, 5F, 5I, 5K, zvyšok 5E, zvyšok 5G a 5H), kontrolný test `SUBORY_OBLASTI_5`, preskúmanie 5N, '
+            '5L (R99), 5M (R12) a zatvorenie nálezu. Rovnaký postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
             '`error_field_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
             'šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do `SUBORY_OBLASTI_5` v '
-            '`test_api_error_codes_catalogs.py` (po K79 sú v ňom `swaply/middleware.py`, `photo_reports.py`, `feed_reports.py`, '
+            '`test_api_error_codes_catalogs.py` (po K80 sú v ňom `swaply/middleware.py`, `photo_reports.py`, `feed_reports.py`, '
             'súbory Nástenky: `feed_api_errors.py`, `feed_posts.py`, `feed_comments.py`, `feed_edits.py`, '
             '`feed_interaction_helpers.py` a `feed_tags.py`, a súbory 5E: `favorites.py`, `profile_likes.py`, `public_profiles.py`, '
             '`search_api_errors.py`, `search.py`, `search_global.py` a `dashboard_views/search.py`, a súbory 5D: '
-            '`swaply/rate_limiting.py`, `messaging_api_errors.py` a `group_views.py`).',
+            '`swaply/rate_limiting.py`, `messaging_api_errors.py` a `group_views.py`, a súbory 5G: `contact.py` a '
+            '`contact_serializers.py`; z `push.py` len funkcia `push_preferences_view`).',
          preco='JASNÉ (5. oblasť je zmapovaná v K75 bez zmeny kódu: `karty/K75_podklady_oblast5.md` má pri každej časti súbory, '
                'frontendové čítače, dosiahnuteľnosť, návrh kódov, testy a pasce; stav častí je v poznámke nálezu medzi `STAV 5. '
                'OBLASTI` a `KONIEC STAVU 5. OBLASTI`, postup K76 je v `karty/K76_oprava_412_411_410_a_5A.md` a postup K77 s '
                'overením a ručným krokom 26 v `karty/K77_chyby_nastenky_5B.md` a postup K78 s overením a ručným krokom 27 v '
                '`karty/K78_obluby_lajky_vyhladavanie_5E.md` a postup K79 s overením a ručným krokom 28 v '
-               '`karty/K79_spravy_5D.md`. Postup schválil majiteľ '
+               '`karty/K79_spravy_5D.md` a postup K80 s overením a ručným krokom 29 v '
+               '`karty/K80_obalka_kontakt_fotky_5J_5G_5H.md`. Postup schválil majiteľ '
                'R96, platí pre všetky oblasti; 1. až 4. oblasť sú zlúčené (4. oblasť aj s opravami z ručných testov, K73 a K74). Veľká '
                'práca (L), po častiach, každá s vlastnou dávkou. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93): '
                'výnimka z pravidla 500 riadkov pre správy (5D) je zodpovedaná (R111, možnosť A: minimálna úprava `messagingApi.ts` a '
                '`conversation_views.py`), ostáva chyby fotky profilu (5L, R99 (1) a (2)), R12 (5M) a zatvorenie '
                'nálezu.)'),
+    dict(n='417', davka='pred 419',
+         co='Stránka písania novému používateľovi (`/dashboard/messages?targetUserId=…`) volá „otvoriť konverzáciu“ pri jednej '
+            'návšteve viackrát, lebo účinok v `DraftConversationDetail.tsx` (r. 74 až 115) závisí od `t`, ktoré dostane novú '
+            'identitu pri každej zmene jazyka. Oprava: účinok nemá závisieť od `t` (texty chýb sa vezmú v `catch` z poslednej '
+            'hodnoty, napríklad cez `useRef`), takže sa spustí len pri zmene `targetUserId`; test; vzhľad sa nemení. Poradie určil '
+            'majiteľ (R113): ide pred nález 419. Zatiaľ sa neopravuje.',
+         preco='NEJASNÉ (súbor `DraftConversationDetail.tsx` má dnes 527 riadkov, nad pravidlom 500: pred opravou treba výnimku '
+               'majiteľa alebo iný spôsob, R93: opýtať sa, keď príde rad; zistené 9. 12. 2026 pri plánovaní). Inak je oprava malá a '
+               'nemení vzhľad (PO, nízky dopad, S). Zaradené na pokyn majiteľa (R113): musí byť pred nálezom 419, lebo po oprave '
+               'obmedzovača by dvojité volania z tohto nálezu častejšie viedli k 15-minútovému zablokovaniu otvárania konverzácií.'),
+    dict(n='419', davka='po 417',
+         co='Obmedzovač počtu požiadaviek ignoruje `block_minutes`, ak je väčšie než okno (7 zo 17 obmedzení; pri prihlásení '
+            'sa adresa po prekročení pustí po 61 sekundách namiesto po 5 minútach). Oprava A (rozhodnutie majiteľa R113): '
+            '`RateLimiter.is_allowed` pri prvom odmietnutom pokuse uloží čas konca blokovania `blocked_until` a do jeho '
+            'uplynutia odmietne každý pokus; `get_reset_time` vráti koniec blokovania. Odkedy sa koniec počíta, majiteľ '
+            'výslovne neurčil (v jeho správe stálo „po prekročení uložil čas konca blokovania“ aj „Oprava obmedzovača mení '
+            'správanie 7 obmedzení“): pred opravou sa opýtať (R93) na dve možnosti: (1) od prvého pokusu v okne '
+            '(`first_attempt` + väčšie z `window_minutes` a `block_minutes`; mení 7 obmedzení, 10 s rovnakým oknom a '
+            'blokovaním ostáva ako dnes; odporúčanie agenta) alebo (2) od prvého odmietnutého pokusu (+ `block_minutes`; po '
+            'prekročení vždy `block_minutes`, ale mení sa všetkých 17 obmedzení vrátane všeobecného API a vyhľadávania). Testy '
+            's posúvaným časom: posúvať obe hodiny (obmedzovača aj cache), hranice skúšať s odstupom 1 s, nie v presnom '
+            'okamihu konca, každú kontrolu v samostatnom behu; 11. pokus zablokovaný; pokus po konci okna, ale pred koncom '
+            'zablokovania stále zablokovaný; pokus po konci zablokovania pustený; presne `max_attempts` pokusov a potom pauza '
+            'dlhšia než okno (pustený ako dnes); obmedzenie s rovnakým oknom a blokovaním (prekročenie v minúte 20 z 60: '
+            'pustený po minúte 60 pri možnosti (1), po minúte 80 pri (2)); po oprave upraviť vety o trvaní zablokovania v '
+            'manuáli (kroky 28 a 29) a v popise vetvy uviesť „Dopad na E2E“ pre Codexa (špecifikácie s mnohými prihláseniami z '
+            'jednej adresy). Zatiaľ sa neopravuje.',
+         preco='NEJASNÉ (majiteľ 9. 12. 2026 vybral možnosť A a poradie až po nálezu 417, R113; odkedy sa koniec zablokovania '
+               'počíta, výslovne neurčil: pred opravou sa opýtať, R93, dve možnosti s odporúčaním sú v `co` a v poznámke '
+               'nálezu; PRED, dopad vysoký, S; zmena mení správanie aspoň 7 dotknutých obmedzení, pri možnosti (2) všetkých '
+               '17).',
+         po=['417']),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',

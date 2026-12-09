@@ -41,10 +41,10 @@ const KODY_OBLASTI_3 = [
 ];
 
 describe('katalógy chybových kódov apiErrors: nahrávanie fotiek (3. oblasť)', () => {
-  it('oblasť má 22 kódov a katalóg spolu 209 kľúčov (oblasti 1 až 4, chyby prihlásenia cez Google, neočakávaná chyba servera, nahlasovanie fotiek a príspevkov, Nástenka, obľúbení používatelia, lajk profilu, vyhľadávanie a správy)', () => {
+  it('oblasť má 22 kódov a katalóg spolu 215 kľúčov (oblasti 1 až 4, chyby prihlásenia cez Google, neočakávaná chyba servera, nahlasovanie fotiek a príspevkov, Nástenka, obľúbení používatelia, lajk profilu, vyhľadávanie, správy, všeobecná chyba požiadavky, obmedzenie počtu požiadaviek a kontaktný formulár)', () => {
     expect(KODY_OBLASTI_3).toHaveLength(22);
     expect(new Set(KODY_OBLASTI_3).size).toBe(22);
-    expect(Object.keys(sk.apiErrors)).toHaveLength(209);
+    expect(Object.keys(sk.apiErrors)).toHaveLength(215);
   });
 
   it.each(Object.keys(KATALOGY))('jazyk %s má preklad každého kódu 3. oblasti', (jazyk) => {

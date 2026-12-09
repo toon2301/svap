@@ -153,4 +153,74 @@ DECISIONS_ZAZNAMY = [
                 'rozsahu (časť 5D nálezu 385, bez zmeny vzhľadu, nález 385 sa nezatvára); pôvodná výnimka sa pri nahradení všeobecnou '
                 'hláškou naďalej zaznamenáva do serverových logov.',
          datum='8. 12. 2026'),
+    dict(id='R112', tema='K80: rozsah dávky, všeobecné chyby 404, 403 a 405 a postrehy z K79 (nález 385, časti 5J, 5G, 5H a zvyšok 5D)',
+         otazka='Otázky z návrhu K80 (agent, 8. 12. 2026). Otázka 1 (rozsah): (A) všetky štyri časti v K80 (5J spoločné chyby servera, '
+                '5G kontaktný formulár, 5H upozornenia, zvyšok 5D dôvody odmietnutia fotky v správach); (B) K80 len 5J a 5H, 5G a fotky '
+                'do ďalšej dávky (zatvorenie nálezu 385 by sa posunulo na K82). Otázka 2 (všeobecné chyby 404, 403 a 405): (A) ostane '
+                'slovenská všeobecná veta „Došlo k chybe pri spracovaní požiadavky“, len preložená do ostatných jazykov, bez zmeny '
+                'slovenčiny; (B) konkrétnejšie vety, napríklad „Položka už neexistuje.“ pre 404 a „Nemáte oprávnenie.“ pre 403 (dva '
+                'nové kódy a zmena viditeľného textu, R49). Otázka 3 (dva postrehy z K79, ktoré nie sú v zozname): zavádzajúca trvalá '
+                'veta „Používateľovi momentálne nie je možné napísať.“ pri každom zlyhaní otvorenia konverzácie (vzhľad R49) a '
+                'opakované volanie „otvoriť konverzáciu“ pri jednej návšteve: (A) zapísať ako nálezy pri zápise schválenia, oprava mimo '
+                'K80; (B) nezapisovať.',
+         odporucanie='Možnosť A pri všetkých troch otázkach. 1: časti 5J, 5G, 5H a 5D opravujú ten istý druh chyby (text chyby servera bez '
+                    'kódu ostáva v iných jazykoch po slovensky), spoločné pomocníky a testy sa použijú raz a rozdelenie by posunulo '
+                    'zatvorenie nálezu 385. 2: Nová slovenčina by menila viditeľný text bez schváleného vzhľadu (R49) a všeobecná veta je '
+                    'záloha pre chyby, ktoré používateľ pri bežnom použití nevidí. 3: Oba postrehy sú v kóde dokázané (súbor a riadok), no '
+                    'menia vzhľad alebo správanie mimo nálezu 385, preto patria do vlastných nálezov.',
+         kedy='Pred začiatkom práce na K80 (rozsah dávky a oprava spoločnej obálky chýb servera, časť 5J nálezu 385).',
+         odpoved='Majiteľ 8. 12. 2026: „Schvaľujem plán K80, pri všetkých troch otázkach vyberám A. Možný únik e-mailovej adresy do '
+                'logov zapíš ako samostatný nález. Nové nálezy zatiaľ neopravuj. Pracuj dôkladne, bezpečne a efektívne. Po úspešných '
+                'testoch a kontrolách odošli zmeny na vetvu K80.“ Teda: (1) K80 sú všetky štyri časti (5J spoločné chyby servera, 5G '
+                'kontaktný formulár, 5H upozornenia, zvyšok 5D dôvody odmietnutia fotky v správach), vzhľad sa nemení a nález 385 sa '
+                'nezatvára; (2) všeobecné chyby 404, 403 a 405 si ponechajú slovenskú všeobecnú vetu, doplní sa len jej preklad do '
+                'ostatných jazykov, bez nových viet; (3) dva postrehy z K79 sú nálezy 416 (trvalá veta po zlyhaní otvorenia '
+                'konverzácie, vzhľad R49) a 417 (opakované otvorenie konverzácie), oprava mimo K80; (4) možný únik e-mailovej adresy do '
+                'logov je samostatný nález 418; (5) nové nálezy sa len zapisujú a nikde sa neopravujú, kým majiteľ nerozhodne; (6) po '
+                'úspešných testoch a kontrolách sa zmeny odošlú na vetvu K80 (PR otvára majiteľ).',
+         datum='8. 12. 2026'),
+    dict(id='R113', tema='Nález 419: oprava obmedzovača počtu požiadaviek (blokovanie dlhšie než okno) a jej poradie po nálezu 417',
+         otazka='Otázka z kontroly PR #364 (agent, K80, 9. 12. 2026), nález 419: `RateLimiter` ignoruje `block_minutes`, ak je väčšie '
+                'než `window_minutes` (7 zo 17 obmedzení); pri prihlásení sa adresa po prekročení pustí po 61 sekundách namiesto po 5 '
+                'minútach. Možnosti: (A) opraviť `RateLimiter`: po prekročení uložiť čas konca blokovania a do jeho uplynutia odmietať '
+                'každý pokus; blokovania sa skutočne predĺžia (prihlásenie 1 → 5 minút, registrácia 15 → 30, overenie e-mailu 15 → 60, '
+                'kontrola e-mailu 10 → 30, správy 5 → 10 až 15), čo pocítia aj poctiví používatelia za spoločnou adresou; (B) nastaviť '
+                '`block_minutes` rovné `window_minutes` v 7 obmedzeniach (správanie sa nezmení, ochrana prihlásenia ostane na asi 590 '
+                'pokusoch za hodinu na adresu); (C) nechať a len opraviť manuál (v K80 už urobené).',
+         odporucanie='Možnosť A, s testom s posúvaným časom (11. pokus zablokovaný, pokus po konci okna stále zablokovaný, '
+                    'pokus po konci zablokovania pustený; podrobnosti nižšie) a až po oprave nálezu 417, ktorý zbytočne míňa '
+                    'limit otvárania konverzácií (po oprave A by zablokovanie trvalo 15 minút namiesto 5). Zmena mení '
+                    'správanie pre všetkých používateľov a E2E (Codex skontroluje špecifikácie s mnohými prihláseniami z '
+                    'jednej adresy); vety o trvaní zablokovania v manuáli (kroky 28 a 29) treba po oprave upraviť. OTVORENÁ '
+                    'PODROBNOSŤ (agent, 9. 12. 2026; 5., 6. a 7. pripomienka CodeRabbitu k PR #364): správa, ktorú majiteľ '
+                    'čítal, hovorila „po prekročení uložil čas konca blokovania a do neho odmietal každý pokus“, „Blokovania '
+                    'sa skutočne predĺžia (prihlásenie 1 → 5 min a podobne)“ a „Oprava obmedzovača mení správanie 7 '
+                    'obmedzení“. Vzorec konca blokovania ani kritérium „obmedzenie s `block_minutes` rovným oknu sa správa ako '
+                    'doteraz“ v nej neboli: doplnil som ich pri zápise do zoznamu a navzájom si protirečia. Majiteľ teda '
+                    'výslovne neurčil, odkedy sa koniec zablokovania počíta. Možnosti: (1) od prvého pokusu v okne: '
+                    '`blocked_until` = `first_attempt` + väčšie z `window_minutes` a `block_minutes`, uložený pri prvom '
+                    'odmietnutom pokuse; mení sa 7 obmedzení (ako stálo v správe), 10 s rovnakým oknom a blokovaním ostáva ako '
+                    'dnes (kontakt, 5 pokusov za 60 minút: prekročenie v minúte 20 sa skončí v minúte 60); zablokovanie po '
+                    'prekročení je o 0 až `window_minutes` kratšie než `block_minutes` (prihlásenie 4 až 5 minút); (2) od '
+                    'prekročenia: `blocked_until` = čas prvého odmietnutého pokusu + `block_minutes`; zablokovanie po '
+                    'prekročení trvá vždy `block_minutes` (prihlásenie presne 5 minút), ale mení sa všetkých 17 obmedzení: 10 '
+                    's rovnakým oknom a blokovaním sa predĺži o 0 až `window_minutes` (kontakt: prekročenie v minúte 20 sa '
+                    'skončí v minúte 80; ďalej všeobecné obmedzenie API 1000 za hodinu, vyhľadávanie 300 za hodinu, obnovenie '
+                    'hesla a zmazanie účtu) a veta o kontaktnom formulári v manuáli „najviac hodinu od prvého odoslania“ '
+                    'prestane platiť. Odporúčanie agenta: (1), lebo zodpovedá správe („mení správanie 7 obmedzení“) a nemení '
+                    'všeobecné obmedzenia, ktoré dopadnú na všetkých používateľov; rozhodne majiteľ a až potom sa mení kód '
+                    'nálezu 419 (R93: opýtať sa, keď príde rad). Testy opravy majú posúvať obe hodiny (obmedzovača aj cache) a '
+                    'hranicu skúšať s odstupom 1 s, nie v presnom okamihu konca (podrobnosti v poznámke nálezu 419).',
+         kedy='Pred opravou nálezu 419 (obmedzovač počtu požiadaviek); otázka položená v správe po kontrole PR #364 vo vetve K80 (9. '
+              '12. 2026), odpoveď prišla v ten istý deň.',
+         odpoved='Majiteľ 9. 12. 2026: „Vyberám A. Opravu naplánuj až po náleze 417. Zatiaľ nič neopravuj a pokračuj podľa pôvodného '
+                'plánu.“ Teda: (1) nález 419 sa opraví možnosťou A (`RateLimiter` si zapamätá čas konca blokovania); dĺžky blokovania '
+                'ostávajú podľa nastavení v kóde a ak by niektorá vzbudila pochybnosť (napríklad 5 minút pri prihlásení pre spoločné '
+                'adresy), agent sa opýta pri oprave (R93); (2) oprava 419 je naplánovaná až po oprave nálezu 417: vo fronte je 417 skôr '
+                'a 419 má závislosť `po` 417; (3) zatiaľ sa nič neopravuje: nálezy 416 až 419 ostávajú neopravené (R112 platí) a K80 sa '
+                'nemení; (4) pôvodný plán pokračuje: majiteľ zlúči PR #364 a urobí ručný test kroku 29, potom K81; (5) odpoveď '
+                'neurčuje, odkedy sa koniec zablokovania počíta (od prvého pokusu v okne alebo od prekročenia), ani či sa majú '
+                'zmeniť obmedzenia s rovnakým oknom a blokovaním; to ostáva otvorené (OTVORENÁ PODROBNOSŤ v odporúčaní) a '
+                'agent sa naň opýta pri oprave nálezu 419 (R93).',
+         datum='9. 12. 2026'),
 ]
