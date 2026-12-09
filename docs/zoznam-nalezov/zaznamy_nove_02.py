@@ -224,4 +224,26 @@ NEW_ITEMS_ZAZNAMY = [
               'majiteľa. Zatiaľ sa neopravuje (pokyn majiteľa 9. 12. 2026, R114, otázka 4); do fronty nezaradené. Neoverené: '
               'dynamický import podľa názvu skladaného za behu (v kóde som žiadny nenašiel). Odhad: nízky · S.',
          dec=None, src='mapovanie K81 (agent, 9. 12. 2026); zápis podľa pokynu majiteľa 9. 12. 2026 (R114, otázka 4)'),
+    dict(n=421, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
+         kratko='fotka profilu s názvom súboru dlhším ako 100 znakov sa odmietne vetou DRF bez prekladu, rovnaká fotka v správe prejde',
+         what='Zistené pri skúške predvolených kódov DRF pri fotke (K81, agent, 9. 12. 2026; skúška proti skutočnému backendu s '
+              'vymyslenými súbormi, nie s údajmi používateľov). Pole `avatar` v `UserProfileSerializer` preberá `max_length=100` z '
+              'poľa modelu `User.avatar` (predvolená dĺžka `ImageField`), takže DRF odmietne súbor, ktorého NÁZOV má viac ako 100 '
+              'znakov: názov s 100 znakmi prešiel (200), s 101 a s 300 znakmi dostal 400 s kódom `max_length` v `error_codes.avatar`. '
+              'Server pritom pôvodný názov súboru nepoužíva: `avatar_upload_to` (`accounts/avatar_images.py`) ukladá fotku pod '
+              '`avatars/<uuid>.<prípona>`. Tá istá fotka v správe prejde, lebo pole `image` v serializéroch správ nemá limit (názov s '
+              '300 znakmi: 201). Používateľ vidí slovenskú vetu DRF o dĺžke názvu súboru (aj v inom jazyku rozhrania), lebo kód '
+              '`max_length` nemá v katalógoch `apiErrors` preklad a K81 ho zámerne nemapuje: pre dlhý názov nie je existujúci text a '
+              'K81 podľa R114 nepridáva nové texty ani preklady. Dosiahnuteľné bežným používateľom: stiahnutá fotka s dlhým popisom v '
+              'názve (nad 100 znakov); pravdepodobnosť je nízka, no ide o platnú fotku odmietnutú pre technický limit, ktorý nemá '
+              'zmysel.',
+         note='JASNÉ, okrem rozhodnutia majiteľa (R93: spýtať sa pri oprave, nie vopred). Možnosti: (A, odporúčané) názov súboru '
+              'neobmedzovať: pole `avatar` v serializéri bez `max_length` alebo skrátenie názvu pred kontrolou; zmena je len na '
+              'backende, nový text ani preklad nepribudne, no mení sa správanie (fotky, ktoré sa dnes odmietnu, sa prijmú); (B) '
+              'odmietnutie ponechať a pridať preložený text „Názov súboru je príliš dlhý“ (nový kľúč v šiestich katalógoch, preklad '
+              'čaká na rodených hovorcov, nález 176); (C) nič nemeniť. Vzhľad sa nemení. Súvisí s nálezom 385, časť 5N (K81 premieňa '
+              'len `invalid_image`, `empty` a `invalid_extension`). Pripnutý test '
+              '`test_dlhy_nazov_suboru_ma_stale_predvoleny_kod_max_length` v `backend/tests/test_api_error_codes_image_defaults.py` a '
+              '`test_dlhy_nazov_suboru_sa_v_sprave_prijme` sa pri oprave upravia.',
+         dec=None, src='skúška K81 (agent, 9. 12. 2026); zapísané ako nález mimo rozsahu K81 (R114: tri kódy, bez nových textov)'),
 ]
