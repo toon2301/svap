@@ -15,7 +15,9 @@ Každé také miesto musí byť zapísané vo `vynimky_chybovych_kodov.py` s pre
 nevidí (alebo s rozhodnutím majiteľa). Nové miesto bez zápisu, zmenený počet aj zaniknutá výnimka sú chyba testu. Dôkazy
 výnimiek (pevné vety rozhrania, adresy, ktoré frontend nevolá) sa overujú pri každom behu.
 
-Čo test nevidí: odpovede zložené z premennej (`Response(payload)`), texty z iných zdrojov a úspešné odpovede s
+Čo test nevidí: odpovede zložené z premennej (`Response(payload)`, `Response(data=payload)`), HTTP stav zadaný pozične
+(`Response({"message": "Text."}, 400)`: stav sa číta len z `status=`, takže text bez kľúča `error` by sa nepoznal ako
+chyba; v produkčnom backende také volanie nie je, overené vyhľadaním v K81), texty z iných zdrojov a úspešné odpovede s
 `message` (nie sú chyby; frontend text úspechu nečíta, overené vyhľadaním v K81).
 """
 
@@ -185,9 +187,11 @@ def _druh_miesta(volanie, konstanty):
         if "message" in kwargs and "error_code" not in kwargs:
             return "rate_limit"
     elif nazov in {"Response", "JsonResponse"}:
-        if not volanie.args or not isinstance(volanie.args[0], ast.Dict):
+        # Telo odpovede je prvý pozičný argument alebo `data=` (v Djangu aj v DRF ide o ten istý argument).
+        telo = volanie.args[0] if volanie.args else kwargs.get("data")
+        if not isinstance(telo, ast.Dict):
             return None
-        kluce = _kluce_slovnika(volanie.args[0], konstanty)
+        kluce = _kluce_slovnika(telo, konstanty)
         if kluce & KLUCE_KODU:
             return None
         stav = _stav_odpovede(volanie)
@@ -411,6 +415,34 @@ class DetektorMiestBezKoduTests(SimpleTestCase):
         ):
             with self.subTest(slovnik=slovnik):
                 zdroj = f'KLUC = "error_code"\n\n\ndef f(text, kod, extra):\n    return Response({slovnik})\n'
+                self.assertEqual([], self._miesta(zdroj))
+
+    def test_telo_odpovede_v_argumente_data_sa_posudi_rovnako_ako_pozicne(self):
+        """Slovník odovzdaný ako `data=` je telo odpovede rovnako ako prvý pozičný argument (Django aj DRF)."""
+        for volanie, druh in (
+            ('Response(data={"error": "Text."}, status=400)', "Response s error"),
+            (
+                'JsonResponse(data={"error": "Text."}, status=400)',
+                "JsonResponse s error",
+            ),
+            (
+                'JsonResponse(data={"message": "Text."}, status=500)',
+                "JsonResponse s textom a stavom 500",
+            ),
+        ):
+            with self.subTest(volanie=volanie):
+                zdroj = f"def f():\n    return {volanie}\n"
+                self.assertEqual([("f", druh)], self._miesta(zdroj))
+        for volanie in (
+            'Response(data={"error": "Text.", "error_code": "kod"}, status=400)',
+            'JsonResponse(data={"error": "Text.", "code": "kod"})',
+            'Response(data={"message": "Text."}, status=200)',
+            "Response(data=payload, status=400)",
+            "JsonResponse(data=payload)",
+            "Response(status=204)",
+        ):
+            with self.subTest(volanie=volanie):
+                zdroj = f"def f(payload):\n    return {volanie}\n"
                 self.assertEqual([], self._miesta(zdroj))
 
     def test_message_a_detail_sa_nahlasia_len_pri_chybovom_stave(self):
