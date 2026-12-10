@@ -289,6 +289,7 @@ class OdmietnutaFotkaSpravyTests(APITestCase):
             errors = {"image": [ErrorDetail("Nepoznaná chyba.", code="no_name")]}
 
             def is_valid(self):
+                """Dvojník vždy odmietne validáciu, aby `message_image_rejection` dostalo chybu s neznámym kódom."""
                 return False
 
         with self.assertRaises(ValidationError) as kontext:

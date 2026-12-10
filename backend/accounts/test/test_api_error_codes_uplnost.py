@@ -153,6 +153,7 @@ def _kvalifikovane_funkcie(strom):
     funkcie = []
 
     def prejdi(uzol, predpona):
+        """Prejde potomkov `uzol` do hĺbky a zapíše každú funkciu s názvom aj po triedach a vonkajších funkciách."""
         for dieta in ast.iter_child_nodes(uzol):
             if isinstance(dieta, ast.ClassDef):
                 prejdi(dieta, predpona + [dieta.name])
@@ -366,6 +367,7 @@ class DetektorMiestBezKoduTests(SimpleTestCase):
 
     @staticmethod
     def _miesta(zdroj):
+        """Dvojice `(funkcia, druh)` miest bez kódu v zdrojovom texte; číslo riadka sa pri porovnaní vynecháva."""
         return [(funkcia, druh) for funkcia, _riadok, druh in miesta_bez_kodu(zdroj)]
 
     def test_validation_error_bez_kodu_sa_nahlasi(self):
