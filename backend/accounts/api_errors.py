@@ -15,7 +15,9 @@ v katalógoch `frontend/messages`):
   Text zo servera má hodnoty už dosadené, takže bez prekladu alebo bez parametrov ostáva text zo servera,
 - `error_field_params` pri chybách polí: to isté pre text chyby poľa, `{"avatar": [{"max_mb": 5}]}`; hodnoty sú v rovnakom
   poradí ako `error_codes` pri danom poli (`null` pri chybe bez parametrov). Kľúč je v odpovedi len vtedy, keď aspoň
-  jedna chyba parametre má (`validation_envelope_response`).
+  jedna chyba parametre má (`validation_envelope_response`),
+- predvolené chyby DRF pri poli s fotkou (súbor nie je obrázok, prázdny súbor, neznáma prípona) sa pri profile a správach
+  premenia na kódy fotiek, ktoré katalógy už majú (`map_drf_image_errors`).
 
 Pole `code` sa nepoužíva: spracovateľ výnimiek (`swaply/middleware.py`) pod ním posiela triedu HTTP
 chyby (napr. `VALIDATION_ERROR`). Výnimkou sú staršie odpovede, ktoré ho nesú už dnes (ponuky a portfólio): tie ostávajú
@@ -28,6 +30,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from django.http import JsonResponse
+from rest_framework.exceptions import ErrorDetail
 from rest_framework.response import Response
 from rest_framework.status import HTTP_400_BAD_REQUEST
 
@@ -153,6 +156,55 @@ def field_error_params_of(errors):
         params = [_image_error_params(getattr(item, "code", None)) for item in items]
         if any(params):
             result[field] = params
+    return result
+
+
+# Predvolené chyby poľa s fotkou od DRF a Djanga (nález 385, časť 5N, K81, R114): ich kódy katalóg `apiErrors` nepozná, takže
+# v inom jazyku než slovenčina by ostal slovenský text zo servera. Premenia sa na kódy, ktoré fotky v katalógoch už majú
+# (rovnaké vety, aké pošle `validate_image_file`), aby nepribudli nové texty ani preklady. Ostatné kódy poľa (`max_length`
+# pri dlhom názve súboru avatara, `invalid`, `no_name`, `required`) ostávajú bez zmeny.
+DRF_IMAGE_ERROR_CODES = {
+    # súbor nie je obrázok (text, PDF, SVG) alebo je poškodený
+    "invalid_image": "image_invalid_content",
+    # prázdny súbor (0 bajtov): nie je platný obrázok
+    "empty": "image_invalid_content",
+    # obrázok s príponou, ktorú nepozná Pillow, alebo súbor bez prípony
+    "invalid_extension": "image_type_not_allowed",
+}
+
+IMAGE_INVALID_CONTENT_TEXT = (
+    "Súbor nie je platný obrázok (neznámy alebo poškodený formát)."
+)
+
+
+def _app_image_error(item):
+    """Chyba poľa s fotkou: predvolený kód DRF sa nahradí kódom a slovenskou vetou fotiek aplikácie, iná chyba ostane."""
+    code = DRF_IMAGE_ERROR_CODES.get(getattr(item, "code", None))
+    if code is None:
+        return item
+    if code == "image_type_not_allowed":
+        allowed = _image_error_params(code)["allowed"]
+        text = f"Neplatný typ súboru. Povolené sú: {allowed}."
+    else:
+        text = IMAGE_INVALID_CONTENT_TEXT
+    return ErrorDetail(text, code=code)
+
+
+def map_drf_image_errors(errors, fields):
+    """Chyby serializéra, v ktorých sú predvolené chyby DRF polí `fields` s fotkou premenené na kódy fotiek aplikácie.
+
+    Mení sa len zoznam chýb pomenovaných polí zo `DRF_IMAGE_ERROR_CODES`: ich text je veta z katalógu (pri prípone s
+    povolenými príponami zo spoločných nastavení) a kód ten, ktorý frontend vie preložiť. Ostatné polia a chyby ostávajú
+    bez zmeny, vstup sa nemení a pri vstupe, ktorý nie je slovník, je výsledok ten istý vstup. Pole sa vyberá podľa názvu,
+    lebo kód `empty` posiela DRF aj pri iných poliach (napr. zoznam), kde by premena nedávala zmysel.
+    """
+    if not isinstance(errors, Mapping):
+        return errors
+    result = dict(errors)
+    for field in fields:
+        items = result.get(field)
+        if isinstance(items, (list, tuple)):
+            result[field] = [_app_image_error(item) for item in items]
     return result
 
 

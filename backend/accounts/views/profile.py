@@ -18,7 +18,7 @@ from swaply.empty_upload import (
     is_empty_multipart_request,
 )
 
-from ..api_errors import validation_envelope_response
+from ..api_errors import map_drf_image_errors, validation_envelope_response
 from ..authentication import invalidate_user_auth_cache
 from ..serializers import UserProfileSerializer
 
@@ -123,8 +123,12 @@ def update_profile_view(request):
             status=status.HTTP_200_OK,
         )
 
+    # Predvolené chyby DRF pri fotke (súbor nie je obrázok, prázdny súbor, neznáma prípona) idú s kódmi fotiek (K81).
     return validation_envelope_response(
-        "Neplatné údaje", "invalid_data", serializer.errors, status.HTTP_400_BAD_REQUEST
+        "Neplatné údaje",
+        "invalid_data",
+        map_drf_image_errors(serializer.errors, ("avatar",)),
+        status.HTTP_400_BAD_REQUEST,
     )
 
 

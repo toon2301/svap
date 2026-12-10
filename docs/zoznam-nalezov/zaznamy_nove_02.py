@@ -200,4 +200,50 @@ NEW_ITEMS_ZAZNAMY = [
               'pri rovnakých hodnotách prekročenie neskoro v okne (v minúte 20 z 60: pustený po minúte 60 pri možnosti (1), po '
               'minúte 80 pri možnosti (2)).',
          dec='ROZHODNUTIE R113', src='overenie 4. pripomienky CodeRabbitu k PR #364 (agent, K80, 9. 12. 2026), skúška skutočného pohľadu `login_view` s posúvaným časom'),
+    dict(n=420, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='nepoužívané súbory frontendu čítajú text chyby zo servera bez prekladu (`useDashboardSearch.ts`, '
+                '`ProfileEditForm.tsx`, hooky `useApi`)',
+         what='Zistené pri mapovaní 5. oblasti nálezu 385 (K81, agent, 9. 12. 2026). Sken frontendu (parser v kópii mimo repozitára: '
+              'súbory `.ts` a `.tsx` v `frontend/src` bez testov, ktoré čítajú `data.error`, `data.message` alebo `data.detail` zo '
+              'servera; 15 súborov) a kontrola, či ich importuje iný produkčný súbor, našli dva súbory, ktoré nikto neimportuje: (1) '
+              '`frontend/src/components/dashboard/hooks/useDashboardSearch.ts` (125 riadkov): nepoužíva ho nikto, ani produkčný kód, '
+              'ani testy, ani E2E (hľadané podľa názvu v `frontend/src` a `frontend/e2e`); pri chybe vyhľadávania zapíše do stavu '
+              '`error` text `data.error`, potom `data.detail`, potom `err.message` (technická anglická veta knižnice axios) a záložný '
+              'text bez diakritiky „Vyhladavanie zlyhalo. Skuste to znova.“; (2) '
+              '`frontend/src/components/dashboard/modules/ProfileEditForm.tsx` (432 riadkov): už je v nálezoch 176 a 239; pri nahratí '
+              'a odstránení fotky číta `data.error` bez prekladu (r. 226 a 250). Z toho istého dôvodu sa tu eviduje aj trojica hookov '
+              '`useApi`, `useAuthApi` a `useProfileApi` (`frontend/src/hooks/useApi.ts`, 153 riadkov; sú preexportované v '
+              '`hooks/index.ts`, no produkčný kód ich nepoužíva, importujú ich len testy): `useApi` číta `data.message` rovnako '
+              'surovo; sú už spomenuté v nálezoch 176 (časť (e), nahlásené bez opravy; nález 239 ich nemá). Používateľ texty z týchto '
+              'súborov nikdy neuvidí, lebo sa nespúšťajú.',
+         note='JASNÉ. Nízka závažnosť: nepoužitý kód, žiadny dopad na používateľa. Dôvod záznamu: texty z týchto súborov sa v nálezu '
+              '385 neprekladajú (nikto ich nezobrazí) a výnimka v kontrole úplnosti K81 sa musí na niečo odvolávať. Návrh: zmazať '
+              '`useDashboardSearch.ts` spolu s nálezom 239 (`ProfileEditForm.tsx`, `ProfileAvatar.tsx`, `AvatarActionsModal.tsx`, ich '
+              'testy a výnimky v `jest.config.js`) a posúdiť hooky `useApi` z nálezu 176 (písomne overiť, že ich nepoužíva ani '
+              'externý kód); potom `tsc`, `build` a celý Jest. Žiadny z týchto súborov nemá nad 500 riadkov. Mazanie len so súhlasom '
+              'majiteľa. Zatiaľ sa neopravuje (pokyn majiteľa 9. 12. 2026, R114, otázka 4); do fronty nezaradené. Neoverené: '
+              'dynamický import podľa názvu skladaného za behu (v kóde som žiadny nenašiel). Odhad: nízky · S.',
+         dec=None, src='mapovanie K81 (agent, 9. 12. 2026); zápis podľa pokynu majiteľa 9. 12. 2026 (R114, otázka 4)'),
+    dict(n=421, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
+         kratko='fotka profilu s názvom súboru dlhším ako 100 znakov sa odmietne vetou DRF bez prekladu, rovnaká fotka v správe prejde',
+         what='Zistené pri skúške predvolených kódov DRF pri fotke (K81, agent, 9. 12. 2026; skúška proti skutočnému backendu s '
+              'vymyslenými súbormi, nie s údajmi používateľov). Pole `avatar` v `UserProfileSerializer` preberá `max_length=100` z '
+              'poľa modelu `User.avatar` (predvolená dĺžka `ImageField`), takže DRF odmietne súbor, ktorého NÁZOV má viac ako 100 '
+              'znakov: názov s 100 znakmi prešiel (200), s 101 a s 300 znakmi dostal 400 s kódom `max_length` v `error_codes.avatar`. '
+              'Server pritom pôvodný názov súboru nepoužíva: `avatar_upload_to` (`accounts/avatar_images.py`) ukladá fotku pod '
+              '`avatars/<uuid>.<prípona>`. Tá istá fotka v správe prejde, lebo pole `image` v serializéroch správ nemá limit (názov s '
+              '300 znakmi: 201). Používateľ vidí slovenskú vetu DRF o dĺžke názvu súboru (aj v inom jazyku rozhrania), lebo kód '
+              '`max_length` nemá v katalógoch `apiErrors` preklad a K81 ho zámerne nemapuje: pre dlhý názov nie je existujúci text a '
+              'K81 podľa R114 nepridáva nové texty ani preklady. Dosiahnuteľné bežným používateľom: stiahnutá fotka s dlhým popisom v '
+              'názve (nad 100 znakov); pravdepodobnosť je nízka, no ide o platnú fotku odmietnutú pre technický limit, ktorý nemá '
+              'zmysel.',
+         note='JASNÉ, okrem rozhodnutia majiteľa (R93: spýtať sa pri oprave, nie vopred). Možnosti: (A, odporúčané) názov súboru '
+              'neobmedzovať: pole `avatar` v serializéri bez `max_length` alebo skrátenie názvu pred kontrolou; zmena je len na '
+              'backende, nový text ani preklad nepribudne, no mení sa správanie (fotky, ktoré sa dnes odmietnu, sa prijmú); (B) '
+              'odmietnutie ponechať a pridať preložený text „Názov súboru je príliš dlhý“ (nový kľúč v šiestich katalógoch, preklad '
+              'čaká na rodených hovorcov, nález 176); (C) nič nemeniť. Vzhľad sa nemení. Súvisí s nálezom 385, časť 5N (K81 premieňa '
+              'len `invalid_image`, `empty` a `invalid_extension`). Pripnutý test '
+              '`test_dlhy_nazov_suboru_ma_stale_predvoleny_kod_max_length` v `backend/tests/test_api_error_codes_image_defaults.py` a '
+              '`test_dlhy_nazov_suboru_sa_v_sprave_prijme` sa pri oprave upravia.',
+         dec=None, src='skúška K81 (agent, 9. 12. 2026); zapísané ako nález mimo rozsahu K81 (R114: tri kódy, bez nových textov)'),
 ]

@@ -223,4 +223,35 @@ DECISIONS_ZAZNAMY = [
                 'zmeniť obmedzenia s rovnakým oknom a blokovaním; to ostáva otvorené (OTVORENÁ PODROBNOSŤ v odporúčaní) a '
                 'agent sa naň opýta pri oprave nálezu 419 (R93).',
          datum='9. 12. 2026'),
+    dict(id='R114', tema='K81: rozsah poslednej dávky nálezu 385, `ProfileModule.tsx` bez výnimky, výnimka pre 2FA a nález o nepoužívaných '
+              'súboroch',
+         otazka='Otázky z návrhu K81 (agent, 9. 12. 2026). Otázka 1 (rozsah): (A) všetko v jednej dávke: fotky (fotka profilu a fotka v '
+                'správe pri zlom súbore: predvolené kódy `invalid_image`, `invalid_extension` a `empty` sa zmenia na existujúce '
+                '`image_invalid_content` a `image_type_not_allowed`), posúdenie 16 miest (11 vo vetách správ a 5 na starých koncových '
+                'bodoch), nový test úplnosti s výnimkami a dôvodmi, krok 30 manuálu a príprava zatvorenia nálezu 385; (B) K81 len fotky '
+                'a posúdenie, test úplnosti a zatvorenie v K82; (C) K81 len test úplnosti a zatvorenie, fotky ako samostatný nový '
+                'nález. Otázka 2 (`ProfileModule.tsx`): súbor má od 6. 12. 2026 presne 500 riadkov (predtým 561); môže sa upraviť bez '
+                'výnimky, ak nevzrastie nad 500 riadkov a nová logika bude v novom súbore? Otázka 3 (2FA, časť 5M): nechať 4 texty v '
+                '`auth_serializers.py` ako výnimku s odkazom na nález 235 a R12 teraz neriešiť, alebo najprv rozhodnúť R12? Otázka 4: '
+                'zapísať nepoužívané súbory frontendu s nepreloženými textami chýb ako samostatný nález (PO, dopad nízky), alebo ich '
+                'nechať len v karte K81?',
+         odporucanie='Otázka 1: možnosť A (oprava fotiek je malá a nepotrebuje nové preklady, test úplnosti a výnimky patria k nej). Otázka '
+                    '2: áno (súbor sa zmenší, výnimka podľa R99 sa netýka súboru pod limitom). Otázka 3: ponechať výnimku s odkazom na '
+                    'nález 235 (2FA sa cez aplikáciu zapnúť nedá, takže tieto texty bežný používateľ nevidí). Otázka 4: zapísať ako '
+                    'samostatný nález, aby mala výnimka v teste úplnosti stabilný odkaz.',
+         kedy='Pred začiatkom práce na K81 (rozsah, úprava `ProfileModule.tsx`, 2FA a nález o nepoužívaných súboroch).',
+         odpoved='Majiteľ 9. 12. 2026: „Schvaľujem návrh K81. 1. Rozsah K81 – A: všetko v jednej dávke. 2. ProfileModule.tsx – áno: '
+                'dodržať limit 500 riadkov bez výnimky. 3. 2FA – ponechať výnimku s odkazom na nález 235. R12 teraz neriešiť. 4. '
+                'Nepoužívané súbory zapísať ako samostatný nález PO s nízkym dopadom, zatiaľ ich neopravovať. Všetky výnimky dôkladne '
+                'odôvodni. Nevytváraj ich len kvôli uzavretiu nálezu 385. Nálezy 416 až 419 teraz nerieš. Pokračuj podľa súčasného '
+                'pracovného postupu, ale zbytočne neopakuj už vykonané mapovanie a kontroly. Nález 385 uzavrieme až po úspešných '
+                'kontrolách, manuálnych testoch a mojom výslovnom súhlase.“ Teda: (1) K81 je schválená v rozsahu A (fotky, posúdenie 16 '
+                'miest, test úplnosti, krok 30 manuálu); (2) `ProfileModule.tsx` sa upraví bez výnimky: nesmie vzrásť nad 500 riadkov a '
+                'nová logika ide do nového súboru; (3) 4 texty 2FA v `auth_serializers.py` ostávajú výnimkou s odkazom na nález 235 a '
+                'R12 sa teraz nerieši; (4) nepoužívané súbory sú zapísané ako samostatný nález 420 (PO, dopad nízky), neopravuje sa; '
+                '(5) každá výnimka musí mať dôkladný dôvod s dôkazom a nevytvára sa len preto, aby sa nález 385 mohol zatvoriť; miesto, '
+                'ktoré používateľ môže uvidieť, dostane kód; (6) nálezy 416 až 419 sa v K81 neriešia (R112 a R113 platia); (7) už '
+                'vykonané mapovanie a kontroly sa neopakujú; (8) nález 385 sa nezatvára, kým nie sú úspešné kontroly, manuálne testy '
+                '(krok 30) a výslovný súhlas majiteľa.',
+         datum='9. 12. 2026'),
 ]

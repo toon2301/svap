@@ -98,8 +98,8 @@ FUNKCIE_OBLASTI_4 = {
 # pridávajú sem. Zvyšok správ
 # (`message_views.py`, `conversation_views.py`, `offer_share_views.py`, `profile_share_views.py`, `serializers.py`) sem
 # zatiaľ nepatrí: jeho zostávajúce texty bez kódu (napríklad „Either text or image is required.“) rozhranie nahradí vetou
-# všeobecnej obálky chýb a posúdi ich kontrolný test oblasti v K81. Dôvod odmietnutia fotky v správe
-# (`messaging/api/message_image_errors.py`, časť 5D, K80) sem tiež nepatrí: jeho kódy sú v oblasti 3 pri
+# všeobecnej obálky chýb; posudzuje ich kontrola úplnosti (`test_api_error_codes_uplnost.py`, K81). Dôvod odmietnutia
+# fotky v správe (`messaging/api/message_image_errors.py`, časť 5D, K80) sem tiež nepatrí: jeho kódy sú v oblasti 3 pri
 # `validate_image_file` a pomocník ich len prenáša.
 SUBORY_OBLASTI_5 = (
     "swaply/middleware.py",
