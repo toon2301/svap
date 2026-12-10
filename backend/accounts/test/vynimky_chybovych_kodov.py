@@ -8,10 +8,10 @@ Každá výnimka je tu zapísaná takto:
   a počet je presný počet miest v nej (test ohlási novú aj zaniknutú výnimku, aj zmenený počet),
 - dôvod (`Dovod`) je text s vysvetlením, prečo text nikto nevidí, a dôkazy (`Dokaz`): súbor alebo adresár od koreňa
   repozitára a fragment, ktorý v ňom MUSÍ byť (napríklad kľúč pevnej vety rozhrania) alebo NESMIE byť (adresa, ktorú
-  frontend nevolá). Dôkazy test overuje pri každom behu, ale len ako prítomnosť alebo neprítomnosť zapísaného
-  fragmentu: odhalí zmiznutie vety aj objavenie sa nevolanej adresy, no nie zmenu spôsobu, akým frontend text ukáže
-  (napríklad čítanie `data.error` pridané pred zachovanú zálohu). Tú musí posúdiť kontrola volajúcich miest pri zmene
-  frontendu.
+  frontend nevolá). Dôkazy test overuje len v prostredí, kde je `frontend/src` (bez frontendu sa preskočí celý test
+  dôkazov, aj s dôkazmi o backendových súboroch), a len ako prítomnosť alebo neprítomnosť zapísaného fragmentu: odhalí
+  zmiznutie vety aj objavenie sa nevolanej adresy, no nie zmenu spôsobu, akým frontend text ukáže (napríklad čítanie
+  `data.error` pridané pred zachovanú zálohu). Tú musí posúdiť kontrola volajúcich miest pri zmene frontendu.
 
 Keď sa dôkaz pokazí, text už možno vidieť. Najprv overte, čo používateľ vidí, a potom buď pošlite text s kódom
 (`error_response(text, kód, stav)` a kód pridajte do šiestich katalógov `apiErrors` vo `frontend/messages`), alebo

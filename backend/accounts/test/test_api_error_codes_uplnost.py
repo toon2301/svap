@@ -12,11 +12,14 @@ správy; stromom `ast`, nič sa nespúšťa) a nájde každé miesto, ktoré pos
 - `rate_limit(message=…)` bez `error_code`.
 
 Každé také miesto musí byť zapísané vo `vynimky_chybovych_kodov.py` s presným počtom a s dôvodom, prečo ho používateľ
-nevidí (alebo s rozhodnutím majiteľa). Nové miesto bez zápisu, zmenený počet aj zaniknutá výnimka sú chyba testu. Dôkazy
-výnimiek (pevné vety rozhrania, adresy, ktoré frontend nevolá) sa overujú pri každom behu, ale len ako prítomnosť alebo
-neprítomnosť zapísaného fragmentu: test odhalí zmiznutie vety a objavenie sa nevolanej adresy, nie zmenu spôsobu, akým
-frontend text ukáže (napríklad čítanie `data.error` pridané pred zachovanú zálohu). Tú posúdi kontrola volajúcich miest
-pri zmene frontendu.
+nevidí (alebo s rozhodnutím majiteľa). Nové miesto bez zápisu, zmenený počet aj zaniknutá výnimka sú chyba testu.
+
+Dôkazy výnimiek (pevné vety rozhrania, adresy, ktoré frontend nevolá) overuje `test_dokazy_vynimiek_stale_platia`, ale
+len v prostredí, kde je `frontend/src` (celý checkout repozitára, napríklad lokálny beh a CI): bez frontendu sa preskočí
+celý, aj s dôkazmi o backendových súboroch (rovnako ako testy katalógov v `test_api_error_codes_catalogs.py`). Tam, kde
+beží, overuje len prítomnosť alebo neprítomnosť zapísaného fragmentu: odhalí zmiznutie vety a objavenie sa nevolanej
+adresy, nie zmenu spôsobu, akým frontend text ukáže (napríklad čítanie `data.error` pridané pred zachovanú zálohu). Tú
+posúdi kontrola volajúcich miest pri zmene frontendu.
 
 Čo test nevidí: odpovede zložené z premennej (`Response(payload)`, `Response(data=payload)`), HTTP stav zadaný pozične
 (`Response({"message": "Text."}, 400)`: stav sa číta len z `status=`, takže text bez kľúča `error` by sa nepoznal ako
@@ -338,7 +341,8 @@ class KontrolaUplnostiChybovychKodovTests(SimpleTestCase):
         self.assertEqual([], sorted(set(VYNIMKY) - set(produkcne_subory())))
 
     @unittest.skipUnless(
-        FRONTEND_SRC.is_dir(), "Frontend nie je v tomto prostredí k dispozícii."
+        FRONTEND_SRC.is_dir(),
+        "Frontend nie je v tomto prostredí k dispozícii: dôkazy výnimiek (aj backendové) sa tu neoverujú.",
     )
     def test_dokazy_vynimiek_stale_platia(self):
         """Každý dôkaz (pevná veta rozhrania, nevolaná adresa) platí aj dnes; inak výnimka zastarala."""
