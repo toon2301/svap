@@ -13,7 +13,10 @@ správy; stromom `ast`, nič sa nespúšťa) a nájde každé miesto, ktoré pos
 
 Každé také miesto musí byť zapísané vo `vynimky_chybovych_kodov.py` s presným počtom a s dôvodom, prečo ho používateľ
 nevidí (alebo s rozhodnutím majiteľa). Nové miesto bez zápisu, zmenený počet aj zaniknutá výnimka sú chyba testu. Dôkazy
-výnimiek (pevné vety rozhrania, adresy, ktoré frontend nevolá) sa overujú pri každom behu.
+výnimiek (pevné vety rozhrania, adresy, ktoré frontend nevolá) sa overujú pri každom behu, ale len ako prítomnosť alebo
+neprítomnosť zapísaného fragmentu: test odhalí zmiznutie vety a objavenie sa nevolanej adresy, nie zmenu spôsobu, akým
+frontend text ukáže (napríklad čítanie `data.error` pridané pred zachovanú zálohu). Tú posúdi kontrola volajúcich miest
+pri zmene frontendu.
 
 Čo test nevidí: odpovede zložené z premennej (`Response(payload)`, `Response(data=payload)`), HTTP stav zadaný pozične
 (`Response({"message": "Text."}, 400)`: stav sa číta len z `status=`, takže text bez kľúča `error` by sa nepoznal ako
