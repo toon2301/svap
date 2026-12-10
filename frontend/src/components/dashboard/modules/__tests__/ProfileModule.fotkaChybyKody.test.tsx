@@ -3,22 +3,29 @@
  *
  * Server posiela pri zlom súbore kód fotky (`image_invalid_content`, `image_type_not_allowed`, `image_too_large`) popri
  * slovenskej vete; modul ju ukáže preloženú podľa kódu z katalógu `apiErrors`. Slovenčina ostáva pri texte zo servera
- * a výpadok siete ukáže záložný text akcie z katalógu `profile` skúšaného jazyka. Skúška prebieha so skutočnými
- * katalógmi: `apiErrors` číta prekladač chýb a `profile` funkcia `t` (rovnako ako v `LanguageProvider`), takže záložný
- * text v angličtine je anglická veta z katalógu, nie slovenský text zadaný pri volaní `t`.
+ * a výpadok siete ukáže záložný text akcie z katalógu `profile` skúšaného jazyka.
+ *
+ * Test beží so skutočným `LanguageProvider` a uloženým jazykom (`appLocale`), ako v prehliadači (`POSTUP.md`, časť 12,
+ * bod 2; rovnako ako `ProfileModule.saveErrorLanguage.test.tsx`): provider sám načíta uložený jazyk, dá modulu funkciu
+ * `t` so skutočným katalógom a zaregistruje prekladač chýb servera, takže test nič z toho nenapodobňuje ani
+ * neregistruje ručne. Záložný text v angličtine je preto anglická veta z katalógu, nie slovenský text zadaný pri
+ * volaní `t`.
  */
 
 import React from 'react';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import toast from 'react-hot-toast';
 import cs from '../../../../../messages/cs.json';
 import en from '../../../../../messages/en.json';
 import sk from '../../../../../messages/sk.json';
 import type { User } from '@/types';
-import { setApiErrorTranslator } from '@/lib/apiErrorTranslation';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { GEO_DETECTION_CACHE_KEY } from '@/shared/offerCountryPreference';
 import ProfileModule from '../ProfileModule';
 import { resetProfileActionLock } from '../profile/useProfileActionLock';
+
+jest.unmock('@/contexts/LanguageContext');
 
 type Katalog = { apiErrors: Record<string, string>; profile: Record<string, string> };
 const EN = en as unknown as Katalog;
@@ -30,28 +37,6 @@ const POVOLENE_PRIPONY = '.jpg, .jpeg, .png, .gif, .webp, .heic, .heif';
 const patchMock = jest.fn();
 let uploadPhoto: ((file: File) => void) | undefined;
 let removeAvatar: (() => void) | undefined;
-
-/** Katalóg a jazyk, v ktorom skúška práve beží: `useLanguage` (nižšie) z nich skladá `t` a `locale` ako `LanguageProvider`. */
-let skusanyKatalog: unknown = SK;
-let skusanyJazyk = 'sk';
-
-/** Hodnota podľa bodkovej cesty v katalógu, rovnako ako `getByPath` v `LanguageContext.tsx`. */
-function hodnotaPodlaKluca(katalog: unknown, kluc: string): unknown {
-  let aktualny: unknown = katalog;
-  for (const cast of kluc.split('.')) {
-    if (!aktualny || typeof aktualny !== 'object') return undefined;
-    aktualny = (aktualny as Record<string, unknown>)[cast];
-  }
-  return aktualny;
-}
-
-/** Prepne skúšaný jazyk: texty `t` aj `locale` podľa katalógu a prekladač chýb servera (`sk` je bez prekladača). */
-function pouziJazyk(jazyk: 'sk' | 'cs' | 'en'): void {
-  const katalog = { sk: SK, cs: CS, en: EN }[jazyk];
-  skusanyKatalog = katalog;
-  skusanyJazyk = jazyk;
-  setApiErrorTranslator(jazyk === 'sk' ? null : (kod) => katalog.apiErrors[kod]);
-}
 
 jest.mock('react-hot-toast', () => ({
   __esModule: true,
@@ -65,16 +50,6 @@ jest.mock('@/lib/api', () => ({
 jest.mock('@/hooks', () => ({
   ...jest.requireActual('@/hooks'),
   useIsMobile: () => false,
-}));
-
-jest.mock('@/contexts/LanguageContext', () => ({
-  useLanguage: () => ({
-    t: (kluc: string, zaloha?: string) => {
-      const hodnota = hodnotaPodlaKluca(skusanyKatalog, kluc);
-      return typeof hodnota === 'string' ? hodnota : (zaloha ?? kluc);
-    },
-    locale: skusanyJazyk,
-  }),
 }));
 
 interface MockViewProps {
@@ -142,15 +117,35 @@ const obmedzenie = {
   response: { status: 429, data: { error: SK.apiErrors.rate_limited, error_code: 'rate_limited' } },
 };
 
+/**
+ * Uloží jazyk rozhrania tak, ako ho ukladá aplikácia (`appLocale`), a čerstvý odhad krajiny, aby provider nevolal sieť.
+ * Jazyk potom načíta skutočný `LanguageProvider`.
+ */
+function ulozJazyk(jazyk: 'sk' | 'cs' | 'en'): void {
+  localStorage.setItem('appLocale', jazyk);
+  localStorage.setItem(GEO_DETECTION_CACHE_KEY, JSON.stringify({ country: 'SK', detectedAt: Date.now(), status: 'ok' }));
+}
+
+/** Vykreslí modul pod skutočným poskytovateľom jazyka, ako v aplikácii. */
+function vykresliModul(): void {
+  render(
+    <LanguageProvider>
+      <ProfileModule user={user} onUserUpdate={jest.fn()} />
+    </LanguageProvider>,
+  );
+}
+
+/** Vykreslí modul a nahrá súbor `image.jpg`; server odpovie podľa `patchMock`. */
 async function uploadAndWait(): Promise<void> {
-  render(<ProfileModule user={user} onUserUpdate={jest.fn()} />);
+  vykresliModul();
   await act(async () => {
     uploadPhoto?.(new File([new Uint8Array([1, 2, 3])], 'image.jpg', { type: 'image/jpeg' }));
   });
 }
 
+/** Vykreslí modul a odstráni fotku z ponuky akcií avatara; server odpovie podľa `patchMock`. */
 async function removeAndWait(): Promise<void> {
-  render(<ProfileModule user={user} onUserUpdate={jest.fn()} />);
+  vykresliModul();
   await act(async () => {
     removeAvatar?.();
   });
@@ -169,16 +164,18 @@ describe('ProfileModule: chyby avatara podľa kódu', () => {
     resetProfileActionLock();
     uploadPhoto = undefined;
     removeAvatar = undefined;
-    pouziJazyk('sk');
+    localStorage.clear();
+    ulozJazyk('sk');
   });
 
   afterEach(() => {
-    setApiErrorTranslator(null);
+    cleanup();
+    localStorage.clear();
   });
 
   describe('nahratie fotky v angličtine', () => {
     beforeEach(() => {
-      pouziJazyk('en');
+      ulozJazyk('en');
     });
 
     it('súbor, ktorý nie je obrázok, ukáže anglickú vetu a nie slovenskú zo servera', async () => {
@@ -251,7 +248,7 @@ describe('ProfileModule: chyby avatara podľa kódu', () => {
 
   describe('nahratie fotky v češtine', () => {
     it('súbor, ktorý nie je obrázok, ukáže českú vetu z katalógu', async () => {
-      pouziJazyk('cs');
+      ulozJazyk('cs');
       patchMock.mockRejectedValue(chybaFotky('image_invalid_content', SK.apiErrors.image_invalid_content));
 
       await uploadAndWait();
@@ -269,11 +266,20 @@ describe('ProfileModule: chyby avatara podľa kódu', () => {
 
       await waitFor(() => expect(toast.error).toHaveBeenCalledWith(SK.apiErrors.image_invalid_content));
     });
+
+    it('výpadok siete ukáže záložný text akcie zo slovenského katalógu', async () => {
+      patchMock.mockRejectedValue({ isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' });
+
+      await uploadAndWait();
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(SK.profile.photoUploadError));
+      expect(toast.error).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('odstránenie fotky v angličtine', () => {
     beforeEach(() => {
-      pouziJazyk('en');
+      ulozJazyk('en');
     });
 
     it('obmedzenie počtu požiadaviek ukáže preloženú celkovú chybu', async () => {
