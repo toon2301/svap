@@ -34,6 +34,9 @@ export function DraftConversationDetail({
 }) {
   const { t } = useLanguage();
   const isMobile = useIsMobile();
+  // Cez ref, aby účinok nižšie, ktorý otvára konverzáciu, nezávisel od `t` a nespustil sa znova len pri zmene jazyka (nález 417).
+  const tRef = useRef(t);
+  tRef.current = t;
   const [draft, setDraft] = useState<ConversationDraft | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -88,14 +91,15 @@ export function DraftConversationDetail({
         setDraft(result);
       } catch (error) {
         if (!cancelled) {
+          const latestT = tRef.current;
           toast.error(
             getMessagingErrorMessage(error, {
-              fallback: t('messages.openFailed', 'Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
-              rateLimitFallback: t(
+              fallback: latestT('messages.openFailed', 'Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
+              rateLimitFallback: latestT(
                 'messages.openRateLimited',
                 'Konverzácie otvárate príliš rýchlo. Skúste chvíľu počkať.',
               ),
-              unavailableFallback: t(
+              unavailableFallback: latestT(
                 'messages.openUnavailable',
                 'Používateľovi momentálne nie je možné napísať.',
               ),
@@ -112,7 +116,7 @@ export function DraftConversationDetail({
     return () => {
       cancelled = true;
     };
-  }, [t, targetUserId]);
+  }, [targetUserId]);
 
   const targetUser = draft?.other_user ?? null;
   const targetUserName = useMemo(
