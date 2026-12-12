@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from swaply.validators import validate_image_file
+
 from .models import User
 from .profile_serializer_mixins import (
     ProfileComputedFieldsMixin,
@@ -24,7 +26,16 @@ class UserProfileSerializer(
         allow_empty=True,
     )
 
-    # avatar ostáva zapisovateľné (ImageField na modeli)
+    # avatar ostáva zapisovateľné (ImageField na modeli); bez `max_length` – server súbor premenuje
+    # (`avatar_upload_to`), pôvodný názov sa nikdy neuloží, takže dlhý názov nemá dôvod odmietnuť platnú fotku
+    # predvoleným kódom DRF (nález 421). Bezpečnostné kontroly súboru (`validate_image_file`: veľkosť, prípona,
+    # obsah) ostávajú rovnaké.
+    avatar = serializers.ImageField(
+        required=False,
+        allow_null=True,
+        max_length=None,
+        validators=[validate_image_file],
+    )
     # avatar_url poskytuje plnú URL pre klienta
     avatar_url = serializers.SerializerMethodField()
     completed_cooperations_count = serializers.SerializerMethodField()

@@ -330,14 +330,22 @@ class FotkaProfiluPredvoleneKodyTests(APITestCase):
             {"allowed": POVOLENE_PRIPONY_TEXT},
         )
 
-    def test_dlhy_nazov_suboru_ma_stale_predvoleny_kod_max_length(self):
-        """Názov súboru nad 100 znakov odmietne DRF kódom `max_length`, ktorý sa nepremieňa (nález 421); 100 znakov prejde."""
-        self.assertEqual(self._nahraj("a" * 96 + ".png", _png()).status_code, 200)
+    def test_dlhy_nazov_suboru_platnej_fotky_sa_uz_neodmieta(self):
+        """Nález 421 (oprava): dlhý názov (300 znakov) platnej fotky už neodmietne kód `max_length` – server názov aj tak
+        premenuje (`avatar_upload_to`), pôvodný sa nikdy neuloží."""
+        odpoved = self._nahraj("a" * 296 + ".png", _png())
 
-        odpoved = self._nahraj("a" * 97 + ".png", _png())
+        self.assertEqual(odpoved.status_code, status.HTTP_200_OK)
+        for kluc in ("error", "error_code", "error_codes", "error_field_params"):
+            self.assertNotIn(kluc, odpoved.json())
 
-        self.assertEqual(odpoved.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(odpoved.json()["error_codes"], {"avatar": ["max_length"]})
+    def test_dlhy_nazov_suboru_neplatnej_fotky_sa_stale_odmietne_podla_obsahu(self):
+        """Nález 421 (oprava): dlhý názov (300 znakov) neplatnej fotky sa stále odmietne, no podľa obsahu, nie dĺžky názvu."""
+        self._over(
+            self._nahraj("a" * 296 + ".jpg", NOT_AN_IMAGE),
+            "image_invalid_content",
+            IMAGE_INVALID_CONTENT_TEXT,
+        )
 
     def test_platna_fotka_sa_ulozi(self):
         """Platná fotka profilu prejde a odpoveď nemá chybové polia."""
@@ -489,7 +497,7 @@ class FotkaSpravyPredvoleneKodyTests(APITestCase):
         self.assertEqual(Message.objects.count(), 0)
 
     def test_dlhy_nazov_suboru_sa_v_sprave_prijme(self):
-        """Fotka v správe nemá limit na názov súboru: názov nad 100 znakov prejde (nález 421: avatar ho odmietne)."""
+        """Fotka v správe nemá limit na názov súboru: názov nad 100 znakov prejde (nález 421: od opravy aj avatar)."""
         odpoved = self.client.post(
             self.url_odoslania,
             {"image": self._subor("b" * 296 + ".png", _png())},
