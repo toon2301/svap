@@ -262,6 +262,33 @@ DONE_SINCE_ZAZNAMY = [
               'neobsahuje „Request failed“ ani „Internal server error“ ani `server_error`).'
               ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
               ' RUČNÝ TEST NEVYKONANÝ (správa majiteľa, 7. 12. 2026): nález sa nedá bežne vyvolať, preto ho majiteľ ručne netestoval a ručný test sa nevyžaduje; overenie ostáva také, ako je opísané vyššie (automatické testy a kontrola kódu).'),
+    dict(n=417, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K82, čaká na zlúčenie). HLÁSENIE: v okne správy neznámemu používateľovi (DraftConversationDetail) sa pri zmene '
+              'jazyka rozhrania volal server znova, hoci sa menil len preklad, nie príjemca. PRÍČINA: účinok, ktorý otvára '
+              'konverzáciu (`openConversation`), mal v zoznam závislostí aj `t` z `useLanguage()`; `t` dostane novú identitu pri '
+              'každej zmene jazyka (aj pri automatickom doplnení uloženého jazyka hneď po prvom vykreslení), takže sa účinok spustil '
+              'znova a `openConversation` sa zavolalo druhýkrát – aj počas načítavania, aj po chybe. OPRAVA: `tRef` (rovnaký vzor ako '
+              '`useFeedPostLike.ts`/`useFeedCommentsLoader.ts`/`useGoogleLogin.ts`) nesie najnovšie `t` bez zmeny identity účinku; v '
+              'zozname závislostí ostalo len `targetUserId`. OVERENIE: 3 nové testy so skutočným `LanguageProvider` (globálny mock '
+              'jazyka v `jest.setup.js` má nemennú identitu `t`, takže by chybu nezachytil) – zmena jazyka počas načítavania, zmena '
+              'jazyka po chybe a zmena príjemcu; všetky mutačne overené (zlyhajú na pôvodnom kóde). Počet volaní v produkčnom builde: '
+              'Jest/RTL bez StrictMode zodpovedá `next build`/`next start` (dvojité volanie účinkov je len vývojový režim StrictMode, '
+              'potvrdené v existujúcich testoch aj `next.config.js`). Celá sada: frontend 847 súborov / 14889 testov, backend 3309 '
+              'testov – obe bez zlyhania. Dopad na E2E: žiadny (okno správy neznámemu používateľovi nemá E2E špec; chyba bola len v '
+              'počte volaní servera pri zmene jazyka).'),
+    dict(n=421, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K82, čaká na zlúčenie). HLÁSENIE: nahranie profilovej fotky s dlhým pôvodným názvom súboru server odmietol '
+              'predvoleným kódom DRF `max_length`, aj keď bola fotka platná. PRÍČINA: `UserProfileSerializer` necháva DRF automaticky '
+              'vytvoriť pole `avatar` z modelu (`ImageField`), čo prevezme aj Django predvolený `max_length=100` pre názov súboru v '
+              'databáze – server ale každé nahratie hneď premenuje na `avatars/<uuid4>.<prípona>` (`avatar_upload_to`), pôvodný názov '
+              'sa nikdy neuloží, takže dlhý názov nemá dôvod odmietnuť platnú fotku. OPRAVA: pole `avatar` je teraz vyslovne '
+              'deklarované s `max_length=None`, ostatné parametre DRF rovnaké ako predtým (`required=False`, `allow_null=True`) a '
+              'bezpečnostné kontroly súboru zachované bez zmeny (`validate_image_file`: veľkosť, prípona, obsah podľa magických '
+              'bajtov; samostatne aj `prepare_avatar_upload` pri ukladaní). OVERENIE: 2 nové testy – dlhý názov (300 znakov) platnej '
+              'fotky už prejde (predtým 400), dlhý názov neplatnej fotky sa stále odmietne, ale podľa obsahu '
+              '(`image_invalid_content`), nie podľa dĺžky názvu; oba mutačne overené (zlyhajú na pôvodnom kóde). Širšia regresia: 368 '
+              'testov okolo avatara/profilu/fotiek bez zlyhania; celá sada 24 testov v súbore, `black`/`ruff` bez nálezu. Dopad na '
+              'E2E: žiadny (nahrávanie fotky s extrémne dlhým názvom súboru nemá E2E špec).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

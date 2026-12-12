@@ -191,16 +191,6 @@ FRONTA = [
                '`conversation_views.py`), chyby fotky profilu (5L, R99 (1) a (2)) a rozsah K81 sú zodpovedané (R114: rozsah A, '
                '`ProfileModule.tsx` bez výnimky), R12 (5M) sa teraz neriešia (výnimka s odkazom na nález 235) a zatvorenie '
                'nálezu sa pýta vždy: len po úspešných kontrolách, ručných testoch a výslovnom súhlase majiteľa.)'),
-    dict(n='417', davka='pred 419',
-         co='Stránka písania novému používateľovi (`/dashboard/messages?targetUserId=…`) volá „otvoriť konverzáciu“ pri jednej '
-            'návšteve viackrát, lebo účinok v `DraftConversationDetail.tsx` (r. 74 až 115) závisí od `t`, ktoré dostane novú '
-            'identitu pri každej zmene jazyka. Oprava: účinok nemá závisieť od `t` (texty chýb sa vezmú v `catch` z poslednej '
-            'hodnoty, napríklad cez `useRef`), takže sa spustí len pri zmene `targetUserId`; test; vzhľad sa nemení. Poradie určil '
-            'majiteľ (R113): ide pred nález 419. Zatiaľ sa neopravuje.',
-         preco='NEJASNÉ (súbor `DraftConversationDetail.tsx` má dnes 527 riadkov, nad pravidlom 500: pred opravou treba výnimku '
-               'majiteľa alebo iný spôsob, R93: opýtať sa, keď príde rad; zistené 9. 12. 2026 pri plánovaní). Inak je oprava malá a '
-               'nemení vzhľad (PO, nízky dopad, S). Zaradené na pokyn majiteľa (R113): musí byť pred nálezom 419, lebo po oprave '
-               'obmedzovača by dvojité volania z tohto nálezu častejšie viedli k 15-minútovému zablokovaniu otvárania konverzácií.'),
     dict(n='419', davka='po 417',
          co='Obmedzovač počtu požiadaviek ignoruje `block_minutes`, ak je väčšie než okno (7 zo 17 obmedzení; pri prihlásení '
             'sa adresa po prekročení pustí po 61 sekundách namiesto po 5 minútach). Oprava A (rozhodnutie majiteľa R113): '
