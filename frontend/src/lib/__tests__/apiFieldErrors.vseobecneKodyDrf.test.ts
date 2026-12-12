@@ -1,10 +1,12 @@
 /**
- * Všeobecné kódy poľa z DRF (`invalid`, `max_length`) pri adresách a kontaktnom e-maile profilu (audit K74).
+ * Všeobecné kódy poľa z DRF (`invalid`, `max_length`) pri adresách a e-maile (audit K74, e-mail registrácie K82).
  *
  * Server ich posiela bez vlastného kódu (kontrola v Chromiu proti skutočnému backendu): `invalid` pri LinkedIn, Facebook,
- * Instagram, YouTube a kontaktnom e-maile, `max_length` pri adresách dlhších ako 200 znakov. Katalóg `apiErrors` pre ne
- * nemá preklad, takže v angličtine a ďalších jazykoch ostával text zo servera po slovensky. Kód sa preto podľa poľa
- * zmení na kód, ktorý preklad má; v slovenčine (bez prekladača) ostáva text zo servera.
+ * Instagram, YouTube, kontaktnom e-maile a e-maile pri registrácii (vstup, ktorý zachytí až vlastný validátor servera,
+ * napr. dlhšia doména alebo vstup nad 254 znakov bez limitu na vstupe), `max_length` pri adresách dlhších ako 200 znakov
+ * a pri takom e-maile. Katalóg `apiErrors` pre ne nemá preklad, takže v angličtine a ďalších jazykoch ostával text zo
+ * servera po slovensky. Kód sa preto podľa poľa zmení na kód, ktorý preklad má; v slovenčine (bez prekladača) ostáva
+ * text zo servera.
  */
 import cs from '../../../messages/cs.json';
 import de from '../../../messages/de.json';
@@ -26,6 +28,9 @@ const TEXT_ZO_SERVERA = 'Text zo servera po slovensky';
 const POLIA_S_ADRESOU = ['website', 'additional_websites', 'linkedin', 'facebook', 'instagram', 'youtube'];
 /** Polia, pri ktorých server posiela všeobecné `invalid` (kontrola v prehliadači: LinkedIn, Facebook, Instagram, YouTube, kontaktný e-mail). */
 const POLIA_S_INVALID = ['linkedin', 'facebook', 'instagram', 'youtube'];
+/** Polia e-mailu: kontaktný e-mail profilu (audit K74) a e-mail pri registrácii (K82) – oba mapujú `invalid` na `email_invalid`
+ * a `max_length` na `email_too_long`. */
+const POLIA_S_EMAILOM = ['contact_email', 'email'];
 
 /** Prekladač ako ten, ktorý registruje `LanguageProvider` pre jazyk rozhrania: text z katalógu alebo nič. */
 function registrujPrekladac(jazyk: Jazyk) {
@@ -54,13 +59,14 @@ describe('apiFieldErrors: všeobecné kódy DRF podľa poľa', () => {
       },
     );
 
-    it.each(PRELOZENE_JAZYKY)('jazyk %s, pole contact_email: neplatný e-mail sa preloží podľa kódu email_invalid', (jazyk) => {
-      registrujPrekladac(jazyk);
+    it.each(PRELOZENE_JAZYKY.flatMap((jazyk) => POLIA_S_EMAILOM.map((pole) => [jazyk, pole] as const)))(
+      'jazyk %s, pole %s: neplatný e-mail sa preloží podľa kódu email_invalid',
+      (jazyk, pole) => {
+        registrujPrekladac(jazyk);
 
-      expect(translatedFieldMessages(obalka('contact_email', ['invalid']), 'contact_email')).toEqual([
-        KATALOGY[jazyk].apiErrors.email_invalid,
-      ]);
-    });
+        expect(translatedFieldMessages(obalka(pole, ['invalid']), pole)).toEqual([KATALOGY[jazyk].apiErrors.email_invalid]);
+      },
+    );
 
     it.each(['website', 'additional_websites'])('pole %s: aj tu sa všeobecné invalid preloží ako neplatná adresa', (pole) => {
       registrujPrekladac('en');
@@ -89,24 +95,32 @@ describe('apiFieldErrors: všeobecné kódy DRF podľa poľa', () => {
         expect(translatedFieldMessages(obalka(pole, ['max_length']), pole)).toEqual([KATALOGY[jazyk].apiErrors.url_too_long]);
       },
     );
+
+    it.each(PRELOZENE_JAZYKY.flatMap((jazyk) => POLIA_S_EMAILOM.map((pole) => [jazyk, pole] as const)))(
+      'jazyk %s, pole %s: príliš dlhý e-mail sa preloží podľa kódu email_too_long',
+      (jazyk, pole) => {
+        registrujPrekladac(jazyk);
+
+        expect(translatedFieldMessages(obalka(pole, ['max_length']), pole)).toEqual([KATALOGY[jazyk].apiErrors.email_too_long]);
+      },
+    );
   });
 
   describe('slovenčina a polia mimo mapovania', () => {
     it.each(
       [
         ...POLIA_S_INVALID.map((pole) => [pole, 'invalid'] as const),
-        ['contact_email', 'invalid'] as const,
+        ...POLIA_S_EMAILOM.map((pole) => [pole, 'invalid'] as const),
         ...POLIA_S_ADRESOU.map((pole) => [pole, 'max_length'] as const),
+        ...POLIA_S_EMAILOM.map((pole) => [pole, 'max_length'] as const),
       ],
     )('slovenčina (bez prekladača): pole %s s kódom %s ukáže text zo servera bez zmeny', (pole, kod) => {
       expect(translatedFieldMessages(obalka(pole, [kod]), pole)).toEqual([TEXT_ZO_SERVERA]);
     });
 
     it.each([
-      ['email', 'invalid'],
       ['phone', 'invalid'],
       ['first_name', 'invalid'],
-      ['contact_email', 'max_length'],
       ['bio', 'max_length'],
       ['location', 'max_length'],
       ['district', 'max_length'],
