@@ -52,6 +52,8 @@ class UserProfileSerializer(
     has_password = serializers.SerializerMethodField()
 
     class Meta:
+        """Určuje polia profilu používateľa a polia dostupné iba na čítanie."""
+
         model = User
         fields = [
             "id",
@@ -124,6 +126,7 @@ class UserProfileSerializer(
         ]
 
     def update(self, instance, validated_data):
+        """Uloží iba overené polia profilu a čas zmeny, prázdnu úpravu preskočí."""
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
