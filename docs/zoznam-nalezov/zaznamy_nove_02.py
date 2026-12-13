@@ -62,26 +62,6 @@ NEW_ITEMS_ZAZNAMY = [
               'prehliadači nevyvolal. Do fronty nezaradené (majiteľ 8. 12. 2026 nariadil nové nálezy zatiaľ neopravovať, R112). '
               'Odhad: S.',
          dec=None, src='postreh kolegu v K79 (karta K79, 8. 12. 2026), potvrdené čítaním kódu (agent, K80); zápis schválil majiteľ 8. 12. 2026 (R112, otázka 3)'),
-    dict(n=417, bucket=A, imp=N, eff=ES, pkg='Výkon a plynulosť',
-         kratko='Stránka písania novému používateľovi volá „otvoriť konverzáciu“ pri jednej návšteve viackrát, lebo účinok závisí od '
-                '`t`',
-         what='Postreh kolegu pri K79 (8. 12. 2026; karta `karty/K79_spravy_5D.md`, časť 4 bod 3), potvrdené čítaním kódu (agent, '
-              'K80, 8. 12. 2026). `DraftConversationDetail.tsx` r. 74 až 115: účinok, ktorý volá `openConversation(targetUserId)`, má '
-              'závislosti `[t, targetUserId]` (r. 115). `t` je v `frontend/src/contexts/LanguageContext.tsx` `useCallback` so '
-              'závislosťou `messages` (r. 232 až 238), ktorá závisí od jazyka (`useMemo` r. 206 až 214), takže `t` dostane novú '
-              'identitu pri každej zmene jazyka vrátane načítania uloženého jazyka po prvom vykreslení. Účinok sa potom spustí znova: '
-              'predošlé volanie sa zruší len v rozhraní (`cancelled`), požiadavka na server už odišla. Každé volanie počíta '
-              'obmedzovač `messaging_open_rate_limit` (`backend/swaply/rate_limiting.py` r. 357 až 364: 30 pokusov za 5 minút, po '
-              'prekročení blokovanie 15 minút).',
-         note='JASNÉ: oprava je malá a nemení vzhľad: účinok nemá závisieť od `t` (texty chýb sa vezmú až v `catch` z poslednej '
-              'hodnoty, napríklad cez `useRef`), takže sa spustí len pri zmene `targetUserId`. Dôležitosť: nízka, zaradenie PO (bežný '
-              'používateľ limit 30 za 5 minút nedosiahne; pri dvoch volaniach na návštevu stačí 15 návštev, a vtedy sa ukáže '
-              'zavádzajúca veta z nálezu 416). Neoverené: presný počet volaní v prehliadači pri zmene jazyka (postreh kolegu bol z '
-              'prehliadača; agent ho zmeria pri kontrole K80 a uvedie v karte K80). Súvisí s nálezom 416. Do fronty nezaradené '
-              '(R112). Odhad: S. AKTUALIZÁCIA 9. 12. 2026 (R113): na pokyn majiteľa je vo fronte pred nálezom 419, ktorý sa opraví '
-              'až po ňom; v K80 sa neopravuje. NOVÉ ZISTENIE: `DraftConversationDetail.tsx` má 9. 12. 2026 527 riadkov (nad '
-              'pravidlom 500), takže pred opravou treba výnimku majiteľa alebo iný spôsob (R93: opýtať sa, keď príde rad).',
-         dec=None, src='postreh kolegu v K79 (karta K79, 8. 12. 2026), potvrdené čítaním kódu (agent, K80); zápis schválil majiteľ 8. 12. 2026 (R112, otázka 3)'),
     dict(n=418, bucket=P, imp=V, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='E-mailové adresy a texty z formulárov môžu odísť do Sentry: telo požiadavky aj lokálne premenné sa posielajú '
                 'predvolene (aj pri `send_default_pii=False`)',
@@ -224,26 +204,4 @@ NEW_ITEMS_ZAZNAMY = [
               'majiteľa. Zatiaľ sa neopravuje (pokyn majiteľa 9. 12. 2026, R114, otázka 4); do fronty nezaradené. Neoverené: '
               'dynamický import podľa názvu skladaného za behu (v kóde som žiadny nenašiel). Odhad: nízky · S.',
          dec=None, src='mapovanie K81 (agent, 9. 12. 2026); zápis podľa pokynu majiteľa 9. 12. 2026 (R114, otázka 4)'),
-    dict(n=421, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
-         kratko='fotka profilu s názvom súboru dlhším ako 100 znakov sa odmietne vetou DRF bez prekladu, rovnaká fotka v správe prejde',
-         what='Zistené pri skúške predvolených kódov DRF pri fotke (K81, agent, 9. 12. 2026; skúška proti skutočnému backendu s '
-              'vymyslenými súbormi, nie s údajmi používateľov). Pole `avatar` v `UserProfileSerializer` preberá `max_length=100` z '
-              'poľa modelu `User.avatar` (predvolená dĺžka `ImageField`), takže DRF odmietne súbor, ktorého NÁZOV má viac ako 100 '
-              'znakov: názov s 100 znakmi prešiel (200), s 101 a s 300 znakmi dostal 400 s kódom `max_length` v `error_codes.avatar`. '
-              'Server pritom pôvodný názov súboru nepoužíva: `avatar_upload_to` (`accounts/avatar_images.py`) ukladá fotku pod '
-              '`avatars/<uuid>.<prípona>`. Tá istá fotka v správe prejde, lebo pole `image` v serializéroch správ nemá limit (názov s '
-              '300 znakmi: 201). Používateľ vidí slovenskú vetu DRF o dĺžke názvu súboru (aj v inom jazyku rozhrania), lebo kód '
-              '`max_length` nemá v katalógoch `apiErrors` preklad a K81 ho zámerne nemapuje: pre dlhý názov nie je existujúci text a '
-              'K81 podľa R114 nepridáva nové texty ani preklady. Dosiahnuteľné bežným používateľom: stiahnutá fotka s dlhým popisom v '
-              'názve (nad 100 znakov); pravdepodobnosť je nízka, no ide o platnú fotku odmietnutú pre technický limit, ktorý nemá '
-              'zmysel.',
-         note='JASNÉ, okrem rozhodnutia majiteľa (R93: spýtať sa pri oprave, nie vopred). Možnosti: (A, odporúčané) názov súboru '
-              'neobmedzovať: pole `avatar` v serializéri bez `max_length` alebo skrátenie názvu pred kontrolou; zmena je len na '
-              'backende, nový text ani preklad nepribudne, no mení sa správanie (fotky, ktoré sa dnes odmietnu, sa prijmú); (B) '
-              'odmietnutie ponechať a pridať preložený text „Názov súboru je príliš dlhý“ (nový kľúč v šiestich katalógoch, preklad '
-              'čaká na rodených hovorcov, nález 176); (C) nič nemeniť. Vzhľad sa nemení. Súvisí s nálezom 385, časť 5N (K81 premieňa '
-              'len `invalid_image`, `empty` a `invalid_extension`). Pripnutý test '
-              '`test_dlhy_nazov_suboru_ma_stale_predvoleny_kod_max_length` v `backend/tests/test_api_error_codes_image_defaults.py` a '
-              '`test_dlhy_nazov_suboru_sa_v_sprave_prijme` sa pri oprave upravia.',
-         dec=None, src='skúška K81 (agent, 9. 12. 2026); zapísané ako nález mimo rozsahu K81 (R114: tri kódy, bez nových textov)'),
 ]

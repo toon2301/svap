@@ -144,61 +144,11 @@ FRONTA = [
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
     dict(n='385', davka='K82',
-         co='Chybové hlášky zo servera, 5. oblasť (zvyšok backendu) po častiach 5A až 5N podľa `karty/K75_podklady_oblast5.md`. '
-            'HOTOVÉ: 5A v K76 (nahlasovanie fotiek a príspevkov, 7 kódov), nálezy 411 a 412 v K76 a 5B v K77 (Nástenka: príspevky, '
-            'komentáre, úpravy, označenia a zdieľanie, 26 kódov `feed_*`; zlúčené PR #361, ručný test kroku 26 prešiel 8. 12. 2026) a 5E v K78 '
-            '(obľúbené, lajk profilu, načítanie cudzieho profilu a vyhľadávanie, 6 kódov; zlúčené PR #362, ručný test kroku 27 prešiel 8. 12. 2026) a 5D v K79 '
-            '(správy: chyby skupín, pripnutie správy, konverzácia so sebou, zdieľanie a štyri vety 429 správ, 18 kódov '
-            '`messaging_*`; zlúčené PR #363, ručný test kroku 28 prešiel 8. 12. 2026) a 5J, 5G, 5H a zvyšok 5D v K80 (obálka '
-            'chýb servera `request_failed` a `invalid_data`, jeden kód 429 `rate_limited` a `search_rate_limited`, kontaktný '
-            'formulár: 3 kódy `contact_*`, uloženie volieb upozornení a dôvody odmietnutia fotky v správach; schválená '
-            '8. 12. 2026, R112; zlúčené PR #364, ručný test kroku 29 je podľa majiteľa hotový a bez ďalších nových nálezov, '
-            '9. 12. 2026). K81 (schválená majiteľom 9. 12. 2026, R114, možnosť A: všetko v jednej dávke) je hotová vo vetve K81 a '
-            'čaká na zlúčenie a ručný test kroku 30: predvolené kódy DRF `invalid_image`, `empty` a `invalid_extension` pri fotke '
-            'profilu a fotke v správe idú ako existujúce kódy fotiek (5N, len fotky), chyby fotky profilu v `ProfileModule.tsx` '
-            '(5L; 500 → 481 riadkov, bez výnimky), posúdenie 16 miest čítaním frontendu, kontrolný test úplnosti '
-            '`test_api_error_codes_uplnost.py` so 110 výnimkami, z ktorých každá má podrobný dôvod vo '
-            '`vynimky_chybovych_kodov.py` (výnimka sa nevytvára len kvôli zatvoreniu nálezu; 5M, 2FA, ostáva výnimkou s odkazom '
-            'na nález 235 a R12 sa neriešia), krok 30 manuálu (zlá fotka profilu a zlá fotka v správe) a nové nálezy 420 '
-            '(nepoužívané súbory frontendu s nepreloženými textami) a 421 (dlhý názov súboru profilovej fotky); karta '
-            '`karty/K81_fotky_a_uplnost_5L_5N.md`. Nálezy 416 až 419 sa v K81 neriešili. ZOSTÁVA: K82 = zapísať zlúčenie a '
-            'výsledok kroku 30; **posúdiť zvyšok 5N** (predvolené kódy DRF `required`, `blank`, `invalid`, `max_length` a '
-            '`invalid_choice` mimo fotiek po poliach: K81 ich nemapoval; sken serializérov, ktorých chyby polí rozhranie číta; pri '
-            'nájdenom probléme sa opýtať majiteľa na možnosti A všeobecné `apiErrors.drf_*`, B vlastný kód pri poli, C výnimka s '
-            'dôvodom); nález 385 sa zatvorí až po úspešných kontrolách, ručných testoch a výslovnom súhlase majiteľa. Rovnaký '
-            'postup ako 1. až 4. oblasť (R96 a R98): `error_code` popri texte, `error_params` alebo '
-            '`error_field_params` pri texte s číslom, preklad cez `apiError.ts` a `apiFieldErrors.ts`, kľúče `apiErrors.*` v '
-            'šiestich jazykoch, backendové aj frontendové testy; súbory oblasti pridať do `SUBORY_OBLASTI_5` v '
-            '`test_api_error_codes_catalogs.py` (po K80 sú v ňom `swaply/middleware.py`, `photo_reports.py`, `feed_reports.py`, '
-            'súbory Nástenky: `feed_api_errors.py`, `feed_posts.py`, `feed_comments.py`, `feed_edits.py`, '
-            '`feed_interaction_helpers.py` a `feed_tags.py`, a súbory 5E: `favorites.py`, `profile_likes.py`, `public_profiles.py`, '
-            '`search_api_errors.py`, `search.py`, `search_global.py` a `dashboard_views/search.py`, a súbory 5D: '
-            '`swaply/rate_limiting.py`, `messaging_api_errors.py` a `group_views.py`, a súbory 5G: `contact.py` a '
-            '`contact_serializers.py`; z `push.py` len funkcia `push_preferences_view`).',
-         preco='JASNÉ (5. oblasť je zmapovaná v K75 bez zmeny kódu: `karty/K75_podklady_oblast5.md` má pri každej časti súbory, '
-               'frontendové čítače, dosiahnuteľnosť, návrh kódov, testy a pasce; stav častí je v poznámke nálezu medzi `STAV 5. '
-               'OBLASTI` a `KONIEC STAVU 5. OBLASTI`, postup K76 je v `karty/K76_oprava_412_411_410_a_5A.md` a postup K77 s '
-               'overením a ručným krokom 26 v `karty/K77_chyby_nastenky_5B.md` a postup K78 s overením a ručným krokom 27 v '
-               '`karty/K78_obluby_lajky_vyhladavanie_5E.md` a postup K79 s overením a ručným krokom 28 v '
-               '`karty/K79_spravy_5D.md` a postup K80 s overením a ručným krokom 29 v '
-               '`karty/K80_obalka_kontakt_fotky_5J_5G_5H.md` a postup K81 s overením a ručným krokom 30 v '
-               '`karty/K81_fotky_a_uplnost_5L_5N.md`. Postup schválil majiteľ '
-               'R96, platí pre všetky oblasti; 1. až 4. oblasť sú zlúčené (4. oblasť aj s opravami z ručných testov, K73 a K74). Veľká '
-               'práca (L), po častiach, každá s vlastnou dávkou. Pýtať sa majiteľa len na to, čo mení schválené správanie (R93): '
-               'výnimka z pravidla 500 riadkov pre správy (5D) je zodpovedaná (R111, možnosť A: minimálna úprava `messagingApi.ts` a '
-               '`conversation_views.py`), chyby fotky profilu (5L, R99 (1) a (2)) a rozsah K81 sú zodpovedané (R114: rozsah A, '
-               '`ProfileModule.tsx` bez výnimky), R12 (5M) sa teraz neriešia (výnimka s odkazom na nález 235) a zatvorenie '
-               'nálezu sa pýta vždy: len po úspešných kontrolách, ručných testoch a výslovnom súhlase majiteľa.)'),
-    dict(n='417', davka='pred 419',
-         co='Stránka písania novému používateľovi (`/dashboard/messages?targetUserId=…`) volá „otvoriť konverzáciu“ pri jednej '
-            'návšteve viackrát, lebo účinok v `DraftConversationDetail.tsx` (r. 74 až 115) závisí od `t`, ktoré dostane novú '
-            'identitu pri každej zmene jazyka. Oprava: účinok nemá závisieť od `t` (texty chýb sa vezmú v `catch` z poslednej '
-            'hodnoty, napríklad cez `useRef`), takže sa spustí len pri zmene `targetUserId`; test; vzhľad sa nemení. Poradie určil '
-            'majiteľ (R113): ide pred nález 419. Zatiaľ sa neopravuje.',
-         preco='NEJASNÉ (súbor `DraftConversationDetail.tsx` má dnes 527 riadkov, nad pravidlom 500: pred opravou treba výnimku '
-               'majiteľa alebo iný spôsob, R93: opýtať sa, keď príde rad; zistené 9. 12. 2026 pri plánovaní). Inak je oprava malá a '
-               'nemení vzhľad (PO, nízky dopad, S). Zaradené na pokyn majiteľa (R113): musí byť pred nálezom 419, lebo po oprave '
-               'obmedzovača by dvojité volania z tohto nálezu častejšie viedli k 15-minútovému zablokovaniu otvárania konverzácií.'),
+         co='Dokončiť kontrolu chybových hlášok po K82. Zvyšok 5N bol posúdený podľa polí a preklad chýb registračného '
+            'e-mailu je doplnený (R115, `karty/K82_zvysok_5N_417_421.md`). Zostáva overiť výsledok kontrol a ručného testu '
+            'v kroku 31 a pred uzavretím získať výslovný súhlas majiteľa.',
+         preco='JASNÉ. Rozsah K82 je schválený. Nález 385 zostáva otvorený podľa R93 a R115.',
+         caka=('majiteľ', 'Po úspešných kontrolách a ručnom teste K82 vyžiadať výslovný súhlas s uzavretím 385.')),
     dict(n='419', davka='po 417',
          co='Obmedzovač počtu požiadaviek ignoruje `block_minutes`, ak je väčšie než okno (7 zo 17 obmedzení; pri prihlásení '
             'sa adresa po prekročení pustí po 61 sekundách namiesto po 5 minútach). Oprava A (rozhodnutie majiteľa R113): '

@@ -76,7 +76,7 @@ export default function MessagesModule({
         {conversationId ? (
           <ConversationDetail conversationId={conversationId} currentUserId={currentUserId} />
         ) : targetUserId ? (
-          <DraftConversationDetail targetUserId={targetUserId} />
+          <DraftConversationDetail key={`${currentUserId}:${targetUserId}`} targetUserId={targetUserId} />
         ) : (
           <ConversationsList currentUserId={currentUserId} />
         )}
@@ -93,7 +93,7 @@ export default function MessagesModule({
           className="max-w-none mx-0"
         />
       ) : targetUserId ? (
-        <DraftConversationDetail targetUserId={targetUserId} className="max-w-none mx-0" />
+        <DraftConversationDetail key={`${currentUserId}:${targetUserId}`} targetUserId={targetUserId} className="max-w-none mx-0" />
       ) : (
         <MessagesDesktopPlaceholder title={messagesTitle} />
       )}

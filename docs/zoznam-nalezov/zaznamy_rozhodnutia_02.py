@@ -254,4 +254,38 @@ DECISIONS_ZAZNAMY = [
                 'vykonané mapovanie a kontroly sa neopakujú; (8) nález 385 sa nezatvára, kým nie sú úspešné kontroly, manuálne testy '
                 '(krok 30) a výslovný súhlas majiteľa.',
          datum='9. 12. 2026'),
+    dict(id='R115', tema='K82: rozsah dávky (zvyšok 5N nálezu 385 a nález 417), výnimka z limitu 500 riadkov pre DraftConversationDetail.tsx a '
+              'oprava nálezu 421 (dlhý názov súboru fotky)',
+         otazka='Otázky z návrhu K82 (agent, 12. 12. 2026). Otázka 1 (rozsah): (A) len zvyšok 5N nálezu 385 (a nález 421 podľa otázky '
+                '3), nález 417 až v ďalšej dávke; (B) A aj nález 417 (malá zmena bez vplyvu na vzhľad, odblokuje nález 419, je ďalší vo '
+                'fronte po náleze 417, R113). Otázka 2 (výnimka z limitu 500 riadkov, platí len pri možnosti B v otázke 1): '
+                '`DraftConversationDetail.tsx` má 527 riadkov; (A) minimálna úprava účinku (riadky 74 až 115: `t` sa odstráni zo '
+                'závislostí, text chyby sa v `catch` vezme cez `useRef`), súbor sa nezväčší; (B) bez výnimky, nález 417 ostane '
+                'neopravený a nález 419 sa odkladá; (C) najprv rozdeliť súbor v samostatnej dávke, nález 417 až potom. Otázka 3 (nález '
+                '421: fotka profilu s názvom súboru dlhším ako 100 znakov sa odmietne vetou DRF bez prekladu, rovnaká fotka v správe '
+                'prejde): (A) názov súboru v serializéri neobmedzovať (server pôvodný názov aj tak nepoužíva, ukladá '
+                '`avatars/<uuid>.<prípona>`), nový text ani preklad nepribudne; (B) odmietnutie ponechať a pridať nový preložený text '
+                '(šesť jazykov, čaká na preklad rodenými hovorcami, nález 176); (C) nič nemeniť.',
+         odporucanie='Otázka 1: možnosť B (malá, vzhľad nemeniaca zmena, ktorá odblokuje dôležitejší nález 419). Otázka 2: možnosť A, podľa '
+                    'vzoru rozhodnutia R111 pri správach (časť 5D). Otázka 3: možnosť A (platné fotky sa dnes zbytočne odmietajú pre '
+                    'technický limit, ktorý server reálne nepoužíva).',
+         kedy='Pred začiatkom práce na K82 (zvyšok 5N, nález 417 a nález 421).',
+         odpoved='Majiteľ 12. 12. 2026: „Schvaľujem plán K82 s rozhodnutiami: 1. B – zvyšok 5N nálezu 385 + nález 417. 2. A – povoľujem '
+                'úzko obmedzenú výnimku z limitu 500 riadkov pre DraftConversationDetail.tsx. Súbor ďalej nerozširuj a nerob zbytočný '
+                'refaktoring. 3. A – pri náleze 421 odstrániť zbytočné odmietanie platných profilových fotiek s dlhým názvom. Zachovať '
+                'všetky bezpečnostné kontroly súboru. Doplňujúce požiadavky: Pri 5N dôsledne rozlíš reálne dostupné chyby od tých, '
+                'ktorým formulár zabraňuje. Neopakuj už vykonané mapovanie bez dôvodu. Pri 417 over počet volaní v produkčnom builde, '
+                'zmenu príjemcu a zmenu jazyka počas načítavania aj po chybe. Pri 421 otestuj dlhý názov platného aj neplatného '
+                'obrázka. Ak oprava vyžaduje nové preklady alebo zásadnejšiu zmenu, zastav sa a predlož rozhodnutie. Nálezy 416, 418 a '
+                '419 teraz neopravuj. Nález 385 zatiaľ neuzatváraj. Po vykonaní zmien požadujem dôkladné testy podľa R103 a stručný '
+                'výsledok. Pracuj iba v schválenom rozsahu K82.“ Teda: (1) rozsah K82 je zvyšok 5N, nález 417 a nález 421; (2) '
+                '`DraftConversationDetail.tsx` dostáva úzku výnimku z limitu 500 riadkov len pre minimálnu úpravu účinku, súbor sa '
+                'ďalej nerozširuje a nerobí sa v ňom iný refaktoring; (3) pri náleze 421 sa odstráni len zbytočné odmietanie platných '
+                'fotiek, bezpečnostné kontroly (obsah, typ, prípona) ostávajú; (4) pri 5N treba v tabuľke rozlíšiť dosiahnuteľné a '
+                'nedosiahnuteľné miesta a nemapovať znova to, čo je už hotové; (5) pri 417 sa odmeria počet volaní v produkčnom builde '
+                'a správanie pri zmene príjemcu aj jazyka (počas načítavania a po chybe); (6) pri 421 sa testuje dlhý názov platného aj '
+                'neplatného obrázka; (7) nový text, preklad alebo zásadnejšia zmena nad rámec tohto rozsahu sa pred vykonaním najprv '
+                'predloží majiteľovi; (8) nálezy 416, 418 a 419 sa v K82 nemenia (R112 a R113 platia ďalej); (9) nález 385 sa '
+                'nezatvára; (10) na konci K82 nasleduje dôkladná kontrola podľa R103 a stručný výsledok.',
+         datum='12. 12. 2026'),
 ]

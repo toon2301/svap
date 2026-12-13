@@ -10,7 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks';
-import { getMessagingErrorCode, getMessagingErrorMessage, getMessagingErrorStatus, openConversation, sendDirectMessage } from './messagingApi';
+import { getMessagingErrorCode, getMessagingErrorMessage, getMessagingErrorStatus, sendDirectMessage } from './messagingApi';
 import { ChatRequestOfferPicker } from './ChatRequestOfferPicker';
 import { DesktopEmojiPickerButton } from './DesktopEmojiPickerButton';
 import { DraftConversationHeader } from './DraftConversationHeader';
@@ -19,10 +19,10 @@ import type { ConversationDraft, MessagingUserBrief } from './types';
 import { requestConversationsRefresh, suppressPassiveMessagingRefresh } from './messagesEvents';
 import { navigateMessagesUrl } from './messagesRouting';
 import { getMessageImageMaxSizeMb, validateMessageImageFile } from './messageImageUpload';
+import { useDraftConversationRequest } from './DraftConversationRequests';
 
 function resolveTargetName(targetUser: MessagingUserBrief | null, fallback: string): string {
-  const name = (targetUser?.display_name || '').trim();
-  return name || fallback;
+  return targetUser?.display_name?.trim() || fallback;
 }
 
 export function DraftConversationDetail({
@@ -34,6 +34,9 @@ export function DraftConversationDetail({
 }) {
   const { t } = useLanguage();
   const isMobile = useIsMobile();
+  const openDraft = useDraftConversationRequest(targetUserId);
+  const tRef = useRef(t);
+  tRef.current = t;
   const [draft, setDraft] = useState<ConversationDraft | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -72,12 +75,12 @@ export function DraftConversationDetail({
   }, [targetUserId]);
 
   useEffect(() => {
+    if (!openDraft) return;
     let cancelled = false;
-
     void (async () => {
       try {
         setLoading(true);
-        const result = await openConversation(targetUserId);
+        const result = await openDraft(targetUserId);
         if (cancelled) return;
 
         if (!result.is_draft && typeof result.id === 'number') {
@@ -88,14 +91,15 @@ export function DraftConversationDetail({
         setDraft(result);
       } catch (error) {
         if (!cancelled) {
+          const latestT = tRef.current;
           toast.error(
             getMessagingErrorMessage(error, {
-              fallback: t('messages.openFailed', 'Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
-              rateLimitFallback: t(
+              fallback: latestT('messages.openFailed', 'Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
+              rateLimitFallback: latestT(
                 'messages.openRateLimited',
                 'Konverzácie otvárate príliš rýchlo. Skúste chvíľu počkať.',
               ),
-              unavailableFallback: t(
+              unavailableFallback: latestT(
                 'messages.openUnavailable',
                 'Používateľovi momentálne nie je možné napísať.',
               ),
@@ -112,7 +116,7 @@ export function DraftConversationDetail({
     return () => {
       cancelled = true;
     };
-  }, [t, targetUserId]);
+  }, [targetUserId, openDraft]);
 
   const targetUser = draft?.other_user ?? null;
   const targetUserName = useMemo(

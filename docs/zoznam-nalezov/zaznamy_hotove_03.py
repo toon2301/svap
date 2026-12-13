@@ -262,6 +262,26 @@ DONE_SINCE_ZAZNAMY = [
               'neobsahuje „Request failed“ ani „Internal server error“ ani `server_error`).'
               ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
               ' RUČNÝ TEST NEVYKONANÝ (správa majiteľa, 7. 12. 2026): nález sa nedá bežne vyvolať, preto ho majiteľ ručne netestoval a ručný test sa nevyžaduje; overenie ostáva také, ako je opísané vyššie (automatické testy a kontrola kódu).'),
+    dict(n=417, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K82, čaká na zlúčenie). Pri otvorení rozpísanej konverzácie detail aj hlavička samostatne '
+              'volali server. Zmena jazyka pridávala ďalšie volanie. Obe časti teraz používajú jednu požiadavku počas '
+              'otvorenia príjemcu a pri jeho zmene sa predchádzajúca odpoveď zahodí. Produkčný build v Chromiu '
+              '(1280 a 390 px): 1 POST pri otvorení, 1 nový pri zmene príjemcu, žiadny ďalší pri zmene jazyka počas '
+              'načítavania alebo po chybe. Šesť testov so skutočným LanguageProvider vrátane opätovného otvorenia '
+              'po chybe a oneskorenej odpovede pri prepnutí. Podrobnosti a pôvodné meranie sú v karte K82, časť 4.'),
+    dict(n=421, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K82, čaká na zlúčenie). HLÁSENIE: nahranie profilovej fotky s dlhým pôvodným názvom súboru server odmietol '
+              'predvoleným kódom DRF `max_length`, aj keď bola fotka platná. PRÍČINA: `UserProfileSerializer` necháva DRF automaticky '
+              'vytvoriť pole `avatar` z modelu (`ImageField`), čo prevezme aj Django predvolený `max_length=100` pre názov súboru v '
+              'databáze – server ale každé nahratie hneď premenuje na `avatars/<uuid4>.<prípona>` (`avatar_upload_to`), pôvodný názov '
+              'sa nikdy neuloží, takže dlhý názov nemá dôvod odmietnuť platnú fotku. OPRAVA: pole `avatar` je teraz vyslovne '
+              'deklarované s `max_length=None`, ostatné parametre DRF rovnaké ako predtým (`required=False`, `allow_null=True`) a '
+              'bezpečnostné kontroly súboru zachované bez zmeny (`validate_image_file`: veľkosť, prípona, obsah podľa magických '
+              'bajtov; samostatne aj `prepare_avatar_upload` pri ukladaní). OVERENIE: 2 nové testy – dlhý názov (300 znakov) platnej '
+              'fotky už prejde (predtým 400), dlhý názov neplatnej fotky sa stále odmietne, ale podľa obsahu '
+              '(`image_invalid_content`), nie podľa dĺžky názvu; oba mutačne overené (zlyhajú na pôvodnom kóde). Širšia regresia: 368 '
+              'testov okolo avatara/profilu/fotiek bez zlyhania; celá sada 24 testov v súbore, `black`/`ruff` bez nálezu. Dopad na '
+              'E2E: žiadny (nahrávanie fotky s extrémne dlhým názvom súboru nemá E2E špec).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

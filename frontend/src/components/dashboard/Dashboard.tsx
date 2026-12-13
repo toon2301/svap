@@ -1,9 +1,11 @@
 'use client';
 
 import React, { Suspense } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import type { User } from '../../types';
 import type { ProfileTab } from './modules/profile/profileTypes';
 import DashboardContent from './components/DashboardContent';
+import { DraftConversationRequests } from './modules/messages/DraftConversationRequests';
 
 export interface DashboardProps {
   initialUser?: User;
@@ -22,9 +24,12 @@ export interface DashboardProps {
 
 // Hlavný komponent - wrapped v Suspense pre useSearchParams()
 export default function Dashboard(props: DashboardProps) {
+  const { user } = useAuth();
   return (
     <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="text-gray-500">Loading...</div></div>}>
-      <DashboardContent {...props} />
+      <DraftConversationRequests ownerId={user?.id ?? null}>
+        <DashboardContent {...props} />
+      </DraftConversationRequests>
     </Suspense>
   );
 }
