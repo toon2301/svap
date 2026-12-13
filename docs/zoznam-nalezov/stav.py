@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='12. 12. 2026',
+    datum='13. 12. 2026',
     kod='`main` `f9364ce3` (po PR #365: K81 (agent, kolo 17; rozsah schválil majiteľ 9. 12. 2026, rozhodnutie R114, možnosť A: '
         'všetko v jednej dávke; zlúčený 10. 12. 2026 o 12:51 UTC; ručný test K81 (krok 30: zlá fotka profilu a zlá fotka v '
         'správe) prešiel podľa správy majiteľa z 12. 12. 2026: nahrané na produkcii, počítač 5 z 5, iPhone 2 z 2, všetky '
@@ -15,18 +15,18 @@ STAV = dict(
         'idú ako existujúce kódy fotiek (5N, len fotky), chyby fotky profilu v `ProfileModule.tsx` majú preklad (5L; súbor 500 '
         '→ 481 riadkov, bez výnimky), kontrolný test úplnosti `test_api_error_codes_uplnost.py` stráži celý produkčný backend '
         '(110 výnimiek s dôvodmi vo `vynimky_chybovych_kodov.py`), katalóg ostal na 215 kľúčoch a pribudli nálezy 420 a 421; '
-        'nález 385 ostáva otvorený: zvyšok 5N (predvolené kódy DRF mimo fotiek) nie je posúdený a nález sa zatvorí až po '
-        'úspešných kontrolách, ručných testoch a výslovnom súhlase majiteľa; nálezy 416 až 419 sa v K81 neriešili; po kontrole '
-        'PR #365 (10. 12. 2026) je päť pripomienok CodeRabbitu z prvého kola (Codex bez nálezu) a dve z druhého kola (Codex P1: '
-        'test fotky profilu musí bežať pod skutočným `LanguageProvider`, nie pod vlastným mockom; CodeRabbit: kontrola dôkazov '
-        'výnimiek sa bez `frontend/src` preskočí celá) overených a opravených (zastaraný `ZOZNAM.md` kvôli zastaranému '
-        'bajtkódu, detektor úplnosti a `data=`, docstringy, opis záruky dôkazov výnimiek, test jazyka fotky profilu a podmienka '
-        'kontroly dôkazov; karta K81, časť 9); posledná kontrola Codexu pred zlúčením (na commite `a74ba2cf`, 10. 12. 2026 o '
-        '12:39 UTC) bola bez nálezu, CodeRabbit po poslednej žiadosti o kontrolu žiadnu pripomienku nepridal; dávka K82 (agent, '
-        'kolo 18) je v príprave: návrh rozsahu čaká na schválenie majiteľom, kód sa zatiaľ nemení; PR #364 je K80 (agent, kolo '
-        '16; rozsah schválil majiteľ 8. 12. 2026, R112; zlúčený 9. 12. 2026 o 18:05 UTC; ručný test K80 (krok 29) je podľa '
-        'majiteľa hotový a bez ďalších nových nálezov; majiteľ neuviedol podrobnosti, napríklad zariadenia a nepovinné body): '
-        'časti 5J (obálka chýb servera nesie `error_code` `invalid_data` alebo `request_failed`; jeden kód 429 `rate_limited`, '
+        'zvyšok 5N bol posúdený v K82; nálezy 416 až 419 sa v K81 neriešili; po kontrole PR #365 (10. 12. 2026) je päť '
+        'pripomienok CodeRabbitu z prvého kola (Codex bez nálezu) a dve z druhého kola (Codex P1: test fotky profilu musí bežať '
+        'pod skutočným `LanguageProvider`, nie pod vlastným mockom; CodeRabbit: kontrola dôkazov výnimiek sa bez `frontend/src` '
+        'preskočí celá) overených a opravených (zastaraný `ZOZNAM.md` kvôli zastaranému bajtkódu, detektor úplnosti a `data=`, '
+        'docstringy, opis záruky dôkazov výnimiek, test jazyka fotky profilu a podmienka kontroly dôkazov; karta K81, časť 9); '
+        'posledná kontrola Codexu pred zlúčením (na commite `a74ba2cf`, 10. 12. 2026 o 12:39 UTC) bola bez nálezu, CodeRabbit '
+        'po poslednej žiadosti o kontrolu žiadnu pripomienku nepridal; K82 (R115, PR #366) čaká na zlúčenie. Opravené sú hlášky '
+        'registračného e-mailu a názov fotky (421). Pri 417 meranie po oprave potvrdilo jednu požiadavku pri otvorení. Nález 385 '
+        'zostáva otvorený do úspešných kontrol, ručného testu a výslovného súhlasu majiteľa. PR #364 je K80 (agent, kolo 16; '
+        'rozsah schválil majiteľ 8. 12. 2026, R112; zlúčený 9. 12. 2026 o 18:05 UTC; ručný test K80 (krok 29) je podľa majiteľa '
+        'hotový a bez ďalších nových nálezov; majiteľ neuviedol podrobnosti, napríklad zariadenia a nepovinné body): časti 5J '
+        '(obálka chýb servera nesie `error_code` `invalid_data` alebo `request_failed`; jeden kód 429 `rate_limited`, '
         'vyhľadávanie `search_rate_limited`), 5G (kontaktný formulár: kódy `contact_message_required`, '
         '`contact_message_too_long` a `contact_send_failed`), 5H (uloženie volieb upozornení) a zvyšok 5D (dôvody odmietnutia '
         'fotky v správach; `messagingApi.ts` sa nemení) nálezu 385 HOTOVÉ, katalóg 209 → 215 kľúčov; nález 385 ostáva otvorený; '
@@ -174,6 +174,11 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('13. 12. 2026',
+      'K82 (PR #366, R115): zvyšok 5N posúdený, preklad chýb registračného e-mailu doplnený, dlhý názov platnej profilovej '
+      'fotky opravený (421). Doplnený krok 31 a opisy v serializéri profilu. Pri 417 detail aj hlavička zdieľajú jednu požiadavku. '
+      'Zmena jazyka nepridá ďalšiu (overené v produkčnom zostavení, karta K82, časť 4). Nález 385 ostáva otvorený do '
+      'úspešných kontrol, ručného testu a súhlasu majiteľa.'),
     ('12. 12. 2026',
       'Vetva K82 (agent, 12. 12. 2026; z `main` `f9364ce3`), ŠTARTOVÝ ZÁPIS PO K81 (len zoznam, kód sa nemení). (1) ZLÚČENIE: '
       'PR #365 (K81) zlúčený 10. 12. 2026 o 12:51 UTC (`f9364ce3`; overené cez `gh api` na GitHube: `merged_at` '
