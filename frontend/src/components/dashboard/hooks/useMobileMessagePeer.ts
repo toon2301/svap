@@ -5,8 +5,8 @@ import {
   listConversations,
   listMessageRequests,
   listMessages,
-  openConversation,
 } from '../modules/messages/messagingApi';
+import { useDraftConversationRequest } from '../modules/messages/DraftConversationRequests';
 import type { MessagingUserBrief } from '../modules/messages/types';
 
 type MobileMessagePeerInput = {
@@ -43,6 +43,9 @@ export function useMobileMessagePeer({
   } | null>(null);
   /** Konverzácia, ku ktorej patrí zobrazený partner (`target:ID` alebo `conversation:ID`). */
   const peerKeyRef = useRef<string | null>(null);
+
+  const openDraft = useDraftConversationRequest(activeModule === 'messages' ? targetUserIdFromMessagesQuery : null);
+  const groupTranslator = Number.isFinite(targetUserIdFromMessagesQuery) ? null : t;
 
   useEffect(() => {
     let cancelled = false;
@@ -86,9 +89,11 @@ export function useMobileMessagePeer({
     }
 
     if (targetUserId != null) {
+      setMobileMessagePeer(null);
+      if (!openDraft) return;
       void (async () => {
         try {
-          const result = await openConversation(targetUserId);
+          const result = await openDraft(targetUserId);
           if (cancelled) return;
           setMobileMessagePeer(result.other_user ?? null);
           setMobileMessageGroup(null);
@@ -135,7 +140,7 @@ export function useMobileMessagePeer({
         if (match?.is_group) {
           setMobileMessagePeer(null);
           setMobileMessageGroup({
-            name: (match.name || '').trim() || t('messages.unknownGroup', 'Skupina'),
+            name: (match.name || '').trim() || groupTranslator?.('messages.unknownGroup', 'Skupina') || 'Skupina',
             avatarMembers: match.avatar_members ?? [],
           });
         } else {
@@ -153,7 +158,7 @@ export function useMobileMessagePeer({
     return () => {
       cancelled = true;
     };
-  }, [activeModule, selectedConversationId, targetUserIdFromMessagesQuery, t]);
+  }, [activeModule, selectedConversationId, targetUserIdFromMessagesQuery, groupTranslator, openDraft]);
 
   return { mobileMessagePeer, mobileMessageGroup };
 }

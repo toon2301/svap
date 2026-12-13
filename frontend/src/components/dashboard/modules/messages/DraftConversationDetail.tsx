@@ -10,7 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks';
-import { getMessagingErrorCode, getMessagingErrorMessage, getMessagingErrorStatus, openConversation, sendDirectMessage } from './messagingApi';
+import { getMessagingErrorCode, getMessagingErrorMessage, getMessagingErrorStatus, sendDirectMessage } from './messagingApi';
 import { ChatRequestOfferPicker } from './ChatRequestOfferPicker';
 import { DesktopEmojiPickerButton } from './DesktopEmojiPickerButton';
 import { DraftConversationHeader } from './DraftConversationHeader';
@@ -19,10 +19,10 @@ import type { ConversationDraft, MessagingUserBrief } from './types';
 import { requestConversationsRefresh, suppressPassiveMessagingRefresh } from './messagesEvents';
 import { navigateMessagesUrl } from './messagesRouting';
 import { getMessageImageMaxSizeMb, validateMessageImageFile } from './messageImageUpload';
+import { useDraftConversationRequest } from './DraftConversationRequests';
 
 function resolveTargetName(targetUser: MessagingUserBrief | null, fallback: string): string {
-  const name = (targetUser?.display_name || '').trim();
-  return name || fallback;
+  return targetUser?.display_name?.trim() || fallback;
 }
 
 export function DraftConversationDetail({
@@ -34,7 +34,7 @@ export function DraftConversationDetail({
 }) {
   const { t } = useLanguage();
   const isMobile = useIsMobile();
-  // Cez ref, aby účinok nižšie, ktorý otvára konverzáciu, nezávisel od `t` a nespustil sa znova len pri zmene jazyka (nález 417).
+  const openDraft = useDraftConversationRequest(targetUserId);
   const tRef = useRef(t);
   tRef.current = t;
   const [draft, setDraft] = useState<ConversationDraft | null>(null);
@@ -75,12 +75,12 @@ export function DraftConversationDetail({
   }, [targetUserId]);
 
   useEffect(() => {
+    if (!openDraft) return;
     let cancelled = false;
-
     void (async () => {
       try {
         setLoading(true);
-        const result = await openConversation(targetUserId);
+        const result = await openDraft(targetUserId);
         if (cancelled) return;
 
         if (!result.is_draft && typeof result.id === 'number') {
@@ -116,7 +116,7 @@ export function DraftConversationDetail({
     return () => {
       cancelled = true;
     };
-  }, [targetUserId]);
+  }, [targetUserId, openDraft]);
 
   const targetUser = draft?.other_user ?? null;
   const targetUserName = useMemo(

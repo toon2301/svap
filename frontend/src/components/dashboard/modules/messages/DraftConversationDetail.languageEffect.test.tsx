@@ -8,6 +8,8 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { DraftConversationDetail } from './DraftConversationDetail';
+import { DraftConversationRequests } from './DraftConversationRequests';
+import { useMobileMessagePeer } from '../../hooks/useMobileMessagePeer';
 import { openConversation } from './messagingApi';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { GEO_DETECTION_CACHE_KEY } from '@/shared/offerCountryPreference';
@@ -46,6 +48,26 @@ function PrepniNaAngliccinu() {
   return <button onClick={() => setLocale('en')}>prepni jazyk</button>;
 }
 
+function Hlavička({ targetUserId }: { targetUserId: number }) {
+  const { t } = useLanguage();
+  const { mobileMessagePeer } = useMobileMessagePeer({
+    activeModule: 'messages', selectedConversationId: null, targetUserIdFromMessagesQuery: targetUserId, t,
+  });
+  return <output>{mobileMessagePeer?.display_name}</output>;
+}
+
+function Stránka({ targetUserId, ownerId = 1 }: { targetUserId: number; ownerId?: number | null }) {
+  return (
+    <LanguageProvider>
+      <DraftConversationRequests ownerId={ownerId}>
+        <Hlavička targetUserId={targetUserId} />
+        <DraftConversationDetail key={targetUserId} targetUserId={targetUserId} />
+      </DraftConversationRequests>
+      <PrepniNaAngliccinu />
+    </LanguageProvider>
+  );
+}
+
 /** Vykreslí skutočnú komponentu pod skutočným poskytovateľom jazyka, bez geolokácie zo siete. */
 function otvor(targetUserId: number) {
   localStorage.setItem('appLocale', 'sk');
@@ -53,12 +75,7 @@ function otvor(targetUserId: number) {
     GEO_DETECTION_CACHE_KEY,
     JSON.stringify({ country: 'SK', detectedAt: Date.now(), status: 'ok' }),
   );
-  return render(
-    <LanguageProvider>
-      <DraftConversationDetail targetUserId={targetUserId} />
-      <PrepniNaAngliccinu />
-    </LanguageProvider>,
-  );
+  return render(<Stránka targetUserId={targetUserId} />);
 }
 
 beforeEach(() => {
@@ -117,14 +134,47 @@ describe('DraftConversationDetail: účinok otvorenia konverzácie a jazyk (nál
     await waitFor(() => expect(openConversation).toHaveBeenCalledTimes(1));
     expect(openConversation).toHaveBeenNthCalledWith(1, 42);
 
-    rerender(
-      <LanguageProvider>
-        <DraftConversationDetail targetUserId={43} />
-        <PrepniNaAngliccinu />
-      </LanguageProvider>,
-    );
+    rerender(<Stránka targetUserId={43} />);
 
     await waitFor(() => expect(openConversation).toHaveBeenCalledTimes(2));
     expect(openConversation).toHaveBeenNthCalledWith(2, 43);
+  });
+
+  it('neskorá odpoveď pre predošlého príjemcu neprepíše hlavičku ani detail', async () => {
+    let finishFirst!: (value: unknown) => void;
+    (openConversation as jest.Mock)
+      .mockReturnValueOnce(new Promise(resolve => { finishFirst = resolve; }))
+      .mockResolvedValueOnce({ is_draft: true, other_user: { id: 43, display_name: 'Druhý' } });
+    const view = otvor(42);
+    view.rerender(<Stránka targetUserId={43} />);
+    await screen.findByTestId('draft-conversation-header-trigger');
+    await act(async () => finishFirst({ is_draft: true, other_user: { id: 42, display_name: 'Prvý' } }));
+    expect(screen.getByRole('status')).toHaveTextContent('Druhý');
+    expect(screen.getByTestId('draft-conversation-header-trigger')).toHaveTextContent('Druhý');
+    expect(openConversation).toHaveBeenCalledTimes(2);
+  });
+
+  it('po chybe možno toho istého príjemcu znova otvoriť', async () => {
+    (openConversation as jest.Mock)
+      .mockRejectedValueOnce(new Error('sieť'))
+      .mockResolvedValue({ is_draft: true, other_user: null });
+    const view = otvor(42);
+    await screen.findByText('Používateľovi momentálne nie je možné napísať.');
+    view.rerender(<Stránka targetUserId={43} />);
+    await screen.findByTestId('draft-conversation-header-trigger');
+    view.rerender(<Stránka targetUserId={42} />);
+    await screen.findByTestId('draft-conversation-header-trigger');
+    expect((openConversation as jest.Mock).mock.calls).toEqual([[42], [43], [42]]);
+  });
+
+  it('počká na potvrdenie účtu a pri zmene účtu načíta vlastnú odpoveď', async () => {
+    (openConversation as jest.Mock).mockResolvedValue({ is_draft: true, other_user: null });
+    const view = render(<Stránka targetUserId={42} ownerId={null} />);
+    expect(openConversation).not.toHaveBeenCalled();
+    view.rerender(<Stránka targetUserId={42} ownerId={1} />);
+    await screen.findByTestId('draft-conversation-header-trigger');
+    expect(openConversation).toHaveBeenCalledTimes(1);
+    view.rerender(<Stránka targetUserId={42} ownerId={2} />);
+    await waitFor(() => expect(openConversation).toHaveBeenCalledTimes(2));
   });
 });
