@@ -50,7 +50,7 @@ export function useMobileMessagePeer({
   useEffect(() => {
     let cancelled = false;
 
-    if (activeModule !== 'messages') {
+    if (activeModule !== 'messages' || !openDraft) {
       peerKeyRef.current = null;
       setMobileMessagePeer(null);
       setMobileMessageGroup(null);
@@ -90,7 +90,6 @@ export function useMobileMessagePeer({
 
     if (targetUserId != null) {
       setMobileMessagePeer(null);
-      if (!openDraft) return;
       void (async () => {
         try {
           const result = await openDraft(targetUserId);

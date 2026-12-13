@@ -83,7 +83,10 @@ jest.mock('@/utils/auth', () => ({ isAuthenticated: jest.fn(() => true), clearAu
 jest.mock('@/utils/csrf', () => ({ fetchCsrfToken: jest.fn(), hasCsrfToken: jest.fn(() => true) }));
 jest.mock('@/lib/api', () => ({
   api: {
-    get: jest.fn(() => new Promise(() => {})),
+    get: jest.fn((url: string) => {
+      if (url === '/auth/me/') return Promise.resolve({ status: 200, data: baseUser });
+      return new Promise(() => {});
+    }),
     post: jest.fn(),
     delete: jest.fn(),
     // Onboarding PATCH never settles: no async state update after act, optimistic state stays stable.
