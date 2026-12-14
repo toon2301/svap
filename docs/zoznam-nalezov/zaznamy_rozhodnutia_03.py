@@ -16,4 +16,17 @@ DECISIONS_ZAZNAMY = [
                     'mobilného profilu. (ii) Ponechať bez bubliny na cudzom profile, ako hovorí R51.',
          kedy='Pred krokom A4 nálezu 262 (profil na počítači a na mobile). Majiteľ 14. 12. 2026 (R118): „R86 (i) a (ii): rozhodneme '
               'až pri A4“, preto do K84 nepatrí; je to pôvodná časť rozhodnutia R86 so zachovaným textom.'),
+    dict(id='R120', tema='K84: dokončenie review a nálezov 424 až 427, cielená výnimka 500 riadkov',
+         otazka='Dokončiť v existujúcej K84 review pripomienky aj nové nálezy 424 až 427 podľa bezpečného plánu. Pre 424 a 425 povoliť '
+                'minimálne prepojenie nových pomocníkov v DraftConversationDetail.tsx (540 riadkov) a messagingApi.ts (539 riadkov), '
+                'bez zmeny backendových oprávnení, CSRF kontroly alebo opakovania požiadaviek.',
+         odporucanie='Malé samostatné opravy a commity. Pri 424 zjednotiť oznámenie a trvalú vetu iba pri skutočnej nedostupnosti pri '
+                    'otvorení; pri 425 rozpoznať konkrétnu odpoveď CSRF a zachovať ostatné 403, stabilné kódy a hlášky. Novú logiku vložiť '
+                    'do malých pomocníkov. Pred mazaním pri 426 overiť všetky referencie; pri 427 overiť jazyk a E2E.',
+         kedy='Pred opravami 424 a 425 v pokračovaní K84, po mapovaní endpointov a pred zásahom do dlhých súborov.',
+         odpoved='Majiteľ v tomto chate nariadil bezpečne vykonať celý predložený plán podľa pravidiel Svaply a po kontrolách všetko '
+                'nahrať na vetvu. Následne výslovne povolil cielenú výnimku pre minimálne prepojenie v DraftConversationDetail.tsx a '
+                'messagingApi.ts: Áno, povoľujem túto cielenú výnimku. Schválené sú aj odstránenie overeného nepoužívaného kódu pri 426 '
+                'a formát počtu podľa jazyka pri 427. Vlastníkom pokračovania existujúcej K84 je na pokyn majiteľa Codex.',
+         datum='14. 12. 2026'),
 ]

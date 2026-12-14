@@ -14,7 +14,7 @@ Posledná aktualizácia: **14. 12. 2026**. Stav kódu: `main` `4febe293` (po PR 
 - **Pred nasadením** (časť 4): 44 nálezov, 18 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 136 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
 - **Poradie prác** (časť 2): v poradí 13 nálezov v dávkach K60, dopyt po K60, K32, K85, PO-A, PO-B, opätovné odoslanie verifikácie, z toho čaká 4; prvý voľný v poradí: č. 262. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
-- **Rozhodnutia** (časť 6): čaká 10 z 119; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
+- **Rozhodnutia** (časť 6): čaká 10 z 120; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
 ## Obsah
@@ -639,6 +639,7 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | R116 | K83: rozsah dávky (nálezy 416, 418, 419, 420) a voľba opravy pri každom z nich | Majiteľ 14. 12. 2026: „Schvaľujem všetky štyri nálezy do K83: 418 – A: zabrániť úniku osobných údajov do Sentry priamo v kóde. 419 – 1: počítať koniec blokovania od prvého pokusu v okne, bez zmeny ostatných funkčných limitov. 416 – B: rozlišovať skutočný zákaz písania od dočasného zlyhania otvorenia konverzácie. 420 – Áno: schvaľujem odstránenie uvedeného nepoužívaného kódu, ale až po dôkladnom overení všetkých závislostí a volajúcich miest. Pracuj bezpečne, efektívne a udržuj čistotu kódu. Vykonaj dôkladné testy podľa R103. Prípadné nové nálezy iba zaznamenaj, neopravuj ich bez môjho súhlasu. Pracuj výhradne v schválenom rozsahu K83.“ Teda: (1) rozsah K83 je presne tieto štyri nálezy, žiadny iný; (2) 418 sa opravuje v kóde (možnosť A), s testom a posúdením `logger.exception`; (3) 419 sa opravuje možnosťou (1): `blocked_until` od prvého pokusu v okne, mení len 7 dotknutých obmedzení; (4) 416 sa opravuje možnosťou B: trvalá veta len pri skutočnom zákaze písania; (5) 420 sa zmaže až po dôkladnom overení, že `useDashboardSearch.ts` a hooky `useApi`/`useAuthApi`/`useProfileApi` naozaj nemajú volajúceho; (6) nové nálezy zistené počas práce sa len zapíšu, neopravujú sa bez samostatného súhlasu; (7) na konci K83 nasleduje dôkladná kontrola podľa R103. | 14. 12. 2026 |
 | R117 | Nález 416 (oprava možnosti B): výnimka z pravidla 500 riadkov pre DraftConversationDetail.tsx | Malý zásah priamo v súbore (možnosť 1). | 14. 12. 2026 |
 | R118 | K84: rozsah dávky (nález 262 etapa A, kroky A1 až A3; nálezy 422 a 423) a odpoveď na R86 (iii) a (iv) | Majiteľ 14. 12. 2026: „Súhlasím s návrhom K84: Rozsah A: nález 262, etapa A, kroky A1–A3. R86 (iii): súhlasím s otvorením profilu vo výsledkoch vyhľadávania. R86 (iv): súhlasím s navrhovanou heuristikou. R86 (i) a (ii): rozhodneme až pri A4. 422: schvaľujem odstránenie nepoužívaného kódu. 423: možnosť A, schvaľujem opravu aj výnimku z limitu 500 riadkov, pričom počet riadkov sa nesmie zvýšiť. Nové vizuálne návrhy nevytváraj. Následne pracuj bezpečne, efektívne, dodržuj čistotu kódu a dôkladné testovanie podľa R103.“ Teda: (1) rozsah K84 je nález 262 etapa A, kroky A1 až A3, nález 422 a nález 423, nič iné; (2) R86 (iii) a (iv) sú odpovedané (pozri R86), (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); (3) nález 423: oprava v `DraftConversationDetail.tsx` s úzkou výnimkou z limitu 500 riadkov, počet riadkov sa nesmie zvýšiť (541 alebo menej) a nerobí sa tam iný refaktoring; (4) žiadne nové vizuálne návrhy, len schválený vzhľad R51 a R56 (obrázky v `navrhy/`); (5) A4, A5 a etapy B a C sa v K84 nerobia; (6) nález 422 sa zmaže po overení závislostí (rovnaký postup ako pri 420); (7) kontrola po sebe podľa R103, nové nálezy sa len zapíšu. | 14. 12. 2026 |
+| R120 | K84: dokončenie review a nálezov 424 až 427, cielená výnimka 500 riadkov | Majiteľ v tomto chate nariadil bezpečne vykonať celý predložený plán podľa pravidiel Svaply a po kontrolách všetko nahrať na vetvu. Následne výslovne povolil cielenú výnimku pre minimálne prepojenie v DraftConversationDetail.tsx a messagingApi.ts: Áno, povoľujem túto cielenú výnimku. Schválené sú aj odstránenie overeného nepoužívaného kódu pri 426 a formát počtu podľa jazyka pri 427. Vlastníkom pokračovania existujúcej K84 je na pokyn majiteľa Codex. | 14. 12. 2026 |
 
 ## 7. Hotové
 
@@ -1283,7 +1284,7 @@ Generátor pri zostavení overil:
 - nové nálezy majú súvislé čísla 173–427;
 - súčet skupín 211 + 2 + 0 + 14 + 20 + 0 + 44 + 136 = **427**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
-- úlohy N1–N16 a rozhodnutia R1–R119 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
+- úlohy N1–N16 a rozhodnutia R1–R120 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
 ## Príloha B: zdroje, zistenia a obmedzenia
 
