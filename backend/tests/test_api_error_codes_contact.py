@@ -201,7 +201,9 @@ class KontaktneChybyTests(APITestCase):
 
         self.assertEqual(odpoved.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
         self.assertEqual(len(events), 1)
-        text_udalosti = json.dumps(events[0])
+        # ensure_ascii=False: s predvoleným True by sa diakritika v citliva_sprava zapísala
+        # ako únikové \uXXXX sekvencie a nasledujúca asercia by prešla aj pri skutočnom úniku.
+        text_udalosti = json.dumps(events[0], ensure_ascii=False)
         self.assertNotIn(citlivy_email, text_udalosti)
         self.assertNotIn(citliva_sprava, text_udalosti)
 

@@ -85,6 +85,9 @@ def test_sentry_is_not_initialized_without_dsn(monkeypatch):
 
 
 def test_sentry_uses_env_configuration_when_dsn_is_set(monkeypatch):
+    """Pri nastavenom DSN sa Sentry inicializuje hodnotami z prostredia a s vypnutým
+    zberom citlivého kontextu (`send_default_pii`, `include_local_variables`,
+    `max_request_body_size`, nález 418)."""
     init_mock = Mock()
     monkeypatch.setattr("sentry_sdk.init", init_mock)
 
