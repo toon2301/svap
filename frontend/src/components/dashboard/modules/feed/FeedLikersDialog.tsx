@@ -19,7 +19,7 @@
  * zoznam bez počtu, takže „všetci lajkujúci sú skrytí“ sa dá poznať len z počtu na karte).
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -73,6 +73,7 @@ export default function FeedLikersDialog({
   const [loadingMore, setLoadingMore] = useState(false);
   const [failed, setFailed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const requestGeneration = useRef<{ cancelled: boolean } | null>(null);
 
   useEffect(() => setMounted(true), []);
 
@@ -95,27 +96,32 @@ export default function FeedLikersDialog({
 
   useEffect(() => {
     if (!open) return;
-    let cancelled = false;
+    const generation = { cancelled: false };
+    requestGeneration.current = generation;
+    setUsers([]);
+    setNextUrl(null);
+    setLoadingMore(false);
     setLoading(true);
     setFailed(false);
     setUnavailable(false);
     fetchPage({ pageSize: LIKERS_PAGE_SIZE })
       .then((page) => {
-        if (cancelled) return;
+        if (generation.cancelled) return;
         setUsers(page.results);
         setNextUrl(page.next);
       })
       .catch((error) => {
-        if (cancelled) return;
+        if (generation.cancelled) return;
         // 404 pri novom zdroji: server rovnako odpovedá pri skrytej ponuke, bloku aj zmazanej položke (R56).
         if (sourceKind !== undefined && isLikersNotFound(error)) setUnavailable(true);
         else setFailed(true);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!generation.cancelled) setLoading(false);
       });
     return () => {
-      cancelled = true;
+      // Zneplatní aj dočítavanie pri zatvorení, zmene zdroja a návrate na ten istý zdroj.
+      generation.cancelled = true;
     };
   }, [open, fetchPage, sourceKind]);
 
@@ -123,9 +129,12 @@ export default function FeedLikersDialog({
 
   const handleLoadMore = async () => {
     if (!nextUrl || loadingMore) return;
+    const generation = requestGeneration.current;
+    if (!generation || generation.cancelled) return;
     setLoadingMore(true);
     try {
       const page = await fetchPage({ cursorUrl: nextUrl });
+      if (generation.cancelled) return;
       setUsers((current) => {
         const seen = new Set(current.map((user) => user.id));
         return [...current, ...page.results.filter((user) => !seen.has(user.id))];
@@ -134,7 +143,7 @@ export default function FeedLikersDialog({
     } catch {
       // Ticho: zoznam ostáva použiteľný, tlačidlo sa dá skúsiť znova.
     } finally {
-      setLoadingMore(false);
+      if (!generation.cancelled) setLoadingMore(false);
     }
   };
 
