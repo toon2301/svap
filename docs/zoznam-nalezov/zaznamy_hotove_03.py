@@ -305,6 +305,55 @@ DONE_SINCE_ZAZNAMY = [
               'rozhodnutie majiteľa (karta K82, časť 8; návrh K83). Preklady do cs, pl, de a hu čakajú na kontrolu rodenými hovorcami '
               '(nález 176, samostatný).'
               ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
+    dict(n=418, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). Sentry teraz nedostáva telo požiadavky ani lokálne premenné rámcov '
+              '(`include_local_variables=False`, `max_request_body_size="never"` pri `sentry_sdk.init`, `swaply/settings.py`, zvolená '
+              'možnosť A, rozhodnutie R116 otázka 1); `contact_form_view` pri zlyhaní odoslania e-mailu loguje už len typ výnimky, '
+              'nie jej text ani traceback (`accounts/views/contact.py`). OVERENIE: nový test so skutočným klientom `sentry_sdk` '
+              '(rovnaké nastavenia ako produkcia, vlastný `transport` namiesto siete) potvrdzuje, že udalosť zo zlyhania neobsahuje '
+              'adresu ani text správy; druhý nový test potvrdzuje, že logovaný záznam nesie len `RuntimeError`, nie pôvodný text '
+              'výnimky ani traceback. Celý backend (3314 testov) aj `black`/`ruff` bez nálezu. Podrobnosti sú v karte K83, časť 3. '
+              'Dopad na E2E: žiadny.'),
+    dict(n=419, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). `RateLimiter.is_allowed` počíta koniec blokovania (`blocked_until`) od prvého pokusu v '
+              'okne (`first_attempt` + dlhšie z `window_minutes`/`block_minutes`), nie od okamihu prekročenia; zvolená možnosť 1 '
+              '(rozhodnutie R116, otázka 2). Ďalšie odmietnuté pokusy počas blokovania ho už nepredlžujú (cache sa pri nich ani '
+              'nezapisuje). `get_reset_time` vracia `blocked_until`, ak existuje, inak pôvodný výpočet. OVERENIE: 3 nové testy s '
+              '`freeze_time`/`move_to` proti skutočnej `LocMemCache`: koniec blokovania presne na `block_minutes` od prvého pokusu, '
+              'nie na konci okna; presne `max_attempts` bez prekročenia pustí po okne (`blocked_until` sa nenastaví); neskoré '
+              'prekročenie v okne (v minúte 20 z 60) počíta koniec od prvého pokusu (minúta 60), nie od prekročenia (minúta 80) – '
+              'priamo rozlišuje možnosť 1 od 2. Mutačne overené dvoma zásahmi (úplný návrat a vzorec možnosti 2), oba zabité presne '
+              'podľa príčiny. Celý backend (3314 testov) aj `black`/`ruff` bez nálezu. Opravené aj vety o trvaní blokovania v manuáli '
+              '(`sablony/dymovy_test.md`, kroky 28 a 29). Podrobnosti sú v karte K83, časť 4. Dopad na E2E: môže meniť časovanie '
+              'špecifikácií s opakovaným prihlásením z jednej adresy (kratšie blokovanie pri rovnakom okne a blokovaní); Codex '
+              'posúdi.'),
+    dict(n=416, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). `DraftConversationDetail.tsx` ukazuje trvalú vetu „Používateľovi momentálne nie je '
+              'možné napísať.“ už len pri skutočnom zákaze (`recipient_unavailable` alebo 403/404 pri otvorení, rovnaká podmienka ako '
+              'pri hláške v oznámení); pri inom zlyhaní otvorenia (napríklad výpadku siete) sa ukáže všeobecná veta „Nepodarilo sa '
+              'otvoriť konverzáciu. Skúste to znova.“ (zvolená možnosť B, rozhodnutie R116, otázka 3). Súbor má výnimku z pravidla '
+              '500 riadkov (rozhodnutie R117, zásah priamo v súbore): 531 → 541 riadkov. OVERENIE: 4 nové testy (404, 500, kód '
+              '`recipient_unavailable` bez zodpovedajúceho stavu, zmena jazyka po skutočnom zákaze so skutočným `LanguageProvider`) a '
+              'oprava 2 pôvodných testov, ktoré predtým overovali starú (chybnú) vetu pri sieťovej chybe ako správnu. Mutačne overené '
+              'v oboch smeroch (vždy „failed“ aj vždy „unavailable“): každý zabije presne tie testy, ktoré majú. Celý frontend (846 '
+              'súborov, 14 883 testov), `tsc` a `eslint` bez nálezu. Rovnaký vzor (hláška mimo detailu, s klasifikáciou cez '
+              '`getMessagingErrorMessage`) je v `ProfileOffersSection.tsx`, `ProfileOffersMobileSection.tsx` a '
+              '`useForeignProfileActions.ts`: nenájdená rovnaká chyba (žiadna z nich nemá druhú, natvrdo napísanú trvalú vetu). '
+              'Opravené aj 2 zastarané vety v manuáli (`sablony/dymovy_test.md`, kroky 29 a 30, ktoré nález 416 uvádzali ako '
+              '„ostáva“) a pridaný krok 32 s novým ručným testom dočasného zlyhania (výpadok siete). Podrobnosti sú v karte K83, časť '
+              '5. Dopad na E2E: žiadny.'),
+    dict(n=420, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). Zmazané (súhlas majiteľa po dôkladnom overení): '
+              '`frontend/src/components/dashboard/hooks/useDashboardSearch.ts` (125 r.) a `frontend/src/hooks/useApi.ts` (154 r., '
+              'hooky `useApi`, `useAuthApi`, `useProfileApi`) aj jeho test; odstránený aj preexport v `hooks/index.ts`. Nález 239 '
+              '(súbory `ProfileEditForm.tsx`, `ProfileAvatar.tsx`, `AvatarActionsModal.tsx`) nebol v schválenom rozsahu K83 '
+              '(samostatný, dosiaľ neschválený nález) a v tejto dávke sa nemenil. OVERENIE: vyhľadávanie podľa celého názvu (hranica '
+              'slova) cez celý frontend (`src` aj `e2e`) pred zmazaním potvrdilo, že oba súbory nemá importovaný žiadny iný produkčný '
+              'súbor ani test okrem ich vlastných; celý frontend (846 súborov, 14 883 testov), `tsc` aj `eslint` bez nálezu, '
+              'produkčný build (`next build`) prešiel čisto so všetkými cestami. NOVÝ NÁLEZ 422 (zapísaný, nie opravovaný): zmazanie '
+              '`useApi.ts` osirí aj `useErrorHandler.ts` (celý súbor) a funkciu `useLoading` z `LoadingContext.tsx` (súbor aj '
+              '`LoadingProvider` ostávajú potrebné, mountované v `app/layout.tsx`); podrobnosti v náleze 422. Podrobnosti overenia sú '
+              'v karte K83, časť 6. Dopad na E2E: žiadny (skontrolované, že e2e tieto súbory nepoužíva).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

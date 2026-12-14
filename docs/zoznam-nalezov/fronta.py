@@ -143,28 +143,6 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='419', davka='po 417',
-         co='Obmedzovač počtu požiadaviek ignoruje `block_minutes`, ak je väčšie než okno (7 zo 17 obmedzení; pri prihlásení '
-            'sa adresa po prekročení pustí po 61 sekundách namiesto po 5 minútach). Oprava A (rozhodnutie majiteľa R113): '
-            '`RateLimiter.is_allowed` pri prvom odmietnutom pokuse uloží čas konca blokovania `blocked_until` a do jeho '
-            'uplynutia odmietne každý pokus; `get_reset_time` vráti koniec blokovania. Odkedy sa koniec počíta, majiteľ '
-            'výslovne neurčil (v jeho správe stálo „po prekročení uložil čas konca blokovania“ aj „Oprava obmedzovača mení '
-            'správanie 7 obmedzení“): pred opravou sa opýtať (R93) na dve možnosti: (1) od prvého pokusu v okne '
-            '(`first_attempt` + väčšie z `window_minutes` a `block_minutes`; mení 7 obmedzení, 10 s rovnakým oknom a '
-            'blokovaním ostáva ako dnes; odporúčanie agenta) alebo (2) od prvého odmietnutého pokusu (+ `block_minutes`; po '
-            'prekročení vždy `block_minutes`, ale mení sa všetkých 17 obmedzení vrátane všeobecného API a vyhľadávania). Testy '
-            's posúvaným časom: posúvať obe hodiny (obmedzovača aj cache), hranice skúšať s odstupom 1 s, nie v presnom '
-            'okamihu konca, každú kontrolu v samostatnom behu; 11. pokus zablokovaný; pokus po konci okna, ale pred koncom '
-            'zablokovania stále zablokovaný; pokus po konci zablokovania pustený; presne `max_attempts` pokusov a potom pauza '
-            'dlhšia než okno (pustený ako dnes); obmedzenie s rovnakým oknom a blokovaním (prekročenie v minúte 20 z 60: '
-            'pustený po minúte 60 pri možnosti (1), po minúte 80 pri (2)); po oprave upraviť vety o trvaní zablokovania v '
-            'manuáli (kroky 28 a 29) a v popise vetvy uviesť „Dopad na E2E“ pre Codexa (špecifikácie s mnohými prihláseniami z '
-            'jednej adresy). Zatiaľ sa neopravuje.',
-         preco='NEJASNÉ (majiteľ 9. 12. 2026 vybral možnosť A a poradie až po nálezu 417, R113; odkedy sa koniec zablokovania '
-               'počíta, výslovne neurčil: pred opravou sa opýtať, R93, dve možnosti s odporúčaním sú v `co` a v poznámke '
-               'nálezu; PRED, dopad vysoký, S; zmena mení správanie aspoň 7 dotknutých obmedzení, pri možnosti (2) všetkých '
-               '17).',
-         po=['417']),
     dict(n='262', davka='K34',
          co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
             'obrazovku; text pri skrytých lajkujúcich).',
