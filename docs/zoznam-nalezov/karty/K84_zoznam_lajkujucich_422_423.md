@@ -1,0 +1,149 @@
+# K84: zoznam lajkujúcich pri ponuke, dopyte a portfóliu (nález 262, etapa A, kroky A1 až A3), zmazanie nepoužívaného hooku (nález 422) a stav 403 pri otvorení konverzácie (nález 423)
+
+**Vetva:** `K84` z `main` `4febe293` (po PR #367, K83). **Agent:** Claude. **Zadanie:** majiteľ 14. 12. 2026 schválil rozsah (rozhodnutie R118): nález 262, etapa A, kroky A1 až A3; R86 (iii) otvorenie profilu vo výsledkoch vyhľadávania; R86 (iv) navrhovaná heuristika počtu; R86 (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); nález 422 zmazať nepoužívaný kód; nález 423 možnosť A, oprava s výnimkou z limitu 500 riadkov, pričom sa počet riadkov nesmie zvýšiť. Ďalej: nevytvárať nové vizuálne návrhy (platí schválený vzhľad R51 a R56), pracovať bezpečne, efektívne, čisto a dôkladne testovať podľa R103. Mimo rozsahu K84 sú krok A4 (profil), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C a nálezy 416 až 419.
+
+**Stav k 14. 12. 2026:** všetky tri kroky (A1, A2, A3) aj nálezy 422 a 423 sú hotové a nahrané vo vetve `K84`; PR zatiaľ neotvoril majiteľ. Nález 262 ostáva otvorený (A4, A5, etapy B a C). Pri práci vznikli štyri nové nálezy (424 až 427), len zapísané, nič sa neopravovalo.
+
+**Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časti 2 až 6 sú jednotlivé nálezy a kroky; časť 7 sú nové nálezy 424 až 427; časť 8 je kontrola po sebe (R103); časť 9 dopad na E2E; časť 10 pripomienky botov; časť 11 čo zostáva a čo od majiteľa potrebujem.
+
+## 1. Obsah dávky a poradie commitov
+
+| Poradie | Časť | Čo sa mení | Plán a testy sú v | Stav |
+| --- | --- | --- | --- | --- |
+| 0 | zápis štartu a schválenia | zlúčenie K83 a ručný test, nález 423 (`5d91c62e`); rozhodnutie R118, odpoveď na R86, otvorené rozhodnutie R119 (`f638444e`) | – | hotovo |
+| 1 | nález 422 | zmazané `hooks/useErrorHandler.ts` a jeho test; upravené `hooks/index.ts` a `jest.config.js` (`68a01b7e`) | časť 2 | hotovo |
+| 2 | nález 423 | `DraftConversationDetail.tsx` (541 → 540 r.) a nový test `DraftConversationDetail.chyba403.test.tsx` (`0e666cb6`) | časť 3 | hotovo |
+| 3 | krok A1 | nový `likers/likersApi.ts`, zovšeobecnený `FeedLikersDialog.tsx`, kľúč `feed.likersUnavailable` v 6 jazykoch (`c00b7669`) | časť 4 | hotovo |
+| 4 | krok A2 | nové `likers/LikersBubble.tsx`, `LikersDialog.tsx`, `LikersProfileOpenerContext.tsx`; upravené `OfferCardBack.tsx`, `ProfileOfferDetailMobileContent.tsx`, `SearchLayout.tsx` (`d6ccb067`) | časť 5 | hotovo |
+| 5 | krok A3 | nové `likers/LikersHeartButton.tsx` a `likersBubbleShared.ts`; upravené `PortfolioCard.tsx` a `LikersBubble.tsx` (`c859c0bd`) | časť 6 | hotovo |
+| – | záverečný zápis | `zapis.py hotove` pre 422 a 423, `zapis.py novy` pre 424 až 427, poznámka a fronta nálezu 262, manuál (nový krok 33 a oprava kroku 32), táto karta, `ZOZNAM.md` | časti 7 a 8 | hotovo |
+
+Pravidlá commitov (z `AGENTS.md`, `POSTUP.md` a `.cursor/rules/svaply.mdc`): jedna časť = jeden commit; prvý riadok najviac 72 znakov po slovensky (`K84: …` pre kód, `Zoznam: …` pre zápisy); agent len `git push -u origin K84` (nikdy `--force`), PR otvára a zlučuje majiteľ. Zápisy do zoznamu: najprv `zapis.py --na-sucho`, potom ostro, nakoniec `build.py --check`.
+
+**Technické rozhodnutia agenta (R93, bez zmeny schváleného správania):**
+(a) **Spoločný kód bublinky.** Srdiečko, farby bublinky a pravidlá pre počet a ID sú v jednom súbore `likers/likersBubbleShared.ts`; používa ho bublinka pri ponuke (A2) aj pri portfóliu (A3) a karta portfólia podľa nich rozhoduje, či bublinku ukáže. Vzhľad sa tak nemôže rozísť medzi dvoma miestami (R51).
+(b) **Nový obal `likers/LikersDialog.tsx`.** Dialóg sa vykresľuje do `document.body`, no udalosti React idú ďalej cez strom komponentov aj do klikateľnej karty alebo mobilného detailu. Obal preto zastaví len `click` (klik na pozadie dialógu by inak otočil kartu alebo otvoril detail); `keydown` sa zámerne nezastavuje, lebo dialógy počúvajú Escape a Tab na `window`.
+(c) **Bublinka pri portfóliu je viazaná na zapnutý lajk (`onToggleLike`).** V režime „Usporiadať“ ani tam, kde karta lajk nemá, sa teda neukáže. Schválené návrhy túto otázku neriešia; zvolil som správanie, ktoré nič navyše nepridáva (podrobnosti v časti 6 a v poznámke nálezu 262).
+(d) **Názov tlačidla bublinky je „Páči sa im to: N“**, nikdy „Páči sa mi to“ (tak sa volá tlačidlo lajku), a pri ponuke nemá `title`. Dôvod je E2E: pomocník `expectWatchLikeSummary` hľadá tlačidlo s názvom „Páči sa mi to“ a prvok s `title="Páči sa mi to"` (časť 9).
+(e) **Počet lajkov na zadnej strane karty ponuky na počítači ostáva formátovaný po slovensky (`sk-SK`)**, ako bol; mobilný detail formátuje podľa jazyka rozhrania. Rozdiel je starší a len ho hlásim (nález 427).
+(f) **Nálezy 422 a 423 sa riešili v samostatných commitoch pred krokmi A1 až A3**, aby sa dali preskúmať a vrátiť nezávisle.
+
+## 2. Nález 422: zmazaný nepoužívaný `useErrorHandler.ts`
+
+Majiteľ 14. 12. 2026 schválil zmazanie (R118). Po zmazaní `useApi.ts` (nález 420, K83) nepoužíva `hooks/useErrorHandler.ts` žiadny produkčný súbor. Zmazané: `frontend/src/hooks/useErrorHandler.ts` (94 r.), `frontend/src/hooks/__tests__/useErrorHandler.test.ts` (168 r.), riadok exportu v `hooks/index.ts` a riadok vylúčenia z pokrytia `'!src/hooks/useErrorHandler.ts'` v `jest.config.js`.
+
+**Overenie.** Vyhľadanie názvu cez `frontend/src` aj `frontend/e2e` našlo pred zmazaním len definíciu, vlastný test a barel; po zmazaní nič. `tsc`, ESLint, celý Jest a produkčný build prešli (časť 8). Správanie aplikácie sa nemení.
+
+**Zvyšok z K83 (len hlásim).** V `jest.config.js` ostal riadok `'!src/hooks/useApi.ts'` pre súbor, ktorý zmazal nález 420; je navyše zbytočný, lebo hneď pod ním je `'!src/hooks/**'`. Zapísané v náleze 426, nemenené.
+
+## 3. Nález 423: stav 403 pri otvorení konverzácie nie je zákaz písania
+
+**Príčina** (zistená po zlúčení K83, overená čítaním kódu aj backendom). `POST /auth/messaging/conversations/open/` vráti pri každom nedostupnom cieli (blokovanie v ktoromkoľvek smere, staff alebo superuser účet, neverejný účet bez už začatej konverzácie, neexistujúci alebo neaktívny účet) jednotné 404 (zámerne, aby sa cez tento koncový bod nedala zistiť existencia účtu; `OpenConversationView` v `backend/messaging/api/conversation_views.py` a `_can_open_direct_target` v `view_helpers_conversations.py`). Stav 403 odtiaľ prísť nemôže; jediným zdrojom je ochrana CSRF. `DraftConversationDetail.tsx` ho aj tak považoval za zákaz, takže po dočasnom zlyhaní CSRF ostala na stránke trvalá veta „Používateľovi momentálne nie je možné napísať.“ a rovnaký text v oznámení.
+
+**Oprava (možnosť A, R118).** Za skutočný zákaz sa berie už len stav 404 alebo kód `recipient_unavailable`; veta o zákaze sa do `unavailableFallback` posiela len vtedy. Pri inom zlyhaní (vrátane 403) ukážu trvalá veta aj oznámenie vetu „Nepodarilo sa otvoriť konverzáciu. Skúste to znova.“. Súbor má **540 riadkov** (bol 541), počet sa nezvýšil; výnimka z pravidla 500 riadkov je schválená v R118. `messagingApi.ts` sa nemení.
+
+**Overenie (nový súbor `DraftConversationDetail.chyba403.test.tsx`, 10 testov).** Skutočný `LanguageProvider` v sk aj en, skutočné pomocníky chýb, telá chýb ako na serveri (obyčajný text ochrany CSRF a obálka z `custom_exception_handler`); mockuje sa len sieťové volanie.
+
+| Scenár | Výsledok |
+| --- | --- |
+| 403 s obyčajným textom CSRF | trvalá veta aj oznámenie ukážu vetu o zlyhaní otvorenia, nie vetu o zákaze |
+| 403 v obálke chyby bez kódu zákazu | rovnako |
+| 403 s kódom `recipient_unavailable` | zákaz: trvalá veta aj oznámenie ukážu vetu o zákaze |
+| 404 | zákaz: trvalá veta ukáže vetu o zákaze, nie vetu o zlyhaní |
+
+Na pôvodnom kóde padá **6 z 10** testov, po oprave prechádza všetkých 10; **5 zámerných zásahov do kódu** (403 je znova zákaz; oznámenie dostane vetu o zákaze vždy; 404 prestane byť zákaz; kód `recipient_unavailable` prestane byť zákaz; trvalá veta je vždy o zákaze) zachytil vždy aspoň jeden test. Súbor bol po behu vrátený na pôvodný text.
+
+**Rovnaký vzor inde.** `getMessagingErrorMessage` (`messagingApi.ts`) berie 403 ako „nedostupné“ aj pre ostatné akcie správ; tam sa nič nemenilo (mimo schváleného rozsahu), je to nález 425. Pri overovaní sa našiel aj nález 424 (oznámenie pri skutočnom zákaze ukáže inú vetu než trvalá veta).
+
+**Ručne sa nedá vyvolať** (403 prichádza len z ochrany CSRF); kryjú to automatické testy.
+
+## 4. Nález 262, krok A1: zdroj zoznamu pre ponuku, portfólio a profil (bez viditeľnej zmeny)
+
+Backend zoznamov (K27) existuje: `GET skills/<id>/likes/`, `GET portfolio/<id>/likes/` a `GET dashboard/users/<id>/profile/likes/`. Súbory `lib/api.ts` (912 r.) a `lib/feedApi.ts` (545 r.) sú nad 500 riadkov, preto je klient v novom súbore.
+
+- **`likers/likersApi.ts` (71 r.)**: `likersEndpoint`, `listLikers` (stránkovanie kurzorom, rovnaký tvar odpovede ako pri Nástenke), `isLikersNotFound`. Neplatné ID vyhodí chybu bez volania servera.
+- **`feed/FeedLikersDialog.tsx` (209 → 258 r.)**: nové voliteľné vlastnosti `source` (ponuka, portfólio, profil), `expectedCount` (počet lajkov z karty) a `onOpenProfile` (otvorenie profilu mimo dashboardu, R86 iii). Bez nich sa dialóg správa ako doteraz a jeho pôvodných 10 testov sa nemenilo.
+- **Veta R56 „Zoznam lajkujúcich nie je dostupný.“**: ukáže sa pri 404 nového zdroja (server odpovie rovnako pri skrytej ponuke, bloku aj zmazanej položke) a pri každom zdroji, keď je odpoveď prázdna a karta hlási aspoň jeden lajk (R86 iv: server posiela zoznam bez počtu, takže „všetci lajkujúci sú skrytí“ sa dá poznať len z počtu na karte).
+- **Preklady kľúča `feed.likersUnavailable`** v šiestich jazykoch: sk „Zoznam lajkujúcich nie je dostupný.“, en „The list of people who liked this is not available.“, cs „Seznam lajkujících není dostupný.“, pl „Lista osób, które to polubiły, jest niedostępna.“, de „Die Liste der Likes ist nicht verfügbar.“, hu „A kedvelők listája nem érhető el.“. Cudzie jazyky sú môj návrh a **čakajú na kontrolu rodenými hovorcami** (nález 176).
+- **Testy (nové súbory, slovenské popisy):** `likersApi.test.ts` (25), `FeedLikersDialog.zdroje.test.tsx` (41, skutočný `LanguageProvider` v sk a en). **13 zámerných zásahov** do kódu a prekladu zachytili všetky.
+
+## 5. Nález 262, krok A2: bublinka pri ponuke a dopyte, preklik na profil vo výsledkoch
+
+**Čo vidí používateľ.** Na zadnej strane karty ponuky (počítač) a v mobilnom detaile ponuky je riadok „Páči sa mi to“ teraz schválená fialová bublinka so srdiečkom a počtom lajkov (R51, R52, R56): svetlý režim svetlofialová, tmavý tmavosivá, srdiečko vždy fialové a plné. Ťuk na bublinku alebo na text pred ňou otvorí zoznam „Páči sa im to“ („Liked by“); ťuk na človeka v zozname otvorí jeho profil. Pri nule lajkov sa bublinka ukáže s „0“ a po ťuknutí sa nič neotvorí. Nový vzhľad sa nevymýšľal, platí schválený návrh (`navrhy/pc-ponuka.png`, `navrhy/mobil-ponuka.png`).
+
+**Súbory.** Nové `likers/LikersBubble.tsx` (spoločná bublinka, variant `row` pre počítač a `sheet` pre mobil), `likers/LikersDialog.tsx` (obal zoznamu, pozri technické rozhodnutie b) a `likers/LikersProfileOpenerContext.tsx` (ako sa otvorí profil podľa okolia). `OfferCardBack.tsx` (226 → 216 r.) a `ProfileOfferDetailMobileContent.tsx` (217 → 204 r.) len vymenili starý riadok len na čítanie za `LikersBubble`.
+
+**Preklik na profil vo výsledkoch vyhľadávania (R86 iii).** Stránka `/search` nemá dashboardové počúvadlo okennej udalosti `goToUserProfile`, takže by klik na človeka v zozname nič neurobil. `SearchLayout.tsx` preto obalí obsah poskytovateľom `LikersProfileOpenerProvider` s `openUserProfileFromSearch` (rovnaké otvorenie profilu ako pri výsledkoch vyhľadávania: označenie pôvodu a zapamätaná poloha výsledkov). Inde ostáva predvolená okenná udalosť.
+
+**Chyba, ktorú našiel až prehliadač.** Globálne CSS (`globals.css`, „Base button sizing“) dáva každému `button` výšku aspoň 36 px; jsdom ho nenačíta. Riadok „Páči sa mi to“ by sa po zmene na tlačidlo v prehliadači natiahol na 36 px (jsdom to nevidí). Oprava je `min-h-0` (rovnako ako pri bublinke lajku komentára) a stráži ju test (zásah „tlačidlo bez min-h-0“ ho zhodí).
+
+**Existujúce testy upravené len minimálne (5 súborov):** `OfferCardBack.likes.test.tsx`, `ProfileOfferCard.likes.test.tsx`, `offerLikesTranslations.test.tsx`, `SearchOfferCard.mobile.test.tsx` a `OfferWatchMatchGrid.likes.test.tsx`. Upravili sa len zastarané tvrdenia (riadok len na čítanie, výplň srdca) a pri kliku sa mockuje `likersApi`.
+
+**Nové testy (nové súbory, slovenské popisy):** `LikersBubble.test.tsx` (38), `OfferCardBack.bublinka.test.tsx` (18), `ProfileOfferDetailMobile.bublinka.test.tsx` (9), `SearchLayout.lajkujuci.test.tsx` (3). **28 zámerných zásahov** do kódu: 27 zachytili nové testy, 1 (vnorený `span` v počte) existujúce upravené testy.
+
+**Kontrola v Chromiu** proti skutočnému Django backendu a `next dev` (počítač 1280×900 a mobil 390×844 s dotykom, sk aj en, svetlý aj tmavý režim, cudzí profil a `/search`): rozmery, farby, otvorenie zoznamu, Escape, návrat fokusu a preklik na profil bez chyby.
+
+## 6. Nález 262, krok A3: bublinka pri portfóliu
+
+**Čo vidí používateľ.** Pri položke portfólia s aspoň jedným lajkom je v pravom dolnom rohu karty malý fialový kruh so srdiečkom bez čísla (28 px, srdiečko 13 px, dotykový cieľ 32 px). Ťuk naň otvorí zoznam „Páči sa im to“ a detail položky sa neotvorí. Pri nule lajkov bublinka nie je. Názov položky sa pri dlhom názve skráti trojbodkou pred bublinkou; pri karte bez bublinky sa názov zalamuje ako doteraz.
+
+**Súbory.** Nové `likers/LikersHeartButton.tsx` (81 r.) a `likers/likersBubbleShared.ts` (26 r.); `PortfolioCard.tsx` (178 → 203 r.) a `LikersBubble.tsx` (preberá spoločný kód, správanie sa nemení). Bublinka je v DOM za tlačidlom karty, takže prvé tlačidlo v karte ostáva to, čo otvára detail.
+
+**Nové testy:** `LikersHeartButton.test.tsx` (29) a `PortfolioCard.bublinka.test.tsx` (19). **36 zámerných zásahov** do kódu (16 do tlačidla a jeho dialógu, 7 do spoločného kódu, 13 do karty) zachytili všetky; súbory boli po behu vrátené na pôvodný text.
+
+**Kontrola v Chromiu na výslednom kóde (12 behov proti skutočnému Django backendu a `next dev`, všetky skončili kódom 0; výpisy len áno/nie a čísla):** počítač 1280×900 a mobil 390×844 s dotykom; cudzí profil sk a en × svetlý a tmavý režim (4 behy na počítači a 4 na mobile) a vlastný profil (počítač sk svetlý a en tmavý, mobil sk tmavý a en svetlý, spolu 4 behy). Spolu 60 bublín (5 v každom behu): každý kruh 28 × 28 px, srdiečko 13 × 13 px, tlačidlo 32 × 32 px, pravý okraj kruhu presne pod pravým okrajom tlačidla lajku (rozdiel 0 px vo všetkých 60), stred kruhu vo výške stredu názvu (odchýlka najviac 0,4 px), medzera medzi názvom a kruhom 8 px, `min-height` tlačidla 0 px. Svetlý režim: pozadie rgb(237, 233, 254), okraj rgb(221, 214, 254) hrubý 1 px, srdiečko rgb(147, 51, 234); tmavý režim: pozadie rgb(52, 55, 64), okraj priehľadný, srdiečko rgb(216, 180, 254). Karta bez lajkov nemala bublinku a jej názov sa neskracoval; názov sa skracuje len pri kartách s bublinkou. Zoznam mal vo všetkých 60 kontrolách presne očakávaný počet ľudí (3, 11, 1, 2 a 0): pri položke s 12 lajkmi, z ktorých jeden je zo skrytého profilu, ukázal 11 ľudí; pri položke s jediným lajkom zo skrytého profilu ukázal vetu R56. Ťuk na bublinku otvoril zoznam bez zmeny adresy; Escape ho zavrel a fokus sa vrátil na bublinku; klik na pozadie ho zavrel bez zmeny adresy; ťuk na kartu otvoril detail položky (vo všetkých 12 behoch). Ťuk na človeka v zozname (v 8 behoch s cudzím profilom) otvoril cestu začínajúcu `/dashboard/users/` a zavrel dialóg. V režime „Usporiadať“ (vlastný profil na počítači, 2 behy) bolo bublín pred 5, počas 0 a po dokončení 5. Rozloženie som porovnal so schválenými návrhmi `navrhy/pc-portfolio.png` a `navrhy/mobil-portfolio.png` (bublinka vpravo dole v riadku s názvom, skrátenie dlhého názvu trojbodkou, karta bez lajkov bez bublinky); odchýlky, ktoré treba potvrdiť, sú (a) až (d) nižšie.
+
+**Rozdiely od návrhov, ktoré potvrdzuje majiteľ (R49; nič som neprerobil, len som ich vybral pri výklade návrhov):**
+(a) číslo pri bublinke **ponuky** v tmavom režime má farbu `gray-100`, návrh ju neurčuje;
+(b) srdiečko pri portfóliu má **13 px**, návrhy ukazujú 10,5 až 11,8 px podľa obrázka (zvolený kompromis);
+(c) návrh ukazuje trojbodku pri názve aj pri tretej malej karte **bez lajkov**; dnešná karta bez bublinky názov zalamuje a to sa nezmenilo, skracuje sa len pri karte s bublinkou;
+(d) bublinka sa viaže na zapnutý lajk, takže v režime „Usporiadať“ nie je.
+
+## 7. Nové nálezy 424 až 427 (len zapísané, nič sa neopravovalo)
+
+| Nález | Čo | Skupina, dopad, zložitosť | Poznámka |
+| --- | --- | --- | --- |
+| 424 | Pri skutočnom zákaze písania ukáže oznámenie pri otvorení konverzácie všeobecnú vetu servera („Došlo k chybe pri spracovaní požiadavky“), trvalá veta na stránke „Používateľovi momentálne nie je možné napísať.“ Dve rôzne vety pre ten istý stav. | PRED, nízky, S | Príčina: server posiela `error_code: request_failed` a `getMessagingErrorMessage` mu dáva prednosť pred vetou o zákaze. Potvrdené čítaním kódu, dočasnou sondou v Jeste (sk aj en; vypisovali sa len áno/nie a počty) a sondou v Djangu. Možnosti: A (odporúčam) v `DraftConversationDetail.tsx` ukázať pri zákaze priamo vetu o zákaze; B zmeniť prednosť v `messagingApi.ts` (539 r., treba výnimku, zasiahne všetkých volajúcich); C nechať. |
+| 425 | Stav 403 sa v oznámeniach ostatných akcií správ (otvorenie z profilu a ponuky, zdieľanie, preposlanie, odoslanie, akcie konverzácie) berie ako zákaz aj pri zlyhaní ochrany CSRF. | PRED, stredný, M | 11 miest volá `getMessagingErrorMessage` s `unavailableFallback`; v zázname sú vypísané. Najprv treba zmapovať, ktoré koncové body vedia vrátiť skutočné 403. Súvisí s 423 a 424, riešiť spolu. |
+| 426 | Nepoužívané `PortfolioFeaturedCard.tsx` (32 r.) a `PortfolioGrid.tsx` (38 r.) a zvyšný riadok `'!src/hooks/useApi.ts'` v `jest.config.js`. | PO, nízky, S | Hľadanie celého názvu cez `src` aj `e2e` nenašlo nič okrem definícií. Rovnaký postup ako 420 a 422, mazanie len so súhlasom. |
+| 427 | Počet lajkov na zadnej strane karty ponuky na počítači sa vždy formátuje `sk-SK`, na mobile podľa jazyka rozhrania. | PO, nízky, S | Starší rozdiel, krok A2 ho zachoval. V angličtine je to „1 234“ proti „1,234“. E2E pomocník povoľuje v čísle len cifry a medzery. |
+
+## 8. Kontrola po sebe (R103; `POSTUP.md`, časť 12)
+
+| Kontrola | Výsledok | Ako je overené |
+| --- | --- | --- |
+| Cesta používateľa pred kódom | Opísaná pre ponuku (zadná strana karty, mobilný detail, vyhľadávanie), portfólio aj otvorenie konverzácie; mapovanie je v `karty/K63_vysledok.md` a pred kódom sa overilo znova | čítanie kódu a schválených návrhov |
+| Test so skutočným jazykom | Nové testy dialógu, bublinky, kariet a chýb konverzácie (7 z 9 nových testovacích súborov) bežia pod skutočným `LanguageProvider` v sk aj en; texty sú v testoch zapísané výslovne. Zvyšné dva súbory (`likersApi.test.ts` a `SearchLayout.lajkujuci.test.tsx`) texty nezobrazujú | test so zapojením ako v produkcii |
+| Vlastná kontrola v prehliadači | Ponuka, dopyt, `/search`, portfólio, vlastný aj cudzí profil; počítač 1280×900 a mobil 390×844 s dotykom; sk aj en; svetlý aj tmavý režim (A2 a A3, časti 5 a 6); našla sa a opravila jedna chyba, ktorú jsdom nevidí | Chromium proti skutočnému backendu a `next dev`; **nie skutočný iPhone** |
+| Manuál prejdi sám | Krok 33 prejdený proti kódu: otočenie karty (`FlipButton`, tlačidlo „Otočiť“ v pravom hornom rohu), dvojité ťuknutie na mobilnú kartu (`handleCardClick` v `ProfileOffersMobileSection.tsx` aj v `SearchOfferCardMobile.tsx`: prvý ťuk skryje nápis „Ponúkam“ alebo „Hľadám“, druhý otvorí detail „Popis“), zatvorenie detailu „Zavrieť“, názvy v katalógoch sk aj en. Oprava v kroku 32: zastaraná veta o stave „403/404“ pri otvorení konverzácie (od K84 je 403 zlyhanie ochrany CSRF, nie zákaz) | čítanie kódu a katalógov |
+| Hraničné vstupy | Počet lajkov chýbajúci, 0, záporný, nečíselný (NaN) a desatinný (0,4 sa berie ako 0, väčšie čísla sa zaokrúhlia nadol); ID 0 a záporné; všetci lajkujúci skrytí (404 zo servera aj prázdny zoznam pri nenulovom počte); karta bez tlačidla lajku (režim „Usporiadať“) a karta bez detailu; prekreslenie z 0 na 1 a späť; stav 403 s obyčajným textom, s obálkou a s kódom | testy (spoločné pravidlá majú vlastné zásahy S1 až S4) a Chromium |
+| Rovnaký vzor inde | Starý riadok „Páči sa mi to“ s číslom len na čítanie bol len na dvoch miestach a oba sú vymenené; `skills.likes` ďalej používajú len tlačidlá lajku (`OfferCardFront.tsx`, `ProfileOfferCardMobile.tsx`); `FeedLikersDialog` ďalej používajú karta príspevku, tlačidlo lajku komentára, mobilný detail príspevku a prehliadač fotky bez zmeny (`postId` a `commentId`); `PortfolioCard` sa v aplikácii používa len cez `PortfolioReorderableLayout`; rovnaký vzor ako 423 inde je nález 425 | vyhľadanie názvov a kľúčov v `frontend/src` a `frontend/e2e` |
+| Vlastný diff ako cudzí | Prečítaný celý rozdiel proti `main` (produkčné súbory); žiadne osobné údaje, tokeny ani texty odpovedí v kóde, logoch či testoch; sondy a dočasné súbory zmazané; všetky dotknuté produkčné súbory pod 500 riadkov okrem `DraftConversationDetail.tsx` (540 r., výnimka R118, počet klesol) | `git diff origin/main` |
+| Celý frontend | **854 súborov, 15 065 testov prešlo** (171 s) | `jest --coverage=false` |
+| `tsc`, ESLint, build | `tsc --noEmit` bez chyby; ESLint na 27 zmenených súboroch bez chyby (1 staré varovanie `_summary` v `SearchLayout.tsx` r. 114, nie moje); `next build` prešiel | `tsc --noEmit`, `eslint`, `npm run build` |
+| Preklady | `check:missing-translations`, `check:translation-quality` a `check:used-translation-keys` prešli | `npm run check:…` |
+| Backend a E2E | **Nezmenené** (v rozdiele proti `main` nie je žiadny súbor z `backend/` ani z `frontend/e2e/`), preto sa backendové testy nespúšťali | `git diff origin/main --name-only` |
+| Zámerné (mutačné) zásahy | 422: žiadne (len zmazanie); 423: 5; A1: 13; A2: 28; A3: 36; všetky zachytené, súbory po behu vrátené | skripty a zálohy mimo repozitára |
+| Manuálny krok | Po nasadení treba urobiť krok 33 (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone) | `sablony/dymovy_test.md` |
+| **Nie je overené** | Skutočný iPhone (dotyk, tlačidlo bublinky 32 px, otvorenie a zatvorenie zoznamu); kontrola nových prekladov vety R56 rodenými hovorcami (nález 176); skutočná produkcia (Railway); E2E sa nespúšťali; ručne sa nedá vyvolať stav 403 pri otvorení konverzácie | – |
+
+## 9. Dopad na E2E
+
+Zmena aplikácie sa dotýka jedného pomocníka v `frontend/e2e/support/offer-watch-card-actions.ts` (Codex). Súbory v `frontend/e2e` som nemenil.
+
+- **`flipWatchCardBothWays`** ťuká na štítok „Páči sa mi to“ na zadnej strane sledovanej karty. Pri karte s **aspoň jedným lajkom** sa teraz otvorí zoznam lajkujúcich a nasledujúci klik na tlačidlo „Otočiť“ (`flips.nth(1).click()`) by zachytilo pozadie okna (podľa čítania kódu, E2E som nespúšťal). Test musí po ťuknutí na štítok okno zavrieť (Escape). Pri karte s nulou lajkov sa nič nezmení.
+- **`expectWatchLikeSummary`**: komentár „non-interactive“ už neplatí (riadok je teraz tlačidlo). Skutočne kontrolovaná štruktúra ostala splnená: štítok „Páči sa mi to“ je v samostatnom `<span>` práve raz; rodič obsahuje jedno srdiečko `M20.84 4.61`; posledný `span` je číslo; žiadny potomok `button`, `a`, `[role=button]`, `[tabindex]` (tlačidlo je samotný riadok, nie potomok); žiadne tlačidlo s názvom presne „Páči sa mi to“ a žiadny `[title="Páči sa mi to"]` (názov bublinky je „Páči sa im to: N“ a bez `title`).
+- **`offer-card-translations.spec.ts`** (v poľštine a češtine sa preložený štítok lajku `likeLabel` nájde na zadnej strane presne raz ako samostatný `span`; slovenský štítok „Páči sa mi to“ ani poľský „Polubienia“ sa tam nesmú objaviť; test po otočení karty nikde neťuká na štítok), **`search-mobile-cards.spec.ts`** a **`portfolio-detail-back.spec.ts`** (`card.locator('button').first()` je tlačidlo karty, bublinka je v DOM za ním): bez dopadu podľa čítania.
+- Nález 427 by pri zmene formátu čísla v angličtine zasiahol regulárny výraz v `expectWatchLikeSummary` (povoľuje len cifry a medzery); testovacie dáta majú malé počty.
+
+## 10. Pripomienky botov
+
+PR pre `K84` ešte neotvoril majiteľ, takže zatiaľ nie sú žiadne pripomienky CodeRabbitu ani Codexu. Po otvorení PR ich overím voči kódu a doplním sem, ako pri K83 (časť 9 tamojšej karty).
+
+## 11. Čo zostáva a čo od majiteľa potrebujem
+
+- **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Stav 403 pri otvorení konverzácie (423) a zmazaný kód (422) sa ručne neoverujú. Výsledok pošlite ako „prešlo“ alebo „neprešlo: krok, čo sa stalo“; zapíšem ho cez `zapis.py zlucene` a `rucny-test`.
+- **Potvrdenie výkladu návrhov (R49):** body (a) až (d) v časti 6.
+- **Nález 262 ostáva otvorený:** krok A4 (profil; mobilný a cudzí profil čakajú na R119), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C.
+- **Nové nálezy 424 až 427** čakajú na zaradenie; pri 424 a 425 sa opýtam na možnosti až pri oprave (R93).
+- **Staršie čakajúce položky:** 358, 379, 176 (kontrola prekladov rodenými hovorcami, teraz aj veta R56 v 6 jazykoch), 391; nález 17 (opätovný klik na „Žiadosti“ volá `markAllRead`) je v kóde zámer podľa komentára v `Sidebar.tsx`.

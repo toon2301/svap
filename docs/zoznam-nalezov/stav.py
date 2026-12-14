@@ -187,6 +187,27 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('14. 12. 2026',
+      'Vetva K84 (agent, 14. 12. 2026; z `main` `4febe293`), ZÁVEREČNÝ ZÁPIS (PR zatiaľ čaká na otvorenie majiteľom). (1) '
+      'HOTOVÉ nálezy 422 (zmazaný nepoužívaný `useErrorHandler.ts` s testom, barelom a riadkom v `jest.config.js`; commit '
+      '`68a01b7e`) a 423 (stav 403 pri otvorení konverzácie už nie je zákaz písania; `DraftConversationDetail.tsx` 541 → 540 '
+      'r.; commit `0e666cb6`); obe čakajú na zlúčenie a ručný test (423 sa ručne nedá vyvolať, kryjú ho automatické testy). '
+      '(2) NÁLEZ 262 ostáva otvorený: kroky A1 (`c00b7669`), A2 (`d6ccb067`) a A3 (`c859c0bd`) sú hotové vo vetve (zoznam '
+      'lajkujúcich a bublinka pri ponuke, dopyte a portfóliu, preklik na profil vo výsledkoch vyhľadávania, veta R56 pri '
+      'skrytých lajkujúcich); ostáva A4 (profil; rozhodnutie R119), A5 a etapy B a C. Poznámka nálezu 262 má doplnok s '
+      'overením, otvorenými bodmi výkladu návrhov a dopadom na E2E; záznam fronty pre 262 je prepísaný na návrh K85. (3) NOVÉ '
+      'NÁLEZY (len zapísané, nič sa neopravovalo): 424 (oznámenie pri skutočnom zákaze ukáže všeobecnú vetu servera, trvalá '
+      'veta inú; možnosti A, B, C), 425 (stav 403 sa v oznámeniach ostatných akcií správ berie ako zákaz aj pri ochrane CSRF; '
+      'najprv mapovanie), 426 (nepoužívané `PortfolioFeaturedCard.tsx` a `PortfolioGrid.tsx` a zvyšný riadok `useApi.ts` v '
+      '`jest.config.js`) a 427 (počet lajkov na zadnej strane karty ponuky na počítači sa vždy formátuje `sk-SK`). (4) '
+      'MANUÁL: nový krok 33 (zoznam lajkujúcich pri ponuke, dopyte a portfóliu; počítač aj iPhone) a oprava vety v kroku 32 '
+      '(od K84 už stav 403 pri otvorení nie je zákaz). (5) KARTA: `karty/K84_zoznam_lajkujucich_422_423.md`. OVERENIE (R103): '
+      'celý frontend (854 súborov, 15 065 testov), `tsc`, ESLint na 27 zmenených súboroch (bez chyby), produkčný build a tri '
+      'kontroly prekladov prešli; zámerné zásahy do kódu (A1 13, A2 28, A3 36, 423 5) všetky zachytené; vlastná kontrola v '
+      'Chromiu proti skutočnému backendu (počítač aj mobil, sk aj en, svetlý aj tmavý režim). Backend sa nemenil. NEOVERENÉ: '
+      'skutočný iPhone a kontrola nových prekladov (veta R56 v 6 jazykoch) rodenými hovorcami (nález 176). Dopad na E2E: '
+      '`flipWatchCardBothWays` (karta ponuky s aspoň jedným lajkom po ťuknutí na štítok otvorí zoznam, Codex ho musí '
+      'zavrieť); pozri poznámku nálezu 262 a kartu K84, časť 9. Kód sa týmto zápisom nemení.'),
+    ('14. 12. 2026',
       'Rozhodnutie R118: majiteľ schválil rozsah K84 (nález 262 etapa A, kroky A1 až A3; nález 422: zmazanie nepoužívaného '
       '`useErrorHandler.ts`; nález 423: možnosť A, oprava podmienky v `DraftConversationDetail.tsx` s výnimkou z limitu 500 '
       'riadkov, počet riadkov sa nesmie zvýšiť) a odpovedal na R86: (iii) profil sa mimo dashboardu otvorí vo výsledkoch '

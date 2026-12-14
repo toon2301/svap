@@ -42,56 +42,86 @@ NEW_ITEMS_ZAZNAMY = [
               'opraviť len komentár (B). Zmena `verbose_name` nemení databázu (SQLite aj PostgreSQL), no migrácia sa pri nasadení '
               'spúšťa, preto ju má schváliť majiteľ. Súvisí: 411 (hotový), 385 (časť 5E). Odhad: nízky · S.',
          dec=None, src='oprava nálezu 411 (K76, agent, 6. 12. 2026)'),
-    dict(n=422, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
-         kratko='po zmazaní useApi.ts (nález 420) ostáva bez použitia useErrorHandler.ts',
-         what='Zistené pri dôkladnom overovaní závislostí nálezu 420 (K83, agent, 14. 12. 2026) pred zmazaním '
-              '`frontend/src/hooks/useApi.ts`: grep cez celý frontend (`src` aj `e2e`) na volajúce miesta toho, čo `useApi.ts` '
-              'importoval (`useErrorHandler` z `./useErrorHandler`, `useLoading` z `@/contexts/LoadingContext`). '
-              '`frontend/src/hooks/useErrorHandler.ts` (jediný export `useErrorHandler`, r. 21): po zmazaní `useApi.ts` ho '
-              'neimportuje žiadny produkčný súbor, len jeho vlastný test `__tests__/useErrorHandler.test.ts` a barel `hooks/index.ts` '
-              '– celý súbor sa stáva nepoužívaným. OPRAVA (pripomienka CodeRabbit, PR #367, 14. 12. 2026): sem bol pôvodne nesprávne '
-              'zaradený aj `useLoading` z `frontend/src/contexts/LoadingContext.tsx` – to neplatí, `useLoading` (r. 53) má aj po '
-              'zmazaní `useApi.ts` aktívne volajúce miesto priamo v tom istom súbore: funkcia `GlobalLoadingOverlay` (r. 61-62) ho '
-              'volá vždy, keď je vykreslená (nepodmienene vo vnútri `LoadingProvider`, r. 46-50), a `LoadingProvider` je aktívne '
-              'pripojený v `frontend/src/app/layout.tsx` (r. 7, 95, 98). `useLoading` teda nie je osirený, pôvodný grep zachytil len '
-              'externé importy a prehliadol toto interné volanie.',
-         note='JASNÉ. Nízka závažnosť ako nález 420, z ktorého priamo vyplýva (jeho schválené zmazanie `useApi.ts` tento hook '
-              'osirí) – bez dopadu na používateľa. Návrh: zmazať `useErrorHandler.ts` aj jeho test; potom `tsc`, `build` a celý Jest. '
-              'Súbor nemá nad 500 riadkov. Zatiaľ sa neopravuje – nájdené mimo schváleného rozsahu K83 (pokyn majiteľa: nové nálezy '
-              'len zaznamenať, nie opraviť bez súhlasu). Mazanie len so súhlasom majiteľa.',
-         dec=None, src='overenie závislostí nálezu 420 (agent, K83, 14. 12. 2026): grep cez celý frontend; oprava tvrdenia o '
-              'useLoading podľa pripomienky CodeRabbit na PR #367'),
-    dict(n=423, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
-         kratko='pri otvorení konverzácie sa dočasné zlyhanie CSRF (stav 403) ukáže ako trvalá veta o zákaze písania',
-         what='Zistené v poslednej recenzii CodeRabbitu na PR #367 (14. 12. 2026 o 13:52 UTC, commit `734f8a33`), ktorá prišla po '
-              'poslednom pushi vetvy K83 a 13 minút pred zlúčením (14:05 UTC), takže ju K83 neriešila. Pripomienka je mimo zmien PR '
-              '(„Outside the diff“) a je overená čítaním kódu (K84, agent, 14. 12. 2026). '
-              '`frontend/src/components/dashboard/modules/messages/DraftConversationDetail.tsx` r. 97 až 100: `isRealBan` berie ako '
-              'skutočný zákaz kód `recipient_unavailable` alebo každý stav 403 či 404 a nastaví trvalú vetu „Používateľovi momentálne '
-              'nie je možné napísať.“ (r. 344; vetva `!draft` nemá tlačidlo na opakovanie). Koncový bod `POST '
-              '/auth/messaging/conversations/open/` (`OpenConversationView`, `backend/messaging/api/conversation_views.py` r. 207 až '
-              '259) však skutočný zákaz (blokovanie v ktoromkoľvek smere, staff účet, neverejný účet bez začatej konverzácie, '
-              'neexistujúci alebo neaktívny účet; `view_helpers_conversations.py` r. 185 až 210) vždy vráti ako jednotné 404 bez kódu '
-              '(`raise NotFound()`, r. 220; zámerne, aby sa nedala zistiť existencia účtu). Stav 403 tam vrátiť nevie: bez '
-              'prihlásenia dáva DRF 401 (`SwaplyJWTAuthentication` nemení `authenticate_header`), takže jediný zdroj 403 je kontrola '
-              'CSRF v middleware (`backend/swaply/middleware.py` r. 379, `HttpResponseForbidden("CSRF token missing")`, alebo '
-              'štandardná odpoveď Djanga). Frontend pri takom 403 skúsi jedno automatické opakovanie s novým tokenom '
-              '(`frontend/src/lib/api.ts`, `shouldRetryWithFreshCsrf`, r. 292 až 312 a 696). Ak zlyhá aj to, chyba dôjde do '
-              'komponentu ako 403 bez kódu a používateľ dostane trvalú vetu o zákaze namiesto dočasnej vety „Nepodarilo sa otvoriť '
-              'konverzáciu. Skúste to znova.“. Testy K83 pokrývajú 404, 500 a kód `recipient_unavailable`, stav 403 pri otvorení nie '
-              '(jediný test so stavom 403 v `DraftConversationDetail.test.tsx` je pri odoslaní správy). NEOVERENÉ: ručne som taký 403 '
-              'nevyvolal, ide o čítanie kódu.',
-         note='JASNÉ (kód prečítaný proti backendu). Dopad: zlá je len veta, nič sa nestratí; vzácny prípad (musí zlyhať aj '
-              'opakovanie s novým CSRF tokenom). Je to neúplná oprava správania schváleného v R116 (nález 416: dočasné zlyhanie nemá '
-              'ukázať trvalú vetu o zákaze), preto je zapísaná v tej istej skupine a balíku ako 416. Zaradenie je na hrane (podľa '
-              'definície viditeľná chyba = PRED, podľa vzácnosti okrajové správanie = PO): ODPORÚČAM PO, rozhodne majiteľ pri '
-              'plánovaní K84 (POSTUP, časť 5). NÁVRH OPRAVY: pri otvorení konverzácie brať ako zákaz len stav 404 a kód '
-              '`recipient_unavailable`, stav 403 nechať ako dočasné zlyhanie. Súbor `DraftConversationDetail.tsx` má 541 riadkov (nad '
-              '500, výnimka R117 platila len na pôvodný zásah 416), takže pred opravou sa treba opýtať na novú výnimku, alebo '
-              'podmienku vybrať do malého nového súboru (čistá funkcia s vlastnými testami) a v komponente nechať jedno volanie; test '
-              'na stav 403 a rovnaký test so skutočným jazykom (R103) patria do nového súboru. SÚVISÍ: 416 (hotový). Rovnaká '
-              'klasifikácia „403 alebo 404 = nedostupný“ je aj v `getMessagingErrorMessage` (`messagingApi.ts` r. 200) pre oznámenia '
-              'ostatných akcií správ: tam môže 403 niesť platný kód (`recipient_unavailable`, `message_request_*`), no 403 bez kódu '
-              'môže byť tiež CSRF; tú časť K83 ani tento nález neposudzuje (zmapovať pri oprave). Odhad: stredný · S.',
-         dec=None, src='recenzia CodeRabbit na PR #367 (14. 12. 2026 o 13:52 UTC, commit 734f8a33), overené čítaním kódu v K84 (agent, 14. 12. 2026)'),
+    dict(n=424, bucket=P, imp=N, eff=ES, pkg='Preklady a hlášky',
+         kratko='pri skutočnom zákaze písania ukáže oznámenie pri otvorení konverzácie všeobecnú vetu servera, trvalá veta na stránke '
+                'inú',
+         what='Zistené v K84 (agent, 14. 12. 2026) pri overovaní nálezu 423, čítaním kódu a dočasnou sondou (test so skutočným '
+              '`LanguageProvider` a skutočnými pomocníkmi chýb, po behu zmazaný; vypisovali sa len áno/nie a počty, nie texty). `POST '
+              '/auth/messaging/conversations/open/` odpovie pri každom nedostupnom cieli (blokovanie, staff účet, neverejný, '
+              'neexistujúci alebo neaktívny účet) jednotným 404 s telom `code: NOT_FOUND` a `error_code: request_failed` (overené '
+              'sondou v Django test klientovi: stav 404, kľúče tela `code`, `details`, `error`, `error_code`, `message`, '
+              '`timestamp`). `getMessagingErrorMessage` (`frontend/src/components/dashboard/modules/messages/messagingApi.ts`, r. 200 '
+              'až 202) vracia v tejto vetve `responseMessage || unavailableFallback || fallback`, kde `responseMessage` je preklad '
+              '`error_code` (`messagingServerErrorText`, zámer K79, test `messagingApi.chybaServera.test.ts`). Pre `request_failed` '
+              'je to všeobecná veta „Došlo k chybe pri spracovaní požiadavky“ („An error occurred while processing the request“), '
+              'takže veta o zákaze (`unavailableFallback`) sa k slovu nikdy nedostane. Výsledok v `DraftConversationDetail.tsx` pri '
+              'skutočnom zákaze: oznámenie ukáže túto všeobecnú vetu a trvalá veta na stránke „Používateľovi momentálne nie je možné '
+              'napísať.“ (`messages.openUnavailable`), teda dve rôzne vety pre ten istý stav. Sonda potvrdila v sk aj en: oznámenie '
+              'sa zavolalo raz a jeho text sa nerovná ani vete o zákaze, ani vete „Nepodarilo sa otvoriť konverzáciu. Skúste to '
+              'znova.“.',
+         note='JASNÉ (kód prečítaný a sonda spustená); oprava je na rozhodnutí majiteľa (R93). Dopad: len text oznámenia pri vzácnom '
+              'prípade (blokovanie, súkromný alebo zmazaný účet pri otvorení konverzácie); nič sa nestratí a trvalá veta na stránke '
+              'je správna. MOŽNOSTI: A (odporúčam) v `DraftConversationDetail.tsx` ukázať pri skutočnom zákaze v oznámení priamo '
+              '`messages.openUnavailable` (rovnakú vetu ako trvalá veta), bez zmeny `messagingApi.ts`; súbor má 540 riadkov a výnimka '
+              'R118 platila len na zásah nálezu 423, takže by bolo treba novú výnimku, alebo výber vety dať do malého nového súboru '
+              '(čistá funkcia s vlastnými testami). B zmeniť prednosť vo vetve 403/404 v `messagingApi.ts` (539 r., nad 500, treba '
+              'výnimku; zasiahne všetkých volajúcich, pozri nález 425). C nechať tak. SÚVISÍ: 423 (hotový), 425 (rovnaká vetva tej '
+              'istej funkcie, rozhodnúť spolu). Test patrí do nového súboru k `DraftConversationDetail.chyba403.test.tsx` (skutočný '
+              '`LanguageProvider`, telo chyby ako zo servera), mutačne overiť. Zatiaľ sa neopravuje. Odhad: nízky · S.',
+         dec=None, src='overenie nálezu 423 (agent, K84, 14. 12. 2026): čítanie kódu, sonda v Jeste a v Django test klientovi'),
+    dict(n=425, bucket=P, imp=S_, eff=EM, pkg='Preklady a hlášky',
+         kratko='stav 403 sa v oznámeniach akcií správ berie ako zákaz písania aj pri zlyhaní ochrany CSRF (ostatní volajúci '
+                'getMessagingErrorMessage)',
+         what='Zistené v K84 (agent, 14. 12. 2026) pri hľadaní rovnakého vzoru po oprave nálezu 423, čítaním kódu (nič sa '
+              'nespúšťalo). `getMessagingErrorMessage` (`frontend/src/components/dashboard/modules/messages/messagingApi.ts`, r. 200 '
+              'až 202) vráti pri stave 403 alebo 404 text `responseMessage || unavailableFallback || fallback`, teda vetu o '
+              'nedostupnosti, ak server nepošle preložiteľný kód. Nález 423 opravil len `DraftConversationDetail.tsx` (pri otvorení '
+              'konverzácie môže 403 prísť len z ochrany CSRF), aby `unavailableFallback` pri 403 neposielal. Ostatní volajúci ho '
+              'posielajú vždy: `ProfileOffersSection.tsx` r. 249, `ProfileOffersMobileSection.tsx` r. 236 a '
+              '`useForeignProfileActions.ts` r. 59 (otvorenie konverzácie z profilu a z ponuky, rovnaký koncový bod ako pri 423), '
+              '`ProfileShareModal.tsx` r. 207 a `OfferShareModal.tsx` r. 238 (zdieľanie), `ForwardMessageModal.tsx` r. 96 '
+              '(preposlanie), `useConversationComposerController.ts` r. 147 (odoslanie správy), `useConversationActionsController.ts` '
+              'r. 153 a 192, `ConversationsList.tsx` r. 403 a `DraftConversationDetail.tsx` r. 281 (odoslanie prvej správy). Pri '
+              'zlyhaní ochrany CSRF (403 s obyčajným textom, bez `code` aj `error_code`) tak oznámenie ukáže vetu o nedostupnosti '
+              'namiesto všeobecnej vety o zlyhaní. NEZMAPOVANÉ: ktoré z týchto koncových bodov vedia vrátiť skutočné 403 (napríklad '
+              '`PermissionDenied` pre nečlena konverzácie, kód `recipient_unavailable`, kódy `message_request_*`), takže 403 sa nedá '
+              'všade brať ako dočasné zlyhanie.',
+         note='NEJASNÉ (najprv mapovanie, potom otázka majiteľovi, R93). Dopad: oznámenie pri vzácnom zlyhaní CSRF (musí zlyhať aj '
+              'automatické opakovanie s novým tokenom v `lib/api.ts`) ukáže zavádzajúcu vetu; nič sa nestratí. NÁVRH MAPOVANIA: pre '
+              'každý z uvedených koncových bodov (`backend/messaging/api/*`) vypísať stavy a kódy, ktoré vie vrátiť, a podľa toho '
+              'rozhodnúť, či sa 403 má brať ako nedostupnosť podľa kódu a tvaru chyby (ochrana CSRF posiela obyčajný text bez '
+              'obálky), alebo len pri vybraných volajúcich. `messagingApi.ts` má 539 riadkov (nad 500): pred zásahom sa opýtať na '
+              'výnimku, alebo novú klasifikáciu dať do nového súboru ako pri K79. SÚVISÍ: 423 (hotový), 424 (rovnaká vetva tej istej '
+              'funkcie, rozhodnúť spolu). Zatiaľ sa neopravuje. Odhad: stredný · M.',
+         dec=None, src='hľadanie rovnakého vzoru po oprave nálezu 423 (agent, K84, 14. 12. 2026): čítanie kódu'),
+    dict(n=426, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='nepoužívané komponenty portfólia PortfolioFeaturedCard.tsx a PortfolioGrid.tsx a zvyšný riadok useApi.ts v '
+                'jest.config.js',
+         what='Zistené v K84 (agent, 14. 12. 2026) pri práci na bublinke lajkov v karte portfólia (nález 262, krok A3). (1) '
+              '`frontend/src/components/dashboard/modules/profile/PortfolioFeaturedCard.tsx` (32 r.) a `PortfolioGrid.tsx` (38 r.): '
+              'hľadanie celého názvu (hranica slova) cez `frontend/src` aj `frontend/e2e` (importy, testy aj reťazce) nenašlo nič '
+              'okrem vlastnej definície, takže ich neimportuje ani produkčný súbor, ani test. Kartu portfólia vykresľuje v aplikácii '
+              'len `PortfolioCard.tsx`, a to cez `PortfolioReorderableLayout.tsx` (volaný z `ProfilePortfolioSection.tsx`); oba '
+              'nepoužívané súbory len obalujú `PortfolioCard`. (2) `frontend/jest.config.js` r. 67 má vylúčenie z pokrytia '
+              '`\'!src/hooks/useApi.ts\'` pre súbor, ktorý zmazal nález 420 (K83); nález 422 (K84) odstránil len riadok pre '
+              '`useErrorHandler.ts`, tento ostal (je navyše zbytočný aj inak: o riadok nižšie je `\'!src/hooks/**\'`). Obe veci nemajú '
+              'dopad na správanie.',
+         note='JASNÉ. Nízky dopad, rovnaký postup ako pri nálezoch 420 a 422: pred zmazaním znova hľadať názov aj bez prípony '
+              '(dynamický import, reťazce v E2E), zmazať súbory, `tsc`, `next build`, celý Jest; mazanie len so súhlasom majiteľa. '
+              'Súbory nemajú nad 500 riadkov. Zatiaľ sa neopravuje (mimo schváleného rozsahu K84). Odhad: nízky · S.',
+         dec=None, src='práca na nálezoch 262 (A3) a 422 (agent, K84, 14. 12. 2026): hľadanie importov cez frontend/src a frontend/e2e'),
+    dict(n=427, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='počet lajkov na zadnej strane karty ponuky na počítači sa formátuje vždy po slovensky, na mobile podľa jazyka '
+                'rozhrania',
+         what='Zistené v K84 (agent, 14. 12. 2026) pri náhrade riadku lajkov bublinkou (nález 262, krok A2); správanie je staršie a '
+              'krok A2 ho zámerne zachoval (parameter `numberLocale` v `likers/LikersBubble.tsx`). `OfferCardBack.tsx` (zadná strana '
+              'karty ponuky na počítači) formátuje počet lajkov vždy cez `Intl.NumberFormat(\'sk-SK\')`, kým '
+              '`ProfileOfferDetailMobileContent.tsx` (mobilný detail) cez jazyk rozhrania. Pri angličtine sa tak 1234 lajkov ukáže na '
+              'počítači ako „1 234“ (pevná medzera) a na mobile ako „1,234“. Dosah je malý (tisíce lajkov na jednej ponuke).',
+         note='JASNÉ. Nízky dopad, malá zmena: v `OfferCardBack.tsx` odovzdať do `numberLocale` jazyk rozhrania (overiť, čo komponent '
+              'z `useLanguage` už dostáva) a upraviť test `OfferCardBack.bublinka.test.tsx`, ktorý dnes formát `sk-SK` zamyká. Pozor '
+              'na E2E (Codex): `expectWatchLikeSummary` v `frontend/e2e/support/offer-watch-card-actions.ts` povoľuje v čísle lajkov '
+              'len cifry a medzery (regulárny výraz `/^\\d[\\d\\s\\u00a0\\u202f]*$/`); anglický formát s čiarkou od tisíca by ho nesplnil, '
+              'testovacie dáta majú malé počty. Zatiaľ sa neopravuje. Odhad: nízky · S.',
+         dec=None, src='náhrada riadku lajkov bublinkou, krok A2 nálezu 262 (agent, K84, 14. 12. 2026): porovnanie počítača a mobilu'),
 ]
