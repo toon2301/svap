@@ -71,8 +71,7 @@ type LikersBubbleProps = {
   /** Preložený text pred bublinkou („Páči sa mi to“). */
   label: string;
   /**
-   * Jazyk, podľa ktorého sa formátuje počet („1 234“ alebo „1,234“). Volajúci si ho vyberá sám, lebo zadná strana
-   * karty na počítači formátuje dodnes vždy po slovensky (`sk-SK`), zatiaľ čo mobilný detail podľa jazyka rozhrania.
+   * Jazyk, podľa ktorého sa formátuje počet („1 234“ alebo „1,234“). Karty aj mobilný detail odovzdávajú jazyk rozhrania.
    */
   numberLocale: string;
   variant: LikersBubbleVariant;

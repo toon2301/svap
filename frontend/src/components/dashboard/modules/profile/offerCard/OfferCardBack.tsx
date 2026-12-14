@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { markOfferReviewsPending, opensReviewsInThisTab } from '../../reviews/offerReviewsOrigin';
 import { LikersBubble } from '../../likers/LikersBubble';
 import type { Offer } from '../profileOffersTypes';
@@ -29,6 +30,7 @@ export function OfferCardBack({
   reviewsHref,
   compactTop = false,
 }: OfferCardBackProps) {
+  const { locale } = useLanguage();
   return (
     <div className={isFlipped ? 'block' : 'hidden'} style={{ minHeight: '100%' }}>
       <div className={`relative aspect-[3/2] border-b border-gray-200/70 dark:border-gray-700/50 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#101012] dark:to-[#151518] ${compactTop ? 'rounded-t-none' : 'rounded-t-2xl'}`}>
@@ -193,7 +195,7 @@ export function OfferCardBack({
             id={offer.id}
             count={offer.likes_count}
             label={t('skills.likes', 'Páči sa mi to')}
-            numberLocale="sk-SK"
+            numberLocale={locale}
             variant="row"
             className={offer.is_seeking ? 'mt-8 xl:mt-10' : 'mt-1 xl:mt-1'}
           />

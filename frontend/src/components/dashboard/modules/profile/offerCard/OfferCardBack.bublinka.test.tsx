@@ -3,7 +3,7 @@
  * `OfferCardBack` pod skutočným `LanguageProvider` (slovenčina a angličtina) a so skutočným zoznamom lajkujúcich
  * (mockuje sa len sieťový klient). Samotná bublinka je overená v `likers/LikersBubble.test.tsx`; tu sa overuje, že
  * karta jej dáva správne ID ponuky, okraje (ponuka a dopyt), preložený text a formát počtu a že ťuk na riadok
- * neotočí kartu. Počet sa na počítači formátuje dodnes vždy po slovensky (pôvodné správanie, nezmenené v kroku A2).
+ * neotočí kartu. Počet sa formátuje podľa jazyka rozhrania rovnako ako na mobile (nález 427).
  */
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -129,11 +129,11 @@ describe.each<Jazyk>(['sk', 'en'])('Zadná strana karty: riadok lajkov s bublink
     expect(naOtocenie).toHaveBeenCalledTimes(1);
   });
 
-  it('počet 1234 sa na počítači formátuje po slovensky, aj keď je jazyk rozhrania iný (pôvodné správanie)', () => {
+  it('počet 1234 sa na počítači formátuje podľa jazyka rozhrania', () => {
     vykresli(jazyk, ponuka({ likes_count: 1234 }));
 
     const bublinka = screen.getByRole('button', { name: texty.nazov(1234) }).querySelector('span:last-of-type')!;
-    expect(bublinka.textContent).toBe('1 234');
+    expect(bublinka.textContent).toBe(jazyk === 'en' ? '1,234' : '1 234');
   });
 
   it.each<[string, Partial<Offer>]>([

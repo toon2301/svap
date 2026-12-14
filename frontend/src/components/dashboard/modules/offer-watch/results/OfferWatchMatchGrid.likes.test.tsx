@@ -15,7 +15,7 @@ import pl from '../../../../../../messages/pl.json';
 import hu from '../../../../../../messages/hu.json';
 
 jest.mock('@/contexts/LanguageContext', () => ({
-  useLanguage: () => ({ t: mockTranslate }),
+  useLanguage: () => ({ t: mockTranslate, locale: mockLocale }),
 }));
 jest.mock('../../profile/offerLikesApi', () => ({ setOfferLikeState: jest.fn() }));
 // Ťuk na riadok lajkov otvára zoznam lajkujúcich (nález 262, krok A2); tu sa sieť volať nesmie.
@@ -87,7 +87,7 @@ function expectReadOnlyLikes(card: HTMLElement, count = 987) {
   expect(front.querySelector(`svg path[d^="${HEART_PATH_PREFIX}"]`)).toBeNull();
   expect(queries.getAllByText(label, { exact: true })).toHaveLength(1);
   const summary = within(back).getByText(label, { exact: true }).parentElement!;
-  const formattedCount = new Intl.NumberFormat('sk-SK').format(Math.max(0, count));
+  const formattedCount = new Intl.NumberFormat(mockLocale).format(Math.max(0, count));
   expect(within(summary).getByText((_text, element) => element?.tagName === 'SPAN' && element.textContent === formattedCount)).toBeInTheDocument();
   // Srdiečko v bublinke je vždy plné (R51) a od kroku A2 (nález 262) je riadok tlačidlo na zoznam lajkujúcich, nie prepínač lajku.
   expect(summary.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
