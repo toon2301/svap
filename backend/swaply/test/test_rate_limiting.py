@@ -417,6 +417,34 @@ def test_blokovanie_trva_do_block_minutes_nielen_do_konca_okna():
         assert limiter.is_allowed(ident, action) is True
 
 
+def test_get_remaining_attempts_je_0_pocas_blokovania_po_konci_okna():
+    """Pripomienka CodeRabbit/Codex k nálezu 419: get_remaining_attempts() musí vrátiť 0,
+    kým trvá blokovanie, aj keď už vypršalo `window_minutes` (predtým vrátil plný
+    max_attempts, lebo kontroloval len vek `first_attempt`, nie `blocked_until` – diera sa
+    prejavila v poli `remaining_attempts` odpovede 429 aj v logu cez `rate_limit()`)."""
+    cache.clear()
+    limiter = RateLimiter(max_attempts=2, window_minutes=1, block_minutes=5)
+    ident = "ip:198.51.100.13"
+    action = "nalez_419_remaining_pocas_blokovania"
+
+    with freeze_time("2026-01-01 00:00:00") as ft:
+        assert limiter.is_allowed(ident, action) is True  # 1. pokus
+        ft.move_to("2026-01-01 00:00:01")
+        assert limiter.is_allowed(ident, action) is True  # 2. pokus (= max_attempts)
+        ft.move_to("2026-01-01 00:00:02")
+        assert (
+            limiter.is_allowed(ident, action) is False
+        )  # 3. pokus: prekročené, zablokované
+
+        # Okno (1 min) už skončilo, blokovanie (5 min od prvého pokusu) ešte nie.
+        ft.move_to("2026-01-01 00:01:05")
+        assert limiter.get_remaining_attempts(ident, action) == 0
+
+        # Po konci blokovania sa počítadlo normálne vynuluje.
+        ft.move_to("2026-01-01 00:05:01")
+        assert limiter.get_remaining_attempts(ident, action) == 2
+
+
 def test_presne_max_attempts_bez_prekrocenia_pusti_po_okne():
     """Nález 419: presne `max_attempts` pokusov (bez prekročenia) nesmie nastaviť blokovanie –
     po skončení okna sa počítadlo normálne vynuluje, rovnako ako dnes (koniec blokovania sa

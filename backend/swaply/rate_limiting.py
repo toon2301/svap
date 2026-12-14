@@ -131,6 +131,13 @@ class RateLimiter:
             return self.max_attempts
 
         now = timezone.now()
+
+        # Pripomienka CodeRabbit/Codex k nálezu 419: kým trvá blokovanie (môže byť
+        # dlhšie než okno, pozri is_allowed), zostáva 0 pokusov aj po konci okna.
+        blocked_until = data.get("blocked_until")
+        if blocked_until is not None and now < blocked_until:
+            return 0
+
         if (now - data["first_attempt"]).total_seconds() > self.window_minutes * 60:
             return self.max_attempts
 
