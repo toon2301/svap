@@ -10,6 +10,11 @@ import type { Offer } from '../profileOffersTypes';
 
 // The shared Jest setup supplies a Slovak-only mock; this suite must use the actual provider.
 jest.unmock('@/contexts/LanguageContext');
+// Ťuk na riadok lajkov otvára zoznam lajkujúcich (nález 262, krok A2); tu sa sieť volať nesmie.
+jest.mock('@/components/dashboard/modules/likers/likersApi', () => ({
+  listLikers: jest.fn(() => new Promise(() => undefined)),
+  isLikersNotFound: jest.fn(() => false),
+}));
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('../offerLikesApi', () => ({ setOfferLikeState: jest.fn() }));
 jest.mock('../../shared/OfferImageCarousel', () => ({
@@ -180,7 +185,8 @@ describe.each(['pl', 'cs'] as const)('%s Offer Watch front-only Like opt-out', (
     const expectedLabel = labels.find(([value]) => value === locale)![1];
     const summary = activeDesktopSide().getByText(expectedLabel, { exact: true }).parentElement!;
     expect(summary).toHaveTextContent('137');
-    expect(summary.closest('button, a, [role="button"]')).toBeNull();
+    // Od kroku A2 (nález 262) je riadok pri lajkoch tlačidlo na zoznam lajkujúcich; lajk z neho zmeniť nejde.
+    expect(summary.closest('[aria-pressed]')).toBeNull();
     fireEvent.click(summary);
     expect(activeDesktopSide().getByText('Fixture detail')).toBeInTheDocument();
     expect(setOfferLikeState).not.toHaveBeenCalled();

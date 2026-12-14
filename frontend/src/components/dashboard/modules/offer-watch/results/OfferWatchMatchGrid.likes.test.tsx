@@ -18,6 +18,11 @@ jest.mock('@/contexts/LanguageContext', () => ({
   useLanguage: () => ({ t: mockTranslate }),
 }));
 jest.mock('../../profile/offerLikesApi', () => ({ setOfferLikeState: jest.fn() }));
+// Ťuk na riadok lajkov otvára zoznam lajkujúcich (nález 262, krok A2); tu sa sieť volať nesmie.
+jest.mock('@/components/dashboard/modules/likers/likersApi', () => ({
+  listLikers: jest.fn(() => new Promise(() => undefined)),
+  isLikersNotFound: jest.fn(() => false),
+}));
 jest.mock('../../shared/OfferImageCarousel', () => ({
   __esModule: true,
   default: ({ alt }: { alt: string }) => <div role='img' aria-label={alt} />,
@@ -73,7 +78,7 @@ function makeMatch(overrides: Partial<Offer> = {}, createdAt = '2026-10-14T11:30
 }
 
 /** Require no front action and exactly one noninteractive back summary, even while CSS-hidden. */
-function expectReadOnlyLikes(card: HTMLElement, count = 987, liked = true) {
+function expectReadOnlyLikes(card: HTMLElement, count = 987) {
   const queries = within(card);
   const label = mockTranslate('skills.likes', 'Páči sa mi to');
   const { front, back } = cardFaces(card);
@@ -84,8 +89,9 @@ function expectReadOnlyLikes(card: HTMLElement, count = 987, liked = true) {
   const summary = within(back).getByText(label, { exact: true }).parentElement!;
   const formattedCount = new Intl.NumberFormat('sk-SK').format(Math.max(0, count));
   expect(within(summary).getByText((_text, element) => element?.tagName === 'SPAN' && element.textContent === formattedCount)).toBeInTheDocument();
-  expect(summary.querySelector('svg')).toHaveAttribute('fill', liked ? 'currentColor' : 'none');
-  expect(summary.closest('button, a, [role="button"]')).toBeNull();
+  // Srdiečko v bublinke je vždy plné (R51) a od kroku A2 (nález 262) je riadok tlačidlo na zoznam lajkujúcich, nie prepínač lajku.
+  expect(summary.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
+  expect(summary.closest('[aria-pressed]')).toBeNull();
   expect(summary.querySelector('button, a, [role="button"], [tabindex]')).toBeNull();
   expect(back.querySelectorAll(`svg path[d^="${HEART_PATH_PREFIX}"]`)).toHaveLength(1);
   expect(card.querySelector('[aria-pressed]')).toBeNull();
@@ -160,7 +166,7 @@ describe('Offer Watch result cards: front-only Like opt-out and read-only back s
       });
       render(<OfferWatchMatchGrid matches={[match]} watchUpdatedAt={WATCH_UPDATED_AT} />);
       const card = screen.getByRole('article');
-      expectReadOnlyLikes(card, 987, liked);
+      expectReadOnlyLikes(card);
       expect(within(card).getByRole('img', { name: match.offer.description })).toBeInTheDocument();
       expect(within(card).getByText('25 €')).toBeInTheDocument();
       expect(within(card).getByText('Bratislava')).toBeInTheDocument();
@@ -170,7 +176,7 @@ describe('Offer Watch result cards: front-only Like opt-out and read-only back s
 
       fireEvent.click(activeFlip(card));
       expectFace(card, true);
-      expectReadOnlyLikes(card, 987, liked);
+      expectReadOnlyLikes(card);
       expect(within(card).getByText(match.offer.detailed_description!)).toBeInTheDocument();
       expect(within(card).getByText('#interiér')).toBeInTheDocument();
       if (isSeeking) {
@@ -181,7 +187,7 @@ describe('Offer Watch result cards: front-only Like opt-out and read-only back s
       }
       fireEvent.click(activeFlip(card));
       expectFace(card, false);
-      expectReadOnlyLikes(card, 987, liked);
+      expectReadOnlyLikes(card);
     },
   );
 
@@ -286,7 +292,7 @@ describe('Offer Watch result cards: front-only Like opt-out and read-only back s
         </section>
       </>,
     );
-    expectReadOnlyLikes(screen.getByRole('article'), 987, false);
+    expectReadOnlyLikes(screen.getByRole('article'));
     const shared = screen.getByRole('region', { name: 'Existing profile/search card' });
     const likeLabel = mockTranslate('skills.likes', 'Páči sa mi to');
     const like = within(shared).getByRole('button', { name: likeLabel });
@@ -298,7 +304,8 @@ describe('Offer Watch result cards: front-only Like opt-out and read-only back s
     expect(within(shared).getByText('988')).toBeInTheDocument();
     const watchSummary = within(screen.getByRole('article')).getByText(likeLabel).parentElement!;
     expect(watchSummary).toHaveTextContent('987');
-    expect(watchSummary.querySelector('svg')).toHaveAttribute('fill', 'none');
+    // Srdiečko v bublinke je vždy plné (R51); nezmenený počet 987 vyššie dokazuje, že sa karta sledovania nepreklopila.
+    expect(watchSummary.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
   });
 
   it.each([false, true])('retains Like in the real standalone search caller (seeking=%s)', async (isSeeking) => {

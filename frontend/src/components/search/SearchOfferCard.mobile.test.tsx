@@ -147,7 +147,8 @@ describe('real mobile search result card and profile detail sheet', () => {
     openDetail(card);
     const summary = screen.getByText(sk.skills.likes, { exact: true }).parentElement!;
     expect(summary).toHaveTextContent('37');
-    expect(summary.closest('button')).toBeNull();
+    // Od kroku A2 (nález 262) je riadok pri lajkoch tlačidlo na zoznam lajkujúcich; lajk z neho zmeniť nejde.
+    expect(summary.closest('[aria-pressed]')).toBeNull();
     expect(summary.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
   });
 

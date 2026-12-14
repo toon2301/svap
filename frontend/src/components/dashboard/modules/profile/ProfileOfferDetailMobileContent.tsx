@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { LikersBubble } from '../likers/LikersBubble';
 import type { Offer } from './profileOffersTypes';
 import { HOURS_DAYS } from './profileOffersTypes';
 import type { OpeningHours } from '../skills/skillDescriptionModal/types';
@@ -21,9 +22,6 @@ export function ProfileOfferDetailMobileContent({
 
   const reviewsCount = Number(offer.reviews_count ?? 0);
   const averageRating = Number(offer.average_rating ?? 0);
-  const likesCount = Math.max(0, Number(offer.likes_count ?? 0));
-  const formattedLikesCount = new Intl.NumberFormat(locale).format(likesCount);
-  const isLiked = offer.is_liked_by_me === true;
 
   const hasAnyOpeningHours =
     offer.opening_hours &&
@@ -191,26 +189,15 @@ export function ProfileOfferDetailMobileContent({
           </>
         )}
 
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-            {t('skills.likes', 'Páči sa mi to')}
-          </span>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill={isLiked ? 'currentColor' : 'none'}
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-4 h-4 text-gray-600 dark:text-gray-400"
-          >
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
-          <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-            {formattedLikesCount}
-          </span>
-        </div>
+        <LikersBubble
+          kind="offer"
+          id={offer.id}
+          count={offer.likes_count}
+          label={t('skills.likes', 'Páči sa mi to')}
+          numberLocale={locale}
+          variant="sheet"
+          className="mt-2 mb-2"
+        />
       </div>
     </div>
   );
