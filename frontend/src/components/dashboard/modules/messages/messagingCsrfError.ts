@@ -8,7 +8,8 @@ export function isMessagingCsrfError(error: unknown): boolean {
   const data = response.data;
   const isCsrfText = (text: unknown) => typeof text === 'string' && (
     /^\s*CSRF(?:\s+token\s+missing|\s+Failed:|\s+verification\s+failed)/i.test(text)
-    || (/<(?:!doctype|html)\b/i.test(text) && /CSRF verification failed/i.test(text))
+    // „verifikázia“ je presné znenie slovenského prekladu v pripnutom Django 5.2.18.
+    || (/<(?:!doctype|html)\b/i.test(text) && /CSRF (?:verification failed|verifikázia zlyhala)/i.test(text))
   );
   if (typeof data === 'string') return isCsrfText(data);
   if (!data || typeof data !== 'object') return false;
