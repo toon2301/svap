@@ -78,6 +78,8 @@ def _parser():
     a.add_argument('--vysledok', required=True, choices=[RUCNY_PRESIEL, RUCNY_NEPRESIEL])
     a.add_argument('--datum', required=True)
     a.add_argument('--poznamka')
+    a.add_argument('--nalezy', nargs='+', action='extend', type=int, metavar='CISLO',
+                   help='čísla overených nálezov; pri viacerých čakajúcich položkách je výber povinný')
     f = pod.add_parser('fronta', help='úpravy poradia prác').add_subparsers(dest='podprikaz', required=True)
     a = f.add_parser('pridaj')
     a.add_argument('--json', required=True, metavar='SUBOR')
@@ -113,7 +115,7 @@ def _vykonaj_prikaz(args, ds, ctx):
     if args.prikaz == 'zlucene':
         return op.zlucene(ds, ctx, args.vetva, args.pr, args.merge, args.cas)
     if args.prikaz == 'rucny-test':
-        return op.rucny_test(ds, ctx, args.vetva, args.vysledok, args.datum, args.poznamka)
+        return op.rucny_test(ds, ctx, args.vetva, args.vysledok, args.datum, args.poznamka, args.nalezy)
     if args.podprikaz == 'pridaj':
         return op.fronta_pridaj(ds, ctx, _nacitaj_json(args.json))
     if args.podprikaz == 'odstran':
