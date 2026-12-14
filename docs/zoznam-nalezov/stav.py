@@ -7,23 +7,26 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
     datum='14. 12. 2026',
-    kod='`main` `f9364ce3` (po PR #365: K81 (agent, kolo 17; rozsah schválil majiteľ 9. 12. 2026, rozhodnutie R114, možnosť A: '
-        'všetko v jednej dávke; zlúčený 10. 12. 2026 o 12:51 UTC; ručný test K81 (krok 30: zlá fotka profilu a zlá fotka v '
-        'správe) prešiel podľa správy majiteľa z 12. 12. 2026: nahrané na produkcii, počítač 5 z 5, iPhone 2 z 2, všetky '
-        'požadované manuálne testy v angličtine, bez nových nálezov; scenáre, ktoré sa podľa manuálu ručne nedajú vyvolať, sa '
-        'ručne neoverovali): časti 5L a 5N (fotky) nálezu 385 HOTOVÉ: predvolené kódy DRF pri fotke profilu a fotke v správe '
-        'idú ako existujúce kódy fotiek (5N, len fotky), chyby fotky profilu v `ProfileModule.tsx` majú preklad (5L; súbor 500 '
-        '→ 481 riadkov, bez výnimky), kontrolný test úplnosti `test_api_error_codes_uplnost.py` stráži celý produkčný backend '
-        '(110 výnimiek s dôvodmi vo `vynimky_chybovych_kodov.py`), katalóg ostal na 215 kľúčoch a pribudli nálezy 420 a 421; '
-        'zvyšok 5N bol posúdený v K82; nálezy 416 až 419 sa v K81 neriešili; po kontrole PR #365 (10. 12. 2026) je päť '
-        'pripomienok CodeRabbitu z prvého kola (Codex bez nálezu) a dve z druhého kola (Codex P1: test fotky profilu musí bežať '
-        'pod skutočným `LanguageProvider`, nie pod vlastným mockom; CodeRabbit: kontrola dôkazov výnimiek sa bez `frontend/src` '
-        'preskočí celá) overených a opravených (zastaraný `ZOZNAM.md` kvôli zastaranému bajtkódu, detektor úplnosti a `data=`, '
-        'docstringy, opis záruky dôkazov výnimiek, test jazyka fotky profilu a podmienka kontroly dôkazov; karta K81, časť 9); '
-        'posledná kontrola Codexu pred zlúčením (na commite `a74ba2cf`, 10. 12. 2026 o 12:39 UTC) bola bez nálezu, CodeRabbit '
-        'po poslednej žiadosti o kontrolu žiadnu pripomienku nepridal; K82 (R115, PR #366) čaká na zlúčenie. Opravené sú hlášky '
-        'registračného e-mailu a názov fotky (421). Pri 417 meranie po oprave potvrdilo jednu požiadavku pri otvorení. Nález 385 '
-        'zostáva otvorený do úspešných kontrol, ručného testu a výslovného súhlasu majiteľa. PR #364 je K80 (agent, kolo 16; '
+    kod='`main` `3bbc2afb` (po PR #366: K82 (agent, kolo 18; rozsah a jednotlivé voľby schválil majiteľ 12. 12. 2026, '
+        'rozhodnutie R115; zlúčený 13. 12. 2026 o 13:50 UTC; ručný test K82 (krok 30 opakovane a nový krok 31) prešiel podľa '
+        'správy majiteľa zo 14. 12. 2026: nasadené na produkciu, bez chýb a nových nálezov): zvyšok 5N nálezu 385 HOTOVÉ '
+        '(jediná dosiahnuteľná medzera v celej aplikácii bolo pole `email` pri registrácii, opravené rovnakým vzorom ako '
+        'kontaktný e-mail, K74); nález 417 (otvorenie rozpísanej konverzácie volalo server druhýkrát pri zmene jazyka; majiteľ '
+        'pri zlučovaní doplnil zdieľanie jednej požiadavky medzi hlavičkou a detailom, `DraftConversationRequests`) a nález '
+        '421 (dlhý názov súboru platnej profilovej fotky, pole `avatar` bez `max_length`) HOTOVÉ; krok 31 manuálu pribudol. '
+        'Nález 385 (5. oblasť chybových hlášok, K69 až K82) je 14. 12. 2026 po výslovnom súhlase majiteľa zapísaný ako hotový '
+        '— celá 5. oblasť je prejdená. Nálezy 416, 418, 419 a 420 (z mapovania 5. oblasti, K80 a K81) čakali na zaradenie: K83 '
+        '(návrh agenta, rozsah a jednotlivé voľby schválil majiteľ 14. 12. 2026, rozhodnutie R116: 418 možnosť A, 419 '
+        'možnosť (1), 416 možnosť B, 420 zmazanie po overení závislostí) je ďalšia dávka a opravuje všetky štyri. PR #365 je '
+        'K81 (agent, kolo 17; rozsah schválil majiteľ 9. 12. 2026, rozhodnutie R114, možnosť A: všetko v jednej dávke; '
+        'zlúčený 10. 12. 2026 o 12:51 UTC; ručný test K81 (krok 30: zlá fotka profilu a zlá fotka v správe) prešiel podľa '
+        'správy majiteľa z 12. 12. 2026: nahrané na produkcii, počítač 5 z 5, iPhone 2 z 2, všetky požadované manuálne testy '
+        'v angličtine, bez nových nálezov): časti 5L a 5N (fotky) nálezu 385 HOTOVÉ: predvolené kódy DRF pri fotke profilu a '
+        'fotke v správe idú ako existujúce kódy fotiek (5N, len fotky), chyby fotky profilu v `ProfileModule.tsx` majú '
+        'preklad (5L; súbor 500 → 481 riadkov, bez výnimky), kontrolný test úplnosti `test_api_error_codes_uplnost.py` stráži '
+        'celý produkčný backend (110 výnimiek s dôvodmi vo `vynimky_chybovych_kodov.py`), katalóg ostal na 215 kľúčoch a '
+        'pribudli nálezy 420 a 421; nálezy 416 až 419 sa v K81 neriešili; po kontrole PR #365 bolo opravených päť pripomienok '
+        'CodeRabbitu z prvého kola a dve z druhého kola (karta K81, časť 9); PR #364 je K80 (agent, kolo 16; '
         'rozsah schválil majiteľ 8. 12. 2026, R112; zlúčený 9. 12. 2026 o 18:05 UTC; ručný test K80 (krok 29) je podľa majiteľa '
         'hotový a bez ďalších nových nálezov; majiteľ neuviedol podrobnosti, napríklad zariadenia a nepovinné body): časti 5J '
         '(obálka chýb servera nesie `error_code` `invalid_data` alebo `request_failed`; jeden kód 429 `rate_limited`, '
@@ -174,6 +177,13 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('14. 12. 2026',
+      'Rozhodnutie R116: majiteľ schválil rozsah K83 (nálezy 416, 418, 419, 420) a jednotlivé voľby — 418 možnosť A '
+      '(zabrániť úniku osobných údajov do Sentry priamo v kóde), 419 možnosť (1) (koniec blokovania od prvého pokusu v '
+      'okne, bez zmeny ostatných funkčných limitov), 416 možnosť B (rozlíšiť skutočný zákaz písania od dočasného zlyhania '
+      'otvorenia konverzácie), 420 áno (zmazanie nepoužívaného kódu, až po dôkladnom overení závislostí a volajúcich '
+      'miest). Nové nálezy zistené pri práci sa len zaznamenajú, neopravujú sa bez súhlasu. Práca len v schválenom rozsahu '
+      'K83. Kód sa touto zmenou nemení.'),
     ('14. 12. 2026',
       'K82 (PR #366, zlúčené 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`) je nasadená na produkciu. Majiteľ potvrdil 14. 12. '
       '2026: manuálne testy (opakovanie kroku 30 a nový krok 31) prešli bez chýb a nových nálezov, 385 možno považovať za '

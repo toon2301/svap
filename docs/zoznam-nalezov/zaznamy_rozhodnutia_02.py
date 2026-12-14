@@ -288,4 +288,35 @@ DECISIONS_ZAZNAMY = [
                 'predloží majiteľovi; (8) nálezy 416, 418 a 419 sa v K82 nemenia (R112 a R113 platia ďalej); (9) nález 385 sa '
                 'nezatvára; (10) na konci K82 nasleduje dôkladná kontrola podľa R103 a stručný výsledok.',
          datum='12. 12. 2026'),
+    dict(id='R116', tema='K83: rozsah dávky (nálezy 416, 418, 419, 420) a voľba opravy pri každom z nich',
+         otazka='Návrh K83 (agent, 14. 12. 2026) po zatvorení nálezu 385. Nález 418 (e-maily a text správy z kontaktného formulára '
+                'unikajú do Sentry: telo požiadavky aj lokálne premenné sa posielajú predvolene): (A) v `sentry_sdk.init` vypnúť '
+                '`include_local_variables` a `max_request_body_size`, pridať test, že udalosť z kontaktu neobsahuje adresu ani správu, '
+                'a posúdiť aj `logger.exception` v `contact.py`; (B) len rozšíriť zoznam čističa (`EventScrubber`) o názvy '
+                '`email`/`message`; (C) riešiť len nastaveniami v samotnom Sentry; (D) nechať tak. Nález 419 (obmedzovač počtu '
+                'požiadaviek: majiteľ už skôr rozhodol R113, možnosť A — ukladať skutočný koniec blokovania; ostáva len otvorená '
+                'podrobnosť, odkedy sa koniec počíta): (1) od prvého pokusu v okne — mení len 7 obmedzení, ktoré sú dnes pokazené; (2) '
+                'od prvého odmietnutého pokusu — blokovanie je vždy presne `block_minutes`, ale predĺži aj 10 obmedzení, ktoré dnes '
+                'fungujú správne, vrátane všeobecného limitu API a vyhľadávania. Nález 416 (trvalá veta „nemožno napísať“ aj po '
+                'zlyhaní, ktoré nie je zákaz písania): (A) vlastný stav s textom podľa dôvodu a tlačidlom „Skúsiť znova“; (B) trvalú '
+                'vetu nechať len pri skutočnom zákaze, inak ukázať existujúcu preloženú vetu „Nepodarilo sa otvoriť konverzáciu. Skúste '
+                'to znova.“; (C) nechať tak. Nález 420 (dva súbory a tri hooky frontendu, ktoré nepoužíva produkčný kód, čítajú chybu '
+                'zo servera bez prekladu): zmazať `useDashboardSearch.ts` spolu so súbormi nálezu 239 a po písomnom overení, že '
+                '`useApi`/`useAuthApi`/`useProfileApi` nemajú volajúceho, zmazať aj tie; potrebuje súhlas majiteľa so zmazaním (R114).',
+         odporucanie='418: možnosť A (najmenej dierave, zastaví únik pre všetky udalosti, nielen kontakt). 419: možnosť (1) (zmení presne '
+                    'tých 7 obmedzení, ktoré sú dnes pokazené, bez dopadu na limity, ktoré fungujú správne). 416: možnosť B (najmenšia '
+                    'zmena, text už existuje preložený v šiestich jazykoch). 420: zmazanie po písomnom overení závislostí, nie naslepo.',
+         kedy='Pred začiatkom práce na K83 (nálezy 416, 418, 419, 420).',
+         odpoved='Majiteľ 14. 12. 2026: „Schvaľujem všetky štyri nálezy do K83: 418 – A: zabrániť úniku osobných údajov do Sentry priamo '
+                'v kóde. 419 – 1: počítať koniec blokovania od prvého pokusu v okne, bez zmeny ostatných funkčných limitov. 416 – B: '
+                'rozlišovať skutočný zákaz písania od dočasného zlyhania otvorenia konverzácie. 420 – Áno: schvaľujem odstránenie '
+                'uvedeného nepoužívaného kódu, ale až po dôkladnom overení všetkých závislostí a volajúcich miest. Pracuj bezpečne, '
+                'efektívne a udržuj čistotu kódu. Vykonaj dôkladné testy podľa R103. Prípadné nové nálezy iba zaznamenaj, neopravuj ich '
+                'bez môjho súhlasu. Pracuj výhradne v schválenom rozsahu K83.“ Teda: (1) rozsah K83 je presne tieto štyri nálezy, '
+                'žiadny iný; (2) 418 sa opravuje v kóde (možnosť A), s testom a posúdením `logger.exception`; (3) 419 sa opravuje '
+                'možnosťou (1): `blocked_until` od prvého pokusu v okne, mení len 7 dotknutých obmedzení; (4) 416 sa opravuje možnosťou '
+                'B: trvalá veta len pri skutočnom zákaze písania; (5) 420 sa zmaže až po dôkladnom overení, že `useDashboardSearch.ts` '
+                'a hooky `useApi`/`useAuthApi`/`useProfileApi` naozaj nemajú volajúceho; (6) nové nálezy zistené počas práce sa len '
+                'zapíšu, neopravujú sa bez samostatného súhlasu; (7) na konci K83 nasleduje dôkladná kontrola podľa R103.',
+         datum='14. 12. 2026'),
 ]
