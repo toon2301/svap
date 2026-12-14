@@ -5,15 +5,21 @@ frontend ukáže vetu v jazyku rozhrania: prázdna správa, správa len z medzie
 `contact_message_required`, správa nad 2000 znakov `contact_message_too_long`, neplatná adresa `email_invalid` (kód
 z validátora e-mailu). Zlyhanie odoslania e-mailu (500)
 nesie `error_code: "contact_send_failed"`. Úspešná odpoveď a odpoveď na vyplnenú pascu (honeypot) sa nemenia.
+
+Zlyhanie odoslania nesmie do logu ani do Sentry poslať adresu odosielateľa ani text správy (nález 418, K83, R116).
 """
 
+import json
+import logging
 from unittest.mock import patch
 
+import sentry_sdk
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+from sentry_sdk.integrations.django import DjangoIntegration
 
 from accounts import contact_serializers
 
@@ -140,6 +146,66 @@ class KontaktneChybyTests(APITestCase):
                 "error_code": "contact_send_failed",
             },
         )
+
+    def test_zlyhanie_zaznamena_len_typ_vynimky_bez_textu_a_tracebacku(self):
+        """Log zlyhania nesie len typ výnimky, nie jej text ani traceback (nález 418, vzor `79e57b86`)."""
+        citlivy_text = "citlivy-test@example.invalid"
+        with patch(
+            "accounts.views.contact._send_contact_email",
+            side_effect=RuntimeError(citlivy_text),
+        ):
+            with self.assertLogs("accounts.views.contact", level="ERROR") as zaznamy:
+                odpoved = self._posli()
+
+        self.assertEqual(odpoved.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(len(zaznamy.records), 1)
+        zaznam = zaznamy.records[0]
+        self.assertIsNone(zaznam.exc_info)
+        self.assertEqual(zaznam.exception_type, "RuntimeError")
+        naformatovany = logging.Formatter().format(zaznam)
+        self.assertIn("RuntimeError", naformatovany)
+        self.assertNotIn(citlivy_text, naformatovany)
+        self.assertNotIn("Traceback", naformatovany)
+
+    def test_zlyhanie_neposle_do_sentry_email_ani_text_spravy(self):
+        """Skutočná Sentry udalosť zo zlyhania nesmie niesť adresu ani text správy (nález 418).
+
+        Vlastný klient s rovnakými nastaveniami ako produkcia (`settings.py`, nález 418) a `transport`, ktorý
+        udalosť len uloží do zoznamu namiesto odoslania; izolovaný scope nemení globálny stav SDK.
+        """
+        events = []
+        client = sentry_sdk.Client(
+            dsn="https://public@example.invalid/1",
+            transport=events.append,
+            integrations=[DjangoIntegration(cache_spans=True)],
+            send_default_pii=False,
+            include_local_variables=False,
+            max_request_body_size="never",
+        )
+        self.addCleanup(client.close)
+        citlivy_email = "citlivy-udalost@example.invalid"
+        citliva_sprava = (
+            "Neopakovateľný text správy pre test úniku do Sentry (nález 418)."
+        )
+
+        with sentry_sdk.isolation_scope() as scope:
+            scope.set_client(client)
+            with patch(
+                "accounts.views.contact._send_contact_email",
+                # Text výnimky nesie adresu naschvál (napr. chyba knižnice na odosielanie môže adresu príjemcu
+                # zopakovať vo svojej správe) – `include_local_variables` ju v premenných neukáže, ale samotnú
+                # hodnotu výnimky skryje až to, že sa `exc_info` do logu vôbec neposiela (oprava v `contact.py`).
+                side_effect=RuntimeError(f"SMTP odmietlo adresu {citlivy_email}"),
+            ):
+                odpoved = self._posli(email=citlivy_email, message=citliva_sprava)
+
+        self.assertEqual(odpoved.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(len(events), 1)
+        # ensure_ascii=False: s predvoleným True by sa diakritika v citliva_sprava zapísala
+        # ako únikové \uXXXX sekvencie a nasledujúca asercia by prešla aj pri skutočnom úniku.
+        text_udalosti = json.dumps(events[0], ensure_ascii=False)
+        self.assertNotIn(citlivy_email, text_udalosti)
+        self.assertNotIn(citliva_sprava, text_udalosti)
 
     def test_uspech_a_vyplnena_pasca_ostavaju_bez_zmeny(self):
         """Úspešné odoslanie aj vyplnená pasca (honeypot) vrátia rovnakú odpoveď 200 bez chybového kódu."""

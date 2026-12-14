@@ -262,14 +262,16 @@ DONE_SINCE_ZAZNAMY = [
               'neobsahuje „Request failed“ ani „Internal server error“ ani `server_error`).'
               ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
               ' RUČNÝ TEST NEVYKONANÝ (správa majiteľa, 7. 12. 2026): nález sa nedá bežne vyvolať, preto ho majiteľ ručne netestoval a ručný test sa nevyžaduje; overenie ostáva také, ako je opísané vyššie (automatické testy a kontrola kódu).'),
-    dict(n=417, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=417, vetva='K82', pr='#366', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K82, čaká na zlúčenie). Pri otvorení rozpísanej konverzácie detail aj hlavička samostatne '
               'volali server. Zmena jazyka pridávala ďalšie volanie. Obe časti teraz používajú jednu požiadavku počas '
               'otvorenia príjemcu a pri jeho zmene sa predchádzajúca odpoveď zahodí. Produkčný build v Chromiu '
               '(1280 a 390 px): 1 POST pri otvorení, 1 nový pri zmene príjemcu, žiadny ďalší pri zmene jazyka počas '
               'načítavania alebo po chybe. Šesť testov so skutočným LanguageProvider vrátane opätovného otvorenia '
-              'po chybe a oneskorenej odpovede pri prepnutí. Podrobnosti a pôvodné meranie sú v karte K82, časť 4.'),
-    dict(n=421, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+              'po chybe a oneskorenej odpovede pri prepnutí. Podrobnosti a pôvodné meranie sú v karte K82, časť 4.'
+              ' ZLÚČENÉ (PR #366, 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
+    dict(n=421, vetva='K82', pr='#366', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K82, čaká na zlúčenie). HLÁSENIE: nahranie profilovej fotky s dlhým pôvodným názvom súboru server odmietol '
               'predvoleným kódom DRF `max_length`, aj keď bola fotka platná. PRÍČINA: `UserProfileSerializer` necháva DRF automaticky '
               'vytvoriť pole `avatar` z modelu (`ImageField`), čo prevezme aj Django predvolený `max_length=100` pre názov súboru v '
@@ -281,7 +283,78 @@ DONE_SINCE_ZAZNAMY = [
               'fotky už prejde (predtým 400), dlhý názov neplatnej fotky sa stále odmietne, ale podľa obsahu '
               '(`image_invalid_content`), nie podľa dĺžky názvu; oba mutačne overené (zlyhajú na pôvodnom kóde). Širšia regresia: 368 '
               'testov okolo avatara/profilu/fotiek bez zlyhania; celá sada 24 testov v súbore, `black`/`ruff` bez nálezu. Dopad na '
-              'E2E: žiadny (nahrávanie fotky s extrémne dlhým názvom súboru nemá E2E špec).'),
+              'E2E: žiadny (nahrávanie fotky s extrémne dlhým názvom súboru nemá E2E špec).'
+              ' ZLÚČENÉ (PR #366, 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
+    dict(n=385, vetva='K82', pr='#366', zlucene=True, rucny_test='prešiel',
+         text='HOTOVÉ (K82, PR #366, zlúčené 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`). Chybové hlášky zo servera dostali v celej '
+              'aplikácii stabilný `error_code` popri pôvodnom texte `error` (spätná kompatibilita) a frontend ich prekladá cez '
+              'katalógy `apiErrors`/`apiFieldErrors` do šiestich jazykov; bez kódu alebo prekladu ostáva text zo servera. Postup po '
+              'oblastiach (R96, R98): 1. recenzie a žiadosti (K69, 47 kódov). 2. prihlásenie, registrácia, overenie e-mailu a obnova '
+              'hesla (K70, 45 kódov; nálezy 390, 392–394 vyriešené). 3. ponuky a nahrávanie fotiek (K71, 22 kódov; nálezy 396–398). '
+              '4. profil, zmazanie účtu a nahlásenie používateľa (K72, 28 kódov; nález 399; súhrnné uloženie profilu K73, nález 402). '
+              '5. zvyšok backendu po častiach 5A–5N (mapovanie bez zmeny kódu K75; 5A–5J a 5L–5N HOTOVÉ alebo VÝNIMKA s dôvodom v '
+              'K76–K81, PR #361–#365; posledná časť, zvyšok 5N mimo fotiek, posúdená a opravená v K82: jediná dosiahnuteľná medzera '
+              'bol `email` pri registrácii). Kontrolný test úplnosti `test_api_error_codes_uplnost.py` stráži celý produkčný backend '
+              '(110 výnimiek s dôvodom vo `vynimky_chybovych_kodov.py`, 2FA výnimkou s odkazom na nález 235, R12). Popri tom opravené '
+              'nálezy 417 (zdieľanie otvorenia konverzácie medzi detailom a hlavičkou, jedna požiadavka pri zmene jazyka aj príjemcu) '
+              'a 421 (dlhý názov súboru profilovej fotky). OVERENIE: ručné testy krokov 18–21 a 26–31 manuálu '
+              '(`sablony/dymovy_test.md`) prešli po každej dávke; krok 31 (K82: registrácia s neplatným e-mailom, dlhý názov súboru '
+              'platnej aj neplatnej fotky, počet požiadaviek pri správach) nasadený na produkciu a prešiel bez chýb a nových nálezov '
+              '(správa majiteľa, 14. 12. 2026). Zvyšné položky z mapovania (416, 418, 419, 420) sú samostatné nálezy, čaká sa na '
+              'rozhodnutie majiteľa (karta K82, časť 8; návrh K83). Preklady do cs, pl, de a hu čakajú na kontrolu rodenými hovorcami '
+              '(nález 176, samostatný).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
+    dict(n=418, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). Sentry teraz nedostáva telo požiadavky ani lokálne premenné rámcov '
+              '(`include_local_variables=False`, `max_request_body_size="never"` pri `sentry_sdk.init`, `swaply/settings.py`, zvolená '
+              'možnosť A, rozhodnutie R116 otázka 1); `contact_form_view` pri zlyhaní odoslania e-mailu loguje už len typ výnimky, '
+              'nie jej text ani traceback (`accounts/views/contact.py`). OVERENIE: nový test so skutočným klientom `sentry_sdk` '
+              '(rovnaké nastavenia ako produkcia, vlastný `transport` namiesto siete) potvrdzuje, že udalosť zo zlyhania neobsahuje '
+              'adresu ani text správy; druhý nový test potvrdzuje, že logovaný záznam nesie len `RuntimeError`, nie pôvodný text '
+              'výnimky ani traceback. Celý backend (3314 testov) aj `black`/`ruff` bez nálezu. Podrobnosti sú v karte K83, časť 3. '
+              'Dopad na E2E: žiadny.'),
+    dict(n=419, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). `RateLimiter.is_allowed` počíta koniec blokovania (`blocked_until`) od prvého pokusu v '
+              'okne (`first_attempt` + dlhšie z `window_minutes`/`block_minutes`), nie od okamihu prekročenia; zvolená možnosť 1 '
+              '(rozhodnutie R116, otázka 2). Ďalšie odmietnuté pokusy počas blokovania ho už nepredlžujú (cache sa pri nich ani '
+              'nezapisuje). `get_reset_time` vracia `blocked_until`, ak existuje, inak pôvodný výpočet. OVERENIE: 3 nové testy s '
+              '`freeze_time`/`move_to` proti skutočnej `LocMemCache`: koniec blokovania presne na `block_minutes` od prvého pokusu, '
+              'nie na konci okna; presne `max_attempts` bez prekročenia pustí po okne (`blocked_until` sa nenastaví); neskoré '
+              'prekročenie v okne (v minúte 20 z 60) počíta koniec od prvého pokusu (minúta 60), nie od prekročenia (minúta 80) – '
+              'priamo rozlišuje možnosť 1 od 2. Mutačne overené dvoma zásahmi (úplný návrat a vzorec možnosti 2), oba zabité presne '
+              'podľa príčiny. Celý backend (3314 testov) aj `black`/`ruff` bez nálezu. Opravené aj vety o trvaní blokovania v manuáli '
+              '(`sablony/dymovy_test.md`, kroky 28 a 29). Podrobnosti sú v karte K83, časť 4. Dopad na E2E: môže meniť časovanie '
+              'špecifikácií s opakovaným prihlásením z jednej adresy (kratšie blokovanie pri rovnakom okne a blokovaní); Codex '
+              'posúdi.'),
+    dict(n=416, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). `DraftConversationDetail.tsx` ukazuje trvalú vetu „Používateľovi momentálne nie je '
+              'možné napísať.“ už len pri skutočnom zákaze (`recipient_unavailable` alebo 403/404 pri otvorení, rovnaká podmienka ako '
+              'pri hláške v oznámení); pri inom zlyhaní otvorenia (napríklad výpadku siete) sa ukáže všeobecná veta „Nepodarilo sa '
+              'otvoriť konverzáciu. Skúste to znova.“ (zvolená možnosť B, rozhodnutie R116, otázka 3). Súbor má výnimku z pravidla '
+              '500 riadkov (rozhodnutie R117, zásah priamo v súbore): 531 → 541 riadkov. OVERENIE: 4 nové testy (404, 500, kód '
+              '`recipient_unavailable` bez zodpovedajúceho stavu, zmena jazyka po skutočnom zákaze so skutočným `LanguageProvider`) a '
+              'oprava 2 pôvodných testov, ktoré predtým overovali starú (chybnú) vetu pri sieťovej chybe ako správnu. Mutačne overené '
+              'v oboch smeroch (vždy „failed“ aj vždy „unavailable“): každý zabije presne tie testy, ktoré majú. Celý frontend (846 '
+              'súborov, 14 883 testov), `tsc` a `eslint` bez nálezu. Rovnaký vzor (hláška mimo detailu, s klasifikáciou cez '
+              '`getMessagingErrorMessage`) je v `ProfileOffersSection.tsx`, `ProfileOffersMobileSection.tsx` a '
+              '`useForeignProfileActions.ts`: nenájdená rovnaká chyba (žiadna z nich nemá druhú, natvrdo napísanú trvalú vetu). '
+              'Opravené aj 2 zastarané vety v manuáli (`sablony/dymovy_test.md`, kroky 29 a 30, ktoré nález 416 uvádzali ako '
+              '„ostáva“) a pridaný krok 32 s novým ručným testom dočasného zlyhania (výpadok siete). Podrobnosti sú v karte K83, časť '
+              '5. Dopad na E2E: žiadny.'),
+    dict(n=420, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K83, čaká na zlúčenie). Zmazané (súhlas majiteľa po dôkladnom overení): '
+              '`frontend/src/components/dashboard/hooks/useDashboardSearch.ts` (125 r.) a `frontend/src/hooks/useApi.ts` (154 r., '
+              'hooky `useApi`, `useAuthApi`, `useProfileApi`) aj jeho test; odstránený aj preexport v `hooks/index.ts`. Nález 239 '
+              '(súbory `ProfileEditForm.tsx`, `ProfileAvatar.tsx`, `AvatarActionsModal.tsx`) nebol v schválenom rozsahu K83 '
+              '(samostatný, dosiaľ neschválený nález) a v tejto dávke sa nemenil. OVERENIE: vyhľadávanie podľa celého názvu (hranica '
+              'slova) cez celý frontend (`src` aj `e2e`) pred zmazaním potvrdilo, že oba súbory nemá importovaný žiadny iný produkčný '
+              'súbor ani test okrem ich vlastných; celý frontend (846 súborov, 14 883 testov), `tsc` aj `eslint` bez nálezu, '
+              'produkčný build (`next build`) prešiel čisto so všetkými cestami. NOVÝ NÁLEZ 422 (zapísaný, nie opravovaný): zmazanie '
+              '`useApi.ts` osirí aj `useErrorHandler.ts` (celý súbor); `useLoading` z `LoadingContext.tsx` osirený NIE je (oprava '
+              'podľa pripomienky CodeRabbit na PR #367, 14. 12. 2026 – má aktívne volajúce miesto v tom istom súbore, funkcia '
+              '`GlobalLoadingOverlay`), podrobnosti v náleze 422. Podrobnosti overenia sú v karte K83, časť 6. Dopad na E2E: žiadny '
+              '(skontrolované, že e2e tieto súbory nepoužíva).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

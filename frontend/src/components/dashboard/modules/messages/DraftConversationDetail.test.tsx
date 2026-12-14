@@ -162,6 +162,45 @@ describe('DraftConversationDetail', () => {
     expect(screen.queryByTestId('draft-conversation-header')).not.toBeInTheDocument();
   });
 
+  it('skutočný zákaz ukáže trvalú vetu „nemožno napísať“ (nález 416)', async () => {
+    (openConversation as jest.Mock).mockRejectedValueOnce({
+      response: { status: 404, data: {} },
+    });
+
+    render(<DraftConversationDetail targetUserId={42} />);
+
+    expect(
+      await screen.findByText('Používateľovi momentálne nie je možné napísať.'),
+    ).toBeInTheDocument();
+  });
+
+  it('dočasné zlyhanie ukáže všeobecnú vetu o zlyhaní otvorenia, nie trvalú vetu o zákaze (nález 416)', async () => {
+    (openConversation as jest.Mock).mockRejectedValueOnce({
+      response: { status: 500, data: {} },
+    });
+
+    render(<DraftConversationDetail targetUserId={42} />);
+
+    expect(
+      await screen.findByText('Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Používateľovi momentálne nie je možné napísať.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('kód recipient_unavailable ukáže trvalú vetu aj bez zodpovedajúceho stavu (nález 416)', async () => {
+    (openConversation as jest.Mock).mockRejectedValueOnce({
+      response: { status: 400, data: { code: 'recipient_unavailable' } },
+    });
+
+    render(<DraftConversationDetail targetUserId={42} />);
+
+    expect(
+      await screen.findByText('Používateľovi momentálne nie je možné napísať.'),
+    ).toBeInTheDocument();
+  });
+
   it('suppresses passive refreshes after a forbidden send error', async () => {
     (openConversation as jest.Mock).mockResolvedValue(draftResponse);
     (sendDirectMessage as jest.Mock).mockRejectedValueOnce({

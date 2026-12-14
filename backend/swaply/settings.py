@@ -296,6 +296,10 @@ if SENTRY_DSN:
         before_send=_sentry_before_send,
         before_send_transaction=_sentry_before_send_transaction,
         send_default_pii=False,
+        # `send_default_pii=False` samo o sebe nestačí: telo požiadavky a lokálne premenné rámcov zásobníka sa
+        # posielajú predvolene (nález 418) a mohli by niesť napríklad e-mail alebo text zo formulára.
+        include_local_variables=False,
+        max_request_body_size="never",
         environment=os.getenv("SENTRY_ENVIRONMENT", "production"),
         release=_sentry_release(),
         traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,

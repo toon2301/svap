@@ -10,7 +10,7 @@ import '@testing-library/jest-dom';
 import { DraftConversationDetail } from './DraftConversationDetail';
 import { DraftConversationRequests } from './DraftConversationRequests';
 import { useMobileMessagePeer } from '../../hooks/useMobileMessagePeer';
-import { openConversation } from './messagingApi';
+import { openConversation, getMessagingErrorStatus } from './messagingApi';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { GEO_DETECTION_CACHE_KEY } from '@/shared/offerCountryPreference';
 
@@ -115,6 +115,26 @@ describe('DraftConversationDetail: účinok otvorenia konverzácie a jazyk (nál
     otvor(42);
 
     await waitFor(() => expect(openConversation).toHaveBeenCalledTimes(1));
+    // Sieťová chyba nie je skutočný zákaz písania (nález 416): všeobecná veta, nie trvalá.
+    expect(
+      await screen.findByText('Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('prepni jazyk'));
+
+    expect(
+      await screen.findByText('Failed to open the conversation. Please try again.'),
+    ).toBeInTheDocument();
+    expect(openConversation).toHaveBeenCalledTimes(1);
+  });
+
+  it('skutočný zákaz (404) ukáže trvalú vetu aj po zmene jazyka (nález 416)', async () => {
+    (openConversation as jest.Mock).mockRejectedValueOnce(new Error('zákaz'));
+    (getMessagingErrorStatus as jest.Mock).mockReturnValueOnce(404);
+
+    otvor(42);
+
+    await waitFor(() => expect(openConversation).toHaveBeenCalledTimes(1));
     expect(
       await screen.findByText('Používateľovi momentálne nie je možné napísať.'),
     ).toBeInTheDocument();
@@ -159,7 +179,8 @@ describe('DraftConversationDetail: účinok otvorenia konverzácie a jazyk (nál
       .mockRejectedValueOnce(new Error('sieť'))
       .mockResolvedValue({ is_draft: true, other_user: null });
     const view = otvor(42);
-    await screen.findByText('Používateľovi momentálne nie je možné napísať.');
+    // Sieťová chyba nie je skutočný zákaz písania (nález 416): všeobecná veta, nie trvalá.
+    await screen.findByText('Nepodarilo sa otvoriť konverzáciu. Skúste to znova.');
     view.rerender(<Stránka targetUserId={43} />);
     await screen.findByTestId('draft-conversation-header-trigger');
     view.rerender(<Stránka targetUserId={42} />);
