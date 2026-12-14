@@ -319,4 +319,21 @@ DECISIONS_ZAZNAMY = [
                 'a hooky `useApi`/`useAuthApi`/`useProfileApi` naozaj nemajú volajúceho; (6) nové nálezy zistené počas práce sa len '
                 'zapíšu, neopravujú sa bez samostatného súhlasu; (7) na konci K83 nasleduje dôkladná kontrola podľa R103.',
          datum='14. 12. 2026'),
+    dict(id='R117', tema='Nález 416 (oprava možnosti B): výnimka z pravidla 500 riadkov pre DraftConversationDetail.tsx',
+         otazka='DraftConversationDetail.tsx má 531 riadkov (nad limitom 500 pre produkčné .tsx). Oprava nálezu 416 (schválená možnosť '
+                'B, R116) potrebuje zasiahnuť presne tento súbor: v catch bloku efektu na otvorenie konceptu (r. 92 až 108) rozlíšiť '
+                'skutočný zákaz písania (`recipient_unavailable` alebo 403/404, rovnaká podmienka, akú už dnes používa hláška v '
+                'oznámení cez `getMessagingErrorMessage`) od ostatných chýb (429, chyba servera, výpadok siete, konverzácia so sebou), '
+                'a podľa toho vo vetve `!draft` (r. 331 až 341) zobraziť buď trvalú vetu `messages.openUnavailable`, alebo všeobecnú '
+                '`messages.openFailed`. Bez zásahu do tohto súboru sa nález opraviť nedá, lebo chyba je priamo v jeho pevne zapísanej '
+                'vetve. Možnosti: (1) malý zásah priamo v súbore (cca 8 až 10 riadkov: nový stav s dôvodom zlyhania, znovu použité už '
+                'exportované `getMessagingErrorCode`/`getMessagingErrorStatus`, podmienka vo vetve `!draft`); (2) rozdeliť komponent na '
+                'dva súbory (vytiahnuť stav draft/loading, efekt a obe neúspešné vetvy do nového obalu), čím by pôvodný súbor klesol '
+                'pod 500 riadkov bez výnimky, no je to väčší štrukturálny zásah, než má zadanie nálezu (odhad „S“); (3) teraz '
+                'neopravovať, zapísať do zoznamu, že oprava čaká na riešenie pravidla 500 riadkov, a nález 416 v tejto dávke preskočiť.',
+         odporucanie='Možnosť (1): malý priamy zásah, zodpovedá odhadu „S“ v zázname nálezu a najmenšej zmene, akú žiada aj schválená '
+                    'možnosť B.',
+         kedy='14. 12. 2026, pri oprave nálezu 416 v K83',
+         odpoved='Malý zásah priamo v súbore (možnosť 1).',
+         datum='14. 12. 2026'),
 ]

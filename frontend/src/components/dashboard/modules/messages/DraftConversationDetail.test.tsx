@@ -162,6 +162,45 @@ describe('DraftConversationDetail', () => {
     expect(screen.queryByTestId('draft-conversation-header')).not.toBeInTheDocument();
   });
 
+  it('shows the permanent "cannot message" sentence only for a real ban (nález 416)', async () => {
+    (openConversation as jest.Mock).mockRejectedValueOnce({
+      response: { status: 404, data: {} },
+    });
+
+    render(<DraftConversationDetail targetUserId={42} />);
+
+    expect(
+      await screen.findByText('Používateľovi momentálne nie je možné napísať.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the general "failed to open" sentence for a temporary failure, not the permanent ban text (nález 416)', async () => {
+    (openConversation as jest.Mock).mockRejectedValueOnce({
+      response: { status: 500, data: {} },
+    });
+
+    render(<DraftConversationDetail targetUserId={42} />);
+
+    expect(
+      await screen.findByText('Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Používateľovi momentálne nie je možné napísať.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the permanent "cannot message" sentence for error_code recipient_unavailable even without a matching status (nález 416)', async () => {
+    (openConversation as jest.Mock).mockRejectedValueOnce({
+      response: { status: 400, data: { code: 'recipient_unavailable' } },
+    });
+
+    render(<DraftConversationDetail targetUserId={42} />);
+
+    expect(
+      await screen.findByText('Používateľovi momentálne nie je možné napísať.'),
+    ).toBeInTheDocument();
+  });
+
   it('suppresses passive refreshes after a forbidden send error', async () => {
     (openConversation as jest.Mock).mockResolvedValue(draftResponse);
     (sendDirectMessage as jest.Mock).mockRejectedValueOnce({

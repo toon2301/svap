@@ -38,6 +38,7 @@ export function DraftConversationDetail({
   const tRef = useRef(t);
   tRef.current = t;
   const [draft, setDraft] = useState<ConversationDraft | null>(null);
+  const [openErrorKind, setOpenErrorKind] = useState<'unavailable' | 'failed'>('failed');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [text, setText] = useState('');
@@ -91,6 +92,13 @@ export function DraftConversationDetail({
         setDraft(result);
       } catch (error) {
         if (!cancelled) {
+          // Nález 416: trvalú vetu „nemožno napísať“ ukáž len pri skutočnom zákaze (rovnaká
+          // podmienka ako nižšie pri hláške v oznámení); inak ide o dočasné zlyhanie otvorenia.
+          const isRealBan =
+            getMessagingErrorCode(error) === 'recipient_unavailable' ||
+            [403, 404].includes(getMessagingErrorStatus(error) ?? -1);
+          setOpenErrorKind(isRealBan ? 'unavailable' : 'failed');
+
           const latestT = tRef.current;
           toast.error(
             getMessagingErrorMessage(error, {
@@ -333,7 +341,9 @@ export function DraftConversationDetail({
       <div className={containerClassName}>
         <div className="bg-white dark:bg-black rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
           <div className="text-sm text-gray-600 dark:text-gray-400">
-            {t('messages.openUnavailable', 'Používateľovi momentálne nie je možné napísať.')}
+            {openErrorKind === 'unavailable'
+              ? t('messages.openUnavailable', 'Používateľovi momentálne nie je možné napísať.')
+              : t('messages.openFailed', 'Nepodarilo sa otvoriť konverzáciu. Skúste to znova.')}
           </div>
         </div>
       </div>
