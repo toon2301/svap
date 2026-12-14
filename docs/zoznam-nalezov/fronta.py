@@ -143,12 +143,6 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='385', davka='K82',
-         co='Dokončiť kontrolu chybových hlášok po K82. Zvyšok 5N bol posúdený podľa polí a preklad chýb registračného '
-            'e-mailu je doplnený (R115, `karty/K82_zvysok_5N_417_421.md`). Zostáva overiť výsledok kontrol a ručného testu '
-            'v kroku 31 a pred uzavretím získať výslovný súhlas majiteľa.',
-         preco='JASNÉ. Rozsah K82 je schválený. Nález 385 zostáva otvorený podľa R93 a R115.',
-         caka=('majiteľ', 'Po úspešných kontrolách a ručnom teste K82 vyžiadať výslovný súhlas s uzavretím 385.')),
     dict(n='419', davka='po 417',
          co='Obmedzovač počtu požiadaviek ignoruje `block_minutes`, ak je väčšie než okno (7 zo 17 obmedzení; pri prihlásení '
             'sa adresa po prekročení pustí po 61 sekundách namiesto po 5 minútach). Oprava A (rozhodnutie majiteľa R113): '

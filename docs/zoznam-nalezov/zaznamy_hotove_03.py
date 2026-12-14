@@ -262,14 +262,16 @@ DONE_SINCE_ZAZNAMY = [
               'neobsahuje „Request failed“ ani „Internal server error“ ani `server_error`).'
               ' ZLÚČENÉ (PR #360, 7. 12. 2026 o 13:17 UTC, merge `b8424a51`).'
               ' RUČNÝ TEST NEVYKONANÝ (správa majiteľa, 7. 12. 2026): nález sa nedá bežne vyvolať, preto ho majiteľ ručne netestoval a ručný test sa nevyžaduje; overenie ostáva také, ako je opísané vyššie (automatické testy a kontrola kódu).'),
-    dict(n=417, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=417, vetva='K82', pr='#366', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K82, čaká na zlúčenie). Pri otvorení rozpísanej konverzácie detail aj hlavička samostatne '
               'volali server. Zmena jazyka pridávala ďalšie volanie. Obe časti teraz používajú jednu požiadavku počas '
               'otvorenia príjemcu a pri jeho zmene sa predchádzajúca odpoveď zahodí. Produkčný build v Chromiu '
               '(1280 a 390 px): 1 POST pri otvorení, 1 nový pri zmene príjemcu, žiadny ďalší pri zmene jazyka počas '
               'načítavania alebo po chybe. Šesť testov so skutočným LanguageProvider vrátane opätovného otvorenia '
-              'po chybe a oneskorenej odpovede pri prepnutí. Podrobnosti a pôvodné meranie sú v karte K82, časť 4.'),
-    dict(n=421, vetva='K82', pr=None, zlucene=False, rucny_test='caka',
+              'po chybe a oneskorenej odpovede pri prepnutí. Podrobnosti a pôvodné meranie sú v karte K82, časť 4.'
+              ' ZLÚČENÉ (PR #366, 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
+    dict(n=421, vetva='K82', pr='#366', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K82, čaká na zlúčenie). HLÁSENIE: nahranie profilovej fotky s dlhým pôvodným názvom súboru server odmietol '
               'predvoleným kódom DRF `max_length`, aj keď bola fotka platná. PRÍČINA: `UserProfileSerializer` necháva DRF automaticky '
               'vytvoriť pole `avatar` z modelu (`ImageField`), čo prevezme aj Django predvolený `max_length=100` pre názov súboru v '
@@ -281,7 +283,28 @@ DONE_SINCE_ZAZNAMY = [
               'fotky už prejde (predtým 400), dlhý názov neplatnej fotky sa stále odmietne, ale podľa obsahu '
               '(`image_invalid_content`), nie podľa dĺžky názvu; oba mutačne overené (zlyhajú na pôvodnom kóde). Širšia regresia: 368 '
               'testov okolo avatara/profilu/fotiek bez zlyhania; celá sada 24 testov v súbore, `black`/`ruff` bez nálezu. Dopad na '
-              'E2E: žiadny (nahrávanie fotky s extrémne dlhým názvom súboru nemá E2E špec).'),
+              'E2E: žiadny (nahrávanie fotky s extrémne dlhým názvom súboru nemá E2E špec).'
+              ' ZLÚČENÉ (PR #366, 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
+    dict(n=385, vetva='K82', pr='#366', zlucene=True, rucny_test='prešiel',
+         text='HOTOVÉ (K82, PR #366, zlúčené 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`). Chybové hlášky zo servera dostali v celej '
+              'aplikácii stabilný `error_code` popri pôvodnom texte `error` (spätná kompatibilita) a frontend ich prekladá cez '
+              'katalógy `apiErrors`/`apiFieldErrors` do šiestich jazykov; bez kódu alebo prekladu ostáva text zo servera. Postup po '
+              'oblastiach (R96, R98): 1. recenzie a žiadosti (K69, 47 kódov). 2. prihlásenie, registrácia, overenie e-mailu a obnova '
+              'hesla (K70, 45 kódov; nálezy 390, 392–394 vyriešené). 3. ponuky a nahrávanie fotiek (K71, 22 kódov; nálezy 396–398). '
+              '4. profil, zmazanie účtu a nahlásenie používateľa (K72, 28 kódov; nález 399; súhrnné uloženie profilu K73, nález 402). '
+              '5. zvyšok backendu po častiach 5A–5N (mapovanie bez zmeny kódu K75; 5A–5J a 5L–5N HOTOVÉ alebo VÝNIMKA s dôvodom v '
+              'K76–K81, PR #361–#365; posledná časť, zvyšok 5N mimo fotiek, posúdená a opravená v K82: jediná dosiahnuteľná medzera '
+              'bol `email` pri registrácii). Kontrolný test úplnosti `test_api_error_codes_uplnost.py` stráži celý produkčný backend '
+              '(110 výnimiek s dôvodom vo `vynimky_chybovych_kodov.py`, 2FA výnimkou s odkazom na nález 235, R12). Popri tom opravené '
+              'nálezy 417 (zdieľanie otvorenia konverzácie medzi detailom a hlavičkou, jedna požiadavka pri zmene jazyka aj príjemcu) '
+              'a 421 (dlhý názov súboru profilovej fotky). OVERENIE: ručné testy krokov 18–21 a 26–31 manuálu '
+              '(`sablony/dymovy_test.md`) prešli po každej dávke; krok 31 (K82: registrácia s neplatným e-mailom, dlhý názov súboru '
+              'platnej aj neplatnej fotky, počet požiadaviek pri správach) nasadený na produkciu a prešiel bez chýb a nových nálezov '
+              '(správa majiteľa, 14. 12. 2026). Zvyšné položky z mapovania (416, 418, 419, 420) sú samostatné nálezy, čaká sa na '
+              'rozhodnutie majiteľa (karta K82, časť 8; návrh K83). Preklady do cs, pl, de a hu čakajú na kontrolu rodenými hovorcami '
+              '(nález 176, samostatný).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='13. 12. 2026',
+    datum='14. 12. 2026',
     kod='`main` `f9364ce3` (po PR #365: K81 (agent, kolo 17; rozsah schválil majiteľ 9. 12. 2026, rozhodnutie R114, možnosť A: '
         'všetko v jednej dávke; zlúčený 10. 12. 2026 o 12:51 UTC; ručný test K81 (krok 30: zlá fotka profilu a zlá fotka v '
         'správe) prešiel podľa správy majiteľa z 12. 12. 2026: nahrané na produkcii, počítač 5 z 5, iPhone 2 z 2, všetky '
@@ -174,6 +174,13 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('14. 12. 2026',
+      'K82 (PR #366, zlúčené 13. 12. 2026 o 13:50 UTC, merge `3bbc2afb`) je nasadená na produkciu. Majiteľ potvrdil 14. 12. '
+      '2026: manuálne testy (opakovanie kroku 30 a nový krok 31) prešli bez chýb a nových nálezov, 385 možno považovať za '
+      'vybavenú. Nález 385 (5. oblasť chybových hlášok, K69 až K82) je po výslovnom súhlase majiteľa zapísaný ako hotový '
+      '(`zapis.py hotove`, karta K82, `zaznamy_hotove_03.py`); ručný test prešiel aj pre nálezy 417 a 421 (zapis.py '
+      'rucny-test). Zvyšné položky z mapovania 5. oblasti (416, 418, 419, 420) čakajú na rozhodnutie majiteľa o rozsahu K83 '
+      '(návrh pripravuje agent).'),
     ('13. 12. 2026',
       'K82 (PR #366, R115): zvyšok 5N posúdený, preklad chýb registračného e-mailu doplnený, dlhý názov platnej profilovej '
       'fotky opravený (421). Doplnený krok 31 a opisy v serializéri profilu. Pri 417 detail aj hlavička zdieľajú jednu požiadavku. '
