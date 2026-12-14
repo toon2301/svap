@@ -11,6 +11,7 @@ import {
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks';
 import { getMessagingErrorCode, getMessagingErrorMessage, getMessagingErrorStatus, sendDirectMessage } from './messagingApi';
+import { getConversationOpenErrorMessage } from './conversationOpenError';
 import { ChatRequestOfferPicker } from './ChatRequestOfferPicker';
 import { DesktopEmojiPickerButton } from './DesktopEmojiPickerButton';
 import { DraftConversationHeader } from './DraftConversationHeader';
@@ -101,7 +102,7 @@ export function DraftConversationDetail({
 
           const latestT = tRef.current;
           toast.error(
-            getMessagingErrorMessage(error, {
+            getConversationOpenErrorMessage(error, {
               fallback: latestT('messages.openFailed', 'Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
               rateLimitFallback: latestT(
                 'messages.openRateLimited',
@@ -110,7 +111,7 @@ export function DraftConversationDetail({
               unavailableFallback: isRealBan
                 ? latestT('messages.openUnavailable', 'Používateľovi momentálne nie je možné napísať.')
                 : undefined,
-            }),
+            }, isRealBan),
           );
         }
       } finally {

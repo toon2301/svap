@@ -141,12 +141,14 @@ describe.each<Jazyk>(['sk', 'en'])('DraftConversationDetail: chyba pri otvorení
     expect(toast.error).toHaveBeenCalledWith(texty.zakaz);
   });
 
-  it('404 je zákaz: trvalá veta ukáže vetu o zákaze, nie vetu o zlyhaní', async () => {
+  it('404 s obálkou servera ukáže rovnakú neutrálnu vetu v oznámení aj na stránke', async () => {
     (openConversation as jest.Mock).mockRejectedValueOnce(obalkaChyby(404, 'NOT_FOUND'));
 
     otvor(jazyk);
 
     expect(await screen.findByText(texty.zakaz)).toBeInTheDocument();
     expect(screen.queryByText(texty.zlyhalo)).not.toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith(texty.zakaz);
   });
 });
