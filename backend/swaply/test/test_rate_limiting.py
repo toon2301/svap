@@ -6,6 +6,8 @@ import time
 from django.test import TestCase, RequestFactory, override_settings
 from django.core.cache import cache
 from django.conf import settings
+from django.utils import timezone
+from freezegun import freeze_time
 from unittest.mock import patch
 from swaply.rate_limiting import (
     RateLimitExceeded,
@@ -379,3 +381,98 @@ def test_search_limit_does_not_block_other_api_endpoints(settings):
     # Ten istý klient stále prejde na inom (api) endpointe.
     assert api_view_stub(api_req).status_code == 200
     assert api_view_stub(api_req).status_code == 200
+
+
+def test_blokovanie_trva_do_block_minutes_nielen_do_konca_okna():
+    """Nález 419: po prekročení limitu musí blokovanie trvať `block_minutes` od prvého pokusu,
+    nie len do konca `window_minutes` (pôvodná chyba: koniec okna vždy vyhral, lebo sa overoval
+    skôr než blokovanie). `freeze_time`/`move_to` posúva aj hodiny, z ktorých číta `LocMemCache`
+    platnosť kľúča (overené priamo), takže test sleduje aj skutočné vypršanie v cache, nie len
+    výpočet v `RateLimiter`. Hranica konca blokovania sa skúša s odstupom 1 s, nie presne na
+    okamihu (TESTY k nálezu 419): v tej istej sekunde `LocMemCache` kľúč už považuje za vypršaný.
+    """
+    cache.clear()
+    limiter = RateLimiter(max_attempts=2, window_minutes=1, block_minutes=5)
+    ident = "ip:198.51.100.10"
+    action = "nalez_419_okno_vs_blok"
+
+    with freeze_time("2026-01-01 00:00:00") as ft:
+        prvy_pokus = timezone.now()
+        assert limiter.is_allowed(ident, action) is True  # 1. pokus
+        ft.move_to("2026-01-01 00:00:01")
+        assert limiter.is_allowed(ident, action) is True  # 2. pokus (= max_attempts)
+        ft.move_to("2026-01-01 00:00:02")
+        assert limiter.is_allowed(ident, action) is False  # 3. pokus: prekročené
+
+        ocakavany_koniec = prvy_pokus + timezone.timedelta(minutes=5)
+        assert limiter.get_reset_time(ident, action) == ocakavany_koniec
+
+        # Okno (1 min) už skončilo, blokovanie (5 min od prvého pokusu) ešte nie.
+        ft.move_to("2026-01-01 00:01:05")
+        assert limiter.is_allowed(ident, action) is False
+
+        ft.move_to("2026-01-01 00:04:59")
+        assert limiter.is_allowed(ident, action) is False
+        ft.move_to("2026-01-01 00:05:01")
+        assert limiter.is_allowed(ident, action) is True
+
+
+def test_presne_max_attempts_bez_prekrocenia_pusti_po_okne():
+    """Nález 419: presne `max_attempts` pokusov (bez prekročenia) nesmie nastaviť blokovanie –
+    po skončení okna sa počítadlo normálne vynuluje, rovnako ako dnes (koniec blokovania sa
+    ukladá až pri prvom ODMIETNUTOM pokuse, nie pri dosiahnutí limitu)."""
+    cache.clear()
+    limiter = RateLimiter(max_attempts=2, window_minutes=1, block_minutes=5)
+    ident = "ip:198.51.100.11"
+    action = "nalez_419_presne_limit"
+
+    with freeze_time("2026-01-01 00:00:00") as ft:
+        assert limiter.is_allowed(ident, action) is True  # 1. pokus
+        ft.move_to("2026-01-01 00:00:01")
+        assert (
+            limiter.is_allowed(ident, action) is True
+        )  # 2. pokus (presne max_attempts)
+
+        ft.move_to("2026-01-01 00:01:05")  # pauza dlhšia než okno (1 min)
+        assert limiter.is_allowed(ident, action) is True
+        assert limiter.get_remaining_attempts(ident, action) == 1
+
+
+def test_blokovanie_sa_pocita_od_prveho_pokusu_nie_od_prekrocenia_neskoro_v_okne():
+    """Nález 419 (zvolená možnosť 1): aj keď limit pretečie až neskoro v okne, koniec blokovania
+    je `prvý_pokus + max(window, block)`, nie `moment_prekročenia + block`. Rozmery zhodné s
+    `contact_form_rate_limit` (5 pokusov, okno aj blokovanie 60 minút) a scenár priamo z TESTY
+    k nálezu 419: prekročenie v minúte 20 z 60 sa pri možnosti (1) pustí po minúte 60, nie po
+    minúte 80 (minúta 20 + 60), čo by bola možnosť (2)."""
+    cache.clear()
+    limiter = RateLimiter(max_attempts=5, window_minutes=60, block_minutes=60)
+    ident = "ip:198.51.100.12"
+    action = "nalez_419_neskoro_v_okne"
+
+    with freeze_time("2026-01-01 00:00:00") as ft:
+        prvy_pokus = timezone.now()
+        assert limiter.is_allowed(ident, action) is True  # 1. pokus, minúta 0
+
+        ft.move_to("2026-01-01 00:05:00")
+        assert limiter.is_allowed(ident, action) is True  # 2. pokus, minúta 5
+        ft.move_to("2026-01-01 00:10:00")
+        assert limiter.is_allowed(ident, action) is True  # 3. pokus, minúta 10
+        ft.move_to("2026-01-01 00:15:00")
+        assert limiter.is_allowed(ident, action) is True  # 4. pokus, minúta 15
+        ft.move_to("2026-01-01 00:20:00")
+        assert (
+            limiter.is_allowed(ident, action) is True
+        )  # 5. pokus (= max_attempts), minúta 20
+
+        ft.move_to("2026-01-01 00:20:01")
+        assert limiter.is_allowed(ident, action) is False  # 6. pokus: prekročené až tu
+
+        # Koniec blokovania sa počíta od prvého pokusu (minúta 0), nie od tohto
+        # prekročenia (minúta 20): 0 + 60 min = minúta 60, nie 20 + 60 = minúta 80.
+        ocakavany_koniec = prvy_pokus + timezone.timedelta(minutes=60)
+        assert limiter.get_reset_time(ident, action) == ocakavany_koniec
+
+        ft.move_to("2026-01-01 00:59:59")
+        assert limiter.is_allowed(ident, action) is False
+        ft.move_to("2026-01-01 01:00:01")
+        assert limiter.is_allowed(ident, action) is True

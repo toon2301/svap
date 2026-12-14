@@ -65,6 +65,12 @@ class RateLimiter:
 
         now = timezone.now()
 
+        # Nález 419: kým blokovanie trvá, ďalšie pokusy ho nepredlžujú – koniec sa
+        # počíta raz (nižšie), od prvého pokusu v okne, nie od posledného zamietnutia.
+        blocked_until = data.get("blocked_until")
+        if blocked_until is not None and now < blocked_until:
+            return False
+
         # Ak je prvý pokus, inicializuj
         if data["first_attempt"] is None:
             data["first_attempt"] = now
@@ -75,7 +81,8 @@ class RateLimiter:
                 logger.warning("Rate limiter cache.set failed (init)", exc_info=e)
             return True
 
-        # Ak je okno vypršané, resetuj
+        # Ak je okno vypršané, resetuj (blokovanie dovtedy vždy už tiež skončilo,
+        # lebo jeho koniec je najmenej tak ďaleko ako koniec okna – pozri nižšie)
         if (now - data["first_attempt"]).total_seconds() > self.window_minutes * 60:
             data = {"attempts": 1, "first_attempt": now}
             try:
@@ -86,11 +93,17 @@ class RateLimiter:
                 )
             return True
 
-        # Ak je počet pokusov prekročený, zablokuj
+        # Ak je počet pokusov prekročený, zablokuj. Koniec blokovania (nález 419) je
+        # prvý pokus plus dlhší z window/block – počíta sa raz, tu, a vyššia kontrola
+        # ho už neposúva pri ďalších zamietnutých pokusoch.
         if data["attempts"] >= self.max_attempts:
-            # Nastav dlhšie blokovanie
+            blocked_until = data["first_attempt"] + timezone.timedelta(
+                seconds=max(self.window_minutes, self.block_minutes) * 60
+            )
+            data["blocked_until"] = blocked_until
+            timeout = max((blocked_until - now).total_seconds(), 1)
             try:
-                cache.set(key, data, timeout=self.block_minutes * 60)
+                cache.set(key, data, timeout=timeout)
             except Exception as e:
                 logger.warning("Rate limiter cache.set failed (block)", exc_info=e)
             return False
@@ -136,6 +149,12 @@ class RateLimiter:
 
         if data["first_attempt"] is None:
             return None
+
+        # Nález 419: kým je klient blokovaný, skutočný koniec je `blocked_until`
+        # (môže byť za koncom okna); predtým sa počíta len koniec okna ako doteraz.
+        blocked_until = data.get("blocked_until")
+        if blocked_until is not None:
+            return blocked_until
 
         return data["first_attempt"] + timezone.timedelta(minutes=self.window_minutes)
 
