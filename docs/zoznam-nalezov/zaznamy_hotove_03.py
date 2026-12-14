@@ -351,9 +351,10 @@ DONE_SINCE_ZAZNAMY = [
               'slova) cez celý frontend (`src` aj `e2e`) pred zmazaním potvrdilo, že oba súbory nemá importovaný žiadny iný produkčný '
               'súbor ani test okrem ich vlastných; celý frontend (846 súborov, 14 883 testov), `tsc` aj `eslint` bez nálezu, '
               'produkčný build (`next build`) prešiel čisto so všetkými cestami. NOVÝ NÁLEZ 422 (zapísaný, nie opravovaný): zmazanie '
-              '`useApi.ts` osirí aj `useErrorHandler.ts` (celý súbor) a funkciu `useLoading` z `LoadingContext.tsx` (súbor aj '
-              '`LoadingProvider` ostávajú potrebné, mountované v `app/layout.tsx`); podrobnosti v náleze 422. Podrobnosti overenia sú '
-              'v karte K83, časť 6. Dopad na E2E: žiadny (skontrolované, že e2e tieto súbory nepoužíva).'),
+              '`useApi.ts` osirí aj `useErrorHandler.ts` (celý súbor); `useLoading` z `LoadingContext.tsx` osirený NIE je (oprava '
+              'podľa pripomienky CodeRabbit na PR #367, 14. 12. 2026 – má aktívne volajúce miesto v tom istom súbore, funkcia '
+              '`GlobalLoadingOverlay`), podrobnosti v náleze 422. Podrobnosti overenia sú v karte K83, časť 6. Dopad na E2E: žiadny '
+              '(skontrolované, že e2e tieto súbory nepoužíva).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

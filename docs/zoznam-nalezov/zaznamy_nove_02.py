@@ -43,20 +43,22 @@ NEW_ITEMS_ZAZNAMY = [
               'spúšťa, preto ju má schváliť majiteľ. Súvisí: 411 (hotový), 385 (časť 5E). Odhad: nízky · S.',
          dec=None, src='oprava nálezu 411 (K76, agent, 6. 12. 2026)'),
     dict(n=422, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
-         kratko='po zmazaní useApi.ts (nález 420) ostáva bez použitia useErrorHandler.ts a hook useLoading v LoadingContext.tsx',
+         kratko='po zmazaní useApi.ts (nález 420) ostáva bez použitia useErrorHandler.ts',
          what='Zistené pri dôkladnom overovaní závislostí nálezu 420 (K83, agent, 14. 12. 2026) pred zmazaním '
               '`frontend/src/hooks/useApi.ts`: grep cez celý frontend (`src` aj `e2e`) na volajúce miesta toho, čo `useApi.ts` '
-              'importoval (`useErrorHandler` z `./useErrorHandler`, `useLoading` z `@/contexts/LoadingContext`). (1) '
+              'importoval (`useErrorHandler` z `./useErrorHandler`, `useLoading` z `@/contexts/LoadingContext`). '
               '`frontend/src/hooks/useErrorHandler.ts` (jediný export `useErrorHandler`, r. 21): po zmazaní `useApi.ts` ho '
               'neimportuje žiadny produkčný súbor, len jeho vlastný test `__tests__/useErrorHandler.test.ts` a barel `hooks/index.ts` '
-              '– celý súbor sa stáva nepoužívaným. (2) `frontend/src/contexts/LoadingContext.tsx`: hook `useLoading` (r. 53) stráca '
-              'posledné volajúce miesto rovnako, no súbor nie je mŕtvy – export `LoadingProvider` (r. 19) je aktívne pripojený v '
-              '`frontend/src/app/layout.tsx` (r. 7, 95, 98) a obaľuje celú aplikáciu, takže bez použitia ostáva len samotná funkcia '
-              '`useLoading`, nie súbor.',
-         note='JASNÉ. Nízka závažnosť ako nález 420, z ktorého priamo vyplýva (jeho schválené zmazanie `useApi.ts` tieto dva hooky '
-              'osirí) – bez dopadu na používateľa. Návrh: zmazať `useErrorHandler.ts` aj jeho test a funkciu `useLoading` z '
-              '`LoadingContext.tsx` (ponechať `LoadingProvider`); potom `tsc`, `build` a celý Jest. Žiadny zo súborov nemá nad 500 '
-              'riadkov. Zatiaľ sa neopravuje – nájdené mimo schváleného rozsahu K83 (pokyn majiteľa: nové nálezy len zaznamenať, nie '
-              'opraviť bez súhlasu). Mazanie len so súhlasom majiteľa.',
-         dec=None, src='overenie závislostí nálezu 420 (agent, K83, 14. 12. 2026): grep cez celý frontend'),
+              '– celý súbor sa stáva nepoužívaným. OPRAVA (pripomienka CodeRabbit, PR #367, 14. 12. 2026): sem bol pôvodne nesprávne '
+              'zaradený aj `useLoading` z `frontend/src/contexts/LoadingContext.tsx` – to neplatí, `useLoading` (r. 53) má aj po '
+              'zmazaní `useApi.ts` aktívne volajúce miesto priamo v tom istom súbore: funkcia `GlobalLoadingOverlay` (r. 61-62) ho '
+              'volá vždy, keď je vykreslená (nepodmienene vo vnútri `LoadingProvider`, r. 46-50), a `LoadingProvider` je aktívne '
+              'pripojený v `frontend/src/app/layout.tsx` (r. 7, 95, 98). `useLoading` teda nie je osirený, pôvodný grep zachytil len '
+              'externé importy a prehliadol toto interné volanie.',
+         note='JASNÉ. Nízka závažnosť ako nález 420, z ktorého priamo vyplýva (jeho schválené zmazanie `useApi.ts` tento hook '
+              'osirí) – bez dopadu na používateľa. Návrh: zmazať `useErrorHandler.ts` aj jeho test; potom `tsc`, `build` a celý Jest. '
+              'Súbor nemá nad 500 riadkov. Zatiaľ sa neopravuje – nájdené mimo schváleného rozsahu K83 (pokyn majiteľa: nové nálezy '
+              'len zaznamenať, nie opraviť bez súhlasu). Mazanie len so súhlasom majiteľa.',
+         dec=None, src='overenie závislostí nálezu 420 (agent, K83, 14. 12. 2026): grep cez celý frontend; oprava tvrdenia o '
+              'useLoading podľa pripomienky CodeRabbit na PR #367'),
 ]
