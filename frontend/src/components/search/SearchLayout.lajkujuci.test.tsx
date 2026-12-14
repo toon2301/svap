@@ -80,12 +80,12 @@ describe('SearchLayout: preklik na profil zo zoznamu lajkujúcich', () => {
       vykresliVysledky();
 
       await userEvent.click(screen.getByRole('button', { name: 'Páči sa im to: 2' }));
-      await userEvent.click(await screen.findByTestId('feed-liker-11'));
+      await userEvent.click(await screen.findByRole('button', { name: 'Jana' }));
 
       expect(mockPush).toHaveBeenCalledTimes(1);
       expect(mockPush).toHaveBeenCalledWith(adresa);
       expect(naUdalost).not.toHaveBeenCalled();
-      await waitFor(() => expect(screen.queryByTestId('feed-likers-dialog')).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Páči sa im to' })).not.toBeInTheDocument());
     } finally {
       window.removeEventListener('goToUserProfile', naUdalost);
     }
@@ -96,9 +96,9 @@ describe('SearchLayout: preklik na profil zo zoznamu lajkujúcich', () => {
     vykresliVysledky();
 
     await userEvent.click(screen.getByRole('button', { name: 'Páči sa im to: 2' }));
-    expect(await screen.findByTestId('feed-liker-11')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Jana' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByTestId('feed-likers-dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Páči sa im to' })).not.toBeInTheDocument());
 
     expect(mockPush).not.toHaveBeenCalled();
   });
