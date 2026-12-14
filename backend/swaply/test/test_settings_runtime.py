@@ -106,6 +106,8 @@ def test_sentry_uses_env_configuration_when_dsn_is_set(monkeypatch):
     assert kwargs["environment"] == "staging"
     assert kwargs["release"] == "swaply@abc123"
     assert kwargs["send_default_pii"] is False
+    assert kwargs["include_local_variables"] is False
+    assert kwargs["max_request_body_size"] == "never"
     assert kwargs["traces_sample_rate"] == 0.2
     assert callable(kwargs["before_send_transaction"])
     assert len(kwargs["integrations"]) == 1

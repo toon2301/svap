@@ -131,13 +131,18 @@ def contact_form_view(request):
 
     try:
         _send_contact_email(user_email=user_email, message=message)
-    except Exception:
-        logger.exception(
-            "Contact form email delivery failed",
+    except Exception as exc:
+        # Len typ výnimky, bez jej textu a bez tracebacku (`exc_info`): text výnimky (napríklad z knižnice na
+        # odosielanie e-mailov) by mohol niesť adresu odosielateľa (nález 418, vzor `79e57b86`).
+        exception_type = type(exc).__name__
+        logger.error(
+            "Contact form email delivery failed (%s)",
+            exception_type,
             extra={
                 "backend": getattr(settings, "EMAIL_BACKEND", None),
                 "email_host": getattr(settings, "EMAIL_HOST", None),
                 "email_port": getattr(settings, "EMAIL_PORT", None),
+                "exception_type": exception_type,
             },
         )
         return error_response(
