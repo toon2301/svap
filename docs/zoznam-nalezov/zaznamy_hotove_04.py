@@ -29,6 +29,37 @@ DONE_SINCE_ZAZNAMY = [
               'overovaní sa našiel aj nález 424 (oznámenie pri skutočnom zákaze ukáže všeobecnú vetu servera). RUČNE SA NEDÁ OVERIŤ: '
               '403 pri otvorení konverzácie prichádza len z ochrany CSRF, ktorú ručne nevyvoláš; kryjú ho automatické testy (krok 33 '
               'manuálu to uvádza). Podrobnosti sú v karte K84, časť 3. Dopad na E2E: žiadny.'),
+    dict(n=424, vetva='K84', pr='#368', zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit 124b9cd3, schválenie R120). Pri potvrdenej nedostupnosti pri otvorení '
+              'dá nový malý pomocník conversationOpenError.ts oznámeniu rovnakú neutrálnu vetu ako stránke. Ostatné serverové texty a '
+              'kódy ostávajú. Dlhý DraftConversationDetail.tsx má iba prepojenie podľa cielenej výnimky R120. OVERENIE: 404 s reálnym '
+              'tvarom obálky a recipient_unavailable v sk aj en cez skutočný LanguageProvider; zrušenie opravy zhodilo 2 testy. '
+              'Chromium v dvoch šírkach a jazykoch, celý Jest 15 099 testov, typy, lint a build prešli. Ručný test majiteľa po '
+              'nasadení ešte neprebehol. Podrobnosti: karta K84 časť 12. Dopad na E2E: bez novej zmeny protokolu alebo akcií.'),
+    dict(n=425, vetva='K84', pr='#368', zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit a89a7ef2, schválenie R120). Pred opravou zmapovaných 11 volajúcich a '
+              'ich endpointy vrátane skutočnej 403 pre neautora pri mazaní správy. Nový malý messagingCsrfError.ts rozpozná konkrétny '
+              'text alebo HTML ochrany CSRF bez zmeny backendu a obnovy tokenu. Iba tento prípad dostane záložný text aktuálnej '
+              'akcie; prázdna alebo neznáma 403, stabilné kódy, žiadosti o správu, validácie, 404 a 429 zachovajú význam. V '
+              'messagingApi.ts len minimálne prepojenie podľa výnimky R120. OVERENIE: 28 regresných testov, existujúce katalógy 6 '
+              'jazykov a testy obnovy CSRF; vypnutie rozpoznania zhodilo 17 testov. Celý Jest 15 099 testov, typy, lint a build '
+              'prešli; Chromium sk/en, počítač/mobil, so syntetickou sieťou. Nie produkčný beh ani iPhone. Ručný test majiteľa ešte '
+              'neprebehol. Karta K84 časť 12. Dopad na E2E: nezmenený protokol a obmedzenia.'),
+    dict(n=426, vetva='K84', pr='#368', zlucene=False,
+         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit a6ef29f6, súhlas R120). Opätovné hľadanie názvov a ciest vrátane '
+              'dynamických importov cez frontend/src a frontend/e2e našlo iba vlastné definície. Zmazané PortfolioFeaturedCard.tsx a '
+              'PortfolioGrid.tsx; odstránený zastaraný riadok !src/hooks/useApi.ts z jest.config.js. Používaný PortfolioCard a '
+              'ostatné hooky sa nemažú. OVERENIE: celý Jest 15 099 testov, tsc, lint a produkčný next build prešli. Správanie sa '
+              'nemení, ručný test sa nevyžaduje. Karta K84 časť 12. Dopad na E2E: žiadny.'),
+    dict(n=427, vetva='K84', pr='#368', zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit 9151e97d, schválenie R120). OfferCardBack odovzdáva do numberLocale '
+              'skutočný jazyk rozhrania ako mobil. Existujúci jazykový mock Sledovaných dopĺňa chýbajúce locale a očakáva konkrétny '
+              'formát daného jazyka. E2E pomocník v commite 5017d51a kontroluje presnú lokalizovanú hodnotu, nie voľnejší regulárny '
+              'výraz. OVERENIE: test so skutočným LanguageProvider v sk/en a počet 1234; Chromium v dvoch šírkach a jazykoch. Pevný '
+              'sk-SK zámerne zhodí anglický test. Celý Jest 15 099 testov, typy, lint a build prešli. E2E objavenie 36 variantov a '
+              'typová kontrola prešli; produkčný Railway a WebKit beh sa nevykonal (poverenia a knižnice nedostupné), iPhone ani '
+              'ručný test majiteľa nie sú overené. Karta K84 časť 12. Dopad na E2E: expectWatchLikeSummary overuje presný formát; '
+              'flipWatchCardBothWays zatvorí otvorený zoznam pred otočením karty.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -1,8 +1,8 @@
 # K84: zoznam lajkujúcich pri ponuke, dopyte a portfóliu (nález 262, etapa A, kroky A1 až A3), zmazanie nepoužívaného hooku (nález 422) a stav 403 pri otvorení konverzácie (nález 423)
 
-**Vetva:** `K84` z `main` `4febe293` (po PR #367, K83). **Agent:** Claude. **Zadanie:** majiteľ 14. 12. 2026 schválil rozsah (rozhodnutie R118): nález 262, etapa A, kroky A1 až A3; R86 (iii) otvorenie profilu vo výsledkoch vyhľadávania; R86 (iv) navrhovaná heuristika počtu; R86 (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); nález 422 zmazať nepoužívaný kód; nález 423 možnosť A, oprava s výnimkou z limitu 500 riadkov, pričom sa počet riadkov nesmie zvýšiť. Ďalej: nevytvárať nové vizuálne návrhy (platí schválený vzhľad R51 a R56), pracovať bezpečne, efektívne, čisto a dôkladne testovať podľa R103. Mimo rozsahu K84 sú krok A4 (profil), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C a nálezy 416 až 419.
+**Vetva:** `K84` z `main` `4febe293` (po PR #367, K83). **Agent:** pôvodná dávka Claude; pokračovanie review Codex podľa R120. **Zadanie:** majiteľ 14. 12. 2026 schválil rozsah (rozhodnutie R118): nález 262, etapa A, kroky A1 až A3; R86 (iii) otvorenie profilu vo výsledkoch vyhľadávania; R86 (iv) navrhovaná heuristika počtu; R86 (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); nález 422 zmazať nepoužívaný kód; nález 423 možnosť A, oprava s výnimkou z limitu 500 riadkov, pričom sa počet riadkov nesmie zvýšiť. Ďalej: nevytvárať nové vizuálne návrhy (platí schválený vzhľad R51 a R56), pracovať bezpečne, efektívne, čisto a dôkladne testovať podľa R103. Mimo rozsahu K84 sú krok A4 (profil), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C a nálezy 416 až 419.
 
-**Stav k 14. 12. 2026:** všetky tri kroky (A1, A2, A3) aj nálezy 422 a 423 sú hotové a nahrané vo vetve `K84`; PR zatiaľ neotvoril majiteľ. Nález 262 ostáva otvorený (A4, A5, etapy B a C). Pri práci vznikli štyri nové nálezy (424 až 427), len zapísané, nič sa neopravovalo.
+**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a ručný test dávky robí majiteľ.
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časti 2 až 6 sú jednotlivé nálezy a kroky; časť 7 sú nové nálezy 424 až 427; časť 8 je kontrola po sebe (R103); časť 9 dopad na E2E; časť 10 pripomienky botov; časť 11 čo zostáva a čo od majiteľa potrebujem.
 
@@ -34,22 +34,22 @@ Majiteľ 14. 12. 2026 schválil zmazanie (R118). Po zmazaní `useApi.ts` (nález
 
 **Overenie.** Vyhľadanie názvu cez `frontend/src` aj `frontend/e2e` našlo pred zmazaním len definíciu, vlastný test a barel; po zmazaní nič. `tsc`, ESLint, celý Jest a produkčný build prešli (časť 8). Správanie aplikácie sa nemení.
 
-**Zvyšok z K83 (len hlásim).** V `jest.config.js` ostal riadok `'!src/hooks/useApi.ts'` pre súbor, ktorý zmazal nález 420; je navyše zbytočný, lebo hneď pod ním je `'!src/hooks/**'`. Zapísané v náleze 426, nemenené.
+**Zvyšok z K83.** Zastaraný riadok `'!src/hooks/useApi.ts'` bol pôvodne zapísaný v náleze 426; pokračovanie podľa R120 ho odstraňuje (časť 12).
 
 ## 3. Nález 423: stav 403 pri otvorení konverzácie nie je zákaz písania
 
 **Príčina** (zistená po zlúčení K83, overená čítaním kódu aj backendom). `POST /auth/messaging/conversations/open/` vráti pri každom nedostupnom cieli (blokovanie v ktoromkoľvek smere, staff alebo superuser účet, neverejný účet bez už začatej konverzácie, neexistujúci alebo neaktívny účet) jednotné 404 (zámerne, aby sa cez tento koncový bod nedala zistiť existencia účtu; `OpenConversationView` v `backend/messaging/api/conversation_views.py` a `_can_open_direct_target` v `view_helpers_conversations.py`). Stav 403 odtiaľ prísť nemôže; jediným zdrojom je ochrana CSRF. `DraftConversationDetail.tsx` ho aj tak považoval za zákaz, takže po dočasnom zlyhaní CSRF ostala na stránke trvalá veta „Používateľovi momentálne nie je možné napísať.“ a rovnaký text v oznámení.
 
-**Oprava (možnosť A, R118).** Za skutočný zákaz sa berie už len stav 404 alebo kód `recipient_unavailable`; veta o zákaze sa do `unavailableFallback` posiela len vtedy. Pri inom zlyhaní (vrátane 403) ukážu trvalá veta aj oznámenie vetu „Nepodarilo sa otvoriť konverzáciu. Skúste to znova.“. Súbor má **540 riadkov** (bol 541), počet sa nezvýšil; výnimka z pravidla 500 riadkov je schválená v R118. `messagingApi.ts` sa nemení.
+**Pôvodná oprava (možnosť A, R118).** Za nedostupnosť pri otvorení sa berie stav 404 alebo kód `recipient_unavailable`; veta o zákaze sa do `unavailableFallback` posiela len vtedy. Pri inom zlyhaní (vrátane 403) ukáže trvalá veta „Nepodarilo sa otvoriť konverzáciu. Skúste to znova.“. Oznámenie môže ukázať preložený kód alebo použiteľný text servera; záložnú vetu ukáže iba bez takého textu. Po tomto pôvodnom zásahu mal súbor 540 riadkov (predtým 541), s výnimkou R118; ďalšie malé prepojenie pre nález 424 schvaľuje R120 (časť 12).
 
 **Overenie (nový súbor `DraftConversationDetail.chyba403.test.tsx`, 10 testov).** Skutočný `LanguageProvider` v sk aj en, skutočné pomocníky chýb, telá chýb ako na serveri (obyčajný text ochrany CSRF a obálka z `custom_exception_handler`); mockuje sa len sieťové volanie.
 
 | Scenár | Výsledok |
 | --- | --- |
 | 403 s obyčajným textom CSRF | trvalá veta aj oznámenie ukážu vetu o zlyhaní otvorenia, nie vetu o zákaze |
-| 403 v obálke chyby bez kódu zákazu | rovnako |
+| 403 v obálke chyby bez kódu zákazu | trvalá veta opisuje zlyhanie otvorenia; oznámenie ukáže preložený kód alebo použiteľný text servera, inak záložnú vetu o zlyhaní |
 | 403 s kódom `recipient_unavailable` | zákaz: trvalá veta aj oznámenie ukážu vetu o zákaze |
-| 404 | zákaz: trvalá veta ukáže vetu o zákaze, nie vetu o zlyhaní |
+| 404 | po doplnení nálezu 424 ukážu oznámenie aj trvalá veta rovnakú neutrálnu vetu o nedostupnosti |
 
 Na pôvodnom kóde padá **6 z 10** testov, po oprave prechádza všetkých 10; **5 zámerných zásahov do kódu** (403 je znova zákaz; oznámenie dostane vetu o zákaze vždy; 404 prestane byť zákaz; kód `recipient_unavailable` prestane byť zákaz; trvalá veta je vždy o zákaze) zachytil vždy aspoň jeden test. Súbor bol po behu vrátený na pôvodný text.
 
@@ -99,7 +99,9 @@ Backend zoznamov (K27) existuje: `GET skills/<id>/likes/`, `GET portfolio/<id>/l
 (c) návrh ukazuje trojbodku pri názve aj pri tretej malej karte **bez lajkov**; dnešná karta bez bublinky názov zalamuje a to sa nezmenilo, skracuje sa len pri karte s bublinkou;
 (d) bublinka sa viaže na zapnutý lajk, takže v režime „Usporiadať“ nie je.
 
-## 7. Nové nálezy 424 až 427 (len zapísané, nič sa neopravovalo)
+## 7. Pôvodný zápis nových nálezov 424 až 427
+
+Nasleduje pôvodné mapovanie. Majiteľ ich neskôr schválil do pokračovania K84 (R120); opravy a aktuálne overenie sú v časti 12.
 
 | Nález | Čo | Skupina, dopad, zložitosť | Poznámka |
 | --- | --- | --- | --- |
@@ -129,21 +131,66 @@ Backend zoznamov (K27) existuje: `GET skills/<id>/likes/`, `GET portfolio/<id>/l
 
 ## 9. Dopad na E2E
 
-Zmena aplikácie sa dotýka jedného pomocníka v `frontend/e2e/support/offer-watch-card-actions.ts` (Codex). Súbory v `frontend/e2e` som nemenil.
+Pôvodný dopad zmeny aplikácie sa týkal pomocníka `frontend/e2e/support/offer-watch-card-actions.ts`. V pokračovaní podľa R120 ho Codex upravil; aktuálne výsledky a limity overenia sú v časti 12.
 
-- **`flipWatchCardBothWays`** ťuká na štítok „Páči sa mi to“ na zadnej strane sledovanej karty. Pri karte s **aspoň jedným lajkom** sa teraz otvorí zoznam lajkujúcich a nasledujúci klik na tlačidlo „Otočiť“ (`flips.nth(1).click()`) by zachytilo pozadie okna (podľa čítania kódu, E2E som nespúšťal). Test musí po ťuknutí na štítok okno zavrieť (Escape). Pri karte s nulou lajkov sa nič nezmení.
+- **`flipWatchCardBothWays`** ťuká na štítok „Páči sa mi to“ na zadnej strane sledovanej karty. Pri karte s **aspoň jedným lajkom** sa teraz otvorí zoznam lajkujúcich a nasledujúci klik na tlačidlo „Otočiť“ (`flips.nth(1).click()`) by zachytilo pozadie okna (podľa čítania kódu, E2E som nespúšťal). Pomocník preto v pokračovaní R120 po ťuknutí overí otvorené okno a zavrie ho (Escape). Pri karte s nulou lajkov overí, že žiadne okno nevzniklo.
 - **`expectWatchLikeSummary`**: komentár „non-interactive“ už neplatí (riadok je teraz tlačidlo). Skutočne kontrolovaná štruktúra ostala splnená: štítok „Páči sa mi to“ je v samostatnom `<span>` práve raz; rodič obsahuje jedno srdiečko `M20.84 4.61`; posledný `span` je číslo; žiadny potomok `button`, `a`, `[role=button]`, `[tabindex]` (tlačidlo je samotný riadok, nie potomok); žiadne tlačidlo s názvom presne „Páči sa mi to“ a žiadny `[title="Páči sa mi to"]` (názov bublinky je „Páči sa im to: N“ a bez `title`).
 - **`offer-card-translations.spec.ts`** (v poľštine a češtine sa preložený štítok lajku `likeLabel` nájde na zadnej strane presne raz ako samostatný `span`; slovenský štítok „Páči sa mi to“ ani poľský „Polubienia“ sa tam nesmú objaviť; test po otočení karty nikde neťuká na štítok), **`search-mobile-cards.spec.ts`** a **`portfolio-detail-back.spec.ts`** (`card.locator('button').first()` je tlačidlo karty, bublinka je v DOM za ním): bez dopadu podľa čítania.
-- Nález 427 by pri zmene formátu čísla v angličtine zasiahol regulárny výraz v `expectWatchLikeSummary` (povoľuje len cifry a medzery); testovacie dáta majú malé počty.
+- Nález 427 pôvodne narážal na regulárny výraz v `expectWatchLikeSummary` (len cifry a medzery). Pokračovanie R120 namiesto neho overuje presnú lokalizovanú hodnotu; formát 1234 overujú aj regresné testy a Chromium v sk/en.
 
 ## 10. Pripomienky botov
 
-PR pre `K84` ešte neotvoril majiteľ, takže zatiaľ nie sú žiadne pripomienky CodeRabbitu ani Codexu. Po otvorení PR ich overím voči kódu a doplním sem, ako pri K83 (časť 9 tamojšej karty).
+PR #368 kontrolovali Codex aj CodeRabbit na `24094ea0`. Tri odlišné hlavné pripomienky: fokus pri prvom pripojení portálu (hlásia obaja), oneskorené dočítavanie po zmene zdroja a nepresný opis oznámenia pri 403. Navyše neoverená drobná pripomienka k výberu prvkov podľa roly v testoch vyhľadávania a pripomienka k názvu PR. Pokračovanie podľa R120 ich rieši po overení kódu. Vlákna neuzatvárame ani neposielame odpovede botom; to robí majiteľ.
 
 ## 11. Čo zostáva a čo od majiteľa potrebujem
 
 - **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Stav 403 pri otvorení konverzácie (423) a zmazaný kód (422) sa ručne neoverujú. Výsledok pošlite ako „prešlo“ alebo „neprešlo: krok, čo sa stalo“; zapíšem ho cez `zapis.py zlucene` a `rucny-test`.
 - **Potvrdenie výkladu návrhov (R49):** body (a) až (d) v časti 6.
 - **Nález 262 ostáva otvorený:** krok A4 (profil; mobilný a cudzí profil čakajú na R119), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C.
-- **Nové nálezy 424 až 427** čakajú na zaradenie; pri 424 a 425 sa opýtam na možnosti až pri oprave (R93).
+- **Nálezy 424 až 427:** pokračovanie a schválenie R120 opisuje časť 12. Po opravách ostáva zlúčenie a pri viditeľných zmenách ručný test majiteľa; nevykonaný test sa nezapisuje ako úspešný.
 - **Staršie čakajúce položky:** 358, 379, 176 (kontrola prekladov rodenými hovorcami, teraz aj veta R56 v 6 jazykoch), 391; nález 17 (opätovný klik na „Žiadosti“ volá `markAllRead`) je v kóde zámer podľa komentára v `Sidebar.tsx`.
+
+## 12. Dokončenie review a nálezov 424 až 427 (Codex, R120)
+
+Majiteľ v tomto chate poveril Codex pokračovaním existujúcej K84, schválil celý bezpečný plán a následne výslovne povolil minimálne prepojenie nových pomocníkov v `DraftConversationDetail.tsx` a `messagingApi.ts`. Rozhodnutie R120 je zapísané pred týmito zásahmi. Základ pokračovania: `24094ea0`, PR #368. Nemení sa schválený vzhľad, backendové oprávnenia, ochrana CSRF, jej opakovanie s novým tokenom ani filtrovanie blokovaných účtov.
+
+### Opravy a oddelené commity
+
+| Časť | Oprava | Commit |
+| --- | --- | --- |
+| Fokus (Codex P2 a CodeRabbit) | Existujúci `useFeedDialog` dostáva `ready: mounted`. Testy bublinky a portfólia žiadajú fokus hneď po otvorení, bez dodatočného Tab. | `b27aad5e` |
+| Oneskorené stránky (CodeRabbit) | Prvá stránka aj dočítavanie patria jednému otvoreniu zdroja. Zrušený výsledok nezmení ľudí, kurzor ani stav nového načítania; nový zdroj vyčistí starý kurzor. Platí aj pri návrate na rovnaký zdroj. | `7fd0f085` |
+| 425 | Malý pomocník `messagingCsrfError.ts` rozpozná konkrétne technické odpovede CSRF. Bežná alebo neznáma 403 sa automaticky nepreklasifikuje. Stabilné kódy, texty oprávnení, limity, žiadosti o správu a validácie ostávajú. `messagingApi.ts` má len import a krátke prepojenie podľa R120. | `a89a7ef2` |
+| 424 | `conversationOpenError.ts` pri potvrdenej nedostupnosti pri otvorení dá prednosť rovnakej neutrálnej vete ako stránka. Pri ostatných chybách zostáva pôvodné poradie prekladu/textu servera a záložnej vety. V dlhom komponente je iba prepojenie podľa R120. | `124b9cd3` |
+| 426 | Po opätovnom hľadaní mien aj ciest cez `src` a `e2e` odstránené dva nepoužívané obaly portfólia a zastaraný riadok `useApi.ts` v konfigurácii pokrytia. | `a6ef29f6` |
+| 427 | Počet lajkov na počítači používa skutočný jazyk rozhrania ako mobil. Existujúci mock Sledovaných dopĺňa chýbajúce `locale`; očakávania overujú konkrétny formát, nie voľnejší regulárny výraz. | `9151e97d` |
+| Drobnosť v testoch (CodeRabbit, pôvodne neoverená) | Test vyhľadávania vyberá človeka podľa roly tlačidla a dialóg podľa roly a názvu. Produkčný kód sa tým nemení. | `cf1c86ce` |
+| E2E | Po otvorení zoznamu ho pomocník pred otočením karty zatvorí; nula nesmie otvoriť dialóg. Namiesto všeobecného regulárneho výrazu sa kontroluje presná lokalizovaná hodnota počtu. | `5017d51a` |
+
+### Mapovanie 425 pred opravou (iba čítanie backendu)
+
+| Akcia a volajúci | Odpovede, ktoré treba zachovať |
+| --- | --- |
+| Otvorenie z profilu a ponuky: `ProfileOffersSection`, `ProfileOffersMobileSection`, `useForeignProfileActions` | `OpenConversationView`: neutrálna 404 pri nedostupnom cieli; kontrola CSRF prebehne pred view. Otvorenie už existujúcej histórie sa nemení. |
+| Odoslanie a prvá správa: `useConversationComposerController`, `DraftConversationDetail` | `SendMessageView`/`StartDirectMessageView`: konkrétne `recipient_unavailable`, `message_request_pending`, neutrálny 404 pri nepovolenom prístupe alebo akcii; tieto kódy majú stále prednosť. |
+| Zdieľanie: `ProfileShareModal`, `OfferShareModal` | Zoznam úspechov a čiastkových zlyhaní sa nemení; pri nedostupnom zdroji 404 a konkrétne `messaging_shared_profile_unavailable`/`messaging_shared_offer_unavailable`. |
+| Preposlanie: `ForwardMessageModal` | `ForwardMessageView`: neutrálna 404 pri nedostupnom zdroji, zachované čiastkové výsledky. |
+| Vymazanie/skrytie: `useConversationActionsController`, `ConversationsList` | `DeleteMessageView` má skutočnú prázdnu 403 pre neautora; 404 pri neprístupnej konverzácii/správe. `HideConversationView` má 404 pri neprístupnej konverzácii. Tieto odpovede sa nemenia na CSRF. |
+
+Riešenie nepotrebuje meniť backendovú odpoveď ani dopĺňať globálny CSRF kód: middleware už vracia rozpoznateľný technický text alebo HTML odpovede Django. Objekt s konkrétnym `code` alebo `error_code` sa za takú odpoveď nepovažuje. Kontrola iba vyberá hlášku, neudelí oprávnenie ani neopakuje požiadavku.
+
+### Kontrola po sebe (R103) a výsledky
+
+- **Cesta používateľa:** ponuka/dopyt a portfólio používajú skutočný `LikersDialog`/`FeedLikersDialog`; otvorenie konverzácie používa existujúci hook požiadavky. Overené čítaním volajúcich miest a existujúcimi integračnými testami vrátane zdieľania požiadavky a zmeny jazyka.
+- **Skutočný jazyk:** regresné testy komponentov používajú `LanguageProvider` v sk a en; prednosť ostatných chybových kódov kontrolujú existujúce testy katalógov všetkých šiestich jazykov.
+- **Hrany:** nové testy dočítavania skúšajú zmenu druhu zdroja, ID, príspevku, komentára, návrat po zatvorení a starú odpoveď počas nového dočítavania. Testy CSRF odlišujú technický text/HTML, konkrétny zákaz, prázdnu 403, 404, 429 a validáciu fotky. Existujúce testy obnovy CSRF tokenu prešli.
+- **Mutačné overenie:** päť návratov pôvodnej chyby zachytených. Bez `ready` zlyhali 2 testy; bez stráže dočítavania 6; pri pevnom slovenskom formáte 1; bez zjednotenia vety 424 zlyhali 2; bez rozpoznania CSRF zlyhalo 17. Po každom zásahu sa obnovil opravený súbor.
+- **Celý frontend:** 856 súborov, 15 099 testov prešlo, exit 0. Prvý celý beh odhalil dve zastarané očakávania v jednom neúplnom jazykovom mocku; po jeho doplnení prešlo všetkých 66 testov daného súboru a potom celý Jest. Runner na konci vypísal varovanie o neukončenom workerovi; testy ani timeouty sa kvôli tomu nezmäkčovali. Cielený beh oboch nových súborov s `--detectOpenHandles` prešiel (34 testov) bez hlásenia otvorených handle.
+- **Typy, ESLint, build:** `tsc --noEmit -p .`, ESLint zmenených súborov a `npm run build` prešli pod Node 22.24.0. Produkčný build úspešne vytvoril cesty. Žiadne nové závislosti ani zmeny lockfile.
+- **Preklady:** všetky tri projektové kontroly prešli, chýbajúcich kľúčov 0. Nové používateľské texty nevznikli.
+- **Chromium:** 24 kontrol izolovaných skutočných komponentov pod skutočným `LanguageProvider`, so syntetickými odpoveďami siete a pomocným routerom mimo repozitára: 8 otvorení zoznamu a 16 scenárov správ. Počítač 1280 × 900 a mobil 390 × 900, sk a en. Okamžitý fokus, cyklus Tab/Shift+Tab, Escape, návrat na spúšťač, formát 1234 a správne oznámenie aj trvalá veta pri CSRF, bežnej 403, neutrálnej 404 a `recipient_unavailable`. Snímky počítača aj mobilu vizuálne prezreté. Toto nie je prechod celej produkčnej aplikácie ani skutočný iPhone.
+- **E2E:** typová kontrola pomocníka a objavenie všetkých 36 variantov `offer-watch-card-actions.spec.ts` prešli. Beh proti Railway sa nevykonal: pracovná kópia nemá poverenia majiteľa. Oficiálny WebKit sa stiahol, ale hostiteľ nemá potrebné knižnice GTK4, Graphene, HarfBuzz ICU, Manette, Hyphen a GLES; správca systémových balíkov pre agenta nie je dostupný. WebKit/Safari preto nie sú označené za otestované a prijatý porovnávací stav E2E sa nemení.
+- **Manuál:** krok 33 dopĺňa okamžitý fokus po Enter a zachovanie klávesnice v okne; porovnané so skutočným ovládaním v Chromiu. Ručný test majiteľa po nasadení, vrátane iPhone, ešte neprebehol.
+- **Vlastný diff a bezpečnosť:** prečítané všetky produkčné zmeny; žiadna databázová migrácia, zmena autorizácie, filtre blokovaných ani zásah do `lib/api.ts`. Syntetické údaje a dočasné sondy ostali mimo repozitára. Zvyšné overenie je test na nasadenej verzii a v Safari/iPhone, nie známy otvorený bezpečnostný nález.
+
+**Ďalšia kontrola: odporúčam** – nové spracovanie súbežných odpovedí a rozlíšenie CSRF si zaslúžia ďalšie kolo review. Všetky oprávnené pripomienky aktuálneho kola sú zahrnuté; nové nálezy z prípadného ďalšieho kola sa musia znovu overiť. PR otvára/zlučuje a review vlákna uzatvára majiteľ.

@@ -187,6 +187,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('14. 12. 2026',
+      'Pokračovanie K84 v PR #368 na výslovný pokyn majiteľa (Codex, R120, základ 24094ea0). Opravené review: okamžitý fokus '
+      'dialógu, zahodenie oneskorených stránok a kurzora pri zmene zdroja, opis 403 a výber prvkov testu podľa roly. Opravené '
+      'nálezy 424 a 425 (neutrálna veta pri nedostupnom príjemcovi a samostatné rozpoznanie konkrétnej odpovede CSRF, '
+      'zachované ostatné zákazy, žiadosti, limity, validácie a obnovovanie tokenu), 426 (dva nepoužívané obaly portfólia a '
+      'zastaraný riadok konfigurácie) a 427 (počet podľa jazyka rozhrania). Backend, autorizácia a lib/api.ts bez zmeny. '
+      'Cielená výnimka 500 riadkov R120 má len minimálne prepojenie nových pomocníkov. OVERENIE: celý Jest 856 súborov a 15 '
+      '099 testov, tsc, lint, build a všetky tri kontroly prekladov prešli; päť mutácií zachytených; 24 kontrol skutočných '
+      'komponentov v Chromiu so syntetickou sieťou (sk/en, počítač/mobil). Dopad na E2E: pomocník overuje presný formát počtu '
+      'a pred otočením zatvorí otvorený zoznam; objavených 36 variantov, produkčný beh ani WebKit/Safari neoverené (poverenia '
+      'a knižnice nedostupné). Karta K84 časť 12 a doplnený manuálny krok 33. Pri 424, 425 a 427 sa čaká na ručný test po '
+      'nasadení; zlúčenie ani test sa nepredstierajú. Ďalšia kontrola: odporúčam kvôli súbežným odpovediam a klasifikácii '
+      'CSRF.'),
+    ('14. 12. 2026',
       'Vetva K84 (agent, 14. 12. 2026; z `main` `4febe293`), ZÁVEREČNÝ ZÁPIS (PR zatiaľ čaká na otvorenie majiteľom). (1) '
       'HOTOVÉ nálezy 422 (zmazaný nepoužívaný `useErrorHandler.ts` s testom, barelom a riadkom v `jest.config.js`; commit '
       '`68a01b7e`) a 423 (stav 403 pri otvorení konverzácie už nie je zákaz písania; `DraftConversationDetail.tsx` 541 → 540 '
