@@ -119,7 +119,7 @@ export default function FeedLikersDialog({
     };
   }, [open, fetchPage, sourceKind]);
 
-  const dialogRef = useFeedDialog({ open, onClose, canClose: true });
+  const dialogRef = useFeedDialog({ open, onClose, canClose: true, ready: mounted });
 
   const handleLoadMore = async () => {
     if (!nextUrl || loadingMore) return;

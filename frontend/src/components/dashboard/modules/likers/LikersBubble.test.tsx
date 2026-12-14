@@ -313,14 +313,13 @@ describe('Bublinka „Páči sa mi to“: karta a detail sa po ťuku nespustia',
     }
   });
 
-  it('klávesy z dialógu sa nezastavujú: po Tabe sa fokus presunie do dialógu a Escape ho tam zavrie', async () => {
+  it('otvorenie presunie fokus do dialógu a Escape ho tam zavrie', async () => {
     mockGet.mockResolvedValue(stranka([liker(1, 'Jana')]));
     vykresli('sk', { count: 1 });
     await userEvent.click(screen.getByRole('button', { name: 'Páči sa im to: 1' }));
     expect(await screen.findByText('Jana')).toBeInTheDocument();
 
-    // Fokus ostáva na tlačidle, kým používateľ nestlačí Tab; ten ho presunie na prvé tlačidlo dialógu (Zavrieť).
-    await userEvent.keyboard('{Tab}');
+    // Fokus sa presunie hneď po pripojení portálu, bez ďalšieho stlačenia Tab.
     expect(screen.getByRole('button', { name: 'Zavrieť' })).toHaveFocus();
 
     // Escape teraz vzniká vnútri dialógu: obal v karte ho nesmie zastaviť, inak by okno Escape nezachytilo.

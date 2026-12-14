@@ -129,7 +129,7 @@ describe.each<Jazyk>(['sk', 'en'])('Bublinka lajkov pri portfóliu (%s)', (jazyk
     expect(mockGet).toHaveBeenCalledWith('/auth/portfolio/42/likes/?page_size=20');
   });
 
-  it('zoznam sa otvorí Enterom, Tab presunie fokus do dialógu, Escape ho tam zavrie a fokus sa vráti na bublinku', async () => {
+  it('Enter otvorí zoznam s fokusom v dialógu, Escape ho zavrie a vráti fokus na bublinku', async () => {
     mockGet.mockResolvedValue(stranka([liker(1, 'Jana')]));
     vykresli(jazyk, { count: 1 });
     const tlacidlo = screen.getByRole('button', { name: texty.nazov(1) });
@@ -138,8 +138,7 @@ describe.each<Jazyk>(['sk', 'en'])('Bublinka lajkov pri portfóliu (%s)', (jazyk
     await userEvent.keyboard('{Enter}');
     expect(await screen.findByText('Jana')).toBeInTheDocument();
 
-    // Fokus ostáva na bublinke, kým používateľ nestlačí Tab; ten ho presunie na prvé tlačidlo dialógu.
-    await userEvent.keyboard('{Tab}');
+    // Prvé tlačidlo dostane fokus už pri otvorení, nie až po stlačení Tab.
     expect(screen.getByRole('button', { name: texty.zavriet })).toHaveFocus();
 
     // Escape vzniká vnútri dialógu: nič ho nesmie zastaviť skôr, než ho zachytí okno.
