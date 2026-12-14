@@ -61,4 +61,37 @@ NEW_ITEMS_ZAZNAMY = [
               'len zaznamenať, nie opraviť bez súhlasu). Mazanie len so súhlasom majiteľa.',
          dec=None, src='overenie závislostí nálezu 420 (agent, K83, 14. 12. 2026): grep cez celý frontend; oprava tvrdenia o '
               'useLoading podľa pripomienky CodeRabbit na PR #367'),
+    dict(n=423, bucket=P, imp=S_, eff=ES, pkg='Preklady a hlášky',
+         kratko='pri otvorení konverzácie sa dočasné zlyhanie CSRF (stav 403) ukáže ako trvalá veta o zákaze písania',
+         what='Zistené v poslednej recenzii CodeRabbitu na PR #367 (14. 12. 2026 o 13:52 UTC, commit `734f8a33`), ktorá prišla po '
+              'poslednom pushi vetvy K83 a 13 minút pred zlúčením (14:05 UTC), takže ju K83 neriešila. Pripomienka je mimo zmien PR '
+              '(„Outside the diff“) a je overená čítaním kódu (K84, agent, 14. 12. 2026). '
+              '`frontend/src/components/dashboard/modules/messages/DraftConversationDetail.tsx` r. 97 až 100: `isRealBan` berie ako '
+              'skutočný zákaz kód `recipient_unavailable` alebo každý stav 403 či 404 a nastaví trvalú vetu „Používateľovi momentálne '
+              'nie je možné napísať.“ (r. 344; vetva `!draft` nemá tlačidlo na opakovanie). Koncový bod `POST '
+              '/auth/messaging/conversations/open/` (`OpenConversationView`, `backend/messaging/api/conversation_views.py` r. 207 až '
+              '259) však skutočný zákaz (blokovanie v ktoromkoľvek smere, staff účet, neverejný účet bez začatej konverzácie, '
+              'neexistujúci alebo neaktívny účet; `view_helpers_conversations.py` r. 185 až 210) vždy vráti ako jednotné 404 bez kódu '
+              '(`raise NotFound()`, r. 220; zámerne, aby sa nedala zistiť existencia účtu). Stav 403 tam vrátiť nevie: bez '
+              'prihlásenia dáva DRF 401 (`SwaplyJWTAuthentication` nemení `authenticate_header`), takže jediný zdroj 403 je kontrola '
+              'CSRF v middleware (`backend/swaply/middleware.py` r. 379, `HttpResponseForbidden("CSRF token missing")`, alebo '
+              'štandardná odpoveď Djanga). Frontend pri takom 403 skúsi jedno automatické opakovanie s novým tokenom '
+              '(`frontend/src/lib/api.ts`, `shouldRetryWithFreshCsrf`, r. 292 až 312 a 696). Ak zlyhá aj to, chyba dôjde do '
+              'komponentu ako 403 bez kódu a používateľ dostane trvalú vetu o zákaze namiesto dočasnej vety „Nepodarilo sa otvoriť '
+              'konverzáciu. Skúste to znova.“. Testy K83 pokrývajú 404, 500 a kód `recipient_unavailable`, stav 403 pri otvorení nie '
+              '(jediný test so stavom 403 v `DraftConversationDetail.test.tsx` je pri odoslaní správy). NEOVERENÉ: ručne som taký 403 '
+              'nevyvolal, ide o čítanie kódu.',
+         note='JASNÉ (kód prečítaný proti backendu). Dopad: zlá je len veta, nič sa nestratí; vzácny prípad (musí zlyhať aj '
+              'opakovanie s novým CSRF tokenom). Je to neúplná oprava správania schváleného v R116 (nález 416: dočasné zlyhanie nemá '
+              'ukázať trvalú vetu o zákaze), preto je zapísaná v tej istej skupine a balíku ako 416. Zaradenie je na hrane (podľa '
+              'definície viditeľná chyba = PRED, podľa vzácnosti okrajové správanie = PO): ODPORÚČAM PO, rozhodne majiteľ pri '
+              'plánovaní K84 (POSTUP, časť 5). NÁVRH OPRAVY: pri otvorení konverzácie brať ako zákaz len stav 404 a kód '
+              '`recipient_unavailable`, stav 403 nechať ako dočasné zlyhanie. Súbor `DraftConversationDetail.tsx` má 541 riadkov (nad '
+              '500, výnimka R117 platila len na pôvodný zásah 416), takže pred opravou sa treba opýtať na novú výnimku, alebo '
+              'podmienku vybrať do malého nového súboru (čistá funkcia s vlastnými testami) a v komponente nechať jedno volanie; test '
+              'na stav 403 a rovnaký test so skutočným jazykom (R103) patria do nového súboru. SÚVISÍ: 416 (hotový). Rovnaká '
+              'klasifikácia „403 alebo 404 = nedostupný“ je aj v `getMessagingErrorMessage` (`messagingApi.ts` r. 200) pre oznámenia '
+              'ostatných akcií správ: tam môže 403 niesť platný kód (`recipient_unavailable`, `message_request_*`), no 403 bez kódu '
+              'môže byť tiež CSRF; tú časť K83 ani tento nález neposudzuje (zmapovať pri oprave). Odhad: stredný · S.',
+         dec=None, src='recenzia CodeRabbit na PR #367 (14. 12. 2026 o 13:52 UTC, commit 734f8a33), overené čítaním kódu v K84 (agent, 14. 12. 2026)'),
 ]
