@@ -187,6 +187,17 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('14. 12. 2026',
+      'K84, druhé kolo review PR #368 zo základu 1c2d8ed6: obe pripomienky CodeRabbitu (Minor) overené a opravené. Slovenské '
+      'HTML CSRF z pripnutého Django 5.2.18 rozpoznáva existujúci malý pomocník bez zmeny autorizácie, stabilných kódov a '
+      'obnovy tokenu (a7562378). Zápis ručného testu podporuje --nalezy, pri viacerých čakajúcich položkách vyžaduje výber a '
+      'celý ho overí pred zmenou; manuál oddeľuje výsledky 424/425/427 a nevykonané ponecháva caka (76112a3f). Karta K84, '
+      'časť 13: celý frontend 857 súborov / 15 108 testov, typy, ESLint a build prešli; 12 kontrol Chromium sk/en PC/mobil so '
+      'syntetickou sieťou prešlo. Celá evidencia 768 testov prešla, 1 existujúci variant sa preskočil pre krátku frontu; Ruff '
+      'a docstringy prešli. Nezávislá kontrola bez nového oprávneného nálezu. Cez zapis.py iba tento denník (najprv '
+      'na-sucho), žiadny ručný výsledok ani zlúčenie. Žiadne nové čísla nálezov, migrácie alebo závislosti. Railway, '
+      'Safari/WebKit, skutočný iPhone a ručné testy ostávajú neoverené; PR nebol zlúčený a vlákna sa neuzatvárali. Ďalšia '
+      'kontrola odporúčaná.'),
+    ('14. 12. 2026',
       'Pokračovanie K84 v PR #368 na výslovný pokyn majiteľa (Codex, R120, základ 24094ea0). Opravené review: okamžitý fokus '
       'dialógu, zahodenie oneskorených stránok a kurzora pri zmene zdroja, opis 403 a výber prvkov testu podľa roly. Opravené '
       'nálezy 424 a 425 (neutrálna veta pri nedostupnom príjemcovi a samostatné rozpoznanie konkrétnej odpovede CSRF, '

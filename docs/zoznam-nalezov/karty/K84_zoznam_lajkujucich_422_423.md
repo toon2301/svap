@@ -2,7 +2,7 @@
 
 **Vetva:** `K84` z `main` `4febe293` (po PR #367, K83). **Agent:** pôvodná dávka Claude; pokračovanie review Codex podľa R120. **Zadanie:** majiteľ 14. 12. 2026 schválil rozsah (rozhodnutie R118): nález 262, etapa A, kroky A1 až A3; R86 (iii) otvorenie profilu vo výsledkoch vyhľadávania; R86 (iv) navrhovaná heuristika počtu; R86 (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); nález 422 zmazať nepoužívaný kód; nález 423 možnosť A, oprava s výnimkou z limitu 500 riadkov, pričom sa počet riadkov nesmie zvýšiť. Ďalej: nevytvárať nové vizuálne návrhy (platí schválený vzhľad R51 a R56), pracovať bezpečne, efektívne, čisto a dôkladne testovať podľa R103. Mimo rozsahu K84 sú krok A4 (profil), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C a nálezy 416 až 419.
 
-**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a ručný test dávky robí majiteľ.
+**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12; dve ďalšie pripomienky CodeRabbitu a ich opravy sú v časti 13. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a ručný test dávky robí majiteľ.
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časti 2 až 6 sú jednotlivé nálezy a kroky; časť 7 sú nové nálezy 424 až 427; časť 8 je kontrola po sebe (R103); časť 9 dopad na E2E; časť 10 pripomienky botov; časť 11 čo zostáva a čo od majiteľa potrebujem.
 
@@ -144,7 +144,7 @@ PR #368 kontrolovali Codex aj CodeRabbit na `24094ea0`. Tri odlišné hlavné pr
 
 ## 11. Čo zostáva a čo od majiteľa potrebujem
 
-- **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Stav 403 pri otvorení konverzácie (423) a zmazaný kód (422) sa ručne neoverujú. Výsledok pošlite ako „prešlo“ alebo „neprešlo: krok, čo sa stalo“; zapíšem ho cez `zapis.py zlucene` a `rucny-test`.
+- **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Stav 403 pri otvorení konverzácie (423) a zmazaný kód (422) sa ručne neoverujú. Výsledok kroku 33 a nálezov 424, 425 a 427 hláste samostatne vrátane nevykonaných kontrol podľa časti 13; zapíšu sa cez `zapis.py zlucene` a `rucny-test --nalezy` iba skutočne overené nálezy.
 - **Potvrdenie výkladu návrhov (R49):** body (a) až (d) v časti 6.
 - **Nález 262 ostáva otvorený:** krok A4 (profil; mobilný a cudzí profil čakajú na R119), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C.
 - **Nálezy 424 až 427:** pokračovanie a schválenie R120 opisuje časť 12. Po opravách ostáva zlúčenie a pri viditeľných zmenách ručný test majiteľa; nevykonaný test sa nezapisuje ako úspešný.
@@ -194,3 +194,27 @@ Riešenie nepotrebuje meniť backendovú odpoveď ani dopĺňať globálny CSRF 
 - **Vlastný diff a bezpečnosť:** prečítané všetky produkčné zmeny; žiadna databázová migrácia, zmena autorizácie, filtre blokovaných ani zásah do `lib/api.ts`. Syntetické údaje a dočasné sondy ostali mimo repozitára. Zvyšné overenie je test na nasadenej verzii a v Safari/iPhone, nie známy otvorený bezpečnostný nález.
 
 **Ďalšia kontrola: odporúčam** – nové spracovanie súbežných odpovedí a rozlíšenie CSRF si zaslúžia ďalšie kolo review. Všetky oprávnené pripomienky aktuálneho kola sú zahrnuté; nové nálezy z prípadného ďalšieho kola sa musia znovu overiť. PR otvára/zlučuje a review vlákna uzatvára majiteľ.
+
+## 13. Druhé kolo review: slovenské HTML CSRF a samostatné ručné výsledky
+
+Majiteľ v tomto chate schválil opravu oboch nových pripomienok a opätovný push na K84. Základ je `1c2d8ed6`, PR #368. Obe pripomienky CodeRabbitu sú oprávnené a označené **Minor**; ide o doplnenie nálezu 425 a bezpečný zápis ručných výsledkov, bez nových čísel nálezov.
+
+| Pripomienka | Oprava a spôsob overenia | Commit |
+| --- | --- | --- |
+| [Slovenské Django HTML](https://github.com/toon2301/svap/pull/368#discussion_r4920219233) | `messagingCsrfError.ts` pri HTML odpovedi 403 rozpozná aj presnú slovenskú vetu „CSRF verifikázia zlyhala“ z pripnutého Django 5.2.18. Zachovaná prednosť `code`/`error_code`, skutočných zákazov aj pravidiel žiadostí. Skutočné slovenské a anglické HTML v novej syntetickej fixture; nový testovací súbor má 9 prípadov. | `a7562378` |
+| [Samostatné výsledky ručných testov](https://github.com/toon2301/svap/pull/368#discussion_r4920219220) | `rucny-test --nalezy` mení len vybrané zlúčené položky čakajúce na test. Pri viacerých čakajúcich položkách je výber povinný; celý sa overí pred zmenou dát. Manuál oddeľuje krok 33 od nálezov 424/425 a vyžaduje samostatné overenie počtu aspoň 1000 pre 427. Nový testovací súbor overuje skutočné CLI v kópiách dát. | `76112a3f` |
+
+### Kontrola po sebe (R103) a výsledky druhého kola
+
+- **Dosiahnuteľnosť a jazyk:** skutočný `useConversationComposerController` volá `sendMessage` a spoločný výber chyby. Chromium so skutočným `LanguageProvider` a uloženým `appLocale` overil konečnú odpoveď po zlyhaní akcie; simulovaná je sieť a pomocné vstupné pole, nie výber hlášky. Slovenská odpoveď backendu musí vybrať jazyk rozhrania sk aj en. Backend zostáva zdrojom oprávnení.
+- **Reprodukcia a regresia:** slovenské aj anglické HTML sa vygenerovalo priamo cez `django.views.csrf.csrf_failure`, Django 5.2.18, `DEBUG=False`, syntetický POST a jazyk sk/en. Nezávislá kontrola ho znovu vytvorila s bajtovo rovnakým výsledkom. Pred opravou zlyhali 3 z 9 nových testov; po oprave prešlo všetkých 9. Cielených 7 súborov vrátane obnovy CSRF a otvorenia konverzácie: **212 testov prešlo**.
+- **Hrany a rovnaký vzor:** testy odlišujú slovenské a anglické HTML, jazyk backendu od rozhrania, stabilné kódy, obyčajný odkaz na CSRF v zakázanom HTML a iný HTTP stav. Používa sa existujúci spoločný pomocník, bez ďalšieho rozpoznávania vo volajúcich komponentoch. Obnova tokenu, počet opakovaní a backendové oprávnenia sa nemenia.
+- **Celý frontend:** **857 súborov, 15 108 testov prešlo**, exit 0. `tsc --noEmit -p frontend`, ESLint zmenených súborov a produkčný build prešli pod Node 22. Typová kontrola bola dokončená až po builde, aby sa nepretekala o generované `.next/types`. Žiadne nové používateľské texty, závislosti ani zmeny lockfile.
+- **Prehliadač:** **12 scenárov prešlo**, Chromium, počítač 1280 × 900 a mobil 390 × 900, sk/en, slovenské HTML, anglické HTML a skutočný kód `recipient_unavailable` so slovenským HTML v detaile. Overená správna hláška, zachovanie rozpísanej správy, opätovne dostupný vstup a jedno sieťové volanie. Oznámenia v oboch rozmeroch a jazykoch zachytené; snímky mobilu sk a počítača en vizuálne prezreté. Toto je izolovaná kontrola produkčného hooku so syntetickou sieťou, nie produkčné E2E ani iPhone.
+- **Evidencia:** celý `pytest docs/zoznam-nalezov/testy -q`: **768 prešlo, 1 preskočený**. Existujúci variant presunu fronty na miesto 16 sa preskočil, pretože aktuálna fronta je kratšia; pravidlo preskočenia sa nemenilo. Výber jedného i viacerých nálezov, opakovanie neprešlého testu, nesprávny stav/vetva/číslo, duplicity, odmietnutie bez čiastočnej zmeny dát aj kontextu, suchý beh a návrat po zlyhaní generátora sú pokryté. Ruff prešiel; dotknuté Python súbory majú docstring pri každej funkcii a triede (100 %).
+- **Manuál a údaje:** krok 33 porovnaný s kódom a s rozsahom 424/425/427. Úspech lajkujúcich nepotvrdzuje správy ani oddeľovač tisícov pri malom počte. Nevhodné alebo chýbajúce testovacie dáta znamenajú „nevykonané“, nie úspech. Žiadny výsledok ručného testu majiteľa sa týmto kolom nezapísal; existujúce `caka` zostáva. Po zlúčení sa zapisujú len majiteľom overené čísla cez `--nalezy`.
+- **Diff a bezpečnosť:** prečítané všetky zmeny, nezávislá read-only kontrola bez nového oprávneného nálezu. Žiadny zásah do backendu, autorizácie, filtra blokovaných účtov, obnovovania CSRF ani súboru nad 500 riadkov. Žiadna migrácia. Repozitár obsahuje iba syntetické technické fixture, bez dát účtov alebo poverení.
+
+**Zostáva neoverené:** Railway, WebKit/Safari a skutočný iPhone; limity prostredia z časti 12 trvajú. Ručné výsledky 424, 425 a 427 sa hlásia samostatne a pri nevykonaní ostávajú `caka`.
+
+**Ďalšia kontrola: odporúčam** – ďalšie review má skontrolovať presné slovenské znenie Django a nový výber výsledkov; overené automatické testy nenahrádzajú ručný test nasadenej verzie. PR zostáva otvorené, zlúčenie a uzatváranie review vlákien robí majiteľ.
