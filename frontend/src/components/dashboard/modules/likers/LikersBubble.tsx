@@ -21,10 +21,13 @@ import { useState, type MouseEvent } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LikersDialog } from './LikersDialog';
 import type { LikersSource } from './likersApi';
-
-/** Rovnaká cesta srdiečka ako všade v appke; podľa nej ho nachádzajú aj E2E testy. */
-const HEART_PATH =
-  'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z';
+import {
+  BUBBLE_HEART_CLASSES,
+  BUBBLE_SURFACE_CLASSES,
+  HEART_PATH,
+  safeLikersCount,
+  validLikersId,
+} from './likersBubbleShared';
 
 type LikersBubbleVariant = 'row' | 'sheet';
 
@@ -45,11 +48,11 @@ const VARIANT_CLASSES: Record<LikersBubbleVariant, { root: string; pill: string;
 
 const LABEL_CLASSES = 'text-sm font-semibold text-gray-700 dark:text-gray-300';
 
-/** Bublinka je zároveň prvkom s počtom (číslo je jej text), farba textu patrí číslu, srdiečko má vlastnú. */
-const PILL_CLASSES =
-  'inline-flex shrink-0 items-center justify-center rounded-full border border-violet-200 bg-violet-100 font-bold leading-none text-purple-900 dark:border-transparent dark:bg-[#343740] dark:text-gray-100';
-
-const HEART_CLASSES = 'text-purple-600 dark:text-purple-300';
+/**
+ * Bublinka je zároveň prvkom s počtom (číslo je jej text), farba textu patrí číslu, srdiečko má vlastnú. Výplň a okraj
+ * (`BUBBLE_SURFACE_CLASSES`) má spoločná s bublinkou pri portfóliu.
+ */
+const PILL_CLASSES = `inline-flex shrink-0 items-center justify-center rounded-full ${BUBBLE_SURFACE_CLASSES} font-bold leading-none text-purple-900 dark:text-gray-100`;
 
 /**
  * Riadok ako tlačidlo. `min-h-0` je nutné: globálne CSS (`globals.css`, „Base button sizing“) dáva každému `button`
@@ -89,9 +92,8 @@ export function LikersBubble({
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
-  const numeric = Number(count);
-  const safeCount = Number.isFinite(numeric) && numeric > 0 ? Math.floor(numeric) : 0;
-  const validId = typeof id === 'number' && Number.isInteger(id) && id > 0 ? id : null;
+  const safeCount = safeLikersCount(count);
+  const validId = validLikersId(id);
   const styles = VARIANT_CLASSES[variant];
   const rowClasses = `flex w-fit items-center ${styles.root} ${className ?? ''}`.trim();
 
@@ -103,7 +105,7 @@ export function LikersBubble({
           aria-hidden="true"
           viewBox="0 0 24 24"
           fill="currentColor"
-          className={`${HEART_CLASSES} ${styles.heart}`}
+          className={`${BUBBLE_HEART_CLASSES} ${styles.heart}`}
         >
           <path d={HEART_PATH} />
         </svg>
