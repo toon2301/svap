@@ -1,0 +1,19 @@
+# -*- coding: utf-8 -*-
+"""Rozhodnutia zapísané skriptom `zapis.py rozhodnutie` (formát drží skript; ručne ich neupravuj bez dôvodu).
+
+Rovnaký tvar ako `rozhodnutia_k46.py`. Číslo `R<n>` pridelí skript ako ďalšie voľné.
+"""
+
+DECISIONS_ZAZNAMY = [
+    dict(id='R119', tema='Zoznam lajkujúcich, krok A4 (profil): mobilný profil a cudzí profil (262)',
+         otazka='Pôvodné body (i) a (ii) rozhodnutia R86 (mapovanie K63, `karty/K63_vysledok.md`, skupina A; čísla riadkov sú z tohto '
+                'mapovania a pri práci sa overia znova). (i) Mobilný profil: `ProfileMobileView.tsx` má 768 riadkov a riadok s čiarami '
+                '(r. 403 až 428) sa má pri nule lajkov skryť celý; bublinka v mobilnom profile preto potrebuje výnimku z pravidla 500 '
+                'riadkov (asi 26 riadkov, blok nahradí nový komponent), alebo najprv rozdelenie súboru, alebo krok A4 bez mobilného '
+                'profilu. (ii) Cudzí profil: R51 hovorí o bubline len pri vlastnom profile (tlačidlo lajku na cudzom profile ostáva '
+                'bezo zmeny), hoci backend dovolí prihlásenému pozrieť zoznam lajkov aj cudzieho profilu; má to tak ostať?',
+         odporucanie='(i) Výnimka na asi 26 riadkov (menší zásah než delenie, zmenu chráni test); ak ju majiteľ nechce, krok A4 najprv bez '
+                    'mobilného profilu. (ii) Ponechať bez bubliny na cudzom profile, ako hovorí R51.',
+         kedy='Pred krokom A4 nálezu 262 (profil na počítači a na mobile). Majiteľ 14. 12. 2026 (R118): „R86 (i) a (ii): rozhodneme '
+              'až pri A4“, preto do K84 nepatrí; je to pôvodná časť rozhodnutia R86 so zachovaným textom.'),
+]

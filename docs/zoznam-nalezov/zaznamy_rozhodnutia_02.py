@@ -336,4 +336,32 @@ DECISIONS_ZAZNAMY = [
          kedy='14. 12. 2026, pri oprave nálezu 416 v K83',
          odpoved='Malý zásah priamo v súbore (možnosť 1).',
          datum='14. 12. 2026'),
+    dict(id='R118', tema='K84: rozsah dávky (nález 262 etapa A, kroky A1 až A3; nálezy 422 a 423) a odpoveď na R86 (iii) a (iv)',
+         otazka='Návrh K84 (agent, 14. 12. 2026) po zlúčení K83. Otázka 1 (rozsah): (A) nález 262, etapa A, kroky A1 až A3 (frontend; '
+                'backend je hotový od K27, vzhľad je schválený v R51 a R56): A1 spoločný kód zoznamu (`likers/likersApi.ts`, '
+                'zovšeobecnený `FeedLikersDialog.tsx`, text R56 v 6 jazykoch), A2 spoločná bublinka a miesta ponuka a dopyt s preklikom '
+                'na profil, A3 portfólio; (B) malá dávka bez nového vzhľadu: PO-A (22, 23 a po mapovaní 24 a 26) plus 422 a 423. Otázka '
+                '2 (R86, len pri možnosti A): (iii) preklik na profil na stránke výsledkov `/search`: otvoriť profil vo výsledkoch '
+                '(`openUserProfileFromSearch`), alebo bublinku mimo dashboardu nepridať; (iv) text R56 pri skrytých lajkujúcich: stačí '
+                'heuristika podľa počtu lajkov na karte; (i) a (ii) sa týkajú profilu (krok A4), nie K84. Otázka 3 (dohrávky po K83): '
+                'nález 422: zmazať nepoužívaný `useErrorHandler.ts` s testom a riadkom v `hooks/index.ts`; nález 423 (pri otvorení '
+                'konverzácie sa stav 403 berie ako zákaz písania, hoci ide o chybu CSRF): (A) v `DraftConversationDetail.tsx` (541 '
+                'riadkov) zmeniť len podmienku tak, aby 403 nebol zákaz, počet riadkov ostane, test v novom súbore; vyžaduje výnimku z '
+                'limitu 500 riadkov; (B) nechať a presunúť do PO.',
+         odporucanie='Otázka 1: možnosť A (nález 262 je podľa R20 určený pred nasadením, backend je hotový a vzhľad schválený). Otázka 2: '
+                    '(iii) otvoriť profil vo výsledkoch, ako pri `SearchUsersResults.tsx`; (iv) heuristika stačí. Otázka 3: 422 áno '
+                    '(rovnaký postup ako pri 420); 423 možnosť A.',
+         kedy='Pred začiatkom práce na K84 (nález 262 etapa A, nálezy 422 a 423).',
+         odpoved='Majiteľ 14. 12. 2026: „Súhlasím s návrhom K84: Rozsah A: nález 262, etapa A, kroky A1–A3. R86 (iii): súhlasím s '
+                'otvorením profilu vo výsledkoch vyhľadávania. R86 (iv): súhlasím s navrhovanou heuristikou. R86 (i) a (ii): rozhodneme '
+                'až pri A4. 422: schvaľujem odstránenie nepoužívaného kódu. 423: možnosť A, schvaľujem opravu aj výnimku z limitu 500 '
+                'riadkov, pričom počet riadkov sa nesmie zvýšiť. Nové vizuálne návrhy nevytváraj. Následne pracuj bezpečne, efektívne, '
+                'dodržuj čistotu kódu a dôkladné testovanie podľa R103.“ Teda: (1) rozsah K84 je nález 262 etapa A, kroky A1 až A3, '
+                'nález 422 a nález 423, nič iné; (2) R86 (iii) a (iv) sú odpovedané (pozri R86), (i) a (ii) sa rozhodnú až pri kroku A4 '
+                '(otvorené rozhodnutie R119); (3) nález 423: oprava v `DraftConversationDetail.tsx` s úzkou výnimkou z limitu 500 '
+                'riadkov, počet riadkov sa nesmie zvýšiť (541 alebo menej) a nerobí sa tam iný refaktoring; (4) žiadne nové vizuálne '
+                'návrhy, len schválený vzhľad R51 a R56 (obrázky v `navrhy/`); (5) A4, A5 a etapy B a C sa v K84 nerobia; (6) nález 422 '
+                'sa zmaže po overení závislostí (rovnaký postup ako pri 420); (7) kontrola po sebe podľa R103, nové nálezy sa len '
+                'zapíšu.',
+         datum='14. 12. 2026'),
 ]

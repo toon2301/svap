@@ -187,6 +187,14 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('14. 12. 2026',
+      'Rozhodnutie R118: majiteľ schválil rozsah K84 (nález 262 etapa A, kroky A1 až A3; nález 422: zmazanie nepoužívaného '
+      '`useErrorHandler.ts`; nález 423: možnosť A, oprava podmienky v `DraftConversationDetail.tsx` s výnimkou z limitu 500 '
+      'riadkov, počet riadkov sa nesmie zvýšiť) a odpovedal na R86: (iii) profil sa mimo dashboardu otvorí vo výsledkoch '
+      'vyhľadávania, (iv) stačí heuristika podľa počtu lajkov na karte; (i) a (ii) rozhodne majiteľ až pri kroku A4, preto sú '
+      'ako otvorené rozhodnutie R119 so zachovaným pôvodným textom a odporúčaním. Záznam fronty pre 262 je prepísaný na dávku '
+      'K84 a už nečaká (kroky A4 a A5 a etapy B a C ostávajú v náleze). Nové vizuálne návrhy sa nerobia, platí schválený '
+      'vzhľad R51 a R56. Kód sa touto zmenou nemení.'),
+    ('14. 12. 2026',
       'Vetva K84 (agent, 14. 12. 2026; z `main` `4febe293`), ŠTARTOVÝ ZÁPIS PO K83 (len zoznam, kód sa nemení). (1) ZLÚČENIE: '
       'PR #367 (K83) zlúčený 14. 12. 2026 o 14:05 UTC (`4febe293`; overené cez `gh api` na GitHube: `merged_at` '
       '2026-12-14T14:05:11Z; 11 commitov, 22 súborov, +736 a −1 009 riadkov; posledný commit vetvy `734f8a33`); nálezy 418, '

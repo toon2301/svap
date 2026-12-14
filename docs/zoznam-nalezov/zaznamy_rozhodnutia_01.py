@@ -54,7 +54,14 @@ DECISIONS_ZAZNAMY = [
                     '(`openUserProfileFromSearch`, ako pri `SearchUsersResults.tsx`). (iv) Heuristika stačí: pri zastaranom počte sa '
                     'namiesto textu R56 ukáže „Zatiaľ nikto.“ alebo naopak, nič iné sa nestane.',
          kedy='Od kroku A1 etapy A (`karty/K63_vysledok.md`, skupina A (f)): (iii) a (iv) určujú dialóg a `onOpenProfile` (A1, A2), '
-              '(i) a (ii) profil (A4).'),
+              '(i) a (ii) profil (A4).',
+         odpoved='Majiteľ 14. 12. 2026 (zápis R118): „R86 (iii): súhlasím s otvorením profilu vo výsledkoch vyhľadávania. R86 (iv): '
+                'súhlasím s navrhovanou heuristikou. R86 (i) a (ii): rozhodneme až pri A4.“ Teda: (iii) preklik na profil mimo '
+                'dashboardu otvorí profil vo výsledkoch (`openUserProfileFromSearch`, ako pri `SearchUsersResults.tsx`); (iv) text R56 '
+                'pri skrytých lajkujúcich sa pozná z počtu lajkov na karte (`expectedCount`), pri zastaranom počte sa namiesto textu '
+                'ukáže „Zatiaľ nikto.“ alebo naopak, nič iné sa nestane; (i) mobilný profil a (ii) cudzí profil ostávajú nezodpovedané: '
+                'ich pôvodný text a odporúčanie sú v otvorenom rozhodnutí R119 (krok A4).',
+         datum='14. 12. 2026'),
     dict(id='R87', tema='Názvy podkategórií: české tvary v slovenskom zdroji (383) a surové zobrazenie v Žiadostiach, vo výsledkoch a na '
               'obrazovke opisu (384)',
          otazka='Mapovanie nálezu 383 (kolo 2 skúšky, vetva K66) ukázalo, že názov podkategórie nie je len štítok, ale uložený '

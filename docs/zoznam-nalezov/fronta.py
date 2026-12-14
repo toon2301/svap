@@ -143,15 +143,13 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='262', davka='K34',
-         co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
-            'obrazovku; text pri skrytých lajkujúcich).',
-         preco='NEJASNÉ (zmapované v K63, PR #344: `karty/K63_vysledok.md`, skupina A; kroky A1 až A5 sú v texte nálezu 262; kód '
-               'nemeň, kým majiteľ nepovie). Vzhľad je schválený (R51 a R56, obrázky v `navrhy/`), takže R49 je splnené. Čaká na R86 '
-               '(mobilný profil: výnimka na asi 26 riadkov, najprv rozdelenie súboru alebo bez neho; bublinka pri cudzom profile; '
-               'preklik na profil mimo dashboardu; heuristika počtu pre text R56). Etapy B (príspevok a detail príspevku) a C '
-               '(komentáre) etapu A neblokujú; súbory nad 500 riadkov sa nemenia.',
-         caka=('majiteľ', 'rozhodnutie R86 (mobilný profil, cudzí profil, preklik na profil mimo dashboardu, heuristika počtu pre text R56)')),
+    dict(n='262', davka='K84',
+         co='Zoznam „kto lajkol“, frontend, etapa A, kroky A1 až A3: spoločný kód zoznamu a text pri skrytých lajkujúcich, spoločná '
+            'bublinka a miesta ponuka a dopyt, portfólio. Kroky A4 (profil) a A5 (fotka na celú obrazovku) a etapy B a C ostávajú.',
+         preco='JASNÉ (rozsah K84 schválil majiteľ 14. 12. 2026, R118; R86 (iii) a (iv) odpovedané; vzhľad je schválený v R51 a R56, '
+               'obrázky v `navrhy/`, takže R49 je splnené a nové návrhy sa nerobia; kroky A1 až A3 idú bez súboru nad 500 riadkov; '
+               'mapovanie je v `karty/K63_vysledok.md`, skupina A, a pred kódom sa overuje znova). Krok A4 čaká na rozhodnutie R119 '
+               '(mobilný profil a cudzí profil), A5 potrebuje iPhone.'),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
