@@ -4656,6 +4656,7 @@
     "replyCreateError": "Odpoveď sa nepodarilo pridať.",
     "likersTitle": "Páči sa im to",
     "likersEmpty": "Zatiaľ nikto.",
+    "likersUnavailable": "Zoznam lajkujúcich nie je dostupný.",
     "likersLoadError": "Zoznam sa nepodarilo načítať.",
     "originalPost": "Pôvodný príspevok",
     "postDeleteHint": "Túto akciu už nie je možné vrátiť späť.",

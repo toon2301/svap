@@ -4656,6 +4656,7 @@
     "replyCreateError": "Die Antwort konnte nicht hinzugefügt werden.",
     "likersTitle": "Gefällt",
     "likersEmpty": "Noch niemand.",
+    "likersUnavailable": "Die Liste der Likes ist nicht verfügbar.",
     "likersLoadError": "Die Liste konnte nicht geladen werden.",
     "originalPost": "Ursprünglicher Beitrag",
     "postDeleteHint": "Diese Aktion kann nicht rückgängig gemacht werden.",

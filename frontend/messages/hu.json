@@ -4656,6 +4656,7 @@
     "replyCreateError": "A választ nem sikerült hozzáadni.",
     "likersTitle": "Kedvelték",
     "likersEmpty": "Még senki.",
+    "likersUnavailable": "A kedvelők listája nem érhető el.",
     "likersLoadError": "A listát nem sikerült betölteni.",
     "originalPost": "Eredeti bejegyzés",
     "postDeleteHint": "Ez a művelet nem vonható vissza.",

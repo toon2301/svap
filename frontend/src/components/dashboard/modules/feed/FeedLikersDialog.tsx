@@ -1,9 +1,10 @@
 'use client';
 
 /**
- * Zoznam ľudí, čo dali lajk – príspevku alebo komentáru.
+ * Zoznam ľudí, čo dali lajk – príspevku, komentáru, ponuke, položke portfólia alebo profilu.
  *
- * Jeden dialóg pre oba prípady: líši sa len zdroj dát, nie správanie. Rovnaký
+ * Jeden dialóg pre všetky prípady: líši sa len zdroj dát, nie správanie. Príspevok a komentár Nástenky
+ * určuje `postId` (a `commentId`), ostatné druhy `source` (nález 262, `likers/likersApi.ts`). Rovnaký
  * obal ako ostatné feed dialógy (`useFeedDialog` – Escape, fokus dovnútra,
  * Tab trap, návrat fokusu), mobil ako spodný panel, desktop ako centrovaný
  * modal.
@@ -12,6 +13,10 @@
  * otvorený zoznam, nie priebežne sledovaná sekcia ako komentáre.
  *
  * Blokovaných používateľov odfiltruje backend, takže tu netreba nič riešiť.
+ *
+ * Zoznam, ktorý divák nesmie vidieť, ukáže vetu „Zoznam lajkujúcich nie je dostupný.“ (R56): pri `source` ju vyvolá 404
+ * zo servera a pri každom zdroji aj prázdna odpoveď, keď karta hlási aspoň jeden lajk (`expectedCount`; server posiela
+ * zoznam bez počtu, takže „všetci lajkujúci sú skrytí“ sa dá poznať len z počtu na karte).
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -20,6 +25,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '@/contexts/LanguageContext';
 import InitialsAvatar from '@/components/shared/InitialsAvatar';
 import { useFeedDialog } from './useFeedDialog';
+import { isLikersNotFound, listLikers, type LikersSource } from '../likers/likersApi';
 import {
   listFeedCommentLikers,
   listFeedPostLikers,
@@ -31,16 +37,33 @@ const LIKERS_PAGE_SIZE = 20;
 type FeedLikersDialogProps = {
   open: boolean;
   onClose: () => void;
-  postId: number;
-  /** Keď je vyplnené, zoznam patrí komentáru; inak príspevku. */
-  commentId?: number | null;
-};
+  /** Počet lajkov z karty: prázdny zoznam pri počte nad nulou znamená, že všetci lajkujúci sú skrytí (R56). */
+  expectedCount?: number;
+  /** Otvorenie profilu po kliknutí na človeka; bez neho sa pošle okenná udalosť `goToUserProfile` (počúva dashboard). */
+  onOpenProfile?: (identifier: string) => void;
+} & (
+  | {
+      postId: number;
+      /** Keď je vyplnené, zoznam patrí komentáru; inak príspevku. */
+      commentId?: number | null;
+      source?: undefined;
+    }
+  | {
+      /** Ponuka, položka portfólia alebo profil; zoznam má prednosť pred `postId` a `commentId`. */
+      source: LikersSource;
+      postId?: undefined;
+      commentId?: undefined;
+    }
+);
 
 export default function FeedLikersDialog({
   open,
   onClose,
   postId,
   commentId,
+  source,
+  expectedCount,
+  onOpenProfile,
 }: FeedLikersDialogProps) {
   const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
@@ -49,15 +72,25 @@ export default function FeedLikersDialog({
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
+  // `source` je objekt a volajúci ho tvorí pri každom vykreslení, preto sa sleduje len jeho druh a id (inak by sa
+  // zoznam načítal znova pri každom vykreslení).
+  const sourceKind = source?.kind;
+  const sourceId = source?.id;
+
   const fetchPage = useCallback(
-    (params: { pageSize?: number; cursorUrl?: string | null }) =>
-      commentId
-        ? listFeedCommentLikers(postId, commentId, params)
-        : listFeedPostLikers(postId, params),
-    [postId, commentId],
+    (params: { pageSize?: number; cursorUrl?: string | null }) => {
+      if (sourceKind !== undefined && sourceId !== undefined) {
+        return listLikers({ kind: sourceKind, id: sourceId }, params);
+      }
+      return commentId
+        ? listFeedCommentLikers(postId as number, commentId, params)
+        : listFeedPostLikers(postId as number, params);
+    },
+    [postId, commentId, sourceKind, sourceId],
   );
 
   useEffect(() => {
@@ -65,14 +98,18 @@ export default function FeedLikersDialog({
     let cancelled = false;
     setLoading(true);
     setFailed(false);
+    setUnavailable(false);
     fetchPage({ pageSize: LIKERS_PAGE_SIZE })
       .then((page) => {
         if (cancelled) return;
         setUsers(page.results);
         setNextUrl(page.next);
       })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
+      .catch((error) => {
+        if (cancelled) return;
+        // 404 pri novom zdroji: server rovnako odpovedá pri skrytej ponuke, bloku aj zmazanej položke (R56).
+        if (sourceKind !== undefined && isLikersNotFound(error)) setUnavailable(true);
+        else setFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -80,7 +117,7 @@ export default function FeedLikersDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, fetchPage]);
+  }, [open, fetchPage, sourceKind]);
 
   const dialogRef = useFeedDialog({ open, onClose, canClose: true });
 
@@ -102,15 +139,20 @@ export default function FeedLikersDialog({
   };
 
   const goToProfile = (user: FeedUserSummary) => {
+    const identifier = user.slug || String(user.id);
+    if (onOpenProfile) {
+      onClose();
+      onOpenProfile(identifier);
+      return;
+    }
     if (typeof window === 'undefined') return;
     onClose();
     // Rovnaký globálny event ako pri otvorení profilu z karty príspevku.
-    window.dispatchEvent(
-      new CustomEvent('goToUserProfile', {
-        detail: { identifier: user.slug || String(user.id) },
-      }),
-    );
+    window.dispatchEvent(new CustomEvent('goToUserProfile', { detail: { identifier } }));
   };
+
+  // Server pri 404 nepovie dôvod, pri prázdnej odpovedi ho prezradí len počet lajkov na karte (R56).
+  const hidden = unavailable || (!loading && !failed && users.length === 0 && (expectedCount ?? 0) > 0);
 
   if (!open || !mounted || typeof document === 'undefined') return null;
 
@@ -152,6 +194,13 @@ export default function FeedLikersDialog({
           {loading ? (
             <p className="px-2 py-4 text-sm text-gray-500 dark:text-gray-400">
               {t('common.loading', 'Načítavam...')}
+            </p>
+          ) : hidden ? (
+            <p
+              data-testid="feed-likers-unavailable"
+              className="px-2 py-4 text-sm text-gray-500 dark:text-gray-400"
+            >
+              {t('feed.likersUnavailable', 'Zoznam lajkujúcich nie je dostupný.')}
             </p>
           ) : failed ? (
             <p className="px-2 py-4 text-sm text-gray-500 dark:text-gray-400">
