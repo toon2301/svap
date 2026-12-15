@@ -8,6 +8,8 @@ import UserAvatar from './UserAvatar';
 import WebsitesRow from './view/WebsitesRow';
 import { ProfileDesktopSocialLinks } from './ProfileDesktopSocialLinks';
 import { ProfileLikeButton } from './ProfileLikeButton';
+import { ProfileLikersBubble } from '../likers/ProfileLikersBubble';
+import { LikersHeartButton } from '../likers/LikersHeartButton';
 
 function useMediaQuery(query: string) {
   return useSyncExternalStore(
@@ -231,23 +233,14 @@ export function ProfileDesktopHeader({
       )}
 
       {/* Tlačidlá pod fotkou – 1024–1190px: celá šírka, rovnako veľké, vycentrované */}
-      {!isOtherUserProfile && (
+      {/* Vlastný profil: pri nule lajkov zmizne celý riadok (čiary aj bublinka) – R51 */}
+      {!isOtherUserProfile && profileLikesCount > 0 && (
         <div className="mt-[clamp(0.75rem,1.5vw,0.75rem)] flex w-full max-w-[660px] items-center gap-3 lg:self-stretch xl:self-auto">
           <span
             className="h-[1.5px] min-w-0 flex-1 rounded-full bg-gradient-to-r from-transparent via-gray-300 to-purple-300/80 dark:via-gray-700 dark:to-purple-800/70"
             aria-hidden="true"
           />
-          <ProfileLikeButton
-            showText
-            unstyled
-            icon="thumb"
-            tone="purple"
-            isLiked={profileLikesCount > 0}
-            likesCount={profileLikesCount}
-            label={t('profile.thumbsUp', 'Palec hore')}
-            staticLabel={t('profile.thumbsUp', 'Palec hore')}
-            className="h-auto gap-2 px-2 py-1 text-sm"
-          />
+          <ProfileLikersBubble userId={displayUser.id} count={profileLikesCount} variant="desktop" />
           <span
             className="h-[1.5px] min-w-0 flex-1 rounded-full bg-gradient-to-l from-transparent via-gray-300 to-purple-300/80 dark:via-gray-700 dark:to-purple-800/70"
             aria-hidden="true"
@@ -259,7 +252,7 @@ export function ProfileDesktopHeader({
         className={[
           'mt-[clamp(0.75rem,1.5vw,0.75rem)] grid w-full max-w-[660px] gap-2 lg:self-stretch xl:self-auto',
           isOtherUserProfile
-            ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]'
+            ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]'
             : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]',
         ].join(' ')}
       >
@@ -312,6 +305,15 @@ export function ProfileDesktopHeader({
                   ? '!border-purple-300 !bg-purple-600 !text-white hover:!bg-purple-700'
                   : '!border-purple-200 !bg-purple-100 !text-purple-800 hover:!bg-purple-200 dark:!border-purple-200 dark:!bg-purple-100 dark:!text-purple-800 dark:hover:!bg-purple-200',
               ].join(' ')}
+            />
+            {/* Samostatná bublinka na zoznam lajkujúcich vo vlastnom stĺpci vedľa tlačidla lajku – cudzí profil
+                (R119 ii); vlastný stĺpec miesto obalenia do spoločného flexu, aby sa neskracoval text "Palec hore" */}
+            <LikersHeartButton
+              kind="profile"
+              id={displayUser.id}
+              count={profileLikesCount}
+              icon="thumb"
+              className="justify-self-center"
             />
             <button
               type="button"
