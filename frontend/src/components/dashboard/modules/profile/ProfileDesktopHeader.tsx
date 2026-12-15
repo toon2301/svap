@@ -251,11 +251,12 @@ export function ProfileDesktopHeader({
       <div
         className={[
           'mt-[clamp(0.75rem,1.5vw,0.75rem)] grid w-full max-w-[660px] gap-2 lg:self-stretch xl:self-auto',
-          // Pri nule lajkov LikersHeartButton vracia null a v gridu chýba 4. dieťa,
-          // takže by sa posunulo menu tlačidlo do stĺpca 2rem namiesto 2.75rem.
+          // Bublinka lajkujúcich má vlastný stĺpec rovnako široký ako menu (nález 429). Pri nule lajkov
+          // LikersHeartButton vracia null a v gridu chýba 4. dieťa, takže bez 4-stĺpcovej šablóny by menu
+          // tlačidlo zostalo vedľa prázdneho stĺpca bublinky.
           isOtherUserProfile
             ? profileLikesCount > 0
-              ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]'
+              ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem_2.75rem]'
               : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]'
             : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]',
         ].join(' ')}
@@ -311,13 +312,14 @@ export function ProfileDesktopHeader({
               ].join(' ')}
             />
             {/* Samostatná bublinka na zoznam lajkujúcich vo vlastnom stĺpci vedľa tlačidla lajku – cudzí profil
-                (R119 ii); vlastný stĺpec miesto obalenia do spoločného flexu, aby sa neskracoval text "Palec hore" */}
+                (R119 ii); vlastný stĺpec miesto obalenia do spoločného flexu, aby sa neskracoval text "Palec hore".
+                Rovnaká výška, šírka a zaoblenie ako menu vedľa nej (nález 429, R124). */}
             <LikersHeartButton
               kind="profile"
               id={displayUser.id}
               count={profileLikesCount}
               icon="thumb"
-              className="justify-self-center"
+              variant="actionButton"
             />
             <button
               type="button"

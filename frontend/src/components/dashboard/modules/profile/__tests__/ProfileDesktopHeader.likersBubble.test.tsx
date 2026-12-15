@@ -142,20 +142,23 @@ describe('ProfileDesktopHeader – bublinka lajkov (cudzí profil)', () => {
     expect(props.onToggleProfileLike).not.toHaveBeenCalled();
   });
 
-  // Pri nule lajkov LikersHeartButton vracia null, takže v gride chýba 4. dieťa – CSS Grid
-  // auto-placement by inak posunul menu tlačidlo do stĺpca 2rem namiesto 2.75rem (nález z PR #369).
+  // Pri nule lajkov LikersHeartButton vracia null, takže v gride chýba 4. dieťa – bez 4-stĺpcovej šablóny by
+  // menu tlačidlo zostalo vedľa prázdneho stĺpca bublinky (nález z PR #369, po nálezu 429 sú oba stĺpce 2.75rem).
   it('pri nule lajkov má grid 4 stĺpce (menu tlačidlo si drží šírku 2.75rem)', () => {
     renderHeader({ isOtherUserProfile: true }, { profile_likes_count: 0 });
 
     const gridKontajner = document.querySelector('[class*="grid-cols-"]');
     expect(gridKontajner).toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]');
-    expect(gridKontajner).not.toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]');
+    expect(gridKontajner).not.toHaveClass(
+      'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem_2.75rem]',
+    );
   });
 
-  it('pri N lajkoch má grid 5 stĺpcov (miesto na bublinku aj na menu tlačidlo)', () => {
+  it('pri N lajkoch má grid 5 stĺpcov (stĺpec bublinky je rovnako široký ako stĺpec menu)', () => {
     renderHeader({ isOtherUserProfile: true }, { profile_likes_count: 3 });
 
     const gridKontajner = document.querySelector('[class*="grid-cols-"]');
-    expect(gridKontajner).toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]');
+    expect(gridKontajner).toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem_2.75rem]');
+    expect(gridKontajner).not.toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]');
   });
 });
