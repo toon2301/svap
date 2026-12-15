@@ -4,7 +4,7 @@
  * vracia vždy slovenský záložný text, preto sa texty v slovenčine aj angličtine čítajú zo skutočného poskytovateľa a
  * očakávané znenia sú zapísané výslovne. Overuje sa názov tlačidla (nikdy „Páči sa mi to“, ktoré patrí lajku), že v
  * bublinke nie je číslo, nula lajkov a neplatné vstupy, otvorenie zoznamu zo správnej adresy, Enter, Tab, Escape a návrat
- * fokusu, že ťuk neotvorí kartu, preklik na profil a veta R56 pre skrytý zoznam.
+ * fokusu, že ťuk neotvorí kartu, preklik na profil, veta R56 pre skrytý zoznam a voliteľná ikona palca pri profile (R119 ii).
  */
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -233,6 +233,15 @@ describe('Bublinka lajkov pri portfóliu: vzhľad podľa schválených návrhov 
     const srdce = document.querySelector(SRDCE)!.parentElement!;
     expect(srdce).toHaveAttribute('fill', 'currentColor');
     expect(srdce).toHaveClass('h-[13px]', 'w-[13px]');
+  });
+
+  it('icon="thumb" (profil, R119 ii) vykreslí ikonu palca namiesto srdca, rovnaký rozmer a kruh', () => {
+    vykresli('sk', { kind: 'profile', count: 5, icon: 'thumb' });
+
+    expect(document.querySelector(SRDCE)).toBeNull();
+    const tlacidlo = screen.getByRole('button', { name: 'Páči sa im to: 5' });
+    const kruh = tlacidlo.querySelector('span')!;
+    expect(kruh.querySelector('svg')).toHaveClass('h-[13px]', 'w-[13px]');
   });
 });
 
