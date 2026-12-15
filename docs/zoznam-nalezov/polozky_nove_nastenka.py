@@ -333,7 +333,11 @@ NEW_ITEMS_NASTENKA = [
               'dlhého názvu v detaile portfólia, zistené ručným testom po K84) idú do dávky K85. Krok A5 (fotka na celú '
               'obrazovku, treba iPhone) presunutý do K86. Etapy B a C (príspevok, komentáre) do K85 nejdú: majiteľ chce pred '
               'nimi samostatne prebrať celkovú zmenu zobrazovania na Nástenke, nielen zoznamy lajkujúcich; doterajšie schválené '
-              'návrhy vzhľadu Nástenky sa preto zatiaľ nepovažujú za definitívne pre ďalšiu implementáciu etáp B a C.',
+              'návrhy vzhľadu Nástenky sa preto zatiaľ nepovažujú za definitívne pre ďalšiu implementáciu etáp B a C. Doplnok '
+              '15. 12. 2026 (K85, agent): KROK A4 HOTOVÝ vo vetve K85 (zatiaľ nezlúčenej) — vlastný aj cudzí profil, počítač aj '
+              'mobil; podrobnosti (súbory, commity, testy, vlastná kontrola v prehliadači) sú v `karty/K85_profil_a_nazov_'
+              'portfolia_428.md`, časti 7 až 9. Nález ostáva OTVORENÝ: čaká ručný test na skutočnom zariadení a zlúčenie vetvy; '
+              'A5 (fotka na celú obrazovku) a etapy B a C sú stále mimo rozsahu.',
          dec='ROZHODNUTIE R20', src=ZDROJ),
     dict(n=264, bucket=A, imp=N, eff=EM, pkg='Navigácia – drobnosti',
          kratko='audit nedostupného obsahu: žiadosti pri zmazaní ponuky a štyri tiché miesta (správy, portfólio, upozornenia)',

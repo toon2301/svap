@@ -42,22 +42,4 @@ NEW_ITEMS_ZAZNAMY = [
               'opraviť len komentár (B). Zmena `verbose_name` nemení databázu (SQLite aj PostgreSQL), no migrácia sa pri nasadení '
               'spúšťa, preto ju má schváliť majiteľ. Súvisí: 411 (hotový), 385 (časť 5E). Odhad: nízky · S.',
          dec=None, src='oprava nálezu 411 (K76, agent, 6. 12. 2026)'),
-    dict(n=428, bucket=P, imp=S_, eff=ES, pkg='Profil a identita',
-         kratko='v otvorenom detaile portfólia sa dlhý názov nezalomí: na počítači prekrýva tlačidlo lajku, na mobile spôsobí vodorovné '
-                'pretečenie',
-         what='Majiteľ nahlásil ručným testom po K84 (15. 12. 2026): v otvorenom detaile položky portfólia '
-              '(`PortfolioDetailModule.tsx` -> `PortfolioDetailHero.tsx`) sa dlhý text názvu nezalomí. `<h1>{item.title}</h1>` '
-              '(PortfolioDetailHero.tsx, r. 56 až 58) má `min-w-0`, ale nemá `break-words`/`overflow-wrap`; riadok okolo neho (r. 55) '
-              'je `flex items-start justify-between` s tlačidlom lajku (`shrink-0`). Na počítači preto dlhé jedno slovo bez medzier '
-              'roztiahne `<h1>` a prekryje tlačidlo lajku; na mobile (bez `lg:` rozloženia) spôsobí vodorovné pretečenie celej '
-              'obrazovky. OVERENÉ: `git log` pre PortfolioDetailHero.tsx ukazuje poslednú zmenu commitom `0025c124` (oprava nálezu '
-              '279, náhrada pokazených fotiek), dávno pred K84; K84 (PR #368) sa tohto súboru vôbec nedotkla (bublinka z K84 je len '
-              'na kartách PortfolioCard.tsx, nie v detaile) - ide o starší nález, nie dôsledok K84. Karty portfólia '
-              '(PortfolioCard.tsx) dlhý názov už skracujú trojbodkou (R51), detail nemá žiadnu ochranu.',
-         note='JASNÉ (príčina overená čítaním kódu a git log; zaradenie do K85 schválil majiteľ 15. 12. 2026). Oprava: na `<h1>` v '
-              'PortfolioDetailHero.tsx pridať zalomenie vrátane dlhých slov bez medzier (CSS overflow-wrap/word-break, napr. Tailwind '
-              'break-words alebo break-all podľa testu), zachovať správnu polohu tlačidla lajku (shrink-0 ostáva) a zabrániť '
-              'vodorovnému pretečeniu na mobile. Správanie kariet portfólia (PortfolioCard.tsx, skracovanie trojbodkou) sa nemení. '
-              'Odhad: S.',
-         dec=None, src='ručný test majiteľa po K84 (otvorenie dlhého názvu v detaile portfólia, 15. 12. 2026)'),
 ]

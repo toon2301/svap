@@ -78,6 +78,18 @@ DONE_SINCE_ZAZNAMY = [
               'flipWatchCardBothWays zatvorí otvorený zoznam pred otočením karty.'
               ' ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba ponuka s aspoň 1 000 lajkami; pole '
               'rucny_test ostáva caka.'),
+    dict(n=428, vetva='K85', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K85; commit `4e7ecea4`). V PortfolioDetailHero.tsx pridaná trieda `break-words` na `<h1>` s názvom položky '
+              'portfólia v otvorenom detaile: dlhý názov bez medzier sa teraz zalomí namiesto pretečenia, tlačidlo lajku ostáva na '
+              'svojom mieste. Správanie názvov na kartách portfólia (zoznam) sa nemenilo. OVERENIE: nový test '
+              '`PortfolioDetailHero.zalomenieNazvu.test.tsx` (trieda aj zachovanie pôvodného textu); zámerné odstránenie triedy test '
+              'zachytil, súbor po behu vrátený a porovnaný so zálohou. Vlastná kontrola v Chromiu (dlhý názov bez medzier aj krátky '
+              'názov, svetlý aj tmavý režim, počítač aj mobil): zalomenie funguje, žiadne vodorovné pretečenie, poloha tlačidla lajku '
+              'nezmenená. Celý frontend (861 súborov, 15 130 testov), `tsc --noEmit`, ESLint a `next build` prešli. Podrobnosti v '
+              'karte `karty/K85_profil_a_nazov_portfolia_428.md`, časti 3 (nález), 7 (oprava), 8 (vlastná kontrola) a 9 (kontrola po '
+              'sebe). Dopad na E2E: žiadny (časť 10). KONTROLA POŽIADAVKY RUČNÉHO TESTU: R103 vyžaduje aj kontrolu na skutočnom '
+              'zariadení, ktorú táto relácia nemôže vykonať sama (mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone); '
+              'pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

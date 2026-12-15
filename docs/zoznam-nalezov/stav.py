@@ -191,6 +191,15 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('15. 12. 2026',
+      'K85 pokračovanie: implementovaný krok A4 nálezu 262 (zoznam lajkujúcich pri profile, vlastnom aj cudzom, počítač aj '
+      'mobil) a opravený nález 428 (zalomenie dlhého názvu v detaile portfólia), 5 commitov. Vlastná kontrola v prehliadači '
+      '(Chromium proti skutočným komponentom, 10 prípadov, sk aj en, svetlý aj tmavý režim) našla a opravila chybu '
+      'skracovania textu "Palec hore" na cudzom profile (bublinka dostala vlastný stĺpec mriežky namiesto zdieľaného flexu s '
+      'tlačidlom lajku). Kontrola po sebe (R103): celý frontend 861 súborov/15 130 testov, tsc, ESLint, preklady a build '
+      'prešli; mutačné zásahy (5) zachytené. Nález 428 zapísaný ako hotový (zlucene=False, rucny_test=caka – čaká na skutočné '
+      'zariadenie, mobilné zobrazenie v Chromiu ho nenahrádza). Doplnený krok 34 manuálu (sablony/dymovy_test.md) a poznámka '
+      'nálezu 262. Čaká sa na ručný test majiteľa/Codexu a na zlúčenie vetvy.'),
+    ('15. 12. 2026',
       'K85 (z `main` `c91bb2df`, ktorý už obsahuje K84/PR #368): zápis výsledkov K84 podľa správy majiteľa z 15. 12. 2026 – '
       'zlúčenie PR #368 zapísané (nálezy 422 až 427 zlucene=True), krok 33 (zoznam lajkujúcich, kroky A1 až A3) ručne '
       'prešiel: počítač 4/4, mobil 3/3, skrytí lajkujúci; čakanie na nález 262 vo fronte zrušené. Nálezy 424, 425 a 427 '
