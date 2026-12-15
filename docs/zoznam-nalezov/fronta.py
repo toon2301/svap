@@ -150,7 +150,11 @@ FRONTA = [
          preco='JASNÉ (rozsah K85 schválil majiteľ 15. 12. 2026). Rozhodnutie R119 zodpovedané: mobilný profil dostane '
                'jednorazovú výnimku asi 26 riadkov bez precedensu; cudzí profil dostane bublinku na počítači aj mobile (R51 '
                'doplnené). Potvrdenie výkladu schválených návrhov (R49: číslo v tmavom režime, veľkosť srdiečka, trojbodka pri '
-               'názve; body a) až d) v karte K84, časť 6) majiteľ zatiaľ nepotvrdil, ostáva otvorené.'),
+               'názve; body a) až d) v karte K84, časť 6) majiteľ zatiaľ nepotvrdil, ostáva otvorené.',
+         caka=('majiteľ', 'K85, krok 34 (262, A4): čaká na ručný test zoznamu lajkujúcich pri profile (vlastnom aj cudzom) po nasadení, počítač '
+                   'aj iPhone, sk/en. Samostatný výsledok a história: karta K85, časť 11. Úspech nálezu 428 tento test nepotvrdzuje; ani '
+                   'nulové počítadlo hotových testov dávku K85 neuzatvára. Pred úspechom kroku 34 sa podľa POSTUP.md časti 8 nezlučuje '
+                   'ďalšia dávka. Nález 262 ostáva otvorený; R49 (potvrdenie výkladu návrhov) tým nie je vybavené.')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
