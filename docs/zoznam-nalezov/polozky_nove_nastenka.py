@@ -337,7 +337,29 @@ NEW_ITEMS_NASTENKA = [
               '15. 12. 2026 (K85, agent): KROK A4 HOTOVÝ vo vetve K85 (zatiaľ nezlúčenej) — vlastný aj cudzí profil, počítač aj '
               'mobil; podrobnosti (súbory, commity, testy, vlastná kontrola v prehliadači) sú v `karty/K85_profil_a_nazov_'
               'portfolia_428.md`, časti 7 až 9. Nález ostáva OTVORENÝ: čaká ručný test na skutočnom zariadení a zlúčenie vetvy; '
-              'A5 (fotka na celú obrazovku) a etapy B a C sú stále mimo rozsahu.',
+              'A5 (fotka na celú obrazovku) a etapy B a C sú stále mimo rozsahu. Doplnok 15. 12. 2026 (K86, agent; po zlúčení '
+              'K85, PR #369, `08181e27`): KROK 34 (A4) PREŠIEL ručným testom majiteľa (mobil aj počítač, vlastný aj cudzí profil, '
+              'skrytí lajkujúci, slovensky aj anglicky, svetlý aj tmavý režim; spolu 8/8 funkčných testov), na cudzom profile na '
+              'počítači s novým vizuálnym nálezom 429 (bublinka zoznamu lajkujúcich je menšia ako vedľajšie tlačidlo '
+              'hamburgerového menu; vzhľad čaká na schválenie, R49). Nález 428 prešiel. Čakanie vo FRONTE pre krok 34 je zrušené; '
+              'nález ostáva OTVORENÝ pre A5 a etapy B a C. R49 (potvrdenie výkladu návrhov a) až d) z karty K84) ostáva '
+              'nevybavené. ETAPY B A C: majiteľ 15. 12. 2026 znova pripomenul, že zmenu zobrazovania Nástenky chce pred ich '
+              'implementáciou samostatne prebrať (R123); dovtedy sa v nich kód nemení. A5 (fotka na celú obrazovku, len mobil), '
+              'MAPOVANIE K86 z čítania aktuálneho kódu (nič sa nemenilo): `feed/FeedPhotoViewerChrome.tsx` má teraz 323 r. a '
+              '`feed/FeedPhotoViewer.tsx` 285 r. (mapovanie K63 uvádzalo 302 a 257 r.), oba sú pod limitom 500 riadkov, výnimka '
+              'netreba. Dnes je počet lajkov vedľa srdiečka klikateľné tlačidlo (`feed-photo-viewer-like-count`, ukazuje sa vždy '
+              'aj pri nule), „…“ je dole vpravo (menu sa otvára nahor, `bottom-12`) a „X“ hore vpravo. Podľa R51 a '
+              '`navrhy/mobil-fotka.png` má byť: číslo ostáva, ale nie je klikateľné; bublinka (len pri aspoň jednom lajku) dole '
+              'vpravo na mieste „…“; „…“ hore naľavo od „X“, takže sa menu musí otvárať nadol. Zoznam otvára už zapojený '
+              '`FeedLikersDialog` s `postId` (vo `FeedPhotoViewer.tsx`); bublinka pre príspevok ešte neexistuje (je pri komentári '
+              'v `feed/FeedCommentLikeButton.tsx` a v `likers/` pre ponuku, dopyt, portfólio a profil; `LikersHeartButton` pozná '
+              'len `offer`, `portfolio` a `profile`), farby sú v `likers/likersBubbleShared.ts`. Dotknuté Jest testy: 8 súborov '
+              'v `feed/__tests__/` používa `feed-photo-viewer-like-count` alebo `feed-photo-viewer-menu*`; špecifikácie v '
+              '`frontend/e2e` fotoprehliadač Nástenky nepoužívajú (hľadané `feed-photo-viewer` aj názvy „Možnosti príspevku“ a '
+              '„Fotky príspevku“; dopad na E2E z čítania: žiadny). RIZIKO: fotoprehliadač nepoužíva `env(safe-area-inset-*)` '
+              '(výrez ani spodný pás iPhonu) a „…“ sa presúva k hornému okraju, preto treba skutočný iPhone (poloha pri výreze, '
+              'ťuk na bublinku a na „…“, menu nadol); mobilné zobrazenie v Chromiu ho nenahrádza. Odhad A5: stredný dopad · M. '
+              'Návrh K86: A5 spolu s 429 po schválení vzhľadu; schválenie majiteľa zatiaľ nie je.',
          dec='ROZHODNUTIE R20', src=ZDROJ),
     dict(n=264, bucket=A, imp=N, eff=EM, pkg='Navigácia – drobnosti',
          kratko='audit nedostupného obsahu: žiadosti pri zmazaní ponuky a štyri tiché miesta (správy, portfólio, upozornenia)',

@@ -143,14 +143,15 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='262', davka='K85',
-         co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A3 sú hotové v K84 (krok 33 prešiel ručným testom majiteľa). '
-            'Krok A4 (profil – počítač, mobil, cudzí profil) a nález 428 idú do K85. A5 (fotka na celú obrazovku) do K86. Etapy '
-            'B a C čakajú na samostatné prebratie celkovej zmeny zobrazovania na Nástenke.',
-         preco='JASNÉ (rozsah K85 schválil majiteľ 15. 12. 2026). Rozhodnutie R119 zodpovedané: mobilný profil dostane '
-               'jednorazovú výnimku asi 26 riadkov bez precedensu; cudzí profil dostane bublinku na počítači aj mobile (R51 '
-               'doplnené). Potvrdenie výkladu schválených návrhov (R49: číslo v tmavom režime, veľkosť srdiečka, trojbodka pri '
-               'názve; body a) až d) v karte K84, časť 6) majiteľ zatiaľ nepotvrdil, ostáva otvorené.'),
+    dict(n='262', davka='K86',
+         co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A4 sú hotové a prešli ručným testom majiteľa (krok 33 v K84, krok '
+            '34 v K85, 15. 12. 2026). Ďalej A5 (fotka na celú obrazovku, len mobil; `FeedPhotoViewerChrome.tsx` a '
+            '`FeedPhotoViewer.tsx`, treba iPhone). Etapy B a C čakajú na samostatné prebratie celkovej zmeny zobrazovania Nástenky '
+            's majiteľom (R123).',
+         preco='JASNÉ (A5 je zmapovaná v poznámke nálezu 262, doplnok z 15. 12. 2026; vzhľad je schválený v R51, '
+               '`navrhy/mobil-fotka.png`). Návrh K86: A5 spolu s nálezom 429; rozsah K86 majiteľ zatiaľ neschválil. Nevybavené: R49 '
+               '(potvrdenie výkladu návrhov a) až d) v karte K84, časť 6). B a C ostávajú vo fronte, kým majiteľ neuzavrie prebratie '
+               'Nástenky (R123).'),
     dict(n='429', davka='K86',
          co='Cudzí profil na počítači: zjednotiť veľkosť celej bublinky zoznamu lajkujúcich (výšku aj šírku) s tlačidlom '
             'hamburgerového menu vedľa nej, so zachovaním funkcie, čitateľnosti počtu lajkov a zarovnania. Najprv návrh možností '
