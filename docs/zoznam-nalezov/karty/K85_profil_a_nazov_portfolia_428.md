@@ -123,6 +123,23 @@ Nález 428 je opravený a automaticky overený (časti 7–9), zapísaný `zapis
 
 Poradie (rovnako ako pri K84/krok 33, karta K84 časť 15): zlúčenie vetvy K85 → nasadenie (Railway) → ručný test krok 34 (`sablony/dymovy_test.md`) na skutočnom počítači aj iPhone, lebo ten sa dá vykonať až po nasadení → až po jeho úspechu sa smie zlúčiť ďalšia dávka (K86). K85 sama teda na svoj krok 34 pred zlúčením nečaká; čaká naň len K86. Po zlúčení K85 nasleduje zápis `zlucene`, po ručnom teste zápis výsledku do tejto karty, denníka a cez `fronta volne 262` (po úplnom úspechu).
 
+### Výsledok kroku 34 a nálezu 428 (majiteľ, 15. 12. 2026)
+
+PR #369 je zlúčený (15. 12. 2026 o 14:12 UTC, merge `08181e27`; overené cez `gh api`) a nasadený. Majiteľ ručné testy vykonal a výsledok oznámil 15. 12. 2026. Zapisuje sa tak, ako ho uviedol; čo neuviedol (napríklad zariadenie mobilu), sa nedopisuje.
+
+| Údaj | Stav |
+| --- | --- |
+| Časť nálezu | 262, etapa A, krok A4: zoznam lajkujúcich pri profile (vlastný aj cudzí profil, počítač aj mobil) |
+| Krok 34 | **prešiel** (majiteľ, 15. 12. 2026) |
+| Rozsah | Mobil: vlastný profil prešiel, cudzí profil prešiel. Počítač: vlastný profil prešiel, cudzí profil prešiel **s novým vizuálnym nálezom (429)**. Skrytí lajkujúci na počítači aj na mobile prešli. Slovensky aj anglicky, svetlý aj tmavý režim. Spolu 8/8 funkčných testov prešlo (podľa správy majiteľa) |
+| Nález 428 (dlhý názov v detaile portfólia) | **prešiel** (mobil aj počítač); zapísané cez `zapis.py rucny-test --vetva K85 --nalezy 428` (commit `f27b4b00`) |
+| Nový nález | 429 (vizuálny): na cudzom profile na počítači chce majiteľ zjednotiť veľkosť celej bublinky zoznamu lajkujúcich s vedľajším tlačidlom hamburgerového menu (výšku a šírku celého prvku, nie len ikony); funkcia, čitateľnosť počtu lajkov a zarovnanie sa majú zachovať. Vzhľad sa nemení, kým ho majiteľ neschváli (R49) |
+| Čakanie zrušené | `zapis.py fronta volne 262` (15. 12. 2026): dôvod čakania na krok 34 je zrušený; nález 262 ostáva otvorený pre A5 a etapy B a C |
+| Neuvedené majiteľom | zariadenie mobilu (iPhone alebo iné) a podrobnosti jednotlivých pokusov |
+| Nevybavené | R49: potvrdenie výkladu schválených návrhov (a) až d) z karty K84, časť 6) majiteľ neuviedol, ostáva otvorené; krok 34 ho nenahrádza |
+
+**História tohto samostatného testu:** čakanie založila časť 12 tejto karty (kontrola botov na PR #369) cez `fronta caka 262`. Majiteľ 15. 12. 2026 po zlúčení a nasadení oznámil výsledok kroku 34 oddelene od nálezu 428: krok 34 prešiel s jedným novým vizuálnym nálezom (429), nález 428 prešiel. Podmienka z `POSTUP.md`, časť 8, na zlúčenie ďalšej dávky je tým splnená.
+
 ## 12. Pripomienky botov na PR #369: overenie a opravy
 
 Majiteľ otvoril PR #369 (`K85` → `main`). `chatgpt-codex-connector[bot]` a `coderabbitai[bot]` nechali spolu 6 vložených pripomienok (AGENTS.md: „Pripomienky botov rieši vlastník vetvy“ — každá overená voči skutočnému kódu/textu, nie len podľa znenia pripomienky).

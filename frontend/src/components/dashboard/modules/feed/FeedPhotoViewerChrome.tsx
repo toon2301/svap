@@ -5,8 +5,10 @@
  *
  * Fotku samotnú (aj prepínanie medzi viacerými) rieši `ImageLightbox`; tento
  * komponent je len jeho `chrome`, takže o swipe, klávesnicu ani vrstvy sa
- * nestará. Hlavička s autorom a „X" je hore, riadok akcií s „..." menu dole.
- * Popis príspevku a označení používatelia sa posúvajú spolu pod hlavičkou.
+ * nestará. Hlavička s autorom, „..." menu a „X" je hore, dole je riadok akcií
+ * a vpravo bublinka so zoznamom lajkujúcich (nález 262, krok A5; R51, návrh
+ * `navrhy/mobil-fotka.png`). Popis príspevku a označení používatelia sa
+ * posúvajú spolu pod hlavičkou.
  *
  * Čitateľnosť bieleho textu drží jemný gradient hore aj dole – nie plná
  * plocha, aby fotka pod ním ostala vidieť.
@@ -18,6 +20,11 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '@/contexts/LanguageContext';
 import InitialsAvatar from '@/components/shared/InitialsAvatar';
 import type { FeedPost } from '@/lib/feedApi';
+import {
+  BUBBLE_HEART_CLASSES,
+  BUBBLE_SURFACE_CLASSES,
+  HEART_PATH,
+} from '../likers/likersBubbleShared';
 import FeedPostCaption, { CARD_CAPTION_LINES } from './FeedPostCaption';
 import FeedPostTagsLine from './FeedPostTagsLine';
 import ShareIcon from './ShareIcon';
@@ -33,6 +40,10 @@ const BOTTOM_SCRIM =
 /** Spoločný vzhľad ikon v riadku akcií – biele na fotke, dotykový cieľ 44 px. */
 const ACTION_BUTTON =
   'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-white transition-colors hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
+
+/** Tlačidlá hore („..." menu a „X"): tmavý kruh 44 px, aby boli čitateľné aj na svetlej fotke. */
+const TOP_BUTTON =
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
@@ -146,15 +157,88 @@ export default function FeedPhotoViewerChrome({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            data-testid="feed-photo-viewer-close"
-            aria-label={t('common.close', 'Zavrieť')}
-            className="pointer-events-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-          >
-            <XMarkIcon className="h-5 w-5" />
-          </button>
+          {/* „..." je vľavo od „X" (R51): menu sa preto otvára nadol, pod obe
+              tlačidlá, pri pravom okraji skupiny. */}
+          <div className="pointer-events-auto relative flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              data-testid="feed-photo-viewer-menu-trigger"
+              aria-label={t('feed.postMenu', 'Možnosti príspevku')}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              className={TOP_BUTTON}
+            >
+              <EllipsisHorizontalIcon className="h-6 w-6" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              data-testid="feed-photo-viewer-close"
+              aria-label={t('common.close', 'Zavrieť')}
+              className={TOP_BUTTON}
+            >
+              <XMarkIcon className="h-5 w-5" />
+            </button>
+
+            {menuOpen ? (
+              <div
+                role="menu"
+                data-testid="feed-photo-viewer-menu"
+                aria-label={t('feed.postMenu', 'Možnosti príspevku')}
+                className="absolute right-0 top-12 z-30 w-56 overflow-hidden rounded-xl border border-white/15 bg-[#101012] shadow-2xl"
+              >
+                {/* Zdieľanie tu ZÁMERNE nie je – má vlastnú ikonu v riadku
+                    akcií a dve cesty k tej istej akcii len mätú. */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={reported}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenReport();
+                  }}
+                  data-testid="feed-photo-viewer-report"
+                  className="block w-full px-4 py-3 text-left text-sm text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:text-white/40"
+                >
+                  {reported
+                    ? t('feed.alreadyReported', 'Už nahlásené')
+                    : t('feed.reportPost', 'Nahlásiť príspevok')}
+                </button>
+                {/* Upravovať aj mazať smie iba autor – rozhoduje o tom backend
+                    cez `can_manage`, FE si to neodvodzuje sám. */}
+                {post.can_manage ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenEdit();
+                    }}
+                    data-testid="feed-photo-viewer-edit"
+                    className="block w-full border-t border-white/10 px-4 py-3 text-left text-sm text-white transition-colors hover:bg-white/10"
+                  >
+                    {t('feed.editPost', 'Upraviť príspevok')}
+                  </button>
+                ) : null}
+                {post.can_manage ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenDelete();
+                    }}
+                    data-testid="feed-photo-viewer-delete"
+                    className="block w-full border-t border-white/10 px-4 py-3 text-left text-sm text-red-400 transition-colors hover:bg-red-500/15"
+                  >
+                    {t('feed.deletePost', 'Zmazať príspevok')}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
 
         {caption || taggedUsers.length > 0 ? (
@@ -208,17 +292,16 @@ export default function FeedPhotoViewerChrome({
           >
             <HeartIcon filled={isLiked} />
           </button>
-          {/* Počet je SAMOSTATNÝ cieľ kliku – otvára zoznam lajkujúcich,
-              rovnako ako na karte vo feede. */}
-          <button
-            type="button"
-            onClick={onOpenLikers}
+          {/* Počet lajkov je len číslo (R51), zoznam lajkujúcich otvára bublinka
+              vpravo. `-ml-2` ho približuje k srdiečku ako v návrhu a
+              `pointer-events-none` nechá ťuk v prekrytej časti na tlačidle
+              lajku, takže jeho dotykový cieľ ostáva 44 px. */}
+          <span
             data-testid="feed-photo-viewer-like-count"
-            aria-label={`${t('feed.likersTitle', 'Páči sa im to')}: ${likesCount}`}
-            className="h-11 rounded-full px-1 text-sm font-medium tabular-nums text-white transition-colors hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="pointer-events-none -ml-2 mr-1 text-sm font-medium tabular-nums text-white"
           >
             {likesCount}
-          </button>
+          </span>
 
           <button
             type="button"
@@ -246,76 +329,30 @@ export default function FeedPhotoViewerChrome({
             <ShareIcon className="h-6 w-6" />
           </button>
 
-          <div className="relative ml-auto">
+          {/* Bublinka so zoznamom lajkujúcich: len pri aspoň jednom lajku (R51),
+              vpravo na mieste, kde bolo „...". Fotka je vždy tmavá, preto je aj
+              bublinka vždy v tmavých farbách: `dark` na tlačidle zapne varianty
+              `dark:` pre kruh v ňom, farby sú tie isté ako v tmavom režime inde. */}
+          {likesCount > 0 ? (
             <button
               type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              data-testid="feed-photo-viewer-menu-trigger"
-              aria-label={t('feed.postMenu', 'Možnosti príspevku')}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              className={ACTION_BUTTON}
+              onClick={onOpenLikers}
+              data-testid="feed-photo-viewer-likers-bubble"
+              aria-haspopup="dialog"
+              aria-label={`${t('feed.likersTitle', 'Páči sa im to')}: ${likesCount}`}
+              title={t('feed.likersTitle', 'Páči sa im to')}
+              className="dark ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
-              <EllipsisHorizontalIcon className="h-6 w-6" />
-            </button>
-
-            {menuOpen ? (
-              <div
-                role="menu"
-                data-testid="feed-photo-viewer-menu"
-                aria-label={t('feed.postMenu', 'Možnosti príspevku')}
-                className="absolute bottom-12 right-0 z-30 w-56 overflow-hidden rounded-xl border border-white/15 bg-[#101012] shadow-2xl"
+              <span
+                aria-hidden="true"
+                className={`inline-flex h-[34px] w-[34px] items-center justify-center rounded-full ${BUBBLE_SURFACE_CLASSES} ${BUBBLE_HEART_CLASSES}`}
               >
-                {/* Zdieľanie tu ZÁMERNE nie je – má vlastnú ikonu v riadku
-                    akcií a dve cesty k tej istej akcii len mätú. */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={reported}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenReport();
-                  }}
-                  data-testid="feed-photo-viewer-report"
-                  className="block w-full px-4 py-3 text-left text-sm text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:text-white/40"
-                >
-                  {reported
-                    ? t('feed.alreadyReported', 'Už nahlásené')
-                    : t('feed.reportPost', 'Nahlásiť príspevok')}
-                </button>
-                {/* Upravovať aj mazať smie iba autor – rozhoduje o tom backend
-                    cez `can_manage`, FE si to neodvodzuje sám. */}
-                {post.can_manage ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onOpenEdit();
-                    }}
-                    data-testid="feed-photo-viewer-edit"
-                    className="block w-full border-t border-white/10 px-4 py-3 text-left text-sm text-white transition-colors hover:bg-white/10"
-                  >
-                    {t('feed.editPost', 'Upraviť príspevok')}
-                  </button>
-                ) : null}
-                {post.can_manage ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onOpenDelete();
-                    }}
-                    data-testid="feed-photo-viewer-delete"
-                    className="block w-full border-t border-white/10 px-4 py-3 text-left text-sm text-red-400 transition-colors hover:bg-red-500/15"
-                  >
-                    {t('feed.deletePost', 'Zmazať príspevok')}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]">
+                  <path d={HEART_PATH} />
+                </svg>
+              </span>
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

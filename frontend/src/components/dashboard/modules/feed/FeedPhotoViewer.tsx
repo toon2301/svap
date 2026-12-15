@@ -238,6 +238,7 @@ export default function FeedPhotoViewer({
         open={likersOpen}
         onClose={() => setLikersOpen(false)}
         postId={post.id}
+        expectedCount={likesCount}
       />
       <FeedPostShareModal
         open={shareOpen}

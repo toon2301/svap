@@ -78,7 +78,7 @@ DONE_SINCE_ZAZNAMY = [
               'flipWatchCardBothWays zatvorí otvorený zoznam pred otočením karty.'
               ' ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba ponuka s aspoň 1 000 lajkami; pole '
               'rucny_test ostáva caka.'),
-    dict(n=428, vetva='K85', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=428, vetva='K85', pr='#369', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K85; commit `4e7ecea4`). V PortfolioDetailHero.tsx pridaná trieda `break-words` na `<h1>` s názvom položky '
               'portfólia v otvorenom detaile: dlhý názov bez medzier sa teraz zalomí namiesto pretečenia, tlačidlo lajku ostáva na '
               'svojom mieste. Správanie názvov na kartách portfólia (zoznam) sa nemenilo. OVERENIE: nový test '
@@ -89,7 +89,31 @@ DONE_SINCE_ZAZNAMY = [
               'karte `karty/K85_profil_a_nazov_portfolia_428.md`, časti 3 (nález), 7 (oprava), 8 (vlastná kontrola) a 9 (kontrola po '
               'sebe). Dopad na E2E: žiadny (časť 10). KONTROLA POŽIADAVKY RUČNÉHO TESTU: R103 vyžaduje aj kontrolu na skutočnom '
               'zariadení, ktorú táto relácia nemôže vykonať sama (mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone); '
-              'pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu.'),
+              'pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu.'
+              ' ZLÚČENÉ (PR #369, 15. 12. 2026 o 14:12 UTC, merge `08181e27`).'
+              ' RUČNÝ TEST MAJITEĽA (15. 12. 2026): prešiel. Ručný test majiteľa po nasadení K85: dlhý názov položky portfólia sa v otvorenom detaile zalomí namiesto pretečenia a tlačidlo lajku ostáva na svojom mieste. Prešlo na počítači aj na mobile, slovensky aj anglicky, vo svetlom aj tmavom režime (zariadenie mobilu majiteľ neuviedol).'),
+    dict(n=429, vetva='K86', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K86; commit `69bbe75d`; vzhľad schválil majiteľ 15. 12. 2026, R124). HLÁSENIE: majiteľ pri ručnom teste kroku '
+              '34 po K85 (cudzí profil na počítači) zistil, že bublinka zoznamu lajkujúcich je menšia ako vedľajšie tlačidlo '
+              'hamburgerového menu. PRÍČINA: `likers/LikersHeartButton.tsx` kreslil kruh 28 px v dotykovom cieli 32 × 32 px v stĺpci '
+              '`2rem` mriežky v `profile/ProfileDesktopHeader.tsx`; hamburger je `h-10 w-11` (44 × 40 px) so zaoblením `rounded-2xl`. '
+              'OPRAVA: `LikersHeartButton` dostal voliteľný prop `variant` (`bubble` predvolený, bez zmeny pre ponuku, dopyt, '
+              'portfólio a vlastný profil; `actionButton` pre cudzí profil na počítači): jedno tlačidlo `h-10 w-11 rounded-2xl` so '
+              'schválenými farbami (`BUBBLE_SURFACE_CLASSES`, `BUBBLE_HEART_CLASSES`) a palcom 16 px (bol 13 px); stĺpec bublinky v '
+              'mriežke má `2.75rem` (bol `2rem`), rovnako ako stĺpec menu; pri nule lajkov sa nič nemení (bublinka sa nevykreslí a '
+              'mriežka má 4 stĺpce). OVERENIE: nové testy `LikersHeartButton.actionButton.test.tsx` (15) a '
+              '`ProfileDesktopHeader.bublinkaAMenu.test.tsx` (19) so skutočným `LanguageProvider` a šiestimi jazykmi, upravený '
+              '`ProfileDesktopHeader.likersBubble.test.tsx`; 13 zámerných zásahov do kódu, 12 zachytených (kontrolný zásah, ktorý '
+              'správanie nemení, zámerne nie). Kontrola v Chromiu (144 meraní: 6 jazykov, dva stavy počtu lajkov, šírky riadku 480 až '
+              '660 px, stará aj nová verzia): bublinka má 44 × 40 px a rovnakú polohu a veľkosť ako hamburger vo všetkých 72 '
+              'meraniach novej verzie (0 odchýlok), farby podľa R51 vo svetlom aj tmavom režime, zaoblenie 16 px, počet lajkov v '
+              'tlačidle „Palec hore“ vždy celý viditeľný. DÔSLEDOK: tri textové stĺpce sú o 4 px užšie (184 → 180 px pri riadku 660 '
+              'px); pri 660 px nevzniklo nové viditeľné orezanie žiadneho textu, no pri užších riadkoch sa už existujúce orezanie '
+              'textu obľúbených zväčšilo o 2 px na stranu a „Palec hore“ dostalo v jedinom nameranom prípade nové skrátenie (zapísané '
+              'ako nález 430). Celý frontend (865 súborov, 15 190 testov), `tsc --noEmit`, ESLint, tri kontroly prekladov a `next '
+              'build` prešli. Podrobnosti v karte `karty/K86_fotoprehliadac_a_bublinka_profilu_262_429.md`, časti 3, 4 a 6. Dopad na '
+              'E2E: žiadny (časť 8). KONTROLA POŽIADAVKY RUČNÉHO TESTU: vzhľad a čitateľnosť na skutočnom počítači (šírky okna) musí '
+              'potvrdiť majiteľ (krok 35 manuálu); pole `rucny_test` preto ostáva `caka`.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

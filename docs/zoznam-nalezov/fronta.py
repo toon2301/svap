@@ -143,18 +143,16 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='262', davka='K85',
-         co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A3 sú hotové v K84 (krok 33 prešiel ručným testom majiteľa). '
-            'Krok A4 (profil – počítač, mobil, cudzí profil) a nález 428 idú do K85. A5 (fotka na celú obrazovku) do K86. Etapy '
-            'B a C čakajú na samostatné prebratie celkovej zmeny zobrazovania na Nástenke.',
-         preco='JASNÉ (rozsah K85 schválil majiteľ 15. 12. 2026). Rozhodnutie R119 zodpovedané: mobilný profil dostane '
-               'jednorazovú výnimku asi 26 riadkov bez precedensu; cudzí profil dostane bublinku na počítači aj mobile (R51 '
-               'doplnené). Potvrdenie výkladu schválených návrhov (R49: číslo v tmavom režime, veľkosť srdiečka, trojbodka pri '
-               'názve; body a) až d) v karte K84, časť 6) majiteľ zatiaľ nepotvrdil, ostáva otvorené.',
-         caka=('majiteľ', 'K85, krok 34 (262, A4): čaká na ručný test zoznamu lajkujúcich pri profile (vlastnom aj cudzom) po nasadení, počítač '
-                   'aj iPhone, sk/en. Samostatný výsledok a história: karta K85, časť 11. Úspech nálezu 428 tento test nepotvrdzuje; ani '
-                   'nulové počítadlo hotových testov dávku K85 neuzatvára. Pred úspechom kroku 34 sa podľa POSTUP.md časti 8 nezlučuje '
-                   'ďalšia dávka. Nález 262 ostáva otvorený; R49 (potvrdenie výkladu návrhov) tým nie je vybavené.')),
+    dict(n='262', davka='K86',
+         co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A4 sú hotové a prešli ručným testom majiteľa (krok 33 v K84, krok '
+            '34 v K85). Krok A5 (fotka na celú obrazovku, len mobil; `FeedPhotoViewerChrome.tsx` a `FeedPhotoViewer.tsx`) je hotový '
+            'vo vetve K86 podľa schváleného vzhľadu R51 (`navrhy/mobil-fotka.png`) a čaká na ručný test kroku 35 na skutočnom '
+            'iPhone po zlúčení a nasadení. Etapy B a C čakajú na samostatné prebratie celkovej zmeny zobrazovania Nástenky s '
+            'majiteľom (R123).',
+         preco='JASNÉ (rozsah K86 schválil majiteľ 15. 12. 2026, R124; výklad návrhov a) až d) schválený, R125). B a C ostávajú vo '
+               'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
+         caka=('majiteľ', 'ručný test kroku 35 (A5: fotka na celú obrazovku na iPhone) po zlúčení a nasadení K86; potom samostatné prebratie '
+                   'zobrazovania Nástenky s majiteľom pred etapami B a C (R123)')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',

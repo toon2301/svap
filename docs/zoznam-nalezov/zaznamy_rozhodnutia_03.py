@@ -66,4 +66,44 @@ DECISIONS_ZAZNAMY = [
                 'knižníc). Pravidlá zapracovať do .cursor/rules/svaply.mdc. Zachovať všetky záväzné obmedzenia z pôvodného návrhu. '
                 'Externý plugin Ponytail sa neinštaluje.',
          datum='15. 12. 2026'),
+    dict(id='R123', tema='Zmena zobrazovania Nástenky (etapy B a C nálezu 262): najprv samostatné prebratie s majiteľom',
+         otazka='Etapy B (karta príspevku, detail príspevku a okno na počítači: bublinka a zoznam lajkujúcich namiesto klikateľného '
+                'čísla) a C (komentáre; podľa R52 už splnené) nálezu 262 menia zobrazovanie lajkov na Nástenke. Majiteľ chce celkovú '
+                'zmenu zobrazovania Nástenky najprv samostatne prebrať a až potom sa smie začať implementácia etáp B a C. Dovtedy sa v '
+                'týchto častiach kód nemení a doterajšie schválené návrhy B a C (R51, `navrhy/*.png`) sa nepovažujú za definitívne.',
+         odporucanie='B a C do dávky nezaraďovať, kým majiteľ samostatné prebratie neuzavrie; vo fronte ostáva nález 262 otvorený. Etapa A5 '
+                    '(fotka na celú obrazovku) má schválený vzhľad (`navrhy/mobil-fotka.png`) a pri návrhu K86 sa majiteľa agent výslovne '
+                    'opýta, či sa jej prebratie Nástenky dotkne (R93: pýta sa pri práci, nie do zásoby).',
+         kedy='Pred začatím etáp B a C nálezu 262 (karta príspevku, detail príspevku, okno na počítači, komentáre).',
+         odpoved='Majiteľ 15. 12. 2026 (správa po ručnom teste kroku 34): zmenu zobrazovania Nástenky chce ešte samostatne prebrať pred '
+                'implementáciou etáp B a C; produkčný kód sa v nich dovtedy nemení.',
+         datum='15. 12. 2026'),
+    dict(id='R124', tema='K86: rozsah (A5 a nález 429 v jednej dávke) a vzhľad bublinky na cudzom profile na počítači (429)',
+         otazka='Rozsah K86: A) A5 (fotka na celú obrazovku, len mobil) a nález 429 v jednej dávke; B) len A5, 429 v K87; C) len 429, '
+                'A5 neskôr. Vzhľad 429 (R49): A) bublinka dostane veľkosť aj zaoblenie hamburgerového menu (44 × 40 px), farby podľa '
+                'R51 ostávajú, ikona palca 13 alebo 16 px; B) kruh 40 × 40 px; C) ostane ako dnes.',
+         odporucanie='Rozsah A (rôzne časti aplikácie, dva samostatné body manuálu). Vzhľad A s palcom 16 px, aby vo väčšom tvare nepôsobil '
+                    'stratene.',
+         kedy='Pred začatím implementácie K86.',
+         odpoved='Majiteľ 15. 12. 2026: (1) rozsah K86 je možnosť A: A5 (fotka na celú obrazovku) podľa schváleného návrhu R51 a nález '
+                '429 (zjednotenie veľkosti bublinky lajkujúcich s hamburgerovým menu) v jednej dávke. (2) Vzhľad 429: rozmery 44 × 40 '
+                'px, rovnaké zaoblenie ako hamburgerové menu, ikona palca zväčšená z 13 na 16 px, schválené farby ostávajú, správne '
+                'zarovnanie so susednými tlačidlami; overiť čitateľnosť pri väčšom počte lajkov a zobrazenie tlačidiel vo všetkých '
+                'šiestich jazykoch. (3) R123 naďalej platí: etapy B a C nálezu 262 sa zatiaľ nerealizujú, zobrazovanie Nástenky chce '
+                'majiteľ ešte samostatne prebrať. (4) Realizovať so všetkými pravidlami vrátane R122, s dôkladnými automatickými '
+                'testami, kontrolou v prehliadači a prípravou manuálnych testov vrátane skutočného iPhonu; zmeny nahrať na vetvu K86, '
+                'PR neotvárať.',
+         datum='15. 12. 2026'),
+    dict(id='R125', tema='R49: výklad schválených návrhov (body a) až d) pri bublinách ponuky a portfólia, karta K84, časť 6)',
+         otazka='Pri náhrade riadku lajkov bublinkou (nález 262, kroky A2 a A3) sa agent v štyroch bodoch odklonil od obrázkov alebo '
+                'ich musel vyložiť: (a) číslo pri bublinke ponuky v tmavom režime má farbu `gray-100`, návrh ju neurčuje; (b) srdiečko '
+                'pri portfóliu má 13 px, návrhy ukazujú 10,5 až 11,8 px; (c) názov portfólia sa trojbodkou skracuje len pri karte s '
+                'bublinkou (návrh ukazuje trojbodku aj pri karte bez lajkov, tá názov zalamuje ako doteraz); (d) bublinka pri portfóliu '
+                'sa viaže na zapnutý lajk, takže v režime „Usporiadať“ nie je.',
+         odporucanie='Potvrdiť všetky štyri body tak, ako sú na produkcii (krok 33 manuálu s nimi prešiel ručným testom).',
+         kedy='Od kroku A3 (K84); potvrdené v K86.',
+         odpoved='Majiteľ 15. 12. 2026: schvaľuje všetky štyri body v aktuálnej podobe: (a) svetlosivé číslo lajkov v tmavom režime; (b) '
+                'ikona srdiečka portfólia s veľkosťou 13 px; (c) skracovanie názvu portfólia trojbodkou iba pri zobrazenej bublinke; '
+                '(d) skrytie bublinky počas usporadúvania portfólia.',
+         datum='15. 12. 2026'),
 ]
