@@ -92,7 +92,7 @@ DONE_SINCE_ZAZNAMY = [
               'pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu.'
               ' ZLÚČENÉ (PR #369, 15. 12. 2026 o 14:12 UTC, merge `08181e27`).'
               ' RUČNÝ TEST MAJITEĽA (15. 12. 2026): prešiel. Ručný test majiteľa po nasadení K85: dlhý názov položky portfólia sa v otvorenom detaile zalomí namiesto pretečenia a tlačidlo lajku ostáva na svojom mieste. Prešlo na počítači aj na mobile, slovensky aj anglicky, vo svetlom aj tmavom režime (zariadenie mobilu majiteľ neuviedol).'),
-    dict(n=429, vetva='K86', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=429, vetva='K86', pr='#370', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K86; commit `69bbe75d`; vzhľad schválil majiteľ 15. 12. 2026, R124). HLÁSENIE: majiteľ pri ručnom teste kroku '
               '34 po K85 (cudzí profil na počítači) zistil, že bublinka zoznamu lajkujúcich je menšia ako vedľajšie tlačidlo '
               'hamburgerového menu. PRÍČINA: `likers/LikersHeartButton.tsx` kreslil kruh 28 px v dotykovom cieli 32 × 32 px v stĺpci '
@@ -113,7 +113,9 @@ DONE_SINCE_ZAZNAMY = [
               'ako nález 430). Celý frontend (865 súborov, 15 190 testov), `tsc --noEmit`, ESLint, tri kontroly prekladov a `next '
               'build` prešli. Podrobnosti v karte `karty/K86_fotoprehliadac_a_bublinka_profilu_262_429.md`, časti 3, 4 a 6. Dopad na '
               'E2E: žiadny (časť 8). KONTROLA POŽIADAVKY RUČNÉHO TESTU: vzhľad a čitateľnosť na skutočnom počítači (šírky okna) musí '
-              'potvrdiť majiteľ (krok 35 manuálu); pole `rucny_test` preto ostáva `caka`.'),
+              'potvrdiť majiteľ (krok 35 manuálu); pole `rucny_test` preto ostáva `caka`.'
+              ' ZLÚČENÉ (PR #370, 15. 12. 2026 o 17:56 UTC, merge `1c31a60`).'
+              ' RUČNÝ TEST MAJITEĽA (15. 12. 2026): prešiel. Krok 35, bublinka na cudzom profile na počítači: rozmery, zaoblenie, zarovnanie, farby aj funkčnosť vyhovujú (manuál, bod „Cudzí profil na počítači“). Nepovinné kontroly (maďarčina, nemčina, väčší počet lajkov) neboli samostatne potvrdené.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
