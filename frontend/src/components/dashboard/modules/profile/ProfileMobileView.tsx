@@ -25,6 +25,8 @@ import {
   UserMinusIcon,
 } from '@heroicons/react/24/outline';
 import { ProfileLikeButton } from './ProfileLikeButton';
+import { ProfileLikersBubble } from '../likers/ProfileLikersBubble';
+import { LikersHeartButton } from '../likers/LikersHeartButton';
 import toast from 'react-hot-toast';
 import { createPortal } from 'react-dom';
 
@@ -400,23 +402,14 @@ export default function ProfileMobileView({
             {/* Sociálne siete - pod linky alebo na spodku ak nie sú linky */}
             <ProfileMobileSocialLinks user={displayUser} />
             {/* Tlačidlá POD webovou stránkou */}
-            {!isOtherUserProfile && (
+            {/* Vlastný profil: pri nule lajkov zmizne celý riadok (čiary aj bublinka) – R51 */}
+            {!isOtherUserProfile && profileLikesCount > 0 && (
               <div className="mt-2 flex w-full items-center gap-2 px-4">
                 <span
                   className="h-[1.5px] min-w-0 flex-1 rounded-full bg-gradient-to-r from-transparent via-gray-300 to-purple-300/80 dark:via-gray-700 dark:to-purple-800/70"
                   aria-hidden="true"
                 />
-                <ProfileLikeButton
-                  compact
-                  unstyled
-                  icon="thumb"
-                  tone="purple"
-                  isLiked={profileLikesCount > 0}
-                  likesCount={profileLikesCount}
-                  label={t('profile.profileLikes', 'Paci sa mi')}
-                  staticLabel={t('profile.profileLikes', 'Paci sa mi')}
-                  className="h-auto gap-1.5 px-1 py-0.5 text-[13px]"
-                />
+                <ProfileLikersBubble userId={displayUser.id} count={profileLikesCount} variant="mobile" />
                 <span
                   className="h-[1.5px] min-w-0 flex-1 rounded-full bg-gradient-to-l from-transparent via-gray-300 to-purple-300/80 dark:via-gray-700 dark:to-purple-800/70"
                   aria-hidden="true"
@@ -465,26 +458,36 @@ export default function ProfileMobileView({
                     <UserPlusIcon className="h-5 w-5" aria-hidden="true" />
                   )}
                 </button>
-                <ProfileLikeButton
-                  icon="thumb"
-                  tone="purple"
-                  isLiked={isProfileLiked}
-                  likesCount={profileLikesCount}
-                  label={
-                    isProfileLiked
-                      ? t('profile.unlikeProfile', 'Odobrat like z profilu')
-                      : t('profile.likeProfile', 'Paci sa mi profil')
-                  }
-                  staticLabel={t('profile.profileLikes', 'Paci sa mi')}
-                  onToggle={onToggleProfileLike}
-                  isPending={isProfileLikePending}
-                  className={[
-                    '!h-10 !w-full !min-w-0 !rounded-2xl !border !px-2 !text-sm !shadow-sm',
-                    isProfileLiked
-                      ? '!border-purple-300 !bg-purple-600 !text-white hover:!bg-purple-700 dark:!border-purple-700 dark:!bg-purple-700 dark:hover:!bg-purple-600'
-                      : '!border-purple-200 !bg-purple-100 !text-purple-800 hover:!bg-purple-200 dark:!border-purple-900/60 dark:!bg-purple-950/30 dark:!text-purple-200 dark:hover:!bg-purple-950/50',
-                  ].join(' ')}
-                />
+                <div className="flex min-w-0 items-center gap-1">
+                  <ProfileLikeButton
+                    icon="thumb"
+                    tone="purple"
+                    isLiked={isProfileLiked}
+                    likesCount={profileLikesCount}
+                    label={
+                      isProfileLiked
+                        ? t('profile.unlikeProfile', 'Odobrat like z profilu')
+                        : t('profile.likeProfile', 'Paci sa mi profil')
+                    }
+                    staticLabel={t('profile.profileLikes', 'Paci sa mi')}
+                    onToggle={onToggleProfileLike}
+                    isPending={isProfileLikePending}
+                    className={[
+                      '!h-10 !flex-1 !min-w-0 !rounded-2xl !border !px-2 !text-sm !shadow-sm',
+                      isProfileLiked
+                        ? '!border-purple-300 !bg-purple-600 !text-white hover:!bg-purple-700 dark:!border-purple-700 dark:!bg-purple-700 dark:hover:!bg-purple-600'
+                        : '!border-purple-200 !bg-purple-100 !text-purple-800 hover:!bg-purple-200 dark:!border-purple-900/60 dark:!bg-purple-950/30 dark:!text-purple-200 dark:hover:!bg-purple-950/50',
+                    ].join(' ')}
+                  />
+                  {/* Samostatná bublinka na zoznam lajkujúcich vedľa tlačidla lajku – cudzí profil (R119 ii) */}
+                  <LikersHeartButton
+                    kind="profile"
+                    id={displayUser.id}
+                    count={profileLikesCount}
+                    icon="thumb"
+                    className="shrink-0"
+                  />
+                </div>
               </div>
             ) : (
               <div className="flex gap-2 mt-2">
