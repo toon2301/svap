@@ -2,7 +2,7 @@
 
 **Vetva:** `K84` z `main` `4febe293` (po PR #367, K83). **Agent:** pôvodná dávka Claude; pokračovanie review Codex podľa R120. **Zadanie:** majiteľ 14. 12. 2026 schválil rozsah (rozhodnutie R118): nález 262, etapa A, kroky A1 až A3; R86 (iii) otvorenie profilu vo výsledkoch vyhľadávania; R86 (iv) navrhovaná heuristika počtu; R86 (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); nález 422 zmazať nepoužívaný kód; nález 423 možnosť A, oprava s výnimkou z limitu 500 riadkov, pričom sa počet riadkov nesmie zvýšiť. Ďalej: nevytvárať nové vizuálne návrhy (platí schválený vzhľad R51 a R56), pracovať bezpečne, efektívne, čisto a dôkladne testovať podľa R103. Mimo rozsahu K84 sú krok A4 (profil), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C a nálezy 416 až 419.
 
-**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12; dve ďalšie pripomienky CodeRabbitu a ich opravy sú v časti 13. Oprava požiadavky ručného testu 422/423 podľa schválenia R121 je v časti 14. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a požadované ručné testy dávky robí majiteľ.
+**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12; dve ďalšie pripomienky CodeRabbitu a ich opravy sú v časti 13. Oprava požiadavky ručného testu 422/423 podľa schválenia R121 je v časti 14. Aktuálny samostatný stav kroku 33 a opravy štvrtého review sú v časti 15. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a požadované ručné testy dávky robí majiteľ.
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časti 2 až 6 sú jednotlivé nálezy a kroky; časť 7 sú nové nálezy 424 až 427; časť 8 je kontrola po sebe (R103); časť 9 dopad na E2E; časť 10 pripomienky botov; časť 11 čo zostáva a čo od majiteľa potrebujem.
 
@@ -55,7 +55,7 @@ Majiteľ 14. 12. 2026 schválil zmazanie (R118). Po zmazaní `useApi.ts` (nález
 
 Na pôvodnom kóde padá **6 z 10** testov, po oprave prechádza všetkých 10; **5 zámerných zásahov do kódu** (403 je znova zákaz; oznámenie dostane vetu o zákaze vždy; 404 prestane byť zákaz; kód `recipient_unavailable` prestane byť zákaz; trvalá veta je vždy o zákaze) zachytil vždy aspoň jeden test. Súbor bol po behu vrátený na pôvodný text.
 
-**Rovnaký vzor inde.** `getMessagingErrorMessage` (`messagingApi.ts`) berie 403 ako „nedostupné“ aj pre ostatné akcie správ; tam sa nič nemenilo (mimo schváleného rozsahu), je to nález 425. Pri overovaní sa našiel aj nález 424 (oznámenie pri skutočnom zákaze ukáže inú vetu než trvalá veta).
+**Pôvodný rovnaký vzor inde a následné opravy.** Pri pôvodnom overovaní `getMessagingErrorMessage` (`messagingApi.ts`) bral 403 ako „nedostupné“ aj pri ostatných akciách správ (425); oznámenie pri skutočnej nedostupnosti sa tiež líšilo od trvalej vety (424). Obe chyby sú následne opravené v pokračovaní K84 podľa R120 (časť 12). Aktuálne pravidlá sú uvedené vyššie a v záznamoch 424/425.
 
 **Ručný test nie je požadovaný (R121):** bežné ovládanie aplikácie túto chybu CSRF spoľahlivo nevyvolá. Majiteľ schválil vykonané automatické overenie tejto vetvy ako postačujúce; dôkaz je vyššie a v časti 12. Pole `rucny_test` sa vynecháva, nevykonaný test sa neoznačuje ako úspešný (časť 14).
 
@@ -146,7 +146,7 @@ PR #368 kontrolovali Codex aj CodeRabbit na `24094ea0`. Tri odlišné hlavné pr
 
 ## 11. Čo zostáva a čo od majiteľa potrebujem
 
-- **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Nálezy 422 a 423 nevyžadujú ručný test podľa R121 (časť 14); v oboch záznamoch je pole `rucny_test` vynechané. Výsledok kroku 33 a nálezov 424, 425 a 427 hláste samostatne vrátane nevykonaných kontrol podľa časti 13; zapíšu sa cez `zapis.py zlucene` a `rucny-test --nalezy` iba skutočne overené nálezy.
+- **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Nálezy 422 a 423 nevyžadujú ručný test podľa R121 (časť 14). Krok 33 má samostatný stav/históriu v časti 15 a čakanie pri otvorenom 262 vo FRONTE; zapisuje sa cez kartu, denník `zmena` a po úspechu zrušenie dôvodu čakania. Výsledky 424/425/427 sa zapisujú oddelene cez `rucny-test --nalezy`, až po zlúčení a iba podľa skutočných testov majiteľa. Príkaz `rucny-test --nalezy 262` sa nepoužíva.
 - **Potvrdenie výkladu návrhov (R49):** body (a) až (d) v časti 6.
 - **Nález 262 ostáva otvorený:** krok A4 (profil; mobilný a cudzí profil čakajú na R119), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C.
 - **Nálezy 424 až 427:** pokračovanie a schválenie R120 opisuje časť 12. Po opravách ostáva zlúčenie a pri viditeľných zmenách ručný test majiteľa; nevykonaný test sa nezapisuje ako úspešný.
@@ -238,3 +238,45 @@ Ide iba o dáta a dokumentáciu. Cesta je `zapis.py stav` a výpočet čakajúci
 - **Diff a bezpečnosť:** prečítaný celý rozdiel; úprava je obmedzená na dve požiadavky, schválenie R121, denník, generovaný zoznam, kartu a manuál. Nevznikol nový otvorený bezpečnostný nález. Nálezy 424/425/427 naďalej vyžadujú samostatné skutočne vykonané ručné kontroly; 262 zostáva otvorený.
 
 **Ďalšia kontrola: netreba** pre túto úzku evidenčnú opravu po overení modelu a simulácii zlúčenia; požadované ručné testy ostatných zmien K84 zostávajú.
+
+
+## 15. Štvrté kolo review a samostatný ručný výsledok kroku 33
+
+Základ je `c10d1ab0`, PR #368. Majiteľ po vysvetlení schválil opravu všetkých troch pripomienok a opätovný push na K84. Všetky sú **Minor**. [Stav PR](https://github.com/toon2301/svap/pull/368#discussion_r4925185268): 422/423 majú `pr='#368'` a odstránený text „PR čaká na otvorenie“ (`968ca37d`); rovnaký zastaraný údaj v aktuálnej poznámke 262 je opravený tiež. [Opis 403](https://github.com/toon2301/svap/pull/368#discussion_r4925185273): záznam 423 a karta rozlišujú prednosť `recipient_unavailable`, konkrétnu chybu CSRF a možný preložený kód/text servera (`881bf3fd`). Pôvodné pozorovania už nevyzerajú ako otvorené chyby 424/425/426; ich následné opravy sú výslovne uvedené. Staré zápisy denníka ostávajú históriou.
+
+[Samostatný výsledok kroku 33](https://github.com/toon2301/svap/pull/368#discussion_r4925185256) sa nedá zapísať cez `rucny-test --nalezy 262`, lebo celý 262 zostáva otvorený. Používa preto túto kartu a existujúce čakanie pri 262 vo FRONTE. Nevzniká nový nález ani nový systém testov. `DONE_PR_TABLE_CASTOCNE` by nestačilo: je to iba opisný riadok PR bez stavu testu.
+
+### Aktuálny stav samostatného testu K84 / krok 33
+
+| Údaj | Stav |
+| --- | --- |
+| Časť nálezu | 262, etapa A, A1 až A3: zoznam pri ponuke/dopyte, vyhľadávanie a portfólio |
+| Ručný výsledok | **caka** – majiteľ ešte neoznámil vykonanie požadovaného rozsahu |
+| Rozsah | Základný krok 33: ponuka/dopyt, klávesnica, mobilný detail, vyhľadávanie a portfólio; počítač a skutočný iPhone, sk/en, svetlý/tmavý režim; skrytí lajkujúci sú nepovinný bod |
+| Samostatné výsledky | 424, 425 a 427 sú osobitné testy; ich úspech nepotvrdzuje tento krok |
+| Viditeľné čakanie | `fronta.py`, otvorený 262, `caka=('majiteľ', 'K84, krok 33 …')`; zobrazuje ho `zapis.py stav` aj generovaný zoznam |
+| Stav K84 | Čaká na zlúčenie a vykonanie požadovaných ručných testov; ďalšia dávka sa pred ich úspechom nezlučuje |
+
+**História tohto samostatného testu:** čakanie bolo založené v tomto kole review, bez výsledku majiteľa. Automatické testy ani simulácie v kópiách dát sa do tejto tabuľky nezapisujú ako ručný úspech. Žiadny ručný výsledok sa týmto kolom nezapísal.
+
+### Ako sa zapíše skutočný výsledok majiteľa
+
+1. Po skutočnom zlúčení a nasadení majiteľ oznámi výsledok **kroku 33** oddelene od 424/425/427. Do tabuľky a histórie vyššie sa zapíšu výsledok, dátum a skutočne overený rozsah podľa jeho správy (zariadenia, jazyky a režimy, prípadné nevykonané body).
+2. Rovnaký výsledok sa zapíše do denníka cez `zapis.py --na-sucho zmena --json <súbor>` a potom ostro. JSON má `datum` a `text`, napríklad text „K84, krok 33 (262 A1–A3): <výsledok>; <rozsah podľa správy majiteľa>; <čo nebolo vykonané>“. Netvrdí sa úspech celého 262, ktorému zostávajú ďalšie etapy.
+3. Ak test **neprešiel**, čakanie zostáva; cez `fronta caka 262 --kto majiteľ --text …` sa doplní neúspech, dôvod a odkaz na históriu. Odhalená chyba sa zapíše podľa POSTUP časti 8 a opraví v opravnej dávke. Pri **nevykonanom alebo neúplnom rozsahu** zostáva výsledok `caka`; doplní sa, čo chýba. Skúška iba na počítači nenahrádza iPhone.
+4. Až po úspechu celého požadovaného rozsahu sa zapíše **prešiel** a zruší **iba dôvod čakania na krok 33**. Ak záznam stále čaká len na tento test, použije sa najprv `zapis.py --na-sucho fronta volne 262`, potom ostrý príkaz. Ak pribudli iné dôvody čakania, ponechajú sa cez `fronta caka`; neodstránia sa hromadne. Po každom zápise sa skontrolujú `stav`, `build.py --check` a zhodnosť karty s frontou.
+5. 262 zostáva otvorený pre A4/A5/B/C. R49/R119 sa tým automaticky nevybavia. Požiadavka ručného testu sa nevracia k 422/423; R121 zostáva v platnosti. Výsledky 424/425/427 sa zapisujú len ich vlastným `rucny-test --nalezy`.
+
+**Hranica počítadla a blokácie:** počítadlo ručných testov v modeli zahŕňa iba hotové nálezy, teda po ich úspechu môže byť nula a krok 33 môže ďalej čakať vo FRONTE. `stav` preto namiesto „nič nečaká“ výslovne hovorí iba o hotových položkách a odkáže na FRONTU. `fronta caka` technicky preskočí len 262 pri výbere práce; zákaz zlúčenia ďalšej dávky, kým krok 33 neprejde, zabezpečuje postup časti 8 a kontrola majiteľa pred merge. Nejde o nový technický zákaz GitHubu. K84 sa neuzavrie iba na základe nulového počítadla.
+
+### Kontrola po sebe (R103)
+
+Cesta používateľa evidencie je `zapis.py stav` → FRONTA/262 → táto tabuľka a história → `zmena` → po úplnom úspechu zrušenie príslušného dôvodu čakania. Manuál a POSTUP boli zosúladené s touto cestou. Texty chyby aplikácie sa overili proti skutočnému komponentu/pomocníkom a existujúcimi testami so skutočným `LanguageProvider` v sk/en: **19 testov v dvoch súboroch prešlo**. Aplikácia sa nemení; nové vizuálne kontroly, build frontendovej aplikácie ani produkčné E2E sa v tomto čisto evidenčnom kole neopakovali. **Dopad na E2E: žiadny.** Pôvodné limity Railway/Safari/iPhone z častí 12/13 ostávajú; ručný test nebol vykonaný.
+
+
+- **Celá evidencia:** `pytest docs/zoznam-nalezov/testy -q -rs`: **770 prešlo, 1 preskočený**, 134,57 s. Preskočený je pôvodný variant presunu fronty na miesto 16, pretože aktuálna fronta je kratšia; pravidlo preskočenia sa nemenilo. Dva nové generické testy používajú skutočné CLI v izolovaných kópiách dát: po úspechu všetkých hotových testov zostáva otvorená časť vo fronte, nesprávny selektor sa odmietne bez zmeny dát, neúspech/neúplné overenie ponechá čakanie a až úplný výsledok majiteľa + osobitné uvoľnenie odstránia príslušné čakanie. Pôvodný otvorený nález, ostatné hotové záznamy, rozhodnutia aj história zostávajú zachované.
+- **Skutočné dáta K84:** v zahodenej kópii prebehli `zlucene K84` a potvrdenie iba 424/425/427. Počítadlo hotových testov bolo nula, 262 zostal otvorený a `stav` aj FRONTA naďalej zobrazovali „K84, krok 33: caka“. Výsledok cez `rucny-test --nalezy 262` sa odmietol bez zmeny súborov. Na živej vetve sa výsledky majiteľa ani zlúčenie nezapisovali.
+- **Mutačné overenie:** návrat starej vety „nič nečaká“ iba v zahodenej kópii spôsobil zlyhanie oboch nových testov. Živý opravený skript zostal nezmenený. Súbory aplikácie sú zhodné so základom tohto kola.
+- **Diff a ďalšia kontrola:** nezávislá read-only kontrola celého rozdielu a významového rozdielu dát našla ešte jeden zastaraný opis 424/425 v časti 3; bol opravený na pôvodné pozorovanie s výslovným nadväzným R120. Po dokončení kontroly neostal ďalší oprávnený nález. Ruff dotknutých pracovných Python súborov prešiel, upravená funkcia pri tom prišla o starú nepoužitú premennú `m`. Docstringy: `zapis_stav.py` 2/2, nový test 6/6, `test_celok.py` 31/31. Staré E402 v dátovom `stav.py` z časti 14 sa nemenilo. `build.py --check` a `git diff --check` prešli. Žiadne nové čísla nálezov, zmeny aplikácie, migrácie ani závislosti.
+
+**Ďalšia kontrola: odporúčam** – skontrolovať samostatnú evidenciu čiastočného testu a jej pokyny pri ďalšom review. Automatické overenie toku evidencie nenahrádza skutočný krok 33 ani ručné výsledky 424/425/427.

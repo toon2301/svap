@@ -187,6 +187,26 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('14. 12. 2026',
+      'K84, štvrté kolo review PR #368 zo základu c10d1ab0: na výslovný pokyn majiteľa opravené všetky tri pripomienky '
+      'CodeRabbitu (Minor). Záznamy 422/423 majú pr=#368 a text bez zastaraného čakania na otvorenie; rovnaký údaj opravený v '
+      'aktuálnej poznámke262 (968ca37d). Opis423 rozlišuje prednosť recipient_unavailable aj pri403, rozpoznané CSRF a iný '
+      'kód/text servera; pôvodné pozorovania424/425/426 sú označené s nadväznou opravouR120 (881bf3fd a záverečné zosúladenie '
+      'karty). Krok33 pre dokončené262A1–A3 má samostatný caka stav a históriu v karteK84 časť15 a fronta.caka262 s odkazom. '
+      'Výsledok sa zapisuje podľa majiteľovej správy do karty a denníka zmena, až po úplnom úspechu sa odoberie iba jeho '
+      'dôvod čakania; neprešiel/nevykonané/neúplný rozsah ho zachová. rucny-test262 sa nepoužíva; R121 a otvorený262 '
+      'ostávajú. POSTUP a manuál opisujú aj nulu počítadla hotových testov a procesný zákaz merge ďalšej dávky, ktorý samotná '
+      'fronta technicky nevynucuje. Stav už tvrdí iba to, že žiadna hotová položka nečaká, a odkáže na FRONTU; v tej istej '
+      'funkcii odstránená nepoužitá premenná. Nové dva generické CLI scenáre chránia celý životný cyklus, pri návrate starej '
+      'vety oba zlyhali v zahodenej kópii. ŽivéK84 dáta v kópii po zlúčení a prešiel424/425/427: počítadlo0, 262 stále '
+      'otvorený a krok33 stále čaká; nesprávny výsledok262 odmietnutý bez zmeny. 19 existujúcich frontendových regresných '
+      'testov opisovaných hlášok prešlo; aplikácia, backend, oprávnenia, R49/R119, migrácie a závislosti bez zmeny. Nezávislá '
+      'read-only kontrola našla ešte jeden starý opis424/425 v karte, bol opravený; potom bez ďalšieho oprávneného nálezu. '
+      'Žiadny výsledok majiteľa sa nepredstiera, ručné testy ostávajú čakajúce. Dopad na E2E žiadny. Zápisy najprv v '
+      'kópii/na-sucho, potom cez existujúcu transakciu; neznáme staré rozhodnutia nezmenené. Ďalšia kontrola odporúčaná pre '
+      'zmenu evidencie čiastočného testu. Celá sada evidencie: 770 prešlo, 1 existujúci variant presunu fronty preskočený pre '
+      'krátku frontu (134,57 s). Ruff všetkých dotknutých pracovných Python súborov bez nových nálezov, docstringy 100 %, '
+      'generátor a diff-check prešli; stav.py má staré E402 mimo tohto rozsahu, zaznamenané v predchádzajúcom kole.'),
+    ('14. 12. 2026',
       'K84, tretie kolo review PR #368, základ 60ac399c: oprávnená pripomienka CodeRabbitu (Minor) k rucny_test=caka pri '
       '422/423. Majiteľ schválil odporúčanú opravu; pred zásahom zapísané R121. Pri 422 sa ručný test nepožaduje (nepoužívaný '
       'kód bez zmeny správania), pri 423 majiteľ prijal už vykonané automatické overenie konkrétnej CSRF vetvy ako '

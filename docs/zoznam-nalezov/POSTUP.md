@@ -148,6 +148,15 @@ náleze, ktorý vyžaduje ručný test, majiteľ tento test urobil a **prešiel*
 - **Ručný test je požadovaný**, keď dávka mení to, čo používateľ vidí alebo robí (vzhľad, správanie, texty, push). Netreba ho pri čistom
   zozname, E2E alebo refaktore chránenom testami. Vyžadovaný test označ pri `hotove` poľom `rucny_test: "caka"`; kým je `caka` alebo
   `neprešiel`, položka je v zozname označená a v počtoch vedená osobitne („čaká na ručný test“).
+- **Test dokončenej časti otvoreného nálezu:** `rucny-test` pracuje iba so zlúčenými hotovými nálezmi; otvorený nález sa kvôli testu
+  neuzatvára. Jeho čiastočný test eviduj samostatne v karte dávky (stav, rozsah, výsledok a história) a cez `fronta caka` pri otvorenom
+  náleze s odkazom na kartu. Po zlúčení a správe majiteľa zapíš výsledok do karty a denníka (`zmena`, najprv `--na-sucho`). Pri
+  `neprešiel`, nevykonaní alebo neúplnom rozsahu čakanie zostáva; pri zlyhaní zapíš aj nález podľa nasledujúceho bodu. Až po úplnom
+  úspechu zruš tento dôvod cez `fronta volne`, prípadne cez `fronta caka` ponechaj ostatné dôvody čakania. Číslo otvoreného nálezu
+  nepoužívaj v `rucny-test --nalezy`. Príklad: K84, krok 33 pri náleze 262, karta K84 časť 15. Aj tento test musí prejsť pred
+  uzavretím dávky a zlúčením ďalšej dávky. Počítadlo čakajúcich **hotových** nálezov ho nezahŕňa; nula neznamená uzavretie dávky.
+  `fronta caka` blokuje výber daného nálezu, ostatné položky technicky nezastaví: zákaz zlúčenia ďalšej dávky platí podľa tohto
+  postupu. Pri štarte aj uzatváraní preto kontroluj celú FRONTU a samostatné testy v karte, nielen počítadlo.
 - **`neprešiel`:** dávka ostáva neuzavretá. Čo test odhalil, sa zapíše ako nové nálezy (`novy`; číslo uveď v poznámke k výsledku) a ide ako
   prvé na rad (`fronta … --na 1`); po oprave sa test zopakuje (opravnú dávku zlučuje majiteľ podľa výnimky nižšie).
 - Ďalší agent smie začať po **zlúčení** predošlej vetvy (časť 2), no majiteľ zlúči jeho PR až po úspešnom ručnom teste predošlej dávky.

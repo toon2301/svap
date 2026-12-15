@@ -149,7 +149,11 @@ FRONTA = [
          preco='JASNÉ (návrh pre K85, rozsah určí majiteľ pri plánovaní; vzhľad je schválený v R51 a R56, takže R49 je '
                'splnené a nové návrhy sa nerobia). Krok A4 pre profil na počítači môže ísť hneď, mobilný a cudzí profil čakajú na '
                'rozhodnutie R119; A5 potrebuje iPhone. Po zlúčení K84 čaká aj potvrdenie výkladu návrhov (číslo v tmavom režime, '
-               'veľkosť srdiečka, trojbodka pri názve; podrobnosti v poznámke nálezu).'),
+               'veľkosť srdiečka, trojbodka pri názve; podrobnosti v poznámke nálezu).',
+         caka=('majiteľ', 'K84, krok 33 (262, A1–A3): caka na ručný test zoznamov lajkujúcich po nasadení, počítač aj iPhone, sk/en. Samostatný '
+                   'výsledok a história: karta K84, časť 15. Úspech 424/425/427 tento test nepotvrdzuje; ani nulové počítadlo hotových '
+                   'testov dávku K84 neuzatvára. Pred úspechom kroku 33 sa podľa POSTUP časti 8 nezlučuje ďalšia dávka. Nález 262 ostáva '
+                   'otvorený; R49/R119 tým nie sú vybavené.')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
