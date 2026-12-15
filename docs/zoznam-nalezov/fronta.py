@@ -145,20 +145,17 @@ FRONTA = [
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
     dict(n='262', davka='K86',
          co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A4 sú hotové a prešli ručným testom majiteľa (krok 33 v K84, krok '
-            '34 v K85, 15. 12. 2026). Ďalej A5 (fotka na celú obrazovku, len mobil; `FeedPhotoViewerChrome.tsx` a '
-            '`FeedPhotoViewer.tsx`, treba iPhone). Etapy B a C čakajú na samostatné prebratie celkovej zmeny zobrazovania Nástenky '
-            's majiteľom (R123).',
-         preco='JASNÉ (A5 je zmapovaná v poznámke nálezu 262, doplnok z 15. 12. 2026; vzhľad je schválený v R51, '
-               '`navrhy/mobil-fotka.png`). Návrh K86: A5 spolu s nálezom 429; rozsah K86 majiteľ zatiaľ neschválil. Nevybavené: R49 '
-               '(potvrdenie výkladu návrhov a) až d) v karte K84, časť 6). B a C ostávajú vo fronte, kým majiteľ neuzavrie prebratie '
-               'Nástenky (R123).'),
+            '34 v K85). Ďalej A5 (fotka na celú obrazovku, len mobil; `FeedPhotoViewerChrome.tsx` a `FeedPhotoViewer.tsx`) podľa '
+            'schváleného vzhľadu R51 (`navrhy/mobil-fotka.png`); treba skutočný iPhone. Etapy B a C čakajú na samostatné prebratie '
+            'celkovej zmeny zobrazovania Nástenky s majiteľom (R123).',
+         preco='JASNÉ (rozsah K86 schválil majiteľ 15. 12. 2026, R124; výklad návrhov a) až d) schválený, R125). B a C ostávajú vo '
+               'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa.'),
     dict(n='429', davka='K86',
-         co='Cudzí profil na počítači: zjednotiť veľkosť celej bublinky zoznamu lajkujúcich (výšku aj šírku) s tlačidlom '
-            'hamburgerového menu vedľa nej, so zachovaním funkcie, čitateľnosti počtu lajkov a zarovnania. Najprv návrh možností '
-            'vzhľadu (R49); po schválení malá zmena v `ProfileDesktopHeader.tsx` a test.',
-         preco='JASNÉ (zadanie majiteľa z 15. 12. 2026 je zrejmé; čaká len na schválenie tvaru a farieb podľa R49, preto agent pred '
-               'schválením nič v kóde nemení; po schválení stačí malá zmena a kontrola v prehliadači v šiestich jazykoch).',
-         caka=('majiteľ', 'schváliť vzhľad bublinky na cudzom profile na počítači (možnosti v správe agenta zo 15. 12. 2026, R49)')),
+         co='Cudzí profil na počítači: bublinka zoznamu lajkujúcich dostane veľkosť 44 × 40 px a rovnaké zaoblenie ako hamburgerové '
+            'menu vedľa nej, ikona palca 16 px, farby podľa R51; zarovnanie so susednými tlačidlami a čitateľnosť počtu lajkov a '
+            'textov tlačidiel vo všetkých šiestich jazykoch sa overia v prehliadači (R124).',
+         preco='JASNÉ (vzhľad schválil majiteľ 15. 12. 2026, R124; zmena je malá, v `ProfileDesktopHeader.tsx` a '
+               '`likers/LikersHeartButton.tsx`, a ide spolu s A5 v K86).'),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
