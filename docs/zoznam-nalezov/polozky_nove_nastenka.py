@@ -359,7 +359,18 @@ NEW_ITEMS_NASTENKA = [
               '„Fotky príspevku“; dopad na E2E z čítania: žiadny). RIZIKO: fotoprehliadač nepoužíva `env(safe-area-inset-*)` '
               '(výrez ani spodný pás iPhonu) a „…“ sa presúva k hornému okraju, preto treba skutočný iPhone (poloha pri výreze, '
               'ťuk na bublinku a na „…“, menu nadol); mobilné zobrazenie v Chromiu ho nenahrádza. Odhad A5: stredný dopad · M. '
-              'Návrh K86: A5 spolu s 429 po schválení vzhľadu; schválenie majiteľa zatiaľ nie je.',
+              'Návrh K86: A5 spolu s 429 po schválení vzhľadu; schválenie majiteľa zatiaľ nie je. Doplnok 15. 12. 2026 (K86, agent): '
+              'KROK A5 HOTOVÝ vo vetve K86 (zatiaľ nezlúčenej) podľa schváleného vzhľadu R51 (`navrhy/mobil-fotka.png`; rozsah K86 '
+              'schválil majiteľ, R124): počet lajkov vo fotoprehliadači je len číslo (nie tlačidlo) a je o 12 px bližšie k srdiečku; '
+              'zoznam lajkujúcich otvára tmavá okrúhla bublinka vpravo dole (len pri aspoň jednom lajku; dotykový cieľ 44 × 44 px, '
+              'kruh 34 px, srdiečko 18 px) na mieste bývalého „…“; „…“ je hore vľavo od „X“ a menu sa otvára nadol; '
+              '`FeedLikersDialog` vo fotoprehliadači dostal `expectedCount`, takže pri skrytých lajkujúcich ukáže vetu R56 ako '
+              'A1 až A4. Zmenené súbory: `FeedPhotoViewerChrome.tsx` (323 → 360 r.) a `FeedPhotoViewer.tsx` (285 → 286 r.), výnimka '
+              'z limitu 500 riadkov nebola potrebná. Podrobnosti (commity, testy, meranie v Chromiu, výklad návrhu na potvrdenie '
+              'majiteľom) sú v `karty/K86_fotoprehliadac_a_bublinka_profilu_262_429.md`. Nález ostáva OTVORENÝ: čaká ručný test '
+              'kroku 35 na skutočnom iPhone (bezpečné okraje výrezu a spodnej lišty, dotyky; mobilné zobrazenie v Chromiu ho '
+              'nenahrádza) a zlúčenie vetvy; etapy B a C sú mimo rozsahu (R123: zmenu zobrazovania Nástenky chce majiteľ najprv '
+              'samostatne prebrať). Výklad návrhov a) až d) z karty K84 je vybavený (R125). Dopad na E2E: žiadny.',
          dec='ROZHODNUTIE R20', src=ZDROJ),
     dict(n=264, bucket=A, imp=N, eff=EM, pkg='Navigácia – drobnosti',
          kratko='audit nedostupného obsahu: žiadosti pri zmazaní ponuky a štyri tiché miesta (správy, portfólio, upozornenia)',

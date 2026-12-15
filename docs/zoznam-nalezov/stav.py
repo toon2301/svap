@@ -191,6 +191,25 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('15. 12. 2026',
+      'K86 pokračovanie (agent; vetva K86 z `main` `08181e27`, PR zatiaľ nie je otvorený): po schválení majiteľa (R124, R125) '
+      'implementované dve zmeny v troch commitoch kódu. (1) NÁLEZ 429 (cudzí profil na počítači): bublinka zoznamu '
+      'lajkujúcich má 44 × 40 px, rovnaké zaoblenie ako hamburger, palec 16 px a schválené farby; `LikersHeartButton` dostal '
+      'voliteľný `variant` (predvolený bez zmeny), v `ProfileDesktopHeader.tsx` má bublinka vlastný stĺpec `2.75rem`. '
+      'Zapísaný ako hotový (`zlucene=False`, `rucny_test=caka`). (2) KROK A5 nálezu 262 (fotka príspevku na celú obrazovku, '
+      'mobil): počet lajkov je len číslo (o 12 px bližšie k srdiečku), zoznam lajkujúcich otvára tmavá bublinka vpravo dole '
+      '(len pri aspoň jednom lajku), „…“ je hore vľavo od „X“ a menu sa otvára nadol; zoznam ukáže vetu R56 pri skrytých '
+      'lajkujúcich (`expectedCount`). Nález 262 ostáva otvorený: vo FRONTE čaká na ručný test kroku 35 na skutočnom iPhone; '
+      'etapy B a C sa nerealizujú (R123). (3) KONTROLA PO SEBE (R103): celý frontend 865 súborov a 15 190 testov, `tsc`, '
+      'ESLint, tri kontroly prekladov a `next build` prešli; zámerné zásahy do kódu: 429 12 z 13 zachytených (jeden kontrolný '
+      'zámerne nie), A5 20 z 20 zachytených (jeden ekvivalentný zásah, nie regresia, test správne nezachytí); kontrola v '
+      'Chromiu: 144 meraní pri 429 (bublinka rovnaká ako hamburger vo všetkých 72 meraniach novej verzie) a 96 pri A5 (0 '
+      'odchýlok); skutočný iPhone ani počítač majiteľa neoverené. (4) NOVÝ NÁLEZ 430 (PO, nízky dopad): texty tlačidiel '
+      'obľúbených a „Palec hore“ v riadku cudzieho profilu na počítači sa pri užšom riadku a v dlhých jazykoch orezávajú '
+      '(maďarčina aj pri 660 px); zmena 429 to zhoršila o 2 px na stranu (meranie agenta, nie ručný test). (5) PRE MAJITEĽA: '
+      'manuálny krok 35 v `sablony/dymovy_test.md` (fotka na iPhone, cudzí profil na počítači, sk aj en, svetlý aj tmavý '
+      'režim); výklady návrhu na potvrdenie (R49) sú v karte K86, časť 7. Karta: '
+      '`karty/K86_fotoprehliadac_a_bublinka_profilu_262_429.md`. Dopad na E2E: žiadny.'),
+    ('15. 12. 2026',
       'Vetva K86 (agent, 15. 12. 2026; z `main` `08181e27`), ZÁPIS PO K85 (len zoznam, kód sa nemenil; PR k vetve zatiaľ nie '
       'je otvorený). (1) ZLÚČENIE: K85 je zlúčená (PR #369, 15. 12. 2026 o 14:12 UTC, `08181e27`; overené cez `gh api`), '
       'zapísané `zapis.py zlucene --vetva K85`. (2) RUČNÝ TEST MAJITEĽA (správa z 15. 12. 2026, slovensky aj anglicky, svetlý '

@@ -145,17 +145,13 @@ FRONTA = [
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
     dict(n='262', davka='K86',
          co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A4 sú hotové a prešli ručným testom majiteľa (krok 33 v K84, krok '
-            '34 v K85). Ďalej A5 (fotka na celú obrazovku, len mobil; `FeedPhotoViewerChrome.tsx` a `FeedPhotoViewer.tsx`) podľa '
-            'schváleného vzhľadu R51 (`navrhy/mobil-fotka.png`); treba skutočný iPhone. Etapy B a C čakajú na samostatné prebratie '
-            'celkovej zmeny zobrazovania Nástenky s majiteľom (R123).',
+            '34 v K85). Krok A5 (fotka na celú obrazovku, len mobil; `FeedPhotoViewerChrome.tsx` a `FeedPhotoViewer.tsx`) je hotový '
+            'vo vetve K86 podľa schváleného vzhľadu R51 (`navrhy/mobil-fotka.png`) a čaká na ručný test kroku 35 na skutočnom '
+            'iPhone po zlúčení a nasadení. Etapy B a C čakajú na samostatné prebratie celkovej zmeny zobrazovania Nástenky s '
+            'majiteľom (R123).',
          preco='JASNÉ (rozsah K86 schválil majiteľ 15. 12. 2026, R124; výklad návrhov a) až d) schválený, R125). B a C ostávajú vo '
-               'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa.'),
-    dict(n='429', davka='K86',
-         co='Cudzí profil na počítači: bublinka zoznamu lajkujúcich dostane veľkosť 44 × 40 px a rovnaké zaoblenie ako hamburgerové '
-            'menu vedľa nej, ikona palca 16 px, farby podľa R51; zarovnanie so susednými tlačidlami a čitateľnosť počtu lajkov a '
-            'textov tlačidiel vo všetkých šiestich jazykoch sa overia v prehliadači (R124).',
-         preco='JASNÉ (vzhľad schválil majiteľ 15. 12. 2026, R124; zmena je malá, v `ProfileDesktopHeader.tsx` a '
-               '`likers/LikersHeartButton.tsx`, a ide spolu s A5 v K86).'),
+               'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
+         caka=('majiteľ', 'ručný test kroku 35 (A5: fotka na celú obrazovku na iPhone) po zlúčení a nasadení K86')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
