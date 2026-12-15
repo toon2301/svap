@@ -11,6 +11,9 @@ import '@testing-library/jest-dom';
 import type { ComponentProps } from 'react';
 import type { User } from '@/types';
 import ProfileMobileView from '../ProfileMobileView';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+
+jest.unmock('@/contexts/LanguageContext');
 
 jest.mock('../../ProfileEditFormMobile', () => ({ __esModule: true, default: () => null }));
 jest.mock('../ProfileOffersMobileSection', () => ({ __esModule: true, default: () => null }));
@@ -73,13 +76,24 @@ function props(overrides: Partial<Props> = {}, userOverrides: Partial<User> = {}
 
 const bublinkaNazov = (pocet: number) => `Páči sa im to: ${pocet}`;
 
+function vykresli(overrides: Partial<Props> = {}, userOverrides: Partial<User> = {}) {
+  return render(
+    <LanguageProvider>
+      <ProfileMobileView {...props(overrides, userOverrides)} />
+    </LanguageProvider>,
+  );
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.clear();
+  // Slovenčina je predvolená pre túto sadu testov (ako ProfileLikersBubble.test.tsx).
+  localStorage.setItem('appLocale', 'sk');
 });
 
 describe('ProfileMobileView – bublinka lajkov (vlastný profil)', () => {
   it('pri nule lajkov zmizne celý riadok (bublinka aj ozdobné čiary)', () => {
-    render(<ProfileMobileView {...props({ isOtherUserProfile: false }, { profile_likes_count: 0 })} />);
+    vykresli({ isOtherUserProfile: false }, { profile_likes_count: 0 });
 
     expect(screen.queryByRole('button', { name: /Páči sa im to/ })).toBeNull();
     expect(document.querySelector('.bg-gradient-to-r')).toBeNull();
@@ -89,7 +103,7 @@ describe('ProfileMobileView – bublinka lajkov (vlastný profil)', () => {
   it('pri N lajkoch je bublinka s palcom a číslom, ťuk otvorí zoznam lajkujúcich', async () => {
     const user = userEvent.setup();
     mockGet.mockResolvedValueOnce({ data: { results: [liker(1, 'Aneta')], next: null, previous: null } });
-    render(<ProfileMobileView {...props({ isOtherUserProfile: false }, { profile_likes_count: 3 })} />);
+    vykresli({ isOtherUserProfile: false }, { profile_likes_count: 3 });
 
     const bublinka = screen.getByRole('button', { name: bublinkaNazov(3) });
     expect(bublinka).toHaveTextContent('3');
@@ -103,7 +117,7 @@ describe('ProfileMobileView – bublinka lajkov (vlastný profil)', () => {
 
 describe('ProfileMobileView – bublinka lajkov (cudzí profil)', () => {
   it('pri nule lajkov nie je samostatná bublinka, tlačidlo lajku (toggle) ostáva', () => {
-    render(<ProfileMobileView {...props({ isOtherUserProfile: true }, { profile_likes_count: 0 })} />);
+    vykresli({ isOtherUserProfile: true }, { profile_likes_count: 0 });
 
     expect(screen.queryByRole('button', { name: /Páči sa im to/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Páči sa mi profil/ })).toBeInTheDocument();
@@ -111,11 +125,7 @@ describe('ProfileMobileView – bublinka lajkov (cudzí profil)', () => {
 
   it('pri N lajkoch sú to dva samostatné prvky: tlačidlo lajku stále volá onToggleProfileLike', () => {
     const onToggleProfileLike = jest.fn();
-    render(
-      <ProfileMobileView
-        {...props({ isOtherUserProfile: true, onToggleProfileLike }, { profile_likes_count: 3 })}
-      />,
-    );
+    vykresli({ isOtherUserProfile: true, onToggleProfileLike }, { profile_likes_count: 3 });
 
     const lajkTlacidlo = screen.getByRole('button', { name: /Páči sa mi profil/ });
     const bublinka = screen.getByRole('button', { name: bublinkaNazov(3) });
@@ -129,11 +139,7 @@ describe('ProfileMobileView – bublinka lajkov (cudzí profil)', () => {
     const user = userEvent.setup();
     mockGet.mockResolvedValueOnce({ data: { results: [liker(2, 'Boris')], next: null, previous: null } });
     const onToggleProfileLike = jest.fn();
-    render(
-      <ProfileMobileView
-        {...props({ isOtherUserProfile: true, onToggleProfileLike }, { profile_likes_count: 3 })}
-      />,
-    );
+    vykresli({ isOtherUserProfile: true, onToggleProfileLike }, { profile_likes_count: 3 });
 
     await user.click(screen.getByRole('button', { name: bublinkaNazov(3) }));
 

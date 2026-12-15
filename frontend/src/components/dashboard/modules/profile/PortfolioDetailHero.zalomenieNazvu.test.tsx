@@ -7,6 +7,9 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { PortfolioDetailHero } from './PortfolioDetailHero';
 import type { PortfolioItem } from './portfolioTypes';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+
+jest.unmock('@/contexts/LanguageContext');
 
 jest.mock('../shared/BlurredContainImage', () => ({
   __esModule: true,
@@ -30,14 +33,22 @@ function polozka(prepis: Partial<PortfolioItem> = {}): PortfolioItem {
 
 function vykresli(prepis: Partial<PortfolioItem> = {}) {
   return render(
-    <PortfolioDetailHero
-      item={polozka(prepis)}
-      categoryLabel="Remeslo"
-      onOpenImage={jest.fn()}
-      onToggleLike={jest.fn()}
-    />,
+    <LanguageProvider>
+      <PortfolioDetailHero
+        item={polozka(prepis)}
+        categoryLabel="Remeslo"
+        onOpenImage={jest.fn()}
+        onToggleLike={jest.fn()}
+      />
+    </LanguageProvider>,
   );
 }
+
+beforeEach(() => {
+  localStorage.clear();
+  // Slovenčina je predvolená pre túto sadu testov (ako ProfileLikersBubble.test.tsx).
+  localStorage.setItem('appLocale', 'sk');
+});
 
 describe('PortfolioDetailHero – zalomenie dlhého názvu (nález 428)', () => {
   it('nadpis má triedu na zalomenie dlhých slov bez medzier', () => {
