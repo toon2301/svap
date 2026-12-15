@@ -217,6 +217,9 @@ potrebovala opravnú dávku K73, lebo sa overoval kód, nie to, čo vidí použ�
 anglickom rozhraní ukázala slovenský text a niektoré opravené miesta sa v produkcii nikdy nespustia. Karta dávky má oddiel „Kontrola po
 sebe“ a pri každom z nasledujúcich bodov v ňom je, čo sa urobilo a s akým výsledkom (alebo prečo bod nepatrí k tejto dávke).
 
+Pri zmene vzhľadu alebo rozloženia platia navyše pravidlá vizuálnej konzistentnosti (R126, `.cursor/rules/svaply.mdc`: jednotné
+rozostupy, rovnaké rozmery rovnakých prvkov, zarovnanie, zaoblenie, kontrast a vizuálna hierarchia), v rozsahu tejto kontroly po sebe.
+
 1. **Cesta používateľa pred kódom.** Pred zmenou zisti, odkiaľ sa kód v produkcii volá a s akými `props` (nie z názvu súboru). Napíš
    „dosiahnuteľné“ alebo „nedosiahnuteľné“ aj s dôkazom (test, ktorý komponent vykreslí zapojený ako v produkcii, alebo prehliadač).
    Nález sa zapíše a oprava sa robí až po tomto overení. Kód, ktorý sa v produkcii nespustí, sa neopisuje ako opravený.

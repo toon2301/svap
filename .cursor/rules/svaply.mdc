@@ -57,3 +57,14 @@ Pri každej práci v Python súbore:
 - Bežia priamo proti produkcii (Railway), nie proti lokálnemu serveru — appka posiela `Cache-Control: no-store` a ďalšie produkčné správanie len v produkčnom režime, čo bolo príčinou viacerých ťažkých bugov v tejto appke.
 - WebKit projekt (desktop aj mobilná emulácia) je povinný, nie voliteľný — Safari-špecifické chyby (bfcache, história) boli historicky najčastejším zdrojom problémov. Chromium samotný nestačí.
 - Testy, čo niečo VYTVÁRAJÚ (zdieľanie, nový príspevok/ponuka), musia použiť existujúci opakovane použiteľný testovací obsah, alebo po sebe upratať — appka je zatiaľ len testovacie účty, ale toto pravidlo platí natrvalo, aj keď pribudnú skutoční používatelia.
+
+## Vizuálna konzistentnosť (R126, 15. 12. 2026)
+
+Platí pri zmene vzhľadu alebo rozloženia, len pre menené komponenty a ich priame náprotivky v aplikácii (nie ako audit celej appky); čo je mimo rozsahu zadanej úlohy, len nahlás, neopravuj potichu. Hĺbku kontroly prispôsob rozsahu úlohy, aby nevznikala zbytočná spotreba kreditov. Tieto pravidlá nikdy neoslabujú schválenú vizuálnu identitu, funkčnosť, prístupnosť, responzivitu ani preklady, ani R49, R103 či R122: nie sú dôvodom na svojvoľný redizajn, na zmenu už schválených farieb, prechodov, typografie, ikon či rozmerov (tie mení len R49), na nové abstrakcie, závislosti či refaktory nad rámec zadania, ani na zúženie požadovaného rozsahu testovania.
+
+- **Jednotné rozostupy.** Over, že menené odsadenia používajú existujúcu škálu projektu, nie nové ad-hoc hodnoty.
+- **Rovnaké prvky, rovnaké rozmery.** Over, že menené prvky (tlačidlá, ikony, bubliny) majú rovnaké rozmery ako ich náprotivky rovnakého typu inde v aplikácii; postupuj ako pri hľadaní rovnakého vzoru inde (`POSTUP.md`, časť 12, bod 5) a výsledok ulož rovnako (nájdené a opravené/len nahlásené/nenájdené) — toto pravidlo nezavádza druhú, samostatnú kontrolu popri ňom.
+- **Vizuálne zarovnanie.** Over spoločné línie, zarovnanie a vzájomnú polohu menených prvkov.
+- **Konzistentné zaoblenie.** Over, že schválené zaoblenie meneného prvku ostáva rovnaké vo všetkých jeho stavoch (napr. pri scrolle, hover, otvorené/zatvorené), nie len v pokojovom stave.
+- **Kontrast a čitateľnosť.** Over kontrast, čitateľnosť a viditeľnosť menených prvkov vo svetlom aj tmavom režime.
+- **Vizuálna hierarchia.** Over, že menená časť jasne rozlišuje hlavnú a vedľajšiu akciu, je logicky zoskupená a bez zbytočnej dekorácie.
