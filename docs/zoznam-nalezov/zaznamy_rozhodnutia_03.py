@@ -66,4 +66,16 @@ DECISIONS_ZAZNAMY = [
                 'knižníc). Pravidlá zapracovať do .cursor/rules/svaply.mdc. Zachovať všetky záväzné obmedzenia z pôvodného návrhu. '
                 'Externý plugin Ponytail sa neinštaluje.',
          datum='15. 12. 2026'),
+    dict(id='R123', tema='Zmena zobrazovania Nástenky (etapy B a C nálezu 262): najprv samostatné prebratie s majiteľom',
+         otazka='Etapy B (karta príspevku, detail príspevku a okno na počítači: bublinka a zoznam lajkujúcich namiesto klikateľného '
+                'čísla) a C (komentáre; podľa R52 už splnené) nálezu 262 menia zobrazovanie lajkov na Nástenke. Majiteľ chce celkovú '
+                'zmenu zobrazovania Nástenky najprv samostatne prebrať a až potom sa smie začať implementácia etáp B a C. Dovtedy sa v '
+                'týchto častiach kód nemení a doterajšie schválené návrhy B a C (R51, `navrhy/*.png`) sa nepovažujú za definitívne.',
+         odporucanie='B a C do dávky nezaraďovať, kým majiteľ samostatné prebratie neuzavrie; vo fronte ostáva nález 262 otvorený. Etapa A5 '
+                    '(fotka na celú obrazovku) má schválený vzhľad (`navrhy/mobil-fotka.png`) a pri návrhu K86 sa majiteľa agent výslovne '
+                    'opýta, či sa jej prebratie Nástenky dotkne (R93: pýta sa pri práci, nie do zásoby).',
+         kedy='Pred začatím etáp B a C nálezu 262 (karta príspevku, detail príspevku, okno na počítači, komentáre).',
+         odpoved='Majiteľ 15. 12. 2026 (správa po ručnom teste kroku 34): zmenu zobrazovania Nástenky chce ešte samostatne prebrať pred '
+                'implementáciou etáp B a C; produkčný kód sa v nich dovtedy nemení.',
+         datum='15. 12. 2026'),
 ]

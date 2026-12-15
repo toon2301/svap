@@ -14,7 +14,7 @@ Posledná aktualizácia: **15. 12. 2026**. Stav kódu: `main` `c91bb2df` (po PR 
 - **Pred nasadením** (časť 4): 43 nálezov, 18 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 134 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
 - **Poradie prác** (časť 2): v poradí 14 nálezov v dávkach K60, dopyt po K60, K32, K85, K86, PO-A, PO-B, opätovné odoslanie verifikácie, z toho čaká 5; prvý voľný v poradí: č. 262. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
-- **Rozhodnutia** (časť 6): čaká 9 z 122; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
+- **Rozhodnutia** (časť 6): čaká 9 z 123; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
 ## Obsah
@@ -640,6 +640,7 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | R120 | K84: dokončenie review a nálezov 424 až 427, cielená výnimka 500 riadkov | Majiteľ v tomto chate nariadil bezpečne vykonať celý predložený plán podľa pravidiel Svaply a po kontrolách všetko nahrať na vetvu. Následne výslovne povolil cielenú výnimku pre minimálne prepojenie v DraftConversationDetail.tsx a messagingApi.ts: Áno, povoľujem túto cielenú výnimku. Schválené sú aj odstránenie overeného nepoužívaného kódu pri 426 a formát počtu podľa jazyka pri 427. Vlastníkom pokračovania existujúcej K84 je na pokyn majiteľa Codex. | 14. 12. 2026 |
 | R121 | K84: požiadavka ručného testu nálezov 422 a 423 | Majiteľ po vysvetlení nálezu a uvedenom odporúčaní v tomto chate nariadil: Dobre tak to oprav a pošli ešte raz na vetvu. Schválil tým nepožadovať ručný test 422 a prijať vykonané automatické overenie 423 ako postačujúce; odstráni sa požiadavka ručného testu, nevykonaný test sa neoznačí ako úspešný. Pokračuje Codex na K84. | 14. 12. 2026 |
 | R122 | Nové pracovné pravidlá efektivity a opakovaného použitia kódu | Majiteľ 15. 12. 2026: schvaľuje všetkých sedem pravidiel vrátane navrhovaných úprav agenta (pravidlá 5 a 6 začleniť do existujúceho pravidla o zbytočnej komplexite; pravidlo 3 doplniť o ochranu používania overených bezpečnostných knižníc). Pravidlá zapracovať do .cursor/rules/svaply.mdc. Zachovať všetky záväzné obmedzenia z pôvodného návrhu. Externý plugin Ponytail sa neinštaluje. | 15. 12. 2026 |
+| R123 | Zmena zobrazovania Nástenky (etapy B a C nálezu 262): najprv samostatné prebratie s majiteľom | Majiteľ 15. 12. 2026 (správa po ručnom teste kroku 34): zmenu zobrazovania Nástenky chce ešte samostatne prebrať pred implementáciou etáp B a C; produkčný kód sa v nich dovtedy nemení. | 15. 12. 2026 |
 
 ## 7. Hotové
 
@@ -1296,7 +1297,7 @@ Generátor pri zostavení overil:
 - nové nálezy majú súvislé čísla 173–429;
 - súčet skupín 215 + 0 + 3 + 14 + 20 + 0 + 43 + 134 = **429**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
-- úlohy N1–N16 a rozhodnutia R1–R122 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
+- úlohy N1–N16 a rozhodnutia R1–R123 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
 ## Príloha B: zdroje, zistenia a obmedzenia
 
