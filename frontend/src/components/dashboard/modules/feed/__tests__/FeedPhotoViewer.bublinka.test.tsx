@@ -6,7 +6,7 @@
  * ukázal „Zatiaľ nikto.“ namiesto vety o nedostupnom zozname.
  */
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import FeedPostCard from '../FeedPostCard';
@@ -191,5 +191,26 @@ describe('Zoznam lajkujúcich z bublinky vo fotoprehliadači: bez bubliny pri nu
 
     expect(screen.queryByTestId('feed-likers-dialog')).toBeNull();
     expect(mockedListLikers).not.toHaveBeenCalled();
+  });
+});
+
+describe('Zoznam lajkujúcich z bublinky vo fotoprehliadači: bublinka sleduje počet lajkov', () => {
+  it('po lajku z nuly sa bublinka objaví a po jeho zrušení zmizne', async () => {
+    feedApi.likeFeedPost.mockResolvedValue({ is_liked_by_me: true, likes_count: 1 });
+    feedApi.unlikeFeedPost.mockResolvedValue({ is_liked_by_me: false, likes_count: 0 });
+    await otvorPrehliadac('sk', 0);
+    expect(screen.queryByTestId('feed-photo-viewer-likers-bubble')).toBeNull();
+
+    await userEvent.click(screen.getByTestId('feed-photo-viewer-like'));
+
+    expect(await screen.findByTestId('feed-photo-viewer-likers-bubble')).toBeInTheDocument();
+    expect(screen.getByTestId('feed-photo-viewer-like-count')).toHaveTextContent('1');
+
+    await userEvent.click(screen.getByTestId('feed-photo-viewer-like'));
+
+    await waitFor(() => expect(screen.queryByTestId('feed-photo-viewer-likers-bubble')).toBeNull());
+    expect(screen.getByTestId('feed-photo-viewer-like-count')).toHaveTextContent('0');
+    expect(feedApi.likeFeedPost).toHaveBeenCalledTimes(1);
+    expect(feedApi.unlikeFeedPost).toHaveBeenCalledTimes(1);
   });
 });
