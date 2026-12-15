@@ -255,7 +255,7 @@ Základ je `c10d1ab0`, PR #368. Majiteľ po vysvetlení schválil opravu všetk�
 | Rozsah | Základný krok 33: ponuka/dopyt, klávesnica, mobilný detail, vyhľadávanie a portfólio; počítač 4/4 a mobil 3/3 (podľa správy majiteľa), sk/en, svetlý/tmavý režim; skrytí lajkujúci (nepovinný bod) tiež prešli |
 | Samostatné výsledky | 424, 425 a 427 sú osobitné testy; zatiaľ nevykonané (chýba pripravené testovacie prostredie pre 424/425, ponuka s aspoň 1 000 lajkami pre 427); ich (ne)vykonanie nemení výsledok tohto kroku |
 | Čakanie zrušené | `fronta.py`, nález 262: dôvod čakania na krok 33 zrušený (`zapis.py fronta volne 262`, 15. 12. 2026); nález 262 ostáva otvorený pre A4, A5 a etapy B a C |
-| Stav K84 | Zlúčená (PR #368, `zapis.py zlucene`, 15. 12. 2026); krok 33 prešiel, takže ďalšia dávka (K85) sa podľa `POSTUP.md` časti 8 smie zlúčiť po jej vlastnom ručnom teste |
+| Stav K84 | Zlúčená (PR #368, `zapis.py zlucene`, 15. 12. 2026); krok 33 prešiel, čím je splnená podmienka `POSTUP.md` časti 8 na zlúčenie K85. Poradie je zlúčenie K85 → nasadenie → jej vlastný krok 34 → až po jeho úspechu sa smie zlúčiť ďalšia dávka (K86); K85 sama na svoj krok 34 pred zlúčením nečaká (ten sa dá vykonať až po nasadení) |
 
 **História tohto samostatného testu:** čakanie bolo založené v treťom kole review (časť 14), bez výsledku majiteľa. Majiteľ 15. 12. 2026 oznámil výsledok oddelene od 424/425/427: počítač 4/4, mobil 3/3, skrytí lajkujúci prešli, krok 33 celkovo **prešiel**. Zapísané do denníka (`zmena`) a do tejto karty; dôvod čakania v FRONTE zrušený. Automatické testy ani simulácie v kópiách dát sa do tejto tabuľky predtým nezapisovali ako ručný úspech; tento zápis je prvý skutočný výsledok majiteľa.
 
