@@ -251,8 +251,12 @@ export function ProfileDesktopHeader({
       <div
         className={[
           'mt-[clamp(0.75rem,1.5vw,0.75rem)] grid w-full max-w-[660px] gap-2 lg:self-stretch xl:self-auto',
+          // Pri nule lajkov LikersHeartButton vracia null a v gridu chýba 4. dieťa,
+          // takže by sa posunulo menu tlačidlo do stĺpca 2rem namiesto 2.75rem.
           isOtherUserProfile
-            ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]'
+            ? profileLikesCount > 0
+              ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]'
+              : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]'
             : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]',
         ].join(' ')}
       >

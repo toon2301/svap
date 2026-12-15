@@ -11,6 +11,9 @@ import '@testing-library/jest-dom';
 import type { ComponentProps } from 'react';
 import type { User } from '@/types';
 import { ProfileDesktopHeader } from '../ProfileDesktopHeader';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+
+jest.unmock('@/contexts/LanguageContext');
 
 jest.mock('../UserAvatar', () => ({ __esModule: true, default: () => null }));
 jest.mock('../view/WebsitesRow', () => ({ __esModule: true, default: () => null }));
@@ -65,13 +68,23 @@ function renderHeader(overrides: Partial<Props> = {}, userOverrides: Partial<Use
     onHamburgerOpen: jest.fn(),
     ...overrides,
   };
-  return { ...render(<ProfileDesktopHeader {...props} />), props };
+  return {
+    ...render(
+      <LanguageProvider>
+        <ProfileDesktopHeader {...props} />
+      </LanguageProvider>,
+    ),
+    props,
+  };
 }
 
 const bublinkaNazov = (pocet: number) => `Páči sa im to: ${pocet}`;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.clear();
+  // Slovenčina je predvolená pre túto sadu testov (ako ProfileLikersBubble.test.tsx).
+  localStorage.setItem('appLocale', 'sk');
 });
 
 describe('ProfileDesktopHeader – bublinka lajkov (vlastný profil)', () => {
@@ -127,5 +140,22 @@ describe('ProfileDesktopHeader – bublinka lajkov (cudzí profil)', () => {
     expect(await screen.findByText('Boris')).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith('/auth/dashboard/users/7/profile/likes/?page_size=20');
     expect(props.onToggleProfileLike).not.toHaveBeenCalled();
+  });
+
+  // Pri nule lajkov LikersHeartButton vracia null, takže v gride chýba 4. dieťa – CSS Grid
+  // auto-placement by inak posunul menu tlačidlo do stĺpca 2rem namiesto 2.75rem (nález z PR #369).
+  it('pri nule lajkov má grid 4 stĺpce (menu tlačidlo si drží šírku 2.75rem)', () => {
+    renderHeader({ isOtherUserProfile: true }, { profile_likes_count: 0 });
+
+    const gridKontajner = document.querySelector('[class*="grid-cols-"]');
+    expect(gridKontajner).toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]');
+    expect(gridKontajner).not.toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]');
+  });
+
+  it('pri N lajkoch má grid 5 stĺpcov (miesto na bublinku aj na menu tlačidlo)', () => {
+    renderHeader({ isOtherUserProfile: true }, { profile_likes_count: 3 });
+
+    const gridKontajner = document.querySelector('[class*="grid-cols-"]');
+    expect(gridKontajner).toHaveClass('grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]');
   });
 });
