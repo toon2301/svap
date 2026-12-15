@@ -18,10 +18,16 @@ Dodrž a dbaj na:
 - dodrž bezpečnosť: CSRF, validácia vstupov, permissions, žiadne citlivé dáta v kóde ani logoch
 - dodrž GDPR: nepridávaj zbytočné osobné údaje
 - pri nových textoch doplň preklady do všetkých jazykov aplikácie
-- nevytváraj zbytočnú komplexitu
+- nevytváraj zbytočnú komplexitu, zbytočné abstrakcie, vrstvy ani funkcionalitu pre hypotetické budúce potreby; pri rovnako bezpečných a udržiavateľných riešeniach uprednostni jednoduchšie s menším rozsahom zmien (rozšírené R122, 15. 12. 2026)
 - rešpektuj existujúcu architektúru projektu
 - rob malé, logicky oddelené zmeny, nech sa dajú jednotlivo overiť/revertnúť
 - pri práci na zadanej úlohe sa nedotýkaj kódu mimo jej priameho rozsahu, aj keby si si všimol niečo súvisiace, čo vyzerá ako chyba alebo priestor na vylepšenie — takýto nález len nahlás na konci správy, neopravuj ho potichu v tom istom kole
+- pred vytvorením nového riešenia najprv over, či v aplikácii už vhodné riešenie, funkcia, komponent alebo pomocník neexistuje; ak existuje a hodí sa na daný účel, využi ho namiesto nového (R122)
+- uprednostni štandardné možnosti jazyka a frameworku a existujúce závislosti pred pridaním novej knižnice; výnimka: overené bezpečnostné knižnice (kryptografia, autentifikácia, validácia) — tam je vyskúšaná knižnica bezpečnejšia než vlastná implementácia „štandardnými prostriedkami" (R122)
+- pri oprave odstraňuj skutočnú príčinu problému, nie iba jej prejavy (R122)
+- neopakuj už vykonané a platné analýzy, pokiaľ sa relevantný kód alebo podmienky nezmenili (R122)
+
+**Záväzné obmedzenia (R122, 15. 12. 2026):** efektivita a minimalizácia kódu nikdy nesmú ísť na úkor bezpečnosti, kvality, modularity, testovania, dokumentácie, prekladov ani existujúcej funkcionality. Tieto pravidlá neoslabujú žiadne existujúce schválené pravidlo Svaply. Bez súhlasu majiteľa nevytváraj vedomý technický dlh. Externý plugin Ponytail sa neinštaluje.
 
 Po implementácii:
 - Ak vieš niečo navrhnúť lepšie a spoľahlivejšie tak návrh vypíš
