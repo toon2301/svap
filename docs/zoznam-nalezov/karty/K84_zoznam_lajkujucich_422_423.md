@@ -2,7 +2,7 @@
 
 **Vetva:** `K84` z `main` `4febe293` (po PR #367, K83). **Agent:** pôvodná dávka Claude; pokračovanie review Codex podľa R120. **Zadanie:** majiteľ 14. 12. 2026 schválil rozsah (rozhodnutie R118): nález 262, etapa A, kroky A1 až A3; R86 (iii) otvorenie profilu vo výsledkoch vyhľadávania; R86 (iv) navrhovaná heuristika počtu; R86 (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); nález 422 zmazať nepoužívaný kód; nález 423 možnosť A, oprava s výnimkou z limitu 500 riadkov, pričom sa počet riadkov nesmie zvýšiť. Ďalej: nevytvárať nové vizuálne návrhy (platí schválený vzhľad R51 a R56), pracovať bezpečne, efektívne, čisto a dôkladne testovať podľa R103. Mimo rozsahu K84 sú krok A4 (profil), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C a nálezy 416 až 419.
 
-**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12; dve ďalšie pripomienky CodeRabbitu a ich opravy sú v časti 13. Oprava požiadavky ručného testu 422/423 podľa schválenia R121 je v časti 14. Aktuálny samostatný stav kroku 33 a opravy štvrtého review sú v časti 15. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a požadované ručné testy dávky robí majiteľ.
+**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12; dve ďalšie pripomienky CodeRabbitu a ich opravy sú v časti 13. Oprava požiadavky ručného testu 422/423 podľa schválenia R121 je v časti 14. Aktuálny samostatný stav kroku 33 a opravy štvrtého review sú v časti 15. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a požadované ručné testy dávky robí majiteľ. **Doplnok 15. 12. 2026:** PR #368 zlúčený (`zapis.py zlucene`) a krok 33 prešiel (časť 15, tabuľka aktualizovaná); nálezy 424, 425 a 427 zatiaľ čakajú na ručný test majiteľa (chýba testovacie prostredie pre 424/425, ponuka s aspoň 1 000 lajkami pre 427).
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časti 2 až 6 sú jednotlivé nálezy a kroky; časť 7 sú nové nálezy 424 až 427; časť 8 je kontrola po sebe (R103); časť 9 dopad na E2E; časť 10 pripomienky botov; časť 11 čo zostáva a čo od majiteľa potrebujem.
 
@@ -251,13 +251,13 @@ Základ je `c10d1ab0`, PR #368. Majiteľ po vysvetlení schválil opravu všetk�
 | Údaj | Stav |
 | --- | --- |
 | Časť nálezu | 262, etapa A, A1 až A3: zoznam pri ponuke/dopyte, vyhľadávanie a portfólio |
-| Ručný výsledok | **caka** – majiteľ ešte neoznámil vykonanie požadovaného rozsahu |
-| Rozsah | Základný krok 33: ponuka/dopyt, klávesnica, mobilný detail, vyhľadávanie a portfólio; počítač a skutočný iPhone, sk/en, svetlý/tmavý režim; skrytí lajkujúci sú nepovinný bod |
-| Samostatné výsledky | 424, 425 a 427 sú osobitné testy; ich úspech nepotvrdzuje tento krok |
-| Viditeľné čakanie | `fronta.py`, otvorený 262, `caka=('majiteľ', 'K84, krok 33 …')`; zobrazuje ho `zapis.py stav` aj generovaný zoznam |
-| Stav K84 | Čaká na zlúčenie a vykonanie požadovaných ručných testov; ďalšia dávka sa pred ich úspechom nezlučuje |
+| Ručný výsledok | **prešiel** (majiteľ, 15. 12. 2026) |
+| Rozsah | Základný krok 33: ponuka/dopyt, klávesnica, mobilný detail, vyhľadávanie a portfólio; počítač 4/4 a mobil 3/3 (podľa správy majiteľa), sk/en, svetlý/tmavý režim; skrytí lajkujúci (nepovinný bod) tiež prešli |
+| Samostatné výsledky | 424, 425 a 427 sú osobitné testy; zatiaľ nevykonané (chýba pripravené testovacie prostredie pre 424/425, ponuka s aspoň 1 000 lajkami pre 427); ich (ne)vykonanie nemení výsledok tohto kroku |
+| Čakanie zrušené | `fronta.py`, nález 262: dôvod čakania na krok 33 zrušený (`zapis.py fronta volne 262`, 15. 12. 2026); nález 262 ostáva otvorený pre A4, A5 a etapy B a C |
+| Stav K84 | Zlúčená (PR #368, `zapis.py zlucene`, 15. 12. 2026); krok 33 prešiel, takže ďalšia dávka (K85) sa podľa `POSTUP.md` časti 8 smie zlúčiť po jej vlastnom ručnom teste |
 
-**História tohto samostatného testu:** čakanie bolo založené v tomto kole review, bez výsledku majiteľa. Automatické testy ani simulácie v kópiách dát sa do tejto tabuľky nezapisujú ako ručný úspech. Žiadny ručný výsledok sa týmto kolom nezapísal.
+**História tohto samostatného testu:** čakanie bolo založené v treťom kole review (časť 14), bez výsledku majiteľa. Majiteľ 15. 12. 2026 oznámil výsledok oddelene od 424/425/427: počítač 4/4, mobil 3/3, skrytí lajkujúci prešli, krok 33 celkovo **prešiel**. Zapísané do denníka (`zmena`) a do tejto karty; dôvod čakania v FRONTE zrušený. Automatické testy ani simulácie v kópiách dát sa do tejto tabuľky predtým nezapisovali ako ručný úspech; tento zápis je prvý skutočný výsledok majiteľa.
 
 ### Ako sa zapíše skutočný výsledok majiteľa
 
