@@ -66,4 +66,26 @@ NEW_ITEMS_ZAZNAMY = [
               'skrátiť preklady „obľúbené“; C) nechať, ak majiteľ také šírky okna nepovažuje za reálne. Odporúčanie: najprv ručný '
               'test kroku 35 (okno so šírkou riadku 480 až 660 px), potom rozhodnúť. Zatiaľ sa neopravuje. Odhad: nízky dopad · S.',
          dec=None, src='vlastná kontrola nálezu 429 po K86 (15. 12. 2026): meranie v Chromiu, 144 prípadov'),
+    dict(n=431, bucket=P, imp=N, eff=ES, pkg='Vzhľad Nástenky',
+         kratko='fotoprehliadač (mobil), rozbalený popis: posuvník je mimo tmavého pozadia (viditeľný až pri scrolle) a pravý dolný roh '
+                'ostáva hranatý, kým sa nescrolluje na koniec',
+         what='Zistil majiteľ pri ručnom teste kroku 35 (K86, 15. 12. 2026) v rozbalenom popise príspevku vo fotoprehliadači na '
+              'mobile (`FeedPostCaption.tsx`, `tone=\'onPhoto\'` a `expanded=true`): (1) posuvník rozbaleného textu sa zobrazí len '
+              'počas scrollovania a je mimo tmavého pozadia popisu, na jeho pravom okraji by mal byť viditeľný už pred scrollovaním, '
+              'aby používateľ vedel, že text pokračuje; (2) pravý dolný roh tmavého pozadia ostáva hranatý, kým používateľ '
+              'nescrolluje úplne na koniec, hoci ostatné rohy sú zaoblené. Čítaním kódu zistené: tmavé pozadie so zaoblením na '
+              'všetkých štyroch rohoch (`-mx-2 rounded-xl bg-black/60 px-2 py-1.5 backdrop-blur-sm`) je na koreňovom `<div>` vo '
+              '`FeedPostCaption.tsx` (okolo riadku 270) bez `overflow-hidden`; samotné scrollovanie/orezávanie textu je na vnútornom '
+              '`<p>` (riadky 258 – 263 a 274 – 290), teda na inom prvku než je pozadie. Posuvník (trieda `subtle-scrollbar`, '
+              '`globals.css` riadky 597 – 630) patrí vonkajšiemu kontajneru vo `FeedPhotoViewerChrome.tsx` (`role="region"`, '
+              '`data-testid="feed-photo-viewer-content"`, okolo riadkov 244 – 262: `-mx-2 min-h-0 max-h-[40vh] overflow-y-auto '
+              'overscroll-y-contain px-2 subtle-scrollbar`) – teda na treťom prvku, odlišnom od pozadia aj od scrollovaného textu. '
+              'Tento vonkajší kontajner nemá vlastné pozadie ani zaoblenie.',
+         note='PRAVDEPODOBNÉ (príčina je z čítania kódu, nie z merania v prehliadači): posuvník patrí inému prvku než tmavé pozadie, '
+              'preto vizuálne nesedí dovnútra; pozadie nemá `overflow-hidden`, čo môže súvisieť s hranatým rohom, ale presný '
+              'mechanizmus (prečo práve pravý dolný roh a prečo závisí od polohy scrollu) by sa mal overiť vizuálne v prehliadači až '
+              'pri oprave. Len kozmetická CSS chyba bez dopadu na funkčnosť, prístupnosť ani preklady. Súvisí s nálezom 262 (krok A5 '
+              'fotoprehliadača) a je príkladom typu problému, ktorý majú pokrývať nové pravidlá vizuálnej konzistentnosti (R126, '
+              'zaoblenie a konzistencia pri scrolle/zmene stavu). Zatiaľ sa neopravuje (pokyn majiteľa). Odhad: nízky dopad · S.',
+         dec=None, src='majiteľ, ručný test K86, krok 35, 15. 12. 2026'),
 ]
