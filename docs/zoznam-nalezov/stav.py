@@ -203,7 +203,7 @@ ZMENY = [
       'ESLint, tri kontroly prekladov a `next build` prešli; zámerné zásahy do kódu: 429 12 z 13 zachytených (jeden kontrolný '
       'zámerne nie), A5 20 z 20 zachytených (jeden ekvivalentný zásah, nie regresia, test správne nezachytí); kontrola v '
       'Chromiu: 144 meraní pri 429 (bublinka rovnaká ako hamburger vo všetkých 72 meraniach novej verzie) a 96 pri A5 (0 '
-      'odchýlok); skutočný iPhone ani počítač majiteľa neoverené. (4) NOVÝ NÁLEZ 430 (PO, nízky dopad): texty tlačidiel '
+      'odchýlok); skutočný iPhone ani počítač majiteľa neoverené. (4) NOVÝ NÁLEZ 430 (PRED, nízky dopad): texty tlačidiel '
       'obľúbených a „Palec hore“ v riadku cudzieho profilu na počítači sa pri užšom riadku a v dlhých jazykoch orezávajú '
       '(maďarčina aj pri 660 px); zmena 429 to zhoršila o 2 px na stranu (meranie agenta, nie ručný test). (5) PRE MAJITEĽA: '
       'manuálny krok 35 v `sablony/dymovy_test.md` (fotka na iPhone, cudzí profil na počítači, sk aj en, svetlý aj tmavý '
