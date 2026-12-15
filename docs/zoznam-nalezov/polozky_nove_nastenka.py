@@ -324,7 +324,20 @@ NEW_ITEMS_NASTENKA = [
               'kódu, E2E sa nespúšťalo), takže test musí okno po tom ťuknutí zavrieť (Escape); komentár „non-interactive“ v '
               '`expectWatchLikeSummary` už neplatí (riadok je teraz tlačidlo); štruktúra, ktorú `expectWatchLikeSummary` kontroluje '
               '(jedno srdiečko, číslo v poslednom `span`, žiadny potomok tlačidlo ani odkaz, žiadne tlačidlo s názvom „Páči sa mi '
-              'to“), ostala splnená.',
+              'to“), ostala splnená. Doplnok 15. 12. 2026 (po zlúčení K84, PR #368): krok 33 (A1 až A3) prešiel ručným testom '
+              'majiteľa (počítač 4/4, mobil 3/3, skrytí lajkujúci; čakanie v FRONTE zrušené). Rozhodnutie R119 zodpovedané: (i) '
+              'mobilný profil dostane jednorazovú výnimku z pravidla 500 riadkov (asi 26 riadkov v `ProfileMobileView.tsx`, '
+              'chránenú testami; výnimka platí len pre tento zásah a nie je precedens pre ďalšie rozširovanie súboru); (ii) cudzí '
+              'profil DOSTANE bublinku so zoznamom lajkujúcich na počítači aj mobile (zmena oproti pôvodnému R51, ktoré bublinku '
+              'pri cudzom profile vylučovalo; R51 doplnené). Krok A4 (počítač, mobil, cudzí profil) a nález 428 (nezalomenie '
+              'dlhého názvu v detaile portfólia, zistené ručným testom po K84) idú do dávky K85. Krok A5 (fotka na celú '
+              'obrazovku, treba iPhone) presunutý do K86. Etapy B a C (príspevok, komentáre) do K85 nejdú: majiteľ chce pred '
+              'nimi samostatne prebrať celkovú zmenu zobrazovania na Nástenke, nielen zoznamy lajkujúcich; doterajšie schválené '
+              'návrhy vzhľadu Nástenky sa preto zatiaľ nepovažujú za definitívne pre ďalšiu implementáciu etáp B a C. Doplnok '
+              '15. 12. 2026 (K85, agent): KROK A4 HOTOVÝ vo vetve K85 (zatiaľ nezlúčenej) — vlastný aj cudzí profil, počítač aj '
+              'mobil; podrobnosti (súbory, commity, testy, vlastná kontrola v prehliadači) sú v `karty/K85_profil_a_nazov_'
+              'portfolia_428.md`, časti 7 až 9. Nález ostáva OTVORENÝ: čaká ručný test na skutočnom zariadení a zlúčenie vetvy; '
+              'A5 (fotka na celú obrazovku) a etapy B a C sú stále mimo rozsahu.',
          dec='ROZHODNUTIE R20', src=ZDROJ),
     dict(n=264, bucket=A, imp=N, eff=EM, pkg='Navigácia – drobnosti',
          kratko='audit nedostupného obsahu: žiadosti pri zmazaní ponuky a štyri tiché miesta (správy, portfólio, upozornenia)',

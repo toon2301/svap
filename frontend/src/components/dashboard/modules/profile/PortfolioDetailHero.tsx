@@ -53,7 +53,7 @@ export function PortfolioDetailHero({
       )}
 
       <div className="order-3 flex min-w-0 items-start justify-between gap-3 lg:col-span-2 lg:row-start-1 lg:max-w-5xl">
-        <h1 className="min-w-0 text-xl font-semibold leading-tight text-gray-950 dark:text-white sm:text-2xl lg:text-xl">
+        <h1 className="min-w-0 break-words text-xl font-semibold leading-tight text-gray-950 dark:text-white sm:text-2xl lg:text-xl">
           {item.title}
         </h1>
         {onToggleLike && (

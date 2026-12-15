@@ -172,7 +172,11 @@ DECISIONS_DALSIE = [
                   'bublinke, čiary po stranách ostávajú (`pc-profil.png`); ponuka a dopyt (zadná strana karty): bublinka okolo srdiečka a '
                   'čísla bez zväčšovania a posúvania, aj pri nule (`pc-ponuka.png`); rovnakú kartu ponuky používa profil, vyhľadávanie, '
                   'Sledovania aj Žiadosti, takže bublinka bude vo všetkých. KOMENTÁRE a odpovede: pozri R52; text pri skrytých lajkujúcich: '
-                  'pozri R56.',
+                  'pozri R56. Doplnok 15. 12. 2026 (R119, bod ii): cudzí profil DOSTANE bublinku so zoznamom lajkujúcich rovnako ako '
+                  'vlastný profil, na počítači aj mobile; pôvodný bod vyššie („tlačidlo lajku, to ostáva na cudzom profile bezo '
+                  'zmeny“, `mobil-profil.png`) sa touto odpoveďou RUŠÍ pre profil. Portfólio sa nemení (už dnes „vlastný aj cudzí '
+                  'profil rovnako“). Zachovať pravidlá súkromia a bezpečnosti (viditeľnosť podľa R20, filtrovanie blokovaných a '
+                  'súkromných účtov); miesto zobrazenia a podrobnosti určí karta K85.',
          datum='17. 11. 2026'),
     dict(id='R52', tema='Vzhľad komentárov a odpovedí vrátane bubliny pri lajkoch (nález 261, skupina 7), mobil aj počítač',
          otazka='Pôvodné priania majiteľa (nález 261, skupina 7): plochý vzhľad komentárov bez sivých bublín, vnorené a prepojené '

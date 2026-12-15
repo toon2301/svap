@@ -6,7 +6,7 @@ Rovnaký tvar ako `hotove_k59.py`: `dict(n=…, vetva='K64', pr='#345', zlucene=
 """
 
 DONE_SINCE_ZAZNAMY = [
-    dict(n=422, vetva='K84', pr='#368', zlucene=False,
+    dict(n=422, vetva='K84', pr='#368', zlucene=True,
          text='HOTOVÉ (K84, PR #368; commit `68a01b7e`). Zmazané (súhlas majiteľa 14. 12. 2026, R118): '
               '`frontend/src/hooks/useErrorHandler.ts` (94 r., hook `useErrorHandler`) aj jeho test '
               '`frontend/src/hooks/__tests__/useErrorHandler.test.ts` (168 r.); odstránený aj preexport v `hooks/index.ts` a riadok '
@@ -17,8 +17,9 @@ DONE_SINCE_ZAZNAMY = [
               'zmazal nález 420); v pokračovaní K84 bol odstránený v náleze 426 podľa R120. Podrobnosti sú v karte K84, časť 2. Dopad '
               'na E2E: žiadny. KONTROLA POŽIADAVKY RUČNÉHO TESTU (14. 12. 2026, R121, PR #368): majiteľ schválil nepožadovať ručný '
               'test, pretože ide o zmazanie nepoužívaného kódu bez zmeny správania. Pole rucny_test sa vynecháva; nevykonaný test sa '
-              'nezapisuje ako prešiel. Pôvodné automatické overenie zostáva v tomto zázname.'),
-    dict(n=423, vetva='K84', pr='#368', zlucene=False,
+              'nezapisuje ako prešiel. Pôvodné automatické overenie zostáva v tomto zázname.'
+              ' ZLÚČENÉ (PR #368).'),
+    dict(n=423, vetva='K84', pr='#368', zlucene=True,
          text='HOTOVÉ (K84, PR #368; commit `0e666cb6`). `DraftConversationDetail.tsx`: pri otvorení znamená potvrdenú nedostupnosť '
               'stav 404 alebo kód `recipient_unavailable` bez ohľadu na HTTP stav (teda aj pri 403); trvalá veta aj oznámenie vtedy '
               'ukážu „Používateľovi momentálne nie je možné napísať.“ (oznámenie zjednotené v pokračovaní 424, R120). Pri ostatných '
@@ -37,38 +38,58 @@ DONE_SINCE_ZAZNAMY = [
               '#368): majiteľ schválil vykonané automatické overenie konkrétnej CSRF vetvy ako postačujúce (testy so skutočným '
               'LanguageProvider v sk/en a kontrola v Chromiu so syntetickou sieťou, karta K84 časti 3 a 12). Bežné ovládanie '
               'aplikácie túto chybu spoľahlivo nevyvolá. Pole rucny_test sa vynecháva; ručný test sa nevykonal a neoznačuje sa ako '
-              'prešiel. Rozhodnutie sa netýka nálezov 424/425/427 ani kontroly na skutočnom iPhone.'),
-    dict(n=424, vetva='K84', pr='#368', zlucene=False, rucny_test='caka',
-         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit 124b9cd3, schválenie R120). Pri potvrdenej nedostupnosti pri otvorení '
+              'prešiel. Rozhodnutie sa netýka nálezov 424/425/427 ani kontroly na skutočnom iPhone.'
+              ' ZLÚČENÉ (PR #368).'),
+    dict(n=424, vetva='K84', pr='#368', zlucene=True, rucny_test='caka',
+         text='HOTOVÉ (K84, PR #368; commit 124b9cd3, schválenie R120). Pri potvrdenej nedostupnosti pri otvorení '
               'dá nový malý pomocník conversationOpenError.ts oznámeniu rovnakú neutrálnu vetu ako stránke. Ostatné serverové texty a '
               'kódy ostávajú. Dlhý DraftConversationDetail.tsx má iba prepojenie podľa cielenej výnimky R120. OVERENIE: 404 s reálnym '
               'tvarom obálky a recipient_unavailable v sk aj en cez skutočný LanguageProvider; zrušenie opravy zhodilo 2 testy. '
               'Chromium v dvoch šírkach a jazykoch, celý Jest 15 099 testov, typy, lint a build prešli. Ručný test majiteľa po '
-              'nasadení ešte neprebehol. Podrobnosti: karta K84 časť 12. Dopad na E2E: bez novej zmeny protokolu alebo akcií.'),
-    dict(n=425, vetva='K84', pr='#368', zlucene=False, rucny_test='caka',
-         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit a89a7ef2, schválenie R120). Pred opravou zmapovaných 11 volajúcich a '
+              'nasadení ešte neprebehol. Podrobnosti: karta K84 časť 12. Dopad na E2E: bez novej zmeny protokolu alebo akcií.'
+              ' ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba pripravené testovacie prostredie; pole '
+              'rucny_test ostáva caka.'),
+    dict(n=425, vetva='K84', pr='#368', zlucene=True, rucny_test='caka',
+         text='HOTOVÉ (K84, PR #368; commit a89a7ef2, schválenie R120). Pred opravou zmapovaných 11 volajúcich a '
               'ich endpointy vrátane skutočnej 403 pre neautora pri mazaní správy. Nový malý messagingCsrfError.ts rozpozná konkrétny '
               'text alebo HTML ochrany CSRF bez zmeny backendu a obnovy tokenu. Iba tento prípad dostane záložný text aktuálnej '
               'akcie; prázdna alebo neznáma 403, stabilné kódy, žiadosti o správu, validácie, 404 a 429 zachovajú význam. V '
               'messagingApi.ts len minimálne prepojenie podľa výnimky R120. OVERENIE: 28 regresných testov, existujúce katalógy 6 '
               'jazykov a testy obnovy CSRF; vypnutie rozpoznania zhodilo 17 testov. Celý Jest 15 099 testov, typy, lint a build '
               'prešli; Chromium sk/en, počítač/mobil, so syntetickou sieťou. Nie produkčný beh ani iPhone. Ručný test majiteľa ešte '
-              'neprebehol. Karta K84 časť 12. Dopad na E2E: nezmenený protokol a obmedzenia.'),
-    dict(n=426, vetva='K84', pr='#368', zlucene=False,
-         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit a6ef29f6, súhlas R120). Opätovné hľadanie názvov a ciest vrátane '
+              'neprebehol. Karta K84 časť 12. Dopad na E2E: nezmenený protokol a obmedzenia.'
+              ' ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba pripravené testovacie prostredie; pole '
+              'rucny_test ostáva caka.'),
+    dict(n=426, vetva='K84', pr='#368', zlucene=True,
+         text='HOTOVÉ (K84, PR #368; commit a6ef29f6, súhlas R120). Opätovné hľadanie názvov a ciest vrátane '
               'dynamických importov cez frontend/src a frontend/e2e našlo iba vlastné definície. Zmazané PortfolioFeaturedCard.tsx a '
               'PortfolioGrid.tsx; odstránený zastaraný riadok !src/hooks/useApi.ts z jest.config.js. Používaný PortfolioCard a '
               'ostatné hooky sa nemažú. OVERENIE: celý Jest 15 099 testov, tsc, lint a produkčný next build prešli. Správanie sa '
-              'nemení, ručný test sa nevyžaduje. Karta K84 časť 12. Dopad na E2E: žiadny.'),
-    dict(n=427, vetva='K84', pr='#368', zlucene=False, rucny_test='caka',
-         text='HOTOVÉ (K84, PR #368, čaká na zlúčenie; commit 9151e97d, schválenie R120). OfferCardBack odovzdáva do numberLocale '
+              'nemení, ručný test sa nevyžaduje. Karta K84 časť 12. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #368).'),
+    dict(n=427, vetva='K84', pr='#368', zlucene=True, rucny_test='caka',
+         text='HOTOVÉ (K84, PR #368; commit 9151e97d, schválenie R120). OfferCardBack odovzdáva do numberLocale '
               'skutočný jazyk rozhrania ako mobil. Existujúci jazykový mock Sledovaných dopĺňa chýbajúce locale a očakáva konkrétny '
               'formát daného jazyka. E2E pomocník v commite 5017d51a kontroluje presnú lokalizovanú hodnotu, nie voľnejší regulárny '
               'výraz. OVERENIE: test so skutočným LanguageProvider v sk/en a počet 1234; Chromium v dvoch šírkach a jazykoch. Pevný '
               'sk-SK zámerne zhodí anglický test. Celý Jest 15 099 testov, typy, lint a build prešli. E2E objavenie 36 variantov a '
               'typová kontrola prešli; produkčný Railway a WebKit beh sa nevykonal (poverenia a knižnice nedostupné), iPhone ani '
               'ručný test majiteľa nie sú overené. Karta K84 časť 12. Dopad na E2E: expectWatchLikeSummary overuje presný formát; '
-              'flipWatchCardBothWays zatvorí otvorený zoznam pred otočením karty.'),
+              'flipWatchCardBothWays zatvorí otvorený zoznam pred otočením karty.'
+              ' ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba ponuka s aspoň 1 000 lajkami; pole '
+              'rucny_test ostáva caka.'),
+    dict(n=428, vetva='K85', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K85; commit `4e7ecea4`). V PortfolioDetailHero.tsx pridaná trieda `break-words` na `<h1>` s názvom položky '
+              'portfólia v otvorenom detaile: dlhý názov bez medzier sa teraz zalomí namiesto pretečenia, tlačidlo lajku ostáva na '
+              'svojom mieste. Správanie názvov na kartách portfólia (zoznam) sa nemenilo. OVERENIE: nový test '
+              '`PortfolioDetailHero.zalomenieNazvu.test.tsx` (trieda aj zachovanie pôvodného textu); zámerné odstránenie triedy test '
+              'zachytil, súbor po behu vrátený a porovnaný so zálohou. Vlastná kontrola v Chromiu (dlhý názov bez medzier aj krátky '
+              'názov, svetlý aj tmavý režim, počítač aj mobil): zalomenie funguje, žiadne vodorovné pretečenie, poloha tlačidla lajku '
+              'nezmenená. Celý frontend (861 súborov, 15 130 testov), `tsc --noEmit`, ESLint a `next build` prešli. Podrobnosti v '
+              'karte `karty/K85_profil_a_nazov_portfolia_428.md`, časti 3 (nález), 7 (oprava), 8 (vlastná kontrola) a 9 (kontrola po '
+              'sebe). Dopad na E2E: žiadny (časť 10). KONTROLA POŽIADAVKY RUČNÉHO TESTU: R103 vyžaduje aj kontrolu na skutočnom '
+              'zariadení, ktorú táto relácia nemôže vykonať sama (mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone); '
+              'pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

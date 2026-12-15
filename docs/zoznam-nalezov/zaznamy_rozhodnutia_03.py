@@ -15,7 +15,13 @@ DECISIONS_ZAZNAMY = [
          odporucanie='(i) Výnimka na asi 26 riadkov (menší zásah než delenie, zmenu chráni test); ak ju majiteľ nechce, krok A4 najprv bez '
                     'mobilného profilu. (ii) Ponechať bez bubliny na cudzom profile, ako hovorí R51.',
          kedy='Pred krokom A4 nálezu 262 (profil na počítači a na mobile). Majiteľ 14. 12. 2026 (R118): „R86 (i) a (ii): rozhodneme '
-              'až pri A4“, preto do K84 nepatrí; je to pôvodná časť rozhodnutia R86 so zachovaným textom.'),
+              'až pri A4“, preto do K84 nepatrí; je to pôvodná časť rozhodnutia R86 so zachovaným textom.',
+         odpoved='Majiteľ 15. 12. 2026: (i) mobilný profil: schvaľuje jednorazovú výnimku z pravidla 500 riadkov (asi 26 riadkov v '
+                'ProfileMobileView.tsx), chránenú dôkladnými testami; výnimka platí výhradne pre tento konkrétny zásah a nesmie '
+                'vytvoriť precedens pre ďalšie rozširovanie súboru. (ii) cudzí profil: opačne než odporúčanie agenta - chce pridať '
+                'bublinku so zoznamom lajkujúcich aj na cudzí profil, na počítači aj mobile; zachovať všetky pravidlá súkromia a '
+                'bezpečnosti. Touto odpoveďou sa dopĺňa rozhodnutie R51 (bod o cudzom profile).',
+         datum='15. 12. 2026'),
     dict(id='R120', tema='K84: dokončenie review a nálezov 424 až 427, cielená výnimka 500 riadkov',
          otazka='Dokončiť v existujúcej K84 review pripomienky aj nové nálezy 424 až 427 podľa bezpečného plánu. Pre 424 a 425 povoliť '
                 'minimálne prepojenie nových pomocníkov v DraftConversationDetail.tsx (540 riadkov) a messagingApi.ts (539 riadkov), '
@@ -42,4 +48,22 @@ DECISIONS_ZAZNAMY = [
                 'vetvu. Schválil tým nepožadovať ručný test 422 a prijať vykonané automatické overenie 423 ako postačujúce; odstráni sa '
                 'požiadavka ručného testu, nevykonaný test sa neoznačí ako úspešný. Pokračuje Codex na K84.',
          datum='14. 12. 2026'),
+    dict(id='R122', tema='Nové pracovné pravidlá efektivity a opakovaného použitia kódu',
+         otazka='Agent navrhol 7 nových trvalých pracovných pravidiel (overiť existujúce riešenie pred novým; maximálne využívať '
+                'existujúci kód, komponenty a pomocníky; uprednostniť štandardné možnosti jazyka a frameworku pred novými knižnicami; '
+                'odstraňovať skutočnú príčinu problému, nie prejavy; nevytvárať zbytočné abstrakcie a funkcionalitu pre hypotetické '
+                'budúce potreby; pri rovnako bezpečných a udržiavateľných riešeniach uprednostniť jednoduchšie s menším rozsahom zmien; '
+                'neopakovať už vykonané a platné analýzy) a záväzné obmedzenia (efektivita a minimalizácia kódu nesmú ísť na úkor '
+                'bezpečnosti, kvality, modularity, testovania, dokumentácie, prekladov ani existujúcej funkcionality; žiadny vedomý '
+                'technický dlh bez súhlasu majiteľa; preveriť existujúce pravidlá a odstrániť duplicity/rozpory; neinštalovať externý '
+                'plugin Ponytail). Agent navrhol pri zápise zlúčiť pravidlá 5 a 6 s existujúcou vetou svaply.mdc o zbytočnej komplexite '
+                'a doplniť pravidlo 3 o výnimku pre overené bezpečnostné knižnice (kryptografia, auth, validácia).',
+         odporucanie='Schváliť všetkých 7 pravidiel vrátane oboch úprav agenta a zapísať do .cursor/rules/svaply.mdc (platí pre oboch '
+                    'agentov cez odkaz v AGENTS.md).',
+         kedy='Platí od tejto odpovede pre všetky ďalšie dávky oboch agentov (prvá dávka: K85).',
+         odpoved='Majiteľ 15. 12. 2026: schvaľuje všetkých sedem pravidiel vrátane navrhovaných úprav agenta (pravidlá 5 a 6 začleniť do '
+                'existujúceho pravidla o zbytočnej komplexite; pravidlo 3 doplniť o ochranu používania overených bezpečnostných '
+                'knižníc). Pravidlá zapracovať do .cursor/rules/svaply.mdc. Zachovať všetky záväzné obmedzenia z pôvodného návrhu. '
+                'Externý plugin Ponytail sa neinštaluje.',
+         datum='15. 12. 2026'),
 ]
