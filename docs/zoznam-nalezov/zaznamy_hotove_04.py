@@ -78,7 +78,7 @@ DONE_SINCE_ZAZNAMY = [
               'flipWatchCardBothWays zatvorí otvorený zoznam pred otočením karty.'
               ' ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba ponuka s aspoň 1 000 lajkami; pole '
               'rucny_test ostáva caka.'),
-    dict(n=428, vetva='K85', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=428, vetva='K85', pr='#369', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K85; commit `4e7ecea4`). V PortfolioDetailHero.tsx pridaná trieda `break-words` na `<h1>` s názvom položky '
               'portfólia v otvorenom detaile: dlhý názov bez medzier sa teraz zalomí namiesto pretečenia, tlačidlo lajku ostáva na '
               'svojom mieste. Správanie názvov na kartách portfólia (zoznam) sa nemenilo. OVERENIE: nový test '
@@ -89,7 +89,9 @@ DONE_SINCE_ZAZNAMY = [
               'karte `karty/K85_profil_a_nazov_portfolia_428.md`, časti 3 (nález), 7 (oprava), 8 (vlastná kontrola) a 9 (kontrola po '
               'sebe). Dopad na E2E: žiadny (časť 10). KONTROLA POŽIADAVKY RUČNÉHO TESTU: R103 vyžaduje aj kontrolu na skutočnom '
               'zariadení, ktorú táto relácia nemôže vykonať sama (mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone); '
-              'pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu.'),
+              'pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu.'
+              ' ZLÚČENÉ (PR #369, 15. 12. 2026 o 14:12 UTC, merge `08181e27`).'
+              ' RUČNÝ TEST MAJITEĽA (15. 12. 2026): prešiel. Ručný test majiteľa po nasadení K85: dlhý názov položky portfólia sa v otvorenom detaile zalomí namiesto pretečenia a tlačidlo lajku ostáva na svojom mieste. Prešlo na počítači aj na mobile, slovensky aj anglicky, vo svetlom aj tmavom režime (zariadenie mobilu majiteľ neuviedol).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

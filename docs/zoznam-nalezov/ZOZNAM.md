@@ -8,7 +8,7 @@ Posledná aktualizácia: **15. 12. 2026**. Stav kódu: `main` `c91bb2df` (po PR 
 
 ## V skratke
 
-- Nálezy 1–428: hotové 218 (z toho 1 čaká na zlúčenie, 3 čaká na ručný test), zatvorené 14, informačné 20; otvorené: **HNEĎ 0**, **PRED NASADENÍM 42**, **PO NASADENÍ 134**.
+- Nálezy 1–428: hotové 218 (z toho 3 čaká na ručný test), zatvorené 14, informačné 20; otvorené: **HNEĎ 0**, **PRED NASADENÍM 42**, **PO NASADENÍ 134**.
 - Z pôvodných 101 otvorených položiek je dnes otvorených 86 (7 pred nasadením, 79 po nasadení, 0 hneď). Pri vzniku dokumentu (26. 10. 2026) nebola žiadna z nich kritická.
 - **Hneď** (časť 3): nič nie je otvorené.
 - **Pred nasadením** (časť 4): 42 nálezov, 18 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
@@ -55,8 +55,7 @@ Očíslované nálezy 1–428:
 
 | Skupina | Počet | Poznámka |
 | --- | --- | --- |
-| Hotové (zlúčené do `main`) | 214 | tabuľka v časti 7 |
-| Opravené, čaká na zlúčenie | 1 | tabuľka v časti 7 |
+| Hotové (zlúčené do `main`) | 215 | tabuľka v časti 7 |
 | Zlúčené, čaká na ručný test (alebo ručný test neprešiel) | 3 | tabuľka v časti 7 |
 | Zatvorené rozhodnutím | 14 | časť 8 |
 | Informačné bez akcie | 20 | časť 8 |
@@ -737,7 +736,7 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | #366 | K82 | 417, 421, 385 |
 | #367 | K83 | 418, 419, 416, 420 |
 | #368 | K84 | 422, 423, 424, 425, 426, 427 |
-| PR čaká | K85 | 428 |
+| #369 | K85 | 428 |
 | #257 | K19 | 321 (etapy 1 a 2: server) |
 | #258 | K20 | 321 (etapa 3a: rozhranie kategórií a hlavný vypínač), 319 (kód; čaká na ručný test) |
 | #266 | K23 | 321 (etapa 3b: výzva na povolenie push pre Správy) |
@@ -989,7 +988,7 @@ Všetky hotové položky:
 | 425 | ČAKÁ NA RUČNÝ TEST. HOTOVÉ (K84, PR #368; commit a89a7ef2, schválenie R120). Pred opravou zmapovaných 11 volajúcich a ich endpointy vrátane skutočnej 403 pre neautora pri mazaní správy. Nový malý messagingCsrfError.ts rozpozná konkrétny text alebo HTML ochrany CSRF bez zmeny backendu a obnovy tokenu. Iba tento prípad dostane záložný text aktuálnej akcie; prázdna alebo neznáma 403, stabilné kódy, žiadosti o správu, validácie, 404 a 429 zachovajú význam. V messagingApi.ts len minimálne prepojenie podľa výnimky R120. OVERENIE: 28 regresných testov, existujúce katalógy 6 jazykov a testy obnovy CSRF; vypnutie rozpoznania zhodilo 17 testov. Celý Jest 15 099 testov, typy, lint a build prešli; Chromium sk/en, počítač/mobil, so syntetickou sieťou. Nie produkčný beh ani iPhone. Ručný test majiteľa ešte neprebehol. Karta K84 časť 12. Dopad na E2E: nezmenený protokol a obmedzenia. ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba pripravené testovacie prostredie; pole rucny_test ostáva caka. |
 | 426 | HOTOVÉ (K84, PR #368; commit a6ef29f6, súhlas R120). Opätovné hľadanie názvov a ciest vrátane dynamických importov cez frontend/src a frontend/e2e našlo iba vlastné definície. Zmazané PortfolioFeaturedCard.tsx a PortfolioGrid.tsx; odstránený zastaraný riadok !src/hooks/useApi.ts z jest.config.js. Používaný PortfolioCard a ostatné hooky sa nemažú. OVERENIE: celý Jest 15 099 testov, tsc, lint a produkčný next build prešli. Správanie sa nemení, ručný test sa nevyžaduje. Karta K84 časť 12. Dopad na E2E: žiadny. ZLÚČENÉ (PR #368). |
 | 427 | ČAKÁ NA RUČNÝ TEST. HOTOVÉ (K84, PR #368; commit 9151e97d, schválenie R120). OfferCardBack odovzdáva do numberLocale skutočný jazyk rozhrania ako mobil. Existujúci jazykový mock Sledovaných dopĺňa chýbajúce locale a očakáva konkrétny formát daného jazyka. E2E pomocník v commite 5017d51a kontroluje presnú lokalizovanú hodnotu, nie voľnejší regulárny výraz. OVERENIE: test so skutočným LanguageProvider v sk/en a počet 1234; Chromium v dvoch šírkach a jazykoch. Pevný sk-SK zámerne zhodí anglický test. Celý Jest 15 099 testov, typy, lint a build prešli. E2E objavenie 36 variantov a typová kontrola prešli; produkčný Railway a WebKit beh sa nevykonal (poverenia a knižnice nedostupné), iPhone ani ručný test majiteľa nie sú overené. Karta K84 časť 12. Dopad na E2E: expectWatchLikeSummary overuje presný formát; flipWatchCardBothWays zatvorí otvorený zoznam pred otočením karty. ZLÚČENÉ (PR #368). RUČNÝ TEST (15. 12. 2026): zatiaľ nevykonaný, chýba ponuka s aspoň 1 000 lajkami; pole rucny_test ostáva caka. |
-| 428 | HOTOVÉ (K85; commit `4e7ecea4`). V PortfolioDetailHero.tsx pridaná trieda `break-words` na `<h1>` s názvom položky portfólia v otvorenom detaile: dlhý názov bez medzier sa teraz zalomí namiesto pretečenia, tlačidlo lajku ostáva na svojom mieste. Správanie názvov na kartách portfólia (zoznam) sa nemenilo. OVERENIE: nový test `PortfolioDetailHero.zalomenieNazvu.test.tsx` (trieda aj zachovanie pôvodného textu); zámerné odstránenie triedy test zachytil, súbor po behu vrátený a porovnaný so zálohou. Vlastná kontrola v Chromiu (dlhý názov bez medzier aj krátky názov, svetlý aj tmavý režim, počítač aj mobil): zalomenie funguje, žiadne vodorovné pretečenie, poloha tlačidla lajku nezmenená. Celý frontend (861 súborov, 15 130 testov), `tsc --noEmit`, ESLint a `next build` prešli. Podrobnosti v karte `karty/K85_profil_a_nazov_portfolia_428.md`, časti 3 (nález), 7 (oprava), 8 (vlastná kontrola) a 9 (kontrola po sebe). Dopad na E2E: žiadny (časť 10). KONTROLA POŽIADAVKY RUČNÉHO TESTU: R103 vyžaduje aj kontrolu na skutočnom zariadení, ktorú táto relácia nemôže vykonať sama (mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone); pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu. |
+| 428 | HOTOVÉ (K85; commit `4e7ecea4`). V PortfolioDetailHero.tsx pridaná trieda `break-words` na `<h1>` s názvom položky portfólia v otvorenom detaile: dlhý názov bez medzier sa teraz zalomí namiesto pretečenia, tlačidlo lajku ostáva na svojom mieste. Správanie názvov na kartách portfólia (zoznam) sa nemenilo. OVERENIE: nový test `PortfolioDetailHero.zalomenieNazvu.test.tsx` (trieda aj zachovanie pôvodného textu); zámerné odstránenie triedy test zachytil, súbor po behu vrátený a porovnaný so zálohou. Vlastná kontrola v Chromiu (dlhý názov bez medzier aj krátky názov, svetlý aj tmavý režim, počítač aj mobil): zalomenie funguje, žiadne vodorovné pretečenie, poloha tlačidla lajku nezmenená. Celý frontend (861 súborov, 15 130 testov), `tsc --noEmit`, ESLint a `next build` prešli. Podrobnosti v karte `karty/K85_profil_a_nazov_portfolia_428.md`, časti 3 (nález), 7 (oprava), 8 (vlastná kontrola) a 9 (kontrola po sebe). Dopad na E2E: žiadny (časť 10). KONTROLA POŽIADAVKY RUČNÉHO TESTU: R103 vyžaduje aj kontrolu na skutočnom zariadení, ktorú táto relácia nemôže vykonať sama (mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone); pole `rucny_test` preto ostáva `caka` až do ručného testu majiteľa/Codexu. ZLÚČENÉ (PR #369, 15. 12. 2026 o 14:12 UTC, merge `08181e27`). RUČNÝ TEST MAJITEĽA (15. 12. 2026): prešiel. Ručný test majiteľa po nasadení K85: dlhý názov položky portfólia sa v otvorenom detaile zalomí namiesto pretečenia a tlačidlo lajku ostáva na svojom mieste. Prešlo na počítači aj na mobile, slovensky aj anglicky, vo svetlom aj tmavom režime (zariadenie mobilu majiteľ neuviedol). |
 
 ## 8. Zatvorené a informačné (bez akcie)
 
@@ -1293,7 +1292,7 @@ Generátor pri zostavení overil:
 
 - pôvodný zoznam má presne čísla 1–172 raz (47 + 4 + 20 + 101 = 172); všetky pôvodne otvorené sú buď roztriedené, zapísané ako opravené, alebo zatvorené rozhodnutím;
 - nové nálezy majú súvislé čísla 173–428;
-- súčet skupín 214 + 1 + 3 + 14 + 20 + 0 + 42 + 134 = **428**;
+- súčet skupín 215 + 0 + 3 + 14 + 20 + 0 + 42 + 134 = **428**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
 - úlohy N1–N16 a rozhodnutia R1–R122 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
