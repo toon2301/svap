@@ -64,8 +64,6 @@ const customJestConfig = {
     '!src/lib/**',
     '!src/utils/**',
     '!src/hooks/useFormValidation.ts',
-    '!src/hooks/useApi.ts',
-    '!src/hooks/useErrorHandler.ts',
     '!src/hooks/**',
     '!src/contexts/LoadingContext.tsx',
     '!src/components/dashboard/modules/profile-edit/fields/FullNameInput.tsx',

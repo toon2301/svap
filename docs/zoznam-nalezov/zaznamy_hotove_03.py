@@ -305,7 +305,7 @@ DONE_SINCE_ZAZNAMY = [
               'rozhodnutie majiteľa (karta K82, časť 8; návrh K83). Preklady do cs, pl, de a hu čakajú na kontrolu rodenými hovorcami '
               '(nález 176, samostatný).'
               ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Nasadené na produkciu; podľa majiteľa manuálne testy prešli bez chýb a nových nálezov (krok 31 a opakovanie kroku 30).'),
-    dict(n=418, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=418, vetva='K83', pr='#367', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K83, čaká na zlúčenie). Sentry teraz nedostáva telo požiadavky ani lokálne premenné rámcov '
               '(`include_local_variables=False`, `max_request_body_size="never"` pri `sentry_sdk.init`, `swaply/settings.py`, zvolená '
               'možnosť A, rozhodnutie R116 otázka 1); `contact_form_view` pri zlyhaní odoslania e-mailu loguje už len typ výnimky, '
@@ -313,8 +313,10 @@ DONE_SINCE_ZAZNAMY = [
               '(rovnaké nastavenia ako produkcia, vlastný `transport` namiesto siete) potvrdzuje, že udalosť zo zlyhania neobsahuje '
               'adresu ani text správy; druhý nový test potvrdzuje, že logovaný záznam nesie len `RuntimeError`, nie pôvodný text '
               'výnimky ani traceback. Celý backend (3314 testov) aj `black`/`ruff` bez nálezu. Podrobnosti sú v karte K83, časť 3. '
-              'Dopad na E2E: žiadny.'),
-    dict(n=419, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+              'Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #367, 14. 12. 2026 o 14:05 UTC, merge `4febe293`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Majiteľ 14. 12. 2026: K83 je nasadená na produkcii a ručné testy, ktoré sa dali urobiť, prešli úspešne; nové nálezy z ručného testu nehlásil. Ručne sa nedalo overiť (podľa karty K83, časť 7): skutočný zákaz písania (403/404, recipient_unavailable; chýba pripravený zablokovaný účet) a skutočné udalosti v produkčnej Sentry. To kryjú len automatické testy.'),
+    dict(n=419, vetva='K83', pr='#367', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K83, čaká na zlúčenie). `RateLimiter.is_allowed` počíta koniec blokovania (`blocked_until`) od prvého pokusu v '
               'okne (`first_attempt` + dlhšie z `window_minutes`/`block_minutes`), nie od okamihu prekročenia; zvolená možnosť 1 '
               '(rozhodnutie R116, otázka 2). Ďalšie odmietnuté pokusy počas blokovania ho už nepredlžujú (cache sa pri nich ani '
@@ -326,8 +328,10 @@ DONE_SINCE_ZAZNAMY = [
               'podľa príčiny. Celý backend (3314 testov) aj `black`/`ruff` bez nálezu. Opravené aj vety o trvaní blokovania v manuáli '
               '(`sablony/dymovy_test.md`, kroky 28 a 29). Podrobnosti sú v karte K83, časť 4. Dopad na E2E: môže meniť časovanie '
               'špecifikácií s opakovaným prihlásením z jednej adresy (kratšie blokovanie pri rovnakom okne a blokovaní); Codex '
-              'posúdi.'),
-    dict(n=416, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+              'posúdi.'
+              ' ZLÚČENÉ (PR #367, 14. 12. 2026 o 14:05 UTC, merge `4febe293`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Majiteľ 14. 12. 2026: K83 je nasadená na produkcii a ručné testy, ktoré sa dali urobiť, prešli úspešne; nové nálezy z ručného testu nehlásil. Ručne sa nedalo overiť (podľa karty K83, časť 7): skutočný zákaz písania (403/404, recipient_unavailable; chýba pripravený zablokovaný účet) a skutočné udalosti v produkčnej Sentry. To kryjú len automatické testy.'),
+    dict(n=416, vetva='K83', pr='#367', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K83, čaká na zlúčenie). `DraftConversationDetail.tsx` ukazuje trvalú vetu „Používateľovi momentálne nie je '
               'možné napísať.“ už len pri skutočnom zákaze (`recipient_unavailable` alebo 403/404 pri otvorení, rovnaká podmienka ako '
               'pri hláške v oznámení); pri inom zlyhaní otvorenia (napríklad výpadku siete) sa ukáže všeobecná veta „Nepodarilo sa '
@@ -341,8 +345,10 @@ DONE_SINCE_ZAZNAMY = [
               '`useForeignProfileActions.ts`: nenájdená rovnaká chyba (žiadna z nich nemá druhú, natvrdo napísanú trvalú vetu). '
               'Opravené aj 2 zastarané vety v manuáli (`sablony/dymovy_test.md`, kroky 29 a 30, ktoré nález 416 uvádzali ako '
               '„ostáva“) a pridaný krok 32 s novým ručným testom dočasného zlyhania (výpadok siete). Podrobnosti sú v karte K83, časť '
-              '5. Dopad na E2E: žiadny.'),
-    dict(n=420, vetva='K83', pr=None, zlucene=False, rucny_test='caka',
+              '5. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #367, 14. 12. 2026 o 14:05 UTC, merge `4febe293`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Majiteľ 14. 12. 2026: K83 je nasadená na produkcii a ručné testy, ktoré sa dali urobiť, prešli úspešne; nové nálezy z ručného testu nehlásil. Ručne sa nedalo overiť (podľa karty K83, časť 7): skutočný zákaz písania (403/404, recipient_unavailable; chýba pripravený zablokovaný účet) a skutočné udalosti v produkčnej Sentry. To kryjú len automatické testy.'),
+    dict(n=420, vetva='K83', pr='#367', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K83, čaká na zlúčenie). Zmazané (súhlas majiteľa po dôkladnom overení): '
               '`frontend/src/components/dashboard/hooks/useDashboardSearch.ts` (125 r.) a `frontend/src/hooks/useApi.ts` (154 r., '
               'hooky `useApi`, `useAuthApi`, `useProfileApi`) aj jeho test; odstránený aj preexport v `hooks/index.ts`. Nález 239 '
@@ -354,7 +360,9 @@ DONE_SINCE_ZAZNAMY = [
               '`useApi.ts` osirí aj `useErrorHandler.ts` (celý súbor); `useLoading` z `LoadingContext.tsx` osirený NIE je (oprava '
               'podľa pripomienky CodeRabbit na PR #367, 14. 12. 2026 – má aktívne volajúce miesto v tom istom súbore, funkcia '
               '`GlobalLoadingOverlay`), podrobnosti v náleze 422. Podrobnosti overenia sú v karte K83, časť 6. Dopad na E2E: žiadny '
-              '(skontrolované, že e2e tieto súbory nepoužíva).'),
+              '(skontrolované, že e2e tieto súbory nepoužíva).'
+              ' ZLÚČENÉ (PR #367, 14. 12. 2026 o 14:05 UTC, merge `4febe293`).'
+              ' RUČNÝ TEST MAJITEĽA (14. 12. 2026): prešiel. Majiteľ 14. 12. 2026: K83 je nasadená na produkcii a ručné testy, ktoré sa dali urobiť, prešli úspešne; nové nálezy z ručného testu nehlásil. Ručne sa nedalo overiť (podľa karty K83, časť 7): skutočný zákaz písania (403/404, recipient_unavailable; chýba pripravený zablokovaný účet) a skutočné udalosti v produkčnej Sentry. To kryjú len automatické testy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

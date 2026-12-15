@@ -21,7 +21,7 @@ def _dalsia_davka(ctx, priecinok):
 
 def zostav_prehlad(ctx, priecinok, stav_modul):
     """Zostaví text prehľadu z kontextu (`zapis_operacie.nacitaj_kontext`)."""
-    m, p = ctx.m, ctx.m.pocty
+    p = ctx.m.pocty
     riadky = ['Hlavička zoznamu: %s; stav kódu: %s' % (stav_modul.STAV['datum'], stav_modul.STAV['kod'][:110].rstrip() + ('…' if len(stav_modul.STAV['kod']) > 110 else '')),
               'Nálezy: spolu %d; otvorené HNEĎ %d, PRED %d, PO %d; hotové %d.' % (p.spolu, p.nalezy['H'], p.nalezy['P'], p.nalezy['A'],
                                                                                 p.hotove + p.caka_na_zlucenie + p.caka_na_rucny_test),
@@ -36,7 +36,7 @@ def zostav_prehlad(ctx, priecinok, stav_modul):
         riadky.append('  - čaká na ručný test alebo opravu po ňom: ' + '; '.join(
             'č. %d (vetva %s, %s)' % (d['n'], d.get('vetva'), d['rucny_test']) for d in caka_test))
     if not (caka_zlucenie or caka_test):
-        riadky.append('  - nič nečaká na zlúčenie ani na ručný test.')
+        riadky.append('  - Žiadna hotová položka nečaká na zlúčenie ani na ručný test; povinnosti pri otvorených položkách pozri vo FRONTE.')
     cakajuce = [d for d in stav_modul.DECISIONS if not d.get('odpoved')]
     riadky.append('  - rozhodnutia bez odpovede majiteľa: ' + ('; '.join('%s (%s)' % (d['id'], d['tema'][:50]) for d in cakajuce) if cakajuce else 'žiadne'))
     riadky.append('')

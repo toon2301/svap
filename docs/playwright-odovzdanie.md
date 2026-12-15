@@ -2808,3 +2808,10 @@ main, stále `b3d7983a`; kód testov ani aplikácie sa pri tom nemenil. Do
 commitu patria iba E2E súbory a toto odovzdanie, nie lokálne reporty,
 prílohy, auth stav ani `.env.e2e`. PR otvára len majiteľ; žiadne zlúčenie,
 nasadenie alebo ďalší beh proti Railway sa týmto krokom nespúšťa.
+
+
+## K84: bublinka lajkujúcich a lokalizovaný počet (14. 12. 2026)
+
+Majiteľ poveril Codex dokončením K84 (R120). `expectWatchLikeSummary` teraz vyžaduje presnú lokalizovanú hodnotu počtu namiesto všeobecného regulárneho výrazu. `flipWatchCardBothWays` po otvorení nenulového zoznamu overí dialóg, zatvorí ho klávesom Escape a až potom otočí kartu; nula nesmie dialóg otvoriť. Predná akcia lajku ani kontroly zápisov sa nemenia.
+
+Typová kontrola a objavenie 36 variantov dotknutého špecu prešli; žiadny variant sa tým nespustil. Úplný produkčný beh vrátane oboch WebKit projektov ostáva na prostredí s povereniami a knižnicami. Stiahnutému WebKitu tu chýbajú GTK4, Graphene, HarfBuzz ICU, Manette, Hyphen a GLES. Chromium overil 24 scenárov izolovaných skutočných komponentov so syntetickou sieťou (sk/en, počítač/mobil), nie produkčnú aplikáciu. Poverenia, účty, `.env.e2e` ani produkčné dáta sa nepoužili. Prijatý porovnávací stav E2E sa nemení. Podrobnosti, výsledky a Dopad na E2E sú v karte `K84_zoznam_lajkujucich_422_423.md`, časť 12.

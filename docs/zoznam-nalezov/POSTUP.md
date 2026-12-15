@@ -40,7 +40,7 @@ Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami).
    **čo treba vybaviť ako prvé** a frontu s prvou voľnou položkou. Skontroluj, že `main` sa zhoduje s hlavičkou zoznamu.
 3. **Najprv vybav, čo čaká** (v tomto poradí), a zapíš to ako prvý commit vetvy (len zoznam):
    - zlúčenie predošlej vetvy: `zapis.py zlucene --vetva K<n-1> --pr '#…' --merge <hash> --cas '…'`;
-   - výsledok ručného testu z majiteľovej správy: `zapis.py rucny-test --vetva K<n-1> --vysledok prešiel|neprešiel --datum '…'`;
+   - výsledok ručného testu z majiteľovej správy: `zapis.py rucny-test --vetva K<n-1> --vysledok prešiel|neprešiel --datum '…' [--nalezy <čísla…>]` (výber podľa časti 4);
    - nové nálezy z ručného testu a z kontroly: `zapis.py novy --json …` (filter v časti 6); pri `neprešiel` ide oprava ako prvá;
    - odpovede majiteľa na rozhodnutia: `zapis.py rozhodnutie --json` s poľom `id` existujúceho rozhodnutia (vzor
      `sablony/zapis/rozhodnutie-odpoved.json`): doplní `odpoved` a `datum` k `R<n>`, nové číslo nevznikne; potom prípadne `zatvor`.
@@ -85,7 +85,7 @@ v súbore JSON (`--json subor.json`, alebo `-` zo štandardného vstupu); vzory 
 | `novy --json` | Nový nález s ďalším voľným číslom; voliteľne rovno do fronty (`fronta`) a s rozhodnutím (`rozhodnutie`). Skupina, dopad, zložitosť a balík sa overia; pri zlom balíku skript vypíše povolené. |
 | `hotove --json` | Presunie otvorený nález do hotových, odstráni ho aj z fronty a z vĺn; `zlucene`, `pr`, `rucny_test` (`caka`, ak je ručný test požadovaný) a voliteľne `cast_pr`. |
 | `zlucene --vetva K<n> [--pr … --merge … --cas …]` | Označí hotové položky vetvy ako zlúčené a pripíše údaje o zlúčení. |
-| `rucny-test --vetva K<n> --vysledok prešiel\|neprešiel --datum …` | Zapíše výsledok ručného testu; pri `neprešiel` ostáva dávka neuzavretá. |
+| `rucny-test --vetva K<n> --vysledok prešiel\|neprešiel --datum … [--nalezy <čísla…>]` | Zapíše výsledok ručného testu iba k vybraným nálezom; pri viacerých čakajúcich položkách je výber povinný. Pri `neprešiel` ostáva dávka neuzavretá. |
 | `zatvor --json` | Zatvorí nález rozhodnutím majiteľa (rozhodnutie musí mať odpoveď). |
 | `rozhodnutie --json` | Bez `id`: nové rozhodnutie `R<n>`, s odpoveďou alebo ako otázka majiteľovi. S `id`: odpoveď na už zapísané rozhodnutie (doplní `odpoved` a `datum`, číslo sa nemení, zapísanú odpoveď neprepíše). |
 | `fronta pridaj\|odstran\|presun\|caka\|volne\|po` | Úprava poradia: pridanie, odstránenie, presun (`--na`), čakanie na majiteľa alebo Codexa (`--kto`, `--text`), voľné, závislosti (`--po`). |
@@ -98,6 +98,11 @@ chyba (nič sa nezapísalo; nahlás ju majiteľovi) alebo sa zmeny nepodarilo vr
 
 Testy skriptu: `python -m pytest docs/zoznam-nalezov/testy -q` (potrebujú `pytest`, trvajú asi 2 minúty, bežia na kópii skutočných dát a nie sú v CI). Spusti ich pri
 každej úprave `zapis*.py`, `model.py`, `fronta_pravidla.py` alebo `vystup.py`.
+
+Pri `rucny-test` vyber cez `--nalezy` iba tie nálezy, ktoré majiteľ skutočne overil (napr. `--nalezy 123 124`). Ak vetva obsahuje viac
+zlúčených položiek čakajúcich na ručný test (`caka` alebo `neprešiel`), bez výberu sa nič nezapíše. Pri jedinej čakajúcej položke môže
+výber zostať vynechaný. Čísla musia byť kladné, bez duplicít, z danej vetvy, zlúčené a čakajúce na ručný test; chybný výber sa odmietne
+celý, bez čiastočného zápisu. Ostatné položky aj história ich ručných testov ostanú nedotknuté.
 
 ## 5. Zaradenie nálezu: HNEĎ, PRED, PO
 
@@ -137,12 +142,21 @@ Každá zmena poradia sa zapíše do denníka (`zmena`) s dôvodom. Ak pravidlá
 
 ## 8. Kedy je dávka uzavretá
 
-Dávka je uzavretá, keď platí všetko z tohto: kód a testy sú hotové, zápis je vo vetve, majiteľ vetvu **zlúčil** (`zlucene`) a, ak dávka vyžaduje
-ručný test, majiteľ ho urobil a **prešiel** (`rucny-test --vysledok prešiel`).
+Dávka je uzavretá, keď platí všetko z tohto: kód a testy sú hotové, zápis je vo vetve, majiteľ vetvu **zlúčil** (`zlucene`) a pri každom
+náleze, ktorý vyžaduje ručný test, majiteľ tento test urobil a **prešiel** (`rucny-test --vysledok prešiel`, výber cez `--nalezy` podľa časti 4).
 
 - **Ručný test je požadovaný**, keď dávka mení to, čo používateľ vidí alebo robí (vzhľad, správanie, texty, push). Netreba ho pri čistom
   zozname, E2E alebo refaktore chránenom testami. Vyžadovaný test označ pri `hotove` poľom `rucny_test: "caka"`; kým je `caka` alebo
   `neprešiel`, položka je v zozname označená a v počtoch vedená osobitne („čaká na ručný test“).
+- **Test dokončenej časti otvoreného nálezu:** `rucny-test` pracuje iba so zlúčenými hotovými nálezmi; otvorený nález sa kvôli testu
+  neuzatvára. Jeho čiastočný test eviduj samostatne v karte dávky (stav, rozsah, výsledok a história) a cez `fronta caka` pri otvorenom
+  náleze s odkazom na kartu. Po zlúčení a správe majiteľa zapíš výsledok do karty a denníka (`zmena`, najprv `--na-sucho`). Pri
+  `neprešiel`, nevykonaní alebo neúplnom rozsahu čakanie zostáva; pri zlyhaní zapíš aj nález podľa nasledujúceho bodu. Až po úplnom
+  úspechu zruš tento dôvod cez `fronta volne`, prípadne cez `fronta caka` ponechaj ostatné dôvody čakania. Číslo otvoreného nálezu
+  nepoužívaj v `rucny-test --nalezy`. Príklad: K84, krok 33 pri náleze 262, karta K84 časť 15. Aj tento test musí prejsť pred
+  uzavretím dávky a zlúčením ďalšej dávky. Počítadlo čakajúcich **hotových** nálezov ho nezahŕňa; nula neznamená uzavretie dávky.
+  `fronta caka` blokuje výber daného nálezu, ostatné položky technicky nezastaví: zákaz zlúčenia ďalšej dávky platí podľa tohto
+  postupu. Pri štarte aj uzatváraní preto kontroluj celú FRONTU a samostatné testy v karte, nielen počítadlo.
 - **`neprešiel`:** dávka ostáva neuzavretá. Čo test odhalil, sa zapíše ako nové nálezy (`novy`; číslo uveď v poznámke k výsledku) a ide ako
   prvé na rad (`fronta … --na 1`); po oprave sa test zopakuje (opravnú dávku zlučuje majiteľ podľa výnimky nižšie).
 - Ďalší agent smie začať po **zlúčení** predošlej vetvy (časť 2), no majiteľ zlúči jeho PR až po úspešnom ručnom teste predošlej dávky.

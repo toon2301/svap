@@ -4656,6 +4656,7 @@
     "replyCreateError": "Nie udało się dodać odpowiedzi.",
     "likersTitle": "Polubili to",
     "likersEmpty": "Jeszcze nikt.",
+    "likersUnavailable": "Lista osób, które to polubiły, jest niedostępna.",
     "likersLoadError": "Nie udało się wczytać listy.",
     "originalPost": "Oryginalny post",
     "postDeleteHint": "Tej akcji nie można cofnąć.",

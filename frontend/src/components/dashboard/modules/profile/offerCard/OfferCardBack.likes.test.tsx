@@ -4,6 +4,12 @@ import { OfferCardBack, type OfferCardBackProps } from './OfferCardBack';
 import type { Offer } from '../profileOffersTypes';
 import { resetOfferReviewsOrigin } from '../../reviews/offerReviewsOrigin';
 
+// Ťuk na riadok lajkov otvára zoznam lajkujúcich (nález 262, krok A2); tu sa sieť volať nesmie.
+jest.mock('@/components/dashboard/modules/likers/likersApi', () => ({
+  listLikers: jest.fn(() => new Promise(() => undefined)),
+  isLikersNotFound: jest.fn(() => false),
+}));
+
 function props(overrides: Partial<OfferCardBackProps> = {}): OfferCardBackProps {
   return {
     offer: {
@@ -37,7 +43,8 @@ describe('OfferCardBack always-visible read-only Like summary', () => {
     const summary = screen.getByText('Páči sa mi to').parentElement!;
     expect(screen.getByText('17')).toBeInTheDocument();
     expect(container.querySelector('path[d^="M20.84 4.61"]')?.parentElement).toHaveAttribute('fill', 'currentColor');
-    expect(summary.closest('button, a, [role="button"]')).toBeNull();
+    // Od kroku A2 (nález 262) je riadok pri lajkoch tlačidlo na zoznam lajkujúcich; lajk z neho zmeniť nejde.
+    expect(summary.closest('[aria-pressed]')).toBeNull();
     expect(summary.querySelector('button, a, [role="button"], [aria-pressed]')).toBeNull();
     fireEvent.click(summary);
     expect(cardProps.onToggleFlip).not.toHaveBeenCalled();
@@ -53,7 +60,8 @@ describe('OfferCardBack always-visible read-only Like summary', () => {
     const { container } = render(<OfferCardBack {...cardProps} />);
     expect(screen.getByText('Páči sa mi to')).toBeInTheDocument();
     expect(screen.getByText('17')).toBeInTheDocument();
-    expect(container.querySelector('path[d^="M20.84 4.61"]')?.parentElement).toHaveAttribute('fill', liked ? 'currentColor' : 'none');
+    // Srdiečko v bublinke je vždy plné, aj keď lajk nedal prihlásený používateľ (R51).
+    expect(container.querySelector('path[d^="M20.84 4.61"]')?.parentElement).toHaveAttribute('fill', 'currentColor');
     expect(screen.queryByRole('button', { name: 'Páči sa mi to' })).not.toBeInTheDocument();
   });
 
@@ -63,7 +71,7 @@ describe('OfferCardBack always-visible read-only Like summary', () => {
     const { container } = render(<OfferCardBack {...cardProps} />);
     const expectedCount = new Intl.NumberFormat('sk-SK').format(Math.max(0, likesCount ?? 0));
     expect(screen.getByText((_text, element) => element?.tagName === 'SPAN' && element.textContent === expectedCount)).toBeInTheDocument();
-    expect(container.querySelector('path[d^="M20.84 4.61"]')?.parentElement).toHaveAttribute('fill', 'none');
+    expect(container.querySelector('path[d^="M20.84 4.61"]')?.parentElement).toHaveAttribute('fill', 'currentColor');
   });
 
   it('refreshes the existing summary from authoritative offer data', () => {
@@ -73,7 +81,7 @@ describe('OfferCardBack always-visible read-only Like summary', () => {
     rerender(<OfferCardBack {...cardProps} offer={{ ...cardProps.offer, likes_count: 1234, is_liked_by_me: false }} />);
     expect(screen.getByText((_text, element) => element?.tagName === 'SPAN' && element.textContent === new Intl.NumberFormat('sk-SK').format(1234))).toBeInTheDocument();
     expect(screen.queryByText('17')).not.toBeInTheDocument();
-    expect(screen.getByText('Páči sa mi to').parentElement?.querySelector('svg')).toHaveAttribute('fill', 'none');
+    expect(screen.getByText('Páči sa mi to').parentElement?.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
     rerender(<OfferCardBack {...cardProps} offer={{ ...cardProps.offer, likes_count: 0 }} />);
     expect(screen.getByText('0', { exact: true })).toBeInTheDocument();
   });

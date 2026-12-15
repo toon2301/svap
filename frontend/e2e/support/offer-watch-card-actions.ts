@@ -35,7 +35,7 @@ export async function watchWithCardsOrSkip(page: Page, isSeeking?: boolean): Pro
   throw new Error('Unreachable after a missing-fixture skip.');
 }
 
-/** Remove only the front Like action; retain one non-interactive, numeric back summary. */
+/** Predná akcia lajku chýba; zadná bublinka zachová presný počet vo formáte jazyka rozhrania. */
 export async function expectWatchLikeSummary(card: Locator): Promise<void> {
   await expect(card.getByRole('button', { name: LIKE_LABEL, exact: true, includeHidden: true })).toHaveCount(0);
   await expect(card.locator(`[title="${LIKE_LABEL}"]`)).toHaveCount(0);
@@ -43,7 +43,12 @@ export async function expectWatchLikeSummary(card: Locator): Promise<void> {
   await expect(label).toHaveCount(1);
   const summary = label.locator('..');
   await expect(summary.locator('svg path[d^="M20.84 4.61"]')).toHaveCount(1);
-  await expect(summary.locator('span').last()).toHaveText(/^\d[\d\s\u00a0\u202f]*$/);
+  const accessibleName = await summary.getAttribute('aria-label');
+  const rawCount = accessibleName?.match(/^Páči sa im to: (\d+)$/)?.[1];
+  // Pri nule je súhrn obyčajný riadok bez prístupného názvu tlačidla.
+  if (accessibleName !== null && rawCount === undefined) throw new Error('Bublinka nemá platný počet lajkov.');
+  const locale = await card.page().evaluate(() => localStorage.getItem('appLocale') || 'sk');
+  await expect(summary.locator('span').last()).toHaveText(new Intl.NumberFormat(locale).format(Number(rawCount ?? 0)));
   await expect(summary.locator('button, a, [role="button"], [tabindex]')).toHaveCount(0);
   await expect(card.locator('[data-default-cta], [data-message-cta]')).toHaveCount(0);
 }
@@ -62,6 +67,14 @@ export async function flipWatchCardBothWays(card: Locator): Promise<void> {
   const summaryLabel = card.getByText(LIKE_LABEL, { exact: true });
   await expect(summaryLabel).toBeVisible();
   await summaryLabel.click();
+  const dialog = card.page().getByRole('dialog', { name: 'Páči sa im to', exact: true });
+  if (await summaryLabel.locator('..').getAttribute('aria-label')) {
+    await expect(dialog).toBeVisible();
+    await card.page().keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  } else {
+    await expect(dialog).toHaveCount(0);
+  }
   await expect(flips.nth(1)).toBeVisible();
   await flips.nth(1).click();
   await expect(flips.nth(0)).toBeVisible();

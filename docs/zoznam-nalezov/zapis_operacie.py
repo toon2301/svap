@@ -220,11 +220,28 @@ def zlucene(ds, ctx, vetva, pr, merge, cas):
     return spravy
 
 
-def rucny_test(ds, ctx, vetva, vysledok, datum, poznamka):
-    """Zapíše výsledok ručného testu majiteľa k položkám vetvy, ktoré naň čakajú (`caka` alebo `neprešiel`)."""
+def rucny_test(ds, ctx, vetva, vysledok, datum, poznamka, nalezy=None):
+    """Zapíše výsledok len k vybraným čakajúcim položkám vetvy; bez výberu dovolí jedinú čakajúcu položku.
+
+    Celý výber overí pred zmenou dát aj kontextu, aby chybná položka neoznačila časť nálezov za otestované.
+    """
     if vysledok not in (RUCNY_PRESIEL, RUCNY_NEPRESIEL):
         raise ChybaVstupu('výsledok musí byť prešiel alebo neprešiel')
     ciele = [d for d in ctx.hotove if d.get('vetva') == vetva and d.get('zlucene') and d.get('rucny_test') in RUCNY_NEUZAVRETE]
+    if nalezy is not None:
+        if not isinstance(nalezy, (list, tuple)) or not nalezy or any(type(n) is not int or n <= 0 for n in nalezy):
+            raise ChybaVstupu('pole nalezy musí byť neprázdny zoznam kladných celých čísel nálezov')
+        if len(set(nalezy)) != len(nalezy):
+            raise ChybaVstupu('pole nalezy obsahuje duplicitné čísla nálezov')
+        vhodne = {d['n']: d for d in ciele}
+        chybne = [n for n in nalezy if n not in vhodne]
+        if chybne:
+            raise ChybaVstupu('nálezy %s nie sú zlúčené položky vetvy %r, ktoré čakajú na ručný test' %
+                              (', '.join(map(str, chybne)), vetva))
+        ciele = [vhodne[n] for n in nalezy]
+    elif len(ciele) > 1:
+        raise ChybaVstupu('vetva %r má viac položiek čakajúcich na ručný test; vyber iba skutočne overené nálezy '
+                          'prepínačom --nalezy (čakajú: %s)' % (vetva, ', '.join(str(d['n']) for d in ciele)))
     if not ciele:
         raise ChybaVstupu('vetva %r nemá zlúčenú položku, ktorá čaká na ručný test' % vetva)
     kusok = 'RUČNÝ TEST MAJITEĽA (%s): %s.' % (normalizuj(datum, 'datum'), vysledok)

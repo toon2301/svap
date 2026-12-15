@@ -1,5 +1,6 @@
 import { api } from '@/lib/api';
 import { messagingServerErrorText } from './messagingServerErrorText';
+import { isMessagingCsrfError } from './messagingCsrfError';
 import type {
   ConversationPinStateResult,
   ConversationListItem,
@@ -190,6 +191,8 @@ export function getMessagingErrorMessage(
   if (imageReason) {
     return imageReason;
   }
+  // R120, nález 425: iba rozpoznané zlyhanie CSRF dostane záložný text akcie.
+  if (isMessagingCsrfError(err)) return fallback;
   // Preklad podľa `error_code` v jazyku rozhrania, inak text zo servera (nález 385, časť 5D).
   const responseMessage = messagingServerErrorText(err);
 

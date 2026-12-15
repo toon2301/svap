@@ -256,7 +256,7 @@ def test_dvaja_agenti_striedavo_prejdu_celym_cyklom_dvoch_davok(kopia):
 
     # Agent A (štart): nič nečaká, berie prvú voľnú položku fronty
     stav_a = kopia.zapis('stav')[1]
-    assert 'nič nečaká na zlúčenie ani na ručný test' in stav_a and 'prvá voľná: č. %s' % prva in stav_a
+    assert 'Žiadna hotová položka nečaká na zlúčenie ani na ručný test; povinnosti pri otvorených položkách pozri vo FRONTE.' in stav_a and 'prvá voľná: č. %s' % prva in stav_a
 
     # A pri mapovaní nájde nový nález a zaradí ho hneď za svoju položku; prvú dokončí s ručným testom
     novy = kopia.json('n.json', {'skupina': 'P', 'dopad': 'S', 'zlozitost': 'S', 'balik': u['baliky']['P'][0], 'kratko': 'nález z mapovania',
@@ -303,7 +303,7 @@ def test_dvaja_agenti_striedavo_prejdu_celym_cyklom_dvoch_davok(kopia):
         assert kod == 0, vystup
     posledny = suhrn(vystup)
     assert posledny['caka_rucny'] == 0 and posledny['caka_zlucenie'] == 0
-    assert 'nič nečaká na zlúčenie ani na ručný test' in kopia.zapis('stav')[1]
+    assert 'Žiadna hotová položka nečaká na zlúčenie ani na ručný test; povinnosti pri otvorených položkách pozri vo FRONTE.' in kopia.zapis('stav')[1]
     assert kopia.build_check()[0] == 0
 
 

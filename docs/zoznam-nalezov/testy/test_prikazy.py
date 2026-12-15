@@ -267,7 +267,7 @@ def test_zlucenie_vetvy_oznaci_vsetky_jej_nezlucene_polozky(kopia):
     assert 'č. %d označený' % a in vystup and 'č. %d označený' % b in vystup
     s = suhrn(vystup)
     assert (s['caka_zlucenie'], s['caka_rucny']) == (0, 2)
-    ok(kopia, 'rucny-test', '--vetva', 'K70', '--vysledok', 'prešiel', '--datum', '1. 12. 2026')
+    ok(kopia, 'rucny-test', '--vetva', 'K70', '--vysledok', 'prešiel', '--datum', '1. 12. 2026', '--nalezy', a, b)
     assert build(kopia)['caka_rucny'] == 0
 
 

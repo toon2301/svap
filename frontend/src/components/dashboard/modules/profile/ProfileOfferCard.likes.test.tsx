@@ -6,6 +6,11 @@ import { setOfferLikeState } from './offerLikesApi';
 import type { Offer, OfferImage } from './profileOffersTypes';
 
 jest.mock('./offerLikesApi', () => ({ setOfferLikeState: jest.fn() }));
+// Ťuk na riadok lajkov otvára zoznam lajkujúcich (nález 262, krok A2); tu sa sieť volať nesmie.
+jest.mock('@/components/dashboard/modules/likers/likersApi', () => ({
+  listLikers: jest.fn(() => new Promise(() => undefined)),
+  isLikersNotFound: jest.fn(() => false),
+}));
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: { error: jest.fn() } }));
 jest.mock('../shared/OfferImageCarousel', () => ({
   __esModule: true,
@@ -62,7 +67,8 @@ describe('shared offer card Like opt-out and default behavior', () => {
     fireEvent.click(within(activeSide(container)).getByRole('button', { name: 'Otočiť' }));
     expect(activeSide(container)).toHaveTextContent('Detailný popis.');
     expect(within(activeSide(container)).getByText('937', { exact: true })).toBeInTheDocument();
-    expect(summary().closest('button')).toBeNull();
+    // Od kroku A2 (nález 262) je riadok pri lajkoch tlačidlo na zoznam lajkujúcich; lajk z neho zmeniť nejde.
+    expect(summary().closest('[aria-pressed]')).toBeNull();
     fireEvent.click(summary());
     expect(container.querySelector('[data-default-cta]')).toBeNull();
     expect(container.querySelector('[data-message-cta]')).toBeNull();

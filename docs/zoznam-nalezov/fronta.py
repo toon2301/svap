@@ -143,15 +143,17 @@ FRONTA = [
          preco='JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola '
                'prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`).',
          caka=('majiteľ', 'kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`)')),
-    dict(n='262', davka='K34',
-         co='Zoznam „kto lajkol“: frontend, etapa A (zoznam a bublinka pri ponuke a dopyte, portfóliu, profile a fotke na celú '
-            'obrazovku; text pri skrytých lajkujúcich).',
-         preco='NEJASNÉ (zmapované v K63, PR #344: `karty/K63_vysledok.md`, skupina A; kroky A1 až A5 sú v texte nálezu 262; kód '
-               'nemeň, kým majiteľ nepovie). Vzhľad je schválený (R51 a R56, obrázky v `navrhy/`), takže R49 je splnené. Čaká na R86 '
-               '(mobilný profil: výnimka na asi 26 riadkov, najprv rozdelenie súboru alebo bez neho; bublinka pri cudzom profile; '
-               'preklik na profil mimo dashboardu; heuristika počtu pre text R56). Etapy B (príspevok a detail príspevku) a C '
-               '(komentáre) etapu A neblokujú; súbory nad 500 riadkov sa nemenia.',
-         caka=('majiteľ', 'rozhodnutie R86 (mobilný profil, cudzí profil, preklik na profil mimo dashboardu, heuristika počtu pre text R56)')),
+    dict(n='262', davka='K85',
+         co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A3 (zoznam, ponuka a dopyt, portfólio) sú hotové v K84. Ostáva '
+            'krok A4 (profil), A5 (fotka na celú obrazovku) a etapy B a C.',
+         preco='JASNÉ (návrh pre K85, rozsah určí majiteľ pri plánovaní; vzhľad je schválený v R51 a R56, takže R49 je '
+               'splnené a nové návrhy sa nerobia). Krok A4 pre profil na počítači môže ísť hneď, mobilný a cudzí profil čakajú na '
+               'rozhodnutie R119; A5 potrebuje iPhone. Po zlúčení K84 čaká aj potvrdenie výkladu návrhov (číslo v tmavom režime, '
+               'veľkosť srdiečka, trojbodka pri názve; podrobnosti v poznámke nálezu).',
+         caka=('majiteľ', 'K84, krok 33 (262, A1–A3): caka na ručný test zoznamov lajkujúcich po nasadení, počítač aj iPhone, sk/en. Samostatný '
+                   'výsledok a história: karta K84, časť 15. Úspech 424/425/427 tento test nepotvrdzuje; ani nulové počítadlo hotových '
+                   'testov dávku K84 neuzatvára. Pred úspechom kroku 33 sa podľa POSTUP časti 8 nezlučuje ďalšia dávka. Nález 262 ostáva '
+                   'otvorený; R49/R119 tým nie sú vybavené.')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',

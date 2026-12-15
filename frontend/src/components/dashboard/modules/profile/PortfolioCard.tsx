@@ -7,6 +7,8 @@ import BlurredContainImage from '../shared/BlurredContainImage';
 import type { PortfolioItem } from './portfolioTypes';
 import { PortfolioLikeButton } from './PortfolioLikeButton';
 import ShareIcon from '../feed/ShareIcon';
+import { LikersHeartButton } from '../likers/LikersHeartButton';
+import { safeLikersCount, validLikersId } from '../likers/likersBubbleShared';
 
 type PortfolioCardProps = {
   item: PortfolioItem;
@@ -105,6 +107,14 @@ export function PortfolioCard({
     'dark:border-gray-800 dark:bg-[#0f0f10]',
   ].join(' ');
 
+  // Bublinka s lajkmi (nález 262, A3) patrí k lajkom: kde je lajk vypnutý (režim radenia, mriežka bez akcií), nie je ani
+  // ona. Ukáže sa len pri aspoň jednom lajku; názov sa vtedy skráti trojbodkou pred ňou (inak má celú šírku a zalamuje sa).
+  const showLikers =
+    onToggleLike !== undefined && safeLikersCount(item.likes_count) > 0 && validLikersId(item.id) !== null;
+  // Kruh bublinky zaberá 40 px sprava (12 px od okraja a 28 px šírka); názov má končiť 8 px pred ním, teda 48 px od okraja:
+  // pravá výplň bloku (16 px pri malej karte, 20 px pri veľkej) plus `pr-8` (32 px), resp. `pr-7` (28 px).
+  const titleLikersClasses = showLikers ? (featured ? 'truncate pr-7' : 'truncate pr-8') : '';
+
   const content = (
     <>
       <PortfolioImageSlot item={item} featured={featured} loading={loading} />
@@ -112,7 +122,7 @@ export function PortfolioCard({
         <p className="text-xs font-medium uppercase tracking-wide text-purple-700 dark:text-purple-300">
           {categoryLabel}
         </p>
-        <h3 className={`${featured ? 'mt-2 text-lg' : 'mt-1 text-base'} font-semibold leading-snug text-gray-950 dark:text-white`}>
+        <h3 className={`${featured ? 'mt-2 text-lg' : 'mt-1 text-base'} font-semibold leading-snug text-gray-950 dark:text-white ${titleLikersClasses}`.trim()}>
           {item.title}
         </h3>
       </div>
@@ -147,6 +157,21 @@ export function PortfolioCard({
       </div>
     ) : null;
 
+  // Bublinka ide v DOM za tlačidlo karty, takže prvé tlačidlo v karte ostáva to, čo otvára detail (E2E ho berie ako `first()`).
+  const overlays = (
+    <>
+      {actions}
+      {showLikers ? (
+        <LikersHeartButton
+          kind="portfolio"
+          id={item.id}
+          count={item.likes_count}
+          className={`absolute right-2.5 z-10 ${featured ? 'bottom-4' : 'bottom-[11px]'}`}
+        />
+      ) : null}
+    </>
+  );
+
   if (onClick) {
     return (
       <article
@@ -161,7 +186,7 @@ export function PortfolioCard({
         >
           {content}
         </button>
-        {actions}
+        {overlays}
       </article>
     );
   }
@@ -172,7 +197,7 @@ export function PortfolioCard({
       className={`relative ${className}`}
     >
       {content}
-      {actions}
+      {overlays}
     </article>
   );
 }

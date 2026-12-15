@@ -11,6 +11,7 @@ import {
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks';
 import { getMessagingErrorCode, getMessagingErrorMessage, getMessagingErrorStatus, sendDirectMessage } from './messagingApi';
+import { getConversationOpenErrorMessage } from './conversationOpenError';
 import { ChatRequestOfferPicker } from './ChatRequestOfferPicker';
 import { DesktopEmojiPickerButton } from './DesktopEmojiPickerButton';
 import { DraftConversationHeader } from './DraftConversationHeader';
@@ -92,26 +93,25 @@ export function DraftConversationDetail({
         setDraft(result);
       } catch (error) {
         if (!cancelled) {
-          // Nález 416: trvalú vetu „nemožno napísať“ ukáž len pri skutočnom zákaze (rovnaká
-          // podmienka ako nižšie pri hláške v oznámení); inak ide o dočasné zlyhanie otvorenia.
+          // Nálezy 416 a 423: trvalú vetu „nemožno napísať“ aj text v oznámení ukáž len pri skutočnom zákaze (404 alebo kód
+          // `recipient_unavailable`); 403 je zlyhanie ochrany CSRF, teda dočasné zlyhanie otvorenia, nie zákaz.
           const isRealBan =
             getMessagingErrorCode(error) === 'recipient_unavailable' ||
-            [403, 404].includes(getMessagingErrorStatus(error) ?? -1);
+            getMessagingErrorStatus(error) === 404;
           setOpenErrorKind(isRealBan ? 'unavailable' : 'failed');
 
           const latestT = tRef.current;
           toast.error(
-            getMessagingErrorMessage(error, {
+            getConversationOpenErrorMessage(error, {
               fallback: latestT('messages.openFailed', 'Nepodarilo sa otvoriť konverzáciu. Skúste to znova.'),
               rateLimitFallback: latestT(
                 'messages.openRateLimited',
                 'Konverzácie otvárate príliš rýchlo. Skúste chvíľu počkať.',
               ),
-              unavailableFallback: latestT(
-                'messages.openUnavailable',
-                'Používateľovi momentálne nie je možné napísať.',
-              ),
-            }),
+              unavailableFallback: isRealBan
+                ? latestT('messages.openUnavailable', 'Používateľovi momentálne nie je možné napísať.')
+                : undefined,
+            }, isRealBan),
           );
         }
       } finally {

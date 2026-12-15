@@ -7,6 +7,7 @@ import Sidebar from '@/components/dashboard/Sidebar';
 import SearchModule from '@/components/dashboard/modules/SearchModule';
 import NotificationsFeed from '@/components/dashboard/modules/notifications/NotificationsFeed';
 import { RequestsNotificationsProvider } from '@/components/dashboard/contexts/RequestsNotificationsContext';
+import { LikersProfileOpenerProvider } from '@/components/dashboard/modules/likers/LikersProfileOpenerContext';
 import {
   openUserProfileFromSearch,
   profileIdentifierFor,
@@ -112,6 +113,14 @@ export function SearchLayout({ children }: SearchLayoutProps) {
   const handleViewUserProfile = useCallback(
     (userId: number, slug?: string | null, _summary?: unknown) => {
       openUserProfileFromSearch(router, profileIdentifierFor(userId, slug));
+    },
+    [router],
+  );
+
+  /** Klik na človeka v zozname lajkujúcich (nález 262, R86 iii): rovnaké otvorenie profilu ako z výsledkov vyhľadávania. */
+  const handleOpenLikerProfile = useCallback(
+    (identifier: string) => {
+      openUserProfileFromSearch(router, identifier);
     },
     [router],
   );
@@ -237,7 +246,7 @@ export function SearchLayout({ children }: SearchLayoutProps) {
           <main ref={mainRef} data-dashboard-main data-search-scroll-root className={`relative ${VIEWPORT_HEIGHT_CLASSES} overflow-y-auto elegant-scrollbar`}>
             <div className="py-4 lg:py-8 px-4 sm:px-6 lg:px-8">
               <div className="w-full mx-auto max-w-7xl">
-                {children}
+                <LikersProfileOpenerProvider value={handleOpenLikerProfile}>{children}</LikersProfileOpenerProvider>
               </div>
             </div>
           </main>

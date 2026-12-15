@@ -2,7 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { markOfferReviewsPending, opensReviewsInThisTab } from '../../reviews/offerReviewsOrigin';
+import { LikersBubble } from '../../likers/LikersBubble';
 import type { Offer } from '../profileOffersTypes';
 import { FlipButton } from './FlipButton';
 
@@ -28,10 +30,7 @@ export function OfferCardBack({
   reviewsHref,
   compactTop = false,
 }: OfferCardBackProps) {
-  const likesCount = Math.max(0, Number(offer.likes_count ?? 0));
-  const formattedLikesCount = new Intl.NumberFormat('sk-SK').format(likesCount);
-  const isLiked = offer.is_liked_by_me === true;
-
+  const { locale } = useLanguage();
   return (
     <div className={isFlipped ? 'block' : 'hidden'} style={{ minHeight: '100%' }}>
       <div className={`relative aspect-[3/2] border-b border-gray-200/70 dark:border-gray-700/50 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#101012] dark:to-[#151518] ${compactTop ? 'rounded-t-none' : 'rounded-t-2xl'}`}>
@@ -191,22 +190,15 @@ export function OfferCardBack({
             </>
           )}
 
-          <div className={`flex items-center gap-1.5 ${offer.is_seeking ? 'mt-8 xl:mt-10' : 'mt-1 xl:mt-1'}`}>
-            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('skills.likes', 'Páči sa mi to')}</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill={isLiked ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="w-4 h-4 text-gray-600 dark:text-gray-400"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{formattedLikesCount}</span>
-          </div>
+          <LikersBubble
+            kind="offer"
+            id={offer.id}
+            count={offer.likes_count}
+            label={t('skills.likes', 'Páči sa mi to')}
+            numberLocale={locale}
+            variant="row"
+            className={offer.is_seeking ? 'mt-8 xl:mt-10' : 'mt-1 xl:mt-1'}
+          />
 
           {offer.tags && offer.tags.length > 0 && (
             <div className={`flex flex-wrap gap-1 ${offer.is_seeking ? 'mt-3 xl:mt-4' : 'mt-1 xl:mt-1.5'}`}>
