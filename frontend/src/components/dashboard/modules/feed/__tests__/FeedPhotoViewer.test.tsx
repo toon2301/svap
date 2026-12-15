@@ -339,8 +339,8 @@ describe('riadok akcií', () => {
     );
     expect(mockedLike).toHaveBeenCalledWith(7);
 
-    // Počet = samostatná akcia, otvára existujúci zoznam lajkujúcich.
-    await userEvent.click(screen.getByTestId('feed-photo-viewer-like-count'));
+    // Zoznam lajkujúcich otvára bublinka vpravo (počet je len číslo, R51, nález 262 krok A5).
+    await userEvent.click(screen.getByTestId('feed-photo-viewer-likers-bubble'));
     expect(await screen.findByTestId('feed-likers-dialog')).toBeInTheDocument();
   });
 
