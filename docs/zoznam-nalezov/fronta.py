@@ -151,6 +151,13 @@ FRONTA = [
                'jednorazovú výnimku asi 26 riadkov bez precedensu; cudzí profil dostane bublinku na počítači aj mobile (R51 '
                'doplnené). Potvrdenie výkladu schválených návrhov (R49: číslo v tmavom režime, veľkosť srdiečka, trojbodka pri '
                'názve; body a) až d) v karte K84, časť 6) majiteľ zatiaľ nepotvrdil, ostáva otvorené.'),
+    dict(n='429', davka='K86',
+         co='Cudzí profil na počítači: zjednotiť veľkosť celej bublinky zoznamu lajkujúcich (výšku aj šírku) s tlačidlom '
+            'hamburgerového menu vedľa nej, so zachovaním funkcie, čitateľnosti počtu lajkov a zarovnania. Najprv návrh možností '
+            'vzhľadu (R49); po schválení malá zmena v `ProfileDesktopHeader.tsx` a test.',
+         preco='JASNÉ (zadanie majiteľa z 15. 12. 2026 je zrejmé; čaká len na schválenie tvaru a farieb podľa R49, preto agent pred '
+               'schválením nič v kóde nemení; po schválení stačí malá zmena a kontrola v prehliadači v šiestich jazykoch).',
+         caka=('majiteľ', 'schváliť vzhľad bublinky na cudzom profile na počítači (možnosti v správe agenta zo 15. 12. 2026, R49)')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',

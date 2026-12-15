@@ -42,4 +42,41 @@ NEW_ITEMS_ZAZNAMY = [
               'opraviť len komentár (B). Zmena `verbose_name` nemení databázu (SQLite aj PostgreSQL), no migrácia sa pri nasadení '
               'spúšťa, preto ju má schváliť majiteľ. Súvisí: 411 (hotový), 385 (časť 5E). Odhad: nízky · S.',
          dec=None, src='oprava nálezu 411 (K76, agent, 6. 12. 2026)'),
+    dict(n=429, bucket=P, imp=N, eff=ES, pkg='Profil a identita',
+         kratko='cudzí profil na počítači: bublinka zoznamu lajkujúcich je menšia ako vedľajšie tlačidlo hamburgerového menu; majiteľ '
+                'chce zjednotiť výšku a šírku celého prvku (vzhľad, R49)',
+         what='Zistil majiteľ pri ručnom teste kroku 34 po K85 (15. 12. 2026): na cudzom profile na počítači (testované slovensky aj '
+              'anglicky, svetlý aj tmavý režim; funkčný test prešiel) je bublinka zoznamu lajkujúcich (palec) menšia ako vedľajšie '
+              'tlačidlo hamburgerového menu. Majiteľ chce zjednotiť veľkosť CELEJ bublinky s tlačidlom menu: výšku a šírku celého '
+              'prvku, nie len ikony; funkcia, čitateľnosť počtu lajkov a správne zarovnanie sa majú zachovať. Z ČÍTANIA KÓDU (nie '
+              'meraním v prehliadači): v riadku tlačidiel cudzieho profilu (`ProfileDesktopHeader.tsx`, grid '
+              '`grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem_2.75rem]`, medzera `gap-2`, najviac 660 px) je bublinka '
+              '(`likers/LikersHeartButton.tsx`) dotykový cieľ 32 × 32 px (`h-8 w-8`) s viditeľným kruhom 28 px a ikonou palca 13 px; '
+              'leží v stĺpci `2rem` (32 px). Hamburger (`menuButtonClass`) je `h-10 w-11` (40 × 44 px), `rounded-2xl`, s fialovým '
+              'okrajom a pozadím, a leží v stĺpci `2.75rem` (44 px). Susedné tlačidlá riadku („Poslať správu“, obľúbené, „Palec '
+              'hore“) majú výšku riadku, teda 40 px. Pri nule lajkov sa bublinka nevykreslí a riadok má 4 stĺpce.',
+         note='JASNÉ (zadanie majiteľa je zrejmé; VZHĽAD sa pred zmenou schvaľuje, R49). Dôležitosť nízka, zmena malá (niekoľko tried '
+              'v jednom až dvoch súboroch). Všetko nižšie je z čítania kódu a výpočtu, NEMERANÉ v prehliadači; meranie patrí do '
+              'vlastnej kontroly pri oprave (R103). (1) TVAR: hamburger nie je kruh, ale zaoblený obdĺžnik 44 × 40 px; bublinka je '
+              'kruh. „Rovnaká výška aj šírka“ preto nemôže znamenať kruh (z kruhu 44 × 40 by vznikla elipsa). Rozhodnúť treba: A) '
+              'bublinka dostane tvar a okraj tlačidla menu (zaoblený obdĺžnik 44 × 40, rovnaká výška aj šírka ako hamburger, farby '
+              'bublinky ostávajú); B) kruh s výškou 40 px (výška sa zhodne, šírka 40 namiesto 44); C) ostane ako dnes. Odporúčanie: '
+              'A, lebo je to jediná možnosť, ktorá spĺňa výšku aj šírku celého prvku. Farby, okraj a ikonu (palec, 13 px) určí '
+              'schválenie vzhľadu; návrh s možnosťami patrí do karty dávky (R49). (2) ZAROVNANIE: cieľ bublinky má pevnú výšku `h-8` '
+              '(32 px), v riadku výšky 40 px nemá `self-center` a položka mriežky s pevnou výškou sa nenaťahuje; podľa CSS Grid teda '
+              'sedí pri hornom okraji riadku, stred bublinky je o 4 px vyššie než stred susedných tlačidiel (NEOVERENÉ meraním; možno '
+              'je to práve to, čo majiteľ videl). Po zjednotení výšky na 40 px zmizne, pri inej voľbe treba pridať zarovnanie na '
+              'stred. (3) ŠÍRKA STĹPCA: ak bublinka dostane šírku 44 px, stĺpec sa zväčší z 32 na 44 px a tých 12 px sa vezme trom '
+              'stĺpcom `minmax(0,1fr)` (asi 4 px na stĺpec). Pri riadku 660 px je jeden stĺpec asi 184 px (po zmene 180 px), no pri '
+              'užšom riadku na menšom počítači (`lg`) sa text „Palec hore • N“ v tlačidle lajku môže skrátiť; K85 pri vlastnej '
+              'kontrole videla skrátenie „Palec h… • 3“, keď sa bublinka delila o stĺpec s tlačidlom lajku. Pri oprave skontrolovať '
+              'všetkých šesť jazykov (najdlhší preklad „Palec hore“ aj so štvormiestnym počtom lajkov) pri šírke okna 1024 až 1920 '
+              'px; počet lajkov sa nesmie skryť. (4) ROZSAH: len cudzí profil na počítači. Vlastný profil (bublinka s číslom), mobil '
+              'a bublinka pri ponuke, dopyte a portfóliu sa nemenia. (5) SÚBORY A TESTY: `ProfileDesktopHeader.tsx` (363 r., pod '
+              'limitom 500; stĺpec mriežky a triedy), prípadne nový variant v `likers/LikersHeartButton.tsx` (89 r.). Test '
+              '`ProfileDesktopHeader.likersBubble.test.tsx` zamyká triedy mriežky (5 stĺpcov pri N lajkoch, 4 pri nule) a bude sa '
+              'meniť; nové testy do nového súboru so slovenskými popismi. Dopad na E2E: neočakávaný, špecifikácie hľadajú tlačidlo '
+              'menu podľa názvu (`button[aria-label="Menu"]`, napr. `profile-block-back-home.spec.ts` a `auth-session.spec.ts`), nie '
+              'podľa rozmerov; overiť pri oprave. Zatiaľ sa neopravuje. Odhad: nízky · S.',
+         dec=None, src='ručný test majiteľa po K85, krok 34 (15. 12. 2026): cudzí profil na počítači, vizuálny nález'),
 ]
