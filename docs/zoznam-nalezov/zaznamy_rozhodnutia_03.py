@@ -29,4 +29,17 @@ DECISIONS_ZAZNAMY = [
                 'messagingApi.ts: Áno, povoľujem túto cielenú výnimku. Schválené sú aj odstránenie overeného nepoužívaného kódu pri 426 '
                 'a formát počtu podľa jazyka pri 427. Vlastníkom pokračovania existujúcej K84 je na pokyn majiteľa Codex.',
          datum='14. 12. 2026'),
+    dict(id='R121', tema='K84: požiadavka ručného testu nálezov 422 a 423',
+         otazka='CodeRabbit v PR #368 upozornil, že 422 a 423 majú rucny_test=caka, hoci manuál ich ručne neoveruje. Odstrániť pri 422 '
+                'požiadavku (zmazaný nepoužívaný kód) a pri 423 schváliť vykonané automatické overenie ako postačujúce, alebo pripraviť '
+                'osobitný ručný scenár pre 423?',
+         odporucanie='Pri 422 nepožadovať ručný test, lebo správanie aplikácie sa nemení. Pri 423 prijať existujúce automatické testy so '
+                    'skutočným LanguageProvider v sk/en a kontrolu v Chromiu so syntetickou sieťou ako postačujúce overenie konkrétnej CSRF '
+                    'vetvy. V oboch záznamoch vynechať rucny_test, pripojiť dôvod a odkaz na rozhodnutie; nezapisovať prešiel. Požiadavky '
+                    'ostatných nálezov ostávajú.',
+         kedy='Pred opravou evidencie 422/423 v treťom kole review existujúcej K84 (základ 60ac399c, PR #368).',
+         odpoved='Majiteľ po vysvetlení nálezu a uvedenom odporúčaní v tomto chate nariadil: Dobre tak to oprav a pošli ešte raz na '
+                'vetvu. Schválil tým nepožadovať ručný test 422 a prijať vykonané automatické overenie 423 ako postačujúce; odstráni sa '
+                'požiadavka ručného testu, nevykonaný test sa neoznačí ako úspešný. Pokračuje Codex na K84.',
+         datum='14. 12. 2026'),
 ]

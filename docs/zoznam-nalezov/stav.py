@@ -187,6 +187,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('14. 12. 2026',
+      'K84, tretie kolo review PR #368, základ 60ac399c: oprávnená pripomienka CodeRabbitu (Minor) k rucny_test=caka pri '
+      '422/423. Majiteľ schválil odporúčanú opravu; pred zásahom zapísané R121. Pri 422 sa ručný test nepožaduje (nepoužívaný '
+      'kód bez zmeny správania), pri 423 majiteľ prijal už vykonané automatické overenie konkrétnej CSRF vetvy ako '
+      'postačujúce. Pole rucny_test odstránené iba z týchto dvoch záznamov, pôvodný text a polia zachované, pripojený dôvod a '
+      'R121. Žiadny nevykonaný test sa nezapísal ako prešiel; 424/425/427 zostávajú caka. Karta časť 14 a krok 33 manuálu '
+      'zosúladené. CLI túto zmenu hotovej položky nevie, preto jednorazová dátová výnimka podľa POSTUP časti 4 cez existujúce '
+      'AST/Dataset a transakciu s rollbackom, najprv v kópii. Rozhodnutie a tento denník cez zapis.py najprv na-sucho, potom '
+      'ostro; skripty bez zmeny. Overenie: 42 existujúcich testov polí modelu, presný rozdiel dát a skutočné CLI v zahodenej '
+      'kópii prešli; po simulovanom zlúčení čakajú iba 424/425/427 a výsledok pre 422/423 sa odmietne bez zmeny súborov. '
+      'Suchý beh zlúčenia, build.py --check, Ruff a diff-check prešli. Živá vetva ostáva nezlúčená; žiadne nové čísla '
+      'nálezov, aplikácia, migrácie ani závislosti. Dopad na E2E žiadny, frontendové kontroly sa pri tejto čisto evidenčnej '
+      'zmene neopakovali. Ďalšia kontrola netreba pre túto úzku opravu; požadované ručné testy ostatných zmien K84 zostávajú.'),
+    ('14. 12. 2026',
       'K84, druhé kolo review PR #368 zo základu 1c2d8ed6: obe pripomienky CodeRabbitu (Minor) overené a opravené. Slovenské '
       'HTML CSRF z pripnutého Django 5.2.18 rozpoznáva existujúci malý pomocník bez zmeny autorizácie, stabilných kódov a '
       'obnovy tokenu (a7562378). Zápis ručného testu podporuje --nalezy, pri viacerých čakajúcich položkách vyžaduje výber a '

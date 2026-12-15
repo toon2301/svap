@@ -2,7 +2,7 @@
 
 **Vetva:** `K84` z `main` `4febe293` (po PR #367, K83). **Agent:** pôvodná dávka Claude; pokračovanie review Codex podľa R120. **Zadanie:** majiteľ 14. 12. 2026 schválil rozsah (rozhodnutie R118): nález 262, etapa A, kroky A1 až A3; R86 (iii) otvorenie profilu vo výsledkoch vyhľadávania; R86 (iv) navrhovaná heuristika počtu; R86 (i) a (ii) sa rozhodnú až pri kroku A4 (otvorené rozhodnutie R119); nález 422 zmazať nepoužívaný kód; nález 423 možnosť A, oprava s výnimkou z limitu 500 riadkov, pričom sa počet riadkov nesmie zvýšiť. Ďalej: nevytvárať nové vizuálne návrhy (platí schválený vzhľad R51 a R56), pracovať bezpečne, efektívne, čisto a dôkladne testovať podľa R103. Mimo rozsahu K84 sú krok A4 (profil), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C a nálezy 416 až 419.
 
-**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12; dve ďalšie pripomienky CodeRabbitu a ich opravy sú v časti 13. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a ručný test dávky robí majiteľ.
+**Stav k 14. 12. 2026:** kroky A1 až A3 aj nálezy 422 a 423 sú v PR #368. Majiteľ následne poveril Codex dokončením review aj nálezov 424 až 427 v tej istej K84 a povolil cielenú výnimku pre dva dlhé súbory (R120). Toto pokračovanie opisuje časť 12; dve ďalšie pripomienky CodeRabbitu a ich opravy sú v časti 13. Oprava požiadavky ručného testu 422/423 podľa schválenia R121 je v časti 14. Nález 262 ostáva otvorený (A4, A5, etapy B a C); zlúčenie a požadované ručné testy dávky robí majiteľ.
 
 **Ako čítať túto kartu bez konverzácie:** časť 1 hovorí, čo sa robilo a v akom poradí; časti 2 až 6 sú jednotlivé nálezy a kroky; časť 7 sú nové nálezy 424 až 427; časť 8 je kontrola po sebe (R103); časť 9 dopad na E2E; časť 10 pripomienky botov; časť 11 čo zostáva a čo od majiteľa potrebujem.
 
@@ -55,7 +55,7 @@ Na pôvodnom kóde padá **6 z 10** testov, po oprave prechádza všetkých 10; 
 
 **Rovnaký vzor inde.** `getMessagingErrorMessage` (`messagingApi.ts`) berie 403 ako „nedostupné“ aj pre ostatné akcie správ; tam sa nič nemenilo (mimo schváleného rozsahu), je to nález 425. Pri overovaní sa našiel aj nález 424 (oznámenie pri skutočnom zákaze ukáže inú vetu než trvalá veta).
 
-**Ručne sa nedá vyvolať** (403 prichádza len z ochrany CSRF); kryjú to automatické testy.
+**Ručný test nie je požadovaný (R121):** bežné ovládanie aplikácie túto chybu CSRF spoľahlivo nevyvolá. Majiteľ schválil vykonané automatické overenie tejto vetvy ako postačujúce; dôkaz je vyššie a v časti 12. Pole `rucny_test` sa vynecháva, nevykonaný test sa neoznačuje ako úspešný (časť 14).
 
 ## 4. Nález 262, krok A1: zdroj zoznamu pre ponuku, portfólio a profil (bez viditeľnej zmeny)
 
@@ -144,7 +144,7 @@ PR #368 kontrolovali Codex aj CodeRabbit na `24094ea0`. Tri odlišné hlavné pr
 
 ## 11. Čo zostáva a čo od majiteľa potrebujem
 
-- **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Stav 403 pri otvorení konverzácie (423) a zmazaný kód (422) sa ručne neoverujú. Výsledok kroku 33 a nálezov 424, 425 a 427 hláste samostatne vrátane nevykonaných kontrol podľa časti 13; zapíšu sa cez `zapis.py zlucene` a `rucny-test --nalezy` iba skutočne overené nálezy.
+- **Po zlúčení a nasadení:** ručný test, **krok 33** manuálu (ponuka, dopyt, vyhľadávanie, portfólio; počítač aj iPhone). Nálezy 422 a 423 nevyžadujú ručný test podľa R121 (časť 14); v oboch záznamoch je pole `rucny_test` vynechané. Výsledok kroku 33 a nálezov 424, 425 a 427 hláste samostatne vrátane nevykonaných kontrol podľa časti 13; zapíšu sa cez `zapis.py zlucene` a `rucny-test --nalezy` iba skutočne overené nálezy.
 - **Potvrdenie výkladu návrhov (R49):** body (a) až (d) v časti 6.
 - **Nález 262 ostáva otvorený:** krok A4 (profil; mobilný a cudzí profil čakajú na R119), A5 (fotka na celú obrazovku, treba iPhone), etapy B a C.
 - **Nálezy 424 až 427:** pokračovanie a schválenie R120 opisuje časť 12. Po opravách ostáva zlúčenie a pri viditeľných zmenách ručný test majiteľa; nevykonaný test sa nezapisuje ako úspešný.
@@ -218,3 +218,21 @@ Majiteľ v tomto chate schválil opravu oboch nových pripomienok a opätovný p
 **Zostáva neoverené:** Railway, WebKit/Safari a skutočný iPhone; limity prostredia z časti 12 trvajú. Ručné výsledky 424, 425 a 427 sa hlásia samostatne a pri nevykonaní ostávajú `caka`.
 
 **Ďalšia kontrola: odporúčam** – ďalšie review má skontrolovať presné slovenské znenie Django a nový výber výsledkov; overené automatické testy nenahrádzajú ručný test nasadenej verzie. PR zostáva otvorené, zlúčenie a uzatváranie review vlákien robí majiteľ.
+
+## 14. Tretie kolo review: požiadavka ručného testu 422 a 423 (R121)
+
+[Pripomienka CodeRabbitu](https://github.com/toon2301/svap/pull/368#discussion_r4920979557), **Minor**, bola oprávnená: oba záznamy mali `rucny_test='caka'`, hoci ich krok 33 ručne neoveruje. Po zlúčení by zostali neuzavreté. Majiteľ po vysvetlení schválil odporúčanú opravu a ďalší push na K84; súhlas je zapísaný v **R121**, pred opravou dát. Základ tohto kola je `60ac399c`.
+
+- **422:** ručný test nie je požadovaný, pretože ide o odstránenie nepoužívaného kódu bez zmeny správania. Pôvodný dôkaz vyhľadania referencií a automatických kontrol v časti 2 zostáva.
+- **423:** majiteľ prijal už vykonané automatické overenie konkrétnej CSRF vetvy ako postačujúce: testy so skutočným `LanguageProvider` v sk/en a kontrola v Chromiu so syntetickou sieťou (časti 3 a 12). Toto rozhodnutie nenahrádza skúšku na skutočnom iPhone pri ostatných zmenách K84.
+- **Zápis:** pole `rucny_test` sa odstránilo iba z 422 a 423. K pôvodným textom sa pripojil dôvod, dátum a R121. Ručný test sa nevykonal a nikde sa nezapísal ako `prešiel`. Stavy 424/425/427 ostávajú `caka`; zlúčenie stále vykonáva majiteľ.
+- **Postup zápisu:** existujúce CLI nevie zrušiť požiadavku už hotovej položky. Použitá výnimka podľa `POSTUP.md`, časť 4: jednorazová úprava mimo repozitára cez existujúce `Dataset`, `Zdroj.odstran_kw`, pripojenie auditnej poznámky a `zapis_transakcia.vykonaj` (generátor a rollback). Najprv prebehla v zahodenej kópii, potom na skutočných dátach. Kód CLI sa nemení.
+
+### Kontrola po sebe (R103)
+
+Ide iba o dáta a dokumentáciu. Cesta je `zapis.py stav` a výpočet čakajúcich položiek v modeli, bez zmeny aplikácie alebo textov rozhrania. Manuálny krok 33 a časti 3/11 tejto karty sú zosúladené s R121. Pôvodné výsledky frontendových a prehliadačových testov z častí 12/13 platia pre rovnaký kód; v tomto kole sa neopakovali. **Dopad na E2E: žiadny.** Žiadne nové produkčné súbory, testy, závislosti ani migrácie.
+
+- **Testy a model:** 42 existujúcich testov `test_model_polia.py` prešlo. Jednorazová kontrola rozdielu proti `60ac399c` potvrdila, že pôvodné polia 422/423 zostali rovnaké okrem odstráneného `rucny_test` a pripojeného auditu; ostatné záznamy sa zhodujú presne. Skutočné CLI po simulovanom zlúčení v zahodenej kópii ponechalo čakať iba **424, 425 a 427**. Pokus zapísať ručný výsledok pre 422 alebo 423 sa odmietol kódom 2 bez zmeny súborov kópie. Suchý beh `zlucene` a `build.py --check` prešli; na živej vetve sa zlúčenie ani ručný výsledok nezapísali. Ruff oboch záznamových súborov a `git diff --check` prešli. Rozšírená kontrola `stav.py` hlási staré E402 pri nezmenenom importe `hotove`; rovnaký výsledok bol overený aj na `60ac399c`, preto sa mimo rozsahu neopravoval. Kód skriptov sa nezmenil, preto sa celý frontend ani celá sada CLI testov znovu nespúšťali.
+- **Diff a bezpečnosť:** prečítaný celý rozdiel; úprava je obmedzená na dve požiadavky, schválenie R121, denník, generovaný zoznam, kartu a manuál. Nevznikol nový otvorený bezpečnostný nález. Nálezy 424/425/427 naďalej vyžadujú samostatné skutočne vykonané ručné kontroly; 262 zostáva otvorený.
+
+**Ďalšia kontrola: netreba** pre túto úzku evidenčnú opravu po overení modelu a simulácii zlúčenia; požadované ručné testy ostatných zmien K84 zostávajú.
