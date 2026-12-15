@@ -106,4 +106,32 @@ DECISIONS_ZAZNAMY = [
                 'ikona srdiečka portfólia s veľkosťou 13 px; (c) skracovanie názvu portfólia trojbodkou iba pri zobrazenej bublinke; '
                 '(d) skrytie bublinky počas usporadúvania portfólia.',
          datum='15. 12. 2026'),
+    dict(id='R126', tema='Šesť nových trvalých pravidiel vizuálnej konzistentnosti',
+         otazka='Agent navrhol šesť nových trvalých pravidiel vizuálnej konzistentnosti pre .cursor/rules/svaply.mdc, objavených pri '
+                'manuálnom teste K86 (nejednotný posuvník a zaoblenie v rozbalenom popise vo fotoprehliadači, nález 431): (1) Jednotné '
+                'rozostupy – využívať existujúcu škálu odsadení, nie náhodné hodnoty; (2) Rovnaké prvky, rovnaké rozmery – zachovávať '
+                'rovnaké rozmery tlačidiel, ikon a bublín rovnakého typu; (3) Vizuálne zarovnanie – kontrolovať spoločné línie, '
+                'zarovnanie a vzájomnú polohu prvkov; (4) Konzistentné zaoblenie – zachovávať schválené zaoblenie aj pri scrolle alebo '
+                'zmene stavu; (5) Kontrast a čitateľnosť – kontrolovať kontrast, čitateľnosť a viditeľnosť vo svetlom aj tmavom režime; '
+                '(6) Vizuálna hierarchia – jasné rozlíšenie hlavnej a vedľajšej akcie, logické zoskupenie, žiadna zbytočná dekorácia. '
+                'Návrh obsahoval záväzné obmedzenia: pravidlá nesmú oslabiť schválenú vizuálnu identitu, funkčnosť, prístupnosť, '
+                'responzivitu ani preklady; nesmú oslabiť R49, R103 ani R122; agent nesmie svojvoľne redizajnovať ani meniť schválené '
+                'farby, prechody, typografiu, ikony či rozmery; agent nesmie zasahovať do komponentov mimo rozsahu zadanej úlohy, len '
+                'to nahlási; žiadne zbytočné abstrakcie, závislosti ani refaktory; nesmie sa zúžiť požadovaný rozsah testovania. Agent '
+                'pri kritickom posúdení nenašiel priamy rozpor s R49/R103/R122, ale upozornil na čiastočné prekrývanie s existujúcim '
+                'riadkom R103 „Rovnaký vzor inde“ a navrhol štyri úpravy: zjednotiť formuláciu pravidiel (niektoré sú napísané ako '
+                'vlastnosť kódu, iné ako kontrolný krok); preniesť obmedzenie rozsahu na samotnú úlohu priamo do znenia pravidiel, nie '
+                'len do prílohy so záväznými obmedzeniami; zlúčiť/prepojiť pravidlo 2 s existujúcim riadkom R103 „Rovnaký vzor inde“, '
+                'aby rovnaká kontrola nebola na dvoch miestach mierne inak formulovaná; a doplniť krátky krížový odkaz do POSTUP.md, '
+                'časti 12, aby sa kontrola reálne vynucovala cez tabuľku „Kontrola po sebe“ v každej karte.',
+         odporucanie='Schváliť všetkých šesť pravidiel vrátane všetkých štyroch navrhovaných úprav agenta a zapísať do '
+                    '.cursor/rules/svaply.mdc s krížovým odkazom do POSTUP.md, časti 12. Hĺbku vizuálnych kontrol pri každej úlohe '
+                    'prispôsobiť rozsahu danej úlohy, aby sa nevytvárala zbytočná spotreba kreditov.',
+         kedy='Platí od tejto odpovede pre všetky ďalšie dávky oboch agentov (prvá dávka: K87).',
+         odpoved='Majiteľ 15. 12. 2026: schvaľuje všetkých šesť navrhovaných pravidiel vizuálnej konzistentnosti vrátane všetkých '
+                'štyroch úprav, ktoré agent odporučil – zjednotenie formulácií, explicitné obmedzenie rozsahu úprav priamo v znení '
+                'pravidiel, odstránenie duplicity s R103 („Rovnaký vzor inde“) a doplnenie krížového odkazu do POSTUP.md, časti 12. '
+                'Hĺbka vizuálnych kontrol pri každej úlohe má zodpovedať rozsahu riešenej úlohy, aby sa nevytvárala zbytočná spotreba '
+                'kreditov.',
+         datum='15. 12. 2026'),
 ]
