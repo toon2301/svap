@@ -151,7 +151,8 @@ FRONTA = [
             'majiteľom (R123).',
          preco='JASNÉ (rozsah K86 schválil majiteľ 15. 12. 2026, R124; výklad návrhov a) až d) schválený, R125). B a C ostávajú vo '
                'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
-         caka=('majiteľ', 'ručný test kroku 35 (A5: fotka na celú obrazovku na iPhone) po zlúčení a nasadení K86')),
+         caka=('majiteľ', 'ručný test kroku 35 (A5: fotka na celú obrazovku na iPhone) po zlúčení a nasadení K86; potom samostatné prebratie '
+                   'zobrazovania Nástenky s majiteľom pred etapami B a C (R123)')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
