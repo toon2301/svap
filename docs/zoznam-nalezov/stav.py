@@ -191,6 +191,21 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('15. 12. 2026',
+      'Vetva K86 (agent, 15. 12. 2026), OPRAVA PO KONTROLE PR #370 (len zoznam, kód aplikácie ani testy sa nemenili; základ '
+      'opráv `6804fda5`; PR otvoril majiteľ). Codex bez nálezu, CodeRabbit 2 pripomienky (obe Minor); obe oprávnené a žiadna '
+      'sa nebije s logikou Svaply (karta K86, časť 10). (1) FRONTA (`fronta.py:154`): pokyn „po kroku 35 zruš čakanie cez '
+      '`fronta volne 262`“ (karta K86 časť 9, manuál krok 35) by po úspechu A5 uvoľnil nález 262 ako voľnú položku (overené '
+      'simuláciou nad frontou: `prva_volna` by vrátila 262), hoci etapy B a C zakazuje R123; záznam `caka` pri 262 nesie '
+      'odteraz oba dôvody (ručný test kroku 35 a samostatné prebratie zobrazovania Nástenky s majiteľom pred etapami B a C), '
+      'pokyny hovoria, že po úspechu kroku 35 sa čakanie nahradí dôvodom R123 (`fronta caka 262`) a `fronta volne 262` sa '
+      'použije až po uzavretí prebratia Nástenky. (2) NÁLEZ 430 (`stav.py:206`): záznam K86 v denníku a karta K86 (časť 9) ho '
+      'omylom označovali „PO“, v dátach aj v `ZOZNAM.md` je v skupine PRED NASADENÍM (viditeľné orezanie textu v jazykoch '
+      'štartu); texty zjednotené na „PRED“, zatriedenie je návrh agenta a majiteľ ho môže zmeniť. Bez zmeny: upozornenie Ruff '
+      'RUF005 k skladaniu zoznamov v `stav.py` (rovnaké je aj na `main`, mimo rozsahu) a názov PR „K86“ (určuje majiteľ). '
+      'Overenie (R103): `build.py --check` a testy zoznamu s čistou vyrovnávacou pamäťou bajtkódu prešli (771 prešlo, 1 '
+      'preskočený); `git diff 6804fda5..HEAD` mení len `docs/zoznam-nalezov/`. Neoverené: opakovaný beh CodeRabbitu a Codexu '
+      '(spúšťa majiteľ) a skutočný iPhone (krok 35 po zlúčení a nasadení). Dopad na E2E: žiadny.'),
+    ('15. 12. 2026',
       'K86 pokračovanie (agent; vetva K86 z `main` `08181e27`, PR zatiaľ nie je otvorený): po schválení majiteľa (R124, R125) '
       'implementované dve zmeny v troch commitoch kódu. (1) NÁLEZ 429 (cudzí profil na počítači): bublinka zoznamu '
       'lajkujúcich má 44 × 40 px, rovnaké zaoblenie ako hamburger, palec 16 px a schválené farby; `LikersHeartButton` dostal '
