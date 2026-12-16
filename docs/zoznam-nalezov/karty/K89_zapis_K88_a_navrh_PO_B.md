@@ -117,3 +117,44 @@ Miešanie by porušilo zásadu „malé, logicky oddelené zmeny“ (AGENTS.md) 
 3. **Ručný test na produkcii** (premenovanie testovacieho účtu a overenie vyhľadávania pred/po) – súhlasíte, že je pri tomto náleze potrebný, podobne ako krok 37 pri náleze 432?
 
 Po odpovedi zapíšem rozhodnutie (R132) a pustím sa do opravy – kód sa dovtedy nemení.
+
+## 4. Rozhodnutie majiteľa (R132) a implementácia K89 (nálezy 247, 248, 250, 256)
+
+**Rozhodnutie majiteľa (16. 12. 2026, R132, úplný text v `zaznamy_rozhodnutia_03.py`):** rozdelenie na dve samostatné kolá, K89 a K90, s jednorazovo upraveným postupom (neplatí natrvalo). K89 rieši len 247, 248, 250 a 256 podľa schváleného plánu (rozsah A z časti 2) so všetkými potrebnými automatickými testami; agent nahrá vetvu, **PR otvára majiteľ**; po otvorení čakáme na kontrolu CodeRabbitom a CI a opakujeme ju, kým nezostane žiadny nevyriešený platný nález; po zlúčení K89 agent pokračuje rovno prípravou K90 z aktuálneho `main` (nález 435 + `BlockedUsersModule.tsx` ako vlastný nález v tej istej vetve). Ručné testovanie oboch kôl sa urobí spoločne až po zlúčení a nasadení OBOCH vetiev; agent vopred pripraví scenáre (premenovanie, globálne vyhľadávanie, Nástenka, Google účty, zoznam blokovaných).
+
+Táto časť zaznamenáva implementáciu nálezov 247, 248, 250 a 256; nález 435 a `BlockedUsersModule.tsx` idú do K90 podľa rozhodnutia.
+
+### 4.1 Nálezy 247 a 248 – `search/hooks/useSearchApi.tsx`, `useSearchRequestGuard.ts` (commit `90fef07`)
+
+Oba nálezy pri opätovnom overení kódu platili presne tak, ako ich zapísal kolega 6. 11. 2026, hoci súbor medzitým prešiel refaktorom (pribudli `useSearchRequestGuard`, `searchResultsCache`, `useSearchDiagnostics`) – rovnaká pretekárska podmienka v novej podobe.
+
+- **247:** zdieľaný `searchAbortControllerRef` sa teraz ruší (`.abort()` + `null`) priamo v existujúcom `useLayoutEffect`e pri zmene kontextu (otázka/filter/účet), nie až keď o chvíľu napokon odošle 400 ms debounced `handleSearch` v `SearchModule.tsx`. Klik na položku histórie sa zruší hneď pri prvom stlačení klávesy, nie až po celom oneskorení.
+- **248:** nový `isOwner(request)` v `useSearchRequestGuard.ts` – na rozdiel od `isCurrent` neberie do úvahy signál zrušenia, takže zostáva `true` aj vtedy, keď požiadavku zrušilo niečo mimo strážcu (klik na históriu cez zdieľaný controller) bez toho, aby jej miesto prevzala novšia. `handleSearch`'s `finally` dostal vetvu `else if (requestGuard.isOwner(request)) setIsRevalidating(false)` – zrušené hľadanie si tak samo vynuluje `isRevalidating`, keďže inak by to už nespravil nikto iný. `isSearching` sa v tejto vetve zámerne nemení (rieši si ho klik na históriu sám priamo) – predišlo sa tak riziku, že by sa počas vlastného overovania kliku na chvíľu zablysol stav „hľadanie skončilo“.
+
+**Testy:** dva nové testy v existujúcom `useRecentSearches.race.test.tsx` (jeden v existujúcom `describe` bloku pre 247, jeden v novom samostatnom bloku pre 248). Mutačné overenie oboch (dočasné odstránenie opravy, test padol s presným, očakávaným rozdielom, potom obnovené) – podrobnosti v zázname `hotove` nálezov 247 a 248.
+
+### 4.2 Nález 250 – chýbajúci test v `useDashboardNavigation.tsx` (commit `66247f5`)
+
+Kód už bol správny (`setViewedUserSummary(null)` v `handleViewUserSkillFromSearch`, `setViewedUserSummary(summary ?? null)` v `handleViewUserProfileFromSearch`) – chýbal len test, presne ako uvádzal nález. Súbor (514 riadkov, nad limitom 500) sa nemenil, výnimka R49 teda netreba. Cesta používateľa overená čítaním kódu: obe obsluhy sú v produkcii zapojené cez `DashboardModuleContent.tsx` → `DashboardContentView` (`onViewUserSkillFromSearch`, `onViewUserProfile`). Nový súbor `useDashboardNavigation.viewedUserSummary.test.tsx` (2 testy); mutačné overenie (dočasné odstránenie riadku, test padol, obnovené).
+
+### 4.3 Nález 256 – `FeedLikersDialog.tsx` (commit `b0da9af`)
+
+`goToProfile` bez `onOpenProfile` (predvolené správanie Nástenky – `onOpenProfile` je vyplnené len na `/search` cez `useLikersProfileOpener`) teraz volá spoločné `openUserProfile(user, { beforeNavigate: onClose })` namiesto priameho `window.dispatchEvent`. Profil z dialógu lajkujúcich tak dostane aj predhriatie avatara, aj uloženie stavu Nástenky pre návrat. Cesta používateľa overená čítaním kódu: `onOpenProfile` sa v module `feed/` posiela len z `LikersDialog.tsx` (len `/search`), všetky ostatné produkčné miesta teda vždy prechádzajú opravenou vetvou. Nový test v `FeedLikersDialog.zdroje.test.tsx` (počúva `window` event `feed-return-capture`); existujúce testy na `goToUserProfile`/`onClose` prešli bez úpravy.
+
+**Rovnaký vzor inde:** `messages/DraftConversationHeader.tsx` má identický priamy `dispatchEvent` – mimo rozsahu K89, zapísané ako **nález 436** (skupina PO, balík „Navigácia – drobnosti“ ako 256).
+
+### 4.4 Kontrola po sebe (R103)
+
+1. **Cesta používateľa pred kódom:** pri všetkých štyroch overené čítaním kódu (produkčné zapojenie cez `DashboardModuleContent.tsx`, resp. že `onOpenProfile` chýba na všetkých miestach `FeedLikersDialog` okrem `/search`) – podrobnosti v 4.1-4.3.
+2. **Testy so skutočným jazykom:** netýka sa – žiadna zo štyroch zmien nemení ani nepridáva text rozhrania (potvrdené aj behom `check:missing-translations`, `check:used-translation-keys`, `check:translation-quality`).
+3. **Vlastná kontrola v Chromiu:** nerobená zámerne – všetky štyri sú časovanie/race-condition alebo prepojenie na existujúci helper, bez zmeny DOM výstupu v bežnom behu; presné načasovanie preteku (247, 248) overí spoľahlivejšie Jest s riadenými prísľubmi než klik v prehliadači. Zhoduje sa so schválením R131 (automatické overenie bez ručných testov).
+4. **Manuál prejdi sám:** netýka sa – R131 pre túto dávku ručný test vôbec nepredpisuje.
+5. **Hraničné vstupy a rovnaký vzor inde:** pri 256 nájdené a zapísané ďalšie miesto (436, mimo rozsahu). Pri 250 `grep` na `setViewedUserSummary` nenašiel žiadne ďalšie miesto s rovnakou medzerou (len dve existujúce obsluhy, druhá už bola správna). Pri 247/248 ostatné výskyty `AbortController` v dashboard moduloch (`useProtectedImage.ts`, `ProfileOffersSection.tsx`, `useOfferWatches.ts` a ď.) sú nezávislé, jednosmerné fetch-cancel vzory vlastného hooku, nie dve rôzne akcie pretekajúce o jeden zdieľaný controller – rovnaká pretekárska podmienka tam nehrozí.
+6. **Vlastný diff ako cudzí:** celý diff (6 súborov aplikácie) prečítaný pred pushom; žiadny vedľajší zásah mimo opravovaných nálezov.
+7. **Overenie podľa tvrdenia:** pri každom náleze – **test so zapojením ako v produkcii** (nový aj existujúci Jest) a **len čítanie kódu** (dosiahnuteľnosť, hľadanie rovnakého vzoru); žiadne tvrdenie sa neopiera o prehliadač ani o skutočný iPhone (R131 to pre túto dávku nevyžaduje).
+
+### 4.5 Celkové overenie
+
+Celý frontend po všetkých zmenách: **873 súborov, 15 304 testov** (na čistom `main` `939909e`, teda pred touto vetvou: 872 súborov, 15 299 testov – delta presne zodpovedá piatim novým testom a jednému novému súboru testov tejto dávky). `tsc --noEmit`, `eslint .` (len vlastné zmenené súbory – zvyšných ~292 chýb v cudzích súboroch je mimo rozsahu K89, nezapríčinené touto vetvou), tri kontroly prekladov (`check:missing-translations`, `check:used-translation-keys`, `check:translation-quality`) a produkčný build (`npm run build`) prešli bez chýb. Pri úprave `useSearchApi.tsx` ESLint najprv nahlásil `react-hooks/exhaustive-deps` (chýbajúci `searchAbortControllerRef` v závislostiach efektu) – doplnené (ref je stabilný, `useRef` v `useSearchState.tsx`), opravené pred pushom. Pri `useSearchRequestGuard.ts` som si pri vlastnej kontrole diffu všimol, že som nový komentár k `isOwner` napísal po anglicky (podľa dovtedajšieho štýlu súboru) – v rozpore s AGENTS.md aj s vlastným komentárom v `useSearchApi.tsx` v tom istom commite; preložené do slovenčiny pred pushom.
+
+Zápis `hotove` pre všetky štyri nálezy je bez `rucny_test` (R131: automatické overenie, žiadny ručný test pri tejto dávke) a so `zlucene=False` – zlúčenie zapíše agent pri otvorení prípravy K90, rovnako ako sa teraz zapísalo zlúčenie K88 v časti 1 tejto karty.

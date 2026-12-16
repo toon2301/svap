@@ -154,20 +154,6 @@ FRONTA = [
                'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
          caka=('majiteľ', 'samostatné prebratie zobrazovania Nástenky s majiteľom pred etapami B a C (R123); kým sa neuzavrie, fronta volne 262 '
                    'sa nepoužije')),
-    dict(n='247', davka='PO-B',
-         co='Klik na položku histórie sa pri písaní ruší až po odoslaní hľadania, nie hneď.',
-         preco='JASNÉ. Dohrávka po APP-05 (K4): zrušiť rozbehnutý klik hneď pri zmene textu, test do '
-               '`useRecentSearches.race.test.tsx`.'),
-    dict(n='248', davka='PO-B',
-         co='Zrušené textové hľadanie nezresetuje `isRevalidating` (v UI nedosiahnuteľné).',
-         preco='JASNÉ. Ten istý súbor `useSearchApi.tsx` (223 riadkov) ako 247; riešiť spolu.'),
-    dict(n='250', davka='PO-B',
-         co='Chýba test resetu súhrnu profilu pri otvorení profilu z vyhľadávania (`useDashboardNavigation.tsx:289`).',
-         preco='JASNÉ. Len test; `useDashboardNavigation.tsx` má 514 riadkov, takže sa súbor nemení.'),
-    dict(n='256', davka='PO-B',
-         co='`FeedLikersDialog.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`.',
-         preco='JASNÉ. Jeden malý súbor (209 riadkov), vzor je v `feedProfileNavigation.ts`; doplniť test rovnako ako pri '
-               'ostatných miestach.'),
     dict(n='391', davka='opätovné odoslanie verifikácie',
          co='Opätovné odoslanie verifikačného emailu: odpoveď prezrádza, či je email zaregistrovaný a overený, a vetva, ktorá to '
             'mala skryť, sa nikdy nevykoná; po rozhodnutí majiteľa buď zmazať mŕtvu vetvu, alebo vrátiť jednotnú odpoveď.',
