@@ -278,6 +278,23 @@ export default function FeedPostCaption({
     if (scrollable) updateReachedEnd();
   }, [scrollable, text, updateReachedEnd]);
 
+  // Ohraničenie je `vh`-jednotka (`BOUNDED_EXPANDED_MAX_HEIGHT`), takže aj bez posunutia textu sa pomer
+  // scrollHeight/clientHeight zmení zmenou výšky okna (otočenie mobilu, schovanie/zobrazenie adresového
+  // riadku) – bez prepočtu by gradient po takej zmene ostal zamrznutý v starom stave (nález 431).
+  useEffect(() => {
+    if (!scrollable || typeof window === 'undefined') return;
+    window.addEventListener('resize', updateReachedEnd);
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && textRef.current) {
+      observer = new ResizeObserver(updateReachedEnd);
+      observer.observe(textRef.current);
+    }
+    return () => {
+      window.removeEventListener('resize', updateReachedEnd);
+      observer?.disconnect();
+    };
+  }, [scrollable, updateReachedEnd]);
+
   const sizeClass = expanded
     ? (boundedExpansion
         ? `${fillParent ? 'min-h-0 flex-1' : BOUNDED_EXPANDED_MAX_HEIGHT[expansionBound]} ${BOUNDED_EXPANDED_CLASS}`

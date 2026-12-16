@@ -162,6 +162,14 @@ export function ProfileDesktopHeader({
     };
   }, [measureActionsOverflow]);
 
+  // `next/font/google` (Inter) má predvolene `font-display: swap`: prvé meranie môže prebehnúť ešte so
+  // záložným písmom a dovtedy sa neprepočíta, kým nepríde zmena textu alebo veľkosti. `document.fonts` nie
+  // je v jsdom (test prostredí) definované, preto voliteľne, rovnako ako `ResizeObserver` vyššie.
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.fonts) return;
+    document.fonts.ready.then(measureActionsOverflow);
+  }, [measureActionsOverflow]);
+
   const actionButtonLayoutClass = actionsOverflow
     ? NARROW_ACTION_BUTTON_LAYOUT_CLASS
     : WIDE_ACTION_BUTTON_LAYOUT_CLASS;
@@ -333,39 +341,6 @@ export function ProfileDesktopHeader({
         </div>
       )}
 
-      {/* Skryté sondy pre nález 430 (žiaden rozmer v bežnom toku, pozri komentár pri `measureActionsOverflow`). Mimo
-          mriežky nižšie zámerne – ako jej dieťa by si vzali vlastný stĺpec a posunuli ostatné tlačidlá. */}
-      <div aria-hidden="true" className="relative h-0 overflow-hidden">
-        <span
-          ref={primaryProbeRef}
-          data-testid="profile-actions-primary-probe"
-          className={`invisible absolute left-0 top-0 ${WIDE_ACTION_BUTTON_LAYOUT_CLASS}`}
-        >
-          {primaryActionLabel}
-        </span>
-        <span
-          ref={secondaryProbeRef}
-          data-testid="profile-actions-secondary-probe"
-          className={`invisible absolute left-0 top-0 ${WIDE_ACTION_BUTTON_LAYOUT_CLASS}`}
-        >
-          {secondaryActionLabel}
-        </span>
-        {isOtherUserProfile && (
-          <div ref={likeProbeRef} data-testid="profile-actions-like-probe" className="invisible absolute left-0 top-0">
-            <ProfileLikeButton
-              showText
-              icon="thumb"
-              tone="purple"
-              isLiked={isProfileLiked}
-              likesCount={profileLikesCount}
-              label={likeActionLabel}
-              staticLabel={likeActionLabel}
-              className="!h-10 !w-auto !min-w-0 !rounded-2xl !border !px-4 !py-2 !text-sm !shadow-none"
-            />
-          </div>
-        )}
-      </div>
-
       <div
         className={[
           'mt-[clamp(0.75rem,1.5vw,0.75rem)] grid w-full max-w-[660px] gap-2 lg:self-stretch xl:self-auto',
@@ -479,6 +454,42 @@ export function ProfileDesktopHeader({
               </svg>
             </button>
           </>
+        )}
+      </div>
+
+      {/* Skryté sondy pre nález 430 (žiaden rozmer v bežnom toku, pozri komentár pri `measureActionsOverflow`). Mimo
+          mriežky vyššie zámerne – ako jej dieťa by si vzali vlastný stĺpec a posunuli ostatné tlačidlá. Za mriežkou
+          (nie pred ňou): texty v sondách sú zámerne rovnaké ako na reálnych tlačidlách, a `getByText`/`getAllByText`
+          (bežné v testoch mimo tohto súboru) nerozlišuje viditeľnosť – poradie v DOM musí dať prednosť reálnemu
+          tlačidlu pred jeho neklikateľnou kópiou v sonde. */}
+      <div aria-hidden="true" className="relative h-0 overflow-hidden">
+        <span
+          ref={primaryProbeRef}
+          data-testid="profile-actions-primary-probe"
+          className={`invisible absolute left-0 top-0 ${WIDE_ACTION_BUTTON_LAYOUT_CLASS}`}
+        >
+          {primaryActionLabel}
+        </span>
+        <span
+          ref={secondaryProbeRef}
+          data-testid="profile-actions-secondary-probe"
+          className={`invisible absolute left-0 top-0 ${WIDE_ACTION_BUTTON_LAYOUT_CLASS}`}
+        >
+          {secondaryActionLabel}
+        </span>
+        {isOtherUserProfile && (
+          <div ref={likeProbeRef} data-testid="profile-actions-like-probe" className="invisible absolute left-0 top-0">
+            <ProfileLikeButton
+              showText
+              icon="thumb"
+              tone="purple"
+              isLiked={isProfileLiked}
+              likesCount={profileLikesCount}
+              label={likeActionLabel}
+              staticLabel={likeActionLabel}
+              className="!h-10 !w-auto !min-w-0 !rounded-2xl !border !px-4 !py-2 !text-sm !shadow-none"
+            />
+          </div>
         )}
       </div>
     </div>
