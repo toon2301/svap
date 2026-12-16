@@ -72,43 +72,6 @@ NEW_ITEMS_ZAZNAMY = [
               'opýtať majiteľa (R93): opraviť všetky naraz, alebo zapnúť kontrolu len pre nové a zmenené testy; 3. až potom pridať '
               'krok do CI. Pri stovkách chýb nejde o zložitosť S. Nič z toho sa v K88 nerobilo.',
          dec=None, src='Zistenie agenta v K88 pri overovaní nálezov 22, 23, 24, 26, 3 a 432 (karta K88, časť 7); mimo schváleného rozsahu K88 (R130), preto len zapísané'),
-    dict(n=435, bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania',
-         kratko='Vyhľadávanie nájde používateľa podľa pôvodného `username` z registrácie/OAuth aj po zmene mena; výsledok to nijako '
-                'nenaznačí',
-         what='Nahlásil majiteľ (16. 12. 2026): hľadanie „sva“ v Nástenke nájde používateľa Peter, ktorý sa predtým volal Svaply; '
-              'podozrenie, že vyhľadávanie pracuje so starým menom aj po premenovaní. Agent overil priamo v kóde (bez úpravy): pri '
-              'bežnej registrácii (`frontend/src/components/register/useRegisterForm.ts`, r. 340-349) sa jediný vstup „Používateľské '
-              'meno“ uloží naraz do `username` AJ do `first_name` (jednotlivec) alebo `company_name` (firma) – obe polia dostanú '
-              'rovnakú hodnotu. Pri prihlásení cez Google (`backend/accounts/views/google_oauth_simple.py`, r. 364-380) sa `username` '
-              'namiesto toho odvodí z emailu (časť pred @), nezávisle od `first_name`/`last_name` z Google účtu. Zobrazené meno '
-              '(`User.display_name`, `backend/accounts/models/user.py` r. 153-162, cez `get_canonical_display_name`) sa počíta z '
-              '`first_name`+`last_name` alebo `company_name`, a len keď sú prázdne, padá späť na `username`. Keď používateľ neskôr '
-              'zmení meno cez úpravu profilu (`first_name`/`last_name`/`company_name` sú v `UserProfileSerializer` zapisovateľné, nie '
-              '`read_only` – `backend/accounts/profile_serializers.py` r. 58-126), `username` sa nezmení: nič v appke to nerobí '
-              '(`backend/accounts/signals.py`, 300 riadkov, `username` sa v ňom vôbec nespomína; profil nemá naň vstup). `slug` sa '
-              'pri zmene mena prepočíta (`User.save()`, r. 232-282), `username` nie. Vyhľadávanie pritom `username` priamo používa '
-              'ako plnohodnotné kritérium zhody aj ako signál relevancie na troch miestach: globálne vyhľadávanie '
-              '(`backend/accounts/views/search_global.py`, r. 168-195), vyhľadávanie v Nástenke '
-              '(`backend/accounts/views/dashboard_views/search.py`, r. 338-356 cez `build_user_search_query`) a jeho spoločná funkcia '
-              '`user_term_q` (`backend/accounts/views/search_word_groups.py`, r. 67-77). Výsledok vyhľadávania '
-              '(`SearchUserResultSerializer`, `search_global.py` r. 47-68) pritom `username` vôbec nezobrazuje – hľadajúci nemá ako '
-              'zistiť, prečo sa zhoda našla.',
-         note='Všeobecné: platí pre každého používateľa, ktorý po registrácii zmenil meno v nastaveniach profilu, nie len pre tento '
-              'jeden účet – `username` ostáva navždy také, aké bolo pri registrácii (pri bežnej registrácii zhodné s pôvodným menom, '
-              'pri Google prihlásení odvodené z emailu). Mierne aj súkromie: pri Google účtoch je `username` časť emailu pred @, a '
-              'globálne vyhľadávanie (`global_search_view`) je verejné aj bez prihlásenia (`AllowAny`) – niekto, kto uhádne časť '
-              'cudzej emailovej adresy, tak môže nájsť jej profil aj po zmene mena. Rovnaký koreň sa menej nápadne prejavuje aj v '
-              '`frontend/src/components/dashboard/modules/BlockedUsersModule.tsx` (r. 63-65): zoznam blokovaných ukazuje pod '
-              'aktuálnym menom aj „@“ + starý `username` – rovnako zastaraný údaj, len v inom kontexte (nie vyhľadávanie), zatiaľ len '
-              'zapísané, nerieši sa. Navrhovaná oprava (karta K89, časť 3): `username` odstrániť z kritérií zhody a z relevancie vo '
-              'všetkých troch miestach vyhľadávania vyššie; stĺpec `username` samotný sa nemení (ostáva Djangov interný, jedinečný '
-              'stĺpec, na ktorom stoja registrácia aj Google prihlásenie). Dôsledok pre testy: časť existujúcich testov vyhľadávania '
-              '(`backend/accounts/test/test_search_*.py`, `test_dashboard_search_*.py`) môže mať vo fixture len `username` bez '
-              '`first_name` – pri oprave treba každý taký test prejsť a prípadne doplniť meno, aby ďalej overoval to, čo má. '
-              'Rozhodnutím majiteľa (R132): rieši sa ako samostatné kolo K90 (nie spolu s PO-B v K89); zastaraný „@username“ v '
-              '`BlockedUsersModule.tsx` sa zapíše ako samostatný nález a opraví v tej istej vetve K90. Ručný test na produkcii '
-              'potrebný (R132); urobí sa spoločne pre K89 aj K90 až po zlúčení a nasadení oboch vetiev.',
-         dec='ROZHODNUTIE R132', src='Podozrenie majiteľa pri bežnom používaní (hľadanie „sva“ nájde Petra, bývalého Svaply); príčina overená agentom v K89 (karta K89, časť 3)'),
     dict(n=436, bucket=A, imp=N, eff=ES, pkg='Navigácia – drobnosti',
          kratko='`DraftConversationHeader.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`',
          what='Hlavička rozpísanej konverzácie (`messages/DraftConversationHeader.tsx`, `handleOpenProfile`) posiela priamo globálny '
@@ -121,4 +84,39 @@ NEW_ITEMS_ZAZNAMY = [
               'volá `openUserProfile({ id: targetUserId, slug: targetUserSlug, avatar_url: ... }, {})` – treba doplniť `avatarUrl` do '
               'vstupu (komponent ho už má v `avatarUrl` props, len ho zatiaľ nepoužíva pre preklik).',
          dec=None, src='Agent, 16. 12. 2026, pri R103 kontrole K89 (nález 256).'),
+    dict(n=437, bucket=A, imp=N, eff=EM, pkg='Nástenka a zdieľanie',
+         kratko='Návrat na Nástenku cez `openUserProfile` môže obnoviť zastaranú snímku – skôr viditeľné, medzičasom skryté/blokované '
+                'príspevky ostanú zobrazené',
+         what='Zistenie CodeRabbitu (PR #373, K89, kontrola po push `ab58b53`, 16. 12. 2026). Zdieľaný mechanizmus návratu na '
+              'Nástenku (`feed/feedReturnState.ts`, `useFeedReturn.ts`, `useFeedInfiniteScroll.ts`): odchod cez '
+              '`openUserProfile(...)` zavolá `requestFeedReturnCapture`, ktorý uloží AKTUÁLNY zoznam príspevkov (`getSnapshot`). Pri '
+              'návrate `useFeedInfiniteScroll` (parameter `restore`) nasadí túto snímku namiesto nového dopytu na server. Ak sa počas '
+              'neprítomnosti zmení viditeľnosť alebo blokovanie autora niektorého z UŽ zobrazených príspevkov, server by ho pri '
+              'čerstvom dopyte (`visible_feed_posts`) vynechal – obnovená snímka ho ale ukáže ďalej, lebo server sa vôbec nepýta. '
+              'Tlačidlo „Skontrolovať nové" (`refreshLatest`/`prependPosts`) rieši len PRVÚ stránku zhora, staršie už zobrazené karty '
+              'neprekontroluje.',
+         note='Všeobecná vlastnosť zdieľaného mechanizmu, nie chyba, ktorú K89 zaviedlo: rovnako sa správajú všetky doterajšie miesta '
+              'volajúce `openUserProfile` (hlavička karty, zmienky v komentároch, prehliadač fotiek, zdieľaný/repost blok, mobilný '
+              'detail – `FeedPostCardHeader.tsx`, `FeedPostTagsLine.tsx`, `FeedPostComments.tsx`, `FeedPhotoViewerChrome.tsx`, '
+              '`FeedPostSharedBlock.tsx`, `FeedPostMobileDetail*.tsx`). Nález 256 (K89) podľa R131/R132 správne zjednotil '
+              '`FeedLikersDialog.tsx` s týmto existujúcim vzorom – K89 preto správanie len rozšírilo na jedno ďalšie miesto, '
+              'nespôsobilo ho. Oprava (napr. revalidácia viditeľnosti obnovených kariet pri návrate, alebo časovo obmedziť platnosť '
+              'snímky) by zasiahla zdieľaný mechanizmus použitý na všetkých miestach naraz – mimo schváleného rozsahu K89.',
+         dec=None, src='CodeRabbit, PR #373 (K89), kontrola po push `ab58b53`, 16. 12. 2026; overené agentom čítaním kódu (`FeedList.tsx`, `useFeedReturn.ts`, `useFeedInfiniteScroll.ts`).'),
+    dict(n=438, bucket=A, imp=N, eff=EM, pkg='Nástenka a zdieľanie',
+         kratko='`getSnapshot` môže pri súbežnom donačítaní uložiť nekonzistentný pár – starší zoznam so už novším kurzorom',
+         what='Druhé zistenie CodeRabbitu v tej istej kontrole (PR #373, K89, `ab58b53`). V `useFeedInfiniteScroll.ts` (`loadMore`, '
+              'r. 82-105) sa `nextUrlRef.current` zapíše synchrónne hneď po zavolaní `setPosts(...)`, kým samotný zoznam v stave (a '
+              'teda aj v uzávierke, ktorú vracia `getSnapshot`) sa zmení až pri ďalšom vykreslení. Keby `requestFeedReturnCapture` '
+              '(napr. klik na profil cez `openUserProfile`) zavolal `getSnapshot()` presne v tomto úzkom okne medzi zápisom '
+              '`nextUrlRef` a commitom nového zoznamu, uložila by sa snímka so STARŠÍM zoznamom a NOVŠÍM kurzorom. Pri návrate by '
+              '`restore` nasadil tento nekonzistentný pár – donačítaná stránka by sa stratila (kurzor už ukazuje za ňu, v zozname ale '
+              'chýba).',
+         note='Rovnako ako pri 437, ide o všeobecnú vlastnosť zdieľaného mechanizmu (zápis do ref je synchrónny, commit nového stavu '
+              'nie), prítomnú už pri všetkých doterajších miestach volajúcich `openUserProfile` počas prebiehajúceho donačítania – '
+              'K89 ju nezaviedlo, len rozšírilo na `FeedLikersDialog.tsx`. Ide o mimoriadne úzke okno (medzi zápisom do ref a '
+              'commitom), bežným klikom prakticky nedosiahnuteľné – zhoduje sa s hodnotením CodeRabbitu (Trivial). Oprava (napr. '
+              'kurzor držať v tom istom stave ako zoznam, nie v samostatnom ref) by zasiahla `useFeedInfiniteScroll` použitý na celej '
+              'Nástenke – mimo schváleného rozsahu K89.',
+         dec=None, src='CodeRabbit, PR #373 (K89), kontrola po push `ab58b53`, 16. 12. 2026; overené agentom čítaním kódu (`useFeedInfiniteScroll.ts`, r. 82-105).'),
 ]
