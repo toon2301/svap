@@ -100,10 +100,8 @@ export function useProfileWindowEvents({
       if (highlightId != null) {
         highlighting.setHighlightedSkillId(highlightId);
         try {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('highlightedSkillId', String(highlightId));
-            sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
-          }
+          sessionStorage.setItem('highlightedSkillId', String(highlightId));
+          sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
         } catch {
           // ignore
         }
@@ -115,7 +113,7 @@ export function useProfileWindowEvents({
 
       // Aktualizuj URL bez reloadu
       const profilePath = dashboardProfilePath(identifier);
-      if (typeof window !== 'undefined' && profilePath) {
+      if (profilePath) {
         const url = `${profilePath}${
           highlightId != null
             ? `?${useOfferParam ? 'offer' : 'highlight'}=${encodeURIComponent(String(highlightId))}`
@@ -168,10 +166,8 @@ export function useProfileWindowEvents({
       if (highlightId != null) {
         highlighting.setHighlightedSkillId(highlightId);
         try {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('highlightedSkillId', String(highlightId));
-            sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
-          }
+          sessionStorage.setItem('highlightedSkillId', String(highlightId));
+          sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
         } catch {
           // ignore
         }
@@ -182,7 +178,7 @@ export function useProfileWindowEvents({
       }
 
       const ownProfilePath = dashboardSectionPath('profile');
-      if (typeof window !== 'undefined' && ownProfilePath) {
+      if (ownProfilePath) {
         const url = `${ownProfilePath}${
           highlightId != null ? `?highlight=${encodeURIComponent(String(highlightId))}` : ''
         }`;
