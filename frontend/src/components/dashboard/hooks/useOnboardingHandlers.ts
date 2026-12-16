@@ -4,7 +4,10 @@ import { useCallback, useRef } from 'react';
 import { dashboardSectionPath } from '../components/dashboardRoutes';
 import type { ProfileTab } from '../modules/profile/profileTypes';
 import type { SearchUserResult } from '../modules/search/types';
-import type { DashboardHighlightingProps } from './useDashboardHighlighting';
+import {
+  clearPersistedHighlight,
+  type DashboardHighlightingProps,
+} from './useDashboardHighlighting';
 
 type OnboardingHandlersInput = {
   activeModule: string;
@@ -86,6 +89,8 @@ export function useOnboardingHandlers({
     setViewedUserSlug(null);
     setViewedUserSummary(null);
     highlighting.setHighlightedSkillId(null);
+    // Zmaže sa aj záloha na obnovu po F5, inak by sa zvýraznenie po refreshi vrátilo.
+    clearPersistedHighlight();
 
     try {
       if (typeof window !== 'undefined') {

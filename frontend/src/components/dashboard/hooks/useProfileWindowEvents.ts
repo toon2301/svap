@@ -14,7 +14,10 @@ import {
 } from '../modules/profile/profileOfferDetailEvents';
 import { withProfileOriginEntry } from '../modules/profile/profileOriginHistory';
 import { getUserIdBySlug } from '../modules/profile/profileUserCache';
-import type { DashboardHighlightingProps } from './useDashboardHighlighting';
+import {
+  clearPersistedHighlight,
+  type DashboardHighlightingProps,
+} from './useDashboardHighlighting';
 import type { DashboardUserProfileProps } from './useDashboardUserProfile';
 
 type ProfileWindowEventsInput = {
@@ -106,6 +109,8 @@ export function useProfileWindowEvents({
         }
       } else {
         highlighting.setHighlightedSkillId(null);
+        // Zmaže sa aj záloha na obnovu po F5, inak by sa zvýraznenie po refreshi vrátilo.
+        clearPersistedHighlight();
       }
 
       // Aktualizuj URL bez reloadu
@@ -172,6 +177,8 @@ export function useProfileWindowEvents({
         }
       } else {
         highlighting.setHighlightedSkillId(null);
+        // Zmaže sa aj záloha na obnovu po F5, inak by sa zvýraznenie po refreshi vrátilo.
+        clearPersistedHighlight();
       }
 
       const ownProfilePath = dashboardSectionPath('profile');
