@@ -37,6 +37,14 @@ export function useSearchRequestGuard({ contextKey, isActive, controllerRef }: S
     && !request.controller.signal.aborted
   ), []);
 
+  /**
+   * Na rozdiel od `isCurrent` neberie do úvahy signál zrušenia: zostáva `true` aj vtedy, keď požiadavku zrušilo
+   * niečo mimo tohto strážcu (napr. klik na položku histórie cez zdieľaný controller), bez toho, aby jej miesto
+   * prevzala novšia. Volajúci tak môže vynulovať svoje vlastné lokálne príznaky aj vtedy – inak by to už nespravil
+   * nikto iný.
+   */
+  const isOwner = useCallback((request: SearchRequest): boolean => pending.current === request, []);
+
   useLayoutEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; cancel(); };
@@ -85,6 +93,6 @@ export function useSearchRequestGuard({ contextKey, isActive, controllerRef }: S
     if (controllerRef.current === request.controller) controllerRef.current = null;
   }, [controllerRef]);
 
-  return useMemo(() => ({ begin, getPending, attachPromise, isCurrent, finish, cancel }),
-    [begin, getPending, attachPromise, isCurrent, finish, cancel]);
+  return useMemo(() => ({ begin, getPending, attachPromise, isCurrent, isOwner, finish, cancel }),
+    [begin, getPending, attachPromise, isCurrent, isOwner, finish, cancel]);
 }

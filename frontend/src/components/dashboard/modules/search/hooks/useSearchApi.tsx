@@ -75,6 +75,10 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
     }
     if (previousContext.current !== contextKey || (reopened && searchQuery.trim())) {
       previousContext.current = contextKey;
+      // Čokoľvek bežalo cez zdieľaný controller pre predošlý kontext (klik na históriu alebo predošlé
+      // hľadanie) už nepatrí k novému: zrušiť hneď, nie až keď o chvíľu napokon spustí nové hľadanie (nález 247).
+      searchAbortControllerRef.current?.abort();
+      searchAbortControllerRef.current = null;
       setResults(null);
       setError(null);
       setHasSearched(false);
@@ -87,7 +91,7 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
       setIsRevalidating(false);
     }
   }, [contextKey, isActive, searchQuery, user?.id, setResults, setError, setHasSearched,
-    setIsFromRecentSearch, setIsSearching]);
+    setIsFromRecentSearch, setIsSearching, searchAbortControllerRef]);
 
   const filteredSkills = results?.skills || [];
   const hasResults = !!results && (filteredSkills.length > 0 || results.users.length > 0);
@@ -211,6 +215,10 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
           setIsRevalidating(false);
           if (didComplete) setHasSearched(true);
           requestGuard.finish(request);
+        } else if (requestGuard.isOwner(request)) {
+          // Zrušené zvonka (klikom na históriu cez zdieľaný controller), nie novším hľadaním – nič iné
+          // tento príznak už nevynuluje (nález 248). isSearching rieši klik sám (nastaví ho priamo).
+          setIsRevalidating(false);
         }
       }
     })();
