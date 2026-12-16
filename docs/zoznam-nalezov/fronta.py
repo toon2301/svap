@@ -154,43 +154,6 @@ FRONTA = [
                'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
          caka=('majiteľ', 'samostatné prebratie zobrazovania Nástenky s majiteľom pred etapami B a C (R123); kým sa neuzavrie, fronta volne 262 '
                    'sa nepoužije')),
-    dict(n='432', davka='K88',
-         co='Cudzí profil na mobile: bublinka zoznamu lajkujúcich dostane veľkosť a zaoblenie ako ostatné tlačidlá riadka (44 × 40 '
-            'px, zaoblenie 16 px, palec 16 px, schválené farby, odporúčaná možnosť B: vlastný 4. stĺpec mriežky ako na počítači pri '
-            '429); zarovnanie, medzery a čitateľnosť počtu lajkov pri šírkach okna 320 až 430 px a v oboch režimoch sa overia v '
-            'prehliadači (R126).',
-         preco='JASNÉ (zadanie a príčina sú zmerané v Chromiu; vzhľad schváli majiteľ, R49; zmena je malá, v '
-               '`profile/ProfileMobileView.tsx` (771 riadkov, treba novú výnimku z 500 riadkov) a v novom súbore testov; vzor je už '
-               'hotový v 429).'),
-    dict(n='24', davka='K88',
-         co='`setHighlightedSkillId(null)` necháva zálohu zvýraznenia v `sessionStorage` na troch miestach '
-            '(`useProfileWindowEvents.ts` r. 108 a 174, `useOnboardingHandlers.ts` r. 88); oprava existujúcou '
-            '`clearPersistedHighlight()`.',
-         preco='JASNÉ (po mapovaní). ZMAPOVANÉ v K88 (karta K88, časť 6.4), schválené R130. `useDashboardNavigation.tsx` si zálohu '
-               'maže sám, výnimka z 500 riadkov netreba. Bez ručného testu: automatické testy so skutočným `sessionStorage`, tvrdé '
-               'obnovenie po zvýraznení, 3 mutácie.'),
-    dict(n='22', davka='K88',
-         co='`useDashboardHighlighting` prijíma 0, −3 a 1,5 ako ID zvýraznenia; použiť existujúci `parseDashboardHighlightId` (celé '
-            'číslo od 1).',
-         preco='JASNÉ (po mapovaní). ZMAPOVANÉ v K88 (karta K88, časť 6.2), schválené R129 a R130. Jeden súbor a nový test, bez '
-               'ručného testu.'),
-    dict(n='23', davka='K88',
-         co='Nedosiahnuteľný `catch` v `parseRequestsTargetUrl` (kontrola cesty ostáva dosiahnuteľná a existujúci test ju '
-            'nestráži).',
-         preco='JASNÉ (po mapovaní). ZMAPOVANÉ v K88 (karta K88, časť 6.3), schválené R129 a R130: 206 888 pokusov bez výnimky. Nový '
-               'test, bez ručného testu.'),
-    dict(n='3', davka='K88',
-         co='Nadbytočné `Number.isFinite` v `parseDashboardHighlightId` a nedosiahnuteľný `catch` v `getDashboardModuleFromTarget` '
-            '(`dashboardTargetUrl.ts`).',
-         preco='JASNÉ (po mapovaní). ZMAPOVANÉ v K88 (karta K88, časť 6.3), schválené R130: zaradiť do K88 a po oprave a overení '
-               'zatvoriť. Bez ručného testu.'),
-    dict(n='26', davka='K88',
-         co='Nadbytočný kód: `setIsSearchOpen(false)` pri žiadostiach v sprievodcovi, `user?.id ?? null` v '
-            '`DashboardContentView.tsx`, zdvojené `?? null` v `useDashboardRouteParams.ts`, šesť kontrol `typeof window` v '
-            'obsluhách udalostí dvoch hookov.',
-         preco='JASNÉ (po mapovaní). ZMAPOVANÉ v K88 (karta K88, časť 6.5), schválené R130. Ponechané: ochrana pri mazaní ponuky '
-               '(nález 56). `DashboardContent.tsx` (711 r.) sa nemení, zvyšok je nález 433. Každé miesto vo vlastnom commite, bez '
-               'ručného testu.'),
     dict(n='247', davka='PO-B',
          co='Klik na položku histórie sa pri písaní ruší až po odoslaní hľadania, nie hneď.',
          preco='JASNÉ. Dohrávka po APP-05 (K4): zrušiť rozbehnutý klik hneď pri zmene textu, test do '

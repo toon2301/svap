@@ -50,6 +50,24 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('16. 12. 2026',
+      'Vetva K88 pokračovanie 4 (agent, 16. 12. 2026; z `main` `6bba65a`, PR zatiaľ nie je otvorený): IMPLEMENTÁCIA K88 '
+      '(R130), ZÁPIS HOTOVÝCH A KROK 37. Jedenásť kódových commitov: nález 23 (`5bbb726f`), 3 (`534b817f`), 3 a 26 '
+      '`Number.isFinite` (`26c16cf6`), 22 (`b98ead44`), 24 (`76ecab4d`), 26 a (`cd584513`), 26 b (`a70ad456`), 26 c '
+      '(`c0980c61`), 26 d (`bf0b74bb`, `113ae5b1`) a 432 (`ac90c42a`). Nové testy: 71 v šiestich súboroch (11, 20, 11, 8, 2 a '
+      '19), dva testy odstránené (pripínali odstránený kód); mutácie pri každom nálezu zachytené (432: 7 zo 7; 24: 3 z 3, '
+      'každú práve jeden test); dôkazy nedosiahnuteľnosti na 206 888, 12 761 a 800 044 vstupoch. `ProfileMobileView.tsx` 771 '
+      'na 770 riadkov (výnimka R129, počet sa nezvýšil); `DashboardContent.tsx` sa nemenil. Meranie 432 v Chromiu na '
+      'skutočnom kóde: 96 kombinácií (6 jazykov, šírky 320 až 430 px, počty lajkov 0 až 12 345) a 15 snímok, 0 odchýlok '
+      '(bublinka 44 × 40 px, zaoblenie 16 px, medzery 8 px, rovnaká výška a poloha všetkých štyroch tlačidiel). Celý Jest 872 '
+      'sád a 15 299 testov bez pádu (základ na čistom `main` 866 sád a 15 230 testov; varovanie o procese Jest je aj na '
+      'čistom `main`), `tsc`, ESLint, tri kontroly prekladov a `npm run build` bez chyby. Zápis: nálezy 22, 23, 3, 24 a 26 sú '
+      'hotové (čakajú na zlúčenie, bez ručného testu podľa R130), nález 432 je hotový a čaká na ručný test (krok 37 v '
+      'manuáli, iPhone). Nový nález 434 (PO, nízky dopad): testy sa typovo nekontrolujú nikde (`tsconfig.json` ich vylučuje, '
+      '`@types/jest` chýba, CI to nerobí); neopravuje sa. Nález 85 prečítaný znovu, ostáva otvorený. Dopad na E2E: žiadny. '
+      'Neoverené: skutočný iPhone a Safari, živé správanie nálezov 22, 24, 26 a 3 so serverom. Zápis: `zaznamy_hotove_04.py`, '
+      '`zaznamy_nove_02.py`, `polozky_povodne.py`, `fronta.py`, karta K88 (časť 7), `sablony/dymovy_test.md` (krok 37), tento '
+      'záznam.'),
+    ('16. 12. 2026',
       'Vetva K88 pokračovanie 3 (agent, 16. 12. 2026; z `main` `6bba65a`, PR zatiaľ nie je otvorený): SCHVÁLENIE ROZSAHU K88 '
       '(R130) A FRONTA; kód ani testy aplikácie sa zatiaľ nemenili. Majiteľ schválil všetky štyri rozhodnutia z návrhu v '
       'karte K88 (časť 6): (1) rozsah A – nálezy 432, 22, 23, 24, 26 a 3 v jednej vetve podľa plánu 11 samostatných kódových '
