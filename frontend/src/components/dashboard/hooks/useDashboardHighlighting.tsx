@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { parseDashboardHighlightId } from '../components/dashboardTargetUrl';
 
 export interface DashboardHighlightingProps {
   highlightedSkillId: number | null;
@@ -180,8 +181,10 @@ export function useDashboardHighlighting({
         ? highlightParamOf(new URLSearchParams(window.location.search))
         : highlightParamOf(searchParams);
     if (highlightParam) {
-      const id = Number(highlightParam);
-      if (!isNaN(id)) {
+      // ID zvýraznenia je celé číslo od 1 (rovnako ako pri oznámeniach a profile).
+      // Čokoľvek iné – `0`, `-3`, `1.5`, nekonečno, text – sa ignoruje.
+      const id = parseDashboardHighlightId(highlightParam);
+      if (id !== null) {
         setHighlightedSkillId(id);
         // Uložiť do session storage pre persistenciu
         try {

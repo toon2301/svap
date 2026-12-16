@@ -44,13 +44,11 @@ export function parseRequestsTargetUrl(targetUrl: string): RequestsRouteSelectio
 
   if (!isRequestsTarget) return null;
 
-  try {
-    const parsed = new URL(targetUrl, 'https://swaply.local');
-    if (parsed.pathname !== '/dashboard/requests' && parsed.pathname !== '/dashboard/requests/') {
-      return null;
-    }
-    return parseRequestsSearchParams(parsed.searchParams);
-  } catch {
+  // Predpona vyššie zaručuje platnú adresu: `new URL` tu nikdy nevyhodí výnimku
+  // (stráži to `requestsRouting.neplatneCiele.test.ts`).
+  const parsed = new URL(targetUrl, 'https://swaply.local');
+  if (parsed.pathname !== '/dashboard/requests' && parsed.pathname !== '/dashboard/requests/') {
     return null;
   }
+  return parseRequestsSearchParams(parsed.searchParams);
 }

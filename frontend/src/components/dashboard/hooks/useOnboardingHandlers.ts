@@ -4,7 +4,10 @@ import { useCallback, useRef } from 'react';
 import { dashboardSectionPath } from '../components/dashboardRoutes';
 import type { ProfileTab } from '../modules/profile/profileTypes';
 import type { SearchUserResult } from '../modules/search/types';
-import type { DashboardHighlightingProps } from './useDashboardHighlighting';
+import {
+  clearPersistedHighlight,
+  type DashboardHighlightingProps,
+} from './useDashboardHighlighting';
 
 type OnboardingHandlersInput = {
   activeModule: string;
@@ -61,10 +64,9 @@ export function useOnboardingHandlers({
     handleMainModuleChange('requests');
   }, [handleMainModuleChange]);
 
-  const handleDesktopOnboardingRequestsOpen = useCallback(() => {
-    setIsSearchOpen(false);
-    handleMainModuleChange('requests');
-  }, [handleMainModuleChange, setIsSearchOpen]);
+  // Panel hľadania zatvára už `handleMainModuleChange` pri každom prepnutí modulu, takže desktopový
+  // sprievodca otvára žiadosti rovnako ako mobilný.
+  const handleDesktopOnboardingRequestsOpen = handleOnboardingRequestsOpen;
 
   const handleOnboardingMessagesOpen = useCallback(() => {
     handleMainModuleChange('messages');
@@ -86,17 +88,17 @@ export function useOnboardingHandlers({
     setViewedUserSlug(null);
     setViewedUserSummary(null);
     highlighting.setHighlightedSkillId(null);
+    // Zmaže sa aj záloha na obnovu po F5, inak by sa zvýraznenie po refreshi vrátilo.
+    clearPersistedHighlight();
 
     try {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('activeModule', 'profile');
-      }
+      localStorage.setItem('activeModule', 'profile');
     } catch {
       // Navigation state is already updated; ignore storage failures.
     }
 
     const ownProfilePath = dashboardSectionPath('profile');
-    if (typeof window !== 'undefined' && ownProfilePath) {
+    if (ownProfilePath) {
       window.history.pushState(null, '', ownProfilePath);
     }
   }, [

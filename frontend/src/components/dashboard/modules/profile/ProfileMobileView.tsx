@@ -417,7 +417,7 @@ export default function ProfileMobileView({
               </div>
             )}
             {isOtherUserProfile ? (
-              <div className="mt-2 grid grid-cols-3 gap-2">
+              <div className={`mt-2 grid gap-2 ${profileLikesCount > 0 ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem]' : 'grid-cols-3'}`}>
                 <button
                   type="button"
                   onClick={() => {
@@ -458,36 +458,35 @@ export default function ProfileMobileView({
                     <UserPlusIcon className="h-5 w-5" aria-hidden="true" />
                   )}
                 </button>
-                <div className="flex min-w-0 items-center gap-1">
-                  <ProfileLikeButton
-                    icon="thumb"
-                    tone="purple"
-                    isLiked={isProfileLiked}
-                    likesCount={profileLikesCount}
-                    label={
-                      isProfileLiked
-                        ? t('profile.unlikeProfile', 'Odobrat like z profilu')
-                        : t('profile.likeProfile', 'Paci sa mi profil')
-                    }
-                    staticLabel={t('profile.profileLikes', 'Paci sa mi')}
-                    onToggle={onToggleProfileLike}
-                    isPending={isProfileLikePending}
-                    className={[
-                      '!h-10 !flex-1 !min-w-0 !rounded-2xl !border !px-2 !text-sm !shadow-sm',
-                      isProfileLiked
-                        ? '!border-purple-300 !bg-purple-600 !text-white hover:!bg-purple-700 dark:!border-purple-700 dark:!bg-purple-700 dark:hover:!bg-purple-600'
-                        : '!border-purple-200 !bg-purple-100 !text-purple-800 hover:!bg-purple-200 dark:!border-purple-900/60 dark:!bg-purple-950/30 dark:!text-purple-200 dark:hover:!bg-purple-950/50',
-                    ].join(' ')}
-                  />
-                  {/* Samostatná bublinka na zoznam lajkujúcich vedľa tlačidla lajku – cudzí profil (R119 ii) */}
-                  <LikersHeartButton
-                    kind="profile"
-                    id={displayUser.id}
-                    count={profileLikesCount}
-                    icon="thumb"
-                    className="shrink-0"
-                  />
-                </div>
+                <ProfileLikeButton
+                  icon="thumb"
+                  tone="purple"
+                  isLiked={isProfileLiked}
+                  likesCount={profileLikesCount}
+                  label={
+                    isProfileLiked
+                      ? t('profile.unlikeProfile', 'Odobrat like z profilu')
+                      : t('profile.likeProfile', 'Paci sa mi profil')
+                  }
+                  staticLabel={t('profile.profileLikes', 'Paci sa mi')}
+                  onToggle={onToggleProfileLike}
+                  isPending={isProfileLikePending}
+                  className={[
+                    '!h-10 !w-full !min-w-0 !rounded-2xl !border !px-2 !text-sm !shadow-sm',
+                    isProfileLiked
+                      ? '!border-purple-300 !bg-purple-600 !text-white hover:!bg-purple-700 dark:!border-purple-700 dark:!bg-purple-700 dark:hover:!bg-purple-600'
+                      : '!border-purple-200 !bg-purple-100 !text-purple-800 hover:!bg-purple-200 dark:!border-purple-900/60 dark:!bg-purple-950/30 dark:!text-purple-200 dark:hover:!bg-purple-950/50',
+                  ].join(' ')}
+                />
+                {/* Bublinka zoznamu lajkujúcich má vlastný stĺpec ako menu na desktope (nález 432). Pri nule lajkov sa
+                    nevykreslí, preto mriežka vyššie pri nule prepína na 3 stĺpce (R119 ii). */}
+                <LikersHeartButton
+                  kind="profile"
+                  id={displayUser.id}
+                  count={profileLikesCount}
+                  icon="thumb"
+                  variant="actionButton"
+                />
               </div>
             ) : (
               <div className="flex gap-2 mt-2">

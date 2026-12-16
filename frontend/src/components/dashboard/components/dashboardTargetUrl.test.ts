@@ -92,18 +92,6 @@ describe('modul z cieľovej adresy', () => {
   it.each(TARGETS_OUTSIDE_DASHBOARD)('adresu mimo dashboardu %j odmietne', (target) => {
     expect(getDashboardModuleFromTarget(target)).toBeNull();
   });
-
-  it('keď `URL` zlyhá, vráti null a nevyhodí chybu', () => {
-    // Pre adresy, ktoré prejdú strážou, `URL` v praxi nezlyháva – zlyhanie sa preto len nasimuluje.
-    const urlSpy = jest.spyOn(globalThis, 'URL').mockImplementation(() => {
-      throw new TypeError('Invalid URL');
-    });
-    try {
-      expect(getDashboardModuleFromTarget('/dashboard/requests')).toBeNull();
-    } finally {
-      urlSpy.mockRestore();
-    }
-  });
 });
 
 describe('identifikátor profilu z cieľovej adresy', () => {

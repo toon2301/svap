@@ -70,7 +70,7 @@ export function useDashboardRouteParams(
     [searchParams],
   );
 
-  const selectedConversationId = conversationIdFromMessagesQuery ?? conversationIdFromMessagesPath ?? null;
+  const selectedConversationId = conversationIdFromMessagesQuery ?? conversationIdFromMessagesPath;
 
   return {
     offerIdFromReviewsPath,

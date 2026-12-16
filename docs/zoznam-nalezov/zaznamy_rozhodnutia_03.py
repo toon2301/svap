@@ -166,4 +166,40 @@ DECISIONS_ZAZNAMY = [
          kedy='Počas implementácie K87 (nález 430), po kalibrácii na šírke 660 px.',
          odpoved='Majiteľ 16. 12. 2026: merať reálne pretečenie (možnosť 1).',
          datum='16. 12. 2026'),
+    dict(id='R129', tema='K88: vzhľad bublinky na mobilnom cudzom profile (nález 432), výnimka z limitu 500 riadkov pre `ProfileMobileView.tsx` '
+              'a ručný test pri nálezoch 22 a 23',
+         otazka='Vzhľad 432 (R49): A) `variant="actionButton"` v tretej bunke, kde je bublinka dnes; B) bublinka vo vlastnom 4. stĺpci '
+                'mriežky ako na počítači (429); C) ostane ako dnes. Výnimka z limitu 500 riadkov pre `ProfileMobileView.tsx` (771 '
+                'riadkov): áno alebo nie. Nálezy 22 a 23 (malé úpravy bez zmeny vzhľadu): ručný test áno alebo nie.',
+         odporucanie='Vzhľad B (širšie tlačidlo lajku, v meraní žiadny presah čísla lajkov); výnimka len pod podmienkou, že sa počet riadkov '
+                    'nezvýši; 22 a 23 bez ručného testu (rovnako ako R121 pri 422), s dôkladným automatickým overením.',
+         kedy='Pred začatím implementácie K88.',
+         odpoved='Majiteľ 16. 12. 2026: (1) Nález 432: možnosť B (bublinka `variant="actionButton"` 44 × 40 px vo vlastnom 4. stĺpci '
+                'mriežky ako na počítači, zaoblenie ako susedné tlačidlá, farby a ikona sa nemenia). (2) Jednorazová výnimka z limitu '
+                '500 riadkov pre `ProfileMobileView.tsx` pod podmienkou, že sa počet riadkov nezvýši. (3) Nálezy 22 a 23 sa opravujú '
+                'bez ručného testovania, ale s dôkladným automatickým overením. (4) Pred implementáciou sa zmapujú aj nálezy 24 a 26; '
+                'majiteľ ich chce podľa možností vyriešiť rovno v K88, aby nevznikali ďalšie kolá. Agent po mapovaní vysvetlí príčiny, '
+                'riešenia a riziká a posúdi, či je bezpečné vyriešiť všetkých päť nálezov v jednom kole; ak áno, pripraví spoločný plán '
+                'so samostatnými commitmi, ak nie, vysvetlí, ktorý nález treba oddeliť. Finálny rozsah K88 schváli majiteľ po mapovaní; '
+                'kód sa dovtedy nemení. Platí R122 aj R126.',
+         datum='16. 12. 2026'),
+    dict(id='R130', tema='K88: finálny rozsah (432, 22, 23, 24, 26 a 3), overenie bez ručného testu a nový nález pre `DashboardContent.tsx`',
+         otazka='(1) Rozsah K88: A) 432, 22, 23, 24, 26 a 3 v jednej dávke; B) bez 26 a 3; C) 26 bez šiestich kontrol `window`. (2) '
+                'Overenie nálezov 24, 26 a 3 len automatickými testami (bez ručného testu), ako pri 22 a 23. (3) Nález 3 zaradiť do K88 '
+                'a po oprave zatvoriť spolu s 23. (4) Štyri zdvojené `?? null` v `DashboardContent.tsx` (711 r.) zapísať ako samostatný '
+                'nález PO (nízky), súbor sa v K88 nemení.',
+         odporucanie='A: všetko v jednej dávke, 11 samostatných kódových commitov; 24, 26 a 3 bez ručného testu s dôkladným automatickým '
+                    'overením (mutácie, skutočné hooky, integračný test sprievodcu); 3 zatvoriť spolu s 23; `DashboardContent.tsx` ako nový '
+                    'nález PO.',
+         kedy='Pred začatím implementácie K88 (po mapovaní v karte K88, časť 6).',
+         odpoved='Majiteľ 16. 12. 2026 schválil všetky štyri rozhodnutia: (1) Rozsah K88 – možnosť A: všetkých šesť nálezov (432, 22, '
+                '23, 24, 26 a 3) v jednej vetve podľa plánu 11 samostatných kódových commitov. (2) Automatické overenie bez ručného '
+                'testovania pre nálezy 22, 23, 24, 26 a 3; zvýšená pozornosť pri 24 a 26: testy musia preukázať správne zvýrazňovanie, '
+                'zachovanie navigácie a fungovanie sprievodcu. Ručný test robí majiteľ len pri 432 (krok 37). (3) Nález 3 zaradiť do '
+                'K88 a po úspešnej oprave a overení ho zatvoriť. (4) `DashboardContent.tsx`: zaevidovať samostatný nález s nízkym '
+                'dopadom do skupiny PO NASADENÍ, súbor sa v tomto kole neupravuje. Platí schválená jednorazová výnimka z limitu 500 '
+                'riadkov pre `ProfileMobileView.tsx` bez zvýšenia počtu riadkov; žiadne ďalšie výnimky sa neschvaľujú. Ak agent narazí '
+                'na nepredvídané riziko alebo potrebu zmeniť schválený plán, zastaví sa a informuje majiteľa. Pravidlá R122 a R126 a '
+                'ostatné pravidlá projektu platia; PR otvára majiteľ.',
+         datum='16. 12. 2026'),
 ]

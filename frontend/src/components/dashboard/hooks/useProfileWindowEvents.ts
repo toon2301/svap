@@ -14,7 +14,10 @@ import {
 } from '../modules/profile/profileOfferDetailEvents';
 import { withProfileOriginEntry } from '../modules/profile/profileOriginHistory';
 import { getUserIdBySlug } from '../modules/profile/profileUserCache';
-import type { DashboardHighlightingProps } from './useDashboardHighlighting';
+import {
+  clearPersistedHighlight,
+  type DashboardHighlightingProps,
+} from './useDashboardHighlighting';
 import type { DashboardUserProfileProps } from './useDashboardUserProfile';
 
 type ProfileWindowEventsInput = {
@@ -97,20 +100,20 @@ export function useProfileWindowEvents({
       if (highlightId != null) {
         highlighting.setHighlightedSkillId(highlightId);
         try {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('highlightedSkillId', String(highlightId));
-            sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
-          }
+          sessionStorage.setItem('highlightedSkillId', String(highlightId));
+          sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
         } catch {
           // ignore
         }
       } else {
         highlighting.setHighlightedSkillId(null);
+        // Zmaže sa aj záloha na obnovu po F5, inak by sa zvýraznenie po refreshi vrátilo.
+        clearPersistedHighlight();
       }
 
       // Aktualizuj URL bez reloadu
       const profilePath = dashboardProfilePath(identifier);
-      if (typeof window !== 'undefined' && profilePath) {
+      if (profilePath) {
         const url = `${profilePath}${
           highlightId != null
             ? `?${useOfferParam ? 'offer' : 'highlight'}=${encodeURIComponent(String(highlightId))}`
@@ -163,19 +166,19 @@ export function useProfileWindowEvents({
       if (highlightId != null) {
         highlighting.setHighlightedSkillId(highlightId);
         try {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('highlightedSkillId', String(highlightId));
-            sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
-          }
+          sessionStorage.setItem('highlightedSkillId', String(highlightId));
+          sessionStorage.setItem('highlightedSkillTime', String(Date.now()));
         } catch {
           // ignore
         }
       } else {
         highlighting.setHighlightedSkillId(null);
+        // Zmaže sa aj záloha na obnovu po F5, inak by sa zvýraznenie po refreshi vrátilo.
+        clearPersistedHighlight();
       }
 
       const ownProfilePath = dashboardSectionPath('profile');
-      if (typeof window !== 'undefined' && ownProfilePath) {
+      if (ownProfilePath) {
         const url = `${ownProfilePath}${
           highlightId != null ? `?highlight=${encodeURIComponent(String(highlightId))}` : ''
         }`;

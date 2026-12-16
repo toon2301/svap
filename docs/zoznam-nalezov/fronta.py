@@ -154,24 +154,6 @@ FRONTA = [
                'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
          caka=('majiteľ', 'samostatné prebratie zobrazovania Nástenky s majiteľom pred etapami B a C (R123); kým sa neuzavrie, fronta volne 262 '
                    'sa nepoužije')),
-    dict(n='24', davka='PO-A',
-         co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
-            '`clearHighlighting()`).',
-         preco='NEJASNÉ (najprv overiť, ktoré volania nulujú surový setter). Zoznam majiteľa ho vedie ako pravdepodobne reálnu '
-               'chybu; hook `useDashboardHighlighting.tsx` má 346 riadkov. Najprv overiť, ktoré volania nulujú surový setter, a '
-               'doplniť test.'),
-    dict(n='22', davka='PO-A',
-         co='`useDashboardHighlighting` prijíma 0, −3 a 1,5 ako ID zvýraznenia; handler upozornení vyžaduje celé číslo od 1.',
-         preco='JASNÉ. Malá validácia v tom istom hooku ako 24, jeden súbor a test.'),
-    dict(n='23', davka='PO-A',
-         co='Nedosiahnuteľná vetva `null` v `parseRequestsTargetUrl`.',
-         preco='JASNÉ. Odstránenie mŕtveho kódu v krátkom súbore `requestsRouting.ts` (56 riadkov); správanie stráži existujúci '
-               'test.'),
-    dict(n='26', davka='PO-A',
-         co='Nadbytočný alebo nedosiahnuteľný kód na viacerých miestach (napr. `setIsSearchOpen(false)`, zdvojené `?? null`, '
-            'zbytočné `Number.isFinite`; konkrétne miesta si kolega overí).',
-         preco='NEJASNÉ (kolega najprv vyberie konkrétne miesta). Upratanie malých miest v navigačných hookoch; každé miesto vo '
-               'vlastnom commite, súbory nad 500 riadkov sa nemenia (`DashboardContent.tsx` má 711).'),
     dict(n='247', davka='PO-B',
          co='Klik na položku histórie sa pri písaní ruší až po odoslaní hľadania, nie hneď.',
          preco='JASNÉ. Dohrávka po APP-05 (K4): zrušiť rozbehnutý klik hneď pri zmene textu, test do '

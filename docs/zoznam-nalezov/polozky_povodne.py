@@ -80,14 +80,6 @@ ORIG_OPEN = {
          'Overené 6. 11. 2026 (agent): `from=push` ani `#top` sa v kóde (frontend, `public/sw.js` a backend) nikde nevytvára, takže '
          'zatiaľ neexistuje adresa, ktorú by ochrana odmietla. Návrh: zatvoriť rozhodnutím, alebo len pridať test, že ochrana tieto '
          'tvary odmietne. Zdroj: zoznam majiteľa (príloha D).', None),
-    22: (A, N, ES, 'Navigácia – drobnosti', 'Nezhoda pravidiel pre ID zvýraznenia (0 / −3 / 1,5).', None),
-    23: (A, N, ES, 'Upratovanie a architektúra', 'Nedosiahnuteľná vetva `null` v `parseRequestsTargetUrl`.', None),
-    24: (A, N, ES, 'Navigácia – drobnosti',
-         'Zoznam majiteľa (príloha D) to vedie ako pravdepodobne reálnu chybu: vynuluje sa len stav v pamäti, nie zápis v '
-         '`sessionStorage`, takže sa neskôr môže znova vytiahnuť stará zvýraznená karta. Overené 6. 11. 2026 (agent): hook '
-         '`useDashboardHighlighting.tsx` (346 riadkov) má `clearHighlighting()` aj `clearPersistedHighlight()`, ktoré zálohu mažú; '
-         'surový setter ju nemaže, takže chyba platí len pre volania s priamym `setHighlightedSkillId(null)`. Súvisí s 51 (zvyšok po '
-         'oprave 104).', None),
     27: (A, N, ES, 'Navigácia – drobnosti', 'Popstate na cudzie `/edit` sa kanonizuje na adresu vlastného profilu.', None),
     28: (A, N, ES, 'Navigácia – drobnosti', '`offerId: 0` zamaskuje platné `highlightId`; `goToMyProfile` ignoruje `offerId`.', None),
     29: (A, N, ES, 'Upratovanie a architektúra', 'Nadbytočné priame zápisy do `sessionStorage` v handleroch.', None),
@@ -110,8 +102,6 @@ ORIG_OPEN = {
     76: (A, N, ES, 'Výkon (memoizácia)', 'Rodina 62 pre onboarding.', None),
     88: (A, N, ES, 'Výkon (memoizácia)', 'Poslucháči `useProfileWindowEvents` sa registrujú pri každom vykreslení.', None),
     # P5 – upratovanie a kozmetika
-    3: (A, N, ES, 'Upratovanie a architektúra', 'Nadbytočný kód pri parsovaní cieľov upozornení.', None),
-    26: (A, N, ES, 'Upratovanie a architektúra', 'Nadbytočný / nedosiahnuteľný kód na viacerých miestach.', None),
     30: (A, N, ES, 'Upratovanie a architektúra', 'Mojibake v komentároch `DashboardContent.tsx`.', None),
     36: (P, N, EM, 'Zdieľanie a obrázky',
          'Majiteľ 6. 11. 2026: všetky vzhľadové veci sú pred nasadením. Tri lightboxy s `max-h-[calc(100vh-2rem)]` patria do rodiny '

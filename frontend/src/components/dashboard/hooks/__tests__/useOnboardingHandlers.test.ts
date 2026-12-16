@@ -116,7 +116,7 @@ const DEPENDENCIES: Record<string, Array<keyof HookInput>> = {
   ],
   handleDesktopOnboardingSearchClose: ['setIsSearchOpen'],
   handleOnboardingRequestsOpen: ['handleMainModuleChange'],
-  handleDesktopOnboardingRequestsOpen: ['handleMainModuleChange', 'setIsSearchOpen'],
+  handleDesktopOnboardingRequestsOpen: ['handleMainModuleChange'],
   handleOnboardingMessagesOpen: ['handleMainModuleChange'],
   handleOnboardingHomeOpen: ['handleMainModuleChange'],
   handleDesktopOnboardingProfileOpen: [
@@ -262,15 +262,12 @@ describe('desktopové hľadanie', () => {
     expect(calls).toEqual([entry('setIsSearchOpen', false)]);
   });
 
-  it('otvorenie žiadostí zavrie panel hľadania a až potom prepne modul', () => {
+  it('otvorenie žiadostí len prepne modul (panel hľadania zatvára handleMainModuleChange)', () => {
     const mounted = mountHook();
 
     fire(mounted, 'handleDesktopOnboardingRequestsOpen');
 
-    expect(calls).toEqual([
-      entry('setIsSearchOpen', false),
-      entry('handleMainModuleChange', 'requests'),
-    ]);
+    expect(calls).toEqual([entry('handleMainModuleChange', 'requests')]);
   });
 });
 

@@ -159,7 +159,10 @@ const OPEN_MODULE = (moduleId: string) => [
   entry('setIsNotificationsPanelOpen', false),
 ];
 
-/** Zvýraznenie: stav, potom čas a ID do sessionStorage; bez zvýraznenia sa stav len vynuluje. */
+/**
+ * Zvýraznenie: stav, potom čas a ID do sessionStorage; bez zvýraznenia sa stav vynuluje. Zmazanie zálohy
+ * (`removeItem`) sa tu nezaznamenáva, stráži ho `useDashboardHighlighting.zalohaPoNavigacii.test.tsx`.
+ */
 const HIGHLIGHT = (id: number | null) =>
   id === null
     ? [entry('setHighlightedSkillId', null)]
