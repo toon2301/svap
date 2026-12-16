@@ -52,7 +52,7 @@ export function parseDashboardHighlightId(value: number | string | null | undefi
       : value != null && String(value).trim()
         ? Number(value)
         : null;
-  return id != null && Number.isFinite(id) && Number.isInteger(id) && id >= 1 ? id : null;
+  return id != null && Number.isInteger(id) && id >= 1 ? id : null;
 }
 
 export function getDashboardHighlightIdFromTarget(targetUrl: string): number | null {

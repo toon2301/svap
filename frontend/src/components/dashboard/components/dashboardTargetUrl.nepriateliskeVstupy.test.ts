@@ -1,10 +1,11 @@
 /**
- * Čítanie cieľovej adresy v dashboarde: nepriateľské vstupy (nález 3).
+ * Čítanie cieľovej adresy v dashboarde: nepriateľské vstupy (nálezy 3 a 26).
  *
  * `getDashboardModuleFromTarget` nemá `try/catch` okolo `new URL`, lebo predpona `/dashboard`
  * zaručuje platnú adresu. Zvyšné dve čítačky (`getDashboardUserIdentifierFromTarget` a
  * `getDashboardHighlightIdFromTarget`) `try/catch` potrebujú: `new URL` odmietne napríklad `//`
- * alebo `http://[::`. Tento súbor stráži obe tvrdenia.
+ * alebo `http://[::`. `parseDashboardHighlightId` nekontroluje `Number.isFinite`, lebo
+ * `Number.isInteger` odmietne `NaN` aj nekonečno samo. Tento súbor stráži všetky tri tvrdenia.
  */
 
 import { describe, expect, it } from '@jest/globals';
@@ -12,6 +13,7 @@ import {
   getDashboardHighlightIdFromTarget,
   getDashboardModuleFromTarget,
   getDashboardUserIdentifierFromTarget,
+  parseDashboardHighlightId,
 } from './dashboardTargetUrl';
 import { ADRESY_KTORE_URL_ODMIETNE, nepriateliskeVstupy } from './nepriateliskeVstupyTestUtils';
 
@@ -63,4 +65,29 @@ describe('čítačky adresy, ktoré try/catch potrebujú', () => {
       expect(getDashboardHighlightIdFromTarget(adresa)).toBeNull();
     },
   );
+});
+
+describe('parseDashboardHighlightId: nekonečno a text, ktorý sa naň prevedie', () => {
+  it.each([-Infinity, 'Infinity', '-Infinity', 'NaN', '1e400', '-1e400'])(
+    'hodnotu %p odmietne (null)',
+    (hodnota) => {
+      expect(parseDashboardHighlightId(hodnota)).toBeNull();
+    },
+  );
+
+  it.each([
+    ['007', 7],
+    [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+  ])('platnú hodnotu %p prijme ako %p', (hodnota, ocakavane) => {
+    expect(parseDashboardHighlightId(hodnota)).toBe(ocakavane);
+  });
+
+  it.each([
+    '/dashboard/profile?highlight=Infinity',
+    '/dashboard/profile?highlight=1e400',
+    '/dashboard/profile?offer=-Infinity',
+    '/dashboard/profile?offer=NaN',
+  ])('z adresy %s sa ID nezistí', (adresa) => {
+    expect(getDashboardHighlightIdFromTarget(adresa)).toBeNull();
+  });
 });
