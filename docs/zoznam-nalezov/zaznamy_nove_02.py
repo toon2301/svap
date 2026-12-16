@@ -92,4 +92,18 @@ NEW_ITEMS_ZAZNAMY = [
               'ani selektor mriežky tohto riadka). NEOVERENÉ: skutočný iPhone (Chromium ho nenahrádza) a Safari; varianty A a B sú '
               'merané simuláciou, nie hotovým kódom. Zatiaľ sa neopravuje. Odhad: nízky dopad · S.',
          dec=None, src='ručný test majiteľa po K87, krok 36 (16. 12. 2026): cudzí profil na mobile, vizuálny nález; príčina a rozmery zmerané agentom v K88 (Chromium, 240 meraní)'),
+    dict(n=433, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='`DashboardContent.tsx` (711 r.): štyri zdvojené `?? null` (r. 433, 434, 436, 441), ľavá strana už nemá typ '
+                '`undefined`; súbor je nad limitom 500 riadkov',
+         what='Zistil agent pri mapovaní nálezu 26 v K88 (16. 12. 2026, typová kontrola kompilátorom TypeScript): v '
+              '`components/DashboardContent.tsx` sú štyri výrazy tvaru `a ?? b ?? null`, kde ľavá strana má typ `number | null` alebo '
+              '`string | null` bez `undefined`, takže posledné `?? null` nič nerobí (r. 433 `initialOfferId ?? '
+              'offerIdFromReviewsPath`, r. 434 `initialFeedPostId ?? feedPostIdFromPath`, r. 436 `initialPortfolioItemId ?? '
+              'portfolioItemIdFromPath`, r. 441 `portfolioCreateOwnerIdentifierFromPath`). Rovnaký vzor v '
+              '`useDashboardRouteParams.ts` r. 73 sa opravuje v K88 (nález 26).',
+         note='JASNÉ, ale súbor má 711 riadkov (pravidlo 500 riadkov, TECH-zoznam), preto sa bez výnimky majiteľa nemení; v K88 ho '
+              'majiteľ vylúčil (R130). Oprava je odstránenie štyroch `?? null` a overenie `tsc`; hodnota sa nemení, len sa zjednoduší '
+              'kód. Najlepšie spolu s ďalšou úpravou tohto súboru alebo jeho rozdelením (TECH). Súvisí s 26 (K88) a 30 a 89 (mojibake '
+              'v tom istom súbore).',
+         dec=None, src='Mapovanie nálezu 26 v K88 (karta K88, časť 6.5, riadok g); schválené majiteľom 16. 12. 2026 (R130, bod 4)'),
 ]

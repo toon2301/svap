@@ -50,6 +50,18 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('16. 12. 2026',
+      'Vetva K88 pokračovanie 3 (agent, 16. 12. 2026; z `main` `6bba65a`, PR zatiaľ nie je otvorený): SCHVÁLENIE ROZSAHU K88 '
+      '(R130) A FRONTA; kód ani testy aplikácie sa zatiaľ nemenili. Majiteľ schválil všetky štyri rozhodnutia z návrhu v '
+      'karte K88 (časť 6): (1) rozsah A – nálezy 432, 22, 23, 24, 26 a 3 v jednej vetve podľa plánu 11 samostatných kódových '
+      'commitov; (2) nálezy 22, 23, 24, 26 a 3 sa overujú len automaticky, bez ručného testu, so zvýšenou pozornosťou pri 24 '
+      'a 26 (testy musia preukázať správne zvýrazňovanie, zachovanie navigácie a fungovanie sprievodcu); ručný test robí '
+      'majiteľ len pri 432 (krok 37); (3) nález 3 sa zaradí do K88 a po oprave a overení sa zatvorí; (4) '
+      '`DashboardContent.tsx` – zaevidovaný nový nález 433 (PO, nízky dopad: štyri zdvojené `?? null`, súbor má 711 riadkov a '
+      'v tomto kole sa nemení). Platí schválená jednorazová výnimka z limitu 500 riadkov pre `ProfileMobileView.tsx` bez '
+      'zvýšenia počtu riadkov; žiadne ďalšie výnimky nie sú schválené. Fronta: položky 24, 22, 23 a 26 presunuté z PO-A do '
+      'dávky K88, nález 3 pridaný do K88 (poradie 432, 24, 22, 23, 3, 26); fronta má 15 položiek. Zápis: R130 v '
+      '`zaznamy_rozhodnutia_03.py`, nález 433 v `zaznamy_nove_02.py`, `fronta.py`, tento záznam.'),
+    ('16. 12. 2026',
       'Vetva K88 pokračovanie 2 (agent, 16. 12. 2026; z `main` `6bba65a`, PR zatiaľ nie je otvorený): SCHVÁLENIE MAJITEĽA '
       '(R129) A MAPOVANIE NÁLEZOV 22, 23, 24 A 26; kód ani testy aplikácie sa nemenili. (1) R129: majiteľ schválil pre 432 '
       'možnosť B, jednorazovú výnimku z limitu 500 riadkov pre `ProfileMobileView.tsx` (771 r.) pod podmienkou, že sa počet '
