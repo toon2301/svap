@@ -50,6 +50,29 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('16. 12. 2026',
+      'Vetva K88 pokračovanie (agent, 16. 12. 2026; z `main` `6bba65a`, PR zatiaľ nie je otvorený): ZÁPIS PO RUČNOM TESTE K87 '
+      'A NÁVRH ĎALŠEJ DÁVKY; kód ani testy aplikácie sa nemenili. (1) RUČNÝ TEST MAJITEĽA (správa z 16. 12. 2026): krok 36 '
+      'PREŠIEL 4/4 – nález 431 na iPhone (posuvník vo vnútri tmavého pozadia a zachované zaoblenie; gradient, jeho '
+      'zobrazovanie a miznutie pri posúvaní; prekrývanie textu a ovládacích prvkov) a nález 430 na počítači (responzívne '
+      'rozmery tlačidiel na cudzom profile). Zapísané samostatne `zapis.py rucny-test --vetva K87 --vysledok prešiel` pre 431 '
+      'a pre 430 (commit `55e0cccb`). Typ iPhonu, Zoom textu, režimy a jazyky majiteľ neuviedol, preto sa netvrdia. (2) NOVÝ '
+      'NÁLEZ 432 (len zapísaný, nič sa neopravovalo): vizuálny, cudzí profil na mobile – bublinka zoznamu lajkujúcich vedľa '
+      'tlačidla lajku je výrazne menšia než ostatné tlačidlá riadka; majiteľ chce zjednotiť výšku, zaoblenie a vertikálne '
+      'zarovnanie, funkcia sa nemá meniť (podobné ako 429 na počítači). PRÍČINA (čítanie kódu a meranie v Chromiu, 240 '
+      'meraní, nie na iPhone): `ProfileMobileView.tsx` používa `LikersHeartButton` s predvoleným variantom `bubble` (kruh 28 '
+      'px v cieli 32 × 32 px), kým susedné tlačidlá majú 40 px a zaoblenie 16 px a medzery sú 8, 8 a 4 px; variant '
+      '`actionButton` z 429 (44 × 40 px) sa na mobile nepoužil, lebo 429 bol schválený len pre počítač a K86 vznikla pred '
+      'R126. Možnosti A (v tretej bunke), B (vlastný 4. stĺpec ako na počítači, odporúčam) a C (nechať), namerané šírky a '
+      'odstupy, kontrola R126 a plán opravy sú v nálezoch a v karte K88, časť 3; obrázok '
+      '`navrhy/mobil-cudzi-profil-bublinka-navrh.png`. B má v 80 meraniach číslo lajkov vždy celé (najmenší odstup 8,1 px), A '
+      'má presah v 13 z 80. Skupina PRED, dopad nízky, zložitosť S. Vzhľad sa pred zmenou schvaľuje (R49); '
+      '`ProfileMobileView.tsx` má 771 riadkov, takže treba novú výnimku z 500 riadkov. Dopad na E2E: žiadny. (3) FRONTA: '
+      'nález 432 pridaný na 5. miesto a označený ako čakajúci na majiteľa (vzhľad a výnimka); prvá voľná položka ostáva č. 24 '
+      '(PO-A). (4) NÁVRH K88 (karta K88, časť 4; čaká na odpoveď majiteľa): A (odporúčam) 432 a z PO-A položky 22 a 23, '
+      'pričom 24 a 26 sa len zmapujú; B len 432; C 432 a iná PRED položka podľa výberu majiteľa. Rozhodnutia sa zapíšu po '
+      'odpovedi (R129). (5) NEZMENENÉ OTVORENÉ BODY: ručné testy 424, 425 a 427, nálezy 358, 379, 176 a 391, prebratie '
+      'zobrazovania Nástenky pred etapami B a C nálezu 262 (R123) a rozhodnutia R1 a R3 až R7.'),
+    ('16. 12. 2026',
       'Vetva K88 (agent, 16. 12. 2026): zápis zlúčenia K87 po PR #371 (`6bba65a`, 16. 12. 2026 o 08:51 UTC). PR obsahoval '
       'implementáciu nálezov 430 (riadok tlačidiel na cudzom profile na počítači – zmenšenie odsadenia a písma len pri '
       'reálnom pretečení textu meranom skrytými sondami, nie podľa pevného šírkového prahu; R127, R128; overené 6 jazykov) a '

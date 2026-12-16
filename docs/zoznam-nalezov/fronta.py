@@ -154,6 +154,16 @@ FRONTA = [
                'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
          caka=('majiteľ', 'samostatné prebratie zobrazovania Nástenky s majiteľom pred etapami B a C (R123); kým sa neuzavrie, fronta volne 262 '
                    'sa nepoužije')),
+    dict(n='432', davka='K88',
+         co='Cudzí profil na mobile: bublinka zoznamu lajkujúcich dostane veľkosť a zaoblenie ako ostatné tlačidlá riadka (44 × 40 '
+            'px, zaoblenie 16 px, palec 16 px, schválené farby, odporúčaná možnosť B: vlastný 4. stĺpec mriežky ako na počítači pri '
+            '429); zarovnanie, medzery a čitateľnosť počtu lajkov pri šírkach okna 320 až 430 px a v oboch režimoch sa overia v '
+            'prehliadači (R126).',
+         preco='JASNÉ (zadanie a príčina sú zmerané v Chromiu; vzhľad schváli majiteľ, R49; zmena je malá, v '
+               '`profile/ProfileMobileView.tsx` (771 riadkov, treba novú výnimku z 500 riadkov) a v novom súbore testov; vzor je už '
+               'hotový v 429).',
+         caka=('majiteľ', 'schváliť vzhľad (R49: možnosť A, B alebo C pre bublinku na mobile) a novú výnimku z 500 riadkov pre '
+                   '`ProfileMobileView.tsx` (771 r.) s podmienkou, že sa počet riadkov nezvýši')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
