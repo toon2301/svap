@@ -54,3 +54,66 @@ Všetky štyri sú vo fronte označené **JASNÉ** (agent len overí, že nález
 **Čaká na majiteľa zo skorších kôl (bez zmeny):** ručné testy 424, 425 a 427 (K84), 358, 379, 176, 391, samostatné prebratie zobrazovania Nástenky pred etapami B a C nálezu 262 (R123), staré rozhodnutia R1, R3 až R7, R10 až R12, a novo zapísané nálezy 433 (výnimka z limitu 500 riadkov pre `DashboardContent.tsx`, keď príde jeho rad) a 434 (NEJASNÉ, treba najprv zmerať rozsah).
 
 **Kontroly tejto vetvy:** mení sa len `docs/zoznam-nalezov/` (zápis, karta); kód a testy aplikácie sa nemenili, Jest/`tsc`/ESLint teda nebežali. `build.py --check` a `pytest docs/zoznam-nalezov/testy` sú v commit správe nižšie.
+
+## 3. Mapovanie nálezu 435 – vyhľadávanie nájde používateľa podľa pôvodného mena
+
+**Zadanie majiteľa (16. 12. 2026):** pri hľadaní „sva“ sa v Nástenke zobrazí používateľ Peter, ktorý sa predtým volal Svaply; podozrenie, že vyhľadávanie pracuje aj po premenovaní so starým menom. Úloha: zmapovať proces, overiť skutočnú príčinu (podľa akých údajov sa hľadá), zistiť všeobecnosť, navrhnúť opravu skutočnej príčiny a posúdiť spojenie s PO-B. **Bez zmeny kódu** – len mapovanie.
+
+### 3.1 Príčina (overené v kóde, nie odhad)
+
+Pri **bežnej registrácii** (`frontend/src/components/register/useRegisterForm.ts`, r. 340-349) je na obrazovke jediný vstup „Používateľské meno“ (`auth.username` = „Používateľské meno“). Pri odoslaní sa táto hodnota uloží **naraz do dvoch polí**: do `username` (ako je) a do `first_name` (jednotlivec) alebo aj do `company_name` (firma) – `first_name: formData.username.trim()`. Pri **prihlásení cez Google** (`backend/accounts/views/google_oauth_simple.py`, r. 364-380) je to inak: `username` sa odvodí z emailu (časť pred `@`, s číselným rozlíšením kolízií), úplne nezávisle od `first_name`/`last_name`, ktoré prídu z Google účtu (`given_name`/`family_name`).
+
+Zobrazené meno (`User.display_name`, `backend/accounts/models/user.py` r. 153-162, cez `get_canonical_display_name`) sa počíta z `first_name`+`last_name`, alebo z `company_name`; na `username` padá späť **len keď sú prázdne**. Pri bežnej registrácii je teda hneď na začiatku `username == first_name` (display_name ukáže to isté). Keď používateľ neskôr **zmení meno** cez úpravu profilu – `first_name`/`last_name`/`company_name` sú v `UserProfileSerializer` bežné zapisovateľné polia, nie `read_only` (`backend/accounts/profile_serializers.py`, r. 58-126) – zmení sa `display_name`, prepočíta sa aj `slug` (`User.save()`, r. 232-282, porovná starý a nový `display_name`), **ale `username` ostane presne taký, aký bol pri registrácii.** Nič v appke ho inak nemení: `backend/accounts/signals.py` (300 riadkov) `username` vôbec nespomína a profil naň nemá vstup (frontend nikde nerenderuje editovateľné pole `username` mimo registrácie – overené `grep` cez celý `frontend/src`).
+
+Vyhľadávanie pritom `username` používa ako plnohodnotné kritérium zhody AJ ako signál relevancie, na **troch miestach**:
+
+| Miesto | Súbor | Riadky |
+| --- | --- | --- |
+| Globálne vyhľadávanie (verejné, aj bez prihlásenia – `AllowAny`) | `backend/accounts/views/search_global.py` | 158-195 |
+| Vyhľadávanie v Nástenke | `backend/accounts/views/dashboard_views/search.py` | 329-358 |
+| Spoločná funkcia `user_term_q` (používa ju vyhľadávanie v Nástenke) | `backend/accounts/views/search_word_groups.py` | 67-77 |
+
+Výsledok vyhľadávania (`SearchUserResultSerializer`, `search_global.py` r. 47-68: `id`, `display_name`, `slug`, `user_type`, `location`, `district`, `is_verified`, `avatar_url`, sociálne siete) **`username` vôbec neobsahuje** – hľadajúci teda nemá ako zistiť, prečo sa mu „Peter“ zobrazil pri hľadaní „sva“.
+
+**Záver:** nejde o vyrovnávaciu pamäť ani o oneskorené prekreslenie (žiadny cache/index sa pri hľadaní nepoužíva – `search_lookups.py`'s `unaccent_lower` transform číta živý stĺpec priamo v SQL dopyte). Ide o to, že `username` je od registrácie **nezávislé** pole, ktoré sa po nej už nikde neaktualizuje, a vyhľadávanie ho napriek tomu rovnocenne prehľadáva.
+
+### 3.2 Všeobecnosť
+
+Nejde o chybu jedného účtu. Platí pre **každého používateľa**, ktorý si po registrácii zmenil meno cez nastavenia profilu – nech sa volal čokoľvek, jeho pôvodné meno (pri bežnej registrácii) alebo časť emailu (pri Google prihlásení) ostáva navždy súčasťou vyhľadávania, bez súvisu s tým, čo dnes vidno na profile. Mierne aj súkromie: pri Google účtoch je `username` časť emailu pred `@` a globálne vyhľadávanie je verejné aj bez prihlásenia – niekto, kto uhádne časť cudzej emailovej adresy, môže nájsť jej profil aj po zmene mena.
+
+Ten istý koreň (zastaraný `username`) sa menej nápadne prejavuje aj v `frontend/src/components/dashboard/modules/BlockedUsersModule.tsx` (r. 63-65): zoznam blokovaných ukazuje pod aktuálnym menom aj „@“ + starý `username`. Je to iný kontext (nie vyhľadávanie) a zatiaľ sa to len zapisuje, nerieši – pozri otázku 3 nižšie.
+
+**Zapísané ako nález 435** (skupina PRED NASADENÍM, dopad stredný, zložitosť stredná, balík „Vyhľadávanie a Sledovania“ – rovnaký balík už majú súvisiace nálezy 247/248).
+
+### 3.3 Navrhovaná oprava skutočnej príčiny
+
+Neopravovať prejav (napr. skrývať „čudné“ výsledky), ale odstrániť `username` z kritérií zhody a z relevancie vo všetkých troch miestach z tabuľky v 3.1:
+
+- `search_global.py` r. 175 (`accent_insensitive_contains_q("username", term)` v `uq`) a r. 185 (`When(username__iregex=q_pattern, ...)` v `relevance`) – oba riadky odstrániť.
+- `search_word_groups.py` r. 74 (`user_term_q`: odstrániť `accent_insensitive_contains_q("username", term)`).
+- `dashboard_views/search.py` r. 348 (`When(username__icontains=raw_query, then=3)` – odstrániť; `build_user_search_query` použitý na r. 338 sa opraví automaticky cez `user_term_q`).
+
+Stĺpec `username` v modeli sa nemení (ostáva Djangov interný, jedinečný stĺpec – naň sa viaže `REQUIRED_FIELDS`, registrácia aj Google prihlásenie). Keďže pri bežnej registrácii je `username` vždy zhodný s pôvodným `first_name`/`company_name`, odstránenie z vyhľadávania **nestratí žiadnu dnešnú zhodu** pre nepremenovaných používateľov (nájde ich aj naďalej cez `first_name`/`last_name`/`company_name`, ktoré majú rovnakú hodnotu) – zmení sa len to, že sa prestane nájsť **podľa starého mena po premenovaní** (presne to, čo malo prestať).
+
+**Dôsledok pre testy:** časť existujúcich testov vyhľadávania (`backend/accounts/test/test_search_*.py`, `test_dashboard_search_*.py`) má vo fixture nastavené len `username` bez `first_name` – takýto test treba pri oprave prejsť jednotlivo a tam, kde by zhoda padla len na `username`, doplniť meno, nech test aj naďalej overuje to, čo má (pri rýchlej previerke v K89 som nenašiel test, ktorý by zhodu spoliehal výlučne na `username` odlišný od mena, ale úplné potvrdenie dá až beh testov pri implementácii). Nové testy (návrh): „hľadanie podľa starého mena po premenovaní nenájde nikoho“ a „hľadanie podľa aktuálneho mena funguje aj po premenovaní“ – pre globálne vyhľadávanie aj pre vyhľadávanie v Nástenke.
+
+**Ručný test:** navrhujem jeden krátky manuálny test na produkcii presne scenárom majiteľa (premenovať testovací účet, počkať na nasadenie, vyhľadať staré meno → žiadny výsledok; vyhľadať nové meno → nájde) – ide o produkčné dáta (skutočné prihlásenie, skutočné vyhľadávanie), nie len o kód, podobne ako krok 37 pri náleze 432.
+
+### 3.4 Spojenie s PO-B v jednej vetve K89 – posúdenie
+
+**Neodporúčam spájať.** PO-B (247, 248, 250, 256) sú štyri drobné, izolované opravy frontendu/testov z fronty, bez vzhľadovej zmeny, bez rizika pre iné funkcie. Nález 435 je naproti tomu:
+
+- zásah do **dvoch najpoužívanejších vyhľadávacích ciest appky naraz** (globálne aj Nástenka) – väčší dosah ako ktorákoľvek položka PO-B;
+- vyžaduje **nové regresné testy** špeciálne pre scenár „po premenovaní“ (v PO-B stačí doplniť/upraviť existujúce testy);
+- má **nevybavenú vedľajšiu otázku** (`BlockedUsersModule.tsx`, otázka 3 nižšie), kým PO-B je bez otvorených otázok;
+- pravdepodobne vyžaduje **ručný test na produkcii** (iný druh overenia než automatické testy pri PO-B).
+
+Miešanie by porušilo zásadu „malé, logicky oddelené zmeny“ (AGENTS.md) bez vecného dôvodu – obe dávky sú nezávislé (žiadny spoločný súbor) a dajú sa zlúčiť do `main` v ľubovoľnom poradí. Odporúčam: **K89 ostáva len PO-B** (rozsah A, už schválený), nález 435 ako **samostatné ďalšie kolo** (K90) hneď po K89, s vlastným plánom a testami nižšie.
+
+### 3.5 Otázky pre majiteľa (pred implementáciou)
+
+1. **Samostatné kolo, alebo predsa spolu s K89?** Odporúčam samostatné kolo K90 (dôvody v 3.4). Ak napriek tomu chcete oboje v jednej vetve, urobím to.
+2. **`BlockedUsersModule.tsx` (zastaraný „@username“ v zozname blokovaných):** opraviť v tom istom kole ako nález 435 (rovnaký koreň), alebo zapísať ako samostatný nález a riešiť inokedy?
+3. **Ručný test na produkcii** (premenovanie testovacieho účtu a overenie vyhľadávania pred/po) – súhlasíte, že je pri tomto náleze potrebný, podobne ako krok 37 pri náleze 432?
+
+Po odpovedi zapíšem rozhodnutie (R132) a pustím sa do opravy – kód sa dovtedy nemení.

@@ -202,4 +202,13 @@ DECISIONS_ZAZNAMY = [
                 'na nepredvídané riziko alebo potrebu zmeniť schválený plán, zastaví sa a informuje majiteľa. Pravidlá R122 a R126 a '
                 'ostatné pravidlá projektu platia; PR otvára majiteľ.',
          datum='16. 12. 2026'),
+    dict(id='R131', tema='Rozsah dávky K89 (PO-B)',
+         otazka='Akým rozsahom ísť do dávky K89 (fronta PO-B – nálezy 247, 248, 250 a 256): A) všetky štyri naraz, B) len 247 a 248 '
+                '(jeden súbor, zvyšok do ďalšej dávky), alebo C) iný výber namiesto PO-B; a či táto dávka potrebuje ručný test.',
+         odporucanie='Možnosť A (všetky štyri naraz – žiadny súbor sa medzi nálezmi neprekrýva, 247 a 248 patria k sebe) a žiadny ručný test '
+                    '– žiadna z úprav nemení vzhľad ani viditeľné správanie mimo opravovanej chyby.',
+         kedy='návrh K89 po zlúčení K88 (PR #372), karta K89 časť 2',
+         odpoved='Schvaľujem možnosť A – všetky štyri nálezy 247, 248, 250 a 256 v jednej vetve K89. Súhlasím s automatickým overením '
+                'bez manuálnych testov pri týchto štyroch nálezoch.',
+         datum='16. 12. 2026'),
 ]
