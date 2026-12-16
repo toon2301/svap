@@ -7,6 +7,10 @@
  */
 
 import { describe, expect, it } from '@jest/globals';
+import {
+  ADRESY_KTORE_URL_ODMIETNE,
+  nepriateliskeVstupy,
+} from '../../components/nepriateliskeVstupyTestUtils';
 import { parseRequestsTargetUrl, type RequestsRouteSelection } from './requestsRouting';
 
 const PREDPONY = [
@@ -15,63 +19,6 @@ const PREDPONY = [
   '/dashboard/requests/',
   '/dashboard/requests#',
 ];
-
-const NEPRIATELSKE_KUSY = [
-  '',
-  '%',
-  '%zz',
-  '%00',
-  '\u0000',
-  '\\',
-  '\\\\',
-  '//',
-  '///',
-  '@',
-  ':',
-  '::',
-  '[',
-  ']',
-  '[::1',
-  ' ',
-  '\t',
-  '\n',
-  '\r',
-  '\ud800',
-  '\udfff',
-  '\u{1F600}',
-  '‮',
-  '../',
-  '..',
-  '.',
-  '?',
-  '#',
-  '&',
-  '=',
-  'http://',
-  'https://[',
-  '?status=%zz#%',
-  'a'.repeat(5000),
-];
-
-/** Adresy, pri ktorých `new URL` zlyhá, ak pred ním nie je kontrola predpony. */
-const ADRESY_KTORE_URL_ODMIETNE = ['//', 'http://', 'https://[', '//x:99999999', 'http://a b', 'http://[::'];
-
-/** Opakovateľný „náhodný“ vstup: rovnaké reťazce pri každom behu. */
-function nahodneRetazce(pocet: number): string[] {
-  let stav = 123456789;
-  const dalsie = () => {
-    stav = (Math.imul(stav, 1664525) + 1013904223) >>> 0;
-    return stav;
-  };
-  const vysledok: string[] = [];
-  for (let i = 0; i < pocet; i += 1) {
-    const dlzka = 1 + (dalsie() % 12);
-    let retazec = '';
-    for (let j = 0; j < dlzka; j += 1) retazec += String.fromCharCode(dalsie() % 0x10000);
-    vysledok.push(retazec);
-  }
-  return vysledok;
-}
 
 function jeNullAleboPlatnyVyber(vysledok: RequestsRouteSelection | null): boolean {
   if (vysledok === null) return true;
@@ -119,14 +66,7 @@ describe('parseRequestsTargetUrl: platné adresy', () => {
 
 describe('parseRequestsTargetUrl: nepriateľské vstupy', () => {
   it('s predponou žiadostí nikdy nevyhodí výnimku a vráti null alebo platný výber', () => {
-    const vstupy: string[] = [];
-    for (const predpona of PREDPONY) {
-      for (const a of NEPRIATELSKE_KUSY) {
-        vstupy.push(predpona + a);
-        for (const b of NEPRIATELSKE_KUSY) vstupy.push(predpona + a + b);
-      }
-      for (const nahodny of nahodneRetazce(2000)) vstupy.push(predpona + nahodny);
-    }
+    const vstupy = nepriateliskeVstupy(PREDPONY);
 
     const zlyhania: string[] = [];
     for (const vstup of vstupy) {
