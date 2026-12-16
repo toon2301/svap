@@ -116,7 +116,7 @@ DONE_SINCE_ZAZNAMY = [
               'potvrdiť majiteľ (krok 35 manuálu); pole `rucny_test` bolo do jeho potvrdenia `caka` (pozri RUČNÝ TEST MAJITEĽA nižšie).'
               ' ZLÚČENÉ (PR #370, 15. 12. 2026 o 17:56 UTC, merge `1c31a60`).'
               ' RUČNÝ TEST MAJITEĽA (15. 12. 2026): prešiel. Krok 35, bublinka na cudzom profile na počítači: rozmery, zaoblenie, zarovnanie, farby aj funkčnosť vyhovujú (manuál, bod „Cudzí profil na počítači“). Nepovinné kontroly (maďarčina, nemčina, väčší počet lajkov) neboli samostatne potvrdené.'),
-    dict(n=430, vetva='K87', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=430, vetva='K87', pr='#371', zlucene=True, rucny_test='caka',
          text='HOTOVÉ (K87; vzhľad schválil majiteľ 15. 12. 2026, R127; spôsob merania schválil majiteľ 16. 12. 2026, R128). PRÍČINA: '
               'pôvodne navrhovaný čistý šírkový prah (napr. 600 px) by nestačil – kalibráciou v Chromiu (skutočné komponenty, mriežka '
               'na maximálnej šírke 660 px, štýl WIDE, všetkých 6 jazykov) sa ukázalo, že nemčina pretečie aj pri 660 px so širokým '
@@ -136,8 +136,9 @@ DONE_SINCE_ZAZNAMY = [
               'vrátane návratu k širokému vzhľadu; nové `ProfileDesktopHeader.foreignActions.locales.test.tsx` so skutočným '
               '`LanguageProvider` a šiestimi jazykmi – skutočné preklady, nie len slovenský globálny mock, doplnené v revízii K87 po '
               'náleze Codexu, POSTUP.md časť 12 bod 2). Celý frontend (865 súborov, 15 200 testov), `next build` prešli. Dopad na '
-              'E2E: žiadny (len CSS/rozloženie, žiadna zmena API ani smerovania).'),
-    dict(n=431, vetva='K87', pr=None, zlucene=False, rucny_test='caka',
+              'E2E: žiadny (len CSS/rozloženie, žiadna zmena API ani smerovania).'
+              ' ZLÚČENÉ (PR #371, 16. 12. 2026 o 08:51 UTC, merge `6bba65a`).'),
+    dict(n=431, vetva='K87', pr='#371', zlucene=True, rucny_test='caka',
          text='HOTOVÉ (K87; zaoblenie a poloha posuvníka schválil majiteľ 15. 12. 2026, R127). PRÍČINA: tri rôzne prvky niesli tri '
               'rôzne vlastnosti (pozadie so zaoblením na koreňovom `<div>`, orezávanie textu na vnútornom `<p>`, posuvník na treťom, '
               'vonkajšom kontajneri vo `FeedPhotoViewerChrome.tsx`) – posuvník preto vizuálne nesedel do tmavého pozadia a pravý '
@@ -153,7 +154,8 @@ DONE_SINCE_ZAZNAMY = [
               'nezhoršuje); Jest (upravené existujúce testy `FeedPhotoViewer.caption.test.tsx`, '
               '`FeedPostCaption.fillParent.test.tsx`, `FeedPostCaption.tone.test.tsx`). Celý frontend (865 súborov, 15 200 testov), '
               '`next build` prešli. Dopad na E2E: žiadny (len vzhľad fotoprehliadača, žiadna zmena testovateľných ciest). NEOVERENÉ '
-              'SKUTOČNÝM IPHONOM: scrollbar vnútri pozadia, zaoblenie a gradient na mobile – manuál `sablony/dymovy_test.md`, bod 36.'),
+              'SKUTOČNÝM IPHONOM: scrollbar vnútri pozadia, zaoblenie a gradient na mobile – manuál `sablony/dymovy_test.md`, bod 36.'
+              ' ZLÚČENÉ (PR #371, 16. 12. 2026 o 08:51 UTC, merge `6bba65a`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
