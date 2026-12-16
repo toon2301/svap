@@ -198,6 +198,20 @@ describe('useRecentSearches – zastaraný klik nesmie prepísať novší stav',
     expect(hook.result.current.state.isSearching).toBe(false);
   });
 
+  it('zmena textu v poli zruší rozbehnutý klik hneď, nie až keď hľadanie napokon odošle (nález 247)', async () => {
+    const hook = harness();
+    click(hook, entryA);
+    expect(call('/skills/1/').signal?.aborted).toBe(false);
+
+    // Len zmena textu v poli – handleSearch sa (ako pri skutočnom 400ms oneskorení) zatiaľ nevolá.
+    act(() => hook.result.current.state.setSearchQuery('Mon'));
+    expect(call('/skills/1/').signal?.aborted).toBe(true);
+
+    await respond(call('/skills/1/'), [{ id: 11 }]);
+    expect(hook.result.current.state.results).toBeNull();
+    expect(hook.result.current.state.isFromRecentSearch).toBe(false);
+  });
+
   it('nové hľadanie: odpoveď kliku, ktorá príde až po dokončení hľadania, výsledky neprepíše', async () => {
     const hook = harness();
     click(hook, entryA);
@@ -237,6 +251,36 @@ describe('useRecentSearches – zastaraný klik nesmie prepísať novší stav',
 
     await act(async () => { call('/skills/1/').resolve({ data: [{ id: 11 }], status: 200 }); });
     expect(hook.result.current.state.results).toBeNull();
+  });
+});
+
+describe('useSearchApi × useRecentSearches – klik zruší rozbehnuté hľadanie (nález 248)', () => {
+  it('klik na históriu zruší rozbehnuté textové hľadanie a vynuluje jeho isRevalidating', async () => {
+    installTransport(true);
+    const hook = harness();
+    act(() => hook.result.current.state.setSearchQuery('Ponuka'));
+
+    // Prvé (overené) hľadanie naplní cache, aby druhé hľadanie tej istej otázky nastavilo isRevalidating=true.
+    let firstWork!: Promise<void>;
+    act(() => { firstWork = hook.result.current.search.handleSearch(); });
+    await act(async () => {
+      call('/dashboard/search/', 0).resolve({ data: { skills: [skill(99, 9)], users: [] }, status: 200 });
+      await firstWork;
+    });
+    expect(hook.result.current.search.isRevalidating).toBe(false);
+
+    let secondWork!: Promise<void>;
+    act(() => { secondWork = hook.result.current.search.handleSearch(); });
+    expect(hook.result.current.search.isRevalidating).toBe(true);
+
+    // Klik zruší rozbehnuté hľadanie cez zdieľaný controller (nie novšie hľadanie – nikto iný už
+    // isRevalidating nevynuluje, preto to musí urobiť samotné zrušené hľadanie).
+    click(hook, entryA);
+    await act(async () => {});
+    expect(hook.result.current.search.isRevalidating).toBe(false);
+
+    await respond(call('/skills/1/'), [{ id: 11 }]);
+    await act(async () => { await secondWork; });
   });
 });
 

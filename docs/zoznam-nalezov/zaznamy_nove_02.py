@@ -72,4 +72,53 @@ NEW_ITEMS_ZAZNAMY = [
               'opýtať majiteľa (R93): opraviť všetky naraz, alebo zapnúť kontrolu len pre nové a zmenené testy; 3. až potom pridať '
               'krok do CI. Pri stovkách chýb nejde o zložitosť S. Nič z toho sa v K88 nerobilo.',
          dec=None, src='Zistenie agenta v K88 pri overovaní nálezov 22, 23, 24, 26, 3 a 432 (karta K88, časť 7); mimo schváleného rozsahu K88 (R130), preto len zapísané'),
+    dict(n=435, bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania',
+         kratko='Vyhľadávanie nájde používateľa podľa pôvodného `username` z registrácie/OAuth aj po zmene mena; výsledok to nijako '
+                'nenaznačí',
+         what='Nahlásil majiteľ (16. 12. 2026): hľadanie „sva“ v Nástenke nájde používateľa Peter, ktorý sa predtým volal Svaply; '
+              'podozrenie, že vyhľadávanie pracuje so starým menom aj po premenovaní. Agent overil priamo v kóde (bez úpravy): pri '
+              'bežnej registrácii (`frontend/src/components/register/useRegisterForm.ts`, r. 340-349) sa jediný vstup „Používateľské '
+              'meno“ uloží naraz do `username` AJ do `first_name` (jednotlivec) alebo `company_name` (firma) – obe polia dostanú '
+              'rovnakú hodnotu. Pri prihlásení cez Google (`backend/accounts/views/google_oauth_simple.py`, r. 364-380) sa `username` '
+              'namiesto toho odvodí z emailu (časť pred @), nezávisle od `first_name`/`last_name` z Google účtu. Zobrazené meno '
+              '(`User.display_name`, `backend/accounts/models/user.py` r. 153-162, cez `get_canonical_display_name`) sa počíta z '
+              '`first_name`+`last_name` alebo `company_name`, a len keď sú prázdne, padá späť na `username`. Keď používateľ neskôr '
+              'zmení meno cez úpravu profilu (`first_name`/`last_name`/`company_name` sú v `UserProfileSerializer` zapisovateľné, nie '
+              '`read_only` – `backend/accounts/profile_serializers.py` r. 58-126), `username` sa nezmení: nič v appke to nerobí '
+              '(`backend/accounts/signals.py`, 300 riadkov, `username` sa v ňom vôbec nespomína; profil nemá naň vstup). `slug` sa '
+              'pri zmene mena prepočíta (`User.save()`, r. 232-282), `username` nie. Vyhľadávanie pritom `username` priamo používa '
+              'ako plnohodnotné kritérium zhody aj ako signál relevancie na troch miestach: globálne vyhľadávanie '
+              '(`backend/accounts/views/search_global.py`, r. 168-195), vyhľadávanie v Nástenke '
+              '(`backend/accounts/views/dashboard_views/search.py`, r. 338-356 cez `build_user_search_query`) a jeho spoločná funkcia '
+              '`user_term_q` (`backend/accounts/views/search_word_groups.py`, r. 67-77). Výsledok vyhľadávania '
+              '(`SearchUserResultSerializer`, `search_global.py` r. 47-68) pritom `username` vôbec nezobrazuje – hľadajúci nemá ako '
+              'zistiť, prečo sa zhoda našla.',
+         note='Všeobecné: platí pre každého používateľa, ktorý po registrácii zmenil meno v nastaveniach profilu, nie len pre tento '
+              'jeden účet – `username` ostáva navždy také, aké bolo pri registrácii (pri bežnej registrácii zhodné s pôvodným menom, '
+              'pri Google prihlásení odvodené z emailu). Mierne aj súkromie: pri Google účtoch je `username` časť emailu pred @, a '
+              'globálne vyhľadávanie (`global_search_view`) je verejné aj bez prihlásenia (`AllowAny`) – niekto, kto uhádne časť '
+              'cudzej emailovej adresy, tak môže nájsť jej profil aj po zmene mena. Rovnaký koreň sa menej nápadne prejavuje aj v '
+              '`frontend/src/components/dashboard/modules/BlockedUsersModule.tsx` (r. 63-65): zoznam blokovaných ukazuje pod '
+              'aktuálnym menom aj „@“ + starý `username` – rovnako zastaraný údaj, len v inom kontexte (nie vyhľadávanie), zatiaľ len '
+              'zapísané, nerieši sa. Navrhovaná oprava (karta K89, časť 3): `username` odstrániť z kritérií zhody a z relevancie vo '
+              'všetkých troch miestach vyhľadávania vyššie; stĺpec `username` samotný sa nemení (ostáva Djangov interný, jedinečný '
+              'stĺpec, na ktorom stoja registrácia aj Google prihlásenie). Dôsledok pre testy: časť existujúcich testov vyhľadávania '
+              '(`backend/accounts/test/test_search_*.py`, `test_dashboard_search_*.py`) môže mať vo fixture len `username` bez '
+              '`first_name` – pri oprave treba každý taký test prejsť a prípadne doplniť meno, aby ďalej overoval to, čo má. '
+              'Rozhodnutím majiteľa (R132): rieši sa ako samostatné kolo K90 (nie spolu s PO-B v K89); zastaraný „@username“ v '
+              '`BlockedUsersModule.tsx` sa zapíše ako samostatný nález a opraví v tej istej vetve K90. Ručný test na produkcii '
+              'potrebný (R132); urobí sa spoločne pre K89 aj K90 až po zlúčení a nasadení oboch vetiev.',
+         dec='ROZHODNUTIE R132', src='Podozrenie majiteľa pri bežnom používaní (hľadanie „sva“ nájde Petra, bývalého Svaply); príčina overená agentom v K89 (karta K89, časť 3)'),
+    dict(n=436, bucket=A, imp=N, eff=ES, pkg='Navigácia – drobnosti',
+         kratko='`DraftConversationHeader.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`',
+         what='Hlavička rozpísanej konverzácie (`messages/DraftConversationHeader.tsx`, `handleOpenProfile`) posiela priamo globálny '
+              'event `goToUserProfile`, rovnako ako predtým `feed/FeedLikersDialog.tsx` (nález 256, opravené v K89). Chýba spoločné '
+              '`openUserProfile()` z `feed/feedProfileNavigation.ts`, teda aj `preloadProfileAvatar(...)` – profil sa po kliku na '
+              'meno/avatar v rozpísanej konverzácii otvára bez predhriateho avatara. `requestFeedReturnCapture(...)` tu prakticky nič '
+              'nerieši (Nástenka v module správ nie je v DOM, žiadosť sa ticho stratí), ide len o chýbajúce predhriatie avatara.',
+         note='Všimol agent (16. 12. 2026) pri hľadaní rovnakého vzoru inde počas kontroly po sebe (R103, bod 5) k nálezu 256/K89. '
+              'Mimo schváleného rozsahu K89, preto neopravené v tejto vetve. Návrh: `handleOpenProfile` nech namiesto priameho eventu '
+              'volá `openUserProfile({ id: targetUserId, slug: targetUserSlug, avatar_url: ... }, {})` – treba doplniť `avatarUrl` do '
+              'vstupu (komponent ho už má v `avatarUrl` props, len ho zatiaľ nepoužíva pre preklik).',
+         dec=None, src='Agent, 16. 12. 2026, pri R103 kontrole K89 (nález 256).'),
 ]

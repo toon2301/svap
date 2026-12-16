@@ -202,4 +202,38 @@ DECISIONS_ZAZNAMY = [
                 'na nepredvídané riziko alebo potrebu zmeniť schválený plán, zastaví sa a informuje majiteľa. Pravidlá R122 a R126 a '
                 'ostatné pravidlá projektu platia; PR otvára majiteľ.',
          datum='16. 12. 2026'),
+    dict(id='R131', tema='Rozsah dávky K89 (PO-B)',
+         otazka='Akým rozsahom ísť do dávky K89 (fronta PO-B – nálezy 247, 248, 250 a 256): A) všetky štyri naraz, B) len 247 a 248 '
+                '(jeden súbor, zvyšok do ďalšej dávky), alebo C) iný výber namiesto PO-B; a či táto dávka potrebuje ručný test.',
+         odporucanie='Možnosť A (všetky štyri naraz – žiadny súbor sa medzi nálezmi neprekrýva, 247 a 248 patria k sebe) a žiadny ručný test '
+                    '– žiadna z úprav nemení vzhľad ani viditeľné správanie mimo opravovanej chyby.',
+         kedy='návrh K89 po zlúčení K88 (PR #372), karta K89 časť 2',
+         odpoved='Schvaľujem možnosť A – všetky štyri nálezy 247, 248, 250 a 256 v jednej vetve K89. Súhlasím s automatickým overením '
+                'bez manuálnych testov pri týchto štyroch nálezoch.',
+         datum='16. 12. 2026'),
+    dict(id='R132', tema='Rozdelenie K89/K90, nález 435 a BlockedUsersModule',
+         otazka='Pri mapovaní nálezu 435 (karta K89, časť 3.5): 1) samostatné ďalšie kolo K90, alebo spojiť s PO-B v K89; 2) zastaraný '
+                '„@username“ v `BlockedUsersModule.tsx` (rovnaký koreň, iný kontext) opraviť v tom istom kole ako 435, alebo zapísať '
+                'zvlášť a riešiť inokedy; 3) je pri náleze 435 potrebný ručný test na produkcii (premenovanie účtu, vyhľadávanie '
+                'pred/po).',
+         odporucanie='Samostatné kolo K90 pre nález 435 (väčší dosah – dve hlavné vyhľadávacie cesty naraz – a vlastné regresné testy, na '
+                    'rozdiel od PO-B); `BlockedUsersModule.tsx` zapísať a riešiť spolu s 435 v K90, keďže ide o ten istý koreň; ručný test '
+                    'na produkcii potrebný, podobne ako krok 37 pri náleze 432.',
+         kedy='mapovanie nálezu 435, karta K89 časť 3.5, po zlúčení K88 (PR #372)',
+         odpoved='Potvrdzujem rozdelenie na dve samostatné kolá, K89 a K90, s jednorazovo upraveným postupom (neplatí natrvalo): K89 '
+                'rieši len nálezy 247, 248, 250 a 256 (PO-B) podľa schváleného plánu, so všetkými potrebnými automatickými testami a '
+                'kontrolami; agent nahrá vetvu, PR otvára majiteľ; po otvorení počkáme na kontrolu CodeRabbitom a CI, agent vyrieši '
+                'všetky oprávnené nálezy z kontroly a kontrola sa opakuje, kým nezostane žiadny nevyriešený platný nález; po úspešnej '
+                'kontrole a zlúčení K89 do main agent pokračuje rovno prípravou K90 z aktuálneho main. K90 rieši nález 435 odstránením '
+                'interného `username` z kritérií zhody aj z relevancie vyhľadávania na všetkých relevantných miestach (vyhľadávanie má '
+                'pracovať s aktuálnymi verejnými údajmi, nie s historickými menami ani časťami emailu) a zároveň zahŕňa zastaraný '
+                '„@username“ v `BlockedUsersModule.tsx` ako samostatne zapísaný nález s bezpečnou opravou v tej istej vetve; zachovať '
+                'správnu identifikáciu používateľov a funkčnosť odblokovania; dôkladné automatické aj regresné testy; rovnaký postup '
+                'nahratia vetvy, otvorenia PR majiteľom a opakovanej kontroly CodeRabbitom/CI do vyčistenia. Ručné testovanie oboch kôl '
+                'sa urobí spoločne až po úspešnom zlúčení a nasadení OBOCH vetiev (K89 aj K90); agent vopred pripraví testovacie '
+                'scenáre (premenovanie používateľa, globálne vyhľadávanie, Nástenka, Google účty, zoznam blokovaných používateľov). '
+                'Platia R122, R126 a ostatné pravidlá projektu; žiadne zmeny mimo schváleného rozsahu; ak mapovanie K90 odhalí '
+                'nepredvídané riziko alebo potrebu rozšírenia rozsahu, agent sa zastaví a informuje majiteľa pred pokračovaním. '
+                'Implementácia K89 môže začať hneď.',
+         datum='16. 12. 2026'),
 ]

@@ -69,19 +69,6 @@ NEW_ITEMS_NASTENKA = [
          note='Overil agent (6. 11. 2026). Návrh: pri vytvorení použiť `openPortfolioDetail` alebo overiť, prečo sa pri vytvorení nepoužíva '
               '(napr. kvôli zatvoreniu formulára), a doplniť test Späť po vytvorení.',
          dec=None, src=ZDROJ),
-    dict(n=256, bucket=A, imp=N, eff=ES, pkg='Navigácia – drobnosti',
-         kratko='`FeedLikersDialog.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`',
-         what='`feed/FeedLikersDialog.tsx` (209 riadkov) posiela v `goToProfile` priamo globálny event `goToUserProfile`, kým ostatné '
-              'miesta Nástenky (`FeedPostCard`, `FeedPostComments`, `FeedPostMobileDetail`, `FeedPhotoViewerChrome`) volajú spoločné '
-              '`openUserProfile()` z `feed/feedProfileNavigation.ts`. To okrem eventu robí aj `preloadProfileAvatar(...)` a '
-              '`requestFeedReturnCapture(profileReturnEntry(id))` (uloženie stavu Nástenky, aby sa dalo vrátiť presne späť a aby Domov vedel, '
-              'odkiaľ prišiel). Z dialógu zoznamu lajkujúcich sa preto avatar nepredhrá a stav Nástenky sa pred odchodom neuloží. Zoznam '
-              'majiteľa uvádza aj reset nového vstupu; podľa komentára vo `feedProfileNavigation.ts` ho robí handler `goToUserProfile` pre '
-              'všetkých odosielateľov, preto ho tu nepočítam.',
-         note='Overil agent (6. 11. 2026). Dopad je malý (Späť alebo Domov po vstupe z lajkujúcich, avatar pri vstupe); presný vplyv na Späť sa '
-              'neoveroval. Návrh: `goToProfile` nech volá `openUserProfile(user, { beforeNavigate: onClose })` a pribudne test ako pri '
-              'ostatných miestach.',
-         dec=None, src=ZDROJ),
     dict(n=257, bucket=A, imp=N, eff=EL, pkg='Nástroje a testy',
          kratko='E2E: rozšíriť pokrytie zdieľania a ďalších tokov Nástenky (priebežný cieľ, rieši Codex); scenár komentárov (PR #281) '
                 'prešiel živým behom 3 z 3 (18. 11. 2026, odovzdanie v PR #287), opravy po ňom sú v PR #284; šesť variantov regresií '

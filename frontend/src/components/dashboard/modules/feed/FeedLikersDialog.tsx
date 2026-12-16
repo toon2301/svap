@@ -26,6 +26,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import InitialsAvatar from '@/components/shared/InitialsAvatar';
 import { useFeedDialog } from './useFeedDialog';
 import { isLikersNotFound, listLikers, type LikersSource } from '../likers/likersApi';
+import { openUserProfile } from './feedProfileNavigation';
 import {
   listFeedCommentLikers,
   listFeedPostLikers,
@@ -148,16 +149,14 @@ export default function FeedLikersDialog({
   };
 
   const goToProfile = (user: FeedUserSummary) => {
-    const identifier = user.slug || String(user.id);
     if (onOpenProfile) {
       onClose();
-      onOpenProfile(identifier);
+      onOpenProfile(user.slug || String(user.id));
       return;
     }
-    if (typeof window === 'undefined') return;
-    onClose();
-    // Rovnaký globálny event ako pri otvorení profilu z karty príspevku.
-    window.dispatchEvent(new CustomEvent('goToUserProfile', { detail: { identifier } }));
+    // Rovnaké otvorenie profilu ako pri ostatných miestach Nástenky (predhratie avatara aj
+    // uloženie stavu pre návrat – nález 256).
+    openUserProfile(user, { beforeNavigate: onClose });
   };
 
   // Server pri 404 nepovie dôvod, pri prázdnej odpovedi ho prezradí len počet lajkov na karte (R56).

@@ -317,6 +317,27 @@ describe('FeedLikersDialog: preklik na profil (nález 262, krok A1)', () => {
       window.removeEventListener('goToUserProfile', posluchac);
     }
   });
+
+  it('bez onOpenProfile si pred odchodom uloží stav Nástenky pre návrat ako ostatné miesta (nález 256)', async () => {
+    mockGet.mockResolvedValue(stranka([liker(1, 'Jana', 'jana')]));
+    const zachytenia: CustomEvent[] = [];
+    const posluchac = (e: Event) => zachytenia.push(e as CustomEvent);
+    window.addEventListener('feed-return-capture', posluchac);
+
+    try {
+      otvor('sk');
+      await screen.findByText('Jana');
+
+      await userEvent.click(screen.getByTestId('feed-liker-1'));
+
+      // Predtým dialóg posielal len `goToUserProfile` priamo – stav Nástenky na návrat (nutný pre Domov aj
+      // Späť po vstupe z lajkujúcich) sa vôbec neuložil.
+      expect(zachytenia).toHaveLength(1);
+      expect(zachytenia[0].detail).toMatchObject({ entry: 'other-profile' });
+    } finally {
+      window.removeEventListener('feed-return-capture', posluchac);
+    }
+  });
 });
 
 describe('FeedLikersDialog: Nástenka ostáva bez zmeny (nález 262, krok A1)', () => {

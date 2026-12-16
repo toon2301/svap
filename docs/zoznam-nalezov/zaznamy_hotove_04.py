@@ -158,7 +158,7 @@ DONE_SINCE_ZAZNAMY = [
               'SKUTOČNÝM IPHONOM: scrollbar vnútri pozadia, zaoblenie a gradient na mobile – manuál `sablony/dymovy_test.md`, bod 36.'
               ' ZLÚČENÉ (PR #371, 16. 12. 2026 o 08:51 UTC, merge `6bba65a`).'
               ' RUČNÝ TEST MAJITEĽA (16. 12. 2026): prešiel. Krok 36, posuvník a gradient na iPhone: posuvník vo vnútri tmavého pozadia a zachované zaoblenie, gradient (zobrazenie a miznutie pri posúvaní) aj kontrola prekrytia textu a ovládacích prvkov vyhovujú (manuál, krok 36, tri body pre iPhone). Typ iPhonu, zväčšený Zoom textu a príspevok s označenými používateľmi majiteľ samostatne neuviedol.'),
-    dict(n=22, vetva='K88', pr=None, zlucene=False,
+    dict(n=22, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commit `b98ead44`; schválenie R129 a R130). `useDashboardHighlighting.tsx` čítal parametre adresy '
               '`?highlight=` a `?offer=` cez `Number` a `isNaN`, takže prijal aj `0`, záporné číslo, `1.5`, medzeru (ako 0), '
               '`Infinity` a `1e400`. Hook teraz používa rovnakú funkciu `parseDashboardHighlightId` ako oznámenia a profil: ID je '
@@ -171,8 +171,9 @@ DONE_SINCE_ZAZNAMY = [
               'zvýraznenia pri neplatnom ID) zachytené vždy (padlo 8, 4, 3 a 1 testov). Celý frontend (872 súborov, 15 299 testov; na '
               'čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na všetkých 19 zmenených súboroch, tri kontroly '
               'prekladov a produkčný build prešli. Ručný test sa podľa majiteľa nevyžaduje (R129); pole rucny_test sa vynecháva. '
-              'Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=23, vetva='K88', pr=None, zlucene=False,
+              'Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=23, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commit `5bbb726f`; schválenie R129 a R130). `requestsRouting.ts`: v `parseRequestsTargetUrl` je '
               'odstránený nedosiahnuteľný `try/catch` okolo `new URL`; predpona `/dashboard/requests` zaručuje platnú adresu (206 888 '
               'pokusov bez výnimky). Kontrola cesty ostáva, lebo je dosiahnuteľná (`/dashboard/requests/foo` dá `null`). Súbor má 54 '
@@ -182,8 +183,9 @@ DONE_SINCE_ZAZNAMY = [
               '`nepriateliskeVstupyTestUtils.ts`); mutácia „bez kontroly cesty“ padne na 6 testoch, „bez kontroly predpony“ na 2. '
               'Celý frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na '
               'všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. Ručný test sa podľa majiteľa '
-              'nevyžaduje (R129); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=3, vetva='K88', pr=None, zlucene=False,
+              'nevyžaduje (R129); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=3, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commity `534b817f` a `26c16cf6`; zaradenie do dávky a uzavretie po úspešnej oprave a overení schválil '
               'majiteľ, R130 bod 3). `dashboardTargetUrl.ts`: (a) v `getDashboardModuleFromTarget` je odstránený nedosiahnuteľný '
               '`try/catch` (predpona `/dashboard` zaručuje platnú adresu); `catch` v `getDashboardUserIdentifierFromTarget` a '
@@ -198,8 +200,9 @@ DONE_SINCE_ZAZNAMY = [
               '`isFinite` namiesto `isInteger`). Celý frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a '
               '15 230 testov), `tsc`, `eslint` na všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. '
               'Ručný test sa podľa majiteľa nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. '
-              'Dopad na E2E: žiadny.'),
-    dict(n=24, vetva='K88', pr=None, zlucene=False,
+              'Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=24, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commit `76ecab4d`; schválenie R130). Tri miesta vynulovali zvýraznenie, no nechali zálohu v '
               '`sessionStorage` (`highlightedSkillId` a `highlightedSkillTime`): `goToUserProfile` a `goToMyProfile` bez zvýraznenia '
               '(`useProfileWindowEvents.ts`) a otvorenie vlastného profilu zo sprievodcu (`useOnboardingHandlers.ts`, '
@@ -217,8 +220,9 @@ DONE_SINCE_ZAZNAMY = [
               'prehliadači s backendom (backend v tomto prostredí nebeží); správanie overujú integračné testy so skutočnými hookmi. '
               'Celý frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na '
               'všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. Ručný test sa podľa majiteľa '
-              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=26, vetva='K88', pr=None, zlucene=False,
+              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=26, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commity `26c16cf6`, `cd584513`, `a70ad456`, `c0980c61`, `bf0b74bb` a `113ae5b1`; schválenie R130). Šesť '
               'miest nadbytočného alebo nedosiahnuteľného kódu (karta, časť 6.5, riadky a až e), každé vo vlastnom commite s vlastným '
               'dôkazom. (a) `useOnboardingHandlers.ts`: `handleDesktopOnboardingRequestsOpen` volal `setIsSearchOpen(false)` pred '
@@ -243,8 +247,9 @@ DONE_SINCE_ZAZNAMY = [
               '`useDashboardRouteParams.ts` 85 (bez zmeny), `useOnboardingHandlers.ts` 144 (bol 142, spolu s nálezom 24). Celý '
               'frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na '
               'všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. Ručný test sa podľa majiteľa '
-              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=432, vetva='K88', pr=None, zlucene=False, rucny_test='caka',
+              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=432, vetva='K88', pr='#372', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K88; commit `ac90c42a`; schválenie R129: možnosť B a jednorazová výnimka z limitu 500 riadkov pod podmienkou, '
               'že sa počet riadkov nezvýši). Na cudzom profile na mobile bola bublinka zoznamu lajkujúcich okrúhla 32 × 32 px a '
               'tlačidlo lajku sa s ňou delilo o tretiu bunku mriežky (54,7 px pri šírke okna 320 px), takže bublinka vyzerala výrazne '
@@ -264,7 +269,76 @@ DONE_SINCE_ZAZNAMY = [
               'aj vypnutý a pri nule lajkov. Kontrola R126 je v karte K88, časť 7. Celý frontend (872 súborov, 15 299 testov; na '
               'čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na všetkých 19 zmenených súboroch, tri kontroly '
               'prekladov a produkčný build prešli. ČAKÁ NA RUČNÝ TEST: krok 37 manuálu (povinne na iPhone). Neoverené: skutočný '
-              'iPhone a Safari. Dopad na E2E: žiadny.'),
+              'iPhone a Safari. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'
+              ' RUČNÝ TEST MAJITEĽA (16. 12. 2026): prešiel. Krok 37: bublinka zoznamu lajkujúcich na cudzom profile na mobile, skutočný iPhone. 5/5 povinných kontrol prešlo bez výhrad, žiadne nové nálezy.'),
+    dict(n=247, vetva='K89', pr=None, zlucene=False,
+         text='HOTOVÉ (K89; commit `90fef07`; rozsah PO-B schválený rozhodnutím R131). `useSearchApi.tsx`: zdieľaný '
+              '`searchAbortControllerRef` sa teraz ruší (`.abort()` a nastavenie na `null`) priamo v existujúcom `useLayoutEffect`e '
+              'pri zmene kontextu (nová otázka, filter, účet), nie až keď o chvíľu napokon odošle 400 ms debounced `handleSearch` v '
+              '`SearchModule.tsx`. Klik na položku histórie sa tak zruší hneď pri prvom stlačení klávesy v poli, nie až po uplynutí '
+              'celého oneskorenia. Súbor má 237 riadkov (bol 229). OVERENIE: nový test v `useRecentSearches.race.test.tsx` (\'zmena '
+              'textu v poli zruší rozbehnutý klik hneď...\') overuje signál zrušenia synchrónne po zmene otázky; zámerný zásah '
+              '(odstránenie oboch riadkov `.abort()`/`= null`) test zachytil (očakávané `aborted=true`, skutočné `false`). Celý '
+              'frontend (873 súborov, 15 304 testov; na čistom main `939909e` 872 súborov a 15 299 testov), `tsc --noEmit`, `eslint` '
+              'na zmenených súboroch a tri kontroly prekladov (`check:missing-translations`, `check:used-translation-keys`, '
+              '`check:translation-quality`) a produkčný build prešli bez chýb; zmena nemá žiadny nový ani upravený text rozhrania. '
+              'Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte K89. Dopad na E2E: žiadny.'),
+    dict(n=248, vetva='K89', pr=None, zlucene=False,
+         text='HOTOVÉ (K89; commit `90fef07`, spolu s nálezom 247; rozsah PO-B schválený rozhodnutím R131). '
+              '`useSearchRequestGuard.ts`: pribudla `isOwner(request)` (98 riadkov, bolo 90) – na rozdiel od `isCurrent` neberie do '
+              'úvahy signál zrušenia, takže zostáva `true` aj vtedy, keď požiadavku zrušilo niečo mimo tohto strážcu (klik na položku '
+              'histórie cez zdieľaný controller) bez toho, aby jej miesto prevzala novšia. `useSearchApi.tsx`\'s `handleSearch` dostal '
+              'v `finally` nový `else if (requestGuard.isOwner(request))`, ktorý vtedy sám vynuluje `isRevalidating` – inak by to už '
+              'nespravil nikto iný, lebo `isCurrent` je vtedy `false`; `isSearching` rieši klik na históriu sám priamo, preto sa v '
+              'tejto vetve nemení (zámerne, aby sa predišlo predčasnému zablikaniu \'hľadanie skončilo\' počas vlastného overovania '
+              'kliku). OVERENIE: nový test v `useRecentSearches.race.test.tsx` (\'klik na históriu zruší rozbehnuté textové hľadanie a '
+              'vynuluje jeho isRevalidating\'); zámerný zásah (odstránenie vetvy `else if`) test zachytil (očakávané '
+              '`isRevalidating=false`, skutočné `true` – príznak ostal zaseknutý). Celý frontend (873 súborov, 15 304 testov; na '
+              'čistom main `939909e` 872 súborov a 15 299 testov), `tsc --noEmit`, `eslint` na zmenených súboroch a tri kontroly '
+              'prekladov (`check:missing-translations`, `check:used-translation-keys`, `check:translation-quality`) a produkčný build '
+              'prešli bez chýb; zmena nemá žiadny nový ani upravený text rozhrania. Ručný test sa podľa R131 nevyžaduje; pole '
+              'rucny_test sa vynecháva. Podrobnosti sú v karte K89. Dopad na E2E: žiadny.'),
+    dict(n=250, vetva='K89', pr=None, zlucene=False,
+         text='HOTOVÉ (K89; commit `66247f5`; rozsah PO-B schválený rozhodnutím R131). `useDashboardNavigation.tsx` (514 riadkov, nad '
+              'limitom 500, nezmenený – oprava chýbajúceho testu, nie kódu, preto výnimka R49 netreba) už správne volá '
+              '`setViewedUserSummary(null)` v `handleViewUserSkillFromSearch` (profil otvorený z konkrétnej ponuky vo vyhľadávaní '
+              'žiadny súhrn z výsledku nedostane, musí si ho sám vynulovať, inak by chvíľu zostal súhrn predošlého profilu) a '
+              '`setViewedUserSummary(summary ?? null)` v `handleViewUserProfileFromSearch` (profil z karty osoby). Chýbal len test. '
+              'CESTA POUŽÍVATEĽA (čítanie kódu): obe obsluhy sú zapojené v produkcii – `DashboardModuleContent.tsx` ich posiela ako '
+              '`onViewUserSkillFromSearch`/`onViewUserProfile` do `DashboardContentView`, teda dosiahnuteľné z výsledkov '
+              'vyhľadávania. Nový súbor testov `useDashboardNavigation.viewedUserSummary.test.tsx` (2 testy so skutočným hookom, '
+              'harness podľa `useDashboardNavigation.feedReturn.test.tsx`). OVERENIE mutáciou: dočasné odstránenie riadku '
+              '`setViewedUserSummary(null);` test zachytilo (`Number of calls: 0` namiesto očakávaného volania); po obnovení riadku '
+              'test aj súbor `useDashboardNavigation.feedReturn.test.tsx` prešli spolu (30 testov). HĽADANIE ROVNAKÉHO VZORU: '
+              '`setViewedUserSummary` sa v produkčnom kóde volá len na týchto dvoch miestach, žiadne ďalšie miesto s rovnakou '
+              'medzerou nenájdené. Celý frontend (873 súborov, 15 304 testov; na čistom main `939909e` 872 súborov a 15 299 testov), '
+              '`tsc --noEmit`, `eslint` na novom súbore a tri kontroly prekladov (`check:missing-translations`, '
+              '`check:used-translation-keys`, `check:translation-quality`) a produkčný build prešli bez chýb; zmena nemá žiadny nový '
+              'ani upravený text rozhrania. Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte '
+              'K89. Dopad na E2E: žiadny.'),
+    dict(n=256, vetva='K89', pr=None, zlucene=False,
+         text='HOTOVÉ (K89; commit `b0da9af`; rozsah PO-B schválený rozhodnutím R131). `feed/FeedLikersDialog.tsx`: `goToProfile` bez '
+              '`onOpenProfile` (predvolené správanie Nástenky – `onOpenProfile` je vyplnené len na stránke `/search` cez '
+              '`useLikersProfileOpener`) teraz namiesto priameho `window.dispatchEvent(new CustomEvent(\'goToUserProfile\', ...))` volá '
+              'spoločné `openUserProfile(user, { beforeNavigate: onClose })` z `feed/feedProfileNavigation.ts`, rovnako ako '
+              '`FeedPostCard`, `FeedPostComments`, `FeedPostMobileDetail` a `FeedPhotoViewerChrome`. Profil z dialógu zoznamu '
+              'lajkujúcich tak dostane aj predhriatie avatara (`preloadProfileAvatar`) aj uloženie stavu Nástenky pre návrat '
+              '(`requestFeedReturnCapture(profileReturnEntry(id))`), ktoré predtým chýbali. Vetva s `onOpenProfile` (stránka '
+              '`/search`) sa nemenila. Súbor má 266 riadkov (bol 267). CESTA POUŽÍVATEĽA (čítanie kódu): `onOpenProfile` sa v celom '
+              'module `feed/` neposiela nikde okrem `LikersDialog.tsx` (tá je len pre `/search`); ostatné produkčné miesta '
+              '(`FeedCommentLikeButton`, `FeedPhotoViewer`, `FeedPostCardLayers`, `FeedPostMobileDetail`) teda v dashboarde vždy '
+              'prechádzajú opravenou vetvou. OVERENIE: nový test v `FeedLikersDialog.zdroje.test.tsx` (\'bez onOpenProfile si pred '
+              'odchodom uloží stav Nástenky pre návrat ako ostatné miesta\') počúva na `window` event `feed-return-capture`; zámerný '
+              'zásah (návrat k pôvodnému priamemu dispatchu) test zachytil (očakávaná 1 udalosť, skutočne 0). Existujúce testy na '
+              'udalosť `goToUserProfile` a poradie s `onClose` (`FeedLikersDialog.test.tsx`, `FeedLikersDialog.zdroje.test.tsx`) '
+              'prešli bez úpravy – tvar udalosti aj poradie `onClose` pred odoslaním ostali rovnaké. HĽADANIE ROVNAKÉHO VZORU: '
+              'nájdené ešte jedno miesto s tým istým priamym dispatchom (`messages/DraftConversationHeader.tsx`), mimo rozsahu tejto '
+              'dávky – zapísané ako nález 436. Celý frontend (873 súborov, 15 304 testov; na čistom main `939909e` 872 súborov a 15 '
+              '299 testov), `tsc --noEmit`, `eslint` na zmenených súboroch a tri kontroly prekladov (`check:missing-translations`, '
+              '`check:used-translation-keys`, `check:translation-quality`) a produkčný build prešli bez chýb; zmena nemá žiadny nový '
+              'ani upravený text rozhrania. Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte '
+              'K89. Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
