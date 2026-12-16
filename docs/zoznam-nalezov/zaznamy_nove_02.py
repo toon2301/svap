@@ -104,10 +104,11 @@ NEW_ITEMS_ZAZNAMY = [
               'všetkých troch miestach vyhľadávania vyššie; stĺpec `username` samotný sa nemení (ostáva Djangov interný, jedinečný '
               'stĺpec, na ktorom stoja registrácia aj Google prihlásenie). Dôsledok pre testy: časť existujúcich testov vyhľadávania '
               '(`backend/accounts/test/test_search_*.py`, `test_dashboard_search_*.py`) môže mať vo fixture len `username` bez '
-              '`first_name` – pri oprave treba každý taký test prejsť a prípadne doplniť meno, aby ďalej overoval to, čo má. Čaká na '
-              'rozhodnutie majiteľa (karta K89, časť 3): či ide do K89 spolu s PO-B alebo ako samostatné kolo, a či sa v tej istej '
-              'vetve upraví aj `BlockedUsersModule.tsx`.',
-         dec=None, src='Podozrenie majiteľa pri bežnom používaní (hľadanie „sva“ nájde Petra, bývalého Svaply); príčina overená agentom v K89 (karta K89, časť 3)'),
+              '`first_name` – pri oprave treba každý taký test prejsť a prípadne doplniť meno, aby ďalej overoval to, čo má. '
+              'Rozhodnutím majiteľa (R132): rieši sa ako samostatné kolo K90 (nie spolu s PO-B v K89); zastaraný „@username“ v '
+              '`BlockedUsersModule.tsx` sa zapíše ako samostatný nález a opraví v tej istej vetve K90. Ručný test na produkcii '
+              'potrebný (R132); urobí sa spoločne pre K89 aj K90 až po zlúčení a nasadení oboch vetiev.',
+         dec='ROZHODNUTIE R132', src='Podozrenie majiteľa pri bežnom používaní (hľadanie „sva“ nájde Petra, bývalého Svaply); príčina overená agentom v K89 (karta K89, časť 3)'),
     dict(n=436, bucket=A, imp=N, eff=ES, pkg='Navigácia – drobnosti',
          kratko='`DraftConversationHeader.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`',
          what='Hlavička rozpísanej konverzácie (`messages/DraftConversationHeader.tsx`, `handleOpenProfile`) posiela priamo globálny '
