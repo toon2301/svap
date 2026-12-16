@@ -119,4 +119,19 @@ NEW_ITEMS_ZAZNAMY = [
               'kurzor držať v tom istom stave ako zoznam, nie v samostatnom ref) by zasiahla `useFeedInfiniteScroll` použitý na celej '
               'Nástenke – mimo schváleného rozsahu K89.',
          dec=None, src='CodeRabbit, PR #373 (K89), kontrola po push `ab58b53`, 16. 12. 2026; overené agentom čítaním kódu (`useFeedInfiniteScroll.ts`, r. 82-105).'),
+    dict(n=440, bucket=A, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania',
+         kratko='Firma po premenovaní ostáva nájditeľná pod starým názvom cez first_name',
+         what='Pri úprave profilu firmy (`profile_validation_mixin.py` -> `normalize_profile_name_fields`) sa `first_name` nastaví na '
+              'nový názov firmy len vtedy, keď bol predtým prázdny (`"first_name": first or canonical_company_name`) – inak ostane '
+              'nezmenený. Keďže sa `first_name` pri firme dlhodobo zrkadlí na `company_name`, ak úprava profilu pošle len nové '
+              '`company_name` bez `first_name`, v `first_name` ostane navždy starý názov firmy. Globálne vyhľadávanie '
+              '(`search_global.py`) aj Nástenka (`search_word_groups.py`, `dashboard_views/search.py`) porovnávajú a skórujú aj podľa '
+              '`first_name` – firma tak po premenovaní ostáva nájditeľná pod starým názvom na oboch miestach, v rozpore s princípom '
+              'R132 (vyhľadávanie má pracovať s aktuálnymi verejnými údajmi, nie s historickými menami).',
+         note='Mechanizmus zrkadlenia `first_name` <-> `company_name` je starší ako K90 a nález 435 sa ho netýka (iné pole, iný dôvod '
+              'vzniku) – zistené CodeRabbitom pri kontrole PR #374 počas auditu predikátu, ktorý nález 435 upravil. Oprava by buď '
+              'musela zosúladiť `first_name` s `company_name` pri každej úprave firmy (zasahuje `profile_validation_mixin.py`, mimo '
+              'vyhľadávania), alebo vylúčiť `first_name` z vyhľadávania firemných účtov (mení správanie vyhľadávania nad rámec '
+              'schváleného rozsahu nálezu 435/R132) – obe si vyžadujú rozhodnutie majiteľa podľa R93, preto sa nerieši v K90.',
+         dec=None, src='CodeRabbit (PR #374, K90, kontrola po push f3ae64a)'),
 ]
