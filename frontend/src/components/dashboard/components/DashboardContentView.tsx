@@ -243,7 +243,7 @@ export default function DashboardContentView({
         onOpenRequests={handleDesktopOnboardingRequestsOpen}
         onOpenMessages={handleOnboardingMessagesOpen}
         onSkillCreatedHandlerSet={handleDesktopOnboardingSkillCreatedHandlerSet}
-        serverState={user?.desktop_onboarding ?? null}
+        serverState={user.desktop_onboarding ?? null}
       >
         <MobileOnboardingProvider
           activeModule={activeModule}
@@ -256,8 +256,8 @@ export default function DashboardContentView({
           onOpenRequests={handleOnboardingRequestsOpen}
           onOpenMessages={handleOnboardingMessagesOpen}
           onSkillCreatedHandlerSet={handleMobileOnboardingSkillCreatedHandlerSet}
-          serverState={user?.mobile_onboarding ?? null}
-          userId={user?.id ?? null}
+          serverState={user.mobile_onboarding ?? null}
+          userId={user.id}
         >
           <DashboardLayout
             activeModule={activeModule}

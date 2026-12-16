@@ -585,12 +585,6 @@ describe('sprievodcovia: stav zo servera', () => {
     expect(propsOf('MobileOnboardingProvider').serverState).toBeNull();
   });
 
-  it('mobilný sprievodca dostane ID používateľa, chýbajúce nahradí null', () => {
-    renderView({ user: { slug: 'bez-id' } } as Partial<DashboardContentViewProps>);
-
-    expect(propsOf('MobileOnboardingProvider').userId).toBeNull();
-  });
-
   it('stav zo servera pre oboch sprievodcov je každý zo svojho poľa používateľa', () => {
     const desktop = { sentinel: 'desktop-stav' };
     const mobile = { sentinel: 'mobile-stav' };
