@@ -247,7 +247,12 @@ export default function FeedPhotoViewerChrome({
             aria-label={t('feed.postDetail', 'Detail príspevku')}
             tabIndex={0}
             data-testid="feed-photo-viewer-content"
-            className="pointer-events-auto -mx-2 min-h-0 max-h-[40vh] overflow-y-auto overscroll-y-contain px-2 subtle-scrollbar focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
+            // Vlastný strop `40vh` tu ZÁMERNE nie je (nález 431): drží ho už popis sám
+            // (`expansionBound="viewer"` nižšie), takže posúvanie aj posuvník patria jemu,
+            // nie tomuto obalu. `overflow-y-auto` ostáva ako poistka – keby pri veľmi nízkej
+            // výške obrazovky nezostalo miesto ani na popis a mená spolu, oblasť sa posunie
+            // sama namiesto prekrytia riadku akcií dole (ten má `shrink-0`, nikdy neustúpi).
+            className="pointer-events-auto -mx-2 min-h-0 overflow-y-auto overscroll-y-contain px-2 subtle-scrollbar focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
           >
             {caption ? (
               <div className="mt-2 pr-12">
@@ -257,6 +262,8 @@ export default function FeedPhotoViewerChrome({
                   tone="onPhoto"
                   maxLines={CARD_CAPTION_LINES}
                   collapseBlankLines
+                  boundedExpansion
+                  expansionBound="viewer"
                 />
               </div>
             ) : null}

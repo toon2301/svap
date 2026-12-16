@@ -197,6 +197,10 @@ export default function FeedPostCaption({
   const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
+  // Či rozbalený a ohraničený text (`scrollable`) ešte má pod aktuálnou pozíciou skrytý obsah – na rozdiel
+  // od `overflows` (meria sa len v ZBALENOM stave voči orezaniu na riadky) sa počíta voči výške rámika
+  // `expansionBound` a prepočítava sa aj pri posúvaní, nielen raz pri zmene textu (nález 431).
+  const [reachedEnd, setReachedEnd] = useState(true);
   // Bez orezania sa prepínač neukáže, aj keby meranie hlásilo presah. Ak sa ten istý text prepne z orezaného na neorezaný
   // (napríklad pri zmene rozloženia okna), efekt nižšie zahodí stav „rozbalené", takže text nezostane v rámiku s „Menej";
   // po návrate k orezaniu je text zbalený a presah sa zmeria znova (efekt závisí od `clamped`).
@@ -207,6 +211,17 @@ export default function FeedPostCaption({
     const node = textRef.current;
     if (!node) return;
     setOverflows(node.scrollHeight - node.clientHeight > OVERFLOW_TOLERANCE_PX);
+  }, []);
+
+  /**
+   * Vzdialenosť ku koncu posúvania: `<= tolerancia` aj vtedy, keď sa nedá
+   * posúvať vôbec (obsah sa celý zmestí), aj vtedy, keď je scroll na konci.
+   */
+  const updateReachedEnd = useCallback(() => {
+    const node = textRef.current;
+    if (!node) return;
+    const val = node.scrollHeight - node.scrollTop - node.clientHeight <= OVERFLOW_TOLERANCE_PX;
+    setReachedEnd(val);
   }, []);
 
   /** Text, ku ktorému patrí aktuálne meranie aj stav rozbalenia. */
@@ -256,6 +271,13 @@ export default function FeedPostCaption({
   // orezáva CSS-kom a scrollovať sa v ňom nedá, takže by z neho tab stop bol
   // len prekážka navyše.
   const scrollable = expanded && boundedExpansion;
+
+  // Pri prvom vykreslení rozbaleného ohraničeného textu (scrollTop je 0) zisti, či je vôbec čo posúvať –
+  // inak by gradient (nález 431) chvíľu chýbal/blikol, kým ho neprepočíta prvý scroll.
+  useLayoutEffect(() => {
+    if (scrollable) updateReachedEnd();
+  }, [scrollable, text, updateReachedEnd]);
+
   const sizeClass = expanded
     ? (boundedExpansion
         ? `${fillParent ? 'min-h-0 flex-1' : BOUNDED_EXPANDED_MAX_HEIGHT[expansionBound]} ${BOUNDED_EXPANDED_CLASS}`
@@ -281,6 +303,7 @@ export default function FeedPostCaption({
       }
       tabIndex={scrollable ? 0 : undefined}
       onClick={onTextClick}
+      onScroll={scrollable ? updateReachedEnd : undefined}
       className={`whitespace-pre-wrap break-words text-sm ${
         onPhoto ? 'text-white' : 'text-gray-800 dark:text-gray-100'
       } ${sizeClass} ${onTextClick ? 'cursor-pointer' : ''}`}
@@ -288,12 +311,31 @@ export default function FeedPostCaption({
       {text}
     </p>
   );
+  // Na fotke, keď je text rozbalený a posúva sa vo vlastnom ráme (nález 431): jemný gradient dole v tom istom
+  // tmavom tóne (nie čierny) naznačí PRED posunutím, že text pokračuje, a zmizne hneď, ako posúvanie dôjde na
+  // koniec (`reachedEnd`). Vlastný `relative` obal je len okolo odseku, nie okolo celého koreňa (ten nesie aj
+  // prepínač „Menej"), inak by gradient sedel pod prepínačom miesto pod textom.
+  const caption =
+    onPhoto && scrollable ? (
+      <div className="relative">
+        {paragraph}
+        {!reachedEnd ? (
+          <div
+            aria-hidden="true"
+            data-testid={`${testId}-fade`}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/60 to-transparent"
+          />
+        ) : null}
+      </div>
+    ) : (
+      paragraph
+    );
 
   return (
     // Na fotke dostane ROZBALENÝ text tmavý podklad (`-mx-2` a `px-2` vyrovnajú odsadenie, takže text ostane na
     // rovnakom mieste ako zbalený); zbalený sedí priamo na gradiente prehliadača.
     <div className={rootClasses || undefined}>
-      {wrapText ? wrapText(paragraph) : paragraph}
+      {wrapText ? wrapText(caption) : caption}
       {showToggle ? (
         <button
           type="button"
