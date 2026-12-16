@@ -108,4 +108,16 @@ NEW_ITEMS_ZAZNAMY = [
               'rozhodnutie majiteľa (karta K89, časť 3): či ide do K89 spolu s PO-B alebo ako samostatné kolo, a či sa v tej istej '
               'vetve upraví aj `BlockedUsersModule.tsx`.',
          dec=None, src='Podozrenie majiteľa pri bežnom používaní (hľadanie „sva“ nájde Petra, bývalého Svaply); príčina overená agentom v K89 (karta K89, časť 3)'),
+    dict(n=436, bucket=A, imp=N, eff=ES, pkg='Navigácia – drobnosti',
+         kratko='`DraftConversationHeader.tsx` otvára profil vlastným eventom namiesto spoločného `openUserProfile()`',
+         what='Hlavička rozpísanej konverzácie (`messages/DraftConversationHeader.tsx`, `handleOpenProfile`) posiela priamo globálny '
+              'event `goToUserProfile`, rovnako ako predtým `feed/FeedLikersDialog.tsx` (nález 256, opravené v K89). Chýba spoločné '
+              '`openUserProfile()` z `feed/feedProfileNavigation.ts`, teda aj `preloadProfileAvatar(...)` – profil sa po kliku na '
+              'meno/avatar v rozpísanej konverzácii otvára bez predhriateho avatara. `requestFeedReturnCapture(...)` tu prakticky nič '
+              'nerieši (Nástenka v module správ nie je v DOM, žiadosť sa ticho stratí), ide len o chýbajúce predhriatie avatara.',
+         note='Všimol agent (16. 12. 2026) pri hľadaní rovnakého vzoru inde počas kontroly po sebe (R103, bod 5) k nálezu 256/K89. '
+              'Mimo schváleného rozsahu K89, preto neopravené v tejto vetve. Návrh: `handleOpenProfile` nech namiesto priameho eventu '
+              'volá `openUserProfile({ id: targetUserId, slug: targetUserSlug, avatar_url: ... }, {})` – treba doplniť `avatarUrl` do '
+              'vstupu (komponent ho už má v `avatarUrl` props, len ho zatiaľ nepoužíva pre preklik).',
+         dec=None, src='Agent, 16. 12. 2026, pri R103 kontrole K89 (nález 256).'),
 ]
