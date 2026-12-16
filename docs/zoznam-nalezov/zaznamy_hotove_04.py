@@ -158,7 +158,7 @@ DONE_SINCE_ZAZNAMY = [
               'SKUTOČNÝM IPHONOM: scrollbar vnútri pozadia, zaoblenie a gradient na mobile – manuál `sablony/dymovy_test.md`, bod 36.'
               ' ZLÚČENÉ (PR #371, 16. 12. 2026 o 08:51 UTC, merge `6bba65a`).'
               ' RUČNÝ TEST MAJITEĽA (16. 12. 2026): prešiel. Krok 36, posuvník a gradient na iPhone: posuvník vo vnútri tmavého pozadia a zachované zaoblenie, gradient (zobrazenie a miznutie pri posúvaní) aj kontrola prekrytia textu a ovládacích prvkov vyhovujú (manuál, krok 36, tri body pre iPhone). Typ iPhonu, zväčšený Zoom textu a príspevok s označenými používateľmi majiteľ samostatne neuviedol.'),
-    dict(n=22, vetva='K88', pr=None, zlucene=False,
+    dict(n=22, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commit `b98ead44`; schválenie R129 a R130). `useDashboardHighlighting.tsx` čítal parametre adresy '
               '`?highlight=` a `?offer=` cez `Number` a `isNaN`, takže prijal aj `0`, záporné číslo, `1.5`, medzeru (ako 0), '
               '`Infinity` a `1e400`. Hook teraz používa rovnakú funkciu `parseDashboardHighlightId` ako oznámenia a profil: ID je '
@@ -171,8 +171,9 @@ DONE_SINCE_ZAZNAMY = [
               'zvýraznenia pri neplatnom ID) zachytené vždy (padlo 8, 4, 3 a 1 testov). Celý frontend (872 súborov, 15 299 testov; na '
               'čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na všetkých 19 zmenených súboroch, tri kontroly '
               'prekladov a produkčný build prešli. Ručný test sa podľa majiteľa nevyžaduje (R129); pole rucny_test sa vynecháva. '
-              'Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=23, vetva='K88', pr=None, zlucene=False,
+              'Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=23, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commit `5bbb726f`; schválenie R129 a R130). `requestsRouting.ts`: v `parseRequestsTargetUrl` je '
               'odstránený nedosiahnuteľný `try/catch` okolo `new URL`; predpona `/dashboard/requests` zaručuje platnú adresu (206 888 '
               'pokusov bez výnimky). Kontrola cesty ostáva, lebo je dosiahnuteľná (`/dashboard/requests/foo` dá `null`). Súbor má 54 '
@@ -182,8 +183,9 @@ DONE_SINCE_ZAZNAMY = [
               '`nepriateliskeVstupyTestUtils.ts`); mutácia „bez kontroly cesty“ padne na 6 testoch, „bez kontroly predpony“ na 2. '
               'Celý frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na '
               'všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. Ručný test sa podľa majiteľa '
-              'nevyžaduje (R129); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=3, vetva='K88', pr=None, zlucene=False,
+              'nevyžaduje (R129); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=3, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commity `534b817f` a `26c16cf6`; zaradenie do dávky a uzavretie po úspešnej oprave a overení schválil '
               'majiteľ, R130 bod 3). `dashboardTargetUrl.ts`: (a) v `getDashboardModuleFromTarget` je odstránený nedosiahnuteľný '
               '`try/catch` (predpona `/dashboard` zaručuje platnú adresu); `catch` v `getDashboardUserIdentifierFromTarget` a '
@@ -198,8 +200,9 @@ DONE_SINCE_ZAZNAMY = [
               '`isFinite` namiesto `isInteger`). Celý frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a '
               '15 230 testov), `tsc`, `eslint` na všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. '
               'Ručný test sa podľa majiteľa nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. '
-              'Dopad na E2E: žiadny.'),
-    dict(n=24, vetva='K88', pr=None, zlucene=False,
+              'Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=24, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commit `76ecab4d`; schválenie R130). Tri miesta vynulovali zvýraznenie, no nechali zálohu v '
               '`sessionStorage` (`highlightedSkillId` a `highlightedSkillTime`): `goToUserProfile` a `goToMyProfile` bez zvýraznenia '
               '(`useProfileWindowEvents.ts`) a otvorenie vlastného profilu zo sprievodcu (`useOnboardingHandlers.ts`, '
@@ -217,8 +220,9 @@ DONE_SINCE_ZAZNAMY = [
               'prehliadači s backendom (backend v tomto prostredí nebeží); správanie overujú integračné testy so skutočnými hookmi. '
               'Celý frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na '
               'všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. Ručný test sa podľa majiteľa '
-              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=26, vetva='K88', pr=None, zlucene=False,
+              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=26, vetva='K88', pr='#372', zlucene=True,
          text='HOTOVÉ (K88; commity `26c16cf6`, `cd584513`, `a70ad456`, `c0980c61`, `bf0b74bb` a `113ae5b1`; schválenie R130). Šesť '
               'miest nadbytočného alebo nedosiahnuteľného kódu (karta, časť 6.5, riadky a až e), každé vo vlastnom commite s vlastným '
               'dôkazom. (a) `useOnboardingHandlers.ts`: `handleDesktopOnboardingRequestsOpen` volal `setIsSearchOpen(false)` pred '
@@ -243,8 +247,9 @@ DONE_SINCE_ZAZNAMY = [
               '`useDashboardRouteParams.ts` 85 (bez zmeny), `useOnboardingHandlers.ts` 144 (bol 142, spolu s nálezom 24). Celý '
               'frontend (872 súborov, 15 299 testov; na čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na '
               'všetkých 19 zmenených súboroch, tri kontroly prekladov a produkčný build prešli. Ručný test sa podľa majiteľa '
-              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'),
-    dict(n=432, vetva='K88', pr=None, zlucene=False, rucny_test='caka',
+              'nevyžaduje (R130); pole rucny_test sa vynecháva. Podrobnosti sú v karte K88, časť 7. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'),
+    dict(n=432, vetva='K88', pr='#372', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K88; commit `ac90c42a`; schválenie R129: možnosť B a jednorazová výnimka z limitu 500 riadkov pod podmienkou, '
               'že sa počet riadkov nezvýši). Na cudzom profile na mobile bola bublinka zoznamu lajkujúcich okrúhla 32 × 32 px a '
               'tlačidlo lajku sa s ňou delilo o tretiu bunku mriežky (54,7 px pri šírke okna 320 px), takže bublinka vyzerala výrazne '
@@ -264,7 +269,9 @@ DONE_SINCE_ZAZNAMY = [
               'aj vypnutý a pri nule lajkov. Kontrola R126 je v karte K88, časť 7. Celý frontend (872 súborov, 15 299 testov; na '
               'čistom `main` `6bba65a` 866 súborov a 15 230 testov), `tsc`, `eslint` na všetkých 19 zmenených súboroch, tri kontroly '
               'prekladov a produkčný build prešli. ČAKÁ NA RUČNÝ TEST: krok 37 manuálu (povinne na iPhone). Neoverené: skutočný '
-              'iPhone a Safari. Dopad na E2E: žiadny.'),
+              'iPhone a Safari. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'
+              ' RUČNÝ TEST MAJITEĽA (16. 12. 2026): prešiel. Krok 37: bublinka zoznamu lajkujúcich na cudzom profile na mobile, skutočný iPhone. 5/5 povinných kontrol prešlo bez výhrad, žiadne nové nálezy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
