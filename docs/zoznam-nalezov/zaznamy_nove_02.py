@@ -134,4 +134,19 @@ NEW_ITEMS_ZAZNAMY = [
               'vyhľadávania), alebo vylúčiť `first_name` z vyhľadávania firemných účtov (mení správanie vyhľadávania nad rámec '
               'schváleného rozsahu nálezu 435/R132) – obe si vyžadujú rozhodnutie majiteľa podľa R93, preto sa nerieši v K90.',
          dec=None, src='CodeRabbit (PR #374, K90, kontrola po push f3ae64a)'),
+    dict(n=441, bucket=A, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania',
+         kratko='Vyhľadávanie v Nástenke nehľadá firemné účty podľa názvu firmy',
+         what='`user_term_q` (`backend/accounts/views/search_word_groups.py`, používa ho vyhľadávanie v Nástenke cez '
+              '`build_user_search_query`) porovnáva len `first_name`, `last_name`, `location` a `district` – nikdy `company_name`. '
+              'Firemný účet, ktorý nebol nikdy premenovaný (teda bez súvisu s nálezom 440), sa tak v Nástenke nedá nájsť podľa názvu '
+              'firmy, len podľa mena, mesta alebo okresu. Globálne vyhľadávanie (`search_global.py`) `company_name` porovnáva aj '
+              'skóruje bežne – ide o rozdiel/paritu medzi oboma miestami vyhľadávania, nie o zastarané dáta po premenovaní.',
+         note='Pôvodne (prvé kolo kontroly PR #374) si toto všimol CodeRabbit ako Major nález „Zosúlaďte kontrolu firmy s '
+              'vyhľadávaním v Nástenke“ pri kroku 38; vtedy bol omylom spomenutý len slovne ako „nález 440“ v karte K90 a v '
+              '`dymovy_test.md`, hoci nález 440 (zapísaný tou istou dávkou) opisuje iný, nezávislý problém (zastarané `first_name` po '
+              'premenovaní firmy). CodeRabbit pri opätovnej kontrole PR #374 na tento nesúlad upozornil (odkaz na 440 nesedí s jeho '
+              'obsahom) – tento záznam dopĺňa chýbajúce číslo a oba odkazy sa opravujú na 441. Pridanie `company_name` do '
+              '`user_term_q` mení, čo Nástenka vyhľadáva (nie je to oprava chyby v zmysle 435/439, ale rozšírenie/zosúladenie '
+              'správania) – mimo schváleného rozsahu K90, vyžaduje rozhodnutie majiteľa podľa R93, preto sa nerieši v tejto vetve.',
+         dec=None, src='CodeRabbit (PR #374, K90, prvé kolo kontroly – Major „Zosúlaďte kontrolu firmy s vyhľadávaním v Nástenke“; opätovná kontrola po push 8032f74 upozornila na nesprávne číslo odkazu)'),
 ]
