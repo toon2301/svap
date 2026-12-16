@@ -166,4 +166,21 @@ DECISIONS_ZAZNAMY = [
          kedy='Počas implementácie K87 (nález 430), po kalibrácii na šírke 660 px.',
          odpoved='Majiteľ 16. 12. 2026: merať reálne pretečenie (možnosť 1).',
          datum='16. 12. 2026'),
+    dict(id='R129', tema='K88: vzhľad bublinky na mobilnom cudzom profile (nález 432), výnimka z limitu 500 riadkov pre `ProfileMobileView.tsx` '
+              'a ručný test pri nálezoch 22 a 23',
+         otazka='Vzhľad 432 (R49): A) `variant="actionButton"` v tretej bunke, kde je bublinka dnes; B) bublinka vo vlastnom 4. stĺpci '
+                'mriežky ako na počítači (429); C) ostane ako dnes. Výnimka z limitu 500 riadkov pre `ProfileMobileView.tsx` (771 '
+                'riadkov): áno alebo nie. Nálezy 22 a 23 (malé úpravy bez zmeny vzhľadu): ručný test áno alebo nie.',
+         odporucanie='Vzhľad B (širšie tlačidlo lajku, v meraní žiadny presah čísla lajkov); výnimka len pod podmienkou, že sa počet riadkov '
+                    'nezvýši; 22 a 23 bez ručného testu (rovnako ako R121 pri 422), s dôkladným automatickým overením.',
+         kedy='Pred začatím implementácie K88.',
+         odpoved='Majiteľ 16. 12. 2026: (1) Nález 432: možnosť B (bublinka `variant="actionButton"` 44 × 40 px vo vlastnom 4. stĺpci '
+                'mriežky ako na počítači, zaoblenie ako susedné tlačidlá, farby a ikona sa nemenia). (2) Jednorazová výnimka z limitu '
+                '500 riadkov pre `ProfileMobileView.tsx` pod podmienkou, že sa počet riadkov nezvýši. (3) Nálezy 22 a 23 sa opravujú '
+                'bez ručného testovania, ale s dôkladným automatickým overením. (4) Pred implementáciou sa zmapujú aj nálezy 24 a 26; '
+                'majiteľ ich chce podľa možností vyriešiť rovno v K88, aby nevznikali ďalšie kolá. Agent po mapovaní vysvetlí príčiny, '
+                'riešenia a riziká a posúdi, či je bezpečné vyriešiť všetkých päť nálezov v jednom kole; ak áno, pripraví spoločný plán '
+                'so samostatnými commitmi, ak nie, vysvetlí, ktorý nález treba oddeliť. Finálny rozsah K88 schváli majiteľ po mapovaní; '
+                'kód sa dovtedy nemení. Platí R122 aj R126.',
+         datum='16. 12. 2026'),
 ]

@@ -50,6 +50,29 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('16. 12. 2026',
+      'Vetva K88 pokračovanie 2 (agent, 16. 12. 2026; z `main` `6bba65a`, PR zatiaľ nie je otvorený): SCHVÁLENIE MAJITEĽA '
+      '(R129) A MAPOVANIE NÁLEZOV 22, 23, 24 A 26; kód ani testy aplikácie sa nemenili. (1) R129: majiteľ schválil pre 432 '
+      'možnosť B, jednorazovú výnimku z limitu 500 riadkov pre `ProfileMobileView.tsx` (771 r.) pod podmienkou, že sa počet '
+      'riadkov nezvýši, a opravy 22 a 23 bez ručného testu, ale s dôkladným automatickým overením. Nález 432 je vo fronte '
+      'voľný (už nečaká na majiteľa). Majiteľ chce pred implementáciou zmapovať aj 24 a 26 a vyriešiť ich podľa možností '
+      'rovno v K88; finálny rozsah K88 schváli až po mapovaní. (2) MAPOVANIE (čítanie kódu, typová kontrola kompilátorom '
+      'TypeScript a pokusy s `new URL`; podrobnosti v karte K88, časť 6): 22 – `useDashboardHighlighting.tsx` r. 183 a 184 '
+      'berie parameter cez `Number` a `isNaN`, kým upozornenia a udalosti profilu používajú `parseDashboardHighlightId`; '
+      'oprava znovu použije existujúci validátor. 23 – `catch` v `parseRequestsTargetUrl` je nedosiahnuteľný (206 888 '
+      'pokusov, 0 výnimiek), kontrola cesty však dosiahnuteľná je a existujúci test ju nestráži (overené mutáciou: po jej '
+      'odstránení prejde 5 testov z 5). Súvisí s 3: rovnaký nedosiahnuteľný `catch` je v `getDashboardModuleFromTarget` (209 '
+      '900 pokusov, 0 výnimiek; ďalšie dva `catch` v tom istom súbore sú dosiahnuteľné) a nadbytočné `Number.isFinite` v '
+      '`parseDashboardHighlightId`, ktoré spomína aj 26. 24 – chyba je na troch miestach (`useProfileWindowEvents.ts` r. 108 '
+      'a 174, `useOnboardingHandlers.ts` r. 88); `useDashboardNavigation.tsx` r. 141 si zálohu maže sám, takže výnimka z '
+      'limitu 500 riadkov netreba; oprava zavolá existujúcu `clearPersistedHighlight()`. 26 – päť miest je nadbytočný alebo '
+      'mŕtvy kód (`setIsSearchOpen(false)` v sprievodcovi pri žiadostiach, `user?.id ?? null` v `DashboardContentView.tsx`, '
+      'zdvojené `?? null` v `useDashboardRouteParams.ts`, šesť kontrol `window` v obsluhách udalostí, `Number.isFinite`); '
+      'ochrana pri mazaní ponuky ostáva (chráni požiadavku DELETE, zdvojenie je nález 56) a štyri `?? null` v '
+      '`DashboardContent.tsx` (711 r.) sa nemenia. (3) POSÚDENIE: všetkých päť nálezov (432, 22, 23, 24, 26) sa dá vyriešiť v '
+      'jednej dávke (nezávislé súbory, samostatné commity, jediný ručný test je krok 37 pre 432); plán 11 kódových commitov '
+      'je v karte, časť 6.8. Čaká na majiteľa: finálny rozsah K88 (vrátane nálezu 3) a súhlas s overením bez ručného testu aj '
+      'pre 24, 26 a 3. Nič z toho nie je zmenené v kóde.'),
+    ('16. 12. 2026',
       'Vetva K88 pokračovanie (agent, 16. 12. 2026; z `main` `6bba65a`, PR zatiaľ nie je otvorený): ZÁPIS PO RUČNOM TESTE K87 '
       'A NÁVRH ĎALŠEJ DÁVKY; kód ani testy aplikácie sa nemenili. (1) RUČNÝ TEST MAJITEĽA (správa z 16. 12. 2026): krok 36 '
       'PREŠIEL 4/4 – nález 431 na iPhone (posuvník vo vnútri tmavého pozadia a zachované zaoblenie; gradient, jeho '

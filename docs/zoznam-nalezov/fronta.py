@@ -161,9 +161,7 @@ FRONTA = [
             'prehliadači (R126).',
          preco='JASNÉ (zadanie a príčina sú zmerané v Chromiu; vzhľad schváli majiteľ, R49; zmena je malá, v '
                '`profile/ProfileMobileView.tsx` (771 riadkov, treba novú výnimku z 500 riadkov) a v novom súbore testov; vzor je už '
-               'hotový v 429).',
-         caka=('majiteľ', 'schváliť vzhľad (R49: možnosť A, B alebo C pre bublinku na mobile) a novú výnimku z 500 riadkov pre '
-                   '`ProfileMobileView.tsx` (771 r.) s podmienkou, že sa počet riadkov nezvýši')),
+               'hotový v 429).'),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',
