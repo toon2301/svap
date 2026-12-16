@@ -146,13 +146,14 @@ FRONTA = [
     dict(n='262', davka='K86',
          co='Zoznam „kto lajkol“, frontend, etapa A: kroky A1 až A4 sú hotové a prešli ručným testom majiteľa (krok 33 v K84, krok '
             '34 v K85). Krok A5 (fotka na celú obrazovku, len mobil; `FeedPhotoViewerChrome.tsx` a `FeedPhotoViewer.tsx`) je hotový '
-            'vo vetve K86 podľa schváleného vzhľadu R51 (`navrhy/mobil-fotka.png`) a čaká na ručný test kroku 35 na skutočnom '
-            'iPhone po zlúčení a nasadení. Etapy B a C čakajú na samostatné prebratie celkovej zmeny zobrazovania Nástenky s '
-            'majiteľom (R123).',
+            'vo vetve K86 podľa schváleného vzhľadu R51 (`navrhy/mobil-fotka.png`) a prešiel ručným testom majiteľa (krok 35, '
+            '15. 12. 2026, 6/6 povinných bodov; nepovinné kontroly skrytých lajkujúcich, maďarčiny, nemčiny a veľkého počtu lajkov '
+            'neboli samostatne potvrdené). Etapy A sú tým hotové. Etapy B a C čakajú na samostatné prebratie celkovej zmeny '
+            'zobrazovania Nástenky s majiteľom (R123).',
          preco='JASNÉ (rozsah K86 schválil majiteľ 15. 12. 2026, R124; výklad návrhov a) až d) schválený, R125). B a C ostávajú vo '
                'fronte, kým majiteľ neuzavrie prebratie Nástenky (R123); nerealizujú sa. Nález sa zatvorí až po etapách B a C.',
-         caka=('majiteľ', 'ručný test kroku 35 (A5: fotka na celú obrazovku na iPhone) po zlúčení a nasadení K86; potom samostatné prebratie '
-                   'zobrazovania Nástenky s majiteľom pred etapami B a C (R123)')),
+         caka=('majiteľ', 'samostatné prebratie zobrazovania Nástenky s majiteľom pred etapami B a C (R123); kým sa neuzavrie, fronta volne 262 '
+                   'sa nepoužije')),
     dict(n='24', davka='PO-A',
          co='`setHighlightedSkillId(null)` necháva hodnotu v `sessionStorage` (priame volania setteru namiesto '
             '`clearHighlighting()`).',

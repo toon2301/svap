@@ -247,7 +247,7 @@ describe('zbalený text vo fotoprehliadači', () => {
 });
 
 describe('rozbalený text vo fotoprehliadači', () => {
-  it('po ťuku na „Viac“ má „Menej“, spoločné posúvanie s limitom 40 % obrazovky a tmavý podklad', async () => {
+  it('po ťuku na „Viac“ má „Menej“, VLASTNÉ posúvanie textu s limitom 40 % obrazovky a tmavý podklad', async () => {
     nastavVysky({ presahuje: true });
     const prehliadac = await otvorPrehliadac(makePost({ caption: DLHY_TEXT }));
 
@@ -255,28 +255,34 @@ describe('rozbalený text vo fotoprehliadači', () => {
       await within(prehliadac).findByTestId('feed-photo-viewer-caption-toggle'),
     );
 
+    // Nález 431: posúvanie (a teda aj posuvník) patrí PRIAMO textu, nie zdieľanému
+    // vonkajšiemu obalu – vďaka tomu je posuvník vždy vo vnútri tmavého pozadia.
     const text = within(prehliadac).getByTestId('feed-photo-viewer-caption');
     expect(text).not.toHaveClass('line-clamp-3');
     expect(text).toHaveClass('text-white');
-    expect(text).not.toHaveClass('overflow-y-auto');
+    expect(text).toHaveClass('max-h-[40vh]', 'overflow-y-auto', 'subtle-scrollbar');
+    expect(text).toHaveAttribute('tabindex', '0');
 
+    // Vonkajší obal už vlastný strop nemá – `overflow-y-auto` v ňom ostáva len ako
+    // poistka pre veľmi nízku výšku obrazovky (vtedy by sa posunul on sám).
     const obsah = within(prehliadac).getByRole('region', { name: 'Detail príspevku' });
     expect(obsah).toContainElement(text);
-    expect(obsah).toHaveClass('max-h-[40vh]', 'overflow-y-auto', 'subtle-scrollbar');
-    expect(obsah).toHaveAttribute('tabindex', '0');
+    expect(obsah).not.toHaveClass('max-h-[40vh]');
+    expect(obsah).toHaveClass('overflow-y-auto');
 
     const prepinac = within(prehliadac).getByTestId('feed-photo-viewer-caption-toggle');
     expect(prepinac).toHaveTextContent('Menej');
     expect(prepinac).toHaveAttribute('aria-expanded', 'true');
     expect(prepinac).toHaveClass('text-white/80');
 
-    // Tmavý podklad nesie obal odseku aj prepínača, takže „Menej“ je na ňom tiež čitateľné.
-    const podklad = text.parentElement as HTMLElement;
+    // Tmavý podklad nesie obal odseku (teraz cez vlastný `relative` medziobal pre
+    // gradient, nález 431) aj prepínača, takže „Menej“ je na ňom tiež čitateľné.
+    const podklad = text.parentElement!.parentElement as HTMLElement;
     expect(podklad).toHaveClass('bg-black/60', 'backdrop-blur-sm', 'rounded-xl');
     expect(podklad.contains(prepinac)).toBe(true);
   });
 
-  it('rozbalený popis a všetky mená zdieľajú posúvanie, hlavička a spodné akcie sú mimo neho', async () => {
+  it('rozbalený popis a všetky mená sa rozbaľujú nezávisle, hlavička a spodné akcie sú mimo nich', async () => {
     nastavVysky({ presahuje: true });
     const tagged_users = Array.from({ length: 10 }, (_, index) => ({
       ...author,

@@ -135,7 +135,11 @@ describe('rozbalený text s fillParent', () => {
 
     await rozbal();
 
-    expect(koren()).toHaveClass(
+    // Na fotke + vlastné posúvanie (nález 431): odsek má navyše `relative` medziobal
+    // pre gradient, takže koreň je o úroveň vyššie než `koren()` pre ostatné tóny.
+    const fotoKoren = screen.getByTestId('feed-post-caption').parentElement!
+      .parentElement as HTMLElement;
+    expect(fotoKoren).toHaveClass(
       'flex',
       'flex-col',
       'min-h-[8.6rem]',

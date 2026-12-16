@@ -42,28 +42,4 @@ NEW_ITEMS_ZAZNAMY = [
               'opraviť len komentár (B). Zmena `verbose_name` nemení databázu (SQLite aj PostgreSQL), no migrácia sa pri nasadení '
               'spúšťa, preto ju má schváliť majiteľ. Súvisí: 411 (hotový), 385 (časť 5E). Odhad: nízky · S.',
          dec=None, src='oprava nálezu 411 (K76, agent, 6. 12. 2026)'),
-    dict(n=430, bucket=P, imp=N, eff=ES, pkg='Profil a identita',
-         kratko='cudzí profil na počítači: texty tlačidiel obľúbených a „Palec hore“ sa pri užšom riadku a v dlhých jazykoch orezávajú; '
-                'K86 to zhoršila o 2 px na stranu (meranie agenta)',
-         what='Zistila vlastná kontrola nálezu 429 v Chromiu (agent, K86, 15. 12. 2026; MERANIE, nie ručný test majiteľa): v riadku '
-              'tlačidiel cudzieho profilu na počítači (`ProfileDesktopHeader.tsx`, mriežka najviac 660 px) je text tlačidla '
-              'obľúbených pri užšom riadku (480 až 600 px) a v dlhších jazykoch širší než tlačidlo a orezáva sa; maďarský '
-              '„Eltávolítás a kedvencek közül“ presahuje tlačidlo aj pri 660 px. Pri šírke riadku 480 až 520 px sa text obľúbených '
-              'orezáva vo všetkých šiestich jazykoch (aspoň v jednom z dvoch meraných stavov). Stav pred K86: presah maďarského textu '
-              '4,84 px na stranu pri 660 px. K86 (bublinka 44 px široká namiesto 32 px, vzhľad schválil majiteľ, R124) zúžila tri '
-              'textové stĺpce o 4 px (184 → 180 px pri riadku 660 px), takže presah je 6,84 px (+2 px na stranu); nemecký „Zu '
-              'Favoriten hinzufügen“ má pri 660 px rezervu 3,08 px (bola 5,08 px). Text „Palec hore“ v tlačidle lajku dostal novým '
-              'rozmerom nové skrátenie trojbodkou v jedinom nameranom prípade (slovensky, jednomiestny počet lajkov, šírka riadku 600 '
-              'px); počet lajkov ostáva vždy celý viditeľný. Merané: 6 jazykov × 2 stavy (jednomiestny počet lajkov, obľúbené nie; '
-              'počet 1 234 567, obľúbené áno) × 6 šírok riadku (480, 520, 560, 600, 656 a 660 px), stará a nová verzia hlavičky, '
-              'skutočné komponenty so zafixovanými dátami.',
-         note='JASNÉ (príčina je zmeraná a vypočítaná: šírka riadku sa delí medzi tri textové stĺpce `minmax(0,1fr)` a texty '
-              'tlačidiel sa do nich musia zmestiť v jednom riadku). Dôležitosť nízka: pri bežnom okne s riadkom 660 px sa orezáva len '
-              'maďarský text; orezanie obľúbených pri užšom riadku (480 až 560 px, napríklad dashboard s pravým panelom na menšom '
-              'počítači) je staršie než K86 a K86 ho len zväčšilo o 2 px na stranu. NEOVERENÉ: ako to vidí majiteľ na skutočnom '
-              'počítači (skutočná šírka riadku závisí od okna a pravého panela); meranie bolo len v Chromiu s pripravenými dátami. '
-              'Možnosti (vzhľad sa pred zmenou schvaľuje, R49): A) zmenšiť odsadenie alebo písmo textov v tlačidlách riadku; B) '
-              'skrátiť preklady „obľúbené“; C) nechať, ak majiteľ také šírky okna nepovažuje za reálne. Odporúčanie: najprv ručný '
-              'test kroku 35 (okno so šírkou riadku 480 až 660 px), potom rozhodnúť. Zatiaľ sa neopravuje. Odhad: nízky dopad · S.',
-         dec=None, src='vlastná kontrola nálezu 429 po K86 (15. 12. 2026): meranie v Chromiu, 144 prípadov'),
 ]

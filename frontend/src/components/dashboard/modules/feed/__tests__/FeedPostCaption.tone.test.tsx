@@ -6,7 +6,7 @@
  * (`scrollHeight` proti `clientHeight`), presne tie dve hodnoty, ktoré komponent v prehliadači porovnáva.
  */
 
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import FeedPostCaption, {
@@ -320,5 +320,102 @@ describe('prepínač Viac a Menej', () => {
     await userEvent.click(screen.getByTestId('feed-post-caption-toggle'));
     expect(screen.getByTestId('feed-post-caption-toggle')).toHaveTextContent('Viac');
     expect(screen.getByTestId('feed-post-caption')).toHaveClass('line-clamp-3');
+  });
+});
+
+describe('gradient „text pokračuje“ na fotke (nález 431)', () => {
+  /**
+   * Na rozdiel od `nastavVysky` vyššie (tá meria presah len voči orezaniu na riadky,
+   * `line-clamp`) tu `scrollHeight` presahuje `clientHeight` AJ v rozbalenom ohraničenom
+   * stave (`max-h-[40vh] overflow-y-auto`) – presne to gradient sleduje. `scrollTop` sa
+   * dá nastaviť ako obyčajná hodnota, aby šiel v teste simulovať posun.
+   */
+  function nastavVyskyRozbaleny({ presahuje }: { presahuje: boolean }) {
+    Object.defineProperty(HTMLParagraphElement.prototype, 'clientHeight', {
+      configurable: true,
+      get() {
+        return this.dataset.testid === 'feed-post-caption' ? 200 : 0;
+      },
+    });
+    Object.defineProperty(HTMLParagraphElement.prototype, 'scrollHeight', {
+      configurable: true,
+      get() {
+        if (this.dataset.testid !== 'feed-post-caption') return 0;
+        // Zbalené (`line-clamp`) vždy „presahuje“ – nech sa prepínač „Viac" ukáže a dá sa
+        // vôbec rozbaliť; `presahuje` tu rozhoduje až o ROZBALENOM ohraničenom ráme.
+        if (this.className.includes('line-clamp')) return 900;
+        return presahuje ? 500 : 200;
+      },
+    });
+    Object.defineProperty(HTMLParagraphElement.prototype, 'scrollTop', {
+      configurable: true,
+      writable: true,
+      value: 0,
+    });
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLParagraphElement.prototype, 'scrollTop');
+  });
+
+  async function rozbalNaFotke(presahuje: boolean) {
+    nastavVyskyRozbaleny({ presahuje });
+    render(
+      <FeedPostCaption
+        text={DLHY_TEXT}
+        tone="onPhoto"
+        boundedExpansion
+        expansionBound="viewer"
+      />,
+    );
+    await userEvent.click(await screen.findByTestId('feed-post-caption-toggle'));
+    return screen.getByTestId('feed-post-caption');
+  }
+
+  it('hneď po rozbalení (pred posunutím) je gradient vidieť, keď text presahuje rám', async () => {
+    await rozbalNaFotke(true);
+    expect(screen.getByTestId('feed-post-caption-fade')).toBeInTheDocument();
+  });
+
+  it('po posunutí na koniec gradient zmizne', async () => {
+    const odsek = await rozbalNaFotke(true);
+    expect(screen.getByTestId('feed-post-caption-fade')).toBeInTheDocument();
+
+    odsek.scrollTop = 300; // scrollHeight(500) - clientHeight(200)
+    fireEvent.scroll(odsek);
+
+    expect(screen.queryByTestId('feed-post-caption-fade')).toBeNull();
+  });
+
+  it('pri spätnom posunutí od konca sa gradient vráti', async () => {
+    const odsek = await rozbalNaFotke(true);
+    odsek.scrollTop = 300;
+    fireEvent.scroll(odsek);
+    expect(screen.queryByTestId('feed-post-caption-fade')).toBeNull();
+
+    odsek.scrollTop = 100;
+    fireEvent.scroll(odsek);
+    expect(screen.getByTestId('feed-post-caption-fade')).toBeInTheDocument();
+  });
+
+  it('keď sa text celý zmestí (nič na posúvanie), gradient sa nezobrazí', async () => {
+    await rozbalNaFotke(false);
+    expect(screen.queryByTestId('feed-post-caption-fade')).toBeNull();
+  });
+
+  it('bez tónu „onPhoto“ sa gradient nezobrazí ani pri presahu', async () => {
+    nastavVyskyRozbaleny({ presahuje: true });
+    render(<FeedPostCaption text={DLHY_TEXT} boundedExpansion expansionBound="viewer" />);
+    await userEvent.click(await screen.findByTestId('feed-post-caption-toggle'));
+
+    expect(screen.queryByTestId('feed-post-caption-fade')).toBeNull();
+  });
+
+  it('bez `boundedExpansion` (text sa neposúva vo vlastnom ráme) sa gradient nezobrazí', async () => {
+    nastavVyskyRozbaleny({ presahuje: true });
+    render(<FeedPostCaption text={DLHY_TEXT} tone="onPhoto" />);
+    await userEvent.click(await screen.findByTestId('feed-post-caption-toggle'));
+
+    expect(screen.queryByTestId('feed-post-caption-fade')).toBeNull();
   });
 });
