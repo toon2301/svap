@@ -92,15 +92,13 @@ export function useOnboardingHandlers({
     clearPersistedHighlight();
 
     try {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('activeModule', 'profile');
-      }
+      localStorage.setItem('activeModule', 'profile');
     } catch {
       // Navigation state is already updated; ignore storage failures.
     }
 
     const ownProfilePath = dashboardSectionPath('profile');
-    if (typeof window !== 'undefined' && ownProfilePath) {
+    if (ownProfilePath) {
       window.history.pushState(null, '', ownProfilePath);
     }
   }, [
