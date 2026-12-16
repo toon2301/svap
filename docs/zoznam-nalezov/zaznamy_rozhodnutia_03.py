@@ -134,4 +134,36 @@ DECISIONS_ZAZNAMY = [
                 'Hĺbka vizuálnych kontrol pri každej úlohe má zodpovedať rozsahu riešenej úlohy, aby sa nevytvárala zbytočná spotreba '
                 'kreditov.',
          datum='15. 12. 2026'),
+    dict(id='R127', tema='K87: schválenie opráv nálezov 430 a 431 a rozsah implementácie',
+         otazka='Pri náleze 430 (orezávanie textu tlačidiel na cudzom profile) mal záznam tri možnosti (A: zmenšiť odsadenie/písmo len '
+                'pri nedostatku priestoru; B: skrátiť preklady „obľúbené“; C: nechať bez zmeny). Pri náleze 431 (posuvník rozbaleného '
+                'popisu mimo tmavého pozadia, hranatý pravý dolný roh) agent navrhol opraviť zaoblenie a opýtal sa, ako doriešiť '
+                'posuvník. Agent sa tiež pýtal, či má oba nálezy implementovať v jednom kole K87.',
+         odporucanie='Možnosť A pre 430 (zmenšiť odsadenie/písmo len pri nedostatku priestoru, pri bežnej šírke zachovať dnešný vzhľad); pre '
+                    '431 gradient/indikátor priamo v tmavom pozadí namiesto len posunutia posuvníka; oba nálezy v jednom kole K87, v '
+                    'samostatných commitoch.',
+         kedy='Pred implementáciou K87 (nálezy 430 a 431).',
+         odpoved='Majiteľ 15. 12. 2026: (1) pri náleze 430 súhlasí s možnosťou A za predpokladu, že sa odsadenie a písmo zmenšia iba pri '
+                'nedostatku priestoru a pri bežnej šírke obrazovky zostane súčasný vzhľad zachovaný; (2) pri náleze 431 súhlasí s '
+                'navrhovanou opravou zaoblenia, ale samotné zúženie medzery považuje za nedostatočné – chce, aby bol posuvník priamo vo '
+                'vnútri tmavého pozadia a aby používateľ videl pokračovanie textu ešte pred scrollovaním, bezpečne overené aj na '
+                'skutočnom iPhone, bez zbytočnej komplexity; (3) následne schvaľuje navrhnuté riešenia oboch nálezov vrátane mierneho '
+                'zväčšenia celkového bloku pri označených používateľoch, pokiaľ nedôjde k prekrývaniu ostatných ovládacích prvkov ani '
+                'na menších obrazovkách; pri gradiente má byť jemný, nesmie zhoršiť čitateľnosť textu a po dosiahnutí konca popisu má '
+                'zmiznúť (overiť, či na to stačí existujúca podmienka `overflows`); pri náleze 430 overiť všetkých šesť jazykov; (4) '
+                'implementáciu oboch nálezov robiť v jednom kole K87, v samostatných commitoch, s dodržaním R122 a R126, s primeranými '
+                'testami a s prípravou manuálneho testu na skutočnom iPhone; po úspešných kontrolách nahrať na vetvu K87.',
+         datum='15. 12. 2026'),
+    dict(id='R128', tema='K87: nález 430 – meranie skutočného pretečenia namiesto šírkového prahu',
+         otazka='Pri implementácii R127 (možnosť A, zmenšenie len pri nedostatku priestoru) sa ukázalo, že čistý prah podľa šírky okna '
+                '(napr. 600 px) nestačí: nemčina pretečie v dnešnom (širokom) vzhľade aj pri úplne maximálnej šírke mriežky (660 px), '
+                'takže žiadna šírka okna by širokému štýlu pre nemčinu nepomohla. Možnosti: (1) merať skutočné pretečenie textu (skryté '
+                'sondy porovnajú prirodzenú šírku dnešného textu so šírkou stĺpca a podľa toho prepnú na užší štýl) – odporúčam; (2) '
+                'natrvalo používať užší štýl pre nemčinu, poľštinu, češtinu a maďarčinu bez ohľadu na šírku; (3) nasadiť pôvodný '
+                'šírkový prah podľa pôvodného zadania a problém nemčiny zapísať ako samostatný nový nález.',
+         odporucanie='Možnosť 1 (meranie skutočného pretečenia): presne drží zámer R127 (zmenšiť len pri nedostatku priestoru) pri všetkých '
+                    'šírkach a jazykoch, bez novej trvalej výnimky pre konkrétne jazyky.',
+         kedy='Počas implementácie K87 (nález 430), po kalibrácii na šírke 660 px.',
+         odpoved='Majiteľ 16. 12. 2026: merať reálne pretečenie (možnosť 1).',
+         datum='16. 12. 2026'),
 ]
