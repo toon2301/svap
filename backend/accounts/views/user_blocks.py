@@ -35,8 +35,11 @@ class BlockedUserListItemSerializer(serializers.ModelSerializer):
         fields = ["id", "slug", "display_name", "avatar_url", "is_available"]
 
     def get_slug(self, obj):
-        # Verejný `slug` namiesto interného `username` (nález 439, rovnaký princíp ako 435):
-        # slug sa pri zmene mena automaticky prepočíta, username po premenovaní ostáva navždy pôvodné.
+        """Vráti aktuálny verejný slug blokovaného účtu; pri nedostupnom účte vráti `None`.
+
+        Verejný `slug` namiesto interného `username` (nález 439, rovnaký princíp ako 435):
+        slug sa pri zmene mena automaticky prepočíta, username po premenovaní ostáva navždy pôvodné.
+        """
         user = obj.blocked_user
         return user.slug if _is_available_target(user) else None
 

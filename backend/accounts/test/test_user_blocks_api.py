@@ -153,6 +153,7 @@ class UserBlocksApiTests(APITestCase):
         self.assertNotIn(self.other.id, [item["id"] for item in response.data["results"]])
 
     def test_list_redacts_unavailable_target_but_allows_unblock(self):
+        """Nedostupný cieľ (zrušený účet) neprezradí slug, meno ani fotku, ale ide odblokovať."""
         UserBlock.objects.create(blocker=self.owner, blocked_user=self.target)
         self.target.is_active = False
         self.target.save(update_fields=["is_active"])
