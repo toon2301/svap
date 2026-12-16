@@ -64,10 +64,9 @@ export function useOnboardingHandlers({
     handleMainModuleChange('requests');
   }, [handleMainModuleChange]);
 
-  const handleDesktopOnboardingRequestsOpen = useCallback(() => {
-    setIsSearchOpen(false);
-    handleMainModuleChange('requests');
-  }, [handleMainModuleChange, setIsSearchOpen]);
+  // Panel hľadania zatvára už `handleMainModuleChange` pri každom prepnutí modulu, takže desktopový
+  // sprievodca otvára žiadosti rovnako ako mobilný.
+  const handleDesktopOnboardingRequestsOpen = handleOnboardingRequestsOpen;
 
   const handleOnboardingMessagesOpen = useCallback(() => {
     handleMainModuleChange('messages');
