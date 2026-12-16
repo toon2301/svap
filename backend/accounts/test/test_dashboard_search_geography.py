@@ -130,6 +130,7 @@ class DashboardSearchGeographyTests(APITestCase):
     def test_country_filter_does_not_guess_user_country_from_profile_text(self):
         matching_user = User.objects.create_user(
             username="country_profile_match",
+            first_name="country_profile_match",
             email="country-profile-match@example.com",
             password="StrongPass123",
             user_type="individual",

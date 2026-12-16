@@ -343,9 +343,10 @@ def dashboard_search_view(request):
         users_qs = users_qs.filter(user_loc_q)
 
     if raw_query:
+        # `username` sa do relevancie nezapočítava (nález 435): po premenovaní ostáva navždy pôvodné, takže by
+        # zastarané meno vyhodilo vyššie ako aktuálne first_name/last_name.
         users_qs = users_qs.annotate(
             relevance=Case(
-                When(username__icontains=raw_query, then=3),
                 When(first_name__icontains=raw_query, then=2),
                 When(last_name__icontains=raw_query, then=2),
                 When(location__icontains=raw_query, then=1),

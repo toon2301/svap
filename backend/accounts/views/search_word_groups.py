@@ -65,13 +65,13 @@ def all_groups_q(groups: Iterable[Iterable[str]], term_q: Callable[[str], Q]) ->
 
 
 def user_term_q(term: str) -> Q:
-    """Podmienka jedného výrazu pre používateľa: meno, priezvisko, prezývka, mesto alebo okres,
-    bez ohľadu na veľkosť písmen a diakritiku."""
+    """Podmienka jedného výrazu pre používateľa: meno, priezvisko, mesto alebo okres, bez ohľadu na veľkosť
+    písmen a diakritiku. Interný `username` sa zámerne nepoužíva – po premenovaní ostáva navždy pôvodné
+    (nález 435), takže by vyhľadávanie vracalo zastarané meno."""
     pattern = _build_accent_insensitive_pattern(_sanitize_search_term(term))
     return (
         accent_insensitive_contains_q("first_name", term)
         | accent_insensitive_contains_q("last_name", term)
-        | accent_insensitive_contains_q("username", term)
         | Q(location__iregex=pattern)
         | Q(district__iregex=pattern)
     )

@@ -40,9 +40,11 @@ def _queries_for(username, ascii_name):
 
 
 def _create_user(username):
-    """Vytvorí aktívneho verejného používateľa, ktorého meno sa dá nájsť len podľa `username`."""
+    """Vytvorí aktívneho verejného používateľa; meno na vyhľadanie je v `first_name` (nález 435:
+    `username` sa do zhody nezapočítava, rovnako ako pri bežnej registrácii má first_name == username)."""
     return User.objects.create_user(
         username=username,
+        first_name=username,
         email=f"{username.encode().hex()}@example.com",
         password="x",
         is_public=True,

@@ -172,7 +172,6 @@ def global_search_view(request):
             uq |= (
                 accent_insensitive_contains_q("first_name", term)
                 | accent_insensitive_contains_q("last_name", term)
-                | accent_insensitive_contains_q("username", term)
                 | accent_insensitive_contains_q("company_name", term)
                 | accent_insensitive_contains_q("slug", term)
                 | Q(location__iregex=term_pattern)
@@ -180,9 +179,10 @@ def global_search_view(request):
             )
         users_qs = users_qs.filter(uq)
 
+    # `username` sa do zhody ani relevancie nezapočítava (nález 435): po premenovaní ostáva navždy pôvodné
+    # (pri Google prihlásení časť emailu pred @), takže by vyhľadávanie vracalo zastarané/súkromné údaje.
     users_qs = users_qs.annotate(
         relevance=Case(
-            When(username__iregex=q_pattern, then=Value(4)),
             When(slug__iregex=q_pattern, then=Value(3)),
             When(company_name__iregex=q_pattern, then=Value(3)),
             When(first_name__iregex=q_pattern, then=Value(2)),
