@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { User } from '../../../../types';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getProfileDisplayName } from '@/lib/profileDisplayName';
@@ -24,6 +24,33 @@ function useMediaQuery(query: string) {
     () => false,
   );
 }
+
+/** Sub-pixelová tolerancia, rovnaký dôvod ako pri meraní popisu (`FeedPostCaption`). */
+const OVERFLOW_TOLERANCE_PX = 1;
+
+/**
+ * Triedy tlačidiel pod menom (nález 430) – doslovný reťazec, nie šírkový medzivýsledok: potrebujú ich
+ * aj skryté „sondy" nižšie v presne rovnakom znení, nech sa reálne tlačidlo aj sonda líšia len tým,
+ * že sonda je navyše `invisible absolute`.
+ *
+ * Text vnútri je VLASTNÝ `<span className={ACTION_BUTTON_LABEL_CLASS}>`, nie priamy potomok tohto
+ * flex riadku: samotný text priamo vo flex kontajneri sa stane anonymným flex itemom, na ktorom
+ * `text-overflow: ellipsis` orezanie nevidno (overené – orezanie bez „…“ uprostred slova). Vlastný
+ * blokový span orezanie aj elipsu zobrazí správne – rovnaký vzor ako `ProfileLikeButton` a meno
+ * používateľa (`truncate` nižšie v tomto súbore). Poistka pre zvyškový okrajový prípad: meranie
+ * prepne na užšie triedy len keď NAŠIROKO nie je miesto, no pri stĺpci tesne pod touto hranicou môže
+ * aj zúžený text o pár pixelov presahovať – vtedy je lepšie „…“ než orezané písmeno.
+ *
+ * `whitespace-nowrap` ostáva aj tu na riadku (nie len v `ACTION_BUTTON_LABEL_CLASS`): sondy nemajú
+ * pevnú šírku (prispôsobujú sa obsahu), a bez neho by sa ich text pri úzkom okne mohol zalomiť na
+ * viac riadkov namiesto toho, aby prezradil skutočnú jednoriadkovú šírku.
+ */
+const WIDE_ACTION_BUTTON_LAYOUT_CLASS =
+  'flex min-w-0 items-center justify-center whitespace-nowrap rounded-2xl border px-4 py-2 text-center text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+const NARROW_ACTION_BUTTON_LAYOUT_CLASS =
+  'flex min-w-0 items-center justify-center whitespace-nowrap rounded-2xl border px-2 py-2 text-center text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+/** Vlastný blokový uzol pre text v `WIDE_/NARROW_ACTION_BUTTON_LAYOUT_CLASS` – dôvod pri nich vyššie. */
+const ACTION_BUTTON_LABEL_CLASS = 'min-w-0 truncate';
 
 type Props = {
   displayUser: User;
@@ -74,12 +101,70 @@ export function ProfileDesktopHeader({
   const favoriteActionLabel = isFavorited
     ? t('profile.removeFromFavorites', 'Odobrať z obľúbených')
     : t('profile.addToFavorites', '+ Pridať k obľúbeným');
+  const skillsActionLabel = t('profile.skills', 'Ponúkam/Hľadám');
+  const secondaryActionLabel = isOtherUserProfile ? favoriteActionLabel : skillsActionLabel;
+  const likeActionLabel = t('profile.thumbsUp', 'Palec hore');
 
   const profileLikesCount = Math.max(0, Number(displayUser.profile_likes_count ?? 0));
   const isProfileLiked = displayUser.is_profile_liked_by_me === true;
 
-  const actionButtonLayoutClass =
-    'flex min-w-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-2xl border px-4 py-2 text-center text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+  /**
+   * Nález 430: pri úzkom riadku tlačidiel (zovretom napr. bočným panelom) sa dlhšie preklady
+   * (najmä nemčina) orežú. Namiesto hádania šírky riadku sa meria PRIAMO, či sa text do
+   * dnešného (širokého) tlačidla zmestí – rovnaký princíp ako presah popisu vo `FeedPostCaption`.
+   *
+   * Stĺpec tlačidla sám osebe nejde zistiť (`min-w-0` + `grid-cols-[minmax(0,1fr)…]` ho vedome
+   * nerozťahujú podľa obsahu), preto šírku stĺpca dáva skutočné PRVÉ tlačidlo (vždy rovnako
+   * veľký stĺpec ako ostatné text tlačidlá v riadku) a potrebnú šírku „naširoko" dajú skryté
+   * sondy s dnešnými (`WIDE_…`) triedami vedľa neho – tie sa pri zmene stĺpca nemenia, len sa
+   * samy prispôsobia obsahu, takže z ich `offsetWidth` je vidno, či by sa dnešný vzhľad zmestil.
+   */
+  const [actionsOverflow, setActionsOverflow] = useState(false);
+  const primaryButtonRef = useRef<HTMLButtonElement | null>(null);
+  const primaryProbeRef = useRef<HTMLSpanElement | null>(null);
+  const secondaryProbeRef = useRef<HTMLSpanElement | null>(null);
+  const likeProbeRef = useRef<HTMLDivElement | null>(null);
+
+  const measureActionsOverflow = useCallback(() => {
+    const columnWidth = primaryButtonRef.current?.clientWidth;
+    if (!columnWidth) return;
+    const probes = [primaryProbeRef.current, secondaryProbeRef.current, likeProbeRef.current].filter(
+      (node): node is HTMLElement => node !== null,
+    );
+    setActionsOverflow(probes.some((node) => node.offsetWidth - columnWidth > OVERFLOW_TOLERANCE_PX));
+  }, []);
+
+  useLayoutEffect(() => {
+    measureActionsOverflow();
+    // `isOtherUserProfile` nie je samo o sebe použité vyššie, len mení, či sonda lajku v DOM vôbec je
+    // (a takmer vždy s ním aj `secondaryActionLabel`) – nech prepočet nezávisí len od zhody textov.
+  }, [
+    primaryActionLabel,
+    secondaryActionLabel,
+    likeActionLabel,
+    profileLikesCount,
+    isOtherUserProfile,
+    measureActionsOverflow,
+  ]);
+
+  // Stĺpec vie zmeniť šírku aj bez zmeny okna (bočné panely) – rovnaký dôvod ako vo `FeedPostCaption`.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('resize', measureActionsOverflow);
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && primaryButtonRef.current) {
+      observer = new ResizeObserver(measureActionsOverflow);
+      observer.observe(primaryButtonRef.current);
+    }
+    return () => {
+      window.removeEventListener('resize', measureActionsOverflow);
+      observer?.disconnect();
+    };
+  }, [measureActionsOverflow]);
+
+  const actionButtonLayoutClass = actionsOverflow
+    ? NARROW_ACTION_BUTTON_LAYOUT_CLASS
+    : WIDE_ACTION_BUTTON_LAYOUT_CLASS;
   const actionButtonOffClass = 'border-purple-200 bg-purple-100 text-purple-800 hover:bg-purple-200';
   // Zapnutý stav (obľúbený / páči sa mi) je vo svetlom aj tmavom režime rovnaký fialový s bielym textom.
   const actionButtonOnClass = 'border-purple-300 bg-purple-600 text-white hover:bg-purple-700';
@@ -248,6 +333,39 @@ export function ProfileDesktopHeader({
         </div>
       )}
 
+      {/* Skryté sondy pre nález 430 (žiaden rozmer v bežnom toku, pozri komentár pri `measureActionsOverflow`). Mimo
+          mriežky nižšie zámerne – ako jej dieťa by si vzali vlastný stĺpec a posunuli ostatné tlačidlá. */}
+      <div aria-hidden="true" className="relative h-0 overflow-hidden">
+        <span
+          ref={primaryProbeRef}
+          data-testid="profile-actions-primary-probe"
+          className={`invisible absolute left-0 top-0 ${WIDE_ACTION_BUTTON_LAYOUT_CLASS}`}
+        >
+          {primaryActionLabel}
+        </span>
+        <span
+          ref={secondaryProbeRef}
+          data-testid="profile-actions-secondary-probe"
+          className={`invisible absolute left-0 top-0 ${WIDE_ACTION_BUTTON_LAYOUT_CLASS}`}
+        >
+          {secondaryActionLabel}
+        </span>
+        {isOtherUserProfile && (
+          <div ref={likeProbeRef} data-testid="profile-actions-like-probe" className="invisible absolute left-0 top-0">
+            <ProfileLikeButton
+              showText
+              icon="thumb"
+              tone="purple"
+              isLiked={isProfileLiked}
+              likesCount={profileLikesCount}
+              label={likeActionLabel}
+              staticLabel={likeActionLabel}
+              className="!h-10 !w-auto !min-w-0 !rounded-2xl !border !px-4 !py-2 !text-sm !shadow-none"
+            />
+          </div>
+        )}
+      </div>
+
       <div
         className={[
           'mt-[clamp(0.75rem,1.5vw,0.75rem)] grid w-full max-w-[660px] gap-2 lg:self-stretch xl:self-auto',
@@ -262,6 +380,7 @@ export function ProfileDesktopHeader({
         ].join(' ')}
       >
         <button
+          ref={primaryButtonRef}
           data-onboarding={!isOtherUserProfile ? 'profile-edit-button' : undefined}
           type="button"
           onClick={() => {
@@ -275,7 +394,7 @@ export function ProfileDesktopHeader({
           disabled={isOtherUserProfile && isOpeningConversation}
           className={actionButtonClass}
         >
-          {primaryActionLabel}
+          <span className={ACTION_BUTTON_LABEL_CLASS}>{primaryActionLabel}</span>
         </button>
 
         {isOtherUserProfile ? (
@@ -292,7 +411,7 @@ export function ProfileDesktopHeader({
               disabled={isFavoritePending}
               className={favoriteButtonClass}
             >
-              {favoriteActionLabel}
+              <span className={ACTION_BUTTON_LABEL_CLASS}>{favoriteActionLabel}</span>
             </button>
             <ProfileLikeButton
               showText
@@ -300,12 +419,14 @@ export function ProfileDesktopHeader({
               tone="purple"
               isLiked={isProfileLiked}
               likesCount={profileLikesCount}
-              label={t('profile.thumbsUp', 'Palec hore')}
-              staticLabel={t('profile.thumbsUp', 'Palec hore')}
+              label={likeActionLabel}
+              staticLabel={likeActionLabel}
               onToggle={onToggleProfileLike}
               isPending={isProfileLikePending}
               className={[
-                '!h-10 !w-full !min-w-0 !rounded-2xl !border !px-4 !py-2 !text-sm !shadow-none',
+                actionsOverflow
+                  ? '!h-10 !w-full !min-w-0 !rounded-2xl !border !px-2 !py-2 !text-xs !shadow-none'
+                  : '!h-10 !w-full !min-w-0 !rounded-2xl !border !px-4 !py-2 !text-sm !shadow-none',
                 isProfileLiked
                   ? '!border-purple-300 !bg-purple-600 !text-white hover:!bg-purple-700'
                   : '!border-purple-200 !bg-purple-100 !text-purple-800 hover:!bg-purple-200 dark:!border-purple-200 dark:!bg-purple-100 dark:!text-purple-800 dark:hover:!bg-purple-200',
@@ -345,7 +466,7 @@ export function ProfileDesktopHeader({
               }}
               className={actionButtonClass}
             >
-              {t('profile.skills', 'Ponúkam/Hľadám')}
+              <span className={ACTION_BUTTON_LABEL_CLASS}>{skillsActionLabel}</span>
             </button>
             <button
               type="button"
