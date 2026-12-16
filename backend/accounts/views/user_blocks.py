@@ -25,18 +25,20 @@ def _is_available_target(user) -> bool:
 
 class BlockedUserListItemSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(source="blocked_user_id", read_only=True)
-    username = serializers.SerializerMethodField()
+    slug = serializers.SerializerMethodField()
     display_name = serializers.SerializerMethodField()
     avatar_url = serializers.SerializerMethodField()
     is_available = serializers.SerializerMethodField()
 
     class Meta:
         model = UserBlock
-        fields = ["id", "username", "display_name", "avatar_url", "is_available"]
+        fields = ["id", "slug", "display_name", "avatar_url", "is_available"]
 
-    def get_username(self, obj):
+    def get_slug(self, obj):
+        # Verejný `slug` namiesto interného `username` (nález 439, rovnaký princíp ako 435):
+        # slug sa pri zmene mena automaticky prepočíta, username po premenovaní ostáva navždy pôvodné.
         user = obj.blocked_user
-        return user.username if _is_available_target(user) else None
+        return user.slug if _is_available_target(user) else None
 
     def get_display_name(self, obj):
         user = obj.blocked_user

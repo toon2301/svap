@@ -45,7 +45,7 @@ describe('userBlocksApi', () => {
       data: {
         next: 'https://api.example.test/auth/users/blocked/?cursor=next-token',
         previous: null,
-        results: [{ id: 7, username: 'tester', display_name: 'Tester', avatar_url: null, is_available: true }],
+        results: [{ id: 7, slug: 'tester', display_name: 'Tester', avatar_url: null, is_available: true }],
       },
     });
 

@@ -45,9 +45,9 @@ function mergeUniqueUsers(current: BlockedUser[], incoming: BlockedUser[]): Bloc
 }
 
 /**
- * Riadok jedného zablokovaného používateľa: avatar (fotka, iniciály alebo ikona), meno, @používateľské meno
- * a tlačidlo „Odblokovať“. Nedostupný účet (`is_available: false`) neprezradí ani meno, ani používateľské meno,
- * ani fotku: ukáže len všeobecný text a ikonu.
+ * Riadok jedného zablokovaného používateľa: avatar (fotka, iniciály alebo ikona), meno, @slug (verejný
+ * identifikátor profilu) a tlačidlo „Odblokovať“. Nedostupný účet (`is_available: false`) neprezradí ani meno,
+ * ani slug, ani fotku: ukáže len všeobecný text a ikonu.
  */
 function BlockedUserRow({
   user,
@@ -60,9 +60,11 @@ function BlockedUserRow({
 }) {
   const { t } = useLanguage();
   const displayName = user.is_available
-    ? user.display_name || user.username || t('blockedUsers.unavailableUser')
+    ? user.display_name || t('blockedUsers.unavailableUser')
     : t('blockedUsers.unavailableUser');
-  const username = user.is_available && user.username ? '@' + user.username : null;
+  // Verejný `slug` namiesto interného `username` (nález 439, rovnaký princíp ako 435):
+  // slug sa pri zmene mena automaticky prepočíta, username po premenovaní ostáva navždy pôvodné.
+  const handle = user.is_available && user.slug ? '@' + user.slug : null;
 
   return (
     <div className={ROW_CLASS}>
@@ -79,8 +81,8 @@ function BlockedUserRow({
         <p className='truncate text-sm font-semibold text-gray-900 dark:text-white'>
           {displayName}
         </p>
-        {username ? (
-          <p className='truncate text-xs text-gray-500 dark:text-gray-400'>{username}</p>
+        {handle ? (
+          <p className='truncate text-xs text-gray-500 dark:text-gray-400'>{handle}</p>
         ) : null}
       </div>
       <button

@@ -163,7 +163,7 @@ class UserBlocksApiTests(APITestCase):
 
         self.assertEqual(item["id"], self.target.id)
         self.assertFalse(item["is_available"])
-        self.assertIsNone(item["username"])
+        self.assertIsNone(item["slug"])
         self.assertIsNone(item["display_name"])
         self.assertIsNone(item["avatar_url"])
 
