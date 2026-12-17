@@ -76,6 +76,23 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('17. 12. 2026',
+      'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 6: štvrté kolo kontroly PR #375 na commite '
+      '`02e6b226`. Kontroly spustil majiteľ komentármi `@coderabbitai review` a `@codex review` (20:55 a 20:56 UTC). Codex: '
+      'bez nálezu (20:57 UTC). CodeRabbit: 2 pripomienky Minor v kroku 39 manuálu (skóre 4/5, bezpečnostné riziko „Minimal“), '
+      'obe oprávnené; kód aplikácie sa nemenil. Príprava kroku 39 teraz vyžaduje, aby prvé dve písmená nového názvu firmy B '
+      'boli iné než pri pôvodnom („Zor“ a „Zovex“ dajú obe „ZO“, takže by bod Iniciály avatara nič nedokázal), a aby sa nový '
+      'názov pred premenovaním vyhľadal na `/search`: rovnaký názov znamená rovnaký slug, firma dostane príponu `-1` a '
+      'pôvodný názov s číslicou (napríklad „Firma 1“) by ju našiel práve podľa tejto prípony. Ak sa pôvodný názov napriek '
+      'tomu nájde, pozrie sa slug v adrese: prípona nie je chyba, neprepočítaný slug áno. Rovnaké pravidlo písmen platí pre '
+      'meno a priezvisko osobného účtu A (rozšírenie nad rámec komentára, rovnaká chyba v susednom bode). Jednorazový '
+      'backendový test (SQLite, súbor zmazaný): kolízia s verejným účtom dá slug `zirvox-1` a `/search` „Firma 1“ firmu nájde '
+      '(Nástenka nie), bez kolízie je slug `zirvox` a firmu pôvodný názov nenájde, súkromný účet so slugom `zirvox` sa na '
+      '`/search` nenájde, ale kolíziu spôsobí (preto aj kontrola slugu po nájdení). Oprava manuálu: commit `2fc5feaf`. '
+      'Zapísané rozhodnutie R134: majiteľ schválil trvalý postup kôl kontroly (agent sám spúšťa kontroly, opravuje oprávnené '
+      'nálezy a nahráva ich, strop 5 kôl na PR; PR #375 ide po tejto oprave do 5. kola). CI na `02e6b226`: `checks` aj '
+      '`backend-postgres` prešli. Dopad na E2E: žiadny. Neoverené: beh CodeRabbitu a Codexu po oprave, krok 39 ručne a na '
+      'iPhone, scenáre slugu na PostgreSQL.'),
+    ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 5: tretie kolo kontroly PR #375 na commite '
       '`751701e2`. Kontroly spustil agent na pokyn majiteľa komentármi `@codex review` a `@coderabbitai review`; CodeRabbit '
       'najprv nahlásil vyčerpaný bezplatný limit kontrol a spustil sa až po jeho obnovení. Codex: bez nálezu. CodeRabbit: 1 '

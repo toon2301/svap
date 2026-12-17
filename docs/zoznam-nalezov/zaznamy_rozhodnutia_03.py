@@ -265,4 +265,25 @@ DECISIONS_ZAZNAMY = [
                 'aktualizáciu dokumentácie; platia R122, R126 a ostatné pravidlá projektu. Po dokončení agent nahrá vetvu K91, PR '
                 'otvorí majiteľ.',
          datum='17. 12. 2026'),
+    dict(id='R134', tema='Trvalý postup kôl kontroly CodeRabbitu a Codexu po nahraní vetvy',
+         otazka='Má agent po nahraní vetvy a otvorení PR (otvára ho majiteľ) sám prejsť celé kolá kontroly: prihlásiť sa na PR, '
+                'komentármi `@coderabbitai review` a `@codex review` spustiť kontroly, každý nález overiť proti kódu a pravidlám, '
+                'oprávnený (aj Minor) opraviť, nahrať na tú istú vetvu a po každom pushi kontroly spustiť znova, kým nehlásia nález, a '
+                'potom len napísať majiteľovi, že môže zlúčiť a testovať? Možnosti: (A) sám opakovať kolá s hranicami z odporúčania, '
+                '(B) ako doteraz po každom kole napísať majiteľovi a čakať na jeho pokyn.',
+         odporucanie='A. Kolá sa opakujú sami, kým Codex aj CodeRabbit nemajú na poslednom commite nález a CI je zelená; potom agent napíše, '
+                    'že PR je v poriadku. Hranice: (1) strop 5 kôl kontroly na PR (kolo je jeden beh CodeRabbitu a Codexu na jednom '
+                    'commite, počítané od prvej kontroly PR); po 5. kole agent ďalšie kolo sám nespustí, napíše stav a nálezy s verdiktmi a '
+                    'majiteľ rozhodne, či sa pokračuje. (2) Agent sa zastaví a napíše majiteľovi pri rozhodnutí, ktoré patrí jemu (vzhľad '
+                    'R49, výnimka z 500 riadkov, nález zatvorený bez opravy, zmena schváleného správania aplikácie), pri E2E (oblasť '
+                    'Codexu), pri nálezoch, ktoré podľa agenta nie sú platné (neopraví ich, takže kontrola by bez nálezu neskončila), a pri '
+                    'červenej CI s nejasnou príčinou (testy sa nikdy nezmäkčujú ani nespúšťajú naslepo). (3) PR naďalej otvára a zlučuje, '
+                    'odpovedá na komentáre a zatvára vlákna len majiteľ. (4) Spúšťacie komentáre sa na GitHube zobrazia pod menom majiteľa '
+                    's pätičkou Claude Code (agent používa jeho prístup `gh`), iné komentáre agent nepíše. (5) Postup beží, kým beží '
+                    'relácia agenta; po jej zániku stačí napísať „pozri ďalšie nálezy“.',
+         kedy='Od 17. 12. 2026 pri každej vetve nahranej agentom, ktorej PR otvorí majiteľ.',
+         odpoved='Majiteľ 17. 12. 2026: „Môže byť dobre dohodnuté“ (schválenie možnosti A ako trvalého pravidla, aj pre PR #375, s '
+                'hranicami z odporúčania vrátane stropu 5 kôl). PR #375 mal pri schválení 4 kolá, takže po oprave štvrtého kola ide 5. '
+                'a posledné automatické kolo.',
+         datum='17. 12. 2026'),
 ]
