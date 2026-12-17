@@ -31,7 +31,7 @@ from ..search_query_builders import (
     build_search_word_groups,
     parse_catalog_search_names,
 )
-from ..search_word_groups import build_user_search_query
+from ..search_word_groups import build_user_search_query, company_with_name_q
 
 User = get_user_model()
 
@@ -344,11 +344,14 @@ def dashboard_search_view(request):
 
     if raw_query:
         # `username` sa do relevancie nezapočítava (nález 435): po premenovaní ostáva navždy pôvodné, takže by
-        # zastarané meno vyhodilo vyššie ako aktuálne first_name/last_name.
+        # zastarané meno vyhodilo vyššie ako aktuálne first_name/last_name. Rovnako sa firma s názvom hodnotí
+        # podľa `company_name` a jej zastaraný `first_name` sa nečíta (nález 441), zhodne s filtrom vyššie.
+        firma_s_nazvom = company_with_name_q()
         users_qs = users_qs.annotate(
             relevance=Case(
-                When(first_name__icontains=raw_query, then=2),
-                When(last_name__icontains=raw_query, then=2),
+                When(firma_s_nazvom & Q(company_name__icontains=raw_query), then=2),
+                When(~firma_s_nazvom & Q(first_name__icontains=raw_query), then=2),
+                When(~firma_s_nazvom & Q(last_name__icontains=raw_query), then=2),
                 When(location__icontains=raw_query, then=1),
                 When(district__icontains=raw_query, then=1),
                 default=0,

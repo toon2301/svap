@@ -151,3 +151,46 @@ class NastenkaHladaFirmuPodlaNazvuTests(HladanieFirmyZakladTests):
         self.firma.save(update_fields=["location"])
         self._premenuj_firmu("Novýnázov")
         self.assertIn(self.firma.id, self._nastenka_ids("Zilina"))
+
+
+class NastenkaRelevanciaFirmyTests(HladanieFirmyZakladTests):
+    """Poradie v Nástenke: názov firmy váži ako meno osoby a zastaraný `first_name` firmy sa nepočíta."""
+
+    def test_zhoda_v_nazve_firmy_predbehne_zhodu_v_meste(self):
+        """Názov firmy (relevancia 2) je pred mestom (1), aj keď záznam s mestom je novší (nález 441)."""
+        self._premenuj_firmu("Alfa Servis")
+        mesto = _vytvor_pouzivatela(
+            "mestoalfa",
+            first_name="Karol",
+            last_name="Biely",
+            location="Alfaville",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertEqual(self._nastenka_ids("Alfa"), [self.firma.id, mesto.id])
+
+    def test_zastaraly_first_name_firmy_nezvysuje_poradie(self):
+        """Firma nájdená len podľa mesta nemá lepšie poradie kvôli zastaranému `first_name`."""
+        firma = _vytvor_pouzivatela(
+            "firmamesto",
+            first_name="Alfazastarala",
+            last_name="",
+            company_name="Betaservis",
+            location="Alfaville",
+            user_type=UserType.COMPANY,
+        )
+        osoba = _vytvor_pouzivatela(
+            "osobamesto",
+            first_name="Karol",
+            last_name="Biely",
+            location="Alfaville",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertEqual(self._nastenka_ids("Alfa"), [osoba.id, firma.id])
+
+    def test_relevancia_osoby_sa_nemeni(self):
+        """Osoba so zhodou v mene (2) je stále pred osobou so zhodou len v meste (1)."""
+        v_meste = _vytvor_pouzivatela(
+            "vmeste", first_name="Karol", last_name="Biely", location="Alfaville"
+        )
+        v_mene = _vytvor_pouzivatela("vmene", first_name="Alfonz", last_name="Čierny")
+        self.assertEqual(self._nastenka_ids("Alf"), [v_mene.id, v_meste.id])
