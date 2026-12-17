@@ -1,0 +1,153 @@
+"""Hľadanie firmy po premenovaní: meno sa berie podľa typu účtu (nálezy 440 a 441).
+
+Rozhranie pri premenovaní firmy pošle len `company_name`; `first_name` firmy preto ostane pôvodný názov.
+Dashboardové hľadanie porovnávalo len `first_name` a `last_name`, takže premenovanú firmu nenašlo podľa
+nového názvu a našlo ju podľa starého. Globálne hľadanie porovnávalo aj `company_name`, ale zároveň čítalo
+zastaraný `first_name`, takže firmu našlo podľa nového aj podľa starého názvu. Teraz oba koncové body používajú
+jeden spoločný predikát (`user_name_term_q`): firma s názvom sa hľadá podľa `company_name`, osoba podľa mena a
+priezviska, mesto a okres sa nemenia.
+
+Testy premenúvajú účty skutočným `PATCH` profilu s kľúčmi, aké posiela rozhranie, nie priamym zápisom do modelu.
+"""
+
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.urls import reverse
+from rest_framework.test import APITestCase
+
+from accounts.models import UserType
+
+User = get_user_model()
+
+
+def _vytvor_pouzivatela(username, **polia):
+    """Vytvorí verejného a overeného používateľa so syntetickými údajmi."""
+    return User.objects.create_user(
+        username=username,
+        email=f"{username}@example.com",
+        password=None,
+        is_public=True,
+        is_verified=True,
+        **polia,
+    )
+
+
+class HladanieFirmyZakladTests(APITestCase):
+    """Spoločný základ: hľadajúci používateľ, firma vytvorená ako pri registrácii a pomocné volania."""
+
+    def setUp(self):
+        """Vytvorí hľadajúceho a firmu tak, ako ju zakladá registrácia (`first_name` sa rovná názvu firmy)."""
+        cache.clear()
+        self.hladajuci = _vytvor_pouzivatela(
+            "hladajuci",
+            first_name="Hladač",
+            last_name="Iný",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.firma = _vytvor_pouzivatela(
+            "registrovanafirma",
+            first_name="Starýnázov",
+            last_name="",
+            company_name="Starýnázov",
+            user_type=UserType.COMPANY,
+        )
+
+    def _premenuj_firmu(self, novy_nazov):
+        """Premenuje firmu skutočným PATCH profilu s kľúčmi, aké posiela rozhranie (bez `first_name`)."""
+        self.client.force_authenticate(user=self.firma)
+        response = self.client.patch(
+            reverse("accounts:update_profile"),
+            {"user_type": "company", "company_name": novy_nazov, "is_public": True},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.firma.refresh_from_db()
+
+    def _nastenka_ids(self, q):
+        """ID používateľov z dashboardového hľadania pre prihláseného hľadajúceho."""
+        self.client.force_authenticate(user=self.hladajuci)
+        response = self.client.get(reverse("accounts:dashboard_search"), {"q": q})
+        self.assertEqual(response.status_code, 200, response.data)
+        return [item["id"] for item in response.data["users"]]
+
+
+class NastenkaHladaFirmuPodlaNazvuTests(HladanieFirmyZakladTests):
+    """Dashboardové hľadanie (panel „Vyhľadávanie“ v bočnom menu): firma podľa `company_name`."""
+
+    def test_premenovana_firma_sa_najde_podla_noveho_nazvu_a_nie_podla_stareho(self):
+        """Po premenovaní sa firma nájde podľa nového názvu a podľa starého už nie (nález 441)."""
+        self._premenuj_firmu("Novýnázov")
+        self.assertEqual(
+            self.firma.first_name, "Starýnázov", "rozhranie `first_name` firmy nemení"
+        )
+        self.assertIn(self.firma.id, self._nastenka_ids("Novýnázov"))
+        self.assertNotIn(self.firma.id, self._nastenka_ids("Starýnázov"))
+
+    def test_firma_sa_najde_bez_diakritiky_a_podla_casti_nazvu(self):
+        """Veľkosť písmen ani diakritika nehrajú rolu a stačí časť názvu."""
+        self._premenuj_firmu("Novýnázov")
+        self.assertIn(self.firma.id, self._nastenka_ids("novynazov"))
+        self.assertIn(self.firma.id, self._nastenka_ids("NOVÝ"))
+
+    def test_viacslovny_nazov_firmy_sa_hlada_cez_a(self):
+        """Viacslovný názov firmy: musia vyhovieť všetky slová, poradie nehrá rolu."""
+        self._premenuj_firmu("Alfa Servis")
+        self.assertIn(self.firma.id, self._nastenka_ids("Servis Alfa"))
+        self.assertNotIn(self.firma.id, self._nastenka_ids("Alfa Neexistuje"))
+
+    def test_osoba_sa_hlada_podla_mena_a_priezviska_ako_doteraz(self):
+        """Osoba sa hľadá podľa mena a priezviska; jej prípadný zvyškový `company_name` sa nepoužije."""
+        osoba = _vytvor_pouzivatela(
+            "osobanovak",
+            first_name="Ján",
+            last_name="Novák",
+            company_name="Zvyšokfirmy",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertIn(osoba.id, self._nastenka_ids("Jan"))
+        self.assertIn(osoba.id, self._nastenka_ids("Novak"))
+        self.assertNotIn(osoba.id, self._nastenka_ids("Zvyšokfirmy"))
+
+    def test_starsia_firma_bez_nazvu_sa_hlada_podla_mena_ako_doteraz(self):
+        """Staršia firma bez `company_name` sa hľadá podľa mena a priezviska, nezmizne z hľadania."""
+        stara = _vytvor_pouzivatela(
+            "starafirma",
+            first_name="Dávnaživnosť",
+            last_name="",
+            company_name="",
+            user_type=UserType.COMPANY,
+        )
+        self.assertIn(stara.id, self._nastenka_ids("Davnazivnost"))
+
+    def test_osoba_prepnuta_na_firmu_a_premenovana_sa_nenajde_podla_stareho_mena(self):
+        """Osoba prepnutá na firmu dostane názov z mena; po premenovaní platí len nový názov."""
+        osoba = _vytvor_pouzivatela(
+            "prepnuta",
+            first_name="Peter",
+            last_name="Svoboda",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.client.force_authenticate(user=osoba)
+        prepnutie = self.client.patch(
+            reverse("accounts:update_profile"), {"user_type": "company"}, format="json"
+        )
+        self.assertEqual(prepnutie.status_code, 200, prepnutie.data)
+        self.assertIn(osoba.id, self._nastenka_ids("Svoboda"))
+
+        self.client.force_authenticate(user=osoba)
+        premenovanie = self.client.patch(
+            reverse("accounts:update_profile"),
+            {"user_type": "company", "company_name": "Zelenýservis", "is_public": True},
+            format="json",
+        )
+        self.assertEqual(premenovanie.status_code, 200, premenovanie.data)
+        self.assertIn(osoba.id, self._nastenka_ids("Zelenyservis"))
+        self.assertNotIn(osoba.id, self._nastenka_ids("Peter"))
+        self.assertNotIn(osoba.id, self._nastenka_ids("Svoboda"))
+
+    def test_mesto_firmy_sa_hlada_ako_doteraz(self):
+        """Mesto a okres firmy sa nemenia: firma sa nájde podľa mesta aj po premenovaní."""
+        self.firma.location = "Žilina"
+        self.firma.save(update_fields=["location"])
+        self._premenuj_firmu("Novýnázov")
+        self.assertIn(self.firma.id, self._nastenka_ids("Zilina"))
