@@ -58,19 +58,6 @@ NEW_ITEMS_DALSIE = [
               'nasadením. Pri každej aktualizácii nadradených balíkov sa dá skontrolovať, či zmizli: '
               '`npm ls glob abab @opentelemetry/sdk-trace-base`.',
          dec=None, src='kolega pri vetve K1 (nález 192)'),
-    dict(n=239, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
-         kratko='tri nepoužité komponenty so starou kópiou nahrávania avatara (aj s testami)',
-         what='V `frontend/src/components/dashboard/modules/` sú tri komponenty, ktoré v aplikácii nikto neimportuje: '
-              '`ProfileEditForm.tsx` (432 riadkov), `ProfileAvatar.tsx` (182 riadkov) a `profile-edit/shared/AvatarActionsModal.tsx` '
-              '(72 riadkov; importuje ho len `ProfileEditForm.tsx`). Majú starú kópiu nahrávania avatara. Aplikácia používa '
-              '`ProfileEditFormDesktop.tsx`, `ProfileEditFormMobile.tsx` a `profile/ProfileAvatarActionsModal.tsx`. Importujú ich len '
-              'testy (`__tests__/ProfileEditForm.test.tsx`, `ProfileEditForm.coverage.test.tsx`, `ProfileEditForm.extra.test.tsx` a '
-              '`ProfileAvatar.test.tsx`) a v `jest.config.js` sú vynechané z merania pokrytia.',
-         note='Pôvodne súčasť poznámky nálezu 192 (zistené na vetve 144, znova overené 5. 11. 2026 na vetve 163); keď sa 192 presunul '
-              'medzi hotové, dostala vlastné číslo, aby sa nestratila. Návrh: zmazať všetky tri súbory, štyri testy a tri výnimky v '
-              '`jest.config.js`, potom overiť `tsc`, `build` a celý Jest. Žiadny z troch súborov nemá nad 500 riadkov. Mazanie len so '
-              'súhlasom majiteľa.',
-         dec=None, src='vetva 144, presunuté z nálezu 192'),
     dict(n=242, bucket=A, imp=N, eff=EM, pkg='Nástroje a testy',
          kratko='pokrytie docstringami (cieľ 80 %) sa v repozitári nemeria; backend má asi 41 %',
          what='Cieľ 80 % dokumentačného pokrytia (docstringov) pochádza z pre-merge kontroly CodeRabbit, ktorá ho posudzuje len pri '

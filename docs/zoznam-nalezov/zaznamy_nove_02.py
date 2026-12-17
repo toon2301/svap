@@ -119,91 +119,6 @@ NEW_ITEMS_ZAZNAMY = [
               'kurzor držať v tom istom stave ako zoznam, nie v samostatnom ref) by zasiahla `useFeedInfiniteScroll` použitý na celej '
               'Nástenke – mimo schváleného rozsahu K89.',
          dec=None, src='CodeRabbit, PR #373 (K89), kontrola po push `ab58b53`, 16. 12. 2026; overené agentom čítaním kódu (`useFeedInfiniteScroll.ts`, r. 82-105).'),
-    dict(n=440, bucket=A, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania',
-         kratko='Firma po premenovaní ostáva nájditeľná pod starým názvom cez first_name',
-         what='Pri úprave profilu firmy (`profile_validation_mixin.py` -> `normalize_profile_name_fields`) sa `first_name` nastaví na '
-              'nový názov firmy len vtedy, keď bol predtým prázdny (`"first_name": first or canonical_company_name`) – inak ostane '
-              'nezmenený. Keďže sa `first_name` pri firme dlhodobo zrkadlí na `company_name`, ak úprava profilu pošle len nové '
-              '`company_name` bez `first_name`, v `first_name` ostane navždy starý názov firmy. Globálne vyhľadávanie '
-              '(`search_global.py`) aj Nástenka (`search_word_groups.py`, `dashboard_views/search.py`) porovnávajú a skórujú aj podľa '
-              '`first_name` – firma tak po premenovaní ostáva nájditeľná pod starým názvom na oboch miestach, v rozpore s princípom '
-              'R132 (vyhľadávanie má pracovať s aktuálnymi verejnými údajmi, nie s historickými menami).',
-         note='Mechanizmus zrkadlenia `first_name` <-> `company_name` je starší ako K90 a nález 435 sa ho netýka (iné pole, iný dôvod '
-              'vzniku) – zistené CodeRabbitom pri kontrole PR #374 počas auditu predikátu, ktorý nález 435 upravil. Oprava by buď '
-              'musela zosúladiť `first_name` s `company_name` pri každej úprave firmy (zasahuje `profile_validation_mixin.py`, mimo '
-              'vyhľadávania), alebo vylúčiť `first_name` z vyhľadávania firemných účtov (mení správanie vyhľadávania nad rámec '
-              'schváleného rozsahu nálezu 435/R132) – obe si vyžadujú rozhodnutie majiteľa podľa R93, preto sa nerieši v K90. '
-              'POTVRDENÉ A ZMAPOVANÉ (K91, 17. 12. 2026): ručný test majiteľa (krok 38) – firma premenovaná z „Jozko“ na „Benjamin“ '
-              'sa podľa pôvodného názvu stále nájde (výsledok kroku 38 pre firmu je „neprešlo“ a podľa pravidla kroku 38 sa '
-              'nezapočítal do nálezu 435). Reprodukované jednorazovým backendovým testom nad skutočnou cestou úpravy profilu '
-              '(nezapísaný do repozitára): frontend (`buildPatchPayload` v `profilePatch.ts`) pri firme `first_name` ani `last_name` '
-              'neposiela, hoci ich `NameModal.tsx` v lokálnom stave synchronizuje, takže po premenovaní „Stary“ -> „Novy“ vráti API '
-              '`first_name` „Stary“ a `company_name` „Novy“ a pôvodný názov sa nájde v Nástenke aj v globálnom vyhľadávaní. Rovnaký '
-              'zastaraný `first_name` spôsobuje aj nález 442 (iniciály avatara) a oslovenie v e-maile na obnovu hesla '
-              '(`password_reset_email.py`: `greeting_name = user.first_name`). Zobrazované meno je v poriadku všade, kde sa skladá '
-              'cez `get_canonical_display_name` (zoznam konverzácií, obľúbení, blokovaní). Príkaz `normalize_profile_names` takú '
-              'firmu len hlási ako konflikt (`first_name` ≠ `company_name`), neopravuje ju. Návrh riešenia a otázka na majiteľa: '
-              'karta K91, časť 6.',
-         dec=None, src='CodeRabbit (PR #374, K90, kontrola po push f3ae64a)'),
-    dict(n=441, bucket=A, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania',
-         kratko='Vyhľadávanie v Nástenke nehľadá firemné účty podľa názvu firmy',
-         what='`user_term_q` (`backend/accounts/views/search_word_groups.py`, používa ho vyhľadávanie v Nástenke cez '
-              '`build_user_search_query`) porovnáva len `first_name`, `last_name`, `location` a `district` – nikdy `company_name`. '
-              'Firma, ktorej aktuálny `company_name` sa nezhoduje s `first_name` (ten sa pri registrácii nastaví na vtedajší názov '
-              'firmy – formulár nemá pre firmu pole `first_name`, `name_normalization.py` ho odvodí z `company_name` – a potom ostáva '
-              'nezmenený, kým ho niektorá úprava výslovne nepošle), sa tak v Nástenke podľa názvu firmy nenájde. Nastáva to napríklad '
-              'hneď po zmene typu účtu z jednotlivca na firmu (`company_name` prevezme celé meno osoby, `first_name` ostane len jej '
-              'krstné meno – `carry_display_name_on_type_switch`) alebo po premenovaní firmy bez `first_name` v požiadavke (nález 440, '
-              'kde navyše zostáva nájditeľný aj pôvodný názov). Globálne vyhľadávanie (`search_global.py`) `company_name` porovnáva aj '
-              'skóruje bežne – ide o rozdiel/paritu medzi oboma miestami vyhľadávania.',
-         note='Pôvodne (prvé kolo kontroly PR #374) si toto všimol CodeRabbit ako Major nález „Zosúlaďte kontrolu firmy s '
-              'vyhľadávaním v Nástenke“ pri kroku 38; vtedy bol omylom spomenutý len slovne ako „nález 440“ v karte K90 a v '
-              '`dymovy_test.md`, hoci nález 440 (zapísaný tou istou dávkou) opisuje iný, nezávislý problém (zastarané `first_name` po '
-              'premenovaní firmy). CodeRabbit pri opätovnej kontrole PR #374 na tento nesúlad upozornil (odkaz na 440 nesedí s jeho '
-              'obsahom) – tento záznam dopĺňa chýbajúce číslo a oba odkazy sa opravujú na 441. Pridanie `company_name` do '
-              '`user_term_q` mení, čo Nástenka vyhľadáva (nie je to oprava chyby v zmysle 435/439, ale rozšírenie/zosúladenie '
-              'správania) – mimo schváleného rozsahu K90, vyžaduje rozhodnutie majiteľa podľa R93, preto sa nerieši v tejto vetve. '
-              'POTVRDENÉ A ZMAPOVANÉ (K91, 17. 12. 2026): ručný test majiteľa (krok 38) – firma premenovaná z „Jozko“ na „Benjamin“ '
-              'sa podľa nového názvu nenašla ani po úplnom obnovení stránky. Nejde o samostatnú chybu, zhoduje sa s týmto nálezom: '
-              'jednorazový backendový test nad skutočnou cestou úpravy profilu (nezapísaný do repozitára) dal po premenovaní „Stary“ '
-              '-> „Novy“ v Nástenke starý názov nájdený a nový NENÁJDENÝ (nález 440 spolu s chýbajúcim `company_name`), v globálnom '
-              'vyhľadávaní nájdený starý aj nový (nový cez `company_name`). Ak by sa nový názov nenašiel ani na stránke `/search` '
-              '(globálne vyhľadávanie), ide o niečo iné a treba presné kroky. Žiadny existujúci backendový test vyhľadávania '
-              'nepoužíva firemný účet, správanie nie je testom pokryté. Návrh riešenia a otázka na majiteľa: karta K91, časť 6.',
-         dec=None, src='CodeRabbit (PR #374, K90, prvé kolo kontroly – Major „Zosúlaďte kontrolu firmy s vyhľadávaním v Nástenke“; opätovná kontrola po push 8032f74 upozornila na nesprávne číslo odkazu)'),
-    dict(n=442, bucket=P, imp=S_, eff=ES, pkg='Profil a identita',
-         kratko='Iniciály avatara bez fotky sa skladajú z first_name a last_name aj u firmy, takže po premenovaní firmy ostanú staré '
-                '(napr. „TE“ vedľa mena „Martin“)',
-         what='`UserAvatar.tsx` (`frontend/src/components/dashboard/modules/profile/UserAvatar.tsx`, 90 r.) skladá iniciály funkciou '
-              '`getInitials(user.first_name, user.last_name)` a text `alt` ako `${first_name} ${last_name}`; polia `company_name` a '
-              '`user_type` nečíta. Meno vedľa avatara sa pri firme skladá inak (`getProfileDisplayName` v '
-              '`frontend/src/lib/profileDisplayName.ts`: firma -> `company_name || username`), takže po premenovaní firmy je meno '
-              'nové, ale iniciály ostávajú zo starého `first_name` (príčina je v nálezoch 440 a 441: pri úprave firmy frontend '
-              '`first_name` neposiela a backend ho nezmení). Pozorovanie majiteľa (ručný test kroku 38, 17. 12. 2026): aktuálne meno '
-              'je „Martin“, avatar bez fotky ukazuje „TE“, na počítači aj na mobile, aj po obnovení stránky. Reprodukované '
-              'jednorazovým testom Jestu so skutočným `UserAvatar` (nezapísaný do repozitára): firma s `first_name` „Test“ a '
-              '`company_name` „Martin“ ukáže meno „Martin“ a iniciály „TE“; osobný účet s `first_name` „Martin“ ukáže „MA“ (správne, '
-              'pri premenovaní osoby sa mení `first_name`); nepremenovaná firma „Test Firma“ ukáže „TE“ (správne). Vzťah k internému '
-              '`username`: žiadny. `UserAvatar` `username` nepoužíva (záložný znak je len prvé písmeno e-mailu) a `username` je pri '
-              'registrácii pridelená nemenná hodnota (pri účte cez Google časť e-mailu pred zavináčom), takže premenovanie účtu ju '
-              'nemení.',
-         note='JASNÉ – ZMAPOVANÉ (K91, 17. 12. 2026), kód sa nemenil. Rozsah chyby: ostatné miesta s iniciálami (výsledky '
-              'vyhľadávania v Nástenke aj na `/search`, obľúbení, blokovaní, Nástenka, správy) dostávajú meno hotové zo servera '
-              '(`display_name` = `get_canonical_display_name`: firma -> `company_name`), takže tam sa iniciály po premenovaní firmy '
-              'zmenia správne; overené čítaním kódu pri `SearchUsersResults.tsx`, `FavoritesModule.tsx`, `BlockedUsersModule.tsx` a '
-              '`feed_serializers.py`, nie meraním v prehliadači. Zastarané iniciály vzniknú len tam, kde sa skladajú priamo z '
-              '`user.first_name`/`user.last_name`: `UserAvatar.tsx` (vlastný profil na počítači aj mobile, cudzí profil cez '
-              '`SearchUserProfileModule.tsx`) a nepoužívaný `modules/ProfileAvatar.tsx` (mŕtvy kód, nález 239). Návrh opravy (karta '
-              'K91, časť 6): nový súbor `frontend/src/lib/profileInitials.ts`, ktorý ponechá dnešné pravidlo `UserAvatar` (obe mená '
-              '-> prvé písmená, len jedno -> prvé dve písmená prvého slova, inak prvé písmeno e-mailu alebo U), ale pri firme vezme '
-              '`company_name` (záložne `first_name`); `UserAvatar.tsx` ho zavolá a `alt` sa skladá cez `getProfileDisplayName` '
-              '(rovnaký `alt` aj pri zväčšenej fotke v `SearchUserProfileModule.tsx`, r. 170 až 173). Vzhľad sa nemení pre doteraz '
-              'správne prípady (osobný účet, nepremenovaná firma), mení sa len zdroj písmen u premenovanej firmy a u firmy po zmene '
-              'typu účtu (R49, R126). Je to čítacia oprava, ukladanie údajov ani zápisová cesta (nález 440) sa nemení. Súvisí: 440 '
-              '(príčina zastaraného `first_name`), 441, 443 (šesť rôznych pravidiel iniciál v aplikácii, nezávislé od tejto opravy), '
-              '272 (meno recenzenta v žiadostiach sa skladá z `first_name`/`last_name` bez `company_name`), 239 (nepoužívaný '
-              '`ProfileAvatar.tsx`).',
-         dec=None, src='Ručný test majiteľa (krok 38, K90), 17. 12. 2026; príčina overená agentom čítaním kódu a jednorazovým testom Jestu (nezapísaný).'),
     dict(n=443, bucket=A, imp=N, eff=EM, pkg='Profil a identita',
          kratko='Iniciály avatara sa v aplikácii skladajú šiestimi rôznymi pravidlami v asi 23 súboroch (rovnaké meno dá na rôznych '
                 'miestach „MA“ aj „M“)',
@@ -234,28 +149,6 @@ NEW_ITEMS_ZAZNAMY = [
               'v novom súbore a pri tomto jednom súbore by bola potrebná výnimka z pravidla 500 riadkov (R93); `MobileTopBar.tsx` '
               '(463 r.) a `ConversationMessageRow.tsx` (452 r.) sú blízko limitu. Súvisí: 442, 239, 272.',
          dec=None, src='Mapovanie nálezu 442 (K91), 17. 12. 2026; agent, čítanie kódu (zoznam súborov hľadaním vo `frontend/src`).'),
-    dict(n=444, bucket=P, imp=S_, eff=ES, pkg='Súkromie a krajina',
-         kratko='Vyhľadávanie v správach (výber členov skupiny a zoznam konverzácií) stále porovnáva interné username, pri účtoch cez '
-                'Google teda časť e-mailu',
-         what='Po oprave nálezu 435 (R132: vyhľadávanie sa nemá zhodovať podľa username ani častí e-mailu ani podľa historických '
-              'mien) ostali dve miesta v produkčnom kóde, kde sa porovnáva `username`. (1) '
-              '`backend/messaging/api/group_candidates.py` (`_candidate_queryset_for_search`, r. 114): `Q(username__icontains=term)` '
-              'pri výbere členov skupiny medzi aktívnymi verejnými používateľmi; radenie výsledkov ide aj podľa `username` (r. 118). '
-              '(2) `backend/messaging/api/conversation_search.py` (`apply_conversation_list_search`, r. 21): '
-              '`Q(other_user_username__icontains=token)` pri hľadaní v zozname konverzácií; hodnotu dopĺňa '
-              '`view_helpers_conversations.py` (r. 299). Pri účte cez Google je `username` časť e-mailu pred zavináčom '
-              '(`google_oauth_simple.py`, r. 366), takže zadanie časti cudzieho e-mailu nájde jeho účet. Karta K90 sa správ netýka.',
-         note='JASNÉ – ZMAPOVANÉ (K91, 17. 12. 2026), kód sa nemenil. Oprava je malá: vyhodiť oba riadky s `username` (v '
-              '`group_candidates.py` aj radenie podľa `username` nahradiť stabilným `id`, `username` zostáva len v zozname vrátených '
-              'polí) a doplniť backendové testy (zadanie `username` ani časti e-mailu nenájde účet, zadanie mena nájde). Rozhranie v '
-              'správach sa nemení. Rozhranie správ `username` nezobrazuje (v `frontend/src/components/dashboard/modules/messages` sa '
-              'nevyskytuje), takže používateľovi po oprave nezmizne žiadna zhoda, ktorú by mohol z obrazovky poznať. R132 žiada '
-              'odstrániť `username` zo zhody „na všetkých relevantných miestach“; správy mapovanie K90 nezahrnulo, preto ostali. '
-              'Súvisí: 435 a R132 (rovnaký princíp), 440 a 441 (správy porovnávajú aj `first_name` a `last_name` pri firme, takže '
-              'premenovaná firma sa v správach nájde aj pod starým názvom – to rieši oprava 440 samostatne). Dopad na E2E: v '
-              '`frontend/e2e` som nenašiel hľadanie v správach podľa `username`; špecifikácia `search-panel-matching.spec.ts` používa '
-              '`username` vlastného účtu len pri vyhľadávaní v paneli Nástenky (patrí Codexu, už nahlásené v karte K90).',
-         dec=None, src='Mapovanie K91, 17. 12. 2026; agent, čítanie kódu (hľadanie `username` v produkčnom backende).'),
     dict(n=445, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
          kratko='Po zmazaní ProfileEditForm.tsx (239) ostali dve polia profilu bez importu, tri majú len test a jest.config.js má '
                 'výnimku na neexistujúci súbor',
