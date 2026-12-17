@@ -76,6 +76,26 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('17. 12. 2026',
+      'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`, po PR #374 K90), pokračovanie 1: implementácia po schválení '
+      'majiteľa (R133). Nálezy 440 a 441 (firma sa po premenovaní hľadá podľa aktuálneho názvu `company_name` v Nástenke aj '
+      'na `/search`, pôvodný názov sa už nenájde; spoločný predikát `user_name_term_q`, relevancia podľa typu účtu), 442 '
+      '(iniciály avatara a popis fotky podľa zobrazovaného mena; nový súbor `profileInitials.ts`), 444 (vyhľadávanie v '
+      'správach už nezhoduje technické `username`) a 239 (zmazané tri nepoužívané komponenty profilu, päť ich testov a tri '
+      'výnimky v `jest.config.js`) sú vo vetve HOTOVÉ a čakajú na zlúčenie; nálezy 440, 441, 442 a 444 čakajú na ručný test '
+      'kroku 39, nález 239 sa ručne netestuje. Overené (R103): backend 3340 testov prešlo a 24 preskočených; Jest 871 súborov '
+      'a 15 315 testov; `tsc`, ESLint na zmenených súboroch, kontroly prekladov, `next build` a `ruff` bez chyby; 13 '
+      'backendových a 12 frontendových zámerných zásahov do kódu zachytili testy všetky; kontrola v Chromiu proti skutočnému '
+      'backendu (počítač aj mobil, osobný aj firemný účet vrátane prepínania typov); R126 pri avatare: šesť kontrol '
+      'nenájdených. Mapovanie potvrdilo, že pozorovanie majiteľa (nový názov sa nenájde, pôvodný áno) zodpovedá panelu '
+      'Vyhľadávanie v Nástenke (nález 441), kým stránka `/search` našla oba názvy (nález 440); schválený návrh pokryl všetko '
+      'bez zásahu do údajov, bez rozšírenia rozsahu a bez výnimky z pravidiel, preto sa pokračovalo bez zastavenia. Nové '
+      'nálezy len zapísané, kód sa nemenil: 445 (osirelé polia profilu a neplatná výnimka v `jest.config.js` po zmazaní z '
+      '239), 446 (zatúlané sledované súbory v koreni repozitára), 447 (vyhľadávanie v správach nájde premenovanú firmu aj pod '
+      'starým názvom), 448 (zápisová strana: starý `first_name` firmy ostáva v dátach a e-mail o obnove hesla ho používa na '
+      'oslovenie). Nález 272 je odložený na K92 (R133). Krok 39 manuálu a karta K91 (časti 8 až 10) sú doplnené, krok 38 má '
+      'poznámku, že po K91 sa pôvodný názov firmy už nemá nájsť nikde. Hlavička „stav kódu“ ostáva bez zmeny: opisuje `main` '
+      '`2ad9880`, stav vetvy sa do nej zapíše pri zlúčení. Dopad na E2E: žiadny.'),
+    ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`, po PR #374 K90): zápis výsledkov ručných testov K89 a K90 podľa '
       'správy majiteľa (7 testov, 6 prešlo, 1 neprešiel). K89 na počítači: nálezy 247 a 248 (história vyhľadávania, okamžité '
       'zadávanie nového textu) prešli opakovane a nález 256 (otvorenie profilu zo zoznamu lajkujúcich na Nástenke) prešiel; '

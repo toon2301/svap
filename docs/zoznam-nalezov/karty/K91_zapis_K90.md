@@ -1,8 +1,8 @@
-# K91: zápis zlúčenia K90 (PR #374), výsledky ručných testov K89 a K90, mapovanie nálezov 440 až 442 a návrh dávky K91
+# K91: zápis zlúčenia K90 (PR #374), výsledky ručných testov K89 a K90, mapovanie a oprava nálezov 440, 441, 442, 444 a 239
 
-**Vetva:** `K91` z `main` `2ad9880` (po PR #374, K90). **Agent:** Claude. **Zadanie:** zápis zlúčenia K90, zápis výsledkov ručných testov K89 a K90 (správa majiteľa, 17. 12. 2026), zmapovanie dvoch nových pozorovaní majiteľa (firma sa po premenovaní nenájde podľa nového názvu; iniciály avatara po premenovaní) a návrh dávky K91. **Kód aplikácie sa v tejto vetve zatiaľ nemení**, čaká sa na schválenie návrhu (časť 6).
+**Vetva:** `K91` z `main` `2ad9880` (po PR #374, K90). **Agent:** Claude. **Zadanie:** zápis zlúčenia K90, zápis výsledkov ručných testov K89 a K90 (správa majiteľa, 17. 12. 2026), zmapovanie dvoch nových pozorovaní majiteľa (firma sa po premenovaní nenájde podľa nového názvu; iniciály avatara po premenovaní), návrh dávky K91 a po schválení majiteľom (R133) jej implementácia. **Kód aplikácie sa v tejto vetve zmenil až po schválení:** časti 1 až 7 sú stav pri návrhu (kód sa vtedy nemenil), časti 8 až 10 sú schválenie, implementácia a ručný test.
 
-**Ako čítať túto kartu bez konverzácie:** časť 1 je zápis zlúčenia K90; časť 2 je stav fronty; časť 3 sú výsledky ručných testov; časť 4 mapuje „firma sa po premenovaní nenájde“ (výsledok: rovnaká príčina ako nálezy 440 a 441, nový nález sa nezakladá); časť 5 mapuje iniciály avatara (nový nález 442) vrátane vzťahu k `username` a všetkých miest s iniciálami (nález 443); časť 6 je návrh dávky K91 s rozhodnutiami pre majiteľa (nález 444 a ďalšie možnosti); časť 7 je kontrola po sebe (R103).
+**Ako čítať túto kartu bez konverzácie:** časť 1 je zápis zlúčenia K90; časť 2 je stav fronty; časť 3 sú výsledky ručných testov; časť 4 mapuje „firma sa po premenovaní nenájde“ (výsledok: rovnaká príčina ako nálezy 440 a 441, nový nález sa nezakladá); časť 5 mapuje iniciály avatara (nový nález 442) vrátane vzťahu k `username` a všetkých miest s iniciálami (nález 443); časť 6 je návrh dávky K91 s rozhodnutiami pre majiteľa (nález 444 a ďalšie možnosti); časť 7 je kontrola po sebe (R103) pri návrhu; časť 8 je schválenie (R133) a doplnené mapovanie; časť 9 je implementácia (commity, odchýlky, overenie, R126, nahlásené veci); časť 10 je ručný test kroku 39.
 
 ## 1. Zápis zlúčenia K90 (PR #374)
 
@@ -191,3 +191,101 @@ Je to bezpečné a technicky odôvodnené: backend (vyhľadávanie) a frontend (
 **Dopad na E2E:** žiadny (zmenil sa len `docs/zoznam-nalezov/`).
 
 **Zmena zápisu nad rámec výsledkov.** Pole „stav kódu“ v hlavičke zoznamu (opisuje `main` `2ad9880`) som cez `zapis.py zmena` upravil v dvoch vetách o ručných testoch K89 a K90. `rucny-test` hlavičku nemení (poučenie z PR #372), preto je to samostatný krok.
+
+## 8. Schválenie majiteľa (R133) a doplnené mapovanie
+
+### 8.1 Čo majiteľ schválil (R133, 17. 12. 2026)
+
+- **440 a 441:** variant A, oprava čítania bez zásahu do existujúcich údajov.
+- **442:** variant A, oprava zdroja iniciál bez plošnej zmeny vzhľadu.
+- **444:** zaradiť. **239:** odstrániť po dôkladnom overení nepoužívania. **272:** odložiť na K92.
+- **Typ účtu „Martin“ s iniciálami „TE“:** majiteľ si ho nepamätá, preto sa má overiť osobný aj firemný účet vrátane prepínania medzi typmi.
+- **Najprv dokončiť mapovanie** hlavného vyhľadávania a iniciál. Ak schválený návrh bezpečne pokrýva všetko, pokračovať rovno implementáciou. Zastaviť sa a informovať majiteľa pri inej príčine so zásadnou zmenou návrhu, pri rozšírení rozsahu, pri zásahu do databázových údajov alebo pri výnimke z pravidiel.
+- Každá logická oprava samostatným commitom, dôkladné automatické a regresné testy, manuálne testy a dokumentácia, R122 a R126; PR otvára majiteľ.
+
+### 8.2 Výsledok doplneného mapovania
+
+| Pozorovanie majiteľa | Kde som ho reprodukoval (skutočný backend, Chromium) | Príčina | Pokrýva ju schválený návrh? |
+| --- | --- | --- | --- |
+| „Benjamin“ sa nenájde ani po obnovení, „Jozko“ áno (hlavné vyhľadávanie) | panel „Vyhľadávanie“ v Nástenke (počítač) a stránka `/dashboard/search` (mobil): starý názov nájde, nový nie; stránka `/search` nájde oba názvy | 441 (Nástenka nečíta `company_name`) spolu s 440 (zastaraný `first_name`) | áno |
+| avatar ukazuje „TE“ pri mene „Martin“ | vlastný profil firmy po premenovaní a po prepnutí osoba → firma s následným premenovaním | 442 (`UserAvatar` skladá iniciály z `first_name` a `last_name` aj pri firme) | áno |
+
+Majiteľ hľadal v „hlavnom globálnom vyhľadávaní“. Správanie „starý názov áno, nový nie ani po obnovení“ som reprodukoval presne v paneli Nástenky; stránka `/search` nový názov našla vždy. Oprava preto pokrýva obe miesta a krok 39 ich overuje samostatne.
+
+**Typ účtu „Martin“.** Overené oba typy aj prepínanie: osobný účet mal iniciály vždy správne, chyba vznikala len pri firme (po premenovaní a po prepnutí osoba → firma s následným premenovaním). Po oprave zodpovedajú iniciály zobrazovanému menu vo všetkých skúmaných stavoch (firma po premenovaní, osobný účet, prepnutie osoba → firma, premenovanie po prepnutí, návrat firma → osoba) a už nenasledujú zastaraný `first_name`.
+
+**Zastavovacie podmienky z R133: žiadna nenastala.** Nenašla sa iná príčina vyžadujúca zásadnú zmenu návrhu. Rozsah sa nerozšíril (nové nálezy 445 až 448 sú len zapísané). Údaje v databáze sa nemenia (opravy čítania a mazanie nepoužívaných súborov). Žiadny zmenený produkčný súbor nepresahuje 500 riadkov (najväčší `dashboard_views/search.py`: 443 → 446 r.), takže výnimka nebola potrebná.
+
+## 9. Implementácia K91
+
+### 9.1 Commity
+
+| # | Commit | Nález | Čo sa zmenilo |
+| --- | --- | --- | --- |
+| 1 | `f5fa2de3` | 441 | Nástenka hľadá firmu podľa názvu: predikáty `company_with_name_q` a `user_name_term_q` v `search_word_groups.py` |
+| 2 | `6eeb83a4` | 441 | relevancia v Nástenke podľa typu účtu (`dashboard_views/search.py`) |
+| 3 | `02028714` | 440 | globálne vyhľadávanie používa ten istý predikát a relevanciu podľa typu účtu (`search_global.py`) |
+| 4 | `0b9d8bce` | 444 | správy: zhoda podľa `username` odstránená z výberu členov skupiny aj zo zoznamu konverzácií |
+| 5 | `ef583d88` | 442 | nová funkcia `getProfileInitials` v `frontend/src/lib/profileInitials.ts` |
+| 6 | `f76a68e1` | 442 | `UserAvatar.tsx` ju používa a `alt` fotky skladá cez `getProfileDisplayName` |
+| 7 | `da3b6ee7` | 442 | rovnaký `alt` pri zväčšenej fotke cudzieho profilu (`SearchUserProfileModule.tsx`) |
+| 8 | `1c7c7fef` | 239 | zmazané tri nepoužívané komponenty profilu, päť ich testov a tri výnimky v `jest.config.js` |
+| 9 | `78811857`, `0ea741b7` a tento commit | zápis | R133 a nálezy 445 až 448, hotové 440, 441, 442, 444 a 239, karta, krok 39 manuálu, denník |
+
+Backend zmenil 7 súborov, z toho 2 nové súbory testov (`test_user_search_company_name.py`, 18 testov; `test_messaging_search_username.py`, 7 testov). Frontend pridal 4 nové súbory (funkcia a tri súbory testov: 18 + 9 + 5 testov). Všetky nové testy majú slovenské popisy (R62) a ležia v nových súboroch (R27). Žiadny produkčný súbor nad 500 riadkov sa nemenil.
+
+### 9.2 Odchýlky od návrhu (časť 6.1)
+
+- **`UserAvatar.tsx` a `SearchUserProfileModule.tsx` sú dva commity,** nie jeden (návrh ich mal spolu v riadku 6). Každá logická oprava je samostatná (R133).
+- **Nález 239 pribudol po návrhu** (majiteľ ho schválil v R133). Pri mazaní sa našiel **piaty testový súbor, ktorý nález 239 nespomínal:** `modules/profile/__tests__/ProfileAvatar.extra.test.tsx` importoval `../../ProfileAvatar`. Bez jeho zmazania by `tsc` aj Jest zlyhali.
+- **Návrh kroku 39 z časti 6.4 je zapracovaný a rozšírený** (sablony/dymovy_test.md, krok 39): samostatné hlásenie 441 a 440, správy a nepovinné prepnutie typu účtu.
+- **Hlavička zoznamu sa nemení.** Opisuje `main` `2ad9880`; stav vetvy sa do nej zapíše až pri zlúčení (poučenie z PR #372). Do denníka pribudol záznam „pokračovanie 1“.
+
+### 9.3 Kontrola po sebe (R103): čo je overené a ako
+
+| Tvrdenie | Ako je overené |
+| --- | --- |
+| po premenovaní firmy sa v Nástenke aj na `/search` nájde nový názov a nenájde starý | 18 nových backendových testov nad skutočným `PATCH accounts:update_profile` a skutočnými koncovými bodmi vyhľadávania; Chromium proti skutočnému backendu: panel Nástenky (počítač), `/dashboard/search` (mobil 390 px) a `/search` |
+| osoba a staršia firma bez názvu sa hľadajú ako doteraz, `slug`, mesto a okres sa nemenia | testy v tom istom súbore a existujúce testy vyhľadávania (78 a 251) prešli |
+| iniciály aj popis fotky zodpovedajú zobrazovanému menu | 32 nových testov Jestu (18 + 9 + 5) a existujúci `UserAvatar.test.tsx` bez zmeny; Chromium: firma po premenovaní, osobný účet, prepnutie osoba → firma, premenovanie, návrat firma → osoba, vlastný aj cudzí profil, počítač aj mobil |
+| `username` sa v správach nezhoduje, meno áno | 7 nových backendových testov a existujúce testy správ (122) |
+| zmazané súbory nemajú používateľa | hľadanie celého slova v `frontend/src`, `frontend/e2e`, konfiguráciách aj v celom repozitári; `tsc`, celý Jest a `next build` prešli |
+| testy naozaj chránia kód | 13 zámerných zásahov do backendu (M1–M4, R1–R3, G1–G4, U1–U2) a 12 do frontendu (F1–F6, U1–U6): testy zachytili všetky; po každom behu sa súbory vrátili a zhodujú sa bajt po bajte s commitom (kontrolné súčty) |
+| celé automatické testy | backend: 3340 prešlo, 24 preskočených (22 PostgreSQL a 2 trvalé preskočenia pri moderácii obrázkov); Jest: 871 súborov, 15 315 testov; `tsc`, ESLint na zmenených súboroch, tri kontroly prekladov (0 chýbajúcich, 1502 kľúčov, 831 súborov), `next build`, `ruff`, `black` na nových súboroch |
+
+**Čo som neoveril.** Skutočný iPhone a Safari. PostgreSQL lokálne (beží v CI `backend-postgres` po otvorení PR; porovnávané polia nezávisia od databázy, presné správanie diakritiky na PostgreSQL som nemeral). `alt` skutočne nahranej fotky v živom rozhraní (len testy Jestu). Správy v prehliadači (len backendové testy).
+
+### 9.4 R126: vizuálna konzistentnosť (zmenený je len `UserAvatar`, vzhľad sa nemení)
+
+Meranie v Chromiu na skutočnom profile, 8 kombinácií (firma a osoba × počítač a mobil × svetlý a tmavý režim). Kruh je 144 × 144 px na počítači a 96 × 96 px na mobile, rovnaký pre firmu aj osobu. Text je vycentrovaný (odchýlka 0 px), písmo 48 a 24 px, dve písmená, najširšie „WW“ sa zmestí do kruhu vo všetkých prípadoch. Kontrast je 4,56 : 1 (fialová 600 na fialovej 100, hranica 4,5 : 1). Tmavý variant avatara neexistuje, v tmavom režime je rovnaký ako pred K91.
+
+| Kontrola R126 | Výsledok |
+| --- | --- |
+| 1. rovnomerné rozostupy | nenájdené (kruh a text rovnaké pre firmu aj osobu) |
+| 2. rovnaké prvky majú rovnakú veľkosť | nenájdené (144 a 96 px vo všetkých kombináciách) |
+| 3. zarovnanie | nenájdené (odchýlka 0 px) |
+| 4. rovnaké zaoblenie vo všetkých stavoch | nenájdené (kruh vo všetkých kombináciách) |
+| 5. kontrast a čitateľnosť vo svetlom aj tmavom režime | nenájdené (4,56 : 1, v tmavom režime nezmenené) |
+| 6. vizuálna hierarchia | nenájdené (zmenil sa len zdroj písmen) |
+
+Nič sa neopravovalo. Farby, písmo ani veľkosti sa nemenili (R49).
+
+### 9.5 Dopad na E2E
+
+Žiadny. V `frontend/e2e` sa nevyskytujú `company_name`, `ProfileEditForm`, `ProfileAvatar` ani `AvatarActionsModal` a hľadanie v správach sa tam netestuje. `search-panel-matching.spec.ts` (oblasť Codexu) nemenené; jeho `username` pri hľadaní v paneli Nástenky je už nahlásené v karte K90.
+
+### 9.6 Nahlásené, nemenené
+
+- **Nové nálezy 445 až 448** (osirelé polia profilu a neplatná výnimka v `jest.config.js`; zatúlané súbory v koreni repozitára; správy nájdu firmu aj pod starým názvom; starý `first_name` v dátach a oslovenie v e-maile o obnove hesla). Možnosti a odporúčania sú v poznámkach nálezov (R93), opýtam sa pri oprave.
+- **Nález 443** (šesť rôznych pravidiel iniciál v aplikácii): vzhľad, rozhoduje majiteľ podľa R49.
+- **`HeaderCard` v úprave profilu** ukazuje avatar z uloženého účtu, nie z rozpísaných zmien (pôvodné správanie, nemenené).
+- **ESLint celého projektu** hlási 269 chýb a 414 varovaní, všetko staré (napr. `useEffectDebugger.ts`, zákaz `any`); v súboroch tejto vetvy nie je žiadna chyba.
+- **`black`** by prepísal staré časti troch backendových súborov (`dashboard_views/search.py`, `search_global.py`, `group_candidates.py`); počet rozdielov je rovnaký ako na `main`, nové a zmenené časti sú čisté.
+- **Nález 272** (meno v okne „Pridať recenziu“) je odložený na K92 (R133).
+- **Vetva `K91` už na origine existovala** (commit `69cee78b`, zápis zlúčenia K90 z inej relácie); nadviazal som na ňu bez prepisovania.
+
+## 10. Ručný test kroku 39 (po zlúčení a nasadení)
+
+Krok 39 je v `docs/zoznam-nalezov/sablony/dymovy_test.md`. Povinné sú: firma po premenovaní v Nástenke (441, počítač aj iPhone), na `/search` (440, počítač), iniciály avatara (442, počítač aj iPhone) a vyhľadávanie v správach (444). Nepovinné sú poradie výsledkov a prepnutie typu účtu na testovacom účte. Hlási sa samostatne „prešlo“ alebo „neprešlo: krok, čo sa stalo“. Po zlúčení agent spustí `zapis.py zlucene --vetva K91 --pr <PR>` a výsledky zapíše cez `rucny-test --vetva K91 --nalezy … --vysledok …`. Nález 239 sa ručne netestuje.
+
+Krok 38 (K90) bol po tejto dávke doplnený poznámkou, že pôvodný názov firmy sa už nemá nájsť nikde.
