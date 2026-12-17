@@ -11,16 +11,25 @@ function clean(value?: string | null): string {
 }
 
 /**
+ * Prvé `count` znaky textu po bodoch kódu Unicode, nie po jednotkách UTF-16: `charAt` a `slice` by emoji alebo
+ * iný znak mimo základnej roviny (napr. „😀“) rozdelili na polovicu a avatar by ukázal pokazený znak. Znaky
+ * zložené z viacerých bodov kódu (emoji s odtieňom pleti, spojené emoji, vlajky) ostávajú rozdelené.
+ */
+function firstChars(text: string, count: number): string {
+  return Array.from(text).slice(0, count).join('');
+}
+
+/**
  * Pravidlo písmen avatara bez fotky: meno a priezvisko dajú ich prvé písmená, samotné meno prvé dve písmená
  * prvého slova a samotné priezvisko jeho prvé písmeno. Bez mena aj priezviska vráti `null`.
  */
 function initialsFromNames(firstName: string, lastName: string): string | null {
-  if (firstName && lastName) return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  if (firstName && lastName) return `${firstChars(firstName, 1)}${firstChars(lastName, 1)}`.toUpperCase();
   if (firstName) {
     const base = firstName.split(/\s+/).filter(Boolean)[0] || firstName;
-    return base.slice(0, 2).toUpperCase();
+    return firstChars(base, 2).toUpperCase();
   }
-  if (lastName) return lastName.charAt(0).toUpperCase();
+  if (lastName) return firstChars(lastName, 1).toUpperCase();
   return null;
 }
 
@@ -39,5 +48,5 @@ export function getProfileInitials(user: ProfileInitialsSource): string {
     isCompany && companyName
       ? initialsFromNames(companyName, '')
       : initialsFromNames(clean(user.first_name), clean(user.last_name));
-  return fromNames ?? (user.email?.charAt(0).toUpperCase() || 'U');
+  return fromNames ?? (firstChars(user.email ?? '', 1).toUpperCase() || 'U');
 }

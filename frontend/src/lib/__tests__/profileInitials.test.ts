@@ -69,3 +69,21 @@ describe('getProfileInitials – firma', () => {
     expect(getProfileInitials({ user_type: 'company', first_name: '', last_name: '', email: 'firma@example.com' })).toBe('F');
   });
 });
+
+describe('getProfileInitials – znaky mimo základnej roviny Unicode (kontrola PR #375)', () => {
+  it.each([
+    ['názov firmy: písmeno a emoji', { user_type: 'company', company_name: 'A😀' }, 'A😀'],
+    ['názov firmy: emoji a písmeno', { user_type: 'company', company_name: '😀A' }, '😀A'],
+    ['názov firmy: z viacerých emoji sa vezmú prvé dve', { user_type: 'company', company_name: '😀😎🙂' }, '😀😎'],
+    ['názov firmy: vzácne čínske znaky mimo základnej roviny', { user_type: 'company', company_name: '𠀀𠀁𠀂' }, '𠀀𠀁'],
+    ['názov firmy: čínske znaky v základnej rovine', { user_type: 'company', company_name: '公司' }, '公司'],
+    ['osoba: meno aj priezvisko začínajú emoji', { user_type: 'individual', first_name: '😀Jana', last_name: '😎Doe' }, '😀😎'],
+    ['osoba: samotné priezvisko začína emoji', { user_type: 'individual', first_name: '', last_name: '😎Doe' }, '😎'],
+  ])('%s', (_popis, polia, ocakavane) => {
+    expect(getProfileInitials(polia)).toBe(ocakavane);
+  });
+
+  it('prvý znak e-mailu mimo základnej roviny sa nerozdelí', () => {
+    expect(getProfileInitials({ first_name: '', last_name: '', email: '😀@example.com' })).toBe('😀');
+  });
+});
