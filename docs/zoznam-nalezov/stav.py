@@ -76,6 +76,22 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('17. 12. 2026',
+      'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 7: piate a posledné automatické kolo kontroly PR '
+      '#375 na commite `6e23a7bd`. Kontroly spustil agent podľa R134: Codex komentárom `@codex review` (21:25 UTC), '
+      'CodeRabbit komentárom `@coderabbitai review` (21:58 UTC, po uplynutí hodinového limitu). Codex: bez nálezu (21:27 '
+      'UTC). CodeRabbit (22:06 UTC): 4 pripomienky Minor a 1 architektonické zistenie („trivial“), všetky oprávnené; kód '
+      'aplikácie sa nemenil. Krok 39 manuálu: účty A a B (pri bode Poradie aj C) musia byť verejné a bez blokovania voči účtu '
+      'D (Nástenka aj `/search` súkromný alebo zablokovaný účet nenájdu, takže by firma B vyzerala ako nenájdená aj pod novým '
+      'názvom); pri osobnom účte A sa porovnávajú výsledné iniciály (jednorazový výpočet skutočnou funkciou '
+      '`getProfileInitials`: „Martin“ aj „Milan Adam“ dajú „MA“, „Martin Novák“ aj „Milan Nový“ „MN“) a pôvodné meno sa '
+      'vracia až po kontrole iniciálov (chyba bola už v pôvodnom kroku 39 z `47185a93`). Commit `98ffe2bb`. `README.md` '
+      '(Jedna dávka, bod 4) stále tvrdil, že kontrolu spúšťa a rozhoduje o nej majiteľ; nahradil ho postup kôl podľa R134 '
+      'vrátane stropu 5 kôl a pravidla po zániku relácie (pred spustením zistiť z PR stav aktuálneho commitu, spustiť len '
+      'chýbajúcu kontrolu, pri nejasnom stave alebo po 5. kole nespustiť nič a napísať majiteľovi); `POSTUP.md` na ten istý '
+      'postup odkazuje. Text rozhodnutia R134 sa nemení. Commit `ddd41cda`. Šieste kolo sa nespustilo (strop R134): o ďalšej '
+      'kontrole rozhoduje majiteľ. CI na `6e23a7bd`: `checks` aj `backend-postgres` prešli (success), kontrola CodeRabbit '
+      '„skipped“. Dopad na E2E: žiadny.'),
+    ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 6: štvrté kolo kontroly PR #375 na commite '
       '`02e6b226`. Kontroly spustil majiteľ komentármi `@coderabbitai review` a `@codex review` (20:55 a 20:56 UTC). Codex: '
       'bez nálezu (20:57 UTC). CodeRabbit: 2 pripomienky Minor v kroku 39 manuálu (skóre 4/5, bezpečnostné riziko „Minimal“), '
