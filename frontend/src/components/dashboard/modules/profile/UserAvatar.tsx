@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { User } from '../../../../types';
 import VerifiedBadge from '@/components/shared/VerifiedBadge';
+import { getProfileDisplayName } from '@/lib/profileDisplayName';
+import { getProfileInitials } from '@/lib/profileInitials';
 import PhotoUpload from './PhotoUpload';
 
 interface UserAvatarProps {
@@ -21,20 +23,7 @@ const sizeClasses = {
 
 export default function UserAvatar({ user, size = 'large', onPhotoUpload, isUploading = false, onAvatarClick }: UserAvatarProps) {
   const [imageError, setImageError] = useState(false);
-  const getInitials = (firstName: string, lastName: string): string => {
-    const f = (firstName || '').trim();
-    const l = (lastName || '').trim();
-    if (f && l) return `${f.charAt(0)}${l.charAt(0)}`.toUpperCase();
-    if (f) {
-      const parts = f.split(/\s+/).filter(Boolean);
-      const base = parts[0] || f;
-      return base.slice(0, 2).toUpperCase();
-    }
-    if (l) return l.charAt(0).toUpperCase();
-    return (user.email?.charAt(0).toUpperCase() || 'U');
-  };
-
-  const initials = getInitials(user.first_name, user.last_name);
+  const initials = getProfileInitials(user);
   const sizeClass = sizeClasses[size];
   const verifiedBadgeSize = size === 'large' ? 'lg' : size === 'medium' ? 'md' : 'sm';
   
@@ -60,7 +49,7 @@ export default function UserAvatar({ user, size = 'large', onPhotoUpload, isUplo
       {hasAvatar ? (
         <img
           src={avatarUrl!}
-          alt={`${user.first_name} ${user.last_name}`}
+          alt={getProfileDisplayName(user)}
           className={`${sizeClass} rounded-full mx-auto object-cover border-4 border-purple-100 ${onAvatarClick ? 'cursor-pointer' : 'cursor-default'}`}
           onError={handleImageError}
           onClick={onAvatarClick}
