@@ -70,6 +70,15 @@ class HladanieFirmyZakladTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         return [item["id"] for item in response.data["users"]]
 
+    def _globalne_ids(self, q):
+        """ID používateľov z globálneho hľadania (stránka `/search`) pre prihláseného hľadajúceho."""
+        self.client.force_authenticate(user=self.hladajuci)
+        response = self.client.get(
+            reverse("accounts:search_global"), {"q": q, "include_offers": "false"}
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        return [item["id"] for item in response.data["users"]]
+
 
 class NastenkaHladaFirmuPodlaNazvuTests(HladanieFirmyZakladTests):
     """Dashboardové hľadanie (panel „Vyhľadávanie“ v bočnom menu): firma podľa `company_name`."""
@@ -194,3 +203,124 @@ class NastenkaRelevanciaFirmyTests(HladanieFirmyZakladTests):
         )
         v_mene = _vytvor_pouzivatela("vmene", first_name="Alfonz", last_name="Čierny")
         self.assertEqual(self._nastenka_ids("Alf"), [v_mene.id, v_meste.id])
+
+
+class GlobalneHladaFirmuPodlaNazvuTests(HladanieFirmyZakladTests):
+    """Globálne hľadanie (stránka `/search`): firma podľa `company_name`, starý názov ju už nenájde."""
+
+    def test_premenovana_firma_sa_najde_podla_noveho_nazvu_a_nie_podla_stareho(self):
+        """Pred opravou globálne hľadanie firmu našlo aj podľa starého názvu z `first_name` (nález 440)."""
+        self._premenuj_firmu("Novýnázov")
+        self.assertEqual(
+            self.firma.first_name, "Starýnázov", "rozhranie `first_name` firmy nemení"
+        )
+        self.assertIn(self.firma.id, self._globalne_ids("Novýnázov"))
+        self.assertNotIn(self.firma.id, self._globalne_ids("Starýnázov"))
+
+    def test_firma_sa_najde_bez_diakritiky_a_podla_casti_nazvu(self):
+        """Veľkosť písmen ani diakritika nehrajú rolu a stačí časť názvu."""
+        self._premenuj_firmu("Novýnázov")
+        self.assertIn(self.firma.id, self._globalne_ids("novynazov"))
+        self.assertIn(self.firma.id, self._globalne_ids("NOVÝ"))
+
+    def test_osoba_sa_hlada_podla_mena_a_priezviska_ako_doteraz(self):
+        """Osoba sa hľadá podľa mena a priezviska; jej prípadný zvyškový `company_name` sa nepoužije."""
+        osoba = _vytvor_pouzivatela(
+            "osobanovak",
+            first_name="Ján",
+            last_name="Novák",
+            company_name="Zvyšokfirmy",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertIn(osoba.id, self._globalne_ids("Jan"))
+        self.assertIn(osoba.id, self._globalne_ids("Novak"))
+        self.assertNotIn(osoba.id, self._globalne_ids("Zvyšokfirmy"))
+
+    def test_starsia_firma_bez_nazvu_sa_hlada_podla_mena_ako_doteraz(self):
+        """Staršia firma bez `company_name` sa hľadá podľa mena a priezviska, nezmizne z hľadania."""
+        stara = _vytvor_pouzivatela(
+            "starafirma",
+            first_name="Dávnaživnosť",
+            last_name="",
+            company_name="",
+            user_type=UserType.COMPANY,
+        )
+        self.assertIn(stara.id, self._globalne_ids("Davnazivnost"))
+
+    def test_slug_a_mesto_sa_hladaju_ako_doteraz(self):
+        """Zhoda podľa `slug` a podľa mesta ostáva, aj keď sa nezhoduje názov firmy."""
+        self._premenuj_firmu("Novýnázov")
+        User.objects.filter(pk=self.firma.pk).update(
+            slug="osobitny-slug", location="Žilina"
+        )
+        self.assertIn(self.firma.id, self._globalne_ids("osobitny"))
+        self.assertIn(self.firma.id, self._globalne_ids("Zilina"))
+
+    def test_nazov_firmy_ma_vyssiu_relevanciu_ako_meno_osoby(self):
+        """Zhoda v názve firmy (3) je pred menom osoby (2), aj keď záznam osoby je novší.
+
+        `slug` sa odvodzuje z mena a pri zhode má tiež váhu 3, preto sa obom nastaví slug bez zhody.
+        """
+        self._premenuj_firmu("Alfa Servis")
+        osoba = _vytvor_pouzivatela(
+            "alfonz",
+            first_name="Alfonz",
+            last_name="Čierny",
+            user_type=UserType.INDIVIDUAL,
+        )
+        User.objects.filter(pk=self.firma.pk).update(slug="firma-bez-zhody")
+        User.objects.filter(pk=osoba.pk).update(slug="osoba-bez-zhody")
+        self.assertEqual(self._globalne_ids("Alf"), [self.firma.id, osoba.id])
+
+    def test_zastaraly_first_name_firmy_nezvysuje_poradie(self):
+        """Firma nájdená len podľa mesta nemá lepšie poradie kvôli zastaranému `first_name`."""
+        firma = _vytvor_pouzivatela(
+            "firmamesto",
+            first_name="Alfazastarala",
+            last_name="",
+            company_name="Betaservis",
+            location="Alfaville",
+            user_type=UserType.COMPANY,
+        )
+        osoba = _vytvor_pouzivatela(
+            "osobamesto",
+            first_name="Karol",
+            last_name="Biely",
+            location="Alfaville",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertEqual(self._globalne_ids("Alfa"), [osoba.id, firma.id])
+
+
+class OboHladaniaMajuRovnakeMenaTests(HladanieFirmyZakladTests):
+    """Panel v Nástenke a globálne hľadanie vrátia pre rovnaké zadanie rovnakých používateľov."""
+
+    def test_rovnake_zadanie_vrati_rovnakych_pouzivatelov(self):
+        """Nový aj starý názov, meno, priezvisko, mesto a staršia firma: obe hľadania sa zhodujú."""
+        self._premenuj_firmu("Novýnázov")
+        _vytvor_pouzivatela(
+            "janovak",
+            first_name="Ján",
+            last_name="Novák",
+            location="Žilina",
+            user_type=UserType.INDIVIDUAL,
+        )
+        _vytvor_pouzivatela(
+            "starafirma",
+            first_name="Dávnaživnosť",
+            last_name="",
+            company_name="",
+            user_type=UserType.COMPANY,
+        )
+        for zadanie in (
+            "Novýnázov",
+            "Starýnázov",
+            "Novák",
+            "Žilina",
+            "Dávnaživnosť",
+            "Hladač",
+        ):
+            with self.subTest(zadanie=zadanie):
+                self.assertCountEqual(
+                    self._nastenka_ids(zadanie), self._globalne_ids(zadanie)
+                )
