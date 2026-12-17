@@ -138,9 +138,13 @@ NEW_ITEMS_ZAZNAMY = [
          kratko='Vyhľadávanie v Nástenke nehľadá firemné účty podľa názvu firmy',
          what='`user_term_q` (`backend/accounts/views/search_word_groups.py`, používa ho vyhľadávanie v Nástenke cez '
               '`build_user_search_query`) porovnáva len `first_name`, `last_name`, `location` a `district` – nikdy `company_name`. '
-              'Firemný účet, ktorý nebol nikdy premenovaný (teda bez súvisu s nálezom 440), sa tak v Nástenke nedá nájsť podľa názvu '
-              'firmy, len podľa mena, mesta alebo okresu. Globálne vyhľadávanie (`search_global.py`) `company_name` porovnáva aj '
-              'skóruje bežne – ide o rozdiel/paritu medzi oboma miestami vyhľadávania, nie o zastarané dáta po premenovaní.',
+              'Firma, ktorej aktuálny `company_name` sa nezhoduje s `first_name` (ten sa pri registrácii nastaví na vtedajší názov '
+              'firmy – formulár nemá pre firmu pole `first_name`, `name_normalization.py` ho odvodí z `company_name` – a potom ostáva '
+              'nezmenený, kým ho niektorá úprava výslovne nepošle), sa tak v Nástenke podľa názvu firmy nenájde. Nastáva to napríklad '
+              'hneď po zmene typu účtu z jednotlivca na firmu (`company_name` prevezme celé meno osoby, `first_name` ostane len jej '
+              'krstné meno – `carry_display_name_on_type_switch`) alebo po premenovaní firmy bez `first_name` v požiadavke (nález 440, '
+              'kde navyše zostáva nájditeľný aj pôvodný názov). Globálne vyhľadávanie (`search_global.py`) `company_name` porovnáva aj '
+              'skóruje bežne – ide o rozdiel/paritu medzi oboma miestami vyhľadávania.',
          note='Pôvodne (prvé kolo kontroly PR #374) si toto všimol CodeRabbit ako Major nález „Zosúlaďte kontrolu firmy s '
               'vyhľadávaním v Nástenke“ pri kroku 38; vtedy bol omylom spomenutý len slovne ako „nález 440“ v karte K90 a v '
               '`dymovy_test.md`, hoci nález 440 (zapísaný tou istou dávkou) opisuje iný, nezávislý problém (zastarané `first_name` po '
