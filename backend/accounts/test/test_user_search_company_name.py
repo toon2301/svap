@@ -177,6 +177,21 @@ class NastenkaRelevanciaFirmyTests(HladanieFirmyZakladTests):
         )
         self.assertEqual(self._nastenka_ids("Alfa"), [self.firma.id, mesto.id])
 
+    def test_nazov_firmy_s_diakritikou_ma_plnu_relevanciu_aj_bez_diakritiky(self):
+        """Firma „Žltý servis“ nájdená podľa „Zlty“ má relevanciu názvu (2), nie 0, takže je pred mestom (1).
+
+        Filter hľadá bez ohľadu na diakritiku, preto ju musí hodnotiť rovnako aj relevancia (kontrola PR #375).
+        """
+        self._premenuj_firmu("Žltý servis")
+        mesto = _vytvor_pouzivatela(
+            "mestozlty",
+            first_name="Karol",
+            last_name="Biely",
+            location="Zltyhrad",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertEqual(self._nastenka_ids("Zlty"), [self.firma.id, mesto.id])
+
     def test_zastaraly_first_name_firmy_nezvysuje_poradie(self):
         """Firma nájdená len podľa mesta nemá lepšie poradie kvôli zastaranému `first_name`."""
         firma = _vytvor_pouzivatela(
