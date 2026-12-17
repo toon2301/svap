@@ -147,8 +147,15 @@ NEW_ITEMS_ZAZNAMY = [
               'obrazovky konzistentné). Odporúčanie: A len ak majiteľ chce jedno pravidlo v celej aplikácii; inak C. Pri A alebo B '
               'ide asi o 23 súborov; nad 500 riadkov je z nich len `OfferReviewsMobile.tsx` (529 r.), takže spoločná funkcia by bola '
               'v novom súbore a pri tomto jednom súbore by bola potrebná výnimka z pravidla 500 riadkov (R93); `MobileTopBar.tsx` '
-              '(463 r.) a `ConversationMessageRow.tsx` (452 r.) sú blízko limitu. Súvisí: 442, 239, 272.',
-         dec=None, src='Mapovanie nálezu 442 (K91), 17. 12. 2026; agent, čítanie kódu (zoznam súborov hľadaním vo `frontend/src`).'),
+              '(463 r.) a `ConversationMessageRow.tsx` (452 r.) sú blízko limitu. Súvisí: 442, 239, 272. DOPLNENÉ pri kontrole PR #375 '
+              '(17. 12. 2026): pravidlá (2) až (6) berú písmená po jednotkách UTF-16 (`slice`, `charAt`, `[0]`), takže pri názve, '
+              'ktorý začína emoji alebo iným znakom mimo základnej roviny Unicode, ukážu len polovicu znaku (overené čítaním v '
+              '`shared/InitialsAvatar.tsx`, `RequestMobileCard.tsx`, `reviews/addReviewModalShared.ts`, `NotificationItem.tsx` a '
+              '`modules/search/utils.ts`; pri správach podľa zápisu vyššie). Profil to od K91 robí po bodoch kódu '
+              '(`profileInitials.ts`, oprava pripomienky CodeRabbitu). Dosah je nízky: pri osobách validátor emoji v mene nepustí, '
+              'pri firme sa názov s emoji uložiť dá. Pri možnosti A alebo B použiť rovnaký spôsob; pri C ostáva ako nízky dopad.',
+         dec=None, src='Mapovanie nálezu 442 (K91), 17. 12. 2026; agent, čítanie kódu (zoznam súborov hľadaním vo `frontend/src`); '
+                       'doplnené pri kontrole PR #375.'),
     dict(n=445, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
          kratko='Po zmazaní ProfileEditForm.tsx (239) ostali dve polia profilu bez importu, tri majú len test a jest.config.js má '
                 'výnimku na neexistujúci súbor',
@@ -242,4 +249,25 @@ NEW_ITEMS_ZAZNAMY = [
               'osoba ↔ firma a produkčných dát (záloha, suchý beh, spustenie majiteľom); C – nechať, kým čítacia oprava stačí. '
               'Odporúčanie: A spolu s 447; B až keď vznikne ďalší dôvod čítať `first_name` firmy. Súvisí: 440, 441, 442 (K91), 447.',
          dec=None, src='Mapovanie nálezov 440 a 442 (K91), 17. 12. 2026; agent, čítanie kódu a jednorazový backendový test (nezapísaný).'),
+    dict(n=449, bucket=A, imp=N, eff=ES, pkg='Vyhľadávanie a Sledovania',
+         kratko='Poradie osôb v Nástenke: zhoda v mene, meste a okrese sa pri hľadaní bez diakritiky nepočíta do relevancie, hoci ju '
+                'filter nájde (osoba „Žofia“ je pri „Zofia“ za účtom s mestom „Zofiaville“)',
+         what='Výpočet `relevance` v Nástenke (`backend/accounts/views/dashboard_views/search.py`) porovnáva meno osoby '
+              '(`first_name`, `last_name`) a mesto a okres (`location`, `district`) cez `__icontains`, ktoré je citlivé na '
+              'diakritiku. Filter toho istého hľadania (`user_term_q` v `search_word_groups.py`) je bez ohľadu na diakritiku: pre '
+              'meno používa `accent_insensitive_contains_q`, pre mesto a okres vzor `iregex`. Osoba, ktorá sa pri zápise bez '
+              'diakritiky nájde, preto dostane relevanciu 0 a predbehne ju účet, ktorý sa zhoduje len v meste alebo okrese '
+              '(relevancia 1). Jednorazový test nad skutočným koncovým bodom (SQLite): osoba „Žofia Biela“ a účet s mestom '
+              '„Zofiaville“; hľadanie „Zofia“ vráti najprv účet s mestom a potom osobu, hľadanie „Žofia“ vráti osobu. Na `main` bolo '
+              'správanie rovnaké: výpočet relevancie osôb sa v K91 nemenil, pribudla len podmienka typu účtu. Firma s názvom sa po '
+              'oprave kontroly PR #375 hodnotí už bez ohľadu na diakritiku (`accent_insensitive_contains_q("company_name", …)`), '
+              'osoby, mesto a okres nie. Nepreskúmané (neoverené): relevancia v globálnom hľadaní (`search_global.py`) používa vzor '
+              '`iregex` s vlastnou mapou diakritiky (nie `unaccent`), takže sa pri písmenách mimo tejto mapy môže líšiť od filtra.',
+         note='JASNÉ – ZMAPOVANÉ (K91, kontrola PR #375, 17. 12. 2026), kód sa nemení; zistené pri oprave pripomienky CodeRabbitu k '
+              'firme (R122: čo je mimo zadanej úlohy, len nahlásiť). Možnosti pri oprave (R93): A – pre `first_name`, `last_name`, '
+              '`location` a `district` použiť tie isté funkcie ako filter, takže relevancia a filter sa zhodujú; test s osobou '
+              '„Žofia“ a mestom „Zofiaville“ podľa vzoru z K91 (odporúčam; mení sa len poradie výsledkov v prospech správnych zhôd, '
+              'vzhľad sa nemení); B – nechať. Pri A treba overiť výkon na PostgreSQL (`unaccent` vo výraze `CASE` pre každý riadok '
+              'filtra) a zvážiť aj globálne hľadanie. Súvisí: 441 (firma), 435 (relevancia podľa aktuálneho mena).',
+         dec=None, src='Kontrola PR #375 (CodeRabbit, `search.py`), 17. 12. 2026; agent, čítanie kódu, `git show 2ad9880:…/search.py` a jednorazový test (nezapísaný).'),
 ]

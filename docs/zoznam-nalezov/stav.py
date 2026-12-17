@@ -76,6 +76,21 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('17. 12. 2026',
+      'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 2: oprava pripomienok kontroly PR #375 (CodeRabbit: '
+      '5 pripomienok „Minor“ na commite `47185a93`; Codex: bez nálezu). Všetkých päť bolo oprávnených a žiadna sa nebila s '
+      'logikou Svaply. (1) Relevancia firmy v Nástenke je bez ohľadu na diakritiku, firma „Žltý servis“ nájdená podľa „Zlty“ '
+      'dostane plnú relevanciu (`fdd82702`, existujúca funkcia `accent_insensitive_contains_q`); relevancia osôb, mesta a '
+      'okresu je rovnako citlivá na diakritiku už na `main`, zapísané ako nález 449 (PO, nízky dopad) a nemenené. (2) a (3) '
+      'Krok 39 manuálu: nový názov firmy nesmie obsahovať starý názov ani jeho slovo a v Správach sa najprv pripraví '
+      'viditeľná konverzácia, inak záporná aj kladná kontrola nič nedokáže (`d5bebaa5`). (4) Test popisu fotky vo '
+      'fotoprehliadači beží so skutočným jazykom vo všetkých šiestich jazykoch (`f427609a`; dve zámerné chyby v kóde starý '
+      'test nezachytil, nový ich zachytil). (5) Iniciály sa berú po bodoch kódu, emoji sa už nerozdelí (`92067331`); rovnaká '
+      'slabina ostatných rodín výpočtu iniciál je doplnená do poznámky nálezu 443 a nemenená. Overené: backend 3341 prešlo a '
+      '24 preskočených, Jest 871 súborov a 15 328 testov, `tsc`, ESLint a `ruff` bez chyby, zámerné zásahy do kódu zachytené, '
+      'Chromium proti skutočnému backendu (firma s emoji v názve, počítač aj mobil). Hlavička zoznamu sa nemení (opisuje '
+      '`main`). Neoverené: opakovaný beh CodeRabbitu a Codexu po oprave, skutočný iPhone, PostgreSQL lokálne (kryje CI). '
+      'Dopad na E2E: žiadny. Podrobnosti: karta `K91_zapis_K90.md`, časť 11.'),
+    ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`, po PR #374 K90), pokračovanie 1: implementácia po schválení '
       'majiteľa (R133). Nálezy 440 a 441 (firma sa po premenovaní hľadá podľa aktuálneho názvu `company_name` v Nástenke aj '
       'na `/search`, pôvodný názov sa už nenájde; spoločný predikát `user_name_term_q`, relevancia podľa typu účtu), 442 '
