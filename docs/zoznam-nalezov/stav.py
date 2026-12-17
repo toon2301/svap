@@ -76,6 +76,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('17. 12. 2026',
+      'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 4: druhé kolo kontroly PR #375 na commite `7ac79978` '
+      '(Codex: bez nálezu; CodeRabbit: 2 pripomienky Minor, obe v kroku 39 manuálu). Obe boli oprávnené a kód aplikácie sa '
+      'nemenil. (1) Príprava kroku 39 teraz vylučuje zhodu pôvodného aj nového názvu firmy B s jej vlastným mestom a okresom: '
+      'firma „Zor“ z mesta „Zorville“ sa po premenovaní na „Vex“ pri hľadaní „Zor“ nájde cez mesto v Nástenke aj na `/search` '
+      '(overené jednorazovým backendovým testom), a ak sa nový názov rovná mestu firmy, nájde sa aj bez premenovania; nový '
+      'názov má najviac 25 znakov. (2) Bod Poradie už neodporuje príprave: zákaz sa týka len firmy B a návod opisuje, ako '
+      'nastaviť Lokalitu iného účtu na nový názov a po teste ju vrátiť. Opakovaný beh CI na `7ac79978` prešiel celý (`checks` '
+      'aj `backend-postgres`), zlyhanie testu `Providers.reducedMotion` sa nezopakovalo; dôkazy v nálezu 31 sú doplnené. '
+      'Overené: manuál prejdený proti kódu (`user_term_q`, `LocationInput`, `validate_location`, preklady poľa Lokalita), '
+      'jednorazový backendový test 4 scenárov na SQLite (súbor zmazaný), `build.py --check` a testy zoznamu. Neoverené: '
+      'opakovaný beh CodeRabbitu a Codexu po tejto oprave, skutočný iPhone, PostgreSQL lokálne. Dopad na E2E: žiadny. '
+      'Podrobnosti: karta `K91_zapis_K90.md`, časť 11.'),
+    ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 3: CI na commite `5b6439a4` (oprava pripomienok PR '
       '#375). `backend-postgres` prešiel. `checks` zlyhal v kroku „Run frontend tests“ na jedinom teste z 15 328 '
       '(`Providers.reducedMotion.test.tsx`, riadok 129) a ďalšie kroky úlohy (build frontendu, Django system checks, backend '
