@@ -6,14 +6,15 @@ Rovnaký tvar ako `hotove_k59.py`: `dict(n=…, vetva='K64', pr='#345', zlucene=
 """
 
 DONE_SINCE_ZAZNAMY = [
-    dict(n=439, vetva='K90', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=439, vetva='K90', pr='#374', zlucene=True, rucny_test='caka',
          text='HOTOVÉ (K90; commit `68227d4`). V zozname „Blokovaní používatelia“ nahradený interný `username` slugom – backend '
               '(`BlockedUserListItemSerializer`) aj frontend (`BlockedUsersModule.tsx`, `userBlocksApi.ts`) teraz posielajú a '
               'zobrazujú `slug` namiesto `username`; `slug` sa pri zmene mena automaticky prepočíta (rovnaký princíp ako nález 435). '
               'Frontend fallback mena `|| user.username` odstránený (backend `display_name` je vždy neprázdny, keď má používateľ '
               'akékoľvek meno). Funkčnosť odblokovania sa nemenila. OVERENIE: `test_user_blocks_api.py` upravený na `slug`; Jest (4 '
               'sady, 37 testov), `tsc --noEmit`, ESLint bez chýb. Podrobnosti v karte K90. Čaká na ručný test (krok 38 manuálu, '
-              '`sablony/dymovy_test.md`).'),
+              '`sablony/dymovy_test.md`).'
+              ' ZLÚČENÉ (PR #374, 17. 12. 2026 o 8:02 UTC, merge `2ad9880`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
