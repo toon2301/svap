@@ -76,6 +76,15 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('17. 12. 2026',
+      'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 3: CI na commite `5b6439a4` (oprava pripomienok PR '
+      '#375). `backend-postgres` prešiel. `checks` zlyhal v kroku „Run frontend tests“ na jedinom teste z 15 328 '
+      '(`Providers.reducedMotion.test.tsx`, riadok 129) a ďalšie kroky úlohy (build frontendu, Django system checks, backend '
+      'testy so SQLite) sa preskočili. Test sa zmenených súborov netýka (`jest --findRelatedTests`: 79 súvisiacich testov, '
+      'tento medzi nimi nie je), prešiel na predchádzajúcom commite vetvy aj na `main` a lokálne som zlyhanie nezopakoval (6 '
+      'zo 6 samostatne, 10 z 10 pri zaťažení jadier, 4 zo 4 pri umelom zastavení slučky udalostí o 30, 50, 70 a 120 ms), takže '
+      'príčina nie je dokázaná. Test sa nemenil, nič sa nezvyšovalo ani nepreskakovalo. Dôkazy sú doplnené do nálezu 31 '
+      '(nestabilné Jest testy) a do karty K91, časť 11; nový nález sa nezakladal.'),
+    ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 2: oprava pripomienok kontroly PR #375 (CodeRabbit: '
       '5 pripomienok „Minor“ na commite `47185a93`; Codex: bez nálezu). Všetkých päť bolo oprávnených a žiadna sa nebila s '
       'logikou Svaply. (1) Relevancia firmy v Nástenke je bez ohľadu na diakritiku, firma „Žltý servis“ nájdená podľa „Zlty“ '
