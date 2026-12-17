@@ -51,10 +51,10 @@ describe('BlockedUsersModule', () => {
     mockedFetchBlockedUsers.mockResolvedValueOnce({
       nextCursor: null,
       results: [
-        { id: 2, username: 'visible', display_name: 'Visible User', avatar_url: null, is_available: true },
+        { id: 2, slug: 'visible', display_name: 'Visible User', avatar_url: null, is_available: true },
         {
           id: 3,
-          username: 'must-not-render',
+          slug: 'must-not-render',
           display_name: 'Sensitive Hidden Name',
           avatar_url: null,
           is_available: false,
@@ -89,7 +89,7 @@ describe('BlockedUsersModule', () => {
     mockedFetchBlockedUsers.mockResolvedValueOnce({
       nextCursor: null,
       results: [
-        { id: 4, username: 'blocked', display_name: 'Blocked User', avatar_url: null, is_available: true },
+        { id: 4, slug: 'blocked', display_name: 'Blocked User', avatar_url: null, is_available: true },
       ],
     });
     mockedUnblockUser.mockRejectedValueOnce(new Error('network'));
@@ -108,14 +108,14 @@ describe('BlockedUsersModule', () => {
       .mockResolvedValueOnce({
         nextCursor: 'next',
         results: [
-          { id: 5, username: 'first', display_name: 'First User', avatar_url: null, is_available: true },
+          { id: 5, slug: 'first', display_name: 'First User', avatar_url: null, is_available: true },
         ],
       })
       .mockResolvedValueOnce({
         nextCursor: null,
         results: [
-          { id: 5, username: 'first', display_name: 'First User', avatar_url: null, is_available: true },
-          { id: 6, username: 'second', display_name: 'Second User', avatar_url: null, is_available: true },
+          { id: 5, slug: 'first', display_name: 'First User', avatar_url: null, is_available: true },
+          { id: 6, slug: 'second', display_name: 'Second User', avatar_url: null, is_available: true },
         ],
       });
 
@@ -149,7 +149,7 @@ describe('BlockedUsersModule: prechodné stavy pri vstupe (nález 286)', () => {
     nextCursor: null,
     results: Array.from({ length: count }, (_, index) => ({
       id: 100 + index,
-      username: `user${index}`,
+      slug: `user${index}`,
       display_name: `Používateľ ${index + 1}`,
       avatar_url: null,
       is_available: true,
@@ -293,7 +293,7 @@ describe('BlockedUsersModule: chyba načítania sa oznámi čítačom obrazovky 
     nextCursor: null,
     results: Array.from({ length: count }, (_, index) => ({
       id: 200 + index,
-      username: `blocked${index}`,
+      slug: `blocked${index}`,
       display_name: `Blokovaný ${index + 1}`,
       avatar_url: null,
       is_available: true,

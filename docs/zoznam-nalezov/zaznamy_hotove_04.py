@@ -272,7 +272,7 @@ DONE_SINCE_ZAZNAMY = [
               'iPhone a Safari. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #372, 16. 12. 2026 o 12:56 UTC, merge `939909e`).'
               ' RUČNÝ TEST MAJITEĽA (16. 12. 2026): prešiel. Krok 37: bublinka zoznamu lajkujúcich na cudzom profile na mobile, skutočný iPhone. 5/5 povinných kontrol prešlo bez výhrad, žiadne nové nálezy.'),
-    dict(n=247, vetva='K89', pr=None, zlucene=False,
+    dict(n=247, vetva='K89', pr='#373', zlucene=True,
          text='HOTOVÉ (K89; commit `90fef07`; rozsah PO-B schválený rozhodnutím R131). `useSearchApi.tsx`: zdieľaný '
               '`searchAbortControllerRef` sa teraz ruší (`.abort()` a nastavenie na `null`) priamo v existujúcom `useLayoutEffect`e '
               'pri zmene kontextu (nová otázka, filter, účet), nie až keď o chvíľu napokon odošle 400 ms debounced `handleSearch` v '
@@ -283,8 +283,9 @@ DONE_SINCE_ZAZNAMY = [
               'frontend (873 súborov, 15 304 testov; na čistom main `939909e` 872 súborov a 15 299 testov), `tsc --noEmit`, `eslint` '
               'na zmenených súboroch a tri kontroly prekladov (`check:missing-translations`, `check:used-translation-keys`, '
               '`check:translation-quality`) a produkčný build prešli bez chýb; zmena nemá žiadny nový ani upravený text rozhrania. '
-              'Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte K89. Dopad na E2E: žiadny.'),
-    dict(n=248, vetva='K89', pr=None, zlucene=False,
+              'Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte K89. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #373, 16. 12. 2026 o 17:11 UTC, merge `5c21e81`).'),
+    dict(n=248, vetva='K89', pr='#373', zlucene=True,
          text='HOTOVÉ (K89; commit `90fef07`, spolu s nálezom 247; rozsah PO-B schválený rozhodnutím R131). '
               '`useSearchRequestGuard.ts`: pribudla `isOwner(request)` (98 riadkov, bolo 90) – na rozdiel od `isCurrent` neberie do '
               'úvahy signál zrušenia, takže zostáva `true` aj vtedy, keď požiadavku zrušilo niečo mimo tohto strážcu (klik na položku '
@@ -298,8 +299,9 @@ DONE_SINCE_ZAZNAMY = [
               'čistom main `939909e` 872 súborov a 15 299 testov), `tsc --noEmit`, `eslint` na zmenených súboroch a tri kontroly '
               'prekladov (`check:missing-translations`, `check:used-translation-keys`, `check:translation-quality`) a produkčný build '
               'prešli bez chýb; zmena nemá žiadny nový ani upravený text rozhrania. Ručný test sa podľa R131 nevyžaduje; pole '
-              'rucny_test sa vynecháva. Podrobnosti sú v karte K89. Dopad na E2E: žiadny.'),
-    dict(n=250, vetva='K89', pr=None, zlucene=False,
+              'rucny_test sa vynecháva. Podrobnosti sú v karte K89. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #373, 16. 12. 2026 o 17:11 UTC, merge `5c21e81`).'),
+    dict(n=250, vetva='K89', pr='#373', zlucene=True,
          text='HOTOVÉ (K89; commit `66247f5`; rozsah PO-B schválený rozhodnutím R131). `useDashboardNavigation.tsx` (514 riadkov, nad '
               'limitom 500, nezmenený – oprava chýbajúceho testu, nie kódu, preto výnimka R49 netreba) už správne volá '
               '`setViewedUserSummary(null)` v `handleViewUserSkillFromSearch` (profil otvorený z konkrétnej ponuky vo vyhľadávaní '
@@ -316,8 +318,9 @@ DONE_SINCE_ZAZNAMY = [
               '`tsc --noEmit`, `eslint` na novom súbore a tri kontroly prekladov (`check:missing-translations`, '
               '`check:used-translation-keys`, `check:translation-quality`) a produkčný build prešli bez chýb; zmena nemá žiadny nový '
               'ani upravený text rozhrania. Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte '
-              'K89. Dopad na E2E: žiadny.'),
-    dict(n=256, vetva='K89', pr=None, zlucene=False,
+              'K89. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #373, 16. 12. 2026 o 17:11 UTC, merge `5c21e81`).'),
+    dict(n=256, vetva='K89', pr='#373', zlucene=True,
          text='HOTOVÉ (K89; commit `b0da9af`; rozsah PO-B schválený rozhodnutím R131). `feed/FeedLikersDialog.tsx`: `goToProfile` bez '
               '`onOpenProfile` (predvolené správanie Nástenky – `onOpenProfile` je vyplnené len na stránke `/search` cez '
               '`useLikersProfileOpener`) teraz namiesto priameho `window.dispatchEvent(new CustomEvent(\'goToUserProfile\', ...))` volá '
@@ -338,7 +341,17 @@ DONE_SINCE_ZAZNAMY = [
               '299 testov), `tsc --noEmit`, `eslint` na zmenených súboroch a tri kontroly prekladov (`check:missing-translations`, '
               '`check:used-translation-keys`, `check:translation-quality`) a produkčný build prešli bez chýb; zmena nemá žiadny nový '
               'ani upravený text rozhrania. Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte '
-              'K89. Dopad na E2E: žiadny.'),
+              'K89. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #373, 16. 12. 2026 o 17:11 UTC, merge `5c21e81`).'),
+    dict(n=435, vetva='K90', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K90; commit `94649c3`; rozsah schválený majiteľom 16. 12. 2026). Odstránený interný `username` z kritérií '
+              'zhody a relevancie na všetkých troch miestach vyhľadávania (`search_global.py`, `search_word_groups.py`, '
+              '`dashboard_views/search.py`) – zhoda a relevancia teraz vychádzajú len z aktuálnych verejných údajov (first_name, '
+              'last_name, company_name, slug, location, district). Databázový stĺpec `username` sa nemenil. OVERENIE: 3 testové '
+              'fixtúry, ktoré meno nastavovali len cez `username`, opravené na `first_name` (rovnako ako bežná registrácia); celá '
+              'backend sada (3312 testov, 24 skip, Python 3.11 ako CI) aj 262 testov vyhľadávania/blokovaných prešli bez chyby. '
+              'Frontend (Jest, tsc, ESLint) sa nemenil. Podrobnosti v karte K90. Čaká na ručný test (krok 38 manuálu, '
+              '`sablony/dymovy_test.md`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -11,7 +11,7 @@ export type UserBlockMutationResponse = {
 
 export type BlockedUser = {
   id: number;
-  username: string | null;
+  slug: string | null;
   display_name: string | null;
   avatar_url: string | null;
   is_available: boolean;

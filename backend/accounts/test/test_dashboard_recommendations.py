@@ -139,8 +139,9 @@ class DashboardRecommendationsTestCase(TestCase):
             is_public=True,
         )
 
-        self.viewer.username = "shared-viewer"
-        self.viewer.save(update_fields=["username"])
+        # Zhoda cez first_name, nie username (nález 435: username sa do vyhľadávania nezapočítava).
+        self.viewer.first_name = "Shared"
+        self.viewer.save(update_fields=["first_name"])
 
         url = reverse("accounts:dashboard_search")
         response = self.client.get(url, {"q": "shared"})
