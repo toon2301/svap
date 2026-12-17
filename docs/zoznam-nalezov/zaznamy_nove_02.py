@@ -256,4 +256,97 @@ NEW_ITEMS_ZAZNAMY = [
               '`frontend/e2e` som nenašiel hľadanie v správach podľa `username`; špecifikácia `search-panel-matching.spec.ts` používa '
               '`username` vlastného účtu len pri vyhľadávaní v paneli Nástenky (patrí Codexu, už nahlásené v karte K90).',
          dec=None, src='Mapovanie K91, 17. 12. 2026; agent, čítanie kódu (hľadanie `username` v produkčnom backende).'),
+    dict(n=445, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='Po zmazaní ProfileEditForm.tsx (239) ostali dve polia profilu bez importu, tri majú len test a jest.config.js má '
+                'výnimku na neexistujúci súbor',
+         what='Po zmazaní nepoužívaného `ProfileEditForm.tsx` (nález 239, K91) ostali v '
+              '`frontend/src/components/dashboard/modules/profile-edit/fields/` súbory, ktoré už nemá kto použiť. `BioInput.tsx` a '
+              '`ProfessionInput.tsx` nemajú v `frontend/src` ani v `frontend/e2e` žiadneho importéra, ani produkčného, ani testového. '
+              '`FullNameInput.tsx`, `LocationInput.tsx` a `WebsiteInput.tsx` importuje už len test '
+              '`profile-edit/profileEdit.translations.test.tsx`. Živý formulár úpravy profilu na počítači používa iné súbory '
+              '(`profile-edit/desktop/fields/*Field.tsx`). V `frontend/jest.config.js` navyše ostala výnimka z pokrytia na '
+              'neexistujúci súbor `src/components/dashboard/modules/profile/ProfileAvatar.tsx` (z 35 výnimiek bez zástupných znakov '
+              'je to jediná, ktorá neukazuje na existujúci súbor) a výnimky pre `FullNameInput.tsx` a `BioInput.tsx`.',
+         note='JASNÉ – ZMAPOVANÉ (K91, 17. 12. 2026), kód sa nemenil. Nepoužívanosť je overená hľadaním celého slova názvu súboru v '
+              '`frontend/src` a `frontend/e2e` po zmazaní komponentov z nálezu 239; dynamické importy ani názvy poskladané z reťazcov '
+              'takéto hľadanie nezachytí, preto sa pri mazaní hľadanie zopakuje a spustí sa `tsc` a celý Jest. Test '
+              '`profileEdit.translations.test.tsx` (225 r.) testuje aj živé komponenty (`HeaderCard`, `BusinessFieldsSection`, '
+              '`FullNameField`, modálne okná), preto by sa z neho odstránili len tri testy, ktoré používajú `FullNameInput`, '
+              '`LocationInput` a `WebsiteInput` (pole mena na mobile, pole lokality, pole webu), a ich importy. Z `jest.config.js` '
+              'treba odstrániť výnimky pre `FullNameInput.tsx` a `BioInput.tsx` a neplatnú výnimku pre '
+              '`modules/profile/ProfileAvatar.tsx`. Po zmazaní môžu osirieť aj preklady, ktoré tieto polia používali; kontrola '
+              'prekladov hlási len chýbajúce kľúče, nie nepoužité, takže to treba overiť samostatne (`check:used-translation-keys`). '
+              'Mazanie len s výslovným súhlasom majiteľa, rovnaký postup ako pri 239, 420 a 422. Dopad na E2E: žiadny (názvy týchto '
+              'súborov sa v `frontend/e2e` nevyskytujú). Súvisí: 239 (príčina), 426 (ďalšie nepoužívané súbory portfólia).',
+         dec=None, src='Mapovanie po oprave nálezu 239 (K91), 17. 12. 2026; agent, hľadanie importov celého slova v `frontend/src` a `frontend/e2e`.'),
+    dict(n=446, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='V koreni repozitára sú sledované zatúlané súbory, ktoré nič nenačíta: `components/` (6 súborov), `app/globals.css`, '
+                'prázdne `cd`, `git`, `main` a ďalšie',
+         what='V koreni repozitára sú sledované súbory, ktoré s aplikáciou nesúvisia a nič ich nenačíta. (1) Adresár `components/` so '
+              '6 súbormi: `dashboard/DashboardLayout.tsx` (100 r.), `dashboard/modules/ProfileEditFormDesktop.tsx` (41 r.), '
+              '`dashboard/modules/ProfileEditFormDesktopLayout.tsx` (374 r.), '
+              '`dashboard/modules/profile/ProfileAvatarActionsModal.tsx` (95 r.), `dashboard/modules/profile/ProfileDesktopView.tsx` '
+              '(383 r.) a `dashboard/modules/useProfileEditFormDesktopLegacy.ts` (467 r.), a súbor `app/globals.css` (481 r.). '
+              'Poslednú zmenu týchto ciest priniesol zlučovací commit PR #308 (21. 11. 2026). Štyri zo šiestich súborov sa líšia od '
+              'súboru na rovnakej ceste vo `frontend/src/components/`, dva tam protipól nemajú. (2) Prázdne súbory `cd`, `git` a '
+              '`main` (0 B) a súbor `out)` (52 B), ktoré vyzerajú ako stopa po omyle v príkazovom riadku. (3) Ďalšie súbory v koreni, '
+              'ktorých použitie som neskúmal: `package-lock.json` (83 B; v koreni nie je `package.json`), `frontend-build.zip` (653 '
+              'KB), dva archívy WinRAR, video `.mp4` (6,7 MB), `test-autosave.html`, `linecount.py` a `linecount_results.txt`, '
+              '`subcategories_list.txt`, `DEPLOY_TRIGGER.txt`, `Dockerfile.backup` a staršie správy `.md` (napr. `CLEANUP_REPORT*.md` '
+              'a `*429*.md`).',
+         note='JASNÉ – ZMAPOVANÉ (K91, 17. 12. 2026), kód sa nemenil. Nepoužívanie je overené: v koreni nie je `package.json`, '
+              '`tsconfig.json` ani konfigurácia Next.js, takže `components/` a `app/` sa nedajú zostaviť; v `Dockerfile*`, '
+              '`docker-compose*`, `Makefile`, `Procfile` a súboroch `.yml`, `.yaml`, `.toml` a `.json` mimo `frontend/` sa na ne '
+              'nikto neodvoláva (hľadanie v K91). Mýli pri hľadaní: pri overovaní nepoužívania v nálezoch 239 a 445 vrátilo hľadanie '
+              'od koreňa aj cesty `./components/…`, ktoré treba odlíšiť od `frontend/src/components/…`. Oprava je len mazanie '
+              'sledovaných súborov (`git rm`), aplikácia a testy sa nemenia. Rozhodnutie podľa R93 pri oprave: A – zmazať len '
+              '`components/`, `app/globals.css` a prázdne súbory `cd`, `git`, `main` a `out)` (odporúčam); B – prejsť aj zvyšok '
+              'koreňa po jednom súbore (niektoré správy, archívy a `Dockerfile.backup` môžu byť zámerná záloha alebo dokumentácia); C '
+              '– nechať. Mazanie len s výslovným súhlasom majiteľa. Súvisí: 239 a 445 (nepoužívaný kód okolo úpravy profilu).',
+         dec=None, src='Mapovanie po oprave nálezu 239 (K91), 17. 12. 2026; agent, `git ls-files` v koreni repozitára a hľadanie odkazov v konfigurácii.'),
+    dict(n=447, bucket=A, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania',
+         kratko='Vyhľadávanie v správach (výber členov skupiny, zoznam konverzácií) nájde premenovanú firmu aj pod starým názvom a '
+                'osobu aj podľa pozostatku company_name',
+         what='Vyhľadávanie v správach nepozná typ účtu: pri každom používateľovi porovnáva `first_name`, `last_name` aj '
+              '`company_name`. Platí to pre výber členov skupiny (`backend/messaging/api/group_candidates.py`, '
+              '`_candidate_queryset_for_search`) aj pre hľadanie v zozname konverzácií '
+              '(`backend/messaging/api/conversation_search.py`, `apply_conversation_list_search`; hodnoty dopĺňa '
+              '`view_helpers_conversations.py`). Po oprave 440 a 441 (K91), po ktorej Nástenka a stránka `/search` hľadajú firmu '
+              'podľa aktuálneho názvu, to znamená: (1) premenovaná firma sa v správach nájde aj pod starým názvom, lebo `first_name` '
+              'ostáva starý (príčina je v nálezoch 440 a 448); (2) osoba, ktorej účet bol predtým firemný, môže mať v `company_name` '
+              'pozostatok a v správach sa nájde aj podľa neho.',
+         note='JASNÉ – ZMAPOVANÉ (K91, 17. 12. 2026), kód sa nemenil; zistené čítaním kódu oboch funkcií, správy som v prehliadači '
+              'neskúšal. V rozpore s princípom R132 (vyhľadávanie pracuje s aktuálnymi verejnými údajmi, nie s historickými menami), '
+              'preto v karte K91 nebol zaradený do dávky (R133 schválila len čítaciu opravu Nástenky a `/search`). Možnosti pri '
+              'oprave (R93): A – použiť pri výbere členov skupiny rovnaký predikát ako Nástenka (`user_name_term_q` zo '
+              '`search_word_groups.py`) a do anotácií zoznamu konverzácií doplniť typ druhého účastníka (`other_user_user_type`) s '
+              'rovnakým pravidlom (odporúčam; čítacia oprava bez zásahu do údajov, backendové testy podľa vzoru K91); B – riešiť až '
+              'zápisom (nález 448: po zosúladení `first_name` s `company_name` by firma pod starým názvom zmizla aj v správach, ale '
+              'len pre účty, ktoré sa po oprave upravia, alebo po jednorazovom príkaze na dátach); C – nechať. Rozhranie správ sa '
+              'nemení. Súvisí: 440, 441, 444 (správy, K91), 448 (príčina).',
+         dec=None, src='Mapovanie nálezov 440 a 444 (K91), 17. 12. 2026; agent, čítanie `group_candidates.py`, `conversation_search.py` a `view_helpers_conversations.py`.'),
+    dict(n=448, bucket=A, imp=N, eff=EM, pkg='Profil a identita',
+         kratko='Pri premenovaní firmy ostáva v databáze starý `first_name`: e-mail o obnove hesla osloví firmu starým názvom a príkaz '
+                '`normalize_profile_names` ho len hlási',
+         what='Zápisová strana nálezu 440 sa v K91 neriešila (R133: variant A, oprava čítania, bez zásahu do údajov). Pri úprave '
+              'firmy `normalize_profile_name_fields` (`backend/accounts/name_normalization.py`) ponechá existujúci `first_name` '
+              '(`first or canonical_company_name`) a frontend (`buildPatchPayload` v '
+              '`frontend/src/components/dashboard/modules/profile/profilePatch.ts`) pri firme `first_name` ani `last_name` neposiela, '
+              'takže po premenovaní firmy ostane v `first_name` starý názov, kým ho niekto výslovne nezmení. Čítacia oprava K91 '
+              'zabezpečila, že vyhľadávanie, iniciály avatara a popis fotky berú meno podľa typu účtu. Zostávajú miesta, ktoré '
+              '`first_name` firmy čítajú priamo: (1) e-mail o obnove hesla oslovuje firmu `user.first_name or "používateľ"` '
+              '(`backend/accounts/services/password_reset_email.py`, r. 117), teda starým názvom; (2) vyhľadávanie v správach (nález '
+              '447); (3) príkaz `normalize_profile_names` takú firmu len hlási ako konflikt `first_name` ≠ `company_name` a '
+              'neopravuje ju (`backend/accounts/management/commands/normalize_profile_names.py`).',
+         note='JASNÉ – ZMAPOVANÉ (K91, 17. 12. 2026), kód sa nemenil. Príčina nálezov 440, 441 a 442 sa v K91 odstránila len na '
+              'strane čítania (R133, variant A); tento nález eviduje zápisovú stranu, ktorú majiteľ nezaradil. Overené jednorazovým '
+              'backendovým testom nad skutočnou cestou úpravy profilu (nezapísaný do repozitára): po premenovaní firmy „Stary“ na '
+              '„Novy“ vráti API `first_name` „Stary“ a `company_name` „Novy“. Pri zmene typu účtu z osoby na firmu sa krstné meno '
+              'zámerne ponechá (`carry_display_name_on_type_switch`, chránené testami s návratom späť), takže aj tam `first_name` '
+              'nezodpovedá `company_name`. Možnosti pri oprave (R93): A – opraviť len e-mail o obnove hesla (oslovenie podľa typu '
+              'účtu cez `get_canonical_display_name`); je to zmena obsahu e-mailu, preto ju treba schváliť; B – oprava zápisu: pri '
+              'úprave firmy zosúladiť `first_name` s `company_name` a jednorazový príkaz na existujúce riadky; dotýka sa prepínania '
+              'osoba ↔ firma a produkčných dát (záloha, suchý beh, spustenie majiteľom); C – nechať, kým čítacia oprava stačí. '
+              'Odporúčanie: A spolu s 447; B až keď vznikne ďalší dôvod čítať `first_name` firmy. Súvisí: 440, 441, 442 (K91), 447.',
+         dec=None, src='Mapovanie nálezov 440 a 442 (K91), 17. 12. 2026; agent, čítanie kódu a jednorazový backendový test (nezapísaný).'),
 ]
