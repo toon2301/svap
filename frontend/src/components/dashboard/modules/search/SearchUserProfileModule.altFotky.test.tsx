@@ -1,27 +1,35 @@
 /**
  * Popis fotky vo fotoprehliadači cudzieho profilu (`alt` v `OfferImageGalleryLightbox`) je zobrazované
  * meno profilu, rovnaké ako nadpis profilu: u firmy `company_name`, u osoby meno a priezvisko (nález 442).
- * Zastarané `first_name` firmy po premenovaní sa tu nesmie objaviť.
+ * Zastarané `first_name` firmy po premenovaní sa tu nesmie objaviť. Ak nie je žiadne meno, popis je text
+ * `skills.photos` v jazyku rozhrania.
+ *
+ * Test beží so skutočným `LanguageProvider` a skutočnými súbormi s textami (globálny mock jazyka je vypnutý),
+ * jazyk sa nastavuje uloženým `appLocale` ako v aplikácii. Vlastný `t`, ktorý vždy vráti záložný text, by
+ * nezachytil zlý kľúč ani nepreložený text (kontrola PR #375).
  */
 
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 
+import cs from '../../../../../messages/cs.json';
+import de from '../../../../../messages/de.json';
+import en from '../../../../../messages/en.json';
+import hu from '../../../../../messages/hu.json';
+import pl from '../../../../../messages/pl.json';
+import sk from '../../../../../messages/sk.json';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SearchUserProfileModule } from './SearchUserProfileModule';
 import { api } from '@/lib/api';
+import { GEO_DETECTION_CACHE_KEY } from '@/shared/offerCountryPreference';
 import { resetProfileFreshEntry } from '../profile/profileFreshEntry';
 import { invalidateUserProfileCache } from '../profile/profileUserCache';
+
+jest.unmock('@/contexts/LanguageContext');
 
 jest.mock('react-hot-toast', () => ({
   __esModule: true,
   default: { error: jest.fn(), success: jest.fn() },
-}));
-
-jest.mock('@/contexts/LanguageContext', () => ({
-  __esModule: true,
-  useLanguage: () => ({
-    t: (_key: string, fallback?: string) => fallback ?? _key,
-  }),
 }));
 
 jest.mock('next/navigation', () => ({
@@ -73,18 +81,42 @@ const profil = (extra: ProfileData): ProfileData => ({
   ...extra,
 });
 
-async function popisFotky(data: ProfileData): Promise<string | null> {
+type Jazyk = 'sk' | 'cs' | 'pl' | 'en' | 'de' | 'hu';
+
+const KATALOGY: Record<Jazyk, { skills: { photos: string } }> = { sk, cs, pl, en, de, hu };
+const JAZYKY = Object.keys(KATALOGY) as Jazyk[];
+
+/** Vykreslí cudzí profil pod skutočným `LanguageProvider` v zadanom jazyku a vráti popis fotky vo fotoprehliadači. */
+async function popisFotky(data: ProfileData, jazyk: Jazyk = 'sk'): Promise<string | null> {
+  localStorage.setItem('appLocale', jazyk);
   (api.get as jest.Mock).mockResolvedValue({ data });
-  render(<SearchUserProfileModule userId={42} currentUserId={7} />);
+  render(
+    <LanguageProvider>
+      <SearchUserProfileModule userId={42} currentUserId={7} />
+    </LanguageProvider>,
+  );
   await waitFor(() => expect(screen.getByTestId('lightbox')).toBeInTheDocument());
   return screen.getByTestId('lightbox').getAttribute('data-alt');
 }
 
+const originalFetch = global.fetch;
+
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.clear();
+  global.fetch = jest.fn();
+  // Čerstvý výsledok zisťovania krajiny v úložisku (bez volania externej služby).
+  localStorage.setItem(
+    GEO_DETECTION_CACHE_KEY,
+    JSON.stringify({ country: null, detectedAt: Date.now(), status: 'failed' }),
+  );
   window.history.replaceState(null, '', '/dashboard/users/42');
   resetProfileFreshEntry();
   invalidateUserProfileCache(42);
+});
+
+afterEach(() => {
+  global.fetch = originalFetch;
 });
 
 describe('SearchUserProfileModule – popis fotky podľa zobrazovaného mena', () => {
@@ -120,9 +152,13 @@ describe('SearchUserProfileModule – popis fotky podľa zobrazovaného mena', (
     expect(alt).toBe('firma_user');
   });
 
-  it('bez mena aj používateľského mena sa použije záložný text Fotky', async () => {
-    const alt = await popisFotky(profil({ username: '' }));
+  it.each(JAZYKY)(
+    'bez mena aj používateľského mena je popis text „Fotky“ v jazyku rozhrania (%s)',
+    async (jazyk) => {
+      const alt = await popisFotky(profil({ username: '' }), jazyk);
 
-    expect(alt).toBe('Fotky');
-  });
+      expect(document.documentElement.lang).toBe(jazyk);
+      expect(alt).toBe(KATALOGY[jazyk].skills.photos);
+    },
+  );
 });
