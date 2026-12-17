@@ -146,8 +146,8 @@ ORIG_OPEN = {
          'takže závisí od rýchlosti behu. PRÍČINU SOM NEDOKÁZAL: lokálne prešiel 6 zo 6 pri samostatnom behu, 10 z 10 pri '
          'zaťažení všetkých jadier a 4 zo 4 pri umelom zastavení slučky udalostí o 30, 50, 70 a 120 ms vnútri čakania, a od '
          'zmenených súborov K91 nezávisí (`jest --findRelatedTests` ho medzi 79 súvisiacimi testami nemá). Test sa nemenil, '
-         'nič sa nezvyšovalo ani nepreskakovalo. Opakovaný beh CI na ďalšom commite vetvy (`7ac79978`, len zápisy v '
-         'zozname) prešiel celý a zlyhanie sa nezopakovalo (jeden beh nie je dôkaz príčiny). Pri rozhodovaní o tomto nálezu treba zvážiť aj tento test (čaká pevný čas '
+         'nič sa nezvyšovalo ani nepreskakovalo. Opakovaný beh CI na ďalších dvoch commitoch vetvy (`7ac79978` a `751701e2`, len zápisy v '
+         'zozname a znenie manuálu) prešiel celý a zlyhanie sa nezopakovalo (dva behy nie sú dôkaz príčiny). Pri rozhodovaní o tomto nálezu treba zvážiť aj tento test (čaká pevný čas '
          'namiesto podmienky).', None),
     32: (A, N, ES, 'Nástroje a testy',
          'Cudzie súbory v repozitári. Rozšírené 26. 10. 2026: v koreni sú navyše commitnuté `cd`, `git`, `main`, '

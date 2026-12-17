@@ -76,6 +76,22 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('17. 12. 2026',
+      'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 5: tretie kolo kontroly PR #375 na commite '
+      '`751701e2`. Kontroly spustil agent na pokyn majiteľa komentármi `@codex review` a `@coderabbitai review`; CodeRabbit '
+      'najprv nahlásil vyčerpaný bezplatný limit kontrol a spustil sa až po jeho obnovení. Codex: bez nálezu. CodeRabbit: 1 '
+      'pripomienka Minor v kroku 39 manuálu (skóre 4/5), oprávnená; kód aplikácie sa nemenil. Príprava kroku 39 teraz '
+      'vyžaduje, aby pole Lokalita ani okres firmy B neobsahovali žiadne slovo pôvodného názvu (ani ako časť dlhšieho slova) '
+      'a aby ich neobsahoval ani nový názov: na stránke `/search` totiž stačí na nález jediné slovo (podmienky slov sa '
+      'spájajú cez „alebo“), v Nástenke musia sedieť všetky slová, ale môže ich pokryť mesto a okres spolu. Overené '
+      'jednorazovým backendovým testom: firma „Alfa Beta“ z mesta „Alfaville“ premenovaná na „Zirvox“ sa pri hľadaní „Alfa '
+      'Beta“ nájde na `/search`, v Nástenke nie; s okresom „Betaville“ ju nájde aj Nástenka. Môj predpoklad, že `/search` '
+      'spája slová cez „a“ ako Nástenka, bol nesprávny a test ho vyvrátil. CI na `751701e2` prešla (`checks`, '
+      '`backend-postgres`); do nálezu 31 som doplnil, že aj druhý opakovaný beh prešiel. Overené: manuál prejdený proti kódu '
+      '(`search_global.py`, `search_word_groups.py`, tvorba `slug`), jednorazový backendový test 4 scenárov na SQLite (súbor '
+      'zmazaný), `build.py --check` a testy zoznamu (výsledok v karte). Neoverené: nový beh CodeRabbitu a Codexu po tejto '
+      'oprave, krok 39 ručne a na iPhone, PostgreSQL lokálne. Dopad na E2E: žiadny. Podrobnosti: karta `K91_zapis_K90.md`, '
+      'časť 11.'),
+    ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 4: druhé kolo kontroly PR #375 na commite `7ac79978` '
       '(Codex: bez nálezu; CodeRabbit: 2 pripomienky Minor, obe v kroku 39 manuálu). Obe boli oprávnené a kód aplikácie sa '
       'nemenil. (1) Príprava kroku 39 teraz vylučuje zhodu pôvodného aj nového názvu firmy B s jej vlastným mestom a okresom: '
