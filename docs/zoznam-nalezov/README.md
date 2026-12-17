@@ -130,8 +130,22 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
    „Ďalšia kontrola: netreba / odporúčam / treba“ a dôvod (R81, 25. 11. 2026). **Netreba:** len Minor alebo nit v dokumentácii,
    komentároch alebo texte, bez zmeny správania, CI zelené. **Odporúčam:** oprava v logike kódu alebo testu, stupeň Major alebo oprava
    vo viacerých súboroch (jedna ďalšia kontrola, zlúčiť až po nej). **Treba:** bezpečnosť, dáta, backend a migrácie, zmena rozhrania
-   alebo správania, stupeň Critical. Kontrolu spúšťa majiteľ komentárom (`@coderabbitai full review`); odporúčanie je rada,
-   rozhoduje majiteľ.
+   alebo správania, stupeň Critical. Pred R134 spúšťal kontrolu majiteľ
+   komentárom (`@coderabbitai full review`) a odporúčanie bolo radou, rozhodoval majiteľ.
+   **Postup kôl od R134 (17. 12. 2026):** po nahratí vetvy a otvorení PR majiteľom agent nečaká na pokyn, ale sám spustí kontroly komentármi
+   `@coderabbitai review` a `@codex review` (na GitHube sa zobrazia pod menom majiteľa s pätičkou Claude Code, iné komentáre agent nepíše).
+   Každý nález overí proti kódu a pravidlám, oprávnený (aj Minor) opraví, nahrá na tú istú vetvu a po každom pushi kolo zopakuje, kým Codex
+   aj CodeRabbit nemajú na poslednom commite nález a CI nie je zelená; potom napíše majiteľovi, že môže zlúčiť a testovať. Riadok „Ďalšia
+   kontrola“ sa uvádza v správe po poslednom kole a pri zastavení postupu. Hranice: (1) najviac 5 kôl na PR (kolo je jeden beh CodeRabbitu a
+   Codexu na jednom commite, počítané od prvej kontroly PR); po 5. kole agent ďalšie kolo sám nespustí, napíše stav a nálezy s verdiktmi a
+   majiteľ rozhodne, či sa pokračuje; (2) agent sa zastaví a napíše majiteľovi pri rozhodnutí, ktoré patrí jemu (vzhľad R49, výnimka z 500
+   riadkov, nález zatvorený bez opravy, zmena schváleného správania aplikácie), pri E2E (oblasť Codexu), pri nálezoch, ktoré podľa agenta
+   nie sú platné, a pri červenej CI s nejasnou príčinou; (3) PR otvára a zlučuje, na komentáre odpovedá a vlákna zatvára len majiteľ.
+   **Po zániku relácie** nový agent nemá počítadlo kôl ani stav rozpracovaného kola (majiteľ napíše „pozri ďalšie nálezy“). Pred každým
+   spustením si preto z PR zistí stav pre aktuálny `head`: recenzie CodeRabbitu a potvrdenky Codexu na tomto commite, spúšťacie komentáre po
+   poslednom pushi a počet kôl (počet rôznych commitov, na ktoré PR dostal recenziu CodeRabbitu alebo Codexu). Spustí len chýbajúcu
+   kontrolu, nikdy nie takú, ktorá už na tomto commite prebehla alebo beží; ak je stav nejasný alebo by počet kôl presiahol 5, nespustí nič
+   a napíše majiteľovi.
 5. **Zlúčenie** len mimo behu Playwrightu. Závislosti, prihlásenie/CSRF a infra sa nasadzujú samostatne, nikdy v jednej dávke s inou zmenou.
 6. **Dymový test po nasadení** (`sablony/dymovy_test.md`, majiteľ, asi 5 minút). Výsledok agentovi jedným riadkom: „prešlo“ alebo „neprešlo + krok“.
    Kým neprejde, ďalšia dávka sa nezlučuje.
