@@ -111,11 +111,10 @@ def _candidate_queryset_for_search(*, query: str, current_user_id: int, excluded
         qs = qs.filter(
             Q(first_name__icontains=term)
             | Q(last_name__icontains=term)
-            | Q(username__icontains=term)
             | Q(company_name__icontains=term)
         )
 
-    return qs.order_by("-is_verified", "first_name", "last_name", "username", "id")[:MAX_CANDIDATES]
+    return qs.order_by("-is_verified", "first_name", "last_name", "id")[:MAX_CANDIDATES]
 
 
 def _candidate_queryset_for_suggestions(*, user, excluded_ids: set[int]):
