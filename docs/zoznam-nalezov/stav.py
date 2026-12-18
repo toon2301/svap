@@ -76,6 +76,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('18. 12. 2026',
+      'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 13: jedenáste kolo kontroly PR #375 na commite '
+      '`e79f6211`, spustené na výslovný pokyn majiteľa („Spustiť jedenáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
+      'spustil agent komentármi `@codex review` (10:50:57 UTC) a `@coderabbitai review` (11:25:54 UTC, po uplynutí hodinového '
+      'limitu od 10:21 UTC) po overení `head`; obe kontroly prevzali kolo na overený `head`. Codex: bez nálezu (10:52 UTC; je '
+      'to jeho jedenásta kontrola po sebe bez nálezu). CodeRabbit (11:32 UTC, recenzia `6409702311`): skóre 5/5, riziko '
+      'zlúčenia „Minimal“, 1 architektonický bod (trivial, inferred) k postupu kôl v `README.md`: povinné zastavenie po '
+      'nezhode commitov platí len v relácii, ktorá nezhodu zistila; platný len ako upresnenie zdôvodnenia, nie ako chyba '
+      'postupu (nový agent pred každým spustením znovu overí `head` a stav a doplní len chýbajúcu kontrolu na už započítanom '
+      'commite, čo nie je nové kolo); kód aplikácie sa nemenil. `README.md` (postup kôl od R134): veta o zastavení po nezhode '
+      'commitov teraz uvádza dôvod zastavenia (oznámenie majiteľovi), že sa pokračuje až po pokyne majiteľa a že počet kôl '
+      'len obmedzuje počet kontrol (commit `ef11c84a`); správanie ani text rozhodnutia R134 sa nemenia. Dvanáste kolo sa '
+      'nespustilo: o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
+    ('18. 12. 2026',
       'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 12: desiate kolo kontroly PR #375 na commite '
       '`6dc5ffa7`, spustené na výslovný pokyn majiteľa („Spustiť desiate kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
       'spustil agent komentármi `@codex review` (10:21:33 UTC) a `@coderabbitai review` (10:21:34 UTC) po overení `head`; obe '
