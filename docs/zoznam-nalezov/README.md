@@ -143,20 +143,26 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
    ktoré podľa agenta nie sú platné, a pri červenej CI s nejasnou príčinou; (3) PR otvára a zlučuje, na komentáre odpovedá a vlákna zatvára
    len majiteľ. **Stav pred spustením:** pred každým spustením, aj prvým po otvorení PR, si agent zistí z PR stav pre aktuálny `head`:
    recenzie CodeRabbitu, zhrnutie a potvrdenky Codexu na tomto commite (stav „Running“ aj „Completed“), spúšťacie komentáre po poslednom
-   pushi a počet kôl (počet rôznych commitov, na ktoré PR dostal recenziu CodeRabbitu alebo Codexu). Codex sa totiž po otvorení PR spustí
-   sám, takže druhá požiadavka na ten istý commit je zbytočná. Spustí len chýbajúcu kontrolu, nikdy nie takú, ktorá už na tomto commite
-   prebehla alebo beží; ak je stav nejasný, alebo by počet kôl presiahol 5 a majiteľ toto kolo výslovne nepovolil, nespustí nič a napíše
-   majiteľovi (povolenie platí len pre jedno kolo, pre ďalšie treba nový pokyn). **Väzba na commit:** spúšťací komentár commit sám neurčuje
+   pushi a počet kôl (počet rôznych commitov, na ktoré PR dostal recenziu CodeRabbitu alebo Codexu, vrátane commitu, na ktorom kontrola
+   práve beží). Codex sa totiž po otvorení PR spustí sám, takže druhá požiadavka na ten istý commit je zbytočná. Spustí len chýbajúcu
+   kontrolu, nikdy nie takú, ktorá už na tomto commite prebehla alebo beží; ak je stav nejasný, alebo by počet kôl presiahol 5 a majiteľ
+   toto kolo výslovne nepovolil, nespustí nič a napíše majiteľovi (povolenie platí len pre jedno kolo, pre ďalšie treba nový pokyn). Ak
+   kontrola beží na inom commite než `head` (zhrnutie CodeRabbitu „Review in progress“ alebo zhrnutie Codexu „Running“) alebo sa nedá
+   určiť, na ktorom, agent nespustí nič, kým nedobehne, a počet kôl určí až potom (inak by ho nezapísaná recenzia podhodnotila). **Väzba
+   na commit:** spúšťací komentár commit sám neurčuje
    (integrácia kontroluje `head`, ktorý PR má v čase prevzatia), preto agent `head` a stav porovná ešte raz tesne pred jeho pridaním (pri
    zmene nič nespustí), po pridaní nenahrá na vetvu nič, kým kontrolu neprevezme integrácia (CodeRabbit stavom „Review in progress“ v
    zhrnutí, Codex reakciou na komentár), a po dobehnutí porovná commit, ktorý kontrola skutočne skontrolovala (`commit_id` recenzie
-   CodeRabbitu, riadok „Reviewed commit“ v odpovedi Codexu), s overeným. Ak sa líšia, kolo počíta podľa skutočne skontrolovaného commitu,
-   napíše to majiteľovi a ďalšie kolo nespustí. **Po zániku relácie** nový agent nemá počítadlo kôl ani
-   stav rozpracovaného kola (majiteľ napíše „pozri ďalšie nálezy“), preto sa riadi len týmto zisteným stavom. Zastavenie po nezhode
-   commitov (oznámenie majiteľovi, že sa skontroloval iný commit, než agent overil) sa neukladá a netreba ho: ďalej sa pokračuje až po
-   pokyne majiteľa a pred každým spustením platia „Stav pred spustením“ a „Väzba na commit“. Počet kôl sa z PR obnoví vždy (kolo
-   spotrebované na inom commite sa počíta ako každé iné, podľa rôznych skontrolovaných commitov) a obmedzuje, koľko kontrol sa vôbec
-   spustí. Pokyn „pozri ďalšie nálezy“ nie je výslovným povolením kola nad 5, takže po
+   CodeRabbitu, riadok „Reviewed commit“ v odpovedi Codexu), s overeným. Ak sa líšia, kolo počíta podľa skutočne skontrolovaného
+   commitu, napíše to majiteľovi a ďalšie kolo nespustí. Zostatkové riziko, ktoré text neodstráni, lebo `head` volí integrácia a agent
+   ho nezamkne: ak sa `head` zmení (napríklad majiteľ nahrá nový commit) po overení a pred prevzatím požiadavky, skontroluje sa nový
+   commit a PR môže mať o jeden skontrolovaný commit viac, než povoľuje limit; následok je ohraničený (najviac jedno kolo navyše na
+   novom commite, kód sa tým nemení a agent sa po ňom zastaví a napíše majiteľovi), preto ho postup prijíma. **Po zániku relácie** nový
+   agent nemá počítadlo kôl ani stav rozpracovaného kola (majiteľ napíše „pozri ďalšie nálezy“), preto sa riadi len týmto zisteným
+   stavom. Zastavenie po nezhode commitov (oznámenie majiteľovi, že sa skontroloval iný commit, než agent overil) sa neukladá a netreba
+   ho: ďalej sa pokračuje až po pokyne majiteľa a pred každým spustením platia „Stav pred spustením“ a „Väzba na commit“. Počet kôl sa z
+   PR obnoví vždy (kolo spotrebované na inom commite sa počíta ako každé iné, podľa rôznych skontrolovaných commitov) a obmedzuje, koľko
+   kontrol sa vôbec spustí. Pokyn „pozri ďalšie nálezy“ nie je výslovným povolením kola nad 5, takže po
    ňom nový agent nad 5 kôl nič nespustí a napíše majiteľovi. To isté platí pre kolo, ktoré sa našlo rozbehnuté nad 5 (napríklad Codex
    na commite dobehol a CodeRabbit chýba): chýbajúca kontrola na už započítanom commite nie je ďalšie kolo, ale povolenie majiteľa sa z
    PR nedá zistiť, takže ju agent sám nespustí a napíše majiteľovi, ktorá kontrola chýba; majiteľovi stačí odpovedať, že sa má doplniť.
