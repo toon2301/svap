@@ -145,8 +145,9 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
    recenzie CodeRabbitu, zhrnutie a potvrdenky Codexu na tomto commite (stav „Running“ aj „Completed“), spúšťacie komentáre po poslednom
    pushi a počet kôl (počet rôznych commitov, na ktoré PR dostal recenziu CodeRabbitu alebo Codexu). Codex sa totiž po otvorení PR spustí
    sám, takže druhá požiadavka na ten istý commit je zbytočná. Spustí len chýbajúcu kontrolu, nikdy nie takú, ktorá už na tomto commite
-   prebehla alebo beží; ak je stav nejasný alebo by počet kôl presiahol 5, nespustí nič a napíše majiteľovi. **Po zániku relácie** nový
-   agent nemá počítadlo kôl ani stav rozpracovaného kola (majiteľ napíše „pozri ďalšie nálezy“), preto sa riadi len týmto zisteným stavom.
+   prebehla alebo beží; ak je stav nejasný, alebo by počet kôl presiahol 5 a majiteľ toto kolo výslovne nepovolil, nespustí nič a napíše
+   majiteľovi (povolenie platí len pre jedno kolo, pre ďalšie treba nový pokyn). **Po zániku relácie** nový agent nemá počítadlo kôl ani
+   stav rozpracovaného kola (majiteľ napíše „pozri ďalšie nálezy“), preto sa riadi len týmto zisteným stavom.
 5. **Zlúčenie** len mimo behu Playwrightu. Závislosti, prihlásenie/CSRF a infra sa nasadzujú samostatne, nikdy v jednej dávke s inou zmenou.
 6. **Dymový test po nasadení** (`sablony/dymovy_test.md`, majiteľ, asi 5 minút). Výsledok agentovi jedným riadkom: „prešlo“ alebo „neprešlo + krok“.
    Kým neprejde, ďalšia dávka sa nezlučuje.
