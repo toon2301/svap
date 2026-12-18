@@ -160,12 +160,15 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
    novom commite, kód sa tým nemení a agent sa po ňom zastaví a napíše majiteľovi), preto ho postup prijíma. **Po zániku relácie** nový
    agent nemá počítadlo kôl ani stav rozpracovaného kola (majiteľ napíše „pozri ďalšie nálezy“), preto sa riadi len týmto zisteným
    stavom. Zastavenie po nezhode commitov (oznámenie majiteľovi, že sa skontroloval iný commit, než agent overil) sa neukladá a netreba
-   ho: ďalej sa pokračuje až po pokyne majiteľa a pred každým spustením platia „Stav pred spustením“ a „Väzba na commit“. Počet kôl sa z
-   PR obnoví vždy (kolo spotrebované na inom commite sa počíta ako každé iné, podľa rôznych skontrolovaných commitov) a obmedzuje, koľko
-   kontrol sa vôbec spustí. Pokyn „pozri ďalšie nálezy“ nie je výslovným povolením kola nad 5, takže po
-   ňom nový agent nad 5 kôl nič nespustí a napíše majiteľovi. To isté platí pre kolo, ktoré sa našlo rozbehnuté nad 5 (napríklad Codex
-   na commite dobehol a CodeRabbit chýba): chýbajúca kontrola na už započítanom commite nie je ďalšie kolo, ale povolenie majiteľa sa z
-   PR nedá zistiť, takže ju agent sám nespustí a napíše majiteľovi, ktorá kontrola chýba; majiteľovi stačí odpovedať, že sa má doplniť.
+   ho: ďalej sa pokračuje až po pokyne majiteľa a pred každým spustením platia „Stav pred spustením“ a „Väzba na commit“. Výnimka, ktorú
+   text neodstráni: postup overený commit nikde neukladá (spúšťací komentár ho nenesie), takže ak relácia zanikne po odoslaní komentára
+   a pred porovnaním, nový agent nezhodu nezistí a majiteľovi ju neoznámi (nezhodu spôsobí zmena `head`, napríklad nový commit majiteľa,
+   a skontrolovaný commit je vidieť v PR); pod 5 kolami po pokyne majiteľa pokračuje podľa zisteného stavu. Počet kôl sa z PR obnoví
+   vždy (kolo spotrebované na inom commite sa počíta ako každé iné, podľa rôznych skontrolovaných commitov) a obmedzuje, koľko kontrol
+   sa vôbec spustí. Pokyn „pozri ďalšie nálezy“ nie je výslovným povolením kola nad 5, takže po ňom nový agent nad 5 kôl nič nespustí a
+   napíše majiteľovi. To isté platí pre kolo, ktoré sa našlo rozbehnuté nad 5 (napríklad Codex na commite dobehol a CodeRabbit chýba):
+   chýbajúca kontrola na už započítanom commite nie je ďalšie kolo, ale povolenie majiteľa sa z PR nedá zistiť, takže ju agent sám
+   nespustí a napíše majiteľovi, ktorá kontrola chýba; majiteľovi stačí odpovedať, že sa má doplniť.
 5. **Zlúčenie** len mimo behu Playwrightu. Závislosti, prihlásenie/CSRF a infra sa nasadzujú samostatne, nikdy v jednej dávke s inou zmenou.
 6. **Dymový test po nasadení** (`sablony/dymovy_test.md`, majiteľ, asi 5 minút). Výsledok agentovi jedným riadkom: „prešlo“ alebo „neprešlo + krok“.
    Kým neprejde, ďalšia dávka sa nezlučuje.
