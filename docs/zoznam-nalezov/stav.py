@@ -76,6 +76,20 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('18. 12. 2026',
+      'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 16: štrnáste kolo kontroly PR #375 na commite '
+      '`37626259`, spustené na výslovný pokyn majiteľa („Spustiť štrnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
+      'spustil agent komentármi `@codex review` (21:13:23 UTC) a `@coderabbitai review` (21:45:06 UTC) po overení `head`; obe '
+      'kontroly prevzali kolo na overený `head`. Codex: bez nálezu (21:21 UTC; je to jeho štrnásta kontrola po sebe bez '
+      'nálezu). CodeRabbit (21:54 UTC, recenzia `6418648597`): skóre 4/5, riziko zlúčenia „Low“, riziko bezpečnostnej '
+      'architektúry postupu „Low“ s čiastočným pokrytím, 0 riadkových komentárov a jeden nový architektonický bod (Trivial, '
+      'reliability, „inferred“): pravidlo README „agent nespustí nič, kým kontrola na inom commite nedobehne“ nemalo časový '
+      'limit ani odovzdanie majiteľovi; platný ako medzera vo vete z 12. kola, nie ako doložený výpadok integrácie. '
+      '`README.md` (postup kôl od R134): čakanie je ohraničené 60 minútami od začiatku kontroly (alebo nezistiteľným časom '
+      'začiatku), potom agent čakať prestane, nič nespustí a napíše majiteľovi; oprava je v commite `4253c997`; text '
+      'rozhodnutia R134 sa nemení. Tri ďalšie architektonické body (Trivial) ostávajú otvorené a nemenia sa (výnimka pri '
+      'zániku relácie, okno pri zmene `head`, súhlas majiteľa sa neprenáša na nástupcu). Kód aplikácie sa nemenil. Pätnáste '
+      'kolo sa nespustilo: o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
+    ('18. 12. 2026',
       'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 15: trinásté kolo kontroly PR #375 na commite '
       '`92dfc1b1`, spustené na výslovný pokyn majiteľa („Spustiť trinásté kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
       'spustil agent komentármi `@codex review` (20:39:05 UTC) a `@coderabbitai review` (20:39:06 UTC) po overení `head`; obe '
