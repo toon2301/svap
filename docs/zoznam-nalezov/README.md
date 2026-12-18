@@ -146,7 +146,12 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
    pushi a počet kôl (počet rôznych commitov, na ktoré PR dostal recenziu CodeRabbitu alebo Codexu). Codex sa totiž po otvorení PR spustí
    sám, takže druhá požiadavka na ten istý commit je zbytočná. Spustí len chýbajúcu kontrolu, nikdy nie takú, ktorá už na tomto commite
    prebehla alebo beží; ak je stav nejasný, alebo by počet kôl presiahol 5 a majiteľ toto kolo výslovne nepovolil, nespustí nič a napíše
-   majiteľovi (povolenie platí len pre jedno kolo, pre ďalšie treba nový pokyn). **Po zániku relácie** nový agent nemá počítadlo kôl ani
+   majiteľovi (povolenie platí len pre jedno kolo, pre ďalšie treba nový pokyn). **Väzba na commit:** spúšťací komentár commit sám neurčuje
+   (integrácia kontroluje `head`, ktorý PR má v čase prevzatia), preto agent `head` a stav porovná ešte raz tesne pred jeho pridaním (pri
+   zmene nič nespustí), po pridaní nenahrá na vetvu nič, kým kontrolu neprevezme integrácia (CodeRabbit stavom „Review in progress“ v
+   zhrnutí, Codex reakciou na komentár), a po dobehnutí porovná commit, ktorý kontrola skutočne skontrolovala (`commit_id` recenzie
+   CodeRabbitu, riadok „Reviewed commit“ v odpovedi Codexu), s overeným. Ak sa líšia, kolo počíta podľa skutočne skontrolovaného commitu,
+   napíše to majiteľovi a ďalšie kolo nespustí. **Po zániku relácie** nový agent nemá počítadlo kôl ani
    stav rozpracovaného kola (majiteľ napíše „pozri ďalšie nálezy“), preto sa riadi len týmto zisteným stavom.
 5. **Zlúčenie** len mimo behu Playwrightu. Závislosti, prihlásenie/CSRF a infra sa nasadzujú samostatne, nikdy v jednej dávke s inou zmenou.
 6. **Dymový test po nasadení** (`sablony/dymovy_test.md`, majiteľ, asi 5 minút). Výsledok agentovi jedným riadkom: „prešlo“ alebo „neprešlo + krok“.
