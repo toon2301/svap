@@ -76,6 +76,20 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('18. 12. 2026',
+      'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 10: ôsme kolo kontroly PR #375 na commite '
+      '`052f4889`, spustené na výslovný pokyn majiteľa („Spustiť 8. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
+      'agent komentármi `@codex review` (07:35 UTC) a `@coderabbitai review` (08:09 UTC, po uplynutí hodinového limitu). '
+      'Codex: bez nálezu (07:37 UTC; je to jeho ôsma kontrola po sebe bez nálezu). CodeRabbit (08:16 UTC): 1 pripomienka '
+      'Minor (inline `dymovy_test.md:319`) a 1 architektonický nález (Trivial), obe oprávnené; kód aplikácie sa nemenil. Krok '
+      '39 manuálu: pri osobnom účte A (a rovnako pri firme B) sa kontroluje aj slug nového mena, ktorý sa tvorí bez apostrofu '
+      'a spojí okolité písmená („Ziran\'navik“ dá `zirannavik` a obsahuje „anna“ z mena „Anna Bo“), takže `/search` by pôvodné '
+      'meno našiel podľa slugu a test by nesprávne zlyhal; overené jednorazovým backendovým testom (skutočný PATCH profilu, '
+      'osoba aj firma, apostrof \' aj ’, Nástenka aj `/search`, súbor po behu zmazaný). Commit `175a8dc7`. `README.md` (postup '
+      'kôl od R134): „Väzba na commit“ viaže spustenie na overený commit, takže `head` sa porovná ešte raz tesne pred '
+      'pridaním komentára, po ňom sa na vetvu nič nenahrá do prevzatia kontroly a po dobehnutí sa skutočne skontrolovaný '
+      'commit porovná s overeným (commit `234e7460`); text rozhodnutia R134 sa nemení. Deviate kolo sa nespustilo: o ďalšej '
+      'kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
+    ('18. 12. 2026',
       'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 9: siedme kolo kontroly PR #375 na commite '
       '`36ac93b0`, spustené na výslovný pokyn majiteľa („Spustiť 7. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
       'agent komentármi `@codex review` (06:26 UTC) a `@coderabbitai review` (07:05 UTC, po uplynutí hodinového limitu). '
