@@ -148,11 +148,13 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
    kontrolu, nikdy nie takú, ktorá už na tomto commite prebehla alebo beží; ak je stav nejasný, alebo by počet kôl presiahol 5 a majiteľ
    toto kolo výslovne nepovolil, nespustí nič a napíše majiteľovi (povolenie platí len pre jedno kolo, pre ďalšie treba nový pokyn). Ak
    kontrola beží na inom commite než `head` (zhrnutie CodeRabbitu „Review in progress“ alebo zhrnutie Codexu „Running“) alebo sa nedá
-   určiť, na ktorom, agent nespustí nič, kým nedobehne, a počet kôl určí až potom (inak by ho nezapísaná recenzia podhodnotila). **Väzba
-   na commit:** spúšťací komentár commit sám neurčuje
-   (integrácia kontroluje `head`, ktorý PR má v čase prevzatia), preto agent `head` a stav porovná ešte raz tesne pred jeho pridaním (pri
-   zmene nič nespustí), po pridaní nenahrá na vetvu nič, kým kontrolu neprevezme integrácia (CodeRabbit stavom „Review in progress“ v
-   zhrnutí, Codex reakciou na komentár), a po dobehnutí porovná commit, ktorý kontrola skutočne skontrolovala (`commit_id` recenzie
+   určiť, na ktorom, agent nespustí nič, kým nedobehne, a počet kôl určí až potom (inak by ho nezapísaná recenzia podhodnotila). Čakanie
+   je ohraničené: ak taká kontrola beží dlhšie než 60 minút od začiatku (čas začiatku uvádza zhrnutie Codexu „Running since“ a kontrola
+   „CodeRabbit“ v kontrolách commitu) alebo sa čas začiatku nedá zistiť, agent čakať prestane, nič nespustí a napíše majiteľovi, ktorá
+   kontrola beží (a odkedy, ak to zistil); ďalej rozhoduje majiteľ. **Väzba na commit:** spúšťací komentár commit sám neurčuje
+   (integrácia kontroluje `head`, ktorý PR má v čase prevzatia), preto agent `head` a stav porovná ešte raz tesne pred jeho pridaním
+   (pri zmene nič nespustí), po pridaní nenahrá na vetvu nič, kým kontrolu neprevezme integrácia (CodeRabbit stavom „Review in progress“
+   v zhrnutí, Codex reakciou na komentár), a po dobehnutí porovná commit, ktorý kontrola skutočne skontrolovala (`commit_id` recenzie
    CodeRabbitu, riadok „Reviewed commit“ v odpovedi Codexu), s overeným. Ak sa líšia, kolo počíta podľa skutočne skontrolovaného
    commitu, napíše to majiteľovi a ďalšie kolo nespustí. Zostatkové riziko, ktoré text neodstráni, lebo `head` volí integrácia a agent
    ho nezamkne: ak sa `head` zmení (napríklad majiteľ nahrá nový commit) po overení a pred prevzatím požiadavky, skontroluje sa nový
