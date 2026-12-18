@@ -76,6 +76,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('18. 12. 2026',
+      'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 9: siedme kolo kontroly PR #375 na commite '
+      '`36ac93b0`, spustené na výslovný pokyn majiteľa („Spustiť 7. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
+      'agent komentármi `@codex review` (06:26 UTC) a `@coderabbitai review` (07:05 UTC, po uplynutí hodinového limitu). '
+      'Codex: bez nálezu (06:27 UTC; je to jeho siedma kontrola po sebe na siedmich commitoch bez nálezu). CodeRabbit (07:12 '
+      'UTC): 3 pripomienky Minor (1 inline a 2 v tele recenzie), všetky oprávnené; kód aplikácie sa nemenil. Krok 39 manuálu: '
+      'pri osobnom účte A nesmie nové meno obsahovať žiadne slovo pôvodného mena ani ako časť dlhšieho slova (napríklad „Bo“ '
+      'a „Zirbovex“), inak by hľadanie pôvodného mena účet našlo cez nové meno a test by nesprávne zlyhal; overené '
+      'jednorazovým backendovým testom (skutočný PATCH profilu, Nástenka aj `/search`, súbor po behu zmazaný). Commit '
+      '`82a20b24`. `README.md` (Jedna dávka, bod 4): staršie pravidlo o riadku „Ďalšia kontrola“ po každej kontrole '
+      'CodeRabbitu je označené „Pred R134“ (commit `32c25280`) a zákaz kola nad 5 platí, len ak majiteľ toto kolo výslovne '
+      'nepovolil (commit `552b1e7d`); text rozhodnutia R134 sa nemení. Ôsme kolo sa nespustilo: o ďalšej kontrole rozhoduje '
+      'majiteľ. Dopad na E2E: žiadny.'),
+    ('18. 12. 2026',
       'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 8: šieste kolo kontroly PR #375 na commite '
       '`d87ea8b6`, spustené na výslovný pokyn majiteľa („Spustiť 6. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
       'agent komentármi `@codex review` a `@coderabbitai review` o 06:01 UTC. Codex: bez nálezu (06:03 UTC; je to jeho šiesta '
