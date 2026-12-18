@@ -126,12 +126,12 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
 3. **Kontrola pred zlúčením:** majiteľ pošle agentovi číslo PR, agent porovná commity, CI, boty a kód s kartou (asi 10 minút) a nesúlady napíše
    skôr, než sa PR zlúči. Toto mení pôvodné „agent jeho PR pred zlúčením nekontroluje“.
 4. **PR a boty:** CI (`checks` aj `backend-postgres`) musí byť zelené. CodeRabbit sa spúšťa na poslednom commite (limit je jedna kontrola za hodinu),
-   Codex review sa spustí pri otvorení PR. Po každej kontrole CodeRabbitu s pripomienkami agent v správe majiteľovi uvedie riadok
-   „Ďalšia kontrola: netreba / odporúčam / treba“ a dôvod (R81, 25. 11. 2026). **Netreba:** len Minor alebo nit v dokumentácii,
-   komentároch alebo texte, bez zmeny správania, CI zelené. **Odporúčam:** oprava v logike kódu alebo testu, stupeň Major alebo oprava
-   vo viacerých súboroch (jedna ďalšia kontrola, zlúčiť až po nej). **Treba:** bezpečnosť, dáta, backend a migrácie, zmena rozhrania
-   alebo správania, stupeň Critical. Pred R134 spúšťal kontrolu majiteľ
-   komentárom (`@coderabbitai full review`) a odporúčanie bolo radou, rozhodoval majiteľ.
+   Codex review sa spustí pri otvorení PR. Pred R134 agent po každej kontrole CodeRabbitu s pripomienkami v správe majiteľovi uvedie riadok
+   „Ďalšia kontrola: netreba / odporúčam / treba“ a dôvod (R81, 25. 11. 2026). **Netreba:** len Minor alebo nit v dokumentácii, komentároch
+   alebo texte, bez zmeny správania, CI zelené. **Odporúčam:** oprava v logike kódu alebo testu, stupeň Major alebo oprava vo viacerých
+   súboroch (jedna ďalšia kontrola, zlúčiť až po nej). **Treba:** bezpečnosť, dáta, backend a migrácie, zmena rozhrania alebo správania,
+   stupeň Critical. Pred R134 spúšťal kontrolu majiteľ komentárom (`@coderabbitai full review`) a odporúčanie bolo radou, rozhodoval
+   majiteľ.
    **Postup kôl od R134 (17. 12. 2026):** po nahratí vetvy a otvorení PR majiteľom agent nečaká na pokyn, ale sám spustí chýbajúce kontroly
    komentármi `@coderabbitai review` a `@codex review` (na GitHube sa zobrazia pod menom majiteľa s pätičkou Claude Code, iné komentáre
    agent nepíše). Každý nález overí proti kódu a pravidlám, oprávnený (aj Minor) opraví, nahrá na tú istú vetvu a po každom pushi kolo
