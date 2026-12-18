@@ -76,6 +76,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('18. 12. 2026',
+      'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 14: dvanáste kolo kontroly PR #375 na commite '
+      '`22e597fa`, spustené na výslovný pokyn majiteľa („Spustiť dvanáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
+      'spustil agent komentármi `@codex review` (14:08:02 UTC) a `@coderabbitai review` (14:08:03 UTC) po overení `head`; obe '
+      'kontroly prevzali kolo na overený `head`. Codex: bez nálezu (14:09 UTC; je to jeho dvanásta kontrola po sebe bez '
+      'nálezu). CodeRabbit (14:14 UTC, recenzia `6411977436`): skóre 4/5, riziko zlúčenia „Low“, riziko bezpečnostnej '
+      'architektúry postupu „Moderate“ s čiastočným pokrytím (týka sa postupu kôl, nie kódu aplikácie), 2 architektonické '
+      'body (Minor, inferred) k postupu kôl v `README.md`: (1) zmena `head` po overení a pred prevzatím požiadavky môže '
+      'skončiť kontrolou nového commitu nad limitom; platný len ako nevyjadrené zostatkové riziko, ktoré text neodstráni '
+      '(`head` volí integrácia, nie agent); (2) obnova počíta len zapísané recenzie, nie rozbehnuté; platný, počet kôl teraz '
+      'zahŕňa aj commit s bežiacou kontrolou a pri bežiacej kontrole na inom commite než `head` agent nič nespustí, kým '
+      'nedobehne. `README.md` (postup kôl od R134): obe úpravy sú v commite `d5c12353`; text rozhodnutia R134 sa nemení. Kód '
+      'aplikácie sa nemenil. Trinásté kolo sa nespustilo: o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
+    ('18. 12. 2026',
       'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 13: jedenáste kolo kontroly PR #375 na commite '
       '`e79f6211`, spustené na výslovný pokyn majiteľa („Spustiť jedenáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
       'spustil agent komentármi `@codex review` (10:50:57 UTC) a `@coderabbitai review` (11:25:54 UTC, po uplynutí hodinového '
