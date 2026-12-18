@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='17. 12. 2026',
+    datum='18. 12. 2026',
     kod='`main` `2ad9880` (po PR #374: K90 (agent); zlúčený 17. 12. 2026 o 08:02 UTC; odstránenie `username` z kritérií zhody a '
         'relevancie vo vyhľadávaní (nález 435) a zobrazenie aktuálneho `slug` namiesto `username` v zozname blokovaných '
         'používateľov (nález 439); po štyroch kolách kontroly PR CodeRabbitom a Codexom opravený krok 38 manuálu a nesprávna '
@@ -75,6 +75,19 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('18. 12. 2026',
+      'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 8: šieste kolo kontroly PR #375 na commite '
+      '`d87ea8b6`, spustené na výslovný pokyn majiteľa („Spustiť 6. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
+      'agent komentármi `@codex review` a `@coderabbitai review` o 06:01 UTC. Codex: bez nálezu (06:03 UTC; je to jeho šiesta '
+      'kontrola po sebe na šiestich commitoch bez nálezu). CodeRabbit (06:10 UTC): 2 pripomienky Minor a 1 architektonické '
+      'zistenie („trivial“), všetky oprávnené; kód aplikácie sa nemenil. `README.md` (Jedna dávka, bod 4): veta o konci '
+      'postupu hovorila „CI nie je zelená“ (preklep, správne „CI je zelená“) a zisťovanie stavu pred spustením platilo len po '
+      'zániku relácie, hoci sa Codex po otvorení PR spustí sám (v PR #375 poslal zhrnutie 12 s po otvorení, skôr než '
+      'ktorýkoľvek spúšťací komentár); odsek sa preto volá „Stav pred spustením“ a platí pred každým spustením, aj prvým; '
+      'text rozhodnutia R134 sa nemení. Commit `4549c0c6`. Krok 39 manuálu: pri osobnom účte A nesmie byť v poli Lokalita ani '
+      'v okrese žiadne slovo pôvodného mena (ani ako časť dlhšieho slova, napríklad „Annaberg“ a „Anna“) ani slovo nového '
+      'mena; overené jednorazovým backendovým testom (skutočný PATCH profilu, Nástenka aj `/search`, súbor po behu zmazaný). '
+      'Commit `a662e374`. Siedme kolo sa nespustilo: o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
     ('17. 12. 2026',
       'Vetva K91 (agent, 17. 12. 2026; z `main` `2ad9880`), pokračovanie 7: piate a posledné automatické kolo kontroly PR '
       '#375 na commite `6e23a7bd`. Kontroly spustil agent podľa R134: Codex komentárom `@codex review` (21:25 UTC), '
