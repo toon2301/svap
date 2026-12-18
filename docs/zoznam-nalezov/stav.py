@@ -76,6 +76,17 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('18. 12. 2026',
+      'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 12: desiate kolo kontroly PR #375 na commite '
+      '`6dc5ffa7`, spustené na výslovný pokyn majiteľa („Spustiť desiate kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
+      'spustil agent komentármi `@codex review` (10:21:33 UTC) a `@coderabbitai review` (10:21:34 UTC) po overení `head`; obe '
+      'kontroly prevzali kolo na overený `head`. Codex: bez nálezu (10:23 UTC; je to jeho desiata kontrola po sebe bez '
+      'nálezu). CodeRabbit (10:30 UTC, recenzia `6408813223`): 1 architektonický bod (trivial) k postupu kôl v `README.md`, '
+      'platný len ako upresnenie okrajového prípadu, nie ako chyba postupu; kód aplikácie sa nemenil. `README.md` (postup kôl '
+      'od R134): doplnená veta, že kolo nad 5, ktoré sa po zániku relácie našlo rozbehnuté (Codex dobehol, CodeRabbit chýba), '
+      'agent sám nedokončí, lebo povolenie majiteľa sa z PR nedá zistiť, a že chýbajúca kontrola na už započítanom commite '
+      'nie je ďalšie kolo (commit `f389a7ac`); správanie ani text rozhodnutia R134 sa nemenia. Jedenáste kolo sa nespustilo: '
+      'o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
+    ('18. 12. 2026',
       'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 11: deviate kolo kontroly PR #375 na commite '
       '`64d43a70`, spustené na výslovný pokyn majiteľa („Spustiť 9. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
       'agent komentármi `@codex review` (08:55 UTC) a `@coderabbitai review` (09:12 UTC, po uplynutí hodinového limitu); obe '
