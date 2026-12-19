@@ -76,6 +76,23 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('19. 12. 2026',
+      'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 18: šestnáste kolo kontroly PR #375 na commite '
+      '`6ea39c1a`, spustené na výslovný pokyn majiteľa („Spustiť šestnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
+      'spustil agent komentármi `@codex review` a `@coderabbitai review` (obe 20:17:23 UTC) po overení `head`; obe kontroly '
+      'prevzali kolo na overený `head`. Codex: bez nálezu (20:21 UTC; je to jeho šestnásta kontrola po sebe bez nálezu). '
+      'CodeRabbit (20:24 UTC, recenzia `6426169537`): skóre 4/5, riziko zlúčenia „Low“, riziko bezpečnostnej architektúry '
+      'postupu „Low“ s čiastočným pokrytím, 0 vlastných riadkových komentárov a dva architektonické body (Trivial, '
+      '„inferred“): (1) po zániku relácie môže nástupca odoslať druhú požiadavku pre tú istú kontrolu, hoci staršia ešte čaká '
+      'na prevzatie, lebo „Stav pred spustením“ čítal len komentáre po poslednom pushi; (2) odpoveď CodeRabbitu „Review limit '
+      'reached“ vylučovala odovzdanie majiteľovi po 60 minútach aj uvoľnenie nahrávania, takže postup nehovoril, ako '
+      'pokračovať (medzera, ktorú odkryla veta z 15. kola). Oba body sú platné ako medzery v texte README (nie ako doložený '
+      'incident). `README.md` (postup kôl od R134): stav pred spustením zahŕňa neprevzaté komentáre spred pushu mladšie než '
+      '60 minút, ktoré platia ako odoslaná požiadavka; po „Review limit reached“ agent nič nenahrá, počká uvedený čas a 2 '
+      'minúty navyše, požiadavku odošle znova a po zopakovanej odpovedi alebo pri čase nad 60 minút napíše majiteľovi; oprava '
+      'je v commite `4039c9c7`; text rozhodnutia R134 sa nemení. Tri známe architektonické body (Trivial) ostávajú otvorené a '
+      'nemenia sa. Kód aplikácie sa nemenil. Sedemnáste kolo sa nespustilo: o ďalšej kontrole rozhoduje majiteľ. Dopad na '
+      'E2E: žiadny.'),
+    ('19. 12. 2026',
       'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 17: pätnáste kolo kontroly PR #375 na commite '
       '`8b2deb82`, spustené na výslovný pokyn majiteľa („Spustiť pätnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
       'spustil agent komentármi `@codex review` (06:58:05 UTC) a `@coderabbitai review` (06:58:06 UTC) po overení `head`; obe '
