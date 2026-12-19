@@ -138,7 +138,17 @@ ORIG_OPEN = {
     20: (A, N, ES, 'Nástroje a testy', 'E2E S6 / S7 sa nikdy nespustili (treba `E2E_PEER_SLUG` a súhlas používateľa).', None),
     31: (P, S_, ES, 'Spoľahlivosť CI a testov',
          'Nestabilné Jest testy (časové limity). Ak nasadenie čaká na zelené CI, náhodné zlyhanie zablokuje '
-         'vydanie. Návrh: `asyncUtilTimeout` + `jest.setTimeout`, len testové súbory.', None),
+         'vydanie. Návrh: `asyncUtilTimeout` + `jest.setTimeout`, len testové súbory. Doplnené 17. 12. 2026 (K91, kontrola '
+         'PR #375): v CI raz zlyhal `Providers.reducedMotion.test.tsx` („bez Providers framer-motion „Znížiť pohyb“ '
+         'ignoruje a posun animuje“, riadok 129: `framesRan` čaká priehľadnosť medzi 0 a 1) na commite `5b6439a4`; v tom '
+         'istom behu prešlo ostatných 15 327 testov (870 z 871 súborov) a ten istý test prešiel na predchádzajúcom commite '
+         'tej istej vetvy (`47185a93`) aj na `main`. Test po vykreslení čaká pevných 60 ms na snímky 5-sekundovej animácie, '
+         'takže závisí od rýchlosti behu. PRÍČINU SOM NEDOKÁZAL: lokálne prešiel 6 zo 6 pri samostatnom behu, 10 z 10 pri '
+         'zaťažení všetkých jadier a 4 zo 4 pri umelom zastavení slučky udalostí o 30, 50, 70 a 120 ms vnútri čakania, a od '
+         'zmenených súborov K91 nezávisí (`jest --findRelatedTests` ho medzi 79 súvisiacimi testami nemá). Test sa nemenil, '
+         'nič sa nezvyšovalo ani nepreskakovalo. Opakovaný beh CI na ďalších dvoch commitoch vetvy (`7ac79978` a `751701e2`, len zápisy v '
+         'zozname a znenie manuálu) prešiel celý a zlyhanie sa nezopakovalo (dva behy nie sú dôkaz príčiny). Pri rozhodovaní o tomto nálezu treba zvážiť aj tento test (čaká pevný čas '
+         'namiesto podmienky).', None),
     32: (A, N, ES, 'Nástroje a testy',
          'Cudzie súbory v repozitári. Rozšírené 26. 10. 2026: v koreni sú navyše commitnuté `cd`, `git`, `main`, '
          '`out)`, `.mp4`, `frontend-build.zip`, dva prázdne WinRAR zipy, `Dockerfile.backup`, `test-autosave.html`, '

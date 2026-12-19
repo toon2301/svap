@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useIsMobile } from "@/hooks";
+import { getProfileDisplayName } from "@/lib/profileDisplayName";
 import ProfileMobileView from "../profile/ProfileMobileView";
 import ProfileDesktopView from "../profile/ProfileDesktopView";
 import ProfileWebsitesModal from "../profile/ProfileWebsitesModal";
@@ -169,9 +170,7 @@ export function SearchUserProfileModule({
   const accountType = profileUser.user_type === 'company' ? 'business' : 'personal';
   const profileAvatarUrl = getProfileAvatarUrl(profileUser);
   const profileDisplayName =
-    `${profileUser.first_name || ''} ${profileUser.last_name || ''}`.trim() ||
-    profileUser.username ||
-    t('skills.photos', 'Fotky');
+    getProfileDisplayName(profileUser, accountType) || t('skills.photos', 'Fotky');
   const profileAvatarImages = profileAvatarUrl ? [{ image_url: profileAvatarUrl }] : [];
   const canBlockUser = profileUser.id !== currentUserId;
   const handleAvatarClick = () => {

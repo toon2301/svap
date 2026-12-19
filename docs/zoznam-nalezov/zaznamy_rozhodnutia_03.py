@@ -236,4 +236,54 @@ DECISIONS_ZAZNAMY = [
                 'nepredvídané riziko alebo potrebu rozšírenia rozsahu, agent sa zastaví a informuje majiteľa pred pokračovaním. '
                 'Implementácia K89 môže začať hneď.',
          datum='16. 12. 2026'),
+    dict(id='R133', tema='Rozsah K91: hľadanie firiem po premenovaní, iniciály avatara, správy a mazanie nepoužívaného kódu',
+         otazka='Po ručnom teste kroku 38 a mapovaní nálezov 440 až 444 (karta K91, časť 6.3): 1) oprava 440 a 441 (firma po '
+                'premenovaní sa nenájde podľa nového názvu a nájde sa podľa starého) – A: oprava čítania, vyhľadávanie podľa '
+                'zobrazovaného mena, bez zmeny ukladania a bez zásahu do údajov; B: oprava zápisu (zosúladiť `first_name` s '
+                '`company_name` pri úprave firmy a jednorazovo opraviť existujúce riadky); C: obe naraz; 2) iniciály avatara (442) – A: '
+                'pravidlo písmen ostane, mení sa len zdroj mena pri firme; B: zjednotiť všetkých šesť pravidiel v aplikácii (nález 443, '
+                'mení vzhľad asi na 23 miestach); 3) zaradiť do K91 nález 444 (vyhľadávanie v správach podľa `username`); 4) voliteľné '
+                'prídavky: zmazať nepoužívané komponenty z nálezu 239 a zaradiť nález 272 (meno v okne „Pridať recenziu“, potrebuje '
+                'výnimku z limitu 500 riadkov); 5) typ účtu s iniciálami „TE“ pri mene „Martin“ a miesto, kde sa nenašla firma '
+                '„Benjamin“ (Nástenka alebo stránka `/search`).',
+         odporucanie='1) A (oprava čítania, bez zásahu do dát na produkcii); 2) A (vzhľad pre doteraz správne prípady sa nemení; nález 443 '
+                    'je vzhľad a patrí do samostatného kola podľa R49); 3) áno (malá zmena nezávislá od ostatných); 4) nález 239 áno '
+                    '(overenie ako pri 420 a 422, mazanie len so súhlasom majiteľa), nález 272 až v K92 (iný modul, vlastný ručný test a '
+                    'výnimka z limitu 500 riadkov); nezaraďovať 443, 437, 438, 433 ani oslovenie v e-maile o obnove hesla; 5) predpoklad: '
+                    'firemný účet a panel vyhľadávania v Nástenke, treba overiť.',
+         kedy='mapovanie nálezov 440 až 444 a návrh dávky K91 (karta K91, časť 6), po zlúčení K90 (PR #374)',
+         odpoved='Schvaľujem realizáciu K91 v rozsahu: nálezy 440 a 441 variant A (oprava čítania bez zásahu do existujúcich údajov); '
+                'nález 442 variant A (oprava zdroja iniciál bez plošnej zmeny vzhľadu); nález 444 zaradiť; nález 239 odstrániť po '
+                'dôkladnom overení nepoužívania; nález 272 odložiť na K92. Typ účtu „Martin“ s iniciálami „TE“ si majiteľ presne '
+                'nepamätá, preto sa má overiť osobný aj firemný účet vrátane prepínania medzi typmi. Účet „Jozko“ premenovaný na '
+                '„Benjamin“ hľadal majiteľ v hlavnom globálnom vyhľadávaní: pod novým názvom sa nenašiel ani po obnovení stránky, pod '
+                'pôvodným áno. Agent má najprv dokončiť mapovanie hlavného vyhľadávania a iniciál avatara a overiť skutočnú príčinu '
+                'pozorovaného správania. Ak doplnené mapovanie potvrdí, že schválený návrh bezpečne pokrýva všetky uvedené problémy, '
+                'pokračuje rovno implementáciou bez ďalšieho schvaľovania; ak odhalí inú príčinu vyžadujúcu zásadnú zmenu návrhu, '
+                'rozšírenie rozsahu, zásah do databázových údajov alebo výnimku z pravidiel projektu, zastaví sa a informuje majiteľa. '
+                'Každá logická oprava je samostatný commit, treba dôkladné automatické a regresné testy, prípravu manuálnych testov a '
+                'aktualizáciu dokumentácie; platia R122, R126 a ostatné pravidlá projektu. Po dokončení agent nahrá vetvu K91, PR '
+                'otvorí majiteľ.',
+         datum='17. 12. 2026'),
+    dict(id='R134', tema='Trvalý postup kôl kontroly CodeRabbitu a Codexu po nahraní vetvy',
+         otazka='Má agent po nahraní vetvy a otvorení PR (otvára ho majiteľ) sám prejsť celé kolá kontroly: prihlásiť sa na PR, '
+                'komentármi `@coderabbitai review` a `@codex review` spustiť kontroly, každý nález overiť proti kódu a pravidlám, '
+                'oprávnený (aj Minor) opraviť, nahrať na tú istú vetvu a po každom pushi kontroly spustiť znova, kým nehlásia nález, a '
+                'potom len napísať majiteľovi, že môže zlúčiť a testovať? Možnosti: (A) sám opakovať kolá s hranicami z odporúčania, '
+                '(B) ako doteraz po každom kole napísať majiteľovi a čakať na jeho pokyn.',
+         odporucanie='A. Kolá sa opakujú sami, kým Codex aj CodeRabbit nemajú na poslednom commite nález a CI je zelená; potom agent napíše, '
+                    'že PR je v poriadku. Hranice: (1) strop 5 kôl kontroly na PR (kolo je jeden beh CodeRabbitu a Codexu na jednom '
+                    'commite, počítané od prvej kontroly PR); po 5. kole agent ďalšie kolo sám nespustí, napíše stav a nálezy s verdiktmi a '
+                    'majiteľ rozhodne, či sa pokračuje. (2) Agent sa zastaví a napíše majiteľovi pri rozhodnutí, ktoré patrí jemu (vzhľad '
+                    'R49, výnimka z 500 riadkov, nález zatvorený bez opravy, zmena schváleného správania aplikácie), pri E2E (oblasť '
+                    'Codexu), pri nálezoch, ktoré podľa agenta nie sú platné (neopraví ich, takže kontrola by bez nálezu neskončila), a pri '
+                    'červenej CI s nejasnou príčinou (testy sa nikdy nezmäkčujú ani nespúšťajú naslepo). (3) PR naďalej otvára a zlučuje, '
+                    'odpovedá na komentáre a zatvára vlákna len majiteľ. (4) Spúšťacie komentáre sa na GitHube zobrazia pod menom majiteľa '
+                    's pätičkou Claude Code (agent používa jeho prístup `gh`), iné komentáre agent nepíše. (5) Postup beží, kým beží '
+                    'relácia agenta; po jej zániku stačí napísať „pozri ďalšie nálezy“.',
+         kedy='Od 17. 12. 2026 pri každej vetve nahranej agentom, ktorej PR otvorí majiteľ.',
+         odpoved='Majiteľ 17. 12. 2026: „Môže byť dobre dohodnuté“ (schválenie možnosti A ako trvalého pravidla, aj pre PR #375, s '
+                'hranicami z odporúčania vrátane stropu 5 kôl). PR #375 mal pri schválení 4 kolá, takže po oprave štvrtého kola ide 5. '
+                'a posledné automatické kolo.',
+         datum='17. 12. 2026'),
 ]

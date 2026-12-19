@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 
 from django.db.models import Q
 
+from ..models import UserType
 from .dashboard_views.utils import (
     _build_accent_insensitive_pattern,
     _sanitize_search_term,
@@ -64,14 +65,39 @@ def all_groups_q(groups: Iterable[Iterable[str]], term_q: Callable[[str], Q]) ->
     return result
 
 
+def company_with_name_q() -> Q:
+    """Firma s vyplneným názvom (`company_name`): jej zobrazované meno je práve `company_name`.
+
+    `first_name` firmy sa pri premenovaní nemení (rozhranie ho pre firmu neposiela), takže ostáva pôvodný
+    názov a pri hľadaní sa nesmie čítať (nálezy 440 a 441). Staršie riadky firmy bez `company_name` sem
+    nepatria, hľadajú sa podľa mena a priezviska ako doteraz.
+    """
+    return Q(user_type=UserType.COMPANY) & ~Q(company_name="")
+
+
+def user_name_term_q(term: str) -> Q:
+    """Zhoda výrazu s menom používateľa podľa typu účtu, bez ohľadu na veľkosť písmen a diakritiku.
+
+    Firma s názvom sa hľadá podľa `company_name`. Ostatní (osoby aj staršie firmy bez názvu) sa hľadajú podľa
+    mena a priezviska.
+    """
+    with_name = company_with_name_q()
+    return (with_name & accent_insensitive_contains_q("company_name", term)) | (
+        ~with_name
+        & (
+            accent_insensitive_contains_q("first_name", term)
+            | accent_insensitive_contains_q("last_name", term)
+        )
+    )
+
+
 def user_term_q(term: str) -> Q:
-    """Podmienka jedného výrazu pre používateľa: meno, priezvisko, mesto alebo okres, bez ohľadu na veľkosť
-    písmen a diakritiku. Interný `username` sa zámerne nepoužíva – po premenovaní ostáva navždy pôvodné
-    (nález 435), takže by vyhľadávanie vracalo zastarané meno."""
+    """Podmienka jedného výrazu pre používateľa: meno (podľa typu účtu, `user_name_term_q`), mesto alebo okres,
+    bez ohľadu na veľkosť písmen a diakritiku. Interný `username` sa zámerne nepoužíva – po premenovaní ostáva
+    navždy pôvodné (nález 435), takže by vyhľadávanie vracalo zastarané meno."""
     pattern = _build_accent_insensitive_pattern(_sanitize_search_term(term))
     return (
-        accent_insensitive_contains_q("first_name", term)
-        | accent_insensitive_contains_q("last_name", term)
+        user_name_term_q(term)
         | Q(location__iregex=pattern)
         | Q(district__iregex=pattern)
     )
