@@ -76,6 +76,31 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('19. 12. 2026',
+      'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 20: osemnáste kolo kontroly PR #375 na commite '
+      '`3f602391`, spustené na výslovný pokyn majiteľa („Spustiť osemnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
+      'spustil agent komentármi `@codex review` (21:59:56 UTC) a `@coderabbitai review` (22:25:08 UTC, po uplynutí hodinového '
+      'limitu CodeRabbitu) po overení `head`; obe kontroly prevzali kolo na overený `head`. Codex: bez nálezu (22:03 UTC; je '
+      'to jeho osemnásta kontrola po sebe bez nálezu). CodeRabbit (22:30 UTC, recenzia `6426798248`): skóre 4/5, riziko '
+      'zlúčenia „Low“, riziko bezpečnostnej architektúry postupu „Low“ s čiastočným pokrytím, tri riadkové komentáre (všetky '
+      'Minor, `README.md`): (1) odpoveď „Review limit reached“ spred pushu vypadne zo stavu po uplynutí uvedeného času, hoci '
+      'postup vyžaduje čakať ešte 2 minúty navyše, takže nástupca v rezerve môže požiadavku odoslať skôr; bod (8) overenia '
+      '17. kola v karte pritom rezervu uvádzal ako overenú (riadok 147); (2) prevzatie požiadavky CodeRabbitom sa v texte '
+      'pozná len podľa „Review in progress“ v zhrnutí, hoci zhrnutie pri prevzatí ukazuje „Currently processing new changes '
+      'in this PR“ a spoľahlivý signál je kontrola `CodeRabbit` v stave `in_progress` (riadky 164 až 166); (3) zopakovanú '
+      'odpoveď o limite nástupca po zániku relácie nepozná, ak prvá odpoveď po ďalšom pushu vypadla zo stavu (riadky 170 až '
+      '172). Súhrn k tomu uvádza dva architektonické body Trivial: prvý zodpovedá komentáru (1), druhý (text `alt` pri fotke '
+      'vo výsledku vyhľadávania preberá pravidlo zobrazovaného mena firmy, pri prázdnom názve `username`) som overil čítaním '
+      'kódu: `alt` sa po K91 zhoduje s viditeľným nadpisom profilu a s modelom účtu (`company_name or username`), takže nie '
+      'je chyba a kód sa nemení. Všetky tri komentáre sú platné ako medzery v texte README (nie ako doložený incident); (1) a '
+      '(3) sú medzery v mojich opravách 16. a 17. kola, (2) je pozorovanie z 17. kola, ktoré som vtedy len nahlásil. '
+      '`README.md` (postup kôl od R134): odpoveď o limite spred pushu sa počíta, kým neuplynie uvedený čas aj s 2 minútami '
+      'navyše; prevzatie CodeRabbitom sa pozná aj podľa kontroly „CodeRabbit“ v stave `in_progress` v kontrolách commitu (na '
+      'štyroch miestach); pri každej odpovedi o limite sa skontroluje aj predchádzajúca požiadavka a jej odpoveď, aj keď jej '
+      'čas už uplynul, a zopakovanie vedie k zastaveniu a oznámeniu majiteľovi; oprava je v commite `0b5dbc72`; text '
+      'rozhodnutia R134 sa nemení. V karte K91 je opravený bod (8) overenia 17. kola, ktorý rezervu 2 minút uvádzal ako '
+      'overenú. Kód aplikácie sa nemenil. Devätnáste kolo sa nespustilo: o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: '
+      'žiadny.'),
+    ('19. 12. 2026',
       'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 19: sedemnáste kolo kontroly PR #375 na commite '
       '`cd2a0b40`, spustené na výslovný pokyn majiteľa („Spustiť 17. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
       'agent komentármi `@codex review` (21:01:41 UTC) a `@coderabbitai review` (21:21:20 UTC, po uplynutí hodinového limitu '
