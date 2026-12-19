@@ -76,6 +76,26 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('19. 12. 2026',
+      'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 19: sedemnáste kolo kontroly PR #375 na commite '
+      '`cd2a0b40`, spustené na výslovný pokyn majiteľa („Spustiť 17. kolo“; strop 5 kôl z R134 platí ďalej). Kontroly spustil '
+      'agent komentármi `@codex review` (21:01:41 UTC) a `@coderabbitai review` (21:21:20 UTC, po uplynutí hodinového limitu '
+      'CodeRabbitu) po overení `head`; obe kontroly prevzali kolo na overený `head`. Codex: bez nálezu (21:03 UTC; je to jeho '
+      'sedemnásta kontrola po sebe bez nálezu). CodeRabbit (21:26 UTC, recenzia `6426441233`): skóre 4/5, riziko zlúčenia '
+      '„Low“, riziko bezpečnostnej architektúry postupu „Low“ s čiastočným pokrytím, dva riadkové komentáre (obe Minor, '
+      '`README.md`): (1) nástupca po zaniknutej relácii, ktorý začne viac než 60 minút po odoslaní požiadavky, ju z kontroly '
+      'stavu stratí, neoznámi ju majiteľovi a môže odoslať ďalšiu, hoci pôvodná sa ešte môže prevziať (riadok 146); (2) '
+      'odpoveď „Review limit reached“ spred posledného pushu nástupca nenájde a môže požiadavku zopakovať pred uplynutím '
+      'uvedeného času (riadky 166 až 168). Súhrn k tomu uvádza tri architektonické body Trivial, z ktorých prvý zodpovedá '
+      'komentáru (1). Oba komentáre sú platné ako medzery v texte README (nie ako doložený incident); sú to upresnenia opráv '
+      'z 16. kola. `README.md` (postup kôl od R134): neprevzatý komentár spred posledného pushu platí ako odoslaná požiadavka '
+      'aj vtedy, keď je starší než 60 minút, ak po ňom nepribudla recenzia ani potvrdenka tej istej kontroly (agent ho '
+      'nezopakuje, nič nenahrá a napíše majiteľovi, ktorá kontrola komentár neprevzala a odkedy); odpoveď „Review limit '
+      'reached“ spred pushu, ktorej čas ešte neuplynul, nástupca nájde v stave pred spustením a do uplynutia času a 2 minút '
+      'navyše nič neodošle ani nenahrá; oprava je v commite `424f9366`; text rozhodnutia R134 sa nemení. Výzvu nástroja '
+      'LanguageTool (čiarka pred „ktoré“) som neprijal: čiarka je v texte už pred predložkou. Zvyšné dva architektonické body '
+      'Trivial (neukladanie overeného commitu, cieľ požiadavky volí integrácia pri prevzatí) ostávajú otvorené a nemenia sa. '
+      'Kód aplikácie sa nemenil. Osemnáste kolo sa nespustilo: o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
+    ('19. 12. 2026',
       'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 18: šestnáste kolo kontroly PR #375 na commite '
       '`6ea39c1a`, spustené na výslovný pokyn majiteľa („Spustiť šestnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
       'spustil agent komentármi `@codex review` a `@coderabbitai review` (obe 20:17:23 UTC) po overení `head`; obe kontroly '
