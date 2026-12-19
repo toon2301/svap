@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='18. 12. 2026',
+    datum='19. 12. 2026',
     kod='`main` `2ad9880` (po PR #374: K90 (agent); zlúčený 17. 12. 2026 o 08:02 UTC; odstránenie `username` z kritérií zhody a '
         'relevancie vo vyhľadávaní (nález 435) a zobrazenie aktuálneho `slug` namiesto `username` v zozname blokovaných '
         'používateľov (nález 439); po štyroch kolách kontroly PR CodeRabbitom a Codexom opravený krok 38 manuálu a nesprávna '
@@ -75,6 +75,21 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('19. 12. 2026',
+      'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 17: pätnáste kolo kontroly PR #375 na commite '
+      '`8b2deb82`, spustené na výslovný pokyn majiteľa („Spustiť pätnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
+      'spustil agent komentármi `@codex review` (06:58:05 UTC) a `@coderabbitai review` (06:58:06 UTC) po overení `head`; obe '
+      'kontroly prevzali kolo na overený `head`. Codex: bez nálezu (07:00 UTC; je to jeho pätnásta kontrola po sebe bez '
+      'nálezu). CodeRabbit (07:04 UTC, recenzia `6422197697`): skóre 4/5, riziko zlúčenia „Low“, riziko bezpečnostnej '
+      'architektúry postupu „Low“ s čiastočným pokrytím, 0 riadkových komentárov a dva nové architektonické body (Trivial, '
+      '„inferred“): (1) zákaz nahrávať na vetvu, kým integrácia komentár neprevezme, nemal časovú hranicu ani odovzdanie '
+      'majiteľovi; (2) opis zostatkového rizika „najviac jedno kolo navyše“ neplatil pri dvoch súčasne odoslaných '
+      'požiadavkách. Oba body sú platné ako medzery vo vetách README z 8. a 12. kola (nie ako doložený incident). `README.md` '
+      '(postup kôl od R134): čakanie na prevzatie je ohraničené 60 minútami od odoslania, potom agent čakať prestane, nič '
+      'nenahrá a napíše majiteľovi; zostatkové riziko je opísané presnejšie (najviac jedno kolo navyše na každú odoslanú '
+      'požiadavku, pri súčasnom odoslaní až dve); oprava je v commite `f5cf3873`; text rozhodnutia R134 sa nemení. Tri ďalšie '
+      'architektonické body (Trivial) ostávajú otvorené a nemenia sa. Kód aplikácie sa nemenil. Šestnáste kolo sa nespustilo: '
+      'o ďalšej kontrole rozhoduje majiteľ. Dopad na E2E: žiadny.'),
     ('18. 12. 2026',
       'Vetva K91 (agent, 18. 12. 2026; z `main` `2ad9880`), pokračovanie 16: štrnáste kolo kontroly PR #375 na commite '
       '`37626259`, spustené na výslovný pokyn majiteľa („Spustiť štrnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '
