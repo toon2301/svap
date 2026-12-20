@@ -16,7 +16,7 @@ DONE_SINCE_ZAZNAMY = [
               '`sablony/dymovy_test.md`).'
               ' ZLÚČENÉ (PR #374, 17. 12. 2026 o 8:02 UTC, merge `2ad9880`).'
               ' RUČNÝ TEST MAJITEĽA (17. 12. 2026): prešiel. Krok 38, Blokovaní používatelia (správa majiteľa 17. 12. 2026): po premenovaní účtu sa v zozname blokovaných ukáže aktuálny slug a odblokovanie funguje.'),
-    dict(n=440, vetva='K91', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=440, vetva='K91', pr='#375', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K91, čaká na zlúčenie). Oprava čítania podľa R133 (variant A), bez zmeny ukladania a bez zásahu do '
               'existujúcich údajov. Príčina: pri premenovaní firmy sa zmení len `company_name`, `first_name` ostáva starý (frontend '
               'ho pri firme neposiela a `normalize_profile_name_fields` ponechá existujúci), a obe vyhľadávania `first_name` '
@@ -34,8 +34,10 @@ DONE_SINCE_ZAZNAMY = [
               'Chromiu proti skutočnému backendu (SQLite) `/search?q=Jozko` už premenovanú firmu „Benjamin“ nenájde, pod novým názvom '
               'áno. Nezmenené a nahlásené: príčina ostáva v dátach, takže e-mail o obnove hesla ešte oslovuje firmu starým názvom '
               '(nález 448), a vyhľadávanie v správach nájde firmu aj pod starým názvom (nález 447). Neoverené: PostgreSQL lokálne '
-              '(CI), skutočný iPhone. Ručný test: krok 39 manuálu po zlúčení a nasadení.'),
-    dict(n=441, vetva='K91', pr=None, zlucene=False, rucny_test='caka',
+              '(CI), skutočný iPhone. Ručný test: krok 39 manuálu po zlúčení a nasadení.'
+              ' ZLÚČENÉ (PR #375, 20. 12. 2026 o 10:23 UTC, merge `72feacd4`).'
+              ' RUČNÝ TEST MAJITEĽA (20. 12. 2026): prešiel.'),
+    dict(n=441, vetva='K91', pr='#375', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K91, čaká na zlúčenie). Oprava čítania podľa R133 (variant A), bez zmeny ukladania a bez zásahu do '
               'existujúcich údajov. Príčina: `user_term_q` v `backend/accounts/views/search_word_groups.py` porovnával len '
               '`first_name`, `last_name`, mesto a okres, takže sa firma v Nástenke nenašla podľa názvu firmy (`company_name`). '
@@ -55,8 +57,10 @@ DONE_SINCE_ZAZNAMY = [
               'panel Nástenky na počítači aj stránka `/dashboard/search` v mobilnom okne 390 px nájdu firmu „Benjamin“ pod novým '
               'názvom a pod pôvodným („Jozko“) nie, pri troch divákoch. Nezmenené a nahlásené: príčina ostáva v dátach (nález 448), v '
               'správach sa premenovaná firma stále nájde aj pod starým názvom (nález 447). Neoverené: PostgreSQL lokálne (beží v CI '
-              'po otvorení PR), skutočný iPhone. Ručný test: krok 39 manuálu po zlúčení a nasadení.'),
-    dict(n=442, vetva='K91', pr=None, zlucene=False, rucny_test='caka',
+              'po otvorení PR), skutočný iPhone. Ručný test: krok 39 manuálu po zlúčení a nasadení.'
+              ' ZLÚČENÉ (PR #375, 20. 12. 2026 o 10:23 UTC, merge `72feacd4`).'
+              ' RUČNÝ TEST MAJITEĽA (20. 12. 2026): prešiel.'),
+    dict(n=442, vetva='K91', pr='#375', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K91, čaká na zlúčenie). Oprava zdroja iniciál podľa R133 (variant A), bez plošnej zmeny vzhľadu: pravidlo '
               'písmen ostalo, zmenil sa len zdroj mena pri firme. Príčina: `UserAvatar.tsx` skladal iniciály a `alt` fotky z '
               '`first_name` a `last_name` aj pri firme, takže po premenovaní firmy ostali staré iniciály (napr. „TE“ vedľa mena '
@@ -76,8 +80,10 @@ DONE_SINCE_ZAZNAMY = [
               ': 1; tmavý variant avatara neexistuje, v tmavom režime je rovnaký ako predtým). Nahlásené, nemenené: šesť rôznych '
               'pravidiel iniciál v aplikácii (nález 443, vzhľad, R49) a `HeaderCard` v úprave profilu ukazuje avatar z uloženého '
               'účtu, nie z rozpísaných zmien (pôvodné správanie). Neoverené: skutočný iPhone a `alt` skutočne nahranej fotky v živom '
-              'rozhraní (len testy Jestu). Ručný test: krok 39 manuálu po zlúčení a nasadení.'),
-    dict(n=444, vetva='K91', pr=None, zlucene=False, rucny_test='caka',
+              'rozhraní (len testy Jestu). Ručný test: krok 39 manuálu po zlúčení a nasadení.'
+              ' ZLÚČENÉ (PR #375, 20. 12. 2026 o 10:23 UTC, merge `72feacd4`).'
+              ' RUČNÝ TEST MAJITEĽA (20. 12. 2026): prešiel.'),
+    dict(n=444, vetva='K91', pr='#375', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K91, čaká na zlúčenie). Z vyhľadávania v správach sa odstránila zhoda podľa interného `username` (pri účte cez '
               'Google je to časť e-mailu pred zavináčom), v súlade s R132 a nálezom 435: z výberu členov skupiny '
               '(`backend/messaging/api/group_candidates.py`; radenie výsledkov už nejde podľa `username`, ale podľa `id`) a zo '
@@ -89,8 +95,10 @@ DONE_SINCE_ZAZNAMY = [
               'názov firmy účet nájdu ako doteraz). Overenie (R103): zámerné zásahy U1–U2 (vrátenie zhody podľa `username` na oboch '
               'miestach) zachytili testy; existujúce testy správ (122) prešli; celý backendový beh 3340 prešlo a 24 preskočených; '
               '`ruff` bez chyby. Neoverené: správy v prehliadači v tomto kole nie, PostgreSQL lokálne (CI). Ručný test: krok 39 '
-              'manuálu po zlúčení a nasadení.'),
-    dict(n=239, vetva='K91', pr=None, zlucene=False,
+              'manuálu po zlúčení a nasadení.'
+              ' ZLÚČENÉ (PR #375, 20. 12. 2026 o 10:23 UTC, merge `72feacd4`).'
+              ' RUČNÝ TEST MAJITEĽA (20. 12. 2026): prešiel.'),
+    dict(n=239, vetva='K91', pr='#375', zlucene=True,
          text='HOTOVÉ (K91, čaká na zlúčenie). Zmazané tri nepoužívané komponenty profilu a ich testy so súhlasom majiteľa (R133): '
               '`frontend/src/components/dashboard/modules/ProfileEditForm.tsx` (432 r.), `modules/ProfileAvatar.tsx` (182 r.) a '
               '`modules/profile-edit/shared/AvatarActionsModal.tsx` (72 r.); testy `modules/__tests__/ProfileEditForm.test.tsx`, '
@@ -104,7 +112,8 @@ DONE_SINCE_ZAZNAMY = [
               'súborov a 15 315 testov prešlo; ESLint, kontroly prekladov a `next build` bez chyby. Ručný test netreba (zmazaný kód '
               'nemá správanie). Dopad na E2E: žiadny. Nahlásené, nemenené: po zmazaní ostali polia `profile-edit/fields/BioInput.tsx` '
               'a `ProfessionInput.tsx` bez importu, tri ďalšie len s testom a v `jest.config.js` neplatná výnimka (nález 445), a '
-              'zatúlané súbory v koreni repozitára (nález 446).'),
+              'zatúlané súbory v koreni repozitára (nález 446).'
+              ' ZLÚČENÉ (PR #375, 20. 12. 2026 o 10:23 UTC, merge `72feacd4`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
