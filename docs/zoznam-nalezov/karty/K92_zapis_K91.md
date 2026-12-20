@@ -113,3 +113,53 @@ Súhlasím so skúškou na jednej vhodnej úlohe, presne podľa poučenia z R134
 ### 5.6 Moje odporúčanie
 
 Návrh ako celok dáva zmysel a neprotirečí žiadnemu existujúcemu pravidlu – odporúčam ho schváliť **s piatimi spresneniami**: konkrétne kritérium kedy áno/nie (bod A), dôraz na body 3d a 3f pri zadaní (bod B), „raz na pevný návrh“ namiesto otvoreného opakovania (bod C, priamo poučené z R134), Codex dnes nie je reálnym kontrolórom (časť 5.3) a umiestnenie R136 v `AGENTS.md` + `.cursor/rules/svaply.mdc` bez nového súboru (bod E). Bez bodu C by podľa R134 hrozilo presne to isté nezbiehanie, aké sa práve skončilo.
+
+## 6. Návrh rozsahu K92 (len návrh – kód sa nemení, kým nepríde schválenie)
+
+Nasleduje posúdenie nálezu 272 (podľa pokynu) a ostatných otvorených nálezov z rodiny K91 (440 až 449), ktoré by mohli ísť spolu s ním. Nič z tohto sa ešte neimplementuje.
+
+### 6.1 Nález 272 (odložený, zahrnúť podľa pokynu majiteľa)
+
+Meno recenzenta v okne „Pridať recenziu“ (`RequestsDesktop.tsx:74–78`, `RequestsMobile.tsx:92–96`) berie len osobné meno, inak e-mail – nečíta `company_name` ani `username`, takže firemný účet bez osobného mena ukáže v okne e-mail namiesto názvu firmy. Rovnaká rodina chýb ako 440/441/442 (zastaraný/chýbajúci zdroj zobrazovaného mena), len na ďalšom mieste. Oprava je navrhnutá ako jedna funkcia (nadstavba nad `getProfileDisplayName`, ktorý už K91 vytvorila a otestovala v `lib/profileDisplayName.ts`) a jedno volanie v každom z oboch súborov – nízke riziko, žiadny nový vzor.
+
+**Prekážka:** oba súbory už dnes presahujú 500 riadkov (`RequestsDesktop.tsx` 646, `RequestsMobile.tsx` 706) – podľa `AGENTS.md`/`svaply.mdc` sa také súbory nemenia bez výnimky majiteľa. Keďže ide o pridanie jedného importu a nahradenie pár riadkov existujúcej logiky volaním (riadky nepribudnú, skôr ubudnú), navrhujem rovnaký druh výnimky ako pri R24 (jeden riadok v `useDashboardState.ts` pre nález 271) – **možnosť A**. Možnosť B (najprv rozdeliť jeden alebo oba súbory na moduly) by bola bezpečnejšia dlhodobo, ale výrazne väčší zásah za cenu opravy jedného nízkorizikového nálezu. Možnosť C (nechať 272 čakať ďalej) je k dispozícii, ak majiteľ radšej počká na samostatnú dávku delenia týchto súborov.
+
+### 6.2 Priamo súvisiace nálezy z K91 (odporúčam zahrnúť)
+
+| Nález | Dopad · zlož. | Čo rieši | Prečo sa hodí do K92 |
+| --- | --- | --- | --- |
+| **447** | stredný · S | vyhľadávanie v správach (výber členov skupiny aj zoznam konverzácií) nepozná typ účtu – premenovaná firma sa nájde aj pod starým názvom | priame pokračovanie opravy 440/441/444 (K91): použiť ten istý predikát (`user_name_term_q`), len čítanie, žiadny zásah do dát; už zmapované pri K91 |
+| **449** | nízky · S | relevancia v Nástenke je pri mene osoby, meste a okrese citlivá na diakritiku, zatiaľ čo filter nie je (firma sa opravila pri kontrole PR #375) | mení len poradie výsledkov na tých istých riadkoch `search.py`, ktoré K91 už upravila; žiadna zmena vzhľadu ani dát |
+
+Oba sú **JASNÉ – ZMAPOVANÉ** už z K91 (mapovanie sa pred samotnou opravou v K92 ešte raz overí čítaním kódu podľa `POSTUP.md` časti 3, ako obvykle).
+
+### 6.3 Čisté mazanie, pripravené na jednoduché áno/nie (nízke riziko, bez voľby návrhu)
+
+| Nález | Čo by sa zmazalo | Poznámka |
+| --- | --- | --- |
+| **445** | 2 celkom nepoužité súbory (`BioInput.tsx`, `ProfessionInput.tsx`) + 3 súbory, ktoré už používa len jeden test (ten sa primerane skráti) + 3 neplatné/osirelé výnimky v `jest.config.js` | žiadna zmena aplikácie, len mŕtvy kód po 239 |
+| **446** | adresár `components/` (6 súborov), `app/globals.css`, prázdne súbory `cd`/`git`/`main`/`out)` v koreni repozitára (možnosť A z textu nálezu) | `git rm`, žiadna zmena aplikácie ani testov; zvyšok koreňa (archívy, staré správy) nechať (možnosť B by bola samostatná väčšia úloha) |
+
+Oba vyžadujú len explicitný súhlas s mazaním sledovaných súborov (rovnaká podmienka ako pri 239) – nejde o voľbu medzi riešeniami, len o potvrdenie.
+
+### 6.4 Nález vyžadujúci rozhodnutie o texte e-mailu
+
+**448** (zápisová strana zastaraného `first_name` firmy) má tri dôsledky; len jeden z nich je primerane malý na K92: **možnosť A** – e-mail o obnove hesla oslovuje firmu podľa `user.first_name` (starý názov) namiesto `get_canonical_display_name` (aktuálny) – malá zmena, ale mení OBSAH e-mailu, preto podľa zvyku (vzhľad/obsah smerom k používateľovi) žiadam potvrdenie, nie že si to rozhodnem sám. Zvyšné dôsledky (vyhľadávanie v správach rieši 447; príkaz `normalize_profile_names` len hlási konflikt) nie sú súčasťou tejto otázky. **Možnosť B** (zosúladiť `first_name` s `company_name` priamo pri zápise + jednorazový príkaz na existujúce dáta) zostáva mimo K92 – zasahuje produkčné dáta a nemá nový dôvod na náhlenie (odporúčanie z vlastného textu nálezu 448).
+
+### 6.5 Vylúčené z K92 (iný dôvod, patria inam)
+
+- **443** (zjednotenie 6 rôznych pravidiel iniciál v ~23 súboroch): vzhľadová/behaviorálna zmena, podľa R49 potrebuje najprv schválenie majiteľa predtým, než sa čo i len pripraví návrh možností; aj tak väčší zásah (jeden súbor nad 500 riadkov, `OfferReviewsMobile.tsx`). Samostatná dávka, nie K92.
+- **391** (únik existencie účtu cez opätovné odoslanie verifikácie): už je vo FRONTE a čaká na rozhodnutie majiteľa (nesúvisí s rodinou 440–449, iná oblasť – prihlasovanie/registrácia). Nepridávam do K92, nech ide normálnou cestou fronty, keď naň príde rad.
+- **434** (testy nekontroluje TypeScript): nesúvisí s touto témou, navyše NEJASNÉ – najprv treba zmerať rozsah chýb samostatným krokom, než sa dá čokoľvek navrhnúť. Mimo K92.
+
+### 6.6 Zhrnutie navrhovaného rozsahu
+
+**Jadro K92:** 272, 447, 449 (tri opravy v kóde, rovnaká rodina, nízke až stredné riziko) + 445, 446 (dve čisté mazania). Voliteľne 448-A (e-mail), ak ho majiteľ schváli pri tejto otázke. **Mimo K92:** 443, 391, 434 a 448-B (dôvody vyššie). Podľa časti 5.5 **žiadny z nich nekvalifikuje na skúšku nezávislej kontroly** (najvyšší dopad je 447 so stredným dopadom a zložitosťou S) – skúšobnú úlohu treba hľadať v ďalšej dávke.
+
+### 6.7 Čo potrebujem od vás pred implementáciou K92 (R93)
+
+1. **Nález 272 a pravidlo 500 riadkov:** možnosť A (jednoriadková výnimka v oboch súboroch, ako R24), B (najprv rozdeliť súbor/y) alebo C (272 počká ďalej). Odporúčam **A**.
+2. **Nález 448, možnosť A:** zahrnúť do K92 opravu oslovenia v e-maile o obnove hesla (firma podľa aktuálneho, nie starého názvu)? Odporúčam **áno**.
+3. **Potvrdenie rozsahu:** súhlasíte s jadrom 272 + 447 + 449 + 445 + 446 (+ prípadne 448-A) ako dávka K92, so zvyškom podľa časti 6.5 mimo nej?
+
+Kým nepríde odpoveď, K92 sa neimplementuje (pokyn majiteľa z tejto správy).
