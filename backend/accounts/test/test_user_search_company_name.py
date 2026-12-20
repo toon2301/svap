@@ -240,16 +240,32 @@ class NastenkaRelevanciaFirmyTests(HladanieFirmyZakladTests):
         )
         self.assertEqual(self._nastenka_ids("Zofia"), [osoba.id, mesto.id])
 
-    def test_mesto_s_diakritikou_ma_relevanciu_aj_bez_diakritiky_v_hladani(self):
-        """Mesto „Žiar nad Hronom“ nájdené podľa „Ziar“ má relevanciu mesta (1), nie 0 (nález 449)."""
-        osoba = _vytvor_pouzivatela(
-            "ziarosoba",
+    def test_mesto_s_diakritikou_ma_relevanciu_1_nie_0_v_poradi(self):
+        """Mesto „Žiar nad Hronom“ nájdené podľa „Ziar“ má relevanciu mesta (1), nie 0 (nález 449).
+
+        Samotná prítomnosť vo výsledkoch by opravu nedokázala: filter je bez ohľadu na diakritiku
+        už sám osebe (nezávisle od relevancie), takže by test prešiel aj pred opravou. Preto porovnáva
+        poradie s druhým účtom rovnakej relevancie 1 (zhoda len v meste „Ziar“ bez diakritiky): pri
+        správnej relevancii je pred ním novší účet so „Žiar nad Hronom“; pri chybnej (relevancia 0
+        pre diakritiku) by ho predbehol účet „Ziar“ (kontrola CodeRabbit, PR #376).
+        """
+        mesto_bez_diakritiky = _vytvor_pouzivatela(
+            "mestoziar",
             first_name="Karol",
             last_name="Biely",
+            location="Ziar",
+            user_type=UserType.INDIVIDUAL,
+        )
+        osoba = _vytvor_pouzivatela(
+            "ziarosoba",
+            first_name="Jozef",
+            last_name="Malý",
             location="Žiar nad Hronom",
             user_type=UserType.INDIVIDUAL,
         )
-        self.assertIn(osoba.id, self._nastenka_ids("Ziar"))
+        self.assertEqual(
+            self._nastenka_ids("Ziar"), [osoba.id, mesto_bez_diakritiky.id]
+        )
 
 
 class GlobalneHladaFirmuPodlaNazvuTests(HladanieFirmyZakladTests):
