@@ -1,9 +1,14 @@
-"""Hľadanie v správach nezhoduje interné `username` (nález 444, rozhodnutie R132).
+"""Hľadanie v správach nezhoduje interné `username` (nález 444, rozhodnutie R132) a pozná typ účtu (nález 447).
 
 `username` je technické meno účtu, ktoré sa po premenovaní už nemení a pri prihlásení cez Google je to časť
 e-mailu pred `@`. Rozhranie správ ho nikde neukazuje, takže zhoda podľa neho vracala účty z dôvodu, ktorý
 používateľ nevidí. Výber členov skupiny aj zoznam konverzácií teraz hľadajú podľa mena, priezviska a názvu
 firmy; meno a priezvisko nájdu účet ako doteraz.
+
+Rovnaký predikát (`user_name_term_q`, zdieľaný s Nástenkou od K91) rieši aj nález 447: firma s názvom sa
+hľadá len podľa `company_name`, nie podľa jej zastaraného `first_name` (ten pri premenovaní ostáva pôvodný,
+nález 440), a osoba sa hľadá len podľa mena a priezviska, nie podľa prípadného pozostatku `company_name`
+po zmene z firemného na osobný účet.
 """
 
 from django.contrib.auth import get_user_model
@@ -123,3 +128,37 @@ class HladanieVSpravachBezUsernameTests(APITestCase):
         konverzacia = self._konverzacia_s_kolegom(self.firma)
         self.assertIn(konverzacia.id, self._konverzacie("Novýnázov"))
         self.assertNotIn(konverzacia.id, self._konverzacie("technickafirma"))
+
+    def test_vyber_clenov_skupiny_nenajde_premenovanu_firmu_podla_stareho_mena(self):
+        """Premenovaná firma sa nenájde podľa pôvodného (zastaraného) first_name (nález 447)."""
+        self.assertNotIn(self.firma.id, self._kandidati("Starýnázov"))
+
+    def test_zoznam_konverzacii_nenajde_premenovanu_firmu_podla_stareho_mena(self):
+        """Konverzácia s premenovanou firmou sa nenájde podľa jej pôvodného first_name (nález 447)."""
+        konverzacia = self._konverzacia_s_kolegom(self.firma)
+        self.assertNotIn(konverzacia.id, self._konverzacie("Starýnázov"))
+
+    def test_vyber_clenov_skupiny_nenajde_osobu_podla_zvysku_company_name(self):
+        """Osoba s pozostatkom `company_name` po zmene z firmy na osobný účet sa podľa neho nenájde (nález 447)."""
+        byvala_firma = _vytvor_pouzivatela(
+            "byvalafirma",
+            first_name="Monika",
+            last_name="Osobná",
+            company_name="Zvyšok s.r.o.",
+            user_type="individual",
+        )
+        self.assertNotIn(byvala_firma.id, self._kandidati("Zvyšok"))
+        self.assertIn(byvala_firma.id, self._kandidati("Monika"))
+
+    def test_zoznam_konverzacii_nenajde_osobu_podla_zvysku_company_name(self):
+        """Konverzácia s takou osobou sa nenájde podľa pozostatku `company_name` (nález 447)."""
+        byvala_firma = _vytvor_pouzivatela(
+            "byvalafirma2",
+            first_name="Monika",
+            last_name="Druhá",
+            company_name="Zvyšok Druhý s.r.o.",
+            user_type="individual",
+        )
+        konverzacia = self._konverzacia_s_kolegom(byvala_firma)
+        self.assertNotIn(konverzacia.id, self._konverzacie("Zvyšok"))
+        self.assertIn(konverzacia.id, self._konverzacie("Monika"))

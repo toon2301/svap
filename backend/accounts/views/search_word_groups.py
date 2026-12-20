@@ -65,28 +65,42 @@ def all_groups_q(groups: Iterable[Iterable[str]], term_q: Callable[[str], Q]) ->
     return result
 
 
-def company_with_name_q() -> Q:
+def company_with_name_q(
+    *, user_type_field: str = "user_type", company_name_field: str = "company_name"
+) -> Q:
     """Firma s vyplneným názvom (`company_name`): jej zobrazované meno je práve `company_name`.
 
     `first_name` firmy sa pri premenovaní nemení (rozhranie ho pre firmu neposiela), takže ostáva pôvodný
     názov a pri hľadaní sa nesmie čítať (nálezy 440 a 441). Staršie riadky firmy bez `company_name` sem
     nepatria, hľadajú sa podľa mena a priezviska ako doteraz.
+
+    `user_type_field`/`company_name_field` umožňujú rovnaký predikát aj nad anotovanými aliasmi
+    (napr. `other_user_type`/`other_user_company_name` v zozname konverzácií, nález 447).
     """
-    return Q(user_type=UserType.COMPANY) & ~Q(company_name="")
+    return Q(**{user_type_field: UserType.COMPANY}) & ~Q(**{company_name_field: ""})
 
 
-def user_name_term_q(term: str) -> Q:
+def user_name_term_q(
+    term: str,
+    *,
+    user_type_field: str = "user_type",
+    company_name_field: str = "company_name",
+    first_name_field: str = "first_name",
+    last_name_field: str = "last_name",
+) -> Q:
     """Zhoda výrazu s menom používateľa podľa typu účtu, bez ohľadu na veľkosť písmen a diakritiku.
 
     Firma s názvom sa hľadá podľa `company_name`. Ostatní (osoby aj staršie firmy bez názvu) sa hľadajú podľa
-    mena a priezviska.
+    mena a priezviska. Pole možno premenovať (pozri `company_with_name_q`) pre dotazy nad anotovanými aliasmi.
     """
-    with_name = company_with_name_q()
-    return (with_name & accent_insensitive_contains_q("company_name", term)) | (
+    with_name = company_with_name_q(
+        user_type_field=user_type_field, company_name_field=company_name_field
+    )
+    return (with_name & accent_insensitive_contains_q(company_name_field, term)) | (
         ~with_name
         & (
-            accent_insensitive_contains_q("first_name", term)
-            | accent_insensitive_contains_q("last_name", term)
+            accent_insensitive_contains_q(first_name_field, term)
+            | accent_insensitive_contains_q(last_name_field, term)
         )
     )
 
