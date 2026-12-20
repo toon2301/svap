@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { getProfileDisplayName } from '@/lib/profileDisplayName';
 import { useRequestsNotifications } from '../../contexts/RequestsNotificationsContext';
 import {
   fetchSkillRequests,
@@ -76,11 +77,7 @@ export function RequestsMobile({ routeIntent }: RequestsMobileProps) {
   const autoReviewOpenedForOfferIdsRef = useRef<Set<number>>(new Set());
   const loadSeqRef = useRef(0);
 
-  const reviewerName = useMemo(() => {
-    if (!user) return '';
-    const n = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
-    return n || user.email || '';
-  }, [user]);
+  const reviewerName = useMemo(() => (user ? getProfileDisplayName(user) : ''), [user]);
   const reviewerAvatarUrl = user?.avatar_url || null;
 
   useEffect(() => {
