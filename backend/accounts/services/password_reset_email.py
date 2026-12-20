@@ -115,6 +115,7 @@ def send_password_reset_email(*, user_id: int) -> bool:
     token = default_token_generator.make_token(user)
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     reset_url = f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
+    # username sa zámerne neposiela: bez mena má ostať pozdrav "používateľ", nie username (nález 448-A).
     greeting_name = (
         get_canonical_display_name(
             user_type=user.user_type,
