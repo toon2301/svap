@@ -114,6 +114,40 @@ DONE_SINCE_ZAZNAMY = [
               'a `ProfessionInput.tsx` bez importu, tri ďalšie len s testom a v `jest.config.js` neplatná výnimka (nález 445), a '
               'zatúlané súbory v koreni repozitára (nález 446).'
               ' ZLÚČENÉ (PR #375, 20. 12. 2026 o 10:23 UTC, merge `72feacd4`).'),
+    dict(n=272, vetva='K92', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ: meno recenzenta v okne „Pridať recenziu" (RequestsDesktop.tsx, RequestsMobile.tsx) teraz berie zdieľaný '
+              'pomocník getProfileDisplayName namiesto vlastného výpočtu z first_name/last_name s pádom na e-mail; firma a účet bez '
+              'osobného mena tak dostanú company_name, resp. username, nie e-mail. Oba súbory ostali nad 500 riadkov, ale ich dĺžka '
+              'klesla (výnimka dodržaná bez zvýšenia počtu riadkov). Pridaný test Requests.reviewerName.test.tsx (8 prípadov). Čaká '
+              'na ručný test (krok 40).'),
+    dict(n=447, vetva='K92', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ: company_with_name_q a user_name_term_q (search_word_groups.py) zovšeobecnené o voliteľné názvy polí; výber '
+              'členov skupiny (group_candidates.py) aj vyhľadávanie v zozname konverzácií (conversation_search.py, cez existujúcu '
+              'anotáciu other_user_type) teraz pri hľadaní rozlišujú typ účtu rovnako ako Nástenka, takže premenovaná firma sa už '
+              'nenájde podľa zastaraného first_name. Rozšírený test test_messaging_search_username.py (4 nové prípady). Čaká na ručný '
+              'test (krok 40).'),
+    dict(n=449, vetva='K92', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ: relevancia v Nástenke (search.py) počíta zhodu mena (first_name, last_name) aj lokality (location, district) '
+              'rovnako bez ohľadu na diakritiku ako filter (accent_insensitive_contains_q, _build_accent_insensitive_pattern), nie '
+              'cez icontains citlivý na diakritiku. Pridané 2 testy do test_user_search_company_name.py. Globálne hľadanie '
+              '(search_global.py) ostáva mimo rozsahu (nález ho len zmapoval, neoveril). Čaká na ručný test (krok 40).'),
+    dict(n=445, vetva='K92', pr=None, zlucene=False,
+         text='HOTOVÉ: zmazané nepoužívané komponenty profile-edit/fields (BioInput, ProfessionInput, FullNameInput, LocationInput, '
+              'WebsiteInput) a 3 testy v profileEdit.translations.test.tsx, ktoré ich používali; overené, že žiaden iný súbor ich '
+              'neimportuje. Odstránené aj 2 osirelé preklady (profile.enterFullName, profile.enterLocation) zo všetkých 6 jazykov a 3 '
+              'zastarané výnimky pokrytia v jest.config.js. Bez dopadu na správanie, ručne sa netestuje.'),
+    dict(n=446, vetva='K92', pr=None, zlucene=False,
+         text='HOTOVÉ: zmazaných 11 nepoužívaných ciest v koreni repozitára (app/globals.css, cd, git, main, out), 6 súborov pod '
+              'components/dashboard) – overené, že na ne neodkazuje žiadny Dockerfile, docker-compose, Makefile ani iný konfiguračný '
+              'súbor. Priečinky components/ a app/ v koreni repozitára už neexistujú. Bez dopadu na správanie, ručne sa netestuje.'),
+    dict(n=448, vetva='K92', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ: e-mail o obnove hesla (password_reset_email.py) teraz oslovuje podľa zdieľaného get_canonical_display_name '
+              '(rovnaký pomocník ako inde v appke) – firma dostane aktuálny company_name namiesto zastaraného first_name, osoba meno '
+              'aj priezvisko (rozhodnutie R138, zmena oproti doterajšiemu osloveniu len krstným menom). Účet bez mena naďalej dostáva '
+              '„používateľ" (username sa do pozdravu zámerne nezavádza). Rozšírený test test_password_reset_email_meno.py (4 nové '
+              'prípady). Bezpečnostná logika (overenie is_active, generovanie tokenu až pri odoslaní) nezmenená. Varianta B '
+              '(zosúladenie first_name s company_name v databáze) zostáva mimo rozsahu, ako nález sám odporúča. Čaká na ručný test '
+              '(krok 40).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

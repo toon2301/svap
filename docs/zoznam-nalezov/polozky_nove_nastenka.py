@@ -408,16 +408,6 @@ NEW_ITEMS_NASTENKA = [
          note='Návrh: nové pole `rejected_code` na backende (model obrázka príspevku, serializér, migrácia) so stabilnými kódmi; po prechode '
               'zmazať aliasy. Dovtedy je dobré mať test súladu textov backendu s aliasmi.',
          dec=None, src=ZDROJ),
-    dict(n=272, bucket=P, imp=N, eff=ES, pkg='Profil a identita',
-         kratko='meno recenzenta v okne „Pridať recenziu“ berie len osobné meno alebo e-mail (firma dostane e-mail)',
-         what='Kolega pri K6: meno recenzenta v okne „Pridať recenziu“ (`RequestsDesktop.tsx:74–78`, `RequestsMobile.tsx:92–96`) berie len '
-              'osobné meno (meno a priezvisko), a keď chýba, e-mail. Agent to potvrdil čítaním kódu: `company_name` ani používateľské meno sa '
-              'nepoužijú, takže účet bez osobného mena (napr. firemný) ukáže v okne e-mail. Je to ten istý druh chyby ako nález 119 (opravený '
-              'len pre hornú lištu mobilu).',
-         note='Oba súbory majú nad 500 riadkov (`RequestsDesktop.tsx` 646, `RequestsMobile.tsx` 706), takže zmena vyžaduje delenie súboru '
-              'alebo výnimku od majiteľa. Návrh: spoločný pomocník v novom súbore (napr. nad `getProfileDisplayName` z '
-              '`lib/profileDisplayName.ts`) a jedno volanie v každom z oboch súborov. Kolega ho označil ako nízky.',
-         dec=None, src='K6 (kolega)'),
     dict(n=278, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
          kratko='`handleUserUpdate` má prázdny (no-op) updater `setActiveRightItem`',
          what='Kolega pri K7: `handleUserUpdate` v `hooks/useDashboardState.ts` volá `setActiveRightItem((prev) => …)`, ktorého updater vo '
