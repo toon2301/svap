@@ -126,72 +126,12 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
 3. **Kontrola pred zlúčením:** majiteľ pošle agentovi číslo PR, agent porovná commity, CI, boty a kód s kartou (asi 10 minút) a nesúlady napíše
    skôr, než sa PR zlúči. Toto mení pôvodné „agent jeho PR pred zlúčením nekontroluje“.
 4. **PR a boty:** CI (`checks` aj `backend-postgres`) musí byť zelené. CodeRabbit sa spúšťa na poslednom commite (limit je jedna kontrola za hodinu),
-   Codex review sa spustí pri otvorení PR. Pred R134 agent po každej kontrole CodeRabbitu s pripomienkami v správe majiteľovi uvedie riadok
-   „Ďalšia kontrola: netreba / odporúčam / treba“ a dôvod (R81, 25. 11. 2026). **Netreba:** len Minor alebo nit v dokumentácii, komentároch
-   alebo texte, bez zmeny správania, CI zelené. **Odporúčam:** oprava v logike kódu alebo testu, stupeň Major alebo oprava vo viacerých
-   súboroch (jedna ďalšia kontrola, zlúčiť až po nej). **Treba:** bezpečnosť, dáta, backend a migrácie, zmena rozhrania alebo správania,
-   stupeň Critical. Pred R134 spúšťal kontrolu majiteľ komentárom (`@coderabbitai full review`) a odporúčanie bolo radou, rozhodoval
-   majiteľ.
-   **Postup kôl od R134 (17. 12. 2026):** po nahratí vetvy a otvorení PR majiteľom agent nečaká na pokyn, ale sám spustí chýbajúce kontroly
-   komentármi `@coderabbitai review` a `@codex review` (na GitHube sa zobrazia pod menom majiteľa s pätičkou Claude Code, iné komentáre
-   agent nepíše). Každý nález overí proti kódu a pravidlám, oprávnený (aj Minor) opraví, nahrá na tú istú vetvu a po každom pushi kolo
-   zopakuje, kým Codex aj CodeRabbit nemajú na poslednom commite nález a CI je zelená; potom napíše majiteľovi, že môže zlúčiť a testovať.
-   Riadok „Ďalšia kontrola“ sa uvádza v správe po poslednom kole a pri zastavení postupu. Hranice: (1) najviac 5 kôl na PR (kolo je jeden
-   beh CodeRabbitu a Codexu na jednom commite, počítané od prvej kontroly PR); po 5. kole agent ďalšie kolo sám nespustí, napíše stav a
-   nálezy s verdiktmi a majiteľ rozhodne, či sa pokračuje; (2) agent sa zastaví a napíše majiteľovi pri rozhodnutí, ktoré patrí jemu (vzhľad
-   R49, výnimka z 500 riadkov, nález zatvorený bez opravy, zmena schváleného správania aplikácie), pri E2E (oblasť Codexu), pri nálezoch,
-   ktoré podľa agenta nie sú platné, a pri červenej CI s nejasnou príčinou; (3) PR otvára a zlučuje, na komentáre odpovedá a vlákna zatvára
-   len majiteľ. **Stav pred spustením:** pred každým spustením, aj prvým po otvorení PR, si agent zistí z PR stav pre aktuálny `head`:
-   recenzie CodeRabbitu, zhrnutie a potvrdenky Codexu na tomto commite (stav „Running“ aj „Completed“), spúšťacie komentáre po poslednom
-   pushi (aj tie spred neho, ak ich integrácia neprevzala a po nich nepribudla recenzia ani potvrdenka tej istej kontroly, alebo ak
-   CodeRabbit odpovedal „Review limit reached“ a uvedený čas aj s 2 minútami navyše ešte neuplynul; pozri „Väzba na commit“) a počet kôl
-   (počet rôznych commitov, na ktoré PR dostal recenziu CodeRabbitu alebo Codexu, vrátane commitu, na ktorom kontrola práve beží). Codex
-   sa totiž po otvorení PR spustí sám, takže druhá požiadavka na ten istý commit je zbytočná. Spustí len chýbajúcu kontrolu, nikdy nie
-   takú, ktorá už na tomto commite prebehla alebo beží; ak je stav nejasný, alebo by počet kôl presiahol 5 a majiteľ toto kolo výslovne
-   nepovolil, nespustí nič a napíše majiteľovi (povolenie platí len pre jedno kolo, pre ďalšie treba nový pokyn). Ak kontrola beží na
-   inom commite než `head` (zhrnutie CodeRabbitu „Review in progress“ alebo kontrola „CodeRabbit“ v stave `in_progress` v kontrolách
-   commitu, zhrnutie Codexu „Running“) alebo sa nedá určiť, na ktorom, agent nespustí nič, kým nedobehne, a počet kôl určí až potom
-   (inak by ho nezapísaná recenzia podhodnotila). Čakanie je ohraničené: ak taká kontrola beží dlhšie než 60 minút od začiatku (čas
-   začiatku uvádza zhrnutie Codexu „Running since“ a kontrola „CodeRabbit“ v kontrolách commitu) alebo sa čas začiatku nedá zistiť,
-   agent čakať prestane, nič nespustí a napíše majiteľovi, ktorá kontrola beží (a odkedy, ak to zistil); ďalej rozhoduje majiteľ.
-   **Väzba na commit:** spúšťací komentár commit sám neurčuje (integrácia kontroluje `head`, ktorý PR má v čase prevzatia), preto agent
-   `head` a stav porovná ešte raz tesne pred jeho pridaním (pri zmene nič nespustí), po pridaní nenahrá na vetvu nič, kým kontrolu
-   neprevezme integrácia (CodeRabbit stavom „Review in progress“ v zhrnutí alebo kontrolou „CodeRabbit“ v stave `in_progress` v
-   kontrolách commitu, lebo zhrnutie pri prevzatí môže ukázať len „Currently processing new changes in this PR“; Codex reakciou na
-   komentár), a po dobehnutí porovná commit, ktorý kontrola skutočne skontrolovala (`commit_id` recenzie CodeRabbitu, riadok „Reviewed
-   commit“ v odpovedi Codexu), s overeným. Ak sa líšia, kolo počíta podľa skutočne skontrolovaného commitu, napíše to majiteľovi a
-   ďalšie kolo nespustí. Aj čakanie na prevzatie je ohraničené: ak integrácia komentár neprevezme do 60 minút od odoslania (CodeRabbit
-   nezobrazí „Review in progress“, nezačne kontrolu „CodeRabbit“ ani nezobrazí „Review limit reached“, Codex nepridá reakciu), agent
-   čakať prestane, nič nenahrá a napíše majiteľovi, ktorá kontrola komentár neprevzala; ďalej rozhoduje majiteľ, lebo oneskorená
-   požiadavka sa ešte môže prevziať na novšom commite. Komentár spred posledného pushu (napríklad z relácie, ktorá zanikla), ktorý
-   integrácia zatiaľ neprevzala (Codex nepridal reakciu ani odpoveď, CodeRabbit nezobrazil „Review in progress“, nezačal kontrolu
-   „CodeRabbit“, nepridal recenziu ani „Review limit reached“) a po ktorom nepribudla recenzia ani potvrdenka tej istej kontroly, platí
-   ako odoslaná požiadavka aj vtedy, keď je starší než 60 minút: agent tú istú požiadavku nezopakuje, nič nenahrá a čaká najviac do
-   uplynutia 60 minút od jej odoslania (ak už uplynuli, nečaká), potom čakať prestane a napíše majiteľovi, ktorá kontrola komentár
-   neprevzala a odkedy. „Review limit reached“ od CodeRabbitu je odpoveď integrácie, no kontrola sa nespustí, preto agent po nej nič
-   nenahrá, počká čas, ktorý odpoveď uvádza (počítaný od času odpovede), a 2 minúty navyše, potom znova overí stav PR a požiadavku
-   odošle znova (platí „Stav pred spustením“ a táto „Väzba na commit“); to isté platí pre odpoveď spred posledného pushu (napríklad po
-   zániku relácie), ktorej čas aj s 2 minútami navyše ešte neuplynul: agent ju nájde v stave, nič neodošle ani nenahrá a počká do
-   uplynutia uvedeného času a 2 minút navyše. Ak uvedený čas presahuje 60 minút alebo sa odpoveď po opätovnom odoslaní zopakuje, agent
-   čakať prestane, nič nenahrá a napíše majiteľovi. Zopakovanie zistí aj nástupca po zániku relácie: pri každej odpovedi „Review limit
-   reached“ skontroluje aj predchádzajúcu požiadavku CodeRabbitu a jej odpoveď, aj keď jej čas už uplynul, a ak aj tá skončila odpoveďou
-   „Review limit reached“ a medzi nimi nepribudla recenzia CodeRabbitu, ide o zopakovanie. Zostatkové riziko, ktoré text neodstráni,
-   lebo `head` volí integrácia a agent ho nezamkne: ak sa `head` zmení (napríklad majiteľ nahrá nový commit) po overení a pred prevzatím
-   požiadavky, skontroluje sa nový commit a PR môže mať o jeden skontrolovaný commit viac, než povoľuje limit (o dva, ak agent odoslal
-   obe požiadavky naraz, majiteľ zmení vetvu pred prevzatím každej z nich a zastavenie po prvej nezhode už odoslanú druhú požiadavku
-   nezruší); následok je ohraničený (najviac jedno kolo navyše na každú odoslanú požiadavku, kód sa tým nemení a agent sa po nich
-   zastaví a napíše majiteľovi), preto ho postup prijíma. **Po zániku relácie** nový agent nemá počítadlo kôl ani stav rozpracovaného
-   kola (majiteľ napíše „pozri ďalšie nálezy“), preto sa riadi len týmto zisteným stavom. Zastavenie po nezhode commitov (oznámenie
-   majiteľovi, že sa skontroloval iný commit, než agent overil) sa neukladá a netreba ho: ďalej sa pokračuje až po pokyne majiteľa a
-   pred každým spustením platia „Stav pred spustením“ a „Väzba na commit“. Výnimka, ktorú text neodstráni: postup overený commit nikde
-   neukladá (spúšťací komentár ho nenesie), takže ak relácia zanikne po odoslaní komentára a pred porovnaním, nový agent nezhodu nezistí
-   a majiteľovi ju neoznámi (nezhodu spôsobí zmena `head`, napríklad nový commit majiteľa, a skontrolovaný commit je vidieť v PR); pod 5
-   kolami po pokyne majiteľa pokračuje podľa zisteného stavu. Počet kôl sa z PR obnoví vždy (kolo spotrebované na inom commite sa počíta
-   ako každé iné, podľa rôznych skontrolovaných commitov) a obmedzuje, koľko kontrol sa vôbec spustí. Pokyn „pozri ďalšie nálezy“ nie je
-   výslovným povolením kola nad 5, takže po ňom nový agent nad 5 kôl nič nespustí a napíše majiteľovi. To isté platí pre kolo, ktoré sa
-   našlo rozbehnuté nad 5 (napríklad Codex na commite dobehol a CodeRabbit chýba): chýbajúca kontrola na už započítanom commite nie je
-   ďalšie kolo, ale povolenie majiteľa sa z PR nedá zistiť, takže ju agent sám nespustí a napíše majiteľovi, ktorá kontrola chýba;
-   majiteľovi stačí odpovedať, že sa má doplniť.
+   Codex review sa spustí pri otvorení PR. Po každej kontrole CodeRabbitu s pripomienkami agent v správe majiteľovi uvedie riadok
+   „Ďalšia kontrola: netreba / odporúčam / treba“ a dôvod (R81, 25. 11. 2026). **Netreba:** len Minor alebo nit v dokumentácii,
+   komentároch alebo texte, bez zmeny správania, CI zelené. **Odporúčam:** oprava v logike kódu alebo testu, stupeň Major alebo oprava
+   vo viacerých súboroch (jedna ďalšia kontrola, zlúčiť až po nej). **Treba:** bezpečnosť, dáta, backend a migrácie, zmena rozhrania
+   alebo správania, stupeň Critical. Kontrolu spúšťa majiteľ komentárom (`@coderabbitai full review`); odporúčanie je rada,
+   rozhoduje majiteľ.
 5. **Zlúčenie** len mimo behu Playwrightu. Závislosti, prihlásenie/CSRF a infra sa nasadzujú samostatne, nikdy v jednej dávke s inou zmenou.
 6. **Dymový test po nasadení** (`sablony/dymovy_test.md`, majiteľ, asi 5 minút). Výsledok agentovi jedným riadkom: „prešlo“ alebo „neprešlo + krok“.
    Kým neprejde, ďalšia dávka sa nezlučuje.

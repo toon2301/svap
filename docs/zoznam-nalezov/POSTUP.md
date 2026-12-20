@@ -69,10 +69,8 @@ Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami).
 5. **Overenie a push.** `python docs/zoznam-nalezov/build.py --check` musí prejsť; `git push -u origin K<n>` bez force.
 6. **Správa majiteľovi** (po slovensky, krátko): čo je vo vetve, výsledky kontrol (pri každom tvrdení, ako je overené: časť 12, bod 7),
    **Dopad na E2E** (žiadny, alebo špec a čo upraviť),
-   po kole CodeRabbitu (od R134 len po poslednom kole a pri zastavení postupu, pozri README, Jedna dávka, bod 4) riadok **Ďalšia kontrola:
-   netreba / odporúčam / treba** s dôvodom (R81), kroky ručného testu (ak sú požadované) a čo čaká na rozhodnutie. Pripomienky botov rieši
-   vlastník vetvy: overí ich voči kódu a opraví oprávnené. Po otvorení PR majiteľom spúšťa kolá kontroly agent sám podľa R134 (README, Jedna
-   dávka, bod 4).
+   po každom kole CodeRabbitu riadok **Ďalšia kontrola: netreba / odporúčam / treba** s dôvodom (R81), kroky ručného testu (ak sú
+   požadované) a čo čaká na rozhodnutie. Pripomienky botov rieši vlastník vetvy: overí ich voči kódu a opraví oprávnené.
 
 ## 4. Pomocný skript `zapis.py`
 
