@@ -76,6 +76,23 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('20. 12. 2026',
+      'Vetva K91 (agent, 20. 12. 2026; z `main` `2ad9880`), pokračovanie 22: majiteľ spustil dvadsiate kolo kontroly PR #375 '
+      'na commite `344b670a` (komentáre o 07:57 UTC; kolo beží podľa R81 a nezapočítava sa do skúšky R134). Codex: bez nálezu '
+      '(07:59 UTC; dvadsiata kontrola po sebe bez nálezu). CodeRabbit (08:01 UTC, recenzia `6429066851`): žiadny riadkový '
+      'komentár a jeden architektonický bod Trivial: avatar osobného účtu s fotkou a bez mena aj priezviska dáva do `alt` '
+      'technické používateľské meno; v karte je to bod 43. Overil som ho čítaním kódu (`UserAvatar.tsx` r. 52, '
+      '`profileDisplayName.ts`): pozorovanie je presné, ale nie je to chyba, lebo `alt` sa zhoduje s viditeľným menom z toho '
+      'istého pomocníka, je to zámer schválenej opravy 442 (R133), nepridáva sa nové pole ani prístup k údajom a prípad už '
+      'pokrýva test; popis, ktorý bol predtým zo samej medzery, je pre čítačku obrazovky lepší. Kód aplikácie som kvôli tomu '
+      'nemenil. Veta v súhrne o zostávajúcej nejednoznačnosti manuálu pri slugu osobného účtu nemá miesto v súbore; overil '
+      'som ju proti kódu (slug sa pri premenovaní prepočíta, globálne hľadanie `username` nepoužíva) a kroku 39, ktorý slug, '
+      'lokalitu aj slová starého mena už ošetruje, preto som manuál nemenil. Pri dvojitej kontrole (zámerný zásah do `alt`, '
+      'hneď vrátený) som našiel slabinu vo vlastnom teste K91: test „osoba iba s menom nemá v popise fotky zbytočnú medzeru '
+      'ani „undefined““ prešiel aj s popisom „Jana “, lebo `getByAltText` zahodí medzery na okrajoch, a „undefined“ vôbec '
+      'nepoužil. Opravil som ho (commit `58dc1e54`: dva prípady a presná hodnota atribútu; pri zásahu teraz zlyhajú 4 testy '
+      'namiesto 2); počty testov v zázname nálezu 442 a v karte sú teraz 10 a 33 (boli 9 a 32). Nahlásené: `ProfileCard.tsx` '
+      'sa v aplikácii nikde neimportuje. Dopad na E2E: žiadny.'),
+    ('20. 12. 2026',
       'Vetva K91 (agent, 20. 12. 2026; z `main` `2ad9880`), pokračovanie 21: majiteľ sa 20. 12. vrátil k pôvodnému systému '
       '(kontroly spúšťa sám, R81) a spustil devätnáste kolo kontroly PR #375 na commite `8e30ae44` (komentáre o 06:12 UTC). '
       'Codex: bez nálezu (06:15 UTC; devätnásta kontrola po sebe bez nálezu). CodeRabbit (06:19 UTC, recenzia `6428713800`): '

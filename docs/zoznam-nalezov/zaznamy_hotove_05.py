@@ -65,7 +65,7 @@ DONE_SINCE_ZAZNAMY = [
               'prvé dve písmená prvého slova názvu firmy, ostatní meno a priezvisko ako doteraz, záložne prvé písmeno e-mailu alebo '
               'U) a `UserAvatar.tsx` ju volá a skladá `alt` cez `getProfileDisplayName` (commity `ef583d88` a `f76a68e1`); rovnaký '
               '`alt` má zväčšená fotka cudzieho profilu v `SearchUserProfileModule.tsx` (commit `da3b6ee7`). Testy: '
-              '`frontend/src/lib/__tests__/profileInitials.test.ts` (18), `profile/__tests__/UserAvatar.zobrazovaneMeno.test.tsx` (9) '
+              '`frontend/src/lib/__tests__/profileInitials.test.ts` (18), `profile/__tests__/UserAvatar.zobrazovaneMeno.test.tsx` (10) '
               'a `search/SearchUserProfileModule.altFotky.test.tsx` (5); existujúci `UserAvatar.test.tsx` ostal nezmenený a '
               'prechádza. Overenie (R103): 12 zámerných zásahov (F1–F6 a U1–U6) zachytili testy všetky; celý Jest 871 súborov a 15 '
               '315 testov prešlo; `tsc`, ESLint a kontroly prekladov bez chyby, `next build` prešiel; v Chromiu proti skutočnému '
