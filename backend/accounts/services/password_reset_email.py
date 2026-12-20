@@ -21,6 +21,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from accounts.models import User
+from accounts.name_normalization import get_canonical_display_name
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +115,15 @@ def send_password_reset_email(*, user_id: int) -> bool:
     token = default_token_generator.make_token(user)
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     reset_url = f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
-    greeting_name = user.first_name or "používateľ"
+    greeting_name = (
+        get_canonical_display_name(
+            user_type=user.user_type,
+            first_name=user.first_name,
+            last_name=user.last_name,
+            company_name=user.company_name,
+        )
+        or "používateľ"
+    )
 
     send_mail(
         subject=PASSWORD_RESET_EMAIL_SUBJECT,
