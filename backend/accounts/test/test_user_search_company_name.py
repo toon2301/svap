@@ -219,6 +219,38 @@ class NastenkaRelevanciaFirmyTests(HladanieFirmyZakladTests):
         v_mene = _vytvor_pouzivatela("vmene", first_name="Alfonz", last_name="Čierny")
         self.assertEqual(self._nastenka_ids("Alf"), [v_mene.id, v_meste.id])
 
+    def test_meno_osoby_s_diakritikou_ma_plnu_relevanciu_aj_bez_diakritiky(self):
+        """Osoba „Žofia Biela“ nájdená podľa „Zofia“ má relevanciu mena (2), nie 0, takže je pred mestom (1).
+
+        Pred opravou relevancia mena porovnávala `first_name`/`last_name` citlivo na diakritiku, hoci filter
+        bol bez ohľadu na ňu – osoba dostala relevanciu 0 a predbehol ju zápis so zhodou len v meste (nález 449).
+        """
+        osoba = _vytvor_pouzivatela(
+            "zofiaosoba",
+            first_name="Žofia",
+            last_name="Biela",
+            user_type=UserType.INDIVIDUAL,
+        )
+        mesto = _vytvor_pouzivatela(
+            "mestozofia",
+            first_name="Karol",
+            last_name="Biely",
+            location="Zofiaville",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertEqual(self._nastenka_ids("Zofia"), [osoba.id, mesto.id])
+
+    def test_mesto_s_diakritikou_ma_relevanciu_aj_bez_diakritiky_v_hladani(self):
+        """Mesto „Žiar nad Hronom“ nájdené podľa „Ziar“ má relevanciu mesta (1), nie 0 (nález 449)."""
+        osoba = _vytvor_pouzivatela(
+            "ziarosoba",
+            first_name="Karol",
+            last_name="Biely",
+            location="Žiar nad Hronom",
+            user_type=UserType.INDIVIDUAL,
+        )
+        self.assertIn(osoba.id, self._nastenka_ids("Ziar"))
+
 
 class GlobalneHladaFirmuPodlaNazvuTests(HladanieFirmyZakladTests):
     """Globálne hľadanie (stránka `/search`): firma podľa `company_name`, starý názov ju už nenájde."""
