@@ -343,7 +343,7 @@ DONE_SINCE_ZAZNAMY = [
               'ani upravený text rozhrania. Ručný test sa podľa R131 nevyžaduje; pole rucny_test sa vynecháva. Podrobnosti sú v karte '
               'K89. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #373, 16. 12. 2026 o 17:11 UTC, merge `5c21e81`).'),
-    dict(n=435, vetva='K90', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=435, vetva='K90', pr='#374', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K90; commit `94649c3`; rozsah schválený majiteľom 16. 12. 2026). Odstránený interný `username` z kritérií '
               'zhody a relevancie na všetkých troch miestach vyhľadávania (`search_global.py`, `search_word_groups.py`, '
               '`dashboard_views/search.py`) – zhoda a relevancia teraz vychádzajú len z aktuálnych verejných údajov (first_name, '
@@ -351,7 +351,9 @@ DONE_SINCE_ZAZNAMY = [
               'fixtúry, ktoré meno nastavovali len cez `username`, opravené na `first_name` (rovnako ako bežná registrácia); celá '
               'backend sada (3312 testov, 24 skip, Python 3.11 ako CI) aj 262 testov vyhľadávania/blokovaných prešli bez chyby. '
               'Frontend (Jest, tsc, ESLint) sa nemenil. Podrobnosti v karte K90. Čaká na ručný test (krok 38 manuálu, '
-              '`sablony/dymovy_test.md`).'),
+              '`sablony/dymovy_test.md`).'
+              ' ZLÚČENÉ (PR #374, 17. 12. 2026 o 8:02 UTC, merge `2ad9880`).'
+              ' RUČNÝ TEST MAJITEĽA (17. 12. 2026): prešiel. Krok 38 (správa majiteľa 17. 12. 2026): premenovanie osobného účtu (mobil) prešlo, Google účet prešiel a relevancia výsledkov prešla; premenovanie firemného účtu neprešlo kvôli samostatným nálezom 440 (pôvodný názov firmy sa stále nájde) a 441 (nový názov sa nenašiel v Nástenke), ktoré sa podľa pravidla kroku 38 do výsledku nálezu 435 nezapočítavajú.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

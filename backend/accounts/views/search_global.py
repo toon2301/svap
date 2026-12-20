@@ -29,6 +29,7 @@ from .search_query_builders import (
     catalog_names_q,
     parse_catalog_search_names,
 )
+from .search_word_groups import company_with_name_q, user_name_term_q
 from .dashboard_views.utils import (
     _build_accent_insensitive_pattern,
     _sanitize_search_term,
@@ -170,9 +171,7 @@ def global_search_view(request):
         for term in terms:
             term_pattern = _build_accent_insensitive_pattern(_sanitize_search_term(term))
             uq |= (
-                accent_insensitive_contains_q("first_name", term)
-                | accent_insensitive_contains_q("last_name", term)
-                | accent_insensitive_contains_q("company_name", term)
+                user_name_term_q(term)
                 | accent_insensitive_contains_q("slug", term)
                 | Q(location__iregex=term_pattern)
                 | Q(district__iregex=term_pattern)
@@ -181,12 +180,15 @@ def global_search_view(request):
 
     # `username` sa do zhody ani relevancie nezapočítava (nález 435): po premenovaní ostáva navždy pôvodné
     # (pri Google prihlásení časť emailu pred @), takže by vyhľadávanie vracalo zastarané/súkromné údaje.
+    # Meno sa berie podľa typu účtu (nález 440): firma s názvom podľa `company_name`, ostatní podľa mena a
+    # priezviska; zastaraný `first_name` firmy sa nečíta, zhodne s filtrom vyššie.
+    firma_s_nazvom = company_with_name_q()
     users_qs = users_qs.annotate(
         relevance=Case(
             When(slug__iregex=q_pattern, then=Value(3)),
-            When(company_name__iregex=q_pattern, then=Value(3)),
-            When(first_name__iregex=q_pattern, then=Value(2)),
-            When(last_name__iregex=q_pattern, then=Value(2)),
+            When(firma_s_nazvom & Q(company_name__iregex=q_pattern), then=Value(3)),
+            When(~firma_s_nazvom & Q(first_name__iregex=q_pattern), then=Value(2)),
+            When(~firma_s_nazvom & Q(last_name__iregex=q_pattern), then=Value(2)),
             When(location__iregex=q_pattern, then=Value(1)),
             When(district__iregex=q_pattern, then=Value(1)),
             default=Value(0),
