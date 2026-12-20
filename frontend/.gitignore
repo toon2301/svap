@@ -22,6 +22,7 @@ playwright/.cache/
 # next.js
 /.next/
 /out/
+/AGENTS.md
 
 # production
 /build
