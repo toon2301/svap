@@ -107,20 +107,27 @@ describe('UserAvatar – popis fotky (alt) podľa zobrazovaného mena', () => {
     expect(screen.getByAltText('Jana Nováková')).toBeInTheDocument();
   });
 
-  it('osoba iba s menom nemá v popise fotky zbytočnú medzeru ani „undefined“', () => {
-    render(
-      <UserAvatar
-        user={pouzivatel({
-          user_type: 'individual',
-          first_name: 'Jana',
-          last_name: '',
-          avatar_url: adresaFotky,
-        })}
-      />,
-    );
+  it.each([
+    ['s prázdnym priezviskom', ''],
+    ['bez priezviska vôbec', undefined],
+  ])(
+    'osoba iba s menom %s má v popise fotky presne meno, bez medzery a bez „undefined“',
+    (_popis, priezvisko) => {
+      render(
+        <UserAvatar
+          user={pouzivatel({
+            user_type: 'individual',
+            first_name: 'Jana',
+            last_name: priezvisko,
+            avatar_url: adresaFotky,
+          })}
+        />,
+      );
 
-    expect(screen.getByAltText('Jana')).toBeInTheDocument();
-  });
+      // Presná hodnota atribútu: `getByAltText` medzery na okrajoch zahodí, takže by samo nezachytilo „Jana “.
+      expect(screen.getByAltText('Jana')).toHaveAttribute('alt', 'Jana');
+    },
+  );
 
   it('bez mena a názvu firmy sa v popise fotky použije používateľské meno', () => {
     render(
