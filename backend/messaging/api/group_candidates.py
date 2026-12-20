@@ -98,6 +98,9 @@ def _favorite_user_ids(*, user) -> list[int]:
 
 
 def _candidate_queryset_for_search(*, query: str, current_user_id: int, excluded_ids: set[int]):
+    """Vráti verejných, neblokovaných kandidátov na pridanie do skupiny, ktorí zodpovedajú každému slovu
+    z `query` (meno podľa typu účtu cez `user_name_term_q`, nález 447), zoradených podľa overenia a mena.
+    """
     qs = (
         User.objects.filter(is_active=True, is_public=True)
         .exclude(id=current_user_id)
