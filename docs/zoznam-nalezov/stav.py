@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='19. 12. 2026',
+    datum='20. 12. 2026',
     kod='`main` `2ad9880` (po PR #374: K90 (agent); zlúčený 17. 12. 2026 o 08:02 UTC; odstránenie `username` z kritérií zhody a '
         'relevancie vo vyhľadávaní (nález 435) a zobrazenie aktuálneho `slug` namiesto `username` v zozname blokovaných '
         'používateľov (nález 439); po štyroch kolách kontroly PR CodeRabbitom a Codexom opravený krok 38 manuálu a nesprávna '
@@ -75,6 +75,18 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('20. 12. 2026',
+      'Vetva K91 (agent, 20. 12. 2026; z `main` `2ad9880`), pokračovanie 21: majiteľ sa 20. 12. vrátil k pôvodnému systému '
+      '(kontroly spúšťa sám, R81) a spustil devätnáste kolo kontroly PR #375 na commite `8e30ae44` (komentáre o 06:12 UTC). '
+      'Codex: bez nálezu (06:15 UTC; devätnásta kontrola po sebe bez nálezu). CodeRabbit (06:19 UTC, recenzia `6428713800`): '
+      'jeden riadkový komentár Minor (`README.md` r. 147: odpoveď „Review limit reached“ s uplynutou lehotou sa do zisťovania '
+      'zopakovania nedostane) a jeden architektonický bod Trivial (kontrola, ktorú integrácia prevzala, no ostane v stave '
+      '„prebieha“ na nezmenenom `head`, nemá ohraničené čakanie); v karte sú to body 41 a 42. Oba sú platné ako medzery v '
+      'texte postupu R134, ktorý majiteľ zrušil, takže som text neopravoval, ale odstránil: `README.md` a `POSTUP.md` sú '
+      'znova rovnaké ako na `main` (commit `19ae6cc4`). Zapísané je rozhodnutie R135 (zrušenie R134, spôsob práce od návratu) '
+      'a v karte K91 nová časť 12 so záverom skúšky (19 kôl, 42 pripomienok CodeRabbitu: 3 ku kódu a testom, 13 k manuálu, 25 '
+      'k textu postupu R134, 1 nebola chyba; Codex 19 z 19 bez nálezu). Záznam R134 ostáva ako história. Kód aplikácie sa '
+      'nemenil. Dopad na E2E: žiadny.'),
     ('19. 12. 2026',
       'Vetva K91 (agent, 19. 12. 2026; z `main` `2ad9880`), pokračovanie 20: osemnáste kolo kontroly PR #375 na commite '
       '`3f602391`, spustené na výslovný pokyn majiteľa („Spustiť osemnáste kolo“; strop 5 kôl z R134 platí ďalej). Kontroly '

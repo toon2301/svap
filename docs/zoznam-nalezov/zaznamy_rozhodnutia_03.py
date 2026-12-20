@@ -286,4 +286,26 @@ DECISIONS_ZAZNAMY = [
                 'hranicami z odporúčania vrátane stropu 5 kôl). PR #375 mal pri schválení 4 kolá, takže po oprave štvrtého kola ide 5. '
                 'a posledné automatické kolo.',
          datum='17. 12. 2026'),
+    dict(id='R135', tema='Návrat k pôvodnému systému kontroly PR: kontroly spúšťa majiteľ (ruší R134)',
+         otazka='Má sa po skúške postupu R134 na PR #375 postup ponechať (agent po otvorení PR sám spúšťa kontroly CodeRabbitu a Codexu '
+                'a opakuje kolá), alebo sa vrátiť k pôvodnému systému (R81), v ktorom kontroly spúšťa majiteľ a agent po jeho pokyne '
+                'nálezy overí, oprávnené opraví a v správe uvedie riadok „Ďalšia kontrola“? Možnosti: (A) vrátiť sa k R81 a R134 '
+                'zrušiť, (B) R134 ponechať.',
+         odporucanie='A. Dôvody zo skúšky na PR #375 (17. až 20. 12. 2026; karta K91, časti 11 a 12): 19 kôl a 42 pripomienok CodeRabbitu, '
+                    'Codex nenašiel nič ani raz (19 z 19). Ku kódu a testom aplikácie sa týkali 3 pripomienky, všetky v 1. kole (po ňom sa '
+                    'kód aplikácie nezmenil), 13 k textu kroku 39 manuálu, 25 k textu samotného postupu R134 a 1 nebola chyba. K textu '
+                    'postupu sa týkala aspoň jedna pripomienka v každom kole od 5. do 19., takže kolá nekonvergovali. CodeRabbit dáva jednu '
+                    'zahrnutú kontrolu za hodinu, takže ďalšie kolo je možné najskôr o hodinu po predchádzajúcej kontrole CodeRabbitu. '
+                    'Od návratu platí R81: majiteľ spúšťa kontroly; agent '
+                    'nespúšťa kontroly, nepíše spúšťacie komentáre a neplánuje pripomenutia na kontroly; po pokyne majiteľa („pozri '
+                    'nálezy“) agent nálezy overí voči kódu a pravidlám, oprávnené (aj Minor) opraví, nahrá na tú istú vetvu bez force a v '
+                    'správe uvedie riadok „Ďalšia kontrola: netreba / odporúčam / treba“ s dôvodom; PR otvára, zlučuje, odpovedá na '
+                    'komentáre a zatvára vlákna len majiteľ.',
+         kedy='Od 20. 12. 2026 pri každej vetve a každom PR; R134 sa od tohto dňa neuplatňuje.',
+         odpoved='Majiteľ 20. 12. 2026: „Takto vrátime sa do pôvodného systému že kontroly budem púšťať sám ako sme to robili do '
+                'teraz“ (voľba A). Odsek „Postup kôl od R134“ sa odstránil z `README.md` a `POSTUP.md`, ktoré sú znova rovnaké ako na '
+                '`main` (commit `19ae6cc4`); starý text ostáva v histórii (`git show 8e30ae44:docs/zoznam-nalezov/README.md`, riadky '
+                '135 až 194). Záznam R134 ostáva ako história. 19. kolo kontroly (commit `8e30ae44`) spustil majiteľ sám; jeho dve '
+                'pripomienky (41 a 42) sa týkali odstráneného textu.',
+         datum='20. 12. 2026'),
 ]
