@@ -5,12 +5,16 @@ import unicodedata
 import uuid
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from swaply.validators import validate_image_file
+from ..authentication_helpers import (
+    blacklist_user_tokens,
+    schedule_auth_cache_invalidation,
+)
 from ..avatar_images import avatar_upload_to
 from ..name_normalization import get_canonical_display_name
 from .enums import (
@@ -21,6 +25,38 @@ from .enums import (
     UserType,
 )
 from .mfa import decrypt_mfa_secret, encrypt_mfa_secret
+
+
+class UserQuerySet(models.QuerySet):
+    """QuerySet pre User s bezpečnostnou poistkou pri hromadnej (de)aktivácii.
+
+    ``User.save()`` má post_save signál (invalidácia auth cache), ale
+    hromadný ``QuerySet.update()`` signály nevyvolá – bez tohto by zostala
+    auth cache aj refresh tokeny deaktivovaného účtu platné až do vypršania
+    TTL (nález 349). Jediná dnešná produkčná cesta deaktivácie
+    (``anonymize_user``) ide cez ``.save()`` a rieši si to sama, toto je
+    poistka pre akékoľvek budúce hromadné ``.update(is_active=...)``.
+
+    Nedá sa zachytiť priamy SQL (napr. cez ``RawSQL``/DB klienta mimo ORM) –
+    ten žiadny signál ani túto poistku neobíde cez Django vôbec nevyvolá.
+    """
+
+    def update(self, **kwargs):
+        if "is_active" not in kwargs:
+            return super().update(**kwargs)
+
+        # PK-čka zachyť PRED update() – po ňom by rovnaký filter (napr.
+        # filter(is_active=True)) už nemusel vrátiť tie isté riadky.
+        pks = list(self.values_list("pk", flat=True))
+        rows = super().update(**kwargs)
+
+        deactivating = kwargs.get("is_active") is False
+        for pk in pks:
+            if deactivating:
+                blacklist_user_tokens(pk)
+            schedule_auth_cache_invalidation(pk)
+
+        return rows
 
 
 class User(AbstractUser):
@@ -139,6 +175,8 @@ class User(AbstractUser):
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
+
+    objects = UserManager.from_queryset(UserQuerySet)()
 
     class Meta:
         verbose_name = _("Používateľ")

@@ -205,7 +205,7 @@ class TestAnonymizeUser(APITestCase):
         # pod READ COMMITTED – rovnaký dôvod ako accounts/services/user_blocks.py).
         user = _make_user(username="cache1", email="cache1@example.com")
 
-        with patch("accounts.authentication.invalidate_user_auth_cache") as mock_invalidate:
+        with patch("accounts.authentication_helpers.invalidate_user_auth_cache") as mock_invalidate:
             with self.captureOnCommitCallbacks(execute=True):
                 anonymize_user(user)
             mock_invalidate.assert_called_once_with(user.pk)
@@ -215,7 +215,7 @@ class TestAnonymizeUser(APITestCase):
         # – k pokusu o zneplatnenie vôbec nedôjde (žiadny polovičný stav).
         user = _make_user(username="cache2", email="cache2@example.com")
 
-        with patch("accounts.authentication.invalidate_user_auth_cache") as mock_invalidate, patch(
+        with patch("accounts.authentication_helpers.invalidate_user_auth_cache") as mock_invalidate, patch(
             "accounts.account_deletion._scrub_user_profile",
             side_effect=RuntimeError("boom"),
         ):

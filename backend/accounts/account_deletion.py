@@ -17,6 +17,8 @@ from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.db import transaction
 
+from .authentication_helpers import blacklist_user_tokens, schedule_auth_cache_invalidation
+
 logger = logging.getLogger("swaply")
 
 User = get_user_model()
@@ -42,20 +44,6 @@ def _delete_storage_file(name: str, storage=None) -> None:
         target.delete(name)
     except Exception as exc:  # pragma: no cover - best effort
         logger.warning("Account deletion: storage delete failed: %s", exc)
-
-
-def _blacklist_user_tokens(user) -> None:
-    """Blacklistne všetky aktívne refresh tokeny používateľa (SimpleJWT)."""
-    try:
-        from rest_framework_simplejwt.token_blacklist.models import (
-            BlacklistedToken,
-            OutstandingToken,
-        )
-
-        for token in OutstandingToken.objects.filter(user=user):
-            BlacklistedToken.objects.get_or_create(token=token)
-    except Exception as exc:  # pragma: no cover - best effort
-        logger.warning("Account deletion: token blacklist failed: %s", exc)
 
 
 def _delete_owned_content(user) -> None:
@@ -341,16 +329,7 @@ def anonymize_user(user) -> None:
 
     _scrub_user_pii(locked)
     _scrub_user_profile(locked)
-    _blacklist_user_tokens(locked)
-
-    from .authentication import invalidate_user_auth_cache
-
-    # on_commit (nie priamo): pod READ COMMITTED by súbežné čítanie pre toho istého
-    # používateľa inak mohlo cache znova naplniť dátami spred commitu (nález 453;
-    # rovnaký dôvod ako accounts/services/user_blocks.py). robust=True necháva
-    # Django samo zalogovať prípadné zlyhanie bez toho, aby zhodilo transakciu.
-    transaction.on_commit(
-        lambda: invalidate_user_auth_cache(locked.pk), robust=True
-    )
+    blacklist_user_tokens(locked.pk)
+    schedule_auth_cache_invalidation(locked.pk)  # nález 453 – beží až po commite
 
     logger.info("Account anonymized (GDPR erasure) for user_id=%s", locked.pk)

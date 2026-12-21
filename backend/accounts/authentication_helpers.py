@@ -244,6 +244,52 @@ def materialize_auth_user(user):
     return user
 
 
+def blacklist_user_tokens(user_id: int | None) -> None:
+    """
+    Best-effort blacklist všetkých outstanding refresh tokenov používateľa.
+
+    DB zápis – volať priamo (nie cez transaction.on_commit), aby pri rollbacku
+    okolitej transakcie zanikol spolu so zvyškom zmeny. Zdieľané medzi
+    account_deletion.py (anonymize_user) a UserQuerySet.update() (nález 349).
+    """
+
+    if not user_id:
+        return
+
+    try:
+        from rest_framework_simplejwt.token_blacklist.models import (
+            BlacklistedToken,
+            OutstandingToken,
+        )
+
+        for token in OutstandingToken.objects.filter(user_id=user_id):
+            BlacklistedToken.objects.get_or_create(token=token)
+    except Exception as exc:
+        logger.warning("Token blacklist failed for user_id=%s: %s", user_id, exc)
+
+
+def schedule_auth_cache_invalidation(user_id: int | None) -> None:
+    """
+    Zaregistruje zneplatnenie auth cache AŽ PO úspešnom commite okolitej
+    transakcie (transaction.on_commit), nie priamo.
+
+    Dôvod: pod READ COMMITTED by súbežné čítanie pre toho istého používateľa
+    mohlo cache znova naplniť dátami spred commitu, ak by sa invalidovalo
+    priamo vnútri transakcie (rovnaký dôvod ako accounts/services/user_blocks.py).
+    robust=True necháva Django samo zalogovať prípadné zlyhanie hooku
+    (run_and_clear_commit_hooks) bez toho, aby zhodilo volajúceho.
+    """
+
+    if not user_id:
+        return
+
+    from django.db import transaction
+
+    transaction.on_commit(
+        lambda: invalidate_user_auth_cache(user_id), robust=True
+    )
+
+
 def invalidate_user_auth_cache(user_id: int | None) -> None:
     """
     Best-effort invalidation for all auth-related user cache layers.
