@@ -169,4 +169,22 @@ NEW_ITEMS_ZAZNAMY = [
               '12. 2026), neopravuje sa; mazanie sledovaných súborov vyžaduje súhlas majiteľa (rovnako ako pri 239 a 445). Majiteľ sa '
               'k zápisu tohto nálezu v K91 nevyjadril, preto sa zapísal až teraz.',
          dec=None, src='Agent, mapovanie K93 (21. 12. 2026): grep importov `ProfileCard` a `UserInfo` vo `frontend/src`; pôvodne nahlásené v K91.'),
+    dict(n=452, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='tlačidlo „Skúsiť znova“ pri fotke portfólia, ktorú klient sám zamietol (zlý typ alebo veľkosť), pošle súbor zbytočne '
+                'na server',
+         what='Agent pri kontrole PR #377 (21. 12. 2026) čítaním kódu zistil: `usePortfolioImageUploadQueue.ts` (`uploadFiles`) '
+              'zamietne súbor so zlým typom (`isSupportedImageFile`) alebo nad limit veľkosti (`PORTFOLIO_IMAGE_MAX_BYTES`) hneď, '
+              'vloží ho do rady so stavom `failed`, s hláškou (`portfolio.invalidPhotoType`, `portfolio.photoTooLarge`) a s lokálnym '
+              'náhľadom. `PortfolioImageUploadItem.tsx` ukáže pri každej položke `failed` tlačidlo „Skúsiť znova“ a `retryUpload` ju '
+              'bez ohľadu na dôvod pošle cez `uploadOne` na server (`upload-init`). Server BMP a TIFF odmietne podľa prípony (HTTP '
+              '400, serverové testy K93, nález 193) a veľkosť nad limit odmietne tiež už pri `upload-init` '
+              '(`portfolio/image_views.py`, `_validate_upload_metadata`), takže dôsledkom je zbytočná požiadavka a nová chybová '
+              'hláška, nie uloženie zlého súboru. Týka sa galérie existujúcej položky portfólia (`PortfolioImageGallery.tsx`) a '
+              'mobilného editora fotiek (`PortfolioMobilePhotoEditor.tsx`); formulár novej položky (`PortfolioCreatePhotoPicker.tsx`) '
+              'a príspevok Nástenky (`pickFeedImages.ts`) zamietnutý súbor do zoznamu nepridajú.',
+         note='Dopad je nízky: server je poistka a nič sa neuloží. Možnosti: A) tlačidlo „Skúsiť znova“ ukázať len pri zlyhaní '
+              'nahrávania (nie pri zamietnutí klientom), B) nechať a zdokumentovať, C) zamietnutú položku do rady vôbec nepridávať '
+              '(ako pri novej položke); C mení vzhľad zoznamu (R49) a vyžaduje schválenie majiteľa. Je to len zápis, neopravuje sa. '
+              'Súvisí: 193 (testy BMP a TIFF), krok 41 manuálu (opisuje toto správanie).',
+         dec=None, src='Agent, kontrola PR #377 (2. kolo, 21. 12. 2026): čítanie `usePortfolioImageUploadQueue.ts`, `PortfolioImageUploadItem.tsx` a `portfolio/image_views.py`.'),
 ]
