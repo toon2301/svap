@@ -95,6 +95,21 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('21. 12. 2026',
+      'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`), pokračovanie 4: kontrola PR 377 (druhé kolo na `de1bd725`, '
+      'kontroly spustil majiteľ o 18:22 UTC). Codex nenašiel nič (18:23 UTC), CodeRabbit (18:30 UTC) dal 5 pripomienok: 4 '
+      'Minor a 1 architektonickú (trivial); každú som overil proti kódu, všetky sú platné a nebijú sa s logikou Svaply. Kód '
+      'ani testy aplikácie sa nemenili. Texty: krok 41 manuálu (chybou je len e-mailová adresa účtu, ktorá sa líši od '
+      'používateľského mena, lebo meno sa smie rovnať e-mailu; zamietnutá fotka sa v galérii existujúcej položky portfólia '
+      'môže ukázať ako miniatúra s hláškou a tlačidlom „Skúsiť znova“, rozhoduje obnovenie stránky), vlna 2 už neuvádza 272 '
+      'ako zostávajúcu prácu a záznamy 252 a 450 už nenadsádzajú (252: po opätovnom zlyhaní po obnove siete ostane sprievodca '
+      'skrytý do nového podnetu; 450: e-mail účtu sa ako záloha nepoužije). Nad rámec pripomienok som v samostatnom commite '
+      '`1d01e444` opravil rovnakú zastaranú zmienku vo vlnách pri nálezoch 175, 381, 194 a 204. Architektonický bod (po '
+      'prechodnej chybe servera bez straty siete hook opakovanie zablokuje a sprievodca ostane na profile skrytý do odchodu z '
+      'profilu a návratu) nie je chyba kódu, ale schválený kompromis R139 (variant A); záznam 252 ho uvádza výslovne a '
+      'samočinný nový pokus by bol zmena správania na rozhodnutie majiteľa. Nový nález 452 (PO NASADENÍ, nízky dopad: '
+      'tlačidlo „Skúsiť znova“ pri fotke portfólia, ktorú klient sám zamietol, ju pošle na server, server ju odmietne) bez '
+      'opravy. Karta K93_zapis_K92.md (časť 14). Dopad na E2E: žiadny. Ďalšia kontrola: netreba.'),
+    ('21. 12. 2026',
       'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`), pokračovanie 3: kontrola PR 377 (prvé kolo na `b5e44ac6`, kontroly '
       'spustil majiteľ). Codex nenašiel nič, CodeRabbit dal 5 pripomienok (všetky Minor); každú som overil proti kódu a '
       'všetky sú platné a nebijú sa s logikou Svaply. Kód: 252 doplnené (`58de7fb9`, `useMobileOnboardingReconcile.ts`): '
