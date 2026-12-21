@@ -64,6 +64,22 @@ class TestUserQuerySetUpdate:
         mock_bl.assert_not_called()
         mock_sched.assert_called_once_with(user.pk, disconnect=False)
 
+    def test_is_active_combined_with_other_field_still_triggers_side_effects(self):
+        """Hraničný vstup (R103 bod 5): is_active spolu s iným poľom v tom
+        istom update() musí stále spustiť poistku aj zapísať obe polia."""
+        user = _make_user()
+
+        with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
+            "accounts.models.user.schedule_deactivation_side_effects"
+        ) as mock_sched:
+            User.objects.filter(pk=user.pk).update(is_active=False, bio="nahoda")
+
+        mock_bl.assert_called_once_with(user.pk)
+        mock_sched.assert_called_once_with(user.pk, disconnect=True)
+        user.refresh_from_db()
+        assert user.is_active is False
+        assert user.bio == "nahoda"
+
     def test_bulk_update_covers_every_matched_pk(self):
         u1 = _make_user(username="bulk1", email="bulk1@example.com")
         u2 = _make_user(username="bulk2", email="bulk2@example.com")

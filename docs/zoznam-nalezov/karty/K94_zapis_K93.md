@@ -191,3 +191,49 @@ Udalosť sa spustí len pri deaktivácii účtu (zriedkavé, nie hot path). `gro
 **R136:** podľa kritéria v `AGENTS.md` (zložitosť L, vysoký dopad, rizikový zásah, alebo významná technická dilema → kontrola; zložitosť S/M so stredným/nízkym dopadom opakujúca overený vzor → rozhodujem sám) hodnotím tento návrh ako **S/M, nízky až stredný dopad, opakujúci trikrát samostatne už overený vzor** (group_send, close(), on_commit) – nespúšťam preto druhú nezávislú kontrolu. 349 (vlastný QuerySet/Manager nad autentifikáciou) kontrolu dostal, lebo menil správanie na autentifikačnom hot path; toto pridáva len jeden nový, úzko ohraničený handler na existujúcom kanáli.
 
 **Odporúčanie:** áno, dá sa to bezpečne vyriešiť už v K94, v tom istom kole ako 349, so spoločným spúšťacím miestom (`on_commit`), ale samostatným commitom a samostatnými testami, ako si žiadal. Čakám na schválenie tejto časti aj na odpoveď k otázke v 8.3b.
+
+## 10. Implementácia – záverečný zápis (349, WS, 453)
+
+### 10.1 Rozhodnutie majiteľa
+
+Schválil všetky tri opravy v jednom kole K94 (349 vrátane transakčného správania z 8.3b; WS podľa návrhu v časti 9; vedľajšia chyba z 8.3b ako samostatný zapísaný nález, opravený tiež v K94, samostatným commitom) a pred implementáciou si vyžiadal jednu cielenú nezávislú kontrolu (R136) doplneného návrhu – najmä nových transakčných a WS častí – s tým, že ak kontrola neodhalí zásadný problém, implementácia pokračuje bez ďalšieho schvaľovania.
+
+### 10.2 Druhá nezávislá kontrola R136 (transakcie a WS)
+
+Kontrolór (čistý subagent, Plan, bez histórie) dostal doplnený návrh z 8.3b a časti 9, kód `account_deletion.py`/`authentication_helpers.py`/`realtime.py`/`consumers.py` a otázky majiteľa (poradie, správanie pri zlyhaní, súbežnosť, viac zariadení, reaktivácia). Každé tvrdenie som si pred prijatím overil proti skutočnému kódu/Django zdroju (R136 – nič sa neberie automaticky). Výsledok – jedna vecná oprava pôvodného návrhu z 8.4:
+
+- **Pôvodný návrh (8.4)** počítal s JEDNÝM spoločným `on_commit` callbackom pre cache aj WS. Kontrolór upozornil, že to nesplní podmienku „zlyhanie jednej operácie nesmie bez povšimnutia ponechať druhú nevykonanú“, lebo `force_disconnect_user` by (podľa vzoru `notify_user`) zlyhanie ticho prehltol – vonkajší manuálny `try/except` by nemal čo zachytiť. Overil som priamo v nainštalovanom Django (5.2.18, `BaseDatabaseWrapper.run_and_clear_commit_hooks`), že `transaction.on_commit(..., robust=True)` izoluje zlyhanie presne PO JEDNOTLIVOM registrovanom hooku (Django ho samo zaloguje) – **riešenie: dve samostatné `on_commit(..., robust=True)` volania** (cache, potom WS), nie jeden callback. `force_disconnect_user` navyše (na rozdiel od `notify_user`) svoje zlyhanie sám loguje, aby `robust=True` malo čo zachytiť.
+- **Poradie:** cache sa registruje PRED WS (v kóde), Django spúšťa zaregistrované hooky synchrónne v poradí registrácie – auth cache je teda vždy neplatná skôr, než sa čo i len odošle správa na zatvorenie WS spojenia.
+- **Blacklist tokenov:** zostáva volaný PRIAMO (nie cez `on_commit`) – je to DB zápis v tej istej transakcii, pri rollbacku zanikne sám; naopak zámerne NEzabaľujem do vlastného `transaction.atomic()`, aby prípadné (dnes interne odchytávané) zlyhanie blacklistu nemohlo vrátiť späť aj samotnú deaktiváciu (horší výsledok, než aký rieši nález 349).
+- **Súbežnosť:** cesta `anonymize_user` je nezmenená (zámok riadku `select_for_update`), nová poistka `UserQuerySet.update()` nemá vlastný zámok – pri súbežných `.update(is_active=False)` na tom istom riadku ich DB serializuje na úrovni riadku; prípadné duplicitné volanie blacklistu/invalidácie/WS odpojenia pre to isté `user_id` je neškodné (všetky tri operácie sú idempotentné – `get_or_create`, invalidácia cache, zatvorenie už zatvoreného/neexistujúceho spojenia).
+- Kontrolór nenašiel zásadný problém v návrhu ako takom – implementácia pokračovala bez ďalšieho schvaľovania, presne podľa pokynu.
+
+### 10.3 Čo sa reálne implementovalo
+
+- `accounts/authentication_helpers.py`: nová zdieľaná `blacklist_user_tokens(user_id)` (presunuté z `account_deletion.py`) a `schedule_deactivation_side_effects(user_id, *, disconnect)` (nahradilo pôvodne navrhované `schedule_auth_cache_invalidation` – rozšírené o WS podľa 10.2).
+- `accounts/account_deletion.py`: `anonymize_user` volá obe zdieľané funkcie namiesto pôvodného priameho kódu; nález 453 (on_commit namiesto priamej invalidácie) aj 349 sú v tejto funkcii vyriešené spolu.
+- `accounts/models/user.py` (418/500 riadkov): nový `UserQuerySet` s preťaženým `update()` + `objects = UserManager.from_queryset(UserQuerySet)()` (zachováva `create_user`/`create_superuser`). PK-čka sa zachytávajú PRED `super().update()`; blacklist len pri `is_active is False`; `schedule_deactivation_side_effects(pk, disconnect=deactivating)` vždy.
+- `accounts/realtime.py`: nová `force_disconnect_user(user_id)` (rovnaký `group_send` vzor ako `notify_user`, vlastné logovanie zlyhania).
+- `accounts/consumers.py`: nový handler `force_logout` (`self.close(code=4401)`).
+- Nález **453** zapísaný (`zapis.py novy`, skupina P, dopad S, zložitosť S, balík „Bezpečnosť a produkčná odolnosť“) a opravený v K94.
+- 4 samostatné commity na vetve `K94`: zápis nálezu 453 (`c1b9199a`), oprava 453 (`bd71e5a2`), jadro 349 (`154b813a`), WS (`caaf6c21`).
+
+### 10.4 Testy
+
+Nové/upravené súbory: `test_account_deletion.py` (2 nové testy pre 453, patch cieľ opravený na `accounts.authentication_helpers.invalidate_user_auth_cache` po presune funkcie), `test_user_queryset_update.py` (10 testov: non-is_active no-op, deaktivácia, reaktivácia, kombinované pole, bulk, prázdny queryset, 2× reálny on_commit vrátane reaktivácie, rollback, create_user/create_superuser), `test_force_disconnect_ws.py` (3 testy: `group_send` payload, fail-open bez channel layera, reálny end-to-end cez `WebsocketCommunicator` + in-memory channel layer – kód 4401 **overené testom so zapojením ako v produkcii**, nie len mockom).
+
+Celé `accounts/` (2326, potom 2860 s `swaply/`) prešlo bez zlyhania po oboch commitoch (349 aj WS) – **overené: test so zapojením ako v produkcii**. `python3 manage.py check` čisto po každej zmene – **overené: test so zapojením ako v produkcii**.
+
+### 10.5 Kontrola po sebe (R103)
+
+1. **Cesta používateľa pred kódom.** `anonymize_user` je jediná produkčná cesta deaktivácie (self-service zmazanie účtu, heslový aj OAuth flow) – dosiahnuteľné, overené čítaním kódu aj existujúcimi/novými testami. `UserQuerySet.update()` nemá dnes žiadneho produkčného volajúceho s `is_active` (overené grep, rovnako ako v 8.1/8.5) – je to vedome pripravená poistka pre budúce použitie, nie opravený „dosiahnuteľný" kód; karta aj commit správa to takto označujú.
+2. **Testy so skutočným jazykom.** Neplatí – zmena nemá žiadny používateľsky viditeľný text ani UI.
+3. **Vlastná kontrola v Chromiu.** Neplatí v zmysle tohto bodu – žiadna nová/zmenená obrazovka. Reálne správanie WS odpojenia (kód 4401) je namiesto toho overené automatizovaným testom nad skutočným Channels protokolom (`test_force_disconnect_ws.py`) – **test so zapojením ako v produkcii**.
+4. **Manuál prejdi sám.** Neplatí – žiadny nový/zmenený krok v `sablony/dymovy_test.md` (zmena nemá viditeľný dopad pri bežnom používaní, len pri deaktivácii účtu).
+5. **Hraničné vstupy a rovnaký vzor inde.** Vyskúšané: prázdny queryset, viac PK naraz, `is_active` kombinované s iným poľom, reaktivácia, chýbajúci channel layer, rollback transakcie. Rovnaký vzor inde (grep, čerstvo zopakované pri tomto zápise): žiadny iný `.update(is_active=...)` ani `bulk_update()` na `User` mimo tejto zmeny a testov; `invalidate_user_auth_cache` sa mimo tejto zmeny volá len na existujúcich, nezmenených miestach (login/onboarding/profile/signals) – **overené: len čítanie kódu**.
+6. **Vlastný diff ako cudzí.** Prečítaný celý kumulatívny diff (453 + 349 + WS) znova pri tomto zápise; žiadny zvyšný odkaz na pôvodný názov `schedule_auth_cache_invalidation` v sledovanom kóde (nájdený len vo vlastnej commit správe a v negitovanom `htmlcov/`) – **overené: len čítanie kódu**.
+7. **Označenie overenia** je uvedené pri každom tvrdení v 10.3–10.6 jednotlivo (test so zapojením ako v produkcii / len čítanie kódu); žiadne tvrdenie v tejto časti nie je označené ako „hotové" bez takéhoto označenia.
+
+### 10.6 Stav
+
+349, WS aj 453 sú opravené, otestované a pushnuté na `K94`. PR otvára majiteľ. Zostáva APP-03 (schválená výnimka 500 riadkov) a pôvodne navrhnuté OW-17/266/OW-07/347 – mimo rozsahu tohto zápisu, čakajú na pokračovanie K94.
