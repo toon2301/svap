@@ -19,7 +19,6 @@ import {
   isMobileOnboardingFinished,
   normalizeMobileOnboardingState,
   readMobileOnboardingCachedProgress,
-  reconcileOnboardingState,
   type MobileOnboardingState,
   type MobileOnboardingStep,
   writeMobileOnboardingCachedProgress,
@@ -35,6 +34,7 @@ import {
   resolveProfileEditGoNextAction,
   resolveProfileSkillsClickAction,
 } from './profileEditTutorialLogic';
+import { useMobileOnboardingReconcile } from './useMobileOnboardingReconcile';
 
 export const ONBOARDING_TARGETS = {
   home: '[data-onboarding="home-welcome"]',
@@ -263,14 +263,13 @@ export function MobileOnboardingProvider({
 
   // Keep profile-only tutorial steps visible on the profile scene without
   // rewinding progress to the beginning when the user is elsewhere.
-  useEffect(() => {
-    if (!isStorageReady || isPausedUi || stored.status !== 'in_progress') return;
-
-    const reconciled = reconcileOnboardingState(stored, activeModule, isProfileEditMode);
-    if (reconciled.step !== stored.step) {
-      setState(reconciled);
-    }
-  }, [activeModule, isPausedUi, isProfileEditMode, isStorageReady, setState, stored]);
+  useMobileOnboardingReconcile({
+    isEnabled: isStorageReady && !isPausedUi,
+    stored,
+    activeModule,
+    isProfileEditMode,
+    onReconcile: setState,
+  });
 
   const isOverlayVisible =
     isEligible &&
