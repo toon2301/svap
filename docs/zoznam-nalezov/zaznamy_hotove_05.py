@@ -172,8 +172,10 @@ DONE_SINCE_ZAZNAMY = [
               '`MobileOnboardingContext.tsx` po zlyhaní PATCH znovu nastavil ten istý stav a spustil sa nanovo (v skutočnom Chromiu '
               '124 neúspešných pokusov za 3 s). Oprava: nový hook `useMobileOnboardingReconcile.ts` si pamätá posledný pokus (odkiaľ, '
               'kam, režim úpravy profilu) a ten istý prechod po zlyhaní nezopakuje; pamäť aj počítadlo sa vynulujú udalosťou '
-              '`online`, pri vypnutí a keď nie je čo zosúlaďovať, takže po obnovení pripojenia sa uloženie skúsi práve raz a '
-              'používateľ nezostane zaseknutý v sprievodcovi. Bez časovačov. `MobileOnboardingContext.tsx` 661 → 660 riadkov '
+              '`online`, pri vypnutí a keď nie je čo zosúlaďovať, takže po obnovení pripojenia sa uloženie skúsi práve raz. Ak '
+              'uspeje, sprievodca sa na profile ukáže; ak zlyhá znova, ostane na profile skrytý (krok `home`), kým nepríde nový '
+              'podnet (ďalšia udalosť `online`, odchod z profilu a návrat alebo iný stav či režim úprav). Bez časovačov a bez '
+              'opakovania bez konca. `MobileOnboardingContext.tsx` 661 → 660 riadkov '
               '(jednorazová výnimka z limitu 500 riadkov podľa R139, počet riadkov sa nezvýšil). Testy: 12 testov hooku a 5 testov s '
               'pravým providerom; skúšobné pokazenia hooku M1 až M11 všetky zachytené. Skutočný Chromium (mobil 390 × 844, skutočný '
               'backend): online ťuk na ikonu profilu = 1 PATCH a krok `profile_edit`; zlyhané uloženie = presne 1 pokus a žiadny '
@@ -184,7 +186,12 @@ DONE_SINCE_ZAZNAMY = [
               'návratu. Oprava: pamäť sa zahodí pri každom odchode z profilu (mimo profilu sa nič nezosúlaďuje, opakovanie nehrozí) a '
               'návrat po zlyhaní spraví jeden nový pokus. Pridané 3 testy hooku (spolu 15) a 1 test s pravým providerom (spolu 6); pred '
               'opravou zlyhali 3 zo 4, päť skúšobných pokazení podmienky zachytených. V skutočnom Chromiu pôvodný kód 1 pokus a skrytý '
-              'sprievodca, oprava 2 pokusy (1 zlyhaný, 1 úspešný) a viditeľný sprievodca.'),
+              'sprievodca, oprava 2 pokusy (1 zlyhaný, 1 úspešný) a viditeľný sprievodca.'
+              ' DODATOK PO 2. KOLE KONTROLY PR 377 (CodeRabbit, commit `de1bd725`): po jednom zlyhaní PATCH pri serverovej chybe '
+              'bez straty siete (prehliadač ostáva online, udalosť `online` nepríde) sa ten istý prechod nezopakuje a sprievodca '
+              'ostane na profile skrytý, kým používateľ z profilu neodíde a nevráti sa (alebo sa nezmení stav či režim úprav). Je to '
+              'zámerný kompromis, ktorý návrh opísal ako riziko variantu A (karta K93, časť 6.1) a ktorý majiteľ schválil v R139; '
+              'samočinné opakovanie (napríklad pri návrate na kartu prehliadača) by bola zmena správania a o tej rozhoduje majiteľ.'),
     dict(n=174, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
          text='HOTOVÉ: v `OfferReviewsView.tsx` pri nedostupnom obsahu recenzií (404, 403 alebo odpoveď bez `reviewed_user_id`) '
               '`goToDashboardUnavailable` volá `router.replace` namiesto `push`, takže tlačidlo Späť nevráti na adresu recenzií a '
@@ -198,13 +205,16 @@ DONE_SINCE_ZAZNAMY = [
     dict(n=450, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
          text='HOTOVÉ: meno recenzenta v `OfferReviewsView.tsx` (`reviewerName`) sa berie z `getProfileDisplayName` '
               '(`lib/profileDisplayName.ts`) podľa typu účtu: osobný účet meno a priezvisko, firemný `company_name`, v oboch '
-              'prípadoch záloha používateľské meno; e-mail sa už nezobrazí nikdy. ZMENA SPRÁVANIA: firemný účet s prázdnym názvom '
-              'firmy ukáže používateľské meno (rovnako ako profil), nie osobné meno ani e-mail. Zmena má 4 riadky, súbor 682 → 678 '
+              'prípadoch záloha používateľské meno; e-mail účtu sa ako záloha už nepoužije (ak sa používateľské meno náhodou rovná '
+              'e-mailu, ukáže sa ako používateľské meno, lebo registrácia to nezakazuje). ZMENA SPRÁVANIA: firemný účet s prázdnym '
+              'názvom firmy ukáže používateľské meno (rovnako ako profil), nie osobné meno ani e-mail. Zmena má 4 riadky, súbor 682 → 678 '
               '(výnimka podľa R139, počet riadkov sa nezvýšil). Nový test `OfferReviewsView.reviewerName.test.tsx` (19 testov). '
               'Skúšobné pokazenia: pôvodný kód zhodí 10 testov z 19, vynechanie `accountType` 3, záloha e-mailom 1, `useMemo` bez '
               '`accountType` 1. Skutočný Chromium (počítač, skutočný backend; príznak `can_review` vynútený len v prehliadači, '
-              'uzavretý obchod sa nevytváral): osobný účet bez mena ukáže používateľské meno bez `@`, osobný s menom, firma s názvom '
-              'aj firma bez názvu sú v poriadku; pôvodný kód ukázal e-mail. Čaká na ručný test (krok 41).'),
+              'uzavretý obchod sa nevytváral): osobný účet bez mena ukáže používateľské meno, osobný s menom, firma s názvom '
+              'aj firma bez názvu sú v poriadku; pôvodný kód ukázal e-mail. Skúšané konto má používateľské meno bez `@`, odlišné od '
+              'e-mailu, takže výsledok je jednoznačný; konto s menom rovným e-mailu by chybu nerozlíšilo, preto to krok 41 manuálu '
+              'ošetruje výslovne. Čaká na ručný test (krok 41).'),
     dict(n=348, vetva='K93', pr=None, zlucene=False,
          text='HOTOVÉ: recenzia bez ponuky (ponuka zmazaná) hodnoteného používateľa, ktorý je neaktívny alebo nemá verejný profil, je '
               'skrytá aj pri priamom prístupe (`review_hidden_from_user` v `accounts/services/offer_visibility.py`, vetva '
