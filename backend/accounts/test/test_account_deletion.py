@@ -199,6 +199,31 @@ class TestAnonymizeUser(APITestCase):
         assert user.is_active is True
         assert user.email == "ava2@example.com"
 
+    def test_auth_cache_invalidated_after_successful_commit(self):
+        # Nález 453: zneplatnenie auth cache beží AŽ po úspešnom commite
+        # (on_commit), nie priamo vnútri transakcie (race so súbežným čítaním
+        # pod READ COMMITTED – rovnaký dôvod ako accounts/services/user_blocks.py).
+        user = _make_user(username="cache1", email="cache1@example.com")
+
+        with patch("accounts.authentication.invalidate_user_auth_cache") as mock_invalidate:
+            with self.captureOnCommitCallbacks(execute=True):
+                anonymize_user(user)
+            mock_invalidate.assert_called_once_with(user.pk)
+
+    def test_auth_cache_not_invalidated_when_db_op_fails(self):
+        # Nález 453: ak transakcia zlyhá, on_commit hook sa pri rollbacku zahodí
+        # – k pokusu o zneplatnenie vôbec nedôjde (žiadny polovičný stav).
+        user = _make_user(username="cache2", email="cache2@example.com")
+
+        with patch("accounts.authentication.invalidate_user_auth_cache") as mock_invalidate, patch(
+            "accounts.account_deletion._scrub_user_profile",
+            side_effect=RuntimeError("boom"),
+        ):
+            with pytest.raises(RuntimeError):
+                anonymize_user(user)
+
+        mock_invalidate.assert_not_called()
+
     def test_tokens_blacklisted(self):
         from rest_framework_simplejwt.tokens import RefreshToken
 

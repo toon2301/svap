@@ -343,11 +343,14 @@ def anonymize_user(user) -> None:
     _scrub_user_profile(locked)
     _blacklist_user_tokens(locked)
 
-    try:
-        from .authentication import invalidate_user_auth_cache
+    from .authentication import invalidate_user_auth_cache
 
-        invalidate_user_auth_cache(locked.pk)
-    except Exception:  # pragma: no cover - best effort
-        pass
+    # on_commit (nie priamo): pod READ COMMITTED by súbežné čítanie pre toho istého
+    # používateľa inak mohlo cache znova naplniť dátami spred commitu (nález 453;
+    # rovnaký dôvod ako accounts/services/user_blocks.py). robust=True necháva
+    # Django samo zalogovať prípadné zlyhanie bez toho, aby zhodilo transakciu.
+    transaction.on_commit(
+        lambda: invalidate_user_auth_cache(locked.pk), robust=True
+    )
 
     logger.info("Account anonymized (GDPR erasure) for user_id=%s", locked.pk)
