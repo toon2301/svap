@@ -158,7 +158,7 @@ DONE_SINCE_ZAZNAMY = [
               '(krok 40).'
               ' ZLÚČENÉ (PR #376, 21. 12. 2026 o 08:12 UTC, merge `07fa1b7c`).'
               ' RUČNÝ TEST MAJITEĽA (21. 12. 2026): prešiel. Krok 40 (e-mail o obnove hesla): prešlo; správne oslovenie vo firemnom aj osobnom účte.'),
-    dict(n=204, vetva='K93', pr=None, zlucene=False,
+    dict(n=204, vetva='K93', pr='#377', zlucene=True,
          text='HOTOVÉ: nález sa označuje za hotový po overení (schválené majiteľom, R139 bod 4); kód sa v K93 nemenil, oprava je v '
               '`main` od 29. 11. 2026 (commit `49fce8f0`, nález 176 krok 4). Kľúč `profile.photoRemovedError` existuje vo všetkých '
               'šiestich katalógoch (sk, cs, de, en, hu, pl; neprázdne, šesť rôznych hodnôt). Jediné použitie v produkčnom kóde je '
@@ -166,8 +166,9 @@ DONE_SINCE_ZAZNAMY = [
               'ostal len ako záložný argument a iné doslovné znenie v produkčnom kóde už nie je (pôvodný `ProfileEditForm.tsx` je '
               'zmazaný nálezom 239). Overené: `npm run check:used-translation-keys` kód 0 (827 súborov, 1 500 použitých kľúčov, 0 '
               'chýbajúcich); Jest `ProfileModule.translations.test.tsx` a `ProfileModule.fotkaChybyKody.test.tsx` (2 súbory, 30 '
-              'testov, `describe.each` cez šesť jazykov kontroluje aj hlášku pri zlyhaní odstránenia fotky). Ručne sa netestuje.'),
-    dict(n=252, vetva='K93', pr=None, zlucene=False,
+              'testov, `describe.each` cez šesť jazykov kontroluje aj hlášku pri zlyhaní odstránenia fotky). Ručne sa netestuje.'
+              ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'),
+    dict(n=252, vetva='K93', pr='#377', zlucene=True,
          text='HOTOVÉ: zlyhané uloženie kroku mobilného sprievodcu sa už neopakuje bez konca. Príčina: efekt zosúladenia v '
               '`MobileOnboardingContext.tsx` po zlyhaní PATCH znovu nastavil ten istý stav a spustil sa nanovo (v skutočnom Chromiu '
               '124 neúspešných pokusov za 3 s). Oprava: nový hook `useMobileOnboardingReconcile.ts` si pamätá posledný pokus (odkiaľ, '
@@ -192,8 +193,9 @@ DONE_SINCE_ZAZNAMY = [
               'ostane na profile skrytý, kým používateľ z profilu neodíde a nevráti sa (alebo sa nezmení stav či režim úprav). Je to '
               'zámerný kompromis, ktorý návrh opísal ako riziko variantu A (karta K93, časť 6.1) a ktorý majiteľ schválil v R139; '
               'samočinné opakovanie (napríklad pri návrate na kartu prehliadača) by bola zmena správania, preto o ňom rozhodol '
-              'majiteľ samostatne: 21. 12. 2026 v R141 (možnosť A) ponechať súčasné správanie, samočinný nový pokus sa nepridáva.'),
-    dict(n=174, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
+              'majiteľ samostatne: 21. 12. 2026 v R141 (možnosť A) ponechať súčasné správanie, samočinný nový pokus sa nepridáva.'
+              ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'),
+    dict(n=174, vetva='K93', pr='#377', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ: v `OfferReviewsView.tsx` pri nedostupnom obsahu recenzií (404, 403 alebo odpoveď bez `reviewed_user_id`) '
               '`goToDashboardUnavailable` volá `router.replace` namiesto `push`, takže tlačidlo Späť nevráti na adresu recenzií a '
               'nezacyklí. Počet riadkov súboru sa nezvýšil (jednorazová výnimka z limitu 500 riadkov podľa R139; spolu s nálezom 450 '
@@ -202,8 +204,10 @@ DONE_SINCE_ZAZNAMY = [
               'nikdy nepristane na adrese recenzií; úspešné presmerovanie na profil a existujúca ponuka históriu nemenia). Skúšobné '
               'pokazenia: `push` namiesto `replace` zhodí 7 testov z 18, odstránenie stráže zastaranej odpovede 1 test. Skutočný '
               'Chromium (počítač 1280 × 800, skutočný backend): s opravou dĺžka histórie 3 a prvé Späť vráti na predošlú stránku; '
-              'pôvodný kód s `push`: dĺžka 4 a Späť dvakrát na `/dashboard`. Čaká na ručný test (krok 41).'),
-    dict(n=450, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
+              'pôvodný kód s `push`: dĺžka 4 a Späť dvakrát na `/dashboard`. Čaká na ručný test (krok 41).'
+              ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'
+              ' RUČNÝ TEST MAJITEĽA (21. 12. 2026): prešiel.'),
+    dict(n=450, vetva='K93', pr='#377', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ: meno recenzenta v `OfferReviewsView.tsx` (`reviewerName`) sa berie z `getProfileDisplayName` '
               '(`lib/profileDisplayName.ts`) podľa typu účtu: osobný účet meno a priezvisko, firemný `company_name`, v oboch '
               'prípadoch záloha používateľské meno; e-mail účtu sa ako záloha už nepoužije (ak sa používateľské meno náhodou rovná '
@@ -215,14 +219,17 @@ DONE_SINCE_ZAZNAMY = [
               'uzavretý obchod sa nevytváral): osobný účet bez mena ukáže používateľské meno, osobný s menom, firma s názvom '
               'aj firma bez názvu sú v poriadku; pôvodný kód ukázal e-mail. Skúšané konto má používateľské meno bez `@`, odlišné od '
               'e-mailu, takže výsledok je jednoznačný; konto s menom rovným e-mailu by chybu nerozlíšilo, preto to krok 41 manuálu '
-              'ošetruje výslovne. Čaká na ručný test (krok 41).'),
-    dict(n=348, vetva='K93', pr=None, zlucene=False,
+              'ošetruje výslovne. Čaká na ručný test (krok 41).'
+              ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'
+              ' RUČNÝ TEST MAJITEĽA (21. 12. 2026): prešiel.'),
+    dict(n=348, vetva='K93', pr='#377', zlucene=True,
          text='HOTOVÉ: recenzia bez ponuky (ponuka zmazaná) hodnoteného používateľa, ktorý je neaktívny alebo nemá verejný profil, je '
               'skrytá aj pri priamom prístupe (`review_hidden_from_user` v `accounts/services/offer_visibility.py`, vetva '
               '`offer=None`; lajk recenzie sa tak odmietne ako 404). Nový test `test_orphaned_review_inactive_user.py` (13 testov; '
               'pred opravou 7 zlyhalo), 103 súvisiacich starých testov prešlo, 3 skúšobné pokazenia zachytené, `ruff` a `black` '
-              'čisté. Ručne sa netestuje (R130).'),
-    dict(n=193, vetva='K93', pr=None, zlucene=False,
+              'čisté. Ručne sa netestuje (R130).'
+              ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'),
+    dict(n=193, vetva='K93', pr='#377', zlucene=True,
          text='HOTOVÉ: doplnené serverové testy BMP a TIFF pri nahrávaní obrázkov do portfólia '
               '(`portfolio/test/test_portfolio_image_formats.py`) a príspevkov Nástenky '
               '(`accounts/test/test_feed_post_image_formats.py`), po 15 testov v každom súbore (spolu 30). Server BMP ani TIFF '
@@ -233,7 +240,8 @@ DONE_SINCE_ZAZNAMY = [
               'odmieta `.bmp` už pri výbere (`isAllowedFeedImageName`), pri portfóliu ho odmieta server pri `upload-init`. Priamy '
               'nahrávací endpoint pre portfólio ani Nástenku neexistuje (`local-upload` je vývojový cieľ s rovnakým zoznamom prípon, '
               'obsah kontroluje až `upload-complete`). Ostáva nevysvetlené, čo sa 7. 11. skutočne nahralo (iné miesto, napríklad fotka '
-              'ponuky, alebo iný súbor); voliteľne sa dá overiť v kroku 41 (sieťový panel). Ručný test nie je povinný (R130).'),
+              'ponuky, alebo iný súbor); voliteľne sa dá overiť v kroku 41 (sieťový panel). Ručný test nie je povinný (R130).'
+              ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
