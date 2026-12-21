@@ -41,10 +41,10 @@ def review_hidden_from_user(review, user) -> bool:
     """Visibility for a review, robust to a deleted (SET_NULL) offer.
 
     While the offer exists, apply normal offer visibility. Once the offer was
-    deleted (offer=None), the block / private-profile rules can no longer be read
-    from ``offer.user``, so we enforce the SAME rules against the denormalized
-    ``reviewed_user``. Without this an orphaned review could be used to bypass a
-    block or a private profile.
+    deleted (offer=None), the inactive-account / block / private-profile rules can
+    no longer be read from ``offer.user``, so we enforce the SAME rules against the
+    denormalized ``reviewed_user``. Without this an orphaned review could be used
+    to bypass an inactive account, a block or a private profile.
     """
     offer = getattr(review, "offer", None)
     if offer is not None:
@@ -60,7 +60,10 @@ def review_hidden_from_user(review, user) -> bool:
         return False
 
     reviewed_user = getattr(review, "reviewed_user", None)
-    if reviewed_user is not None and not getattr(reviewed_user, "is_public", True):
+    if reviewed_user is not None and (
+        not getattr(reviewed_user, "is_active", True)
+        or not getattr(reviewed_user, "is_public", True)
+    ):
         return True
 
     return bool(
