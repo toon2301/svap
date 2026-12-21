@@ -3,7 +3,6 @@ from __future__ import annotations
 from time import time
 
 from django.contrib.auth import get_user_model
-from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from rest_framework import serializers, status
@@ -13,6 +12,7 @@ from rest_framework.views import APIView
 
 from accounts.models import FavoriteUser
 from accounts.services.user_blocks import exclude_blocked_users
+from accounts.views.search_word_groups import user_name_term_q
 from swaply.rate_limiting import api_rate_limit
 
 from ..models import Conversation, ConversationParticipant
@@ -98,6 +98,9 @@ def _favorite_user_ids(*, user) -> list[int]:
 
 
 def _candidate_queryset_for_search(*, query: str, current_user_id: int, excluded_ids: set[int]):
+    """Vráti verejných, neblokovaných kandidátov na pridanie do skupiny, ktorí zodpovedajú každému slovu
+    z `query` (meno podľa typu účtu cez `user_name_term_q`, nález 447), zoradených podľa overenia a mena.
+    """
     qs = (
         User.objects.filter(is_active=True, is_public=True)
         .exclude(id=current_user_id)
@@ -108,11 +111,7 @@ def _candidate_queryset_for_search(*, query: str, current_user_id: int, excluded
     qs = exclude_blocked_users(qs, viewer_user_id=current_user_id)
 
     for term in query.split(" "):
-        qs = qs.filter(
-            Q(first_name__icontains=term)
-            | Q(last_name__icontains=term)
-            | Q(company_name__icontains=term)
-        )
+        qs = qs.filter(user_name_term_q(term))
 
     return qs.order_by("-is_verified", "first_name", "last_name", "id")[:MAX_CANDIDATES]
 

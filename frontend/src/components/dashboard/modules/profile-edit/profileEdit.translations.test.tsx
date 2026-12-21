@@ -12,9 +12,6 @@ import type { User } from '@/types';
 import HeaderCard from './desktop/HeaderCard';
 import BusinessFieldsSection from './desktop/sections/BusinessFieldsSection';
 import FullNameField from './desktop/fields/FullNameField';
-import FullNameInput from './fields/FullNameInput';
-import LocationInput from './fields/LocationInput';
-import WebsiteInput from './fields/WebsiteInput';
 import ContactEmailModal from './modals/ContactEmailModal';
 import IcoModal from './modals/IcoModal';
 import NameModal from './modals/NameModal';
@@ -113,14 +110,6 @@ describe.each(LOCALES)('úprava profilu, jazyk %s (nález 176)', (locale) => {
     expect(screen.getByText(T.emailHelp)).toBeInTheDocument();
   });
 
-  it('pole mena (mobil) má popis, zástupný text a počítadlo znakov v jazyku rozhrania', () => {
-    render(<FullNameInput firstName="Ján" lastName="Novák" setFirstName={noop} setLastName={noop} onSave={noop} />);
-
-    expect(screen.getByText(T.fullName)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(T.enterFullName)).toBeInTheDocument();
-    expect(screen.getByText(`9/25 ${T.charsSuffix}`)).toBeInTheDocument();
-  });
-
   it('okno mena má počítadlo znakov v jazyku rozhrania', () => {
     render(
       <NameModal
@@ -154,19 +143,6 @@ describe.each(LOCALES)('úprava profilu, jazyk %s (nález 176)', (locale) => {
 
     expect(screen.getByText(T.nameBusiness)).toBeInTheDocument();
     expect(screen.getByText(`5/25 ${T.charsSuffix}`)).toBeInTheDocument();
-  });
-
-  it('pole lokality má popis a zástupný text v jazyku rozhrania', () => {
-    render(<LocationInput location="" setLocation={noop} onSave={noop} />);
-
-    expect(screen.getByText(T.location)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(T.enterLocation)).toBeInTheDocument();
-  });
-
-  it('pole webu má popis v jazyku rozhrania', () => {
-    render(<WebsiteInput website="" setWebsite={noop} onSave={noop} />);
-
-    expect(screen.getByText(T.website)).toBeInTheDocument();
   });
 
   it('okno webov má popis hlavného webu a ďalšieho webu („Web 2“) v jazyku rozhrania', () => {

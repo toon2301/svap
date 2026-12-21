@@ -32,7 +32,11 @@ from ..search_query_builders import (
     parse_catalog_search_names,
 )
 from ..search_word_groups import build_user_search_query, company_with_name_q
-from .utils import accent_insensitive_contains_q
+from .utils import (
+    _build_accent_insensitive_pattern,
+    _sanitize_search_term,
+    accent_insensitive_contains_q,
+)
 
 User = get_user_model()
 
@@ -348,7 +352,12 @@ def dashboard_search_view(request):
         # zastarané meno vyhodilo vyššie ako aktuálne first_name/last_name. Rovnako sa firma s názvom hodnotí
         # podľa `company_name` a jej zastaraný `first_name` sa nečíta (nález 441), zhodne s filtrom vyššie,
         # vrátane hľadania bez diakritiky („Zlty“ nájde „Žltý servis“ s plnou relevanciou).
+        # Meno, mesto a okres používajú rovnaké accent-insensitive porovnanie ako filter vyššie (nález 449):
+        # inak osoba nájdená bez diakritiky dostala relevanciu 0 a predbehol ju účet zhodujúci sa len v meste.
         firma_s_nazvom = company_with_name_q()
+        location_pattern = _build_accent_insensitive_pattern(
+            _sanitize_search_term(raw_query)
+        )
         users_qs = users_qs.annotate(
             relevance=Case(
                 When(
@@ -356,10 +365,18 @@ def dashboard_search_view(request):
                     & accent_insensitive_contains_q("company_name", raw_query),
                     then=2,
                 ),
-                When(~firma_s_nazvom & Q(first_name__icontains=raw_query), then=2),
-                When(~firma_s_nazvom & Q(last_name__icontains=raw_query), then=2),
-                When(location__icontains=raw_query, then=1),
-                When(district__icontains=raw_query, then=1),
+                When(
+                    ~firma_s_nazvom
+                    & accent_insensitive_contains_q("first_name", raw_query),
+                    then=2,
+                ),
+                When(
+                    ~firma_s_nazvom
+                    & accent_insensitive_contains_q("last_name", raw_query),
+                    then=2,
+                ),
+                When(location__iregex=location_pattern, then=1),
+                When(district__iregex=location_pattern, then=1),
                 default=0,
                 output_field=IntegerField(),
             )

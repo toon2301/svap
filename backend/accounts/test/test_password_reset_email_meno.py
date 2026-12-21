@@ -3,6 +3,10 @@
 Pri registrácii sa znaky ``first_name`` neobmedzujú, takže meno môže niesť aj HTML značky. Bez escapovania by sa také
 meno v skutočnom e-maile od Svaply ukázalo ako odkaz alebo obsah v pozdrave. Textová verzia správy sa neescapuje: v
 čistom texte by ``&amp;`` bolo vidieť doslova.
+
+Pozdrav sa skladá cez zdieľané ``get_canonical_display_name`` podľa typu účtu (nález 448-A): u osoby ide o meno a
+priezvisko, u firmy o aktuálny názov firmy (nie o prípadne zastarané ``first_name``, ktoré sa po premenovaní firmy
+ďalej nemusí meniť).
 """
 
 import html
@@ -144,3 +148,52 @@ class ResetEmailMenoTests(TestCase):
         self.assertTrue(odkazy[0].startswith(zaciatok) and odkazy[0].endswith("/"))
         self.assertIn(odkazy[0], sprava.body)
         self.assertEqual(html.unescape(odkazy[0]), odkazy[0])
+
+
+class ResetEmailOsloveniePodlaTypuUctuTests(TestCase):
+    """Pozdrav v e-maile na reset hesla podľa typu účtu (nález 448-A)."""
+
+    def _posli_ucet(self, poradie: int, **polia) -> object:
+        """Vytvorí aktívny účet so zadanými poliami, pošle mu e-mail a vráti správu z odchádzajúcej pošty."""
+        pouzivatel = User.objects.create_user(
+            username=f"typ{poradie}",
+            email=f"typ{poradie}@example.com",
+            password="StrongPass123",
+            is_verified=True,
+            **polia,
+        )
+        mail.outbox.clear()
+        self.assertTrue(send_password_reset_email(user_id=pouzivatel.pk))
+        self.assertEqual(len(mail.outbox), 1)
+        return mail.outbox[0]
+
+    def test_osoba_s_priezviskom_dostane_v_pozdrave_cele_meno(self):
+        """Osobný účet s menom aj priezviskom dostane v pozdrave oboje, nielen krstné meno."""
+        sprava = self._posli_ucet(1, first_name="Ján", last_name="Novák")
+
+        self.assertIn("Ahoj Ján Novák,", sprava.body)
+
+    def test_firma_so_zastaralym_menom_dostane_aktualny_nazov_firmy(self):
+        """Firma s neaktuálnym `first_name` (po premenovaní) dostane pozdrav s aktuálnym `company_name`."""
+        sprava = self._posli_ucet(
+            2,
+            user_type="company",
+            first_name="Starýnázov",
+            company_name="Novýnázov",
+        )
+
+        self.assertIn("Ahoj Novýnázov,", sprava.body)
+        self.assertNotIn("Starýnázov", sprava.body)
+
+    def test_firma_bez_nazvu_sa_uz_nepozdravi_podla_zvysneho_first_name(self):
+        """Firma bez `company_name` dostane záchranný pozdrav, aj keď v `first_name` ostala stará hodnota."""
+        sprava = self._posli_ucet(3, user_type="company", first_name="Firma Novák")
+
+        self.assertIn("Ahoj používateľ,", sprava.body)
+        self.assertNotIn("Firma Novák", sprava.body)
+
+    def test_firma_bez_akehokolvek_mena_plati_pouzivatel(self):
+        """Firma bez `company_name` aj bez `first_name` dostane rovnaký záchranný pozdrav ako osoba bez mena."""
+        sprava = self._posli_ucet(4, user_type="company")
+
+        self.assertIn("Ahoj používateľ,", sprava.body)

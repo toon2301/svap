@@ -308,4 +308,49 @@ DECISIONS_ZAZNAMY = [
                 '135 až 194). Záznam R134 ostáva ako história. 19. kolo kontroly (commit `8e30ae44`) spustil majiteľ sám; jeho dve '
                 'pripomienky (41 a 42) sa týkali odstráneného textu.',
          datum='20. 12. 2026'),
+    dict(id='R136', tema='Nezávislá kontrola zložitých a rizikových technických návrhov pred implementáciou',
+         otazka='Majiteľ navrhol 6 pravidiel nezávislej kontroly zložitých/rizikových návrhov pred implementáciou (kedy robiť kontrolu, '
+                'čistý kontext kontrolóra, čo má kontrolór preveriť, oddelenie kontroly od implementácie s povinným overením '
+                'pripomienok, primeraná hĺbka, zachovanie existujúceho postupu). Agent predložil kritické posúdenie (karta '
+                'K92_zapis_K91.md, časť 5) s piatimi spresneniami: konkrétne kritérium cez existujúcu zložitosť/dopad z POSTUP.md '
+                'namiesto vágneho \'zložité/rizikové\'; dôraz zadania na neoverené predpoklady a existenciu jednoduchšieho rovnako '
+                'bezpečného riešenia; typ Plan (bez nástrojov na úpravu súborov) ako mechanizmus na vynútenie \'kontrolór nemení kód\'; '
+                'kontrola raz na pevný návrh bez automatického opakovania (poučené z práve skončenej skúšky R134/R135, kde 18 z 19 '
+                'posledných kôl kontroly PR #375 riešilo len text samotného postupu); umiestnenie do AGENTS.md (kritérium) a '
+                '.cursor/rules/svaply.mdc (mechanika) bez nového súboru. Majiteľ mal tieto spresnenia schváliť, upraviť alebo '
+                'odmietnuť.',
+         odporucanie='Agent odporučil schválenie všetkých 6 pravidiel s uvedenými piatimi spresneniami a skúšobný režim (skúška na prvej '
+                    'vhodnej rizikovej úlohe, potom vyhodnotenie prínosu, času a spotreby kreditov, rovnaký postup ako R134/R135) pred '
+                    'trvalým zavedením.',
+         kedy='Zapracovanie pravidla do AGENTS.md a svaply.mdc je súčasťou dávky K92; skutočná skúška kontroly prebehne až pri prvej '
+              'úlohe, ktorá podľa kritéria nižšie skutočne kvalifikuje (v K92 nekvalifikuje žiadny nález).',
+         odpoved='Majiteľ 20. 12. 2026: schvaľuje všetkých šesť pravidiel vrátane spresnení agenta, s touto úpravou kritéria \'kedy áno\': '
+                'zložitosť L, vysoký dopad, rizikový zásah do bezpečnosti alebo dát, alebo významná technická dilema; samotná '
+                'existencia možností A/B na výber nie je sama osebe dostatočným dôvodom na kontrolu. Použiť čistý subagent typu Plan '
+                'bez histórie pôvodnej diskusie, s relevantným kódom, pravidlami a schválenými rozhodnutiami; dôraz na neoverené '
+                'predpoklady a hľadanie jednoduchšieho, rovnako bezpečného riešenia; kontrolór nesmie meniť kód, hlavný agent musí jeho '
+                'pripomienky overiť; jedna kontrola pevného návrhu, druhý kontrolór len pri odôvodnenej potrebe, žiadne automatické '
+                'opakovanie do čistého výsledku; zachovať existujúce kompetencie Claude a Codexu, schvaľovanie majiteľom a všetky '
+                'ostatné pravidlá projektu. Schvaľuje umiestnenie do AGENTS.md a .cursor/rules/svaply.mdc bez nového súboru. Pravidlo '
+                'sa zapracuje v skúšobnom režime; v K92 sa nevykonáva nasilu, keďže podľa posúdenia agenta žiadny z jej nálezov nespĺňa '
+                'kritériá; vyskúša sa pri prvej vhodnej rizikovej úlohe a následne sa vyhodnotí prínos, čas a spotreba kreditov.',
+         datum='20. 12. 2026'),
+    dict(id='R137', tema='Schválený rozsah dávky K92',
+         otazka='Agent predložil návrh rozsahu K92 (karta K92_zapis_K91.md, časť 6): jadro nálezy 272, 447 a 449, čisté mazania 445 a '
+                '446, voliteľne 448 možnosť A (oslovenie v e-maile o obnove hesla), nálezy 443, 391 a 434 mimo rozsahu. Tri otázky: (1) '
+                'nález 272 a výnimka z pravidla 500 riadkov pri RequestsDesktop.tsx (646 r.) a RequestsMobile.tsx (706 r.) – možnosť A '
+                '(jednoriadková výnimka v oboch súboroch, ako R24), B (najprv deliť súbor/y) alebo C (272 počká ďalej); (2) zahrnúť 448 '
+                'možnosť A (oslovenie v e-maile podľa aktuálneho názvu firmy namiesto zastaraného first_name); (3) potvrdenie celého '
+                'navrhovaného rozsahu.',
+         odporucanie='Agent odporučil možnosť A pri 272, zahrnutie 448-A a potvrdenie rozsahu 272 + 447 + 449 + 445 + 446 (+ 448-A); nálezy '
+                    '443 (potrebuje R49 najprv), 391 (už vo fronte, iná oblasť) a 434 (nesúvisiace, nejasné) nechať mimo K92.',
+         kedy='Od implementácie dávky K92.',
+         odpoved='Majiteľ 20. 12. 2026: schvaľuje všetkých šesť nálezov (272, 447, 449, 445, 446, 448-A) do rozsahu K92. Pri 272 '
+                'schvaľuje možnosť A – jednorazovú, úzko vymedzenú jednoriadkovú opravu v oboch súboroch RequestsDesktop.tsx a '
+                'RequestsMobile.tsx nad limitom 500 riadkov, bez zvyšovania počtu riadkov a bez nesúvisiacich zmien. Pri 445 a 446 '
+                'vyžaduje dôkladné overenie nepoužívania pred zmazaním. Pri 448-A vyžaduje zachovanie bezpečnostnej logiky obnovy hesla '
+                'a správneho oslovenia osobných účtov. Nálezy 443, 391 a 434 ostávajú mimo rozsahu K92 podľa návrhu agenta. '
+                'Implementácia nasleduje priamo po zapracovaní R136, bez ďalšieho schvaľovania, pokiaľ mapovanie neodhalí neočakávané '
+                'riziko, zásadnú zmenu návrhu, potrebu ďalšej výnimky alebo rozšírenia rozsahu.',
+         datum='20. 12. 2026'),
 ]

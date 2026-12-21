@@ -41,6 +41,15 @@ Tento súbor platí pre každého agenta, ktorý v repozitári pracuje. Kód, ko
 - **Evidencia:** staré neodpovedané rozhodnutia v zozname (časť 6) sa nesmú vymazať bez zachovania ich obsahu a prepojenia na príslušné nálezy. Ostávajú v zozname a agent sa na ne opýta, keď príde rad na ich nález.
 - Podrobnosti sú v `docs/zoznam-nalezov/POSTUP.md`, časť 9.
 
+## Nezávislá kontrola zložitých a rizikových návrhov (R136, skúšobne, 20. 12. 2026)
+
+- Pred implementáciou zložitého alebo rizikového technického návrhu dá agent návrh posúdiť nezávislému kontrolórovi – čistému subagentovi bez histórie pôvodnej diskusie, ktorý dostane len úlohu, návrh (možnosti aj odporúčanie), relevantný kód, záväzné pravidlá projektu a schválené rozhodnutia majiteľa. Postup je v `.cursor/rules/svaply.mdc`.
+- **Kedy áno:** zložitosť L, vysoký dopad, rizikový zásah do bezpečnosti alebo dát, alebo významná technická dilema (škála je tá istá ako v `POSTUP.md`, časť 5). Samotná existencia možností A/B na výber nie je sama osebe dôvodom na kontrolu.
+- **Kedy nie:** ostatné prípady (napr. zložitosť S/M so stredným alebo nízkym dopadom, ktoré len opakujú už overený vzor) – agent rozhodne sám a stručne to uvedie v popise vetvy, rovnako ako pri iných bežných technických rozhodnutiach (R93).
+- Kontrolór nemení kód, len posudzuje návrh. Každú jeho pripomienku agent overí proti skutočnému kódu – nič sa neberie automaticky ako platné ani automaticky neimplementuje. Kontrola je raz na daný (pevný) návrh; druhý kontrolór alebo ďalšie kolo na ten istý návrh len s jasným dôvodom (nová zložitosť, ktorú prvá kontrola ešte nevidela) – nie automatické opakovanie do „čistého“ výsledku.
+- Nenahrádza R103, R122, R126, CodeRabbit, automatické ani manuálne testy, ani schvaľovanie majiteľom; nerozširuje rozsah úlohy ani nezavádza paralelnú dokumentáciu. Rozdelenie oblastí Claude a Codexu (vyššie) sa nemení – Codex túto úlohu dnes technicky nemá ako vykonať.
+- **Skúšobný režim:** rovnako ako R134/R135 sa pravidlo najprv vyskúša na prvej úlohe, ktorá podľa kritéria vyššie skutočne kvalifikuje, a až potom majiteľ vyhodnotí prínos, čas a spotrebu kreditov a rozhodne o trvalom zavedení, úprave alebo zrušení.
+
 ## Vetvy a zlučovanie
 
 - Každá úloha má vlastnú vetvu z čerstvého `main`. Claude používa čísla (`155`, `156`…), Codex používa `e2e/<krátky-názov>`.
