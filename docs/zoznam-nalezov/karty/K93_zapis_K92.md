@@ -266,7 +266,7 @@ print("účty staff/superuser s aspoň jednou ponukou:", ponuky.values("user_id"
 - **Skutočný iPhone a Safari.** Chromium v emulácii mobilu to nenahrádza. Týka sa sprievodcu (252, aj reakcie na výpadok siete), tlačidla Späť po nedostupnom obsahu (174) a mena v okne recenzie (450).
 - **Produkčný build pri nálezu 17.** Počet volaní automatického označenia som meral len na vývojovom serveri (pri prvom zobrazení občas dve rovnaké volania za sebou, idempotentné).
 - **PostgreSQL pre nové backendové testy.** Lokálne bežali na SQLite. V CI beží celý balík na PostgreSQL, výsledok bude známy po otvorení PR.
-- **CodeRabbit a Codex.** PR zatiaľ neexistuje.
+- **CodeRabbit a Codex.** Prvé kolo na `b5e44ac6` je v časti 13. Ďalšie kolá spúšťa majiteľ (R135).
 - **Fotky ponúk a BMP.** Priama cesta `skills/<id>/images/` je mimo rozsahu 193 (časť 8.3).
 - **Nález 193.** Pozorovanie zo 7. 11. 2026 ostáva nevysvetlené (časť 8.3).
 - **Nález 347.** Bezpečnosť zjednotenia viditeľnosti sa z pieskoviska overiť nedá, preto sa nezmenil kód ani údaje (časť 11).
@@ -275,9 +275,40 @@ print("účty staff/superuser s aspoň jednou ponukou:", ponuky.values("user_id"
 
 **Na majiteľovi:**
 
-1. Otvoriť PR (návrh názvu: „K93: sprievodca bez slučky pri zlyhanom uložení, Späť po nedostupných recenziách, meno recenzenta a testy fotiek“) a spustiť kontroly CodeRabbit a Codex (R135).
+1. PR #377 je otvorený a prvé kolo kontrol prebehlo (časť 13). Ďalšie kolá kontrol spúšťa majiteľ (R135).
 2. Po zlúčení a nasadení krok 41 manuálu (povinné body 174 a 450, nepovinný 193).
 3. Odpovedať na R140 (nález 347): najprv read-only dotaz na Railway (časť 11), potom A, B alebo C.
 4. Posúdiť zatvorenie nálezu 17 bez zmeny kódu: moje pôvodné mapovanie bolo nesprávne (časť 8.1), no konečný stav zodpovedá schválenému správaniu. Ak s tým nesúhlasíte, nález sa otvorí znova.
 5. Nález 451 (nepoužívaný `ProfileCard.tsx`) je len zapísaný, mazanie sledovaných súborov vyžaduje váš súhlas.
 6. Staršie otvorené body (nezmenené): ručné testy 424, 425 a 427, nálezy 358, 379, 176 a 391 čakajúce na vás, nálezy 31, 260, 349, 433, 434 a 443, prebratie Nástenky pred etapami B a C nálezu 262 (R123) a rozhodnutia R1, R3 až R7 a R10 až R12.
+
+## 13. Kontrola PR #377 (CodeRabbit a Codex), 1. kolo na `b5e44ac6` (21. 12. 2026)
+
+Majiteľ otvoril PR #377 a spustil kontroly o 17:02 UTC. **Codex** (17:03 UTC) nenašiel nič. **CodeRabbit** (17:10 UTC) dal 5 pripomienok, všetky Minor: 3 riadkové a 2 v tele recenzie. Každú som overil proti kódu a pravidlám Svaply. Všetky sú platné a žiadna sa nebije s logikou Svaply.
+
+| # | Pripomienka (súbor) | Čo som overil | Oprava |
+| --- | --- | --- | --- |
+| 1 | Pri odchode z profilu vymazať aj pamäť prebiehajúceho pokusu (`useMobileOnboardingReconcile.ts`, r. 65) | Pamäť pokusu sa pri stave, ktorý je výsledkom pokusu (`last.to === stored`), nemazala ani po odchode z profilu. Ak uloženie zlyhalo až po odchode a návrate na profil, stav sa vrátil na pôvodný objekt (`home`), ochrana proti opakovaniu (`last.from === stored`) zablokovala nový pokus a sprievodca ostal na profile skrytý (krok `home` sa zobrazuje len na domovskej stránke) do ďalšieho odchodu a návratu alebo udalosti `online`. Reprodukované testom aj v skutočnom Chromiu (nižšie). | Commit `58de7fb9`: pamäť sa zahodí vždy, keď aktívny modul nie je profil. Mimo profilu sa nič nezosúlaďuje, takže tam slučka nehrozí. Na profile výnimka ostáva. Návrat po zlyhaní spraví jeden nový pokus, potom opäť platí ochrana. |
+| 2 | Texty vĺn v `stav.py` stále uvádzajú 174, 17, 252, 204 a 348 ako zostávajúcu prácu | Platí: vykresľuje sa pole `co` (`vystup.py`, `_poradie`) a `README.md` (časť „Po každom novom nálezi alebo oprave“, bod 2) žiada upraviť vlnu, ktorá nález spomína. Čísla som z `polozky` odstránil, ale text nie. | Vlna 1: `204 (časť v K12, zvyšok v K93)`. Vlna 2: 174, 17 a 252 sú označené ako hotové alebo zatvorené v K93. Vlna 3: 204 a 348 sú hotové v K93 a pri 347 stojí `R140`. |
+| 3 | Samotný znak `@` nie je chyba (krok 41, nález 450) | Platí: `validate_username` v `auth_serializers.py` zámerne nemá znakový allowlist (komentár priamo v kóde), takže používateľské meno môže obsahovať `@`. Osobný účet bez mena sa zobrazí používateľským menom, a tým by správny výsledok manuál označil za chybu. | Krok 41: chyba je zobrazená e-mailová adresa účtu. Pri náhradnom mene sa porovná s používateľským menom zadaným pri registrácii. Prepísal som aj „to to isté okno“ (kontrola pravopisu hlásila opakovanie, vetva je v slovenčine správna, ale ide to povedať jasnejšie). |
+| 4 | BMP a TIFF: dialóg výberu súboru ich môže skryť (krok 41, nález 193) | Platí: `FEED_IMAGE_ACCEPT` v `lib/feedImageUpload.ts` (zámerne bez `image/*`, vysvetľuje to komentár) a `PORTFOLIO_IMAGE_ACCEPT` v `portfolioFormUtils.ts` povoľujú len `.jpg, .jpeg, .png, .gif, .webp, .heic, .heif`. | Krok 41: pri skrytých súboroch prepnúť typ súborov na všetky súbory, ak to prehliadač umožňuje. Ak sa súbor vybrať nedá, výsledok je „nevykonané“. Správanie dialógov v jednotlivých prehliadačoch som nezisťoval, preto sa to tvrdí len podmienečne. |
+| 5 | Bežná história recenzií: pred druhým návratom recenzie otvoriť znova (krok 41, nález 174) | Platí: šípka Späť na stránke recenzií volá `returnToOfferReviewsOrigin()` (`useDashboardBackHandlers.ts`), čo je skutočný krok späť v histórii. Po ňom si na profile a ďalšie Späť v prehliadači vedie z profilu ďalej, nie späť na ten istý profil. Súhlasí to s mojou kontrolou v Chromiu (časť 9.2: po šípke vedie ďalšie Späť na stránku pred profilom). | Krok 41: dve samostatné cesty. Najprv šípka na stránke recenzií, potom recenzie otvoriť znova a vyskúšať tlačidlo Späť v prehliadači. |
+
+### 13.1 Oprava č. 1: dôkazy (R103)
+
+- **Reprodukcia pred opravou.** Pridal som 4 testy (3 testy hooku, 1 test so skutočným `MobileOnboardingProvider` s odloženým zamietnutím PATCH) a pred opravou zlyhali 3 zo 4 (očakávané 2 volania, namerané 1). Existujúci test „po odchode z profilu a návrate“ to nezachytil, lebo čaká na zlyhanie ešte pred navigáciou, takže pri ňom pamäť zmizla.
+- **Po oprave.** Priečinok sprievodcu: 8 súborov, 91 testov prešlo. Celý Jest: 877 súborov, 15 373 testov prešlo. `tsc` kód 0, ESLint na 3 zmenených súboroch kód 0. `MobileOnboardingContext.tsx` ostal na 660 riadkoch.
+- **Skúšobné pokazenia podmienky** v hooku (každé zachytili testy, súbor sa po nich obnovil a porovnal): pôvodná podmienka 3 zlyhané testy, `&&` namiesto `||` 3, mazanie vždy 11, zlý modul (`home`) 12, obrátená podmienka modulu 12.
+- **Skutočný Chromium** (mobil 390 × 844, skutočný lokálny backend, jeden `PATCH` zadržaný a potom prerušený, odchod na domovskú stránku a návrat cez históriu). Pôvodný kód: 1 pokus, krok `home`, sprievodca na profile skrytý. Oprava: 2 pokusy (1 zlyhaný, 1 úspešný), krok `profile_edit`, sprievodca viditeľný, po ďalších 3 s žiadny ďalší pokus. Regresia: bežné uloženie dá 1 úspešný pokus a `profile_edit`. Trvalo zlyhávajúce uloženie dá 1 pokus a žiadny ďalší za 3 s. Po návrate siete (udalosť `online`) vznikne 1 nový pokus a krok sa zosúladí.
+- **Zlyhanie typu „jedna veta nesedí“ nehrozí.** Nová podmienka sa týka len kroku, ktorý sa pri nezmenenom kroku vráti skôr (`reconciled.step === stored.step`). Mimo profilu `reconcileOnboardingState` stav vždy vráti nezmenený, takže mazanie pamäte tam nemôže spustiť nové ukladanie.
+
+### 13.2 Ďalšie dôkazy tohto kola
+
+- **Diff:** produkčný kód sa zmenil len v `useMobileOnboardingReconcile.ts` (jedna podmienka a komentár). Zvyšok sú testy, manuál a zápisy v zozname.
+- **Zoznam:** `build.py --check` kód 0 (po poslednej úprave).
+- **Dopad na E2E:** žiadny. Hook používa len mobilný sprievodca a zmena sa týka zlyhaného uloženia pri odchode z profilu. Selektory `data-onboarding` ani bežný tok sa nemenia.
+- **Neoverené:** správanie dialógu výberu súboru v jednotlivých prehliadačoch (pripomienka 4), skutočný iPhone (sprievodca na mobile sa podľa R130 ručne netestuje) a nový beh CodeRabbitu a Codexu na commitoch po `b5e44ac6`.
+
+### 13.3 Ďalšia kontrola
+
+**Odporúčam jedno kolo, nie je nutné.** Všetkých 5 pripomienok je Minor a štyri sú texty (manuál a zoznam). Zmenil sa však produkčný kód hooku s ochranou proti opakovaniu, ktorá už raz spôsobila nekonečnú slučku (nález 252), takže dôvod na kontrolu je kód, nie závažnosť pripomienok. Kód je malý (jedna podmienka), pokrytý testami aj kontrolou v Chromiu.

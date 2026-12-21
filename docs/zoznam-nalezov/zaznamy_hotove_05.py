@@ -178,7 +178,13 @@ DONE_SINCE_ZAZNAMY = [
               'pravým providerom; skúšobné pokazenia hooku M1 až M11 všetky zachytené. Skutočný Chromium (mobil 390 × 844, skutočný '
               'backend): online ťuk na ikonu profilu = 1 PATCH a krok `profile_edit`; zlyhané uloženie = presne 1 pokus a žiadny '
               'ďalší za ďalšie 3 s, krok ostáva `home`; po výpadku a obnovení siete (jedna udalosť `online`) presne 1 nový PATCH a '
-              'krok `profile_edit`. Ručne sa netestuje (R130, majiteľ v R139 žiada automatické overenie).'),
+              'krok `profile_edit`. Ručne sa netestuje (R130, majiteľ v R139 žiada automatické overenie).'
+              ' DODATOK PO KONTROLE PR 377 (CodeRabbit, commit `58de7fb9`): ak používateľ počas čakajúceho uloženia odišiel z profilu, '
+              'vrátil sa a uloženie potom zlyhalo, pamäť pokusu ostala a sprievodca ostal na profile skrytý do ďalšieho odchodu a '
+              'návratu. Oprava: pamäť sa zahodí pri každom odchode z profilu (mimo profilu sa nič nezosúlaďuje, opakovanie nehrozí) a '
+              'návrat po zlyhaní spraví jeden nový pokus. Pridané 3 testy hooku (spolu 15) a 1 test s pravým providerom (spolu 6); pred '
+              'opravou zlyhali 3 zo 4, päť skúšobných pokazení podmienky zachytených. V skutočnom Chromiu pôvodný kód 1 pokus a skrytý '
+              'sprievodca, oprava 2 pokusy (1 zlyhaný, 1 úspešný) a viditeľný sprievodca.'),
     dict(n=174, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
          text='HOTOVÉ: v `OfferReviewsView.tsx` pri nedostupnom obsahu recenzií (404, 403 alebo odpoveď bez `reviewed_user_id`) '
               '`goToDashboardUnavailable` volá `router.replace` namiesto `push`, takže tlačidlo Späť nevráti na adresu recenzií a '
