@@ -185,10 +185,10 @@ export default function OfferReviewsView({
       if (handledDeletedOfferRef.current === deletedOfferId) return;
       handledDeletedOfferRef.current = deletedOfferId;
 
-      // Neutrálny fallback: hláška „obsah nedostupný" + návrat na nástenku.
+      // Neutrálny fallback: hláška „obsah nedostupný" + nástenka cez replace (Späť nevráti sem).
       const goToDashboardUnavailable = () => {
         toast(t('reviews.contentUnavailable', 'Tento obsah už nie je dostupný.'));
-        router.push(DASHBOARD_HOME_PATH);
+        router.replace(DASHBOARD_HOME_PATH);
       };
 
       try {
