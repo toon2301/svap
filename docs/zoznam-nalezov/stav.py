@@ -3100,8 +3100,8 @@ PORADIE = [
             'zlúčené vo vetve 165, PR #230; 246 v K12, PR #242; 296 v K13, PR #244; ostáva 245: overenie v logoch Railway; nový nález HNEĎ '
             '318 je zatvorený: push na iPhone nechodil pre nastavenie rollout 5 % v Railway, R33); ďalej 185, OW-07, '
             'overenie súkromia obrázkov správ (266), politika S3 bucketu v README (304) a balík „Spoľahlivosť CI a testov“ (31, TEST-…, 189, 209, 223, '
-            '225, 295, 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS); 212 je '
-            'hotová vo vetve 157, 228 v K6, 194 a 204 (časť v K12, zvyšok v K93), 244 v K14, 328 v PR #261)',
+            '225, 295; 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS) je hotová v K65 '
+            '(PR #347), 212 je hotová vo vetve 157, 228 v K6, 194 a časť 204 v K12 (zvyšok 204 v K93), 244 v K14, 328 v PR #261)',
          preco='Veľké skoky verzií sú najlacnejšie teraz, kým je kódu najmenej, a hneď po nich treba spustiť celé testy.',
          polozky=['245', '185', 'OW-07', '266', '304', '31', '189', '209', '223', '225', '295']),
     dict(vlna='2 – viditeľné chyby a overenia (iPhone a mobil)',
@@ -3117,7 +3117,7 @@ PORADIE = [
          preco='To uvidí každý nový používateľ hneď prvý deň. Overenia (N16, RET-01..03, 294) sa dajú robiť už teraz na Railway a na iPhone.',
          polozky=['14', '283', '284', '285', '287', '288', '289', '81', '92', '207', '319', '262', '353', '358', '74', 'OW-14', 'OW-17', 'OW-05', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
     dict(vlna='3 – texty a súkromie',
-         co='175, 176, APP-03 a 186 (R2: všetkých šesť jazykov pred štartom; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
+         co='176, APP-03 a 186 (R2: všetkých šesť jazykov pred štartom; 175 je hotová v K66; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
             'a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026).',
          polozky=['176', 'APP-03', '186', '347', '349']),
