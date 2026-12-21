@@ -13,7 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from swaply.validators import validate_image_file
 from ..authentication_helpers import (
     blacklist_user_tokens,
-    schedule_auth_cache_invalidation,
+    schedule_deactivation_side_effects,
 )
 from ..avatar_images import avatar_upload_to
 from ..name_normalization import get_canonical_display_name
@@ -33,9 +33,10 @@ class UserQuerySet(models.QuerySet):
     ``User.save()`` má post_save signál (invalidácia auth cache), ale
     hromadný ``QuerySet.update()`` signály nevyvolá – bez tohto by zostala
     auth cache aj refresh tokeny deaktivovaného účtu platné až do vypršania
-    TTL (nález 349). Jediná dnešná produkčná cesta deaktivácie
-    (``anonymize_user``) ide cez ``.save()`` a rieši si to sama, toto je
-    poistka pre akékoľvek budúce hromadné ``.update(is_active=...)``.
+    TTL a aktívne WS spojenia by sa neodpojili (nález 349). Jediná dnešná
+    produkčná cesta deaktivácie (``anonymize_user``) ide cez ``.save()`` a
+    rieši si to sama, toto je poistka pre akékoľvek budúce hromadné
+    ``.update(is_active=...)``.
 
     Nedá sa zachytiť priamy SQL (napr. cez ``RawSQL``/DB klienta mimo ORM) –
     ten žiadny signál ani túto poistku neobíde cez Django vôbec nevyvolá.
@@ -54,7 +55,7 @@ class UserQuerySet(models.QuerySet):
         for pk in pks:
             if deactivating:
                 blacklist_user_tokens(pk)
-            schedule_auth_cache_invalidation(pk)
+            schedule_deactivation_side_effects(pk, disconnect=deactivating)
 
         return rows
 

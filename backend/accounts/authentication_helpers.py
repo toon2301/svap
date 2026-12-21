@@ -268,16 +268,26 @@ def blacklist_user_tokens(user_id: int | None) -> None:
         logger.warning("Token blacklist failed for user_id=%s: %s", user_id, exc)
 
 
-def schedule_auth_cache_invalidation(user_id: int | None) -> None:
+def schedule_deactivation_side_effects(user_id: int | None, *, disconnect: bool) -> None:
     """
-    Zaregistruje zneplatnenie auth cache AŽ PO úspešnom commite okolitej
-    transakcie (transaction.on_commit), nie priamo.
+    Zaregistruje zneplatnenie auth cache (vždy) a nútené odpojenie WS (len pri
+    disconnect=True) AŽ PO úspešnom commite okolitej transakcie – nie priamo.
 
-    Dôvod: pod READ COMMITTED by súbežné čítanie pre toho istého používateľa
-    mohlo cache znova naplniť dátami spred commitu, ak by sa invalidovalo
-    priamo vnútri transakcie (rovnaký dôvod ako accounts/services/user_blocks.py).
-    robust=True necháva Django samo zalogovať prípadné zlyhanie hooku
-    (run_and_clear_commit_hooks) bez toho, aby zhodilo volajúceho.
+    Cache (Redis) nie je súčasťou DB transakcie – pod READ COMMITTED by
+    súbežné čítanie mohlo cache znova naplniť dátami spred commitu, keby sa
+    invalidovalo priamo (rovnaký dôvod ako accounts/services/user_blocks.py).
+    WS odpojenie musí počkať na commit z iného dôvodu (nález 349): pri
+    rollbacku deaktivácie by inak prišiel o spojenie používateľ, ktorého účet
+    ostal aktívny.
+
+    Cache sa registruje PRED WS odpojením – dve SAMOSTATNÉ
+    transaction.on_commit(..., robust=True) volania, nie jeden spoločný
+    callback. Django spúšťa zaregistrované hooky synchrónne v poradí
+    registrácie (run_and_clear_commit_hooks), takže auth cache je zneplatnená
+    skôr, než sa vôbec odošle správa na zatvorenie WS spojenia. robust=True
+    izoluje zlyhanie PO JEDNOTLIVOM hooku (Django ho samo zaloguje) – zlyhanie
+    cache invalidácie tak nesmie ponechať WS odpojenie bez povšimnutia
+    nevykonané, a naopak.
     """
 
     if not user_id:
@@ -285,9 +295,11 @@ def schedule_auth_cache_invalidation(user_id: int | None) -> None:
 
     from django.db import transaction
 
-    transaction.on_commit(
-        lambda: invalidate_user_auth_cache(user_id), robust=True
-    )
+    from .realtime import force_disconnect_user
+
+    transaction.on_commit(lambda: invalidate_user_auth_cache(user_id), robust=True)
+    if disconnect:
+        transaction.on_commit(lambda: force_disconnect_user(user_id), robust=True)
 
 
 def invalidate_user_auth_cache(user_id: int | None) -> None:

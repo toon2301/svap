@@ -17,7 +17,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.db import transaction
 
-from .authentication_helpers import blacklist_user_tokens, schedule_auth_cache_invalidation
+from .authentication_helpers import blacklist_user_tokens, schedule_deactivation_side_effects
 
 logger = logging.getLogger("swaply")
 
@@ -330,6 +330,7 @@ def anonymize_user(user) -> None:
     _scrub_user_pii(locked)
     _scrub_user_profile(locked)
     blacklist_user_tokens(locked.pk)
-    schedule_auth_cache_invalidation(locked.pk)  # nález 453 – beží až po commite
+    # Nález 453 (cache) + K94 WS odpojenie – obe bežia až po commite.
+    schedule_deactivation_side_effects(locked.pk, disconnect=True)
 
     logger.info("Account anonymized (GDPR erasure) for user_id=%s", locked.pk)

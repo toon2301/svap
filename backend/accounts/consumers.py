@@ -45,3 +45,9 @@ class NotificationConsumer(AsyncWebsocketConsumer):
     async def notify(self, event):
         payload = event.get("event") or {}
         await self.send(text_data=json.dumps(payload))
+
+    async def force_logout(self, event):
+        # Nález 349: nútené odpojenie deaktivovaného účtu. Rovnaký kód ako
+        # bežný auth-reject vyššie – frontend naň už reaguje (reconnect po
+        # refreshi), ktorý so zablacklistovaným tokenom zlyhá (realtime.py).
+        await self.close(code=4401)

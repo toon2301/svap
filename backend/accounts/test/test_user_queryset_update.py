@@ -2,14 +2,16 @@
 
 QuerySet.update() na rozdiel od save() nevyvolá post_save signál – bez tejto
 poistky by auth cache aj refresh tokeny deaktivovaného účtu ostali platné až
-do vypršania TTL, keby niekto v budúcnosti použil hromadný update namiesto
-anonymize_user (ktorý ide cez save() a rieši si to sám).
+do vypršania TTL a aktívne WS spojenia by sa neodpojili, keby niekto v
+budúcnosti použil hromadný update namiesto anonymize_user (ktorý ide cez
+save() a rieši si to sám).
 """
 
 from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import transaction
 
 User = get_user_model()
 
@@ -28,76 +30,108 @@ def _make_user(**kwargs):
 class TestUserQuerySetUpdate:
     def test_non_is_active_update_skips_side_effects(self):
         """ensure_slug() a podobné interné update() volania bez is_active
-        nesmú spúšťať blacklist ani cache invalidáciu (žiadna zbytočná réžia)."""
+        nesmú spúšťať blacklist ani plánovanie cache/WS (žiadna réžia navyše)."""
         user = _make_user()
 
         with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_auth_cache_invalidation"
-        ) as mock_cache:
+            "accounts.models.user.schedule_deactivation_side_effects"
+        ) as mock_sched:
             User.objects.filter(pk=user.pk).update(slug="ine-ako-bolo")
 
         mock_bl.assert_not_called()
-        mock_cache.assert_not_called()
+        mock_sched.assert_not_called()
 
-    def test_deactivation_blacklists_and_invalidates_cache(self):
+    def test_deactivation_blacklists_and_schedules_cache_and_disconnect(self):
         user = _make_user()
 
         with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_auth_cache_invalidation"
-        ) as mock_cache:
+            "accounts.models.user.schedule_deactivation_side_effects"
+        ) as mock_sched:
             rows = User.objects.filter(pk=user.pk).update(is_active=False)
 
         assert rows == 1
         mock_bl.assert_called_once_with(user.pk)
-        mock_cache.assert_called_once_with(user.pk)
+        mock_sched.assert_called_once_with(user.pk, disconnect=True)
 
-    def test_reactivation_invalidates_cache_but_does_not_blacklist(self):
+    def test_reactivation_schedules_cache_without_disconnect_and_does_not_blacklist(self):
         user = _make_user(is_active=False)
 
         with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_auth_cache_invalidation"
-        ) as mock_cache:
+            "accounts.models.user.schedule_deactivation_side_effects"
+        ) as mock_sched:
             User.objects.filter(pk=user.pk).update(is_active=True)
 
         mock_bl.assert_not_called()
-        mock_cache.assert_called_once_with(user.pk)
+        mock_sched.assert_called_once_with(user.pk, disconnect=False)
 
     def test_bulk_update_covers_every_matched_pk(self):
         u1 = _make_user(username="bulk1", email="bulk1@example.com")
         u2 = _make_user(username="bulk2", email="bulk2@example.com")
 
         with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_auth_cache_invalidation"
-        ) as mock_cache:
+            "accounts.models.user.schedule_deactivation_side_effects"
+        ) as mock_sched:
             rows = User.objects.filter(pk__in=[u1.pk, u2.pk]).update(is_active=False)
 
         assert rows == 2
         assert {c.args[0] for c in mock_bl.call_args_list} == {u1.pk, u2.pk}
-        assert {c.args[0] for c in mock_cache.call_args_list} == {u1.pk, u2.pk}
+        assert {c.args[0] for c in mock_sched.call_args_list} == {u1.pk, u2.pk}
+        assert all(c.kwargs.get("disconnect") is True for c in mock_sched.call_args_list)
 
     def test_empty_queryset_is_noop(self):
         with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_auth_cache_invalidation"
-        ) as mock_cache:
+            "accounts.models.user.schedule_deactivation_side_effects"
+        ) as mock_sched:
             rows = User.objects.filter(pk=0).update(is_active=False)
 
         assert rows == 0
         mock_bl.assert_not_called()
-        mock_cache.assert_not_called()
+        mock_sched.assert_not_called()
 
-    def test_deactivation_registers_oncommit_cache_invalidation(
+    def test_deactivation_registers_oncommit_cache_invalidation_and_disconnect(
         self, django_capture_on_commit_callbacks
     ):
-        """Reálny (nemockovaný) schedule_auth_cache_invalidation – beží až po
-        commite, nie priamo (rovnaký dôvod ako nález 453)."""
+        """Reálne (nemockované) schedule_deactivation_side_effects – cache aj WS
+        odpojenie bežia až po commite, nie priamo (rovnaký dôvod ako nález 453)."""
         user = _make_user()
 
         with patch(
             "accounts.authentication_helpers.invalidate_user_auth_cache"
-        ) as mock_invalidate:
+        ) as mock_invalidate, patch("accounts.realtime.force_disconnect_user") as mock_disconnect:
             with django_capture_on_commit_callbacks(execute=True):
                 User.objects.filter(pk=user.pk).update(is_active=False)
             mock_invalidate.assert_called_once_with(user.pk)
+            mock_disconnect.assert_called_once_with(user.pk)
+
+    def test_reactivation_does_not_register_disconnect(self, django_capture_on_commit_callbacks):
+        """R93 – reaktivácia musí zneplatniť cache (nová DB hodnota má byť
+        viditeľná hneď), ale nesmie nikoho nútene odpojiť."""
+        user = _make_user(is_active=False)
+
+        with patch(
+            "accounts.authentication_helpers.invalidate_user_auth_cache"
+        ) as mock_invalidate, patch("accounts.realtime.force_disconnect_user") as mock_disconnect:
+            with django_capture_on_commit_callbacks(execute=True):
+                User.objects.filter(pk=user.pk).update(is_active=True)
+            mock_invalidate.assert_called_once_with(user.pk)
+            mock_disconnect.assert_not_called()
+
+    def test_rollback_discards_cache_and_disconnect_hooks(self):
+        """Zlyhanie inej operácie v tej istej transakcii PO update(is_active=False)
+        zruší aj jeho on_commit hooky (rollback) – k invalidácii cache ani k
+        odpojeniu WS vôbec nedôjde (rovnaký mechanizmus ako nález 453)."""
+        user = _make_user()
+
+        with patch(
+            "accounts.authentication_helpers.invalidate_user_auth_cache"
+        ) as mock_invalidate, patch("accounts.realtime.force_disconnect_user") as mock_disconnect:
+            with pytest.raises(RuntimeError):
+                with transaction.atomic():
+                    User.objects.filter(pk=user.pk).update(is_active=False)
+                    raise RuntimeError("boom")
+
+        mock_invalidate.assert_not_called()
+        mock_disconnect.assert_not_called()
 
     def test_create_user_and_create_superuser_still_work(self):
         """UserManager.from_queryset(UserQuerySet) nesmie stratiť metódy UserManager."""
