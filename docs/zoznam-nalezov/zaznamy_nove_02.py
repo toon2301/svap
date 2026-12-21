@@ -187,4 +187,18 @@ NEW_ITEMS_ZAZNAMY = [
               '(ako pri novej položke); C mení vzhľad zoznamu (R49) a vyžaduje schválenie majiteľa. Je to len zápis, neopravuje sa. '
               'Súvisí: 193 (testy BMP a TIFF), krok 41 manuálu (opisuje toto správanie).',
          dec=None, src='Agent, kontrola PR #377 (2. kolo, 21. 12. 2026): čítanie `usePortfolioImageUploadQueue.ts`, `PortfolioImageUploadItem.tsx` a `portfolio/image_views.py`.'),
+    dict(n=453, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Neatomická invalidácia auth cache pri anonymizácii účtu (race)',
+         what='accounts/account_deletion.py, funkcia anonymize_user (cela je @transaction.atomic): '
+              'invalidate_user_auth_cache(locked.pk) sa dnes vola priamo vnutri transakcie, nie cez transaction.on_commit. Pod READ '
+              'COMMITTED izolaciou moze subezny request pre toho isteho pouzivatela v okne medzi touto invalidaciou a commitom '
+              'precitat este-nepotvrdenu (staru, is_active=True) hodnotu z DB a cache ňou znova naplnit. Stara hodnota by tak mohla '
+              'vydrzat az do vyprsania auth cache TTL (predvolene 24h) namiesto okamziteho spravneho stavu.',
+         note='Objavene pri mapovani nalezu 349 (K94) ako vedlajsi, iny mechanizmus nez povodne zadanie 349 (tam chybal trigger '
+              'uplne; tu by trigger existoval, len by mohol prist v nevhodnom okamihu). Rovnaky typ race uz v projekte rieši '
+              'accounts/services/user_blocks.py (transaction.on_commit s komentarom \'a concurrent read cannot repopulate the cache '
+              'from the not-yet-committed state\'). Oprava je lokalna: zabalit existujuci riadok do transaction.on_commit(..., '
+              'robust=True) - rovnaky mechanizmus, aky uz anonymize_user pouziva o par riadkov vyssie pre mazanie avatara (r. '
+              '339-340). Rieši sa v K94 ako samostatny commit, schvalene majitelom.',
+         dec=None, src='Claude, mapovanie nálezu 349 (K94), R136 kontrola doplneného návrhu'),
 ]
