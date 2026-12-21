@@ -177,4 +177,17 @@ NEW_ITEMS_ZAZNAMY = [
               'slabší pád (`user_display_name`), no zjednotenie by bolo čistejšie. `formatOwnerNameFromOfferOwner` meniť netreba. '
               'Súvisí: 272 (rovnaký vzor, iný súbor), 119 (ten istý druh chyby, opravený len pre hornú lištu mobilu).',
          dec=None, src='Agent, R103 bod 5 (rovnaký vzor inde) pri oprave 272 v K92, 20. 12. 2026; grep `join(\' \')` vo `frontend/src`, potvrdené čítaním `OfferReviewsView.tsx`.'),
+    dict(n=451, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='nepoužívaný komponent `ProfileCard.tsx` (importuje ho len jeho test); `UserInfo.tsx` sa používa inde, takže ostáva',
+         what='Agent pri mapovaní K93 (21. 12. 2026) overil čítaním importov, že '
+              '`frontend/src/components/dashboard/modules/profile/ProfileCard.tsx` sa v aplikácii nikde neimportuje; importuje ho len '
+              'jeho test `__tests__/ProfileCard.test.tsx`. `UserInfo.tsx`, ktorý `ProfileCard` volá, sa používa aj inde '
+              '(`ProfileMobileView.tsx` r. 692 a `ProfileDesktopView.tsx` r. 184), takže ostáva. Tvrdenie agenta z K91 (karta '
+              '`K91_zapis_K90.md`, časť o nahlásených veciach), že `UserInfo.tsx` používa len `ProfileCard.tsx` a jeho test, bolo '
+              'nesprávne a týmto sa opravuje.',
+         note='Rovnaký druh čistého mazania ako 239 a 445: zmazať `ProfileCard.tsx` a `ProfileCard.test.tsx`, overiť grepom, že ich '
+              'nič iné neimportuje, a spustiť Jest, `tsc` a ESLint. Bez dopadu na správanie, ručne sa netestuje. Je to len zápis (21. '
+              '12. 2026), neopravuje sa; mazanie sledovaných súborov vyžaduje súhlas majiteľa (rovnako ako pri 239 a 445). Majiteľ sa '
+              'k zápisu tohto nálezu v K91 nevyjadril, preto sa zapísal až teraz.',
+         dec=None, src='Agent, mapovanie K93 (21. 12. 2026): grep importov `ProfileCard` a `UserInfo` vo `frontend/src`; pôvodne nahlásené v K91.'),
 ]

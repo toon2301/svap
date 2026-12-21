@@ -29,17 +29,40 @@ NEW_ITEMS_NASTENKA = [
               'chybu z konzoly (bez osobných údajov). Zdroj má stav k 29. 9. 2026, odvtedy sa kód zmenil.',
          dec=None, src=ZDROJ),
     dict(n=252, bucket=P, imp=S_, eff=EM, pkg='Produkčná odolnosť aplikácie',
-         kratko='nekonečná slučka v mobilnom onboardingu nových používateľov (zmapované v pôvodnej práci, nezačaté)',
+         kratko='nekonečné opakovanie uloženia stavu mobilného onboardingu pri trvalom zlyhaní uloženia: POTVRDENÉ sondou 21. 12. 2026, '
+                'oprava navrhnutá v K93 (výnimka pre 661-riadkový súbor)',
          what='Samostatný nález v inej časti aplikácie, zmapovaný v pôvodnej práci a nezačatý: riziko zamrznutia mobilného onboardingu '
               'nových používateľov (nekonečná slučka). Majiteľa sa netýka priamo (jeho účet má onboarding preskočený), no ide o prvý dojem '
               'každého nového používateľa. Podrobnosti mapovania (súbor, riadok, spúšťač) v zozname nie sú. Agent slučku v tomto kole '
               'nehľadal ani nepotvrdil: vyhľadávanie v správach commitov našlo onboarding len pri refaktoroch `DashboardContent`. Mobilný '
               'onboarding je v `dashboard/onboarding/MobileOnboardingContext.tsx` (661 riadkov) a `MobileOnboardingOverlay.tsx` (763 '
-              'riadkov), oba nad limitom 500 riadkov.',
-         note='Neoverené. Majiteľ pôvodné mapovanie nemá (6. 11. 2026), preto ho zopakuje agent čítaním `MobileOnboarding*` a '
-              'reprodukciou na novom účte; až potom sa určí závažnosť a oprava. Zaradené PRED NASADENÍM, lebo ide o prvý dojem nových '
-              'používateľov; ak sa slučka nepotvrdí, presunúť alebo zatvoriť. Oba súbory sú nad 500 riadkov, takže zmena si vyžaduje '
-              'nový súbor alebo výnimku od majiteľa.',
+              'riadkov), oba nad limitom 500 riadkov. AKTUALIZÁCIA 21. 12. 2026 (mapovanie K93): slučka sa potvrdila, ale len pri trvalom '
+              'zlyhaní ukladania stavu, nie pri bežnom prihlásení nového používateľa; podrobnosti sú v poznámke.',
+         note='POTVRDENÉ 21. 12. 2026 (mapovanie K93, agent: čítanie kódu a jednorazová sonda v Jeste, ktorú agent po behu zmazal; v '
+              'skutočnom prehliadači ani na zariadení som to neoveril). PRÍČINA: efekt v `MobileOnboardingContext.tsx` (r. 266 až 273, '
+              'komentár r. 264 až 265) '
+              'zosúlaďuje uložený krok s aktuálnym modulom (`reconcileOnboardingState`: na profile sa `home` a `profile_icon` zmení na '
+              '`edit_form` v režime úprav a na `profile_edit` mimo neho) a pri rozdiele zavolá `setState`, ktorý stav hneď zmení a pošle '
+              '`PATCH` na server. Keď `PATCH` zlyhá, `persistState` (r. 234 až 244) vráti stav na predošlý a zapíše chybu; efekt sa '
+              'spustí znova s rovnakými vstupmi, výsledok sa opäť líši a celé sa opakuje bez ohraničenia a bez odstupu (rýchlosť určuje '
+              'len čas, za ktorý požiadavka zlyhá). Ostatné efekty v súbore sú chránené referenciami (`hasAutoStartedRef`, '
+              '`previousModuleRef`, `previousEditModeRef`) a neopakujú sa; `DesktopOnboardingContext.tsx` taký efekt nemá. SPÚŠŤAČ: '
+              'akékoľvek trvalé zlyhanie uloženia, kým je používateľ na profile v kroku `home`, `profile_icon` alebo `edit_form`: '
+              'výpadok siete, chyba servera, `429` (limit počtu požiadaviek, takže sa slučka sama zhoršuje) alebo `400` „Completed '
+              'onboarding cannot be reopened“, keď sa onboarding medzitým dokončil na inom zariadení (`backend/accounts/views/'
+              'onboarding.py`, `_update_onboarding_state`); správanie pri `401` závisí od obnovy prihlásenia a nepreskúmalo sa. DÔKAZ: '
+              'sonda (Jest, simulované `useIsMobileState`, `useAuth`, `updateMobileOnboardingState` a `logClientError`, modul `profile`, '
+              'krok `home`) spravila pri zlyhávajúcom `PATCH` 3 001 požiadaviek a 3 000 zápisov chyby za 842 ms (slučku zastavilo až '
+              'počítadlo v simulácii); pri úspešnom `PATCH` presne 1 požiadavku. DOPAD: opakované požiadavky na server a zápisy do '
+              'protokolu chýb bez konca; v skutočnom prehliadači každé kolo čaká na odpoveď servera, takže sa rozhranie pravdepodobne '
+              'nezasekne (neoverené), a bez trvalého zlyhania ukladania sa slučka nespustí. NÁVRH OPRAVY (najmenšia, R122): efekt vyniesť '
+              'do nového súboru `onboarding/useMobileOnboardingReconcile.ts`, ktorý si pamätá posledný pokus (kľúč zložený z kroku pred '
+              'a po zosúladení, modulu a režimu úprav): rovnaký pokus sa bez zmeny vstupov nezopakuje a pamäť sa zahodí, keď zosúladenie '
+              'už nič nemení (po návrate na profil sa skúsi znova). V `MobileOnboardingContext.tsx` (661 riadkov, nad limitom) sa efekt '
+              'nahradí jedným volaním, takže počet riadkov klesne; vyžaduje jednorazovú výnimku od majiteľa bez zvýšenia počtu riadkov. '
+              'TESTY: nový súbor so slovenskými popismi (zlyhanie uloženia = najviac jeden pokus, úspech = jedna požiadavka, nový pokus '
+              'po zmene modulu alebo režimu úprav) a zámerný zásah (odstránenie ochrany) musí test zachytiť. PÔVODNÝ STAV (6. 11. 2026): '
+              'majiteľ pôvodné mapovanie nemá, v zozname nie sú podrobnosti.',
          dec=None, src=ZDROJ),
     dict(n=253, bucket=A, imp=N, eff=EM, pkg='Výkon a plynulosť',
          kratko='pomalé otvorenie a návrat z cudzieho portfólia na desktope (príčina nezmapovaná)',
@@ -163,7 +186,15 @@ NEW_ITEMS_NASTENKA = [
               '`get_shared_content` v `accounts/feed_serializers.py`.',
          note='Súkromie: starý text zmazaného alebo skrytého príspevku zostáva čitateľný každému, kto vidí repost. Návrh: pri `unavailable` '
               'vykresliť len neutrálnu správu a rozhodnúť, či sa snapshot (text) z odpovede backendu vôbec má posielať; test na oboch '
-              'stranách. Frontend súbor má 327 riadkov, takže sa smie meniť.',
+              'stranách. Frontend súbor má 327 riadkov, takže sa smie meniť. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): '
+              '`SharedContentPreviewCard.tsx` má teraz 476 riadkov (údaj 327 je zastaraný), stále pod limitom 500, takže sa smie meniť. '
+              'Stav sa nezmenil: pri `unavailable` (r. 180) sa vykreslí neutrálny text (r. 206 až 210, r. 334 až 336), no telo s '
+              'názvom, popisom a cenou ostáva (r. 384: `unavailable || title || meta || priceBadge ? body : null`) a je len stlmené '
+              '(`mutedClass`, r. 366). Backend naďalej posiela snapshot zámerne (`get_shared_content`, `accounts/feed_serializers.py` '
+              'r. 294). MOŽNOSTI (opýtať sa majiteľa pri oprave, R93; mení sa viditeľný obsah, takže aj podľa R49): A) len frontend: pri '
+              '`unavailable` ukázať iba neutrálnu správu, snapshot ostáva v odpovedi API (malá oprava, test so skutočným jazykom); B) aj '
+              'backend: snapshot pre nedostupný zdroj neposielať (zmena súkromia a tvaru odpovede; najprv overiť, kde sa snapshot ešte '
+              'používa; vhodné posúdenie podľa R136); C) nechať stlmené zobrazenie ako zámer. Odporúčanie: A.',
          dec=None, src=ZDROJ),
     dict(n=261, bucket=P, imp=S_, eff=EL, pkg='Vzhľad Nástenky',
          kratko='Nástenka: tri nezačaté skupiny úprav z pôvodného backlogu zdieľania (mobilné doladenia, komentáre, '

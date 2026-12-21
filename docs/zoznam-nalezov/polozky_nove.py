@@ -13,7 +13,12 @@ NEW_ITEMS = [
               'profil, recenzia neexistuje), sa na Nástenku ide cez `router.push` namiesto `replace`. Pasca na tlačidle Späť: každé Späť '
               'vráti na recenzie a tie vložia `/dashboard` znova.',
          note='Vzácny okrajový prípad; nezasekáva sa (modul sa tu odmountuje), je to len pasca na Späť. Súbor má 692 riadkov '
-              '(chránený), takže ide o jednoriadkovú zmenu `push` → `replace` + test; rieši sa spolu s balíkom 13 / 14.',
+              '(chránený), takže ide o jednoriadkovú zmenu `push` → `replace` + test; rieši sa spolu s balíkom 13 / 14. DOPLNOK '
+              '21. 12. 2026 (mapovanie K93, len čítanie kódu): po zmenách K92 je to riadok 191 (`router.push(DASHBOARD_HOME_PATH)`), súbor '
+              'má 682 riadkov (nad limitom 500), zmena `push` → `replace` počet riadkov nemení. Tú istú výnimku bez zvýšenia počtu '
+              'riadkov potrebuje aj nález 450 (rovnaký súbor), preto ich navrhujem riešiť spolu. E2E `offer-reviews-back.spec.ts` '
+              'pokrýva návrat do profilu (názvy testov), nie vetvu s nedostupným profilom, takže dopad na E2E sa nečaká (overiť pri '
+              'oprave).',
          dec=None, src='vetva 137'),
     dict(n=176, bucket=P, imp=S_, eff=EL, pkg='Preklady a hlášky',
          what='Zvyšné slovenské kópie v češtine a poľštine (a jedna v nemčine). V profile a vyhľadávaní je to asi 30 hodnôt v češtine a 14 v '
@@ -253,7 +258,17 @@ NEW_ITEMS = [
               'prehliadača (názov súboru, odpoveď `upload-init` a `upload-complete`) a skutočná prípona súboru, alebo E2E test z nálezu '
               '295. Django `ImageField` pri validácii otvára obrázok tiež bez `formats` (len hlavičky); nemení sa. Pôvodné zistenie '
               '(mapovanie 183a): Pillow 12.3.0 mal 37 známych chýb v dekóderoch formátov, ktoré aplikácia neprijíma; Pillow 13.0.0 ich '
-              'nemá, obmedzenie formátov je lacná poistka proti budúcim.',
+              'nemá, obmedzenie formátov je lacná poistka proti budúcim. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): '
+              'backendové testy s BMP existujú pre validátor, dekódovanie na jednotlivých miestach a správy (`swaply/test/'
+              'test_image_formats.py`, `test_image_decode_sites.py`, `tests/test_message_image_formats.py`) a pre kódy chýb; pre '
+              'staged nahrávanie ponúk je len TIFF (`accounts/test/test_staged_upload_formats.py`, BMP v ňom nie je). Testy nahrávania '
+              'do portfólia (`portfolio/test/test_portfolio_image_upload_api.py`) a do príspevkov Nástenky (`accounts/test/'
+              'test_feed_post_image_upload_api.py`) BMP ani TIFF nespomínajú, takže serverový dôkaz práve pre dve miesta, kde majiteľ '
+              'BMP videl, chýba. NÁVRH: nový súbor testov (len testy, kód sa nemení) pre `upload-init` a `upload-complete` portfólia aj '
+              'príspevku: prípona `.bmp` pri `upload-init` a obsah BMP pod príponou `.png` a `.jpg` pri `upload-complete`, so SafeSearch '
+              'aj bez neho (ako v `test_staged_upload_formats.py`), s dôkazom, čo sa stane so záznamom a so staging objektom. Ak testy '
+              'ukážu, že server BMP prijme, ide o skutočnú dieru a pred zmenou kódu sa pýtam majiteľa (R93); ak ho odmietne, ostane '
+              'nevysvetlené len pozorovanie zo 7. 11. 2026 a majiteľ ho po nasadení zopakuje so sieťovým panelom (jeden krok manuálu).',
          dec=None, src='vetva 143, čiastočne K10 a manuálny test majiteľa'),
     dict(n=195, bucket=A, imp=N, eff=ES, pkg='Nástroje a testy',
          what='`backend/.coveragerc`: prah `fail_under = 94.8` sa líši od `--cov-fail-under=85` v `pytest.ini` a riadok `accounts/views/*` '
@@ -289,7 +304,12 @@ NEW_ITEMS = [
               '`ProfileModule.tsx:468` (563 riadkov, nad limitom). Ten istý text je aj v `ProfileEditForm.tsx:250` (432 riadkov), no ten '
               'komponent je nepoužitý (nález 239), takže sa neopravuje: zmizne so zmazaním komponentu.',
          note='`ProfileModule.tsx` vyžaduje delenie súboru alebo výnimku od majiteľa (oprava: `t("profile.photoRemovedError", …)`). '
-              'Druhý skript `check:missing-translations` (úplnosť ostatných jazykov) v CI zatiaľ nie je: nález 297.',
+              'Druhý skript `check:missing-translations` (úplnosť ostatných jazykov) v CI zatiaľ nie je: nález 297. AKTUALIZÁCIA '
+              '21. 12. 2026 (mapovanie K93, overené čítaním kódu a skriptom): zvyšok je už opravený. `ProfileModule.tsx` má dnes 481 '
+              'riadkov (pod limitom po K81) a v r. 385 volá `t(\'profile.photoRemovedError\', …)`; zmenu priniesol commit `49fce8f0` '
+              '(nález 176, krok 4, 29. 11. 2026), doslovný slovenský text ostal len ako záložný argument `t()`. Kľúč je vo všetkých '
+              'šiestich katalógoch (`frontend/messages/*.json`) a `npm run check:used-translation-keys` skončil kódom 0 (1 500 kľúčov, '
+              '0 chýbajúcich). Návrh: zapísať ako HOTOVÉ; kód sa nemení. Zatvorenie čaká na potvrdenie majiteľa (karta K93).',
          dec=None, src='vetva 144, čiastočne K6'),
     dict(n=205, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra', kratko='päť lenivých registrácií HEIC je po nálezu 200 nadbytočných',
          what='`register_heif_opener()` sa volá lenivo v piatich moduloch spracovania obrázkov: `swaply/image_metadata.py`, '

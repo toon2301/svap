@@ -125,7 +125,14 @@ NEW_ITEMS_K14 = [
               'pripraví otázku s odporúčaním, keď nález príde na rad. Ak sa rozhodne skrývať: jedna podmienka v '
               '`offer_hidden_from_user` v tom istom tvare ako pri 339, testy a kontrola ostatných volajúcich pomocníka. Skupina a '
               'dôležitosť sú predbežný návrh agenta (súkromie ako 339, nízka dôležitosť, lebo ide o administrátorské účty). Odhad: '
-              'nízky · S.',
+              'nízky · S. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): stav na `main` `07fa1b7c` sa nezmenil, '
+              '`offer_hidden_from_user` (`accounts/services/offer_visibility.py` r. 18 až 39) kontroluje skrytie, neaktívneho aj '
+              'neverejného vlastníka a blok, ale nie `is_staff` ani `is_superuser`. Skrytie by pokrylo aj recenzie a lajky ponuky, '
+              'lebo `review_hidden_from_user` pri existujúcej ponuke deleguje na tohto pomocníka; výnimka pre vlastníka ostáva. '
+              'OTÁZKA PRE MAJITEĽA (R93): A) skrývať ponuky účtov `is_staff` a `is_superuser` aj pri priamom prístupe, ako to robí '
+              'vyhľadávanie (jedna podmienka, testy, odporúčam); B) nechať ako zámer a len zdokumentovať, že ponuky administrátorských '
+              'účtov sú dostupné cez priame id; C) odložiť. Dôležité pre rozhodnutie: má účet, na ktorom máte vlastné ponuky, príznak '
+              '`is_staff` alebo `is_superuser`? Vyhľadávanie ho už dnes vynecháva.',
          dec=None, src='K30 (kolega, 18. 11. 2026) a kontrola agenta čítaním kódu'),
     dict(n=348, bucket=P, imp=N, eff=ES, pkg='Súkromie a krajina',
          kratko='osirotená recenzia (ponuka zmazaná) neaktívneho hodnoteného používateľa je cez priame id viditeľná a dá sa lajkovať',
@@ -138,7 +145,19 @@ NEW_ITEMS_K14 = [
               'zriedkavý (ponuka musí byť zmazaná). Sondu agent nespúšťal.',
          note='Návrh (neoverený): doplniť do vetvy `offer=None` kontrolu `is_active` hodnoteného používateľa (rovnaký tvar ako pri 339) '
               'a testy; malá backendová oprava, môže ísť spolu s 347. Skupina a dôležitosť sú predbežný návrh agenta (súkromie ako '
-              '339, nízka dôležitosť pre zriedkavý prípad). Odhad: nízky · S.',
+              '339, nízka dôležitosť pre zriedkavý prípad). Odhad: nízky · S. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie '
+              'kódu): potvrdené na `main` `07fa1b7c`: vetva `offer=None` v `review_hidden_from_user` '
+              '(`accounts/services/offer_visibility.py` r. 40 až 72) po výnimke pre hodnoteného používateľa kontroluje len `is_public` '
+              'a blok, `is_active` nie. Pomocníka volá detail recenzie (GET, `accounts/views/reviews.py` r. 244) a lajk (POST a DELETE, '
+              'r. 305 a znova pod zámkom r. 338), takže oprava na jednom mieste pokryje všetky tri cesty. OPRAVA (malá, nepýta sa '
+              'majiteľa, lebo nemení schválené správanie, len dopĺňa pravidlo zo 339 na ďalšiu vetvu): jedna podmienka '
+              '`not getattr(reviewed_user, "is_active", True)` v tej istej vetve (po výnimke pre hodnoteného používateľa, aby ju '
+              'neaktívny, no ešte prihlásený účet videl rovnako ako pri 339) a nový súbor testov: osirotená recenzia neaktívneho '
+              'používateľa dá cudziemu divákovi 404 pri detaile aj pri lajku, aktívny používateľ, hodnotený používateľ, blok a '
+              'súkromný profil ostávajú nezmenené; zámerný zásah (odstránenie podmienky) musí test zachytiť. Súvisiace pozorovanie '
+              '(nemení sa): komentár v `accounts/views/offer_likers.py` r. 35 až 36 tvrdí, že `offer_hidden_from_user` nekontroluje, '
+              'či je vlastník aktívny, čo po 339 neplatí; výslovná kontrola v tom koncovom bode sa však od pomocníka líši pri '
+              'neaktívnom vlastníkovi (pomocník ho pustí, koncový bod nie), takže by sa pri úprave nemala odstraňovať bez testu.',
          dec=None, src='K30 (kolega, 18. 11. 2026) a kontrola agenta čítaním kódu'),
     dict(n=349, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='deaktivovaný účet ostáva autentifikovaný, kým platí cache autentifikácie (predvolene 24 hodín), ak sa deaktivuje bez '
@@ -163,7 +182,16 @@ NEW_ITEMS_K14 = [
               '`is_active` pri každom zásahu cache (spomalí požiadavky); oprava súbehu pri zápise do cache je samostatná zmena. '
               'Dôležitosť je predbežná (agent: stredná, lebo ide o okrajové cesty a súbeh); ak majiteľ plánuje hromadné deaktivácie '
               'v administrácii (akcie s `update()`), zvýšiť. Súvisí s 339 (docstring v `offer_hidden_from_user` o výnimke pre '
-              'vlastníka). Odhad: stredný · M.',
+              'vlastníka). Odhad: stredný · M. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): jediné miesto v kóde aplikácie '
+              '(mimo testov), ktoré nastavuje `is_active = False`, je `accounts/account_deletion.py` r. 287 a po ňom nasleduje `save()`, '
+              'takže signál zneplatní cache; hromadnú zmenu `is_active` (`update(is_active=…)` aj s viacriadkovým zápisom, `bulk_update`) '
+              'som mimo testov nenašiel, `update(is_active=False)` sa vyskytuje len v testoch, kde tento stav simulujú. Praktické riziko '
+              'je dnes okrajové (priamy zásah do databázy, SQL, budúca hromadná akcia v administrácii). MOŽNOSTI (opýtať sa majiteľa '
+              'pri tomto nálezu, R93): A) zdokumentovať (poznámka pri `signals.py` a v prevádzkovom návode: deaktivácia len cez '
+              '`save()` alebo s výslovným zneplatnením cache) a presunúť do PO; B) pridať administračný príkaz „deaktivovať účet“ '
+              '(`save()` + zneplatnenie cache + zneplatnenie tokenov), aby operátor nemusel robiť SQL; C) overovať `is_active` aj pri '
+              'zásahu cache (cena na horúcej ceste každej požiadavky a zmena bezpečnosti, preto posúdenie podľa R136). Odporúčanie: A; B '
+              'až keď majiteľ naplánuje hromadné deaktivácie.',
          dec=None, src='K30 (kolega, druhý commit `2f5ba6ef`, 18. 11. 2026) a kontrola agenta čítaním kódu'),
     dict(n=353, bucket=P, imp=N, eff=ES, pkg='Vzhľad Nástenky',
          kratko='komentáre: chybová hláška pri donačítaní odpovedí (`feed.repliesLoadError`) sa ukáže aj pre dopyt, '

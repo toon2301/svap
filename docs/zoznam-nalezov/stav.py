@@ -95,6 +95,18 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('21. 12. 2026',
+      'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`): mapovanie kandidátov a návrh rozsahu K93; kód aplikácie sa '
+      'nemení, implementácia čaká na schválenie majiteľa. Nález 252 POTVRDENÝ (nekonečné opakovanie uloženia stavu v '
+      '`MobileOnboardingContext.tsx` pri trvalom zlyhaní uloženia; jednorazová sonda v Jeste: 3 001 požiadaviek za 842 ms, '
+      'sonda zmazaná; navrhnutá oprava s jednorazovou výnimkou pre 661-riadkový súbor bez zvýšenia počtu riadkov). Doplnené '
+      'poznámky k nálezom 348 a 347 (oprava `review_hidden_from_user`, otázka k 347), 193 (chýbajú serverové testy BMP pre '
+      'portfólio a Nástenku), 349 (možnosti A až C), 260 (možnosti A až C, súbor má 476 riadkov), 174 (spolu s 450), 204 '
+      '(zvyšok je už opravený, návrh zapísať ako hotové) a 17 (podľa kódu zámer, nie chyba). Zapísaný nový nález 451 '
+      '(nepoužívaný `ProfileCard.tsx`) a opravené moje tvrdenie z K91, že `UserInfo.tsx` používa len `ProfileCard.tsx`: '
+      'používajú ho aj `ProfileMobileView.tsx` a `ProfileDesktopView.tsx`. Posúdenie R136: žiadna z navrhnutých opráv nespĺňa '
+      'podmienky skúšky (zložitosť S až M, stredný alebo nízky dopad, overený vzor). Karta K93_zapis_K92.md. Dopad na E2E: '
+      'žiadny.'),
+    ('21. 12. 2026',
       'Zápis zlúčenia K92 (PR #376, merge `07fa1b7c`, 21. 12. 2026 o 08:12 UTC): nálezy 272, 447, 449, 445, 446 a 448 HOTOVÉ '
       'a zlúčené. Ručný test kroku 40 prešiel 21. 12. 2026 podľa správy majiteľa (272, 447, 449 a 448 po 1, zapísané každý '
       'zvlášť; nálezy 445 a 446 sa dohodou manuálne netestovali; voliteľný scenár recenzie osobného účtu bez vyplneného mena '
