@@ -158,6 +158,65 @@ DONE_SINCE_ZAZNAMY = [
               '(krok 40).'
               ' ZLÚČENÉ (PR #376, 21. 12. 2026 o 08:12 UTC, merge `07fa1b7c`).'
               ' RUČNÝ TEST MAJITEĽA (21. 12. 2026): prešiel. Krok 40 (e-mail o obnove hesla): prešlo; správne oslovenie vo firemnom aj osobnom účte.'),
+    dict(n=204, vetva='K93', pr=None, zlucene=False,
+         text='HOTOVÉ: nález sa označuje za hotový po overení (schválené majiteľom, R139 bod 4); kód sa v K93 nemenil, oprava je v '
+              '`main` od 29. 11. 2026 (commit `49fce8f0`, nález 176 krok 4). Kľúč `profile.photoRemovedError` existuje vo všetkých '
+              'šiestich katalógoch (sk, cs, de, en, hu, pl; neprázdne, šesť rôznych hodnôt). Jediné použitie v produkčnom kóde je '
+              '`ProfileModule.tsx` r. 385 (v `catch` pri odstránení fotky cez `profilePhotoErrorMessage`), doslovný slovenský text '
+              'ostal len ako záložný argument a iné doslovné znenie v produkčnom kóde už nie je (pôvodný `ProfileEditForm.tsx` je '
+              'zmazaný nálezom 239). Overené: `npm run check:used-translation-keys` kód 0 (827 súborov, 1 500 použitých kľúčov, 0 '
+              'chýbajúcich); Jest `ProfileModule.translations.test.tsx` a `ProfileModule.fotkaChybyKody.test.tsx` (2 súbory, 30 '
+              'testov, `describe.each` cez šesť jazykov kontroluje aj hlášku pri zlyhaní odstránenia fotky). Ručne sa netestuje.'),
+    dict(n=252, vetva='K93', pr=None, zlucene=False,
+         text='HOTOVÉ: zlyhané uloženie kroku mobilného sprievodcu sa už neopakuje bez konca. Príčina: efekt zosúladenia v '
+              '`MobileOnboardingContext.tsx` po zlyhaní PATCH znovu nastavil ten istý stav a spustil sa nanovo (v skutočnom Chromiu '
+              '124 neúspešných pokusov za 3 s). Oprava: nový hook `useMobileOnboardingReconcile.ts` si pamätá posledný pokus (odkiaľ, '
+              'kam, režim úpravy profilu) a ten istý prechod po zlyhaní nezopakuje; pamäť aj počítadlo sa vynulujú udalosťou '
+              '`online`, pri vypnutí a keď nie je čo zosúlaďovať, takže po obnovení pripojenia sa uloženie skúsi práve raz a '
+              'používateľ nezostane zaseknutý v sprievodcovi. Bez časovačov. `MobileOnboardingContext.tsx` 661 → 660 riadkov '
+              '(jednorazová výnimka z limitu 500 riadkov podľa R139, počet riadkov sa nezvýšil). Testy: 12 testov hooku a 5 testov s '
+              'pravým providerom; skúšobné pokazenia hooku M1 až M11 všetky zachytené. Skutočný Chromium (mobil 390 × 844, skutočný '
+              'backend): online ťuk na ikonu profilu = 1 PATCH a krok `profile_edit`; zlyhané uloženie = presne 1 pokus a žiadny '
+              'ďalší za ďalšie 3 s, krok ostáva `home`; po výpadku a obnovení siete (jedna udalosť `online`) presne 1 nový PATCH a '
+              'krok `profile_edit`. Ručne sa netestuje (R130, majiteľ v R139 žiada automatické overenie).'),
+    dict(n=174, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ: v `OfferReviewsView.tsx` pri nedostupnom obsahu recenzií (404, 403 alebo odpoveď bez `reviewed_user_id`) '
+              '`goToDashboardUnavailable` volá `router.replace` namiesto `push`, takže tlačidlo Späť nevráti na adresu recenzií a '
+              'nezacyklí. Počet riadkov súboru sa nezvýšil (jednorazová výnimka z limitu 500 riadkov podľa R139; spolu s nálezom 450 '
+              '682 → 678). Testy: upravený starý `OfferReviewsDeletedOffer.test.tsx` (kontroluje `replace` a že sa `push` nevolá) a '
+              'nový `OfferReviewsView.nedostupnyObsah.test.tsx` (6 testov s modelom histórie push, replace a back; opakované Späť '
+              'nikdy nepristane na adrese recenzií; úspešné presmerovanie na profil a existujúca ponuka históriu nemenia). Skúšobné '
+              'pokazenia: `push` namiesto `replace` zhodí 7 testov z 18, odstránenie stráže zastaranej odpovede 1 test. Skutočný '
+              'Chromium (počítač 1280 × 800, skutočný backend): s opravou dĺžka histórie 3 a prvé Späť vráti na predošlú stránku; '
+              'pôvodný kód s `push`: dĺžka 4 a Späť dvakrát na `/dashboard`. Čaká na ručný test (krok 41).'),
+    dict(n=450, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ: meno recenzenta v `OfferReviewsView.tsx` (`reviewerName`) sa berie z `getProfileDisplayName` '
+              '(`lib/profileDisplayName.ts`) podľa typu účtu: osobný účet meno a priezvisko, firemný `company_name`, v oboch '
+              'prípadoch záloha používateľské meno; e-mail sa už nezobrazí nikdy. ZMENA SPRÁVANIA: firemný účet s prázdnym názvom '
+              'firmy ukáže používateľské meno (rovnako ako profil), nie osobné meno ani e-mail. Zmena má 4 riadky, súbor 682 → 678 '
+              '(výnimka podľa R139, počet riadkov sa nezvýšil). Nový test `OfferReviewsView.reviewerName.test.tsx` (19 testov). '
+              'Skúšobné pokazenia: pôvodný kód zhodí 10 testov z 19, vynechanie `accountType` 3, záloha e-mailom 1, `useMemo` bez '
+              '`accountType` 1. Skutočný Chromium (počítač, skutočný backend; príznak `can_review` vynútený len v prehliadači, '
+              'uzavretý obchod sa nevytváral): osobný účet bez mena ukáže používateľské meno bez `@`, osobný s menom, firma s názvom '
+              'aj firma bez názvu sú v poriadku; pôvodný kód ukázal e-mail. Čaká na ručný test (krok 41).'),
+    dict(n=348, vetva='K93', pr=None, zlucene=False,
+         text='HOTOVÉ: recenzia bez ponuky (ponuka zmazaná) hodnoteného používateľa, ktorý je neaktívny alebo nemá verejný profil, je '
+              'skrytá aj pri priamom prístupe (`review_hidden_from_user` v `accounts/services/offer_visibility.py`, vetva '
+              '`offer=None`; lajk recenzie sa tak odmietne ako 404). Nový test `test_orphaned_review_inactive_user.py` (13 testov; '
+              'pred opravou 7 zlyhalo), 103 súvisiacich starých testov prešlo, 3 skúšobné pokazenia zachytené, `ruff` a `black` '
+              'čisté. Ručne sa netestuje (R130).'),
+    dict(n=193, vetva='K93', pr=None, zlucene=False,
+         text='HOTOVÉ: doplnené serverové testy BMP a TIFF pri nahrávaní obrázkov do portfólia '
+              '(`portfolio/test/test_portfolio_image_formats.py`) a príspevkov Nástenky '
+              '(`accounts/test/test_feed_post_image_formats.py`), po 15 testov v každom súbore (spolu 30). Server BMP ani TIFF '
+              'neprijal, takže sa pravidlá prijímania formátov nemenili a zastavenie podľa R139 (bod 6) nebolo potrebné. 4 skúšobné '
+              'pokazenia (A až D) zachytené, `ruff` a `black` čisté. NEOBJASNENÉ: pôvodný súbor majiteľa (`….png.bmp`, 7. 11. 2026) '
+              'sa po obnovení zobrazoval, čo tieto testy nevysvetľujú. Prekódovanie vo frontende to nie je (overené čítaním kódu: '
+              '`materializeUploadFiles.ts` ponecháva názov aj typ súboru a v zdrojoch nie je `toBlob` ani canvas). Klient Nástenky '
+              'odmieta `.bmp` už pri výbere (`isAllowedFeedImageName`), pri portfóliu ho odmieta server pri `upload-init`. Priamy '
+              'nahrávací endpoint pre portfólio ani Nástenku neexistuje (`local-upload` je vývojový cieľ s rovnakým zoznamom prípon, '
+              'obsah kontroluje až `upload-complete`). Ostáva nevysvetlené, čo sa 7. 11. skutočne nahralo (iné miesto, napríklad fotka '
+              'ponuky, alebo iný súbor); voliteľne sa dá overiť v kroku 41 (sieťový panel). Ručný test nie je povinný (R130).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

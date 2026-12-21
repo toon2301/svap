@@ -14,15 +14,6 @@ ORIG_OPEN = {
     14: (P, S_, EM, 'Navigácia a Späť',
          'Šípka v konverzácii pridáva záznam do histórie namiesto kroku späť. Nález 160 to vyriešil len pre '
          'konverzáciu otvorenú z profilu, ostatné vstupy ostávajú.', None),
-    17: (P, S_, ES, 'Žiadosti',
-         'Obyčajné opätovné kliknutie na tú istú položku menu neočakávane zmení údaje (všetko sa označí ako prečítané). DOPLNOK '
-         '21. 12. 2026 (mapovanie K93, len čítanie kódu; v prehliadači neoverené): jediné volanie `markAllRead` pre žiadosti je v '
-         '`requests/useRequestUnreadAutoRead.ts` (r. 24): efekt sa spustí, keď sa dokončilo načítanie, počet neprečítaných je väčší '
-         'než 0, aktívna je záložka „Prijaté“ a stavová záložka „Čakajúce“; hook používajú `RequestsDesktop.tsx` (r. 134) a '
-         '`RequestsMobile.tsx` (r. 139). Klik na položku menu `markAllRead` priamo nevolá: neprečítané žiadosti sa označia automaticky '
-         'pri zobrazení čakajúcich prijatých žiadostí, takže ide pravdepodobne o zámer (otvorenie Žiadostí = prečítané), nie o '
-         'správanie pri opätovnom kliknutí. Nález sa podľa kódu nedá zopakovať tak, ako je opísaný. Zatvorenie bez opravy sa pýta '
-         'majiteľa (R93, otázka v karte K93); pred zatvorením agent overí správanie v prehliadači.', None),
     51: (A, N, EM, 'Zvýraznenie ponuky',
          'Zvyšok po oprave 104; po oprave 49 / 105 (service worker) sa tvrdé navigácie takmer nevyskytujú.', None),
     57: (A, N, ES, 'Mazanie ponuky',

@@ -156,27 +156,6 @@ NEW_ITEMS_ZAZNAMY = [
               'pri firme sa názov s emoji uložiť dá. Pri možnosti A alebo B použiť rovnaký spôsob; pri C ostáva ako nízky dopad.',
          dec=None, src='Mapovanie nálezu 442 (K91), 17. 12. 2026; agent, čítanie kódu (zoznam súborov hľadaním vo `frontend/src`); '
                        'doplnené pri kontrole PR #375.'),
-    dict(n=450, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
-         kratko='meno recenzenta/vlastníka v OfferReviewsView.tsx tiež padá na e-mail, keď chýba osobné meno (rovnaký vzor ako 272, iné '
-                'miesto)',
-         what='Agent pri sebakontrole R103 opravy 272 (K92) hľadal rovnaký vzor skladania mena inde v kóde a našiel ho v '
-              '`frontend/src/components/dashboard/modules/reviews/OfferReviewsView.tsx` (682 riadkov). `formatDashboardName()` (r. '
-              '119-122) vráti `[first_name, last_name].filter(Boolean).join(\' \').trim()` bez `company_name` aj bez `username`; volá '
-              'ju `reviewerName` (r. 383-391, oslovenie prihláseného používateľa v okne „Pridať recenziu“ nad ponukou): `accountType '
-              '=== \'business\' && user.company_name` sa rieši správne, inak `formatDashboardName(user) || user.email || \'\'` - účet bez '
-              'vyplneného mena (osobný, alebo firemný bez `company_name` v tomto propse) dostane e-mail namiesto mena. Druhé volanie '
-              '(r. 380, `displayName` pre vlastníka ponuky inej osoby) má menšie riziko: padá na `offer.user_display_name`, nie rovno '
-              'na e-mail. Tretia funkcia v súbore, `formatOwnerNameFromOfferOwner()` (r. 102-109), už kontroluje `company_name` aj '
-              'záchranné `owner.display_name` - bezpečná, len pre úplnosť uvedená.',
-         note='Rovnaká rodina ako 272 (a K91: 440-442): zobrazované meno sa v niektorých miestach ešte počíta lokálne namiesto '
-              'zdieľaného `getProfileDisplayName` z `lib/profileDisplayName.ts`, ktorý už pozná `company_name` aj `username` fallback '
-              'a má typ `User` zhodný s tým, čo tento súbor importuje. Súbor má 682 riadkov (nad limitom 500), rovnaká prekážka ako '
-              'pri 272 - pri oprave treba rovnakú výnimku (alebo delenie súboru). Návrh pri oprave: `reviewerName` (r. 383-391) '
-              'nahradiť volaním `getProfileDisplayName(user)` namiesto vlastnej vetvy pre `accountType === \'business\'` aj namiesto '
-              '`formatDashboardName` + pád na e-mail; `formatDashboardName` pri `displayName` (r. 380) môže zostať, lebo tam je '
-              'slabší pád (`user_display_name`), no zjednotenie by bolo čistejšie. `formatOwnerNameFromOfferOwner` meniť netreba. '
-              'Súvisí: 272 (rovnaký vzor, iný súbor), 119 (ten istý druh chyby, opravený len pre hornú lištu mobilu).',
-         dec=None, src='Agent, R103 bod 5 (rovnaký vzor inde) pri oprave 272 v K92, 20. 12. 2026; grep `join(\' \')` vo `frontend/src`, potvrdené čítaním `OfferReviewsView.tsx`.'),
     dict(n=451, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
          kratko='nepoužívaný komponent `ProfileCard.tsx` (importuje ho len jeho test); `UserInfo.tsx` sa používa inde, takže ostáva',
          what='Agent pri mapovaní K93 (21. 12. 2026) overil čítaním importov, že '

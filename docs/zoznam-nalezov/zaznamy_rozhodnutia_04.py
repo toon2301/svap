@@ -51,4 +51,26 @@ DECISIONS_ZAZNAMY = [
                 'nálezy sa len zapíšu); pri neočakávanom riziku, ďalšej výnimke alebo zásadnej zmene návrhu sa agent zastaví; R122, '
                 'R126 a R136 platia, pri vyššej zložitosti alebo riziku sa použitie R136 prehodnotí; PR otvára majiteľ.',
          datum='21. 12. 2026'),
+    dict(id='R140', tema='Nález 347 – viditeľnosť ponúk účtov is_staff a is_superuser pri priamom prístupe',
+         otazka='Majiteľ v R139 (bod 3) schválil nález 347 len podmienečne: ak je zjednotenie viditeľnosti bezpečné, vykonať ho; ak '
+                'hrozí skrytie legitímnych ponúk, narušenie E2E alebo sa bezpečnosť nedá overiť, zastaviť sa a predložiť výsledky. '
+                'Agent 21. 12. 2026 prešetril kód a jednorazovou sondou (SQLite, súbor zmazaný) overil: pri vlastníkovi bežnom, '
+                'is_staff a is_superuser dáva cudzí divák detail ponuky 200, lajk 201 (riadok sa uloží), profil podľa id aj slugu 200 a '
+                'zoznam ponúk profilu 200 s ponukou. Pravidlo „administrátorské účty nie sú swap partneri“ platí vo vyhľadávaní, '
+                'obľúbených, blokovaní, žiadosti o ponuku, sledovaní ponúk a v správach, ale neplatí v detaile ponuky, lajkoch, zozname '
+                'lajkujúcich, recenziách ponuky, detaile profilu ani zozname ponúk profilu. Jedna podmienka v offer_hidden_from_user by '
+                'skryla detail, lajk, lajkujúcich a recenzie, no karta by ostala v zozname ponúk na profile a jej otvorenie by dalo '
+                '404; konzistentná oprava musí pokryť aj profilové koncové body (širší zásah). Príznaky is_staff a is_superuser na '
+                'produkcii z pieskoviska nie sú čitateľné, takže sa nedá overiť, či majú účty s reálnymi ponukami (vrátane majiteľovho '
+                'vlastného účtu a E2E účtov) tieto príznaky. E2E: spec offer-reviews-back.spec.ts otvára profil druhého testovacieho '
+                'účtu a recenzie jeho ponuky, takže by padol, ak by bol druhý testovací účet staff alebo superuser. Kód ani údaje sa '
+                'nezmenili. Otázka: A) skryť ponuky účtov staff a superuser pri priamom prístupe aj v zozname ponúk profilu (najprv '
+                'potvrdiť read-only dotazom, že žiadny účet s ponukami ani E2E účet nie je staff či superuser), B) nechať ako zámer a '
+                'len zdokumentovať, C) odložiť.',
+         odporucanie='Najprv spustiť read-only dotaz (len počty, bez osobných údajov) v Django shelli na Railway: počet účtov staff a '
+                    'superuser, počet ich ponúk, počet ponúk viditeľných cudzincom a počet takých účtov s aspoň jednou ponukou (znenie v '
+                    'karte K93, časť 11). Ak vyjde 0 účtov s ponukami a zároveň sú oba E2E účty bežné (v administrácii stačí potvrdiť áno '
+                    'alebo nie), odporúčam A ako jednu samostatnú dávku s testami. Ak vyjde viac, odporúčam B (zdokumentovať zámer), aby sa '
+                    'neskryli legitímne ponuky.',
+         kedy='Pred opravou nálezu 347; nález zostáva otvorený a v K93 sa nemení žiadny kód ani údaj.'),
 ]

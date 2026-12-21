@@ -93,7 +93,7 @@ Súbor má 682 riadkov (nad limitom) a oba nálezy sú v ňom: **174** (PRED, N/
 ### 6.5 Evidencia bez zmeny kódu: 204, 17, 451
 
 - **204 (zvyšok je už opravený).** `ProfileModule.tsx` má dnes 481 riadkov a v r. 385 volá `t('profile.photoRemovedError', …)` (commit `49fce8f0`, nález 176 krok 4, 29. 11. 2026); doslovný text je len záložný argument. Kľúč je vo všetkých šiestich katalógoch (`frontend/messages/*.json`) a `npm run check:used-translation-keys` skončil kódom 0 (1 500 kľúčov, 0 chýbajúcich). Návrh: zapísať ako hotové (potrebujem váš súhlas).
-- **17 (podľa kódu zámer).** Jediné volanie `markAllRead` pre žiadosti je v `useRequestUnreadAutoRead.ts` r. 24: efekt sa spustí po načítaní, ak je počet neprečítaných väčší než 0, aktívna je záložka „Prijaté“ a stavová „Čakajúce“; hook používajú `RequestsDesktop.tsx` r. 134 a `RequestsMobile.tsx` r. 139. Klik na položku menu `markAllRead` priamo nevolá: neprečítané sa označia automaticky pri zobrazení čakajúcich prijatých žiadostí. Podľa kódu ide pravdepodobne o zámer (otvorenie Žiadostí = prečítané). Zatvorenie bez opravy sa pýta vás; pred zatvorením by som správanie overil v prehliadači.
+- **17 (podľa kódu zámer).** Jediné volanie `markAllRead` pre žiadosti je v `useRequestUnreadAutoRead.ts` r. 24: efekt sa spustí po načítaní, ak je počet neprečítaných väčší než 0, aktívna je záložka „Prijaté“ a stavová „Čakajúce“; hook používajú `RequestsDesktop.tsx` r. 134 a `RequestsMobile.tsx` r. 139. Klik na položku menu `markAllRead` priamo nevolá: neprečítané sa označia automaticky pri zobrazení čakajúcich prijatých žiadostí. **OPRAVA 21. 12. 2026 (po overení v prehliadači):** toto tvrdenie neplatilo, prvé mapovanie prehliadlo `Sidebar.tsx` (`handleItemClick`, r. 231 až 235), ktorý `markAllRead` na počítači volá pri opätovnom kliku na položku Žiadosti; podrobnosti a výsledok overenia sú v časti 8.1. Podľa kódu ide pravdepodobne o zámer (otvorenie Žiadostí = prečítané). Zatvorenie bez opravy sa pýta vás; pred zatvorením by som správanie overil v prehliadači.
 - **451 (nový, PO, N/S).** `ProfileCard.tsx` je nepoužívaný (importuje ho len jeho test). Len zapísané, nemení sa.
 
 ### 6.6 Nálezy PRED, ktoré do K93 nepatria
@@ -152,3 +152,132 @@ Evidencia (204 hotové, 17 po kontrole v prehliadači) ide cez `zapis.py` bez zm
 6. **Ručné testy.** Stačí krok 41 s bodom 450 (a voliteľne 193) a ostatné bez ručného testu?
 
 Kým nepríde odpoveď, K93 sa neimplementuje (pokyn majiteľa z 21. 12. 2026).
+
+## 8. Realizácia K93 (po schválení R139, 21. 12. 2026)
+
+Každá oprava je samostatný commit na vetve `K93` (bez force pushu). Obe schválené jednorazové výnimky z limitu 500 riadkov sa využili bez zvýšenia počtu riadkov: `MobileOnboardingContext.tsx` 661 → 660 a `OfferReviewsView.tsx` 682 → 678 (oba nálezy spolu). Nová logika nálezu 252 je v novom súbore `useMobileOnboardingReconcile.ts` (74 riadkov).
+
+| Nález | Commit | Čo sa zmenilo | Testy a skúšobné pokazenia | Skutočný prehliadač (Chromium, skutočný backend) |
+| --- | --- | --- | --- | --- |
+| 348 | `cd2746b6` | `review_hidden_from_user` (vetva `offer=None`) skryje recenziu neaktívneho alebo neverejného hodnoteného používateľa; detail aj lajk dávajú 404 | `test_orphaned_review_inactive_user.py` 13 testov (pred opravou 7 zlyhalo), 103 súvisiacich starých prešlo, 3 pokazenia zachytené | nepotrebné (serverová logika) |
+| 193 | `f6306242` | iba testy BMP a TIFF pre portfólio a Nástenku; pravidlá formátov sa nemenili (server BMP ani TIFF neprijal, takže sa nezastavilo) | 2 × 15 testov, pokazenia A až D zachytené | nepotrebné |
+| 252 | `e08b03e1` | hook `useMobileOnboardingReconcile.ts` si pamätá posledný neúspešný pokus a nezopakuje ho, kým sa nezmení vstup alebo nepríde `online` | 12 testov hooku a 5 testov s pravým providerom, pokazenia M1 až M11 zachytené | pôvodný kód 124 neúspešných pokusov za 3 s, nový práve 1; výpadok a obnova siete = práve 1 nový PATCH a sprievodca pokračuje |
+| 174 | `b0c70615` | `router.replace` namiesto `push` pri nedostupnom obsahu recenzií | 6 nových testov a upravený starý; `push` namiesto `replace` zhodí 7 z 18, bez stráže zastaranej odpovede 1 | pôvodný kód: história 4, Späť dvakrát ostalo na domovskej stránke; nový: história 3, prvé Späť na predošlú stránku |
+| 450 | `eb5c90d0` | meno recenzenta cez `getProfileDisplayName` (záloha používateľské meno, nikdy e-mail) | 19 testov; pôvodný kód zhodí 10 z 19, bez `accountType` 3, záloha e-mailom 1, `useMemo` bez `accountType` 1 | pôvodný kód ukázal e-mail, nový používateľské meno bez `@` |
+| 17 | `cd4cd44b` | iba test pravidla automatického označenia (kód bez zmeny) | 8 testov, 4 pokazenia zachytené (1, 1, 1 a 4 zlyhané testy) | časť 8.1 |
+| 204 | – | kód bez zmeny, hotové po overení (časť 8.2) | 2 súbory, 30 testov, kontrola kľúčov kód 0 | nepotrebné |
+| 347 | – | ZASTAVENÉ (časť 11) | – | – |
+
+### 8.1 Nález 17 – overenie v prehliadači a oprava prvého mapovania
+
+Prostredie: lokálny backend a frontend, syntetické účty, skutočný Chromium (počítač 1 280 × 800, mobil 390 × 844 s dotykom). Žiadosti vznikli cez skutočný koncový bod `skill-requests/`. Neprečítané sa overovalo odznakom pri položke menu, počtom volaní `notifications/mark-all-read/` v sieti a stavom v databáze (len počty). Počet z koncového bodu `unread-count/` sa v lokálnom prostredí oneskoruje za databázou (vyrovnávacia pamäť procesu servera), preto sa naň nespoliehalo.
+
+| Situácia | Počítač | Mobil |
+| --- | --- | --- |
+| Otvorenie Žiadostí z domova (odznak 1) | označí, odznak zmizne | označí, odznak zmizne |
+| Adresy `?tab=sent`, `?status=active`, `?status=completed`, `?status=cancelled` s neprečítanou žiadosťou | 0 volaní, neprečítané ostáva | 0 volaní, neprečítané ostáva |
+| Prepnutie na záložku Čakajúce (počítač), predvolená adresa (mobil) | označí | označí |
+| Opätovný klik na položku Žiadosti pri 0 neprečítaných | 1 volanie na každý klik | 0 volaní |
+| Klik na položku Žiadosti pri záložke Aktívne a 1 neprečítanej | 1 volanie, zoznam sa prepne na Prijaté a Čakajúce, odznak zmizne | 1 až 2 volania, zoznam sa prepne rovnako, odznak zmizne |
+
+**Oprava prvého mapovania.** Pôvodný záver („klik na položku menu `markAllRead` priamo nevolá“) bol nesprávny: `Sidebar.tsx` (`handleItemClick`, r. 231 až 235) ho volá pri opätovnom kliku na Žiadosti (komentár „badge zmizne“), bez kontroly, či je niečo neprečítané. Na počítači je to teda priame volanie, na mobile ho nahrádza prepnutie zoznamu na Prijaté a Čakajúce a automatika. Konečný stav je v oboch prípadoch rovnaký a zodpovedá schválenému pravidlu (R139, bod 5): žiadosti sa označia ako prečítané, keď sa zobrazí zoznam prijatých čakajúcich žiadostí. Preto je nález zatvorený bez zmeny kódu a zmena správania sa nerobila. Zbytočné priame volanie na počítači pri 0 neprečítaných je malá nezrovnalosť bez viditeľného dopadu, ktorú opisuje komentár v kóde ako zámer; nezapisujem ju ako nález. Na vývojovom serveri sa volanie pri prvom zobrazení niekedy zopakovalo (dve rovnaké volania za sebou, idempotentné); v produkčnom builde som to nemeral.
+
+K nálezu pribudol len test `useRequestUnreadAutoRead.test.tsx` (8 testov), ktorý stráži schválené pravidlo (označenie len pri načítanom zozname, aspoň jednej neprečítanej, záložke Prijaté a stavovej záložke Čakajúce). Odstránenie ktorejkoľvek zo štyroch podmienok v hooku zhodí aspoň jeden test.
+
+### 8.2 Nález 204 – overenie pred označením za hotový
+
+Kľúč `profile.photoRemovedError` je vo všetkých šiestich katalógoch (sk, cs, de, en, hu, pl; neprázdne, šesť rôznych hodnôt). Jediné použitie v produkčnom kóde je `ProfileModule.tsx` r. 385 (doslovný text je len záložný argument) a iné doslovné znenie už nie je (pôvodný `ProfileEditForm.tsx` zmazal nález 239). `npm run check:used-translation-keys`: kód 0 (827 súborov, 1 500 použitých kľúčov, 0 chýbajúcich). Jest `ProfileModule.translations.test.tsx` a `ProfileModule.fotkaChybyKody.test.tsx`: 2 súbory, 30 testov prešlo (`describe.each` cez šesť jazykov kontroluje aj hlášku pri zlyhaní odstránenia fotky).
+
+### 8.3 Nález 193 – nevysvetlené pozorovanie z 7. 11. 2026
+
+Serverové testy ukazujú, že server BMP ani TIFF neprijme (portfólio aj Nástenka). Pozorovanie majiteľa zo 7. 11. 2026 (súbor `….png.bmp` sa po obnovení zobrazoval) nevysvetľujú. Pri zápise hotového nálezu som najprv uviedol hypotézu „pravdepodobne prekódovanie vo frontende“; overil som ju čítaním kódu a **neplatí**, preto som záznam opravil:
+
+- `materializeUploadFiles.ts` ponecháva názov aj typ súboru a v zdrojoch frontendu nie je `toBlob` ani canvas (mimo testov).
+- Klient Nástenky odmieta `.bmp` už pri výbere (`isAllowedFeedImageName` kontroluje poslednú príponu proti zoznamu `FEED_IMAGE_EXTENSIONS`, v ktorom `.bmp` nie je). Pri portfóliu kontrolu robí server pri `upload-init` (HTTP 400).
+- Priamy nahrávací endpoint pre portfólio ani Nástenku neexistuje: `portfolio/images/local-upload/` je vývojový cieľ s rovnakým zoznamom prípon a obsah kontroluje až `upload-complete`; príspevky Nástenky majú len `upload-init` a `upload-complete`.
+- Mimo rozsahu 193 ostáva priama cesta `skills/<id>/images/` (fotky ponúk): ide cez `validate_image_file`, jej testy BMP som v K93 nepridával.
+
+Ostáva nevysvetlené, čo sa 7. 11. skutočne nahralo (iné miesto, napríklad fotka ponuky, alebo iný súbor). Overenie je v kroku 41 ako nepovinný bod so sieťovým panelom. Nový nález som nezakladal, lebo bez opakovateľného postupu nie je čo opraviť.
+
+## 9. Kontrola po sebe (R103)
+
+### 9.1 Automatické kontroly (konečný stav vetvy, 21. 12. 2026)
+
+| Kontrola | Výsledok |
+| --- | --- |
+| Backend, celý beh (SQLite) | 3 394 prešlo, 24 preskočených, kód 0 |
+| Jest, celý beh | 877 súborov, 15 369 testov prešlo |
+| `tsc` | kód 0 |
+| ESLint na 9 zmenených frontendových súboroch | len 3 staré chyby `no-explicit-any` v `OfferReviewsDeletedOffer.test.tsx` (tie isté sú na `origin/main`, posunuté o riadok) |
+| `ruff` a `black` na 4 zmenených backendových súboroch | čisté |
+| `npm run build` | kód 0, kompilácia 42 s, štatické stránky sa vygenerovali |
+| `npm run check:used-translation-keys` | kód 0, 827 súborov, 1 500 kľúčov, 0 chýbajúcich |
+| Zoznam: `build.py --check` | kód 0 |
+| Zoznam: testy | 749 prešlo, 2 preskočené (fronta je kratšia, než test vyžaduje). Zber: 762 testov na `main`, 751 na vetve: 14 zmizlo (7 nálezov odišlo zo zoznamu otvorených, každý mal dva parametrizované testy) a 3 pribudli (R140 a nález 451) |
+
+Skúšobné pokazenia kódu (každé zachytené testom): 348 (3 pokazenia), 193 (4), 252 (M1 až M11 v hooku), 174 (2), 450 (4), 17 (4 podmienky v hooku). Podrobnosti sú v časti 8.
+
+### 9.2 Body kontroly po sebe
+
+| Bod | Čo sa urobilo a ako je to overené |
+| --- | --- |
+| Cesta používateľa pred kódom | 252, 174, 450 a 17 som prešiel v skutočnom Chromiu proti skutočnému backendu ešte pred záverom o oprave (časti 8 a 8.1). 348 a 193 sú len serverové: dôkaz sú HTTP volania v testoch (detail a lajk dávajú 404, `upload-init` dáva 400). |
+| Test so skutočným jazykom | K93 nepridal žiadny nový text pre používateľa. Hláška „Tento obsah už nie je dostupný.“ používa existujúci kľúč `reviews.contentUnavailable` (kontrola kľúčov kód 0). Meno recenzenta je údaj z profilu, nie preložený text. |
+| Vlastná kontrola v prehliadači | Chromium na počítači aj v emulácii mobilu: 252 (124 neúspešných pokusov za 3 s v pôvodnom kóde, po oprave 1; výpadok a obnova siete dajú práve 1 nový pokus), 174 (história), 450 (používateľské meno namiesto e-mailu), 17 (časť 8.1). |
+| Bežná história recenzií (podmienka schválenia 174) | V Chromiu na počítači som z profilu účtu s ponukou otvoril recenzie (história 4 záznamy). Späť v prehliadači viedlo na ten istý profil a druhé Späť na stránku pred profilom, nie znova do recenzií. Šípka Späť na stránke recenzií viedla na ten istý profil a Späť v prehliadači potom na stránku pred profilom. Slučka nevznikla. Správanie zodpovedá popisu v `offerReviewsOrigin.ts`. |
+| Manuál proti kódu | Krok 41 som prešiel proti kódu: adresa stránky (`app/dashboard/offers/[offerId]/reviews`), podmienka presmerovania (404 ponuky a `review_id` v adrese), cieľ `DASHBOARD_HOME_PATH`, texty hlášky v slovenčine a angličtine z katalógov, tvar mena (`getProfileDisplayName`), ovládacie prvky (hviezdička na prednej a „Všetky recenzie“ na zadnej strane karty, krížik „Zavrieť“ a „Zrušiť“ v okne, tlačidlo „Pridať recenziu“ len pri `can_review` a bez vlastnej recenzie) a výber súborov na Nástenke (`FEED_IMAGE_EXTENSIONS` bez `.bmp`). Pri zápise som opravil dve veci: v karte som uviedol konkrétnu cestu cieľa presmerovania, ktorú som nemal overenú (teraz len `DASHBOARD_HOME_PATH`), a neoverenú hypotézu o prekódovaní vo frontende pri nálezu 193 (časť 8.3). |
+| Hraničné vstupy | 252: opakované zlyhanie, výpadok a obnova siete, odchod zo scény, nový vstup po zlyhaní (testy hooku). 174: stará odpoveď po prepnutí ponuky, 403 a 404 pri detaile recenzie, recenzia bez `reviewed_user_id`. 450: osobný účet bez mena, mená len z medzier, firma bez názvu, chýbajúci typ účtu (19 testov). 17: všetky kombinácie záložky a stavu (8 testov). 348: neaktívny, súkromný a blokovaný hodnotený používateľ pri vymazanej ponuke (13 testov). |
+| Vlastný diff | Prečítal som diff produkčného kódu (4 súbory, spolu 97 pridaných a 25 odstránených riadkov) a nový hook. Stráž `stored.status !== 'in_progress'` pri presune do hooku z volajúceho kódu zmizla, no `reconcileOnboardingState` pri inom stave vráti stav bez zmeny, takže správanie je rovnaké (overené čítaním funkcie). Limit 500 riadkov: `MobileOnboardingContext.tsx` 661 → 660, `OfferReviewsView.tsx` 682 → 678, nový hook 74 riadkov. |
+| Tvrdenia a spôsob overenia | Každé tvrdenie v správe a v tejto karte má v časti 8 až 9 uvedený dôkaz (test, meranie v prehliadači alebo čítanie kódu). Čo som neoveril, je v časti 12. |
+
+## 10. R136 – prehodnotenie použitia (skúšobné pravidlo)
+
+R136 sa v K93 nepoužilo, lebo žiaden z nálezov nespĺňa podmienky: 252 má zložitosť M a nízky dopad (sprievodca, žiadne dáta ani bezpečnosť) a opiera sa o jednoduchý vzor pamäte posledného pokusu; 174 a 450 majú zložitosť S a nízky dopad; 348 a 193 sú serverové zmeny s existujúcim vzorom; 17 je len test a 204 evidencia; 347 sa neimplementovalo, lebo sa zastavilo na chýbajúcom dôkaze (príznaky na produkcii), nie na technickej dileme. V priebehu práce sa zložitosť ani riziko nezvýšili a návrh A sa nemenil, takže na prehodnotenie nebol dôvod.
+
+## 11. Nález 347 – ZASTAVENÉ podľa podmienky R139 (bod 3), otázka R140
+
+Kód ani údaje sa nezmenili. Výsledky prešetrenia (čítanie kódu a jednorazová sonda v SQLite, súbor zmazaný):
+
+- Cudzí divák dostane pri vlastníkovi bežnom, `is_staff` aj `is_superuser` rovnako: detail ponuky 200, lajk 201 (riadok sa uloží), profil podľa id aj slugu 200 a zoznam ponúk profilu 200 s ponukou.
+- Pravidlo „administrátorské účty nie sú swap partneri“ platí vo vyhľadávaní, obľúbených, blokovaní, žiadosti o ponuku, sledovaní ponúk a v správach. Neplatí v detaile ponuky, lajkoch, zozname lajkujúcich, recenziách ponuky, detaile profilu (`public_profiles.py` filtruje len `is_active`, blok a `is_public`) ani zozname ponúk profilu.
+- Jedna podmienka v `offer_hidden_from_user` by nestačila: karta by ostala v zozname ponúk na profile a jej detail, lajk a recenzie by dali 404. Konzistentná oprava musí pokryť aj profilové koncové body, čo je širší zásah, než schválil R139.
+- Z pieskoviska sa nedá overiť, či účty s reálnymi ponukami (váš vlastný, demo a E2E účty) majú príznaky `is_staff` alebo `is_superuser`.
+- E2E: posledný test `offer-reviews-back.spec.ts` otvára profil druhého testovacieho účtu a recenzie jeho ponuky; ak by bol tento účet staff alebo superuser, test by padol (404). Súbory `.env.e2e` som nečítal.
+
+**Otázka pre majiteľa (R140):** A) skryť ponuky účtov staff a superuser pri priamom prístupe aj v zozname ponúk profilu (len po potvrdení dotazom nižšie), B) nechať ako zámer a zdokumentovať, C) odložiť. **Odporúčanie:** najprv spustiť read-only dotaz (Django shell na Railway, vypisuje len počty). Ak vyjde 0 účtov s ponukami a oba E2E účty sú bežné (v administrácii filtre „is_staff“ a „is_superuser“, stačí áno alebo nie), A ako samostatná dávka; inak B.
+
+```python
+from django.db.models import Q
+from accounts.models import OfferedSkill, User
+
+admin_q = Q(is_staff=True) | Q(is_superuser=True)
+print("účty staff/superuser (spolu):", User.objects.filter(admin_q).count())
+ponuky = OfferedSkill.objects.filter(Q(user__is_staff=True) | Q(user__is_superuser=True))
+print("ponuky účtov staff/superuser (spolu):", ponuky.count())
+print("z toho viditeľné cudzincom (nie skryté, aktívny a verejný vlastník):",
+      ponuky.filter(is_hidden=False, user__is_active=True, user__is_public=True).count())
+print("účty staff/superuser s aspoň jednou ponukou:", ponuky.values("user_id").distinct().count())
+```
+
+## 12. Neoverené, dopad na E2E a čo je na majiteľovi
+
+**Neoverené (nemám dôkaz):**
+
+- **Skutočný iPhone a Safari.** Chromium v emulácii mobilu to nenahrádza. Týka sa sprievodcu (252, aj reakcie na výpadok siete), tlačidla Späť po nedostupnom obsahu (174) a mena v okne recenzie (450).
+- **Produkčný build pri nálezu 17.** Počet volaní automatického označenia som meral len na vývojovom serveri (pri prvom zobrazení občas dve rovnaké volania za sebou, idempotentné).
+- **PostgreSQL pre nové backendové testy.** Lokálne bežali na SQLite. V CI beží celý balík na PostgreSQL, výsledok bude známy po otvorení PR.
+- **CodeRabbit a Codex.** PR zatiaľ neexistuje.
+- **Fotky ponúk a BMP.** Priama cesta `skills/<id>/images/` je mimo rozsahu 193 (časť 8.3).
+- **Nález 193.** Pozorovanie zo 7. 11. 2026 ostáva nevysvetlené (časť 8.3).
+- **Nález 347.** Bezpečnosť zjednotenia viditeľnosti sa z pieskoviska overiť nedá, preto sa nezmenil kód ani údaje (časť 11).
+
+**Dopad na E2E:** žiadny. Prehľadal som `frontend/e2e`: žiadna špecifikácia nepoužíva zmenený tok nedostupného obsahu (žiadny výskyt `review_id` ani textu hlášky), meno recenzenta v okne nič netvrdí a špecifikácie o sprievodcovi používajú len selektory `data-onboarding`, ktoré sa nezmenili. `offer-reviews-back.spec.ts` kontroluje bežné Späť z recenzií, kód tejto cesty sa nemenil (zmenil sa len náhradný postup pri nedostupnom obsahu). Súbory E2E som nemenil.
+
+**Na majiteľovi:**
+
+1. Otvoriť PR (návrh názvu: „K93: sprievodca bez slučky pri zlyhanom uložení, Späť po nedostupných recenziách, meno recenzenta a testy fotiek“) a spustiť kontroly CodeRabbit a Codex (R135).
+2. Po zlúčení a nasadení krok 41 manuálu (povinné body 174 a 450, nepovinný 193).
+3. Odpovedať na R140 (nález 347): najprv read-only dotaz na Railway (časť 11), potom A, B alebo C.
+4. Posúdiť zatvorenie nálezu 17 bez zmeny kódu: moje pôvodné mapovanie bolo nesprávne (časť 8.1), no konečný stav zodpovedá schválenému správaniu. Ak s tým nesúhlasíte, nález sa otvorí znova.
+5. Nález 451 (nepoužívaný `ProfileCard.tsx`) je len zapísaný, mazanie sledovaných súborov vyžaduje váš súhlas.
+6. Staršie otvorené body (nezmenené): ručné testy 424, 425 a 427, nálezy 358, 379, 176 a 391 čakajúce na vás, nálezy 31, 260, 349, 433, 434 a 443, prebratie Nástenky pred etapami B a C nálezu 262 (R123) a rozhodnutia R1, R3 až R7 a R10 až R12.

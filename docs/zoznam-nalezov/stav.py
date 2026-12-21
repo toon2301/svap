@@ -95,6 +95,24 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('21. 12. 2026',
+      'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`), pokračovanie 2: realizácia K93 podľa R139, 6 kódových commitov. '
+      '348 HOTOVÉ (`cd2746b6`: `review_hidden_from_user` skryje osirelú recenziu neaktívneho hodnoteného používateľa, 13 '
+      'testov), 193 HOTOVÉ (`f6306242`: 30 serverových testov BMP a TIFF pre portfólio a Nástenku; server formáty neprijal, '
+      'pravidlá sa nemenili; pozorovanie zo 7. 11. 2026 ostáva nevysvetlené, hypotéza o prekódovaní vo frontende je vyvrátená '
+      'čítaním kódu), 252 HOTOVÉ (`e08b03e1`: nový hook `useMobileOnboardingReconcile.ts`, `MobileOnboardingContext.tsx` 661 '
+      '→ 660 riadkov; v prehliadači pôvodný kód 124 neúspešných pokusov za 3 s, oprava 1, po výpadku a obnove siete práve 1 '
+      'nový pokus), 174 HOTOVÉ (`b0c70615`: `router.replace` namiesto `push` pri nedostupnom obsahu) a 450 HOTOVÉ '
+      '(`eb5c90d0`: meno recenzenta cez `getProfileDisplayName`; `OfferReviewsView.tsx` 682 → 678 riadkov), 17 ZATVORENÉ '
+      'podľa R139 bez zmeny kódu (`cd4cd44b`: len test pravidla automatického označenia; moje pôvodné mapovanie bolo '
+      'nesprávne, na počítači označuje žiadosti aj opätovný klik na Žiadosti, konečný stav zodpovedá schválenému správaniu) a '
+      '204 HOTOVÉ po overení (kľúč v šiestich katalógoch). 347 ZASTAVENÉ podľa podmienky R139 (bod 3): jednorazová sonda '
+      'ukázala, že cudzí divák vidí ponuky aj profil účtov staff a superuser rovnako ako bežných; bezpečnosť jednej podmienky '
+      'sa nedá overiť (produkčné príznaky, E2E), kód ani údaje sa nemenili; otázka R140 (A, B alebo C) s read-only dotazom je '
+      'v karte. Krok 41 manuálu (174 a 450 povinné, 193 nepovinné). Kontroly: backend 3 394 prešlo (24 preskočených), Jest '
+      '877 súborov a 15 369 testov, `tsc` bez chyby, build frontendu prešiel, ESLint len 3 staré chyby v '
+      '`OfferReviewsDeletedOffer.test.tsx`, `ruff` a `black` čisté. Karta K93_zapis_K92.md (časti 8 až 12). Dopad na E2E: '
+      'žiadny.'),
+    ('21. 12. 2026',
       'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`), pokračovanie 1: majiteľ schválil rozsah K93 (rozhodnutie R139): '
       '252 (možnosť A, samostatný hook a jednorazová výnimka z pravidla 500 riadkov pre `MobileOnboardingContext.tsx` bez '
       'zvýšenia počtu riadkov; zastavenie slučky sa overí v skutočnom prehliadači a po výpadku a obnovení pripojenia nesmie '
@@ -3085,12 +3103,12 @@ PORADIE = [
             '(259 a 261; redizajn komentárov má schválený vzhľad (R52); delenie veľkých súborov Nástenky je hotové (nález 333: `FeedPostComments.tsx` K28 až K42, `FeedPostCard.tsx` a `FeedPostMobileDetail.tsx` K46 až K55), K40 až K43 a K45 sú hotové, K31 je zlúčená (PR #304) a podľa R59, dohody s majiteľom (20. a 21. 11. 2026) a R65 (a) sa redizajn začal až po opravách 355 a 356 v K56 (delenie `FeedPostCard.tsx` a mobilného detailu je hotové): okno na počítači (344 a 363) je od 23. 11. 2026 hotové v K57 (PR #323), text príspevku a okno detailu (357 a 364 až 367: jednotné „Viac“ a „Menej“, ponuka, portfólio a repost bez posúvania, okno len s textom v dvoch stĺpcoch) sú od 24. 11. 2026 hotové v K58 (PR #326; kód písal kolega podľa karty, R67, zmena R64) a ručný test majiteľa prešiel s jednou výhradou, počtami riadkov „Viac“ (R77, nález 373; opravené vo vetve 204, PR #328, zlúčené 25. 11. 2026); redizajn komentárov (261, K44) má schválený vzhľad (R52) aj pole na komentár a odpoveď na mobile (R75; 24. 11. 2026) a kód píše sám agent (R76; spolu s nálezmi 369 a 370 a úchytkou panela nad fotkou 343, R78) v dvoch kolách (R79): kolo 3a (plochý vzhľad podľa R52 a nálezy 343 a 369) je hotové (PR #329, 25. 11. 2026; ručný test majiteľa prešiel), kolo 3b (pole na mobile podľa R75 a nález 370) je zlúčené (vetva 206, PR #330) a jeho ručný test majiteľa neprešiel na 100 %: v paneli komentárov nad fotkou boli tri chyby (375 až 377), ktoré opravilo kolo 3c agenta (vetva 208, PR #333, zlúčené 25. 11. 2026; ručný test majiteľa prešiel, 370 a 375 až 377 sú hotové; R80); kolega urobil K59 (PR #332; ručný test prešiel okrem zvyšku 362, prekliku na profil pôvodného autora v obrazovke detailu na iPhone, ktorý opravila vetva 210, PR #335, a ručný test prešiel) a mapovanie K60 (360, 13, 70, 371 a 358; PR #336, zlúčené 26. 11. 2026; rozhodnutia majiteľa R82 a R83 sú hotové a opravy išli po jednej, R84: oprava B (K61: 371, 91 a 378; kolega, PR #338) je zlúčená a jej ručný test prešiel na 100 %, oprava A (360, 13 a 70; agent, PR #339 a #340) je zlúčená a jej ručný test prešiel bez nálezov a úpravu špecov E2E urobil Codex (PR #341); z ručného testu opravy A vznikol nález 380, panel upozornení na stránke výsledkov vyhľadávania, ktorý opravila K62 (PR #343, zlúčené 26. 11. 2026) a jej ručný test majiteľa prešiel); nové nálezy z ručného testu K58: 371 (hotový v K61) a 372 (označení používatelia v detaile na mobile a pri fotke nad fotkou; hotový v K68, zlúčený v PR #352, ručný test prešiel); 338 zaseknuté načítavanie komentárov je hotové v K41, 342 zmiznutý príspevok pri odpovedi, úprave a zmazaní a 351 slučka chybových hlásení pri donačítaní komentárov a odpovedí bez internetu sú hotové v K43; 353 drobná hláška pri zastaranom zlyhaní odpovedí; 355 okno zdieľania po úprave a 356 starý lajk v detaile po obnove feedu počas lajku (z mapovania K46) sú hotové v K56; 357 (ručný test K51: repost bez „Viac“) je hotová v K58 a 358 (ručný test K51: text pri zdieľanej ponuke a portfóliu) ide po redizajne, 359 (označenia ako obyčajný text) je hotový v K68 (zlúčený v PR #352, ručný test prešiel) a 360 (starý spôsob zobrazenia príspevku na mobile) je hotová v oprave A (PR #339 a #340); zoznam lajkujúcich pri ponukách, portfóliu a profile 262, R20: backend je hotový v K27, vzhľad je schválený (R51 a R56) a frontend ide po etapách; úchytka panela nad fotkou 343 je hotová vo vetve 205 (R78, PR #329); okno detailu na počítači 344 a oprava komentárov v ňom 363 sú hotové v K57 (PR #323; 364 rozbalený text pod 800 px je hotový v K58); 345 a 350 sú hotové v K39 a 346 viditeľnosť nového komentára na iPhone v K40) a drobnosti zo 36, živé '
             'overenie N16, RET-01..03 a ručný test VoiceOverom (294)',
          preco='To uvidí každý nový používateľ hneď prvý deň. Overenia (N16, RET-01..03, 294) sa dajú robiť už teraz na Railway a na iPhone.',
-         polozky=['14', '174', '283', '284', '285', '287', '288', '289', '81', '92', '207', '319', '262', '353', '358', '74', '17', 'OW-14', 'OW-17', 'OW-05', '252', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
+         polozky=['14', '283', '284', '285', '287', '288', '289', '81', '92', '207', '319', '262', '353', '358', '74', 'OW-14', 'OW-17', 'OW-05', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
     dict(vlna='3 – texty a súkromie',
          co='175, 176, 204, APP-03 a 186 (R2: všetkých šesť jazykov pred štartom; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer), 348 (osirotená recenzia '
             'neaktívneho hodnoteného používateľa) a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026).',
-         polozky=['176', '204', 'APP-03', '186', '347', '348', '349']),
+         polozky=['176', 'APP-03', '186', '347', '349']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '
             '(diagnostiku 180 možno začať už teraz)',
