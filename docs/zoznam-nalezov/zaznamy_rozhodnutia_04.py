@@ -20,4 +20,35 @@ DECISIONS_ZAZNAMY = [
          kedy='20. 12. 2026',
          odpoved='A. Meno a priezvisko cez get_canonical_display_name pre oba typy účtu (odporúčaná možnosť).',
          datum='20. 12. 2026'),
+    dict(id='R139', tema='Schválený rozsah dávky K93',
+         otazka='Agent predložil návrh rozsahu K93 (karta K93_zapis_K92.md): nález 252 (nekonečná slučka pri zlyhanom uložení stavu '
+                'sprievodcu na mobile, MobileOnboardingContext.tsx, 661 r.), nálezy 174 a 450 (OfferReviewsView.tsx, 682 r.: Späť po '
+                'zlyhaní otvorenia kontextu a meno recenzenta podľa typu účtu), nález 347 (viditeľnosť ponúk administrátorských účtov), '
+                'nález 204 (kľúč profile.photoRemovedError), nález 17 (automatické označenie prijatých žiadostí ako prečítaných), nález '
+                '348 (recenzia neaktívneho používateľa) a nález 193 (serverové testy BMP a TIFF pre portfólio a Nástenku). Otázky: (1) '
+                '252 a výnimka z pravidla 500 riadkov pri MobileOnboardingContext.tsx; (2) 174 a 450 a výnimka pri '
+                'OfferReviewsView.tsx; (3) 347; (4) uzatvorenie 204; (5) uzatvorenie 17 bez zmeny kódu; (6) 348 a 193.',
+         odporucanie='Agent odporučil možnosť A pri 252 (samostatný hook, súbor sa nezväčší), A pri 174 a 450 (jedna výnimka bez zvýšenia '
+                    'počtu riadkov), A pri 347 (zjednotenie viditeľnosti) s overením rizika, označenie 204 za hotový, uzatvorenie 17 po '
+                    'overení v prehliadači, opravu 348 a doplnenie serverových testov 193; ostatné nálezy mimo rozsahu K93.',
+         kedy='Od implementácie dávky K93.',
+         odpoved='Majiteľ 21. 12. 2026: schvaľuje realizáciu K93. (1) Nález 252, možnosť A: samostatný hook a jednorazová výnimka z '
+                'pravidla 500 riadkov pre MobileOnboardingContext.tsx bez zvýšenia počtu riadkov; zastavenie slučky sa overí v '
+                'skutočnom prehliadači, nielen v simulácii; overí sa výpadok aj následné obnovenie pripojenia a používateľ nesmie po '
+                'jednom neúspešnom uložení zostať zaseknutý v sprievodcovi. (2) Nálezy 174 a 450, možnosť A: obe opravy a jednorazová '
+                'výnimka pre OfferReviewsView.tsx bez zvýšenia počtu riadkov, existujúce riešenia podľa návrhu, doplnenie automatických '
+                'testov navigácie Späť a overenie zachovania bežného správania histórie prehliadača. (3) Nález 347, podmienečne možnosť '
+                'A: pred implementáciou sa prever ponuky administrátorských účtov a príznaky is_staff a is_superuser vrátane E2E; ak je '
+                'zjednotenie viditeľnosti bezpečné, vykoná sa; ak hrozí skrytie legitímnych ponúk, narušenie E2E alebo sa bezpečnosť '
+                'nedá overiť, agent sa zastaví a predloží výsledky; oprávnenia účtov ani existujúce údaje sa nemenia. (4) Nález 204 sa '
+                'označí za hotový po overení kľúča vo všetkých šiestich katalógoch, jeho správneho použitia a odstránenia pôvodného '
+                'problému. (5) Nález 17: súčasné správanie (prijaté čakajúce žiadosti sa po zobrazení zoznamu automaticky označia ako '
+                'prečítané) je schválené; správanie sa overí v prehliadači a nález sa uzavrie bez zmeny kódu. (6) Nález 348 sa opraví '
+                'podľa návrhu vrátane regresných testov; doplnia sa serverové testy BMP a TIFF pre portfólio a Nástenku (193); ak '
+                'server neočakávane prijme BMP, agent sa zastaví a predloží výsledky a bez schválenia nemení pravidlá prijímania '
+                'formátov. Zároveň: automatické testy, skúšobné pokazenia a kompletné kontroly frontendu aj backendu; manuálny krok 41 '
+                'po nasadení pre 174 a 450, voliteľne 193; samostatné logické commity; nič mimo schváleného rozsahu (nové nesúvisiace '
+                'nálezy sa len zapíšu); pri neočakávanom riziku, ďalšej výnimke alebo zásadnej zmene návrhu sa agent zastaví; R122, '
+                'R126 a R136 platia, pri vyššej zložitosti alebo riziku sa použitie R136 prehodnotí; PR otvára majiteľ.',
+         datum='21. 12. 2026'),
 ]

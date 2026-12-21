@@ -95,6 +95,16 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('21. 12. 2026',
+      'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`), pokračovanie 1: majiteľ schválil rozsah K93 (rozhodnutie R139): '
+      '252 (možnosť A, samostatný hook a jednorazová výnimka z pravidla 500 riadkov pre `MobileOnboardingContext.tsx` bez '
+      'zvýšenia počtu riadkov; zastavenie slučky sa overí v skutočnom prehliadači a po výpadku a obnovení pripojenia nesmie '
+      'používateľ zostať zaseknutý), 174 a 450 (možnosť A, jednorazová výnimka pre `OfferReviewsView.tsx` bez zvýšenia počtu '
+      'riadkov, nové testy navigácie Späť), 347 (podmienečne A: najprv overiť ponuky administrátorských účtov a príznaky '
+      '`is_staff` a `is_superuser` vrátane E2E, pri neistote sa agent zastaví), 204 (hotový po overení kľúča v šiestich '
+      'katalógoch), 17 (uzavrieť bez zmeny kódu po overení v prehliadači), 348 s regresnými testami a 193 (serverové testy '
+      'BMP a TIFF; ak server prijme BMP, agent sa zastaví). Ručný test sa pripravuje ako krok 41 pre 174 a 450, voliteľne '
+      '193.'),
+    ('21. 12. 2026',
       'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`): mapovanie kandidátov a návrh rozsahu K93; kód aplikácie sa '
       'nemení, implementácia čaká na schválenie majiteľa. Nález 252 POTVRDENÝ (nekonečné opakovanie uloženia stavu v '
       '`MobileOnboardingContext.tsx` pri trvalom zlyhaní uloženia; jednorazová sonda v Jeste: 3 001 požiadaviek za 842 ms, '
