@@ -14,7 +14,7 @@ Posledná aktualizácia: **21. 12. 2026**. Stav kódu: `main` `07fa1b7c` (po PR 
 - **Pred nasadením** (časť 4): 35 nálezov, 18 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 132 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
 - **Poradie prác** (časť 2): v poradí 5 nálezov v dávkach K60, dopyt po K60, K32, K86, opätovné odoslanie verifikácie, z toho čaká 5; žiadna položka nie je voľná. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
-- **Rozhodnutia** (časť 6): čaká 10 z 140; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
+- **Rozhodnutia** (časť 6): čaká 10 z 141; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
 ## Obsah
@@ -635,6 +635,7 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | R137 | Schválený rozsah dávky K92 | Majiteľ 20. 12. 2026: schvaľuje všetkých šesť nálezov (272, 447, 449, 445, 446, 448-A) do rozsahu K92. Pri 272 schvaľuje možnosť A – jednorazovú, úzko vymedzenú jednoriadkovú opravu v oboch súboroch RequestsDesktop.tsx a RequestsMobile.tsx nad limitom 500 riadkov, bez zvyšovania počtu riadkov a bez nesúvisiacich zmien. Pri 445 a 446 vyžaduje dôkladné overenie nepoužívania pred zmazaním. Pri 448-A vyžaduje zachovanie bezpečnostnej logiky obnovy hesla a správneho oslovenia osobných účtov. Nálezy 443, 391 a 434 ostávajú mimo rozsahu K92 podľa návrhu agenta. Implementácia nasleduje priamo po zapracovaní R136, bez ďalšieho schvaľovania, pokiaľ mapovanie neodhalí neočakávané riziko, zásadnú zmenu návrhu, potrebu ďalšej výnimky alebo rozšírenia rozsahu. | 20. 12. 2026 |
 | R138 | Oslovenie v e-maile o obnove hesla pri oprave 448-A | A. Meno a priezvisko cez get_canonical_display_name pre oba typy účtu (odporúčaná možnosť). | 20. 12. 2026 |
 | R139 | Schválený rozsah dávky K93 | Majiteľ 21. 12. 2026: schvaľuje realizáciu K93. (1) Nález 252, možnosť A: samostatný hook a jednorazová výnimka z pravidla 500 riadkov pre MobileOnboardingContext.tsx bez zvýšenia počtu riadkov; zastavenie slučky sa overí v skutočnom prehliadači, nielen v simulácii; overí sa výpadok aj následné obnovenie pripojenia a používateľ nesmie po jednom neúspešnom uložení zostať zaseknutý v sprievodcovi. (2) Nálezy 174 a 450, možnosť A: obe opravy a jednorazová výnimka pre OfferReviewsView.tsx bez zvýšenia počtu riadkov, existujúce riešenia podľa návrhu, doplnenie automatických testov navigácie Späť a overenie zachovania bežného správania histórie prehliadača. (3) Nález 347, podmienečne možnosť A: pred implementáciou sa prever ponuky administrátorských účtov a príznaky is_staff a is_superuser vrátane E2E; ak je zjednotenie viditeľnosti bezpečné, vykoná sa; ak hrozí skrytie legitímnych ponúk, narušenie E2E alebo sa bezpečnosť nedá overiť, agent sa zastaví a predloží výsledky; oprávnenia účtov ani existujúce údaje sa nemenia. (4) Nález 204 sa označí za hotový po overení kľúča vo všetkých šiestich katalógoch, jeho správneho použitia a odstránenia pôvodného problému. (5) Nález 17: súčasné správanie (prijaté čakajúce žiadosti sa po zobrazení zoznamu automaticky označia ako prečítané) je schválené; správanie sa overí v prehliadači a nález sa uzavrie bez zmeny kódu. (6) Nález 348 sa opraví podľa návrhu vrátane regresných testov; doplnia sa serverové testy BMP a TIFF pre portfólio a Nástenku (193); ak server neočakávane prijme BMP, agent sa zastaví a predloží výsledky a bez schválenia nemení pravidlá prijímania formátov. Zároveň: automatické testy, skúšobné pokazenia a kompletné kontroly frontendu aj backendu; manuálny krok 41 po nasadení pre 174 a 450, voliteľne 193; samostatné logické commity; nič mimo schváleného rozsahu (nové nesúvisiace nálezy sa len zapíšu); pri neočakávanom riziku, ďalšej výnimke alebo zásadnej zmene návrhu sa agent zastaví; R122, R126 a R136 platia, pri vyššej zložitosti alebo riziku sa použitie R136 prehodnotí; PR otvára majiteľ. | 21. 12. 2026 |
+| R141 | Nález 252 – sprievodca po prechodnej chybe servera bez straty siete (ponechať súčasné správanie) | Majiteľ 21. 12. 2026: A, ponechať súčasné správanie sprievodcu po prechodnej chybe servera. Samočinný nový pokus pri návrate na kartu prehliadača sa nepridáva. | 21. 12. 2026 |
 
 ## 7. Hotové
 
@@ -1375,7 +1376,7 @@ Generátor pri zostavení overil:
 - nové nálezy majú súvislé čísla 173–452;
 - súčet skupín 241 + 6 + 3 + 15 + 20 + 0 + 35 + 132 = **452**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
-- úlohy N1–N16 a rozhodnutia R1–R140 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
+- úlohy N1–N16 a rozhodnutia R1–R141 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
 ## Príloha B: zdroje, zistenia a obmedzenia
 

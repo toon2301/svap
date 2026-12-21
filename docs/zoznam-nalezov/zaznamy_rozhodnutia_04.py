@@ -73,4 +73,19 @@ DECISIONS_ZAZNAMY = [
                     'alebo nie), odporúčam A ako jednu samostatnú dávku s testami. Ak vyjde viac, odporúčam B (zdokumentovať zámer), aby sa '
                     'neskryli legitímne ponuky.',
          kedy='Pred opravou nálezu 347; nález zostáva otvorený a v K93 sa nemení žiadny kód ani údaj.'),
+    dict(id='R141', tema='Nález 252 – sprievodca po prechodnej chybe servera bez straty siete (ponechať súčasné správanie)',
+         otazka='Pri kontrole PR #377 (2. kolo, architektonická pripomienka CodeRabbitu) sa ukázalo, že pri jednej prechodnej chybe '
+                'servera pri uložení stavu sprievodcu na mobile, keď sieť funguje (udalosť `online` nepríde), hook '
+                '`useMobileOnboardingReconcile.ts` ten istý prechod nezopakuje a sprievodca na profile ostane skrytý (krok `home`), kým '
+                'používateľ z profilu neodíde a nevráti sa, nezmení sa stav alebo režim úprav, alebo sa stránka nenačíta znova. Pri '
+                'výpadku siete s obnovením (`online`) a pri odchode z profilu a návrate sa uloženie skúsi znova. R139 (bod 1) žiadal, '
+                'aby používateľ po jednom neúspešnom uložení nezostal zaseknutý v sprievodcovi. Možnosti: A) ponechať súčasné správanie '
+                'a opísať ho v zázname 252; B) pridať jeden samočinný nový pokus pri návrate na kartu prehliadača (`visibilitychange`), '
+                'čo je malá zmena hooku s dvoma testami, ktorá mení správanie schválené v R139.',
+         odporucanie='Agent odporučil A: scenár si vyžaduje chybu servera presne pri vstupe na profil, nejde o stratu údajov ani o slučku '
+                    '(pôvodný kód by uloženie opakoval bez konca, nález 252) a ďalšie správanie hooku by pribudlo bez dôkazu o potrebe.',
+         kedy='Od kontroly PR #377 (dávka K93).',
+         odpoved='Majiteľ 21. 12. 2026: A, ponechať súčasné správanie sprievodcu po prechodnej chybe servera. Samočinný nový pokus pri '
+                'návrate na kartu prehliadača sa nepridáva.',
+         datum='21. 12. 2026'),
 ]
