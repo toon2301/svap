@@ -121,21 +121,73 @@ Spustil som čistého `Plan` subagenta bez histórie tejto diskusie s neutrálny
 
 - **Potvrdil** diagnózu aj odporúčanie D po overení všetkých citovaných súborov; zamietol A (nespĺňa zadanie), aj alternatívy, ktoré som nenavrhoval (opt-in pomocná funkcia, skrátenie TTL, DB trigger/outbox) ako neprimerané alebo v rozpore s tvojou požiadavkou.
 - **Doplnil** nuanciu k závažnosti – bod 3 vyššie (15 min, nie 24 h, pre API vektor) – vlastný dôsledok z JWT konfigurácie a správania refresh endpointu, ktorý som overil (`ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)`, `swaply/settings_split/jwt.py`).
-- **Odhalil skutočnú chybu** v mojom pôvodnom opise: blacklist by sa spúšťal len podľa prítomnosti kľúča `is_active`, nie podľa jeho hodnoty – opravené v 8.2 vyššie (`is is False`, nie len „je v kwargs“). Toto je jediná vecná oprava, zvyšok je zapracovaný do rozsahu nižšie.
+- **Odhalil skutočnú chybu** v mojom pôvodnom opise: blacklist by sa spúšťal len podľa prítomnosti kľúča `is_active`, nie podľa jeho hodnoty – opravené v 8.2 vyššie (`kwargs.get("is_active") is False`, nie len „je v kwargs“). Toto je jediná vecná oprava, zvyšok je zapracovaný do rozsahu nižšie.
 - **Menšie pripomienky**, zapracované do rozsahu: deduplikovať PK (`set(...)`) pre prípad `annotate()`/joinu s fan-out; import zdieľanej funkcie vnútri `update()` (konzistentné s existujúcim vzorom projektu, nie nutnosť); pri presune `_blacklist_user_tokens` odstrániť vedúci podčiarkovník.
 - **Teoretický TOCTOU race** (riadok sa stane zasiahnuteľným až medzi zachytením PK a `UPDATE`-om pri súbežnej zmene iného poľa) – pri dnešných nula volajúcich sa zdokumentuje komentárom v kóde, nerieši sa `select_for_update()`; zodpovedá tvojej požiadavke na primeranú jednoduchosť (R122).
 
+### 8.3b Správanie pri zlyhaní/vrátení transakcie (tvoja doplňujúca požiadavka)
+
+Projekt už má na presne tento účel zavedený a hojne používaný vzor – `transaction.on_commit(...)` (over 40 výskytov v `backend/`, vrátane `accounts/signals.py`, `accounts/views/*`, `messaging/services/*`). Pri hľadaní existujúceho vzoru (R122) som našiel dva rôzne prístupy k invalidácii cache v projekte, ktoré stoja za upozornenie:
+
+- `accounts/account_deletion.py`, `anonymize_user` (celá funkcia je `@transaction.atomic`, r. 303): `invalidate_user_auth_cache` aj `_blacklist_user_tokens` sa tam volajú **priamo**, nie cez `on_commit` (r. 344 a 347-349).
+- `accounts/services/user_blocks.py` (r. 96-108, 120-133): pre vlastnú cache (skill-requests, dashboard-skills) explicitne používa `on_commit`, s komentárom v kóde prečo – „aby súbežné čítanie nemohlo cache znova naplniť dátami spred commitu".
+
+To druhé je dôvod, prečo pre **nový** kód (variant D) navrhujem `invalidate_user_auth_cache` aj blacklist tokenov zabaliť do `transaction.on_commit(...)` vnútri preťaženého `update()` – nie volať priamo. Blacklist je síce DB zápis, ktorý by sa pri rollbacku vrátil späť sám (je v tej istej transakcii), ale cache invalidácia nie je súčasťou DB transakcie (Redis), takže len `on_commit` zaručí, že sa nespustí skôr, než je zmena naozaj trvalá – a zároveň zatvorí presne ten race, ktorý `user_blocks.py` rieši.
+
+**Vedľajší nález, nie je súčasťou pôvodného 349:** ten istý race (súbežné čítanie medzi invalidáciou a commitom môže cache znova naplniť ešte-neplatnými dátami, ktoré potom vydržia až do vypršania 24 h TTL) teoreticky hrozí aj v existujúcej `anonymize_user` ceste, keďže tá invaliduje priamo, nie cez `on_commit`. Je to úzke okno (vyžaduje súbežný request toho istého používateľa presne počas trvania jednej atomickej transakcie) a ide o iný mechanizmus než pôvodné zadanie 349 (tam chýbal trigger úplne; tu by trigger existoval, len by mohol prísť v nevhodnom okamihu). Navrhujem to opraviť v tom istom commite ako variant D (zmena je lokálna – zabaliť dva už existujúce riadky do `on_commit`, presne ako to už `account_deletion.py` sám robí o pár riadkov vyššie pre mazanie súboru, r. 258) – **pýtam sa, lebo ide o úpravu existujúceho, už schváleného bezpečného kódu, nie len o nový kód**: súhlasíš, aby sa toto zabalilo do commitu pre 349, alebo to mám len zapísať ako samostatný nízky nález?
+
+Obmedzenie pri priamom SQL (mimo Django ORM) sa zdokumentuje komentárom priamo pri novom `update()` override v `user.py` (žiadny mechanizmus na úrovni ORM ho nemôže zachytiť).
+
 ### 8.4 Rozsah zmien a testy
 
-- `accounts/models/user.py` (dnes 379/500 riadkov): nový `UserQuerySet` s preťaženým `update()` + nastavenie manažéra cez `Manager.from_queryset(...)` – odhadom +30 až +40 riadkov, ostáva pod limitom.
-- `accounts/authentication_helpers.py`: `_blacklist_user_tokens` sa presunie sem ako verejná zdieľaná funkcia; pôvodné volanie v `account_deletion.py` sa len prepojí (zmena importu, správanie nezmenené).
+- `accounts/models/user.py` (dnes 379/500 riadkov): nový `UserQuerySet` s preťaženým `update()` + nastavenie manažéra cez `Manager.from_queryset(...)` – odhadom +30 až +40 riadkov, ostáva pod limitom. Cache invalidácia, blacklist tokenov aj (podľa časti 9) WS odpojenie sa spustia v jednom spoločnom `transaction.on_commit(...)` callbacku, nie priamo.
+- `accounts/authentication_helpers.py`: `_blacklist_user_tokens` sa presunie sem ako verejná zdieľaná funkcia; pôvodné volanie v `account_deletion.py` sa len prepojí (zmena importu, správanie nezmenené) a podľa tvojej odpovede v 8.3b prípadne zabalí do `on_commit`.
 - Žiadna zmena v `authentication.py`, `signals.py`, `token_refresh_cookie.py`, `ws_auth.py` ani inde na autentifikačnom „hot path“.
-- **Nové regresné testy:** (1) `update(is_active=False)` na používateľovi s nahriatou cache → cache zmizne + jeho `OutstandingToken` dostanú `BlacklistedToken`; (2) to isté pre viacero zasiahnutých PK v jednom volaní; (3) `update(is_active=False)` na prázdnom querysete → žiadna chyba, žiadne volanie navyše; (4) `update(iné_pole=...)` bez `is_active` → žiadny extra query (napr. `ensure_slug`); (5) `update(is_active=True)` (reaktivácia) → cache sa invaliduje, tokeny sa NEblacklistujú (test na opravenú chybu z 8.3); (6) existujúca sada `test_account_deletion.py` prejde bez úprav (ide cez `save()`); (7) `User.objects.create_user(...)`/`create_superuser(...)` fungujú po výmene manažéra.
+- **Nové regresné testy:** (1) `update(is_active=False)` na používateľovi s nahriatou cache → cache zmizne + jeho `OutstandingToken` dostanú `BlacklistedToken`; (2) to isté pre viacero zasiahnutých PK v jednom volaní; (3) `update(is_active=False)` na prázdnom querysete → žiadna chyba, žiadne volanie navyše; (4) `update(iné_pole=...)` bez `is_active` → žiadny extra query (napr. `ensure_slug`); (5) `update(is_active=True)` (reaktivácia) → cache sa invaliduje, tokeny sa NEblacklistujú (test na opravenú chybu z 8.3); (6) existujúca sada `test_account_deletion.py` prejde bez úprav (ide cez `save()`); (7) `User.objects.create_user(...)`/`create_superuser(...)` fungujú po výmene manažéra; (8) **nový, podľa 8.3b** – rollback okolitej `transaction.atomic()` po `update(is_active=False)` → žiadna z vedľajších akcií (invalidácia, blacklist, WS odpojenie) sa nespustí (`django_capture_on_commit_callbacks`, rovnaký vzor ako `accounts/test/test_account_deletion.py:169-184`).
 
 ### 8.5 Hranice riešenia (vedome nepokryté, R122 – neprimerané riešiť teraz)
 
-Priamy SQL mimo Django ORM (nezachytiteľné na tejto úrovni žiadnym riešením); `bulk_update()` (iná cesta než `update()`, dnes sa pre `User.is_active` nikde nepoužíva – overené); teoretický TOCTOU race z 8.3; otvorené WebSocket spojenia (bod 4 vyššie – samostatný nízky nález, nie súčasť tejto opravy).
+Priamy SQL mimo Django ORM (nezachytiteľné na tejto úrovni žiadnym riešením – zdokumentuje sa komentárom pri `update()`); `bulk_update()` (iná cesta než `update()`, dnes sa pre `User.is_active` nikde nepoužíva – overené); teoretický TOCTOU race z 8.3 (zdokumentuje sa komentárom).
 
 ### 8.6 Odporúčanie
 
-Nález 349 sa dá bezpečne vyriešiť v K94 variantom D (s opravenou podmienkou na blacklist) bez zvýšenia záťaže na autentifikovaný request – nevyžaduje samostatné kolo. Navrhujem zároveň založiť nový samostatný nízky nález pre WebSocket (bod 4) do PO NASADENÍM. Čakám na tvoje schválenie, implementácia zatiaľ nezačala.
+Nález 349 sa dá bezpečne vyriešiť v K94 variantom D (s opravenou podmienkou na blacklist, s `on_commit`) bez zvýšenia záťaže na autentifikovaný request – nevyžaduje samostatné kolo. WebSocket (bod 4 pôvodného mapovania) sa podľa tvojej požiadavky nerieši len ako odložený nález – mapovanie a návrh sú v časti 9 nižšie. Čaká sa na tvoju odpoveď k 8.3b a na schválenie časti 9, implementácia zatiaľ nezačala.
+
+## 9. WebSocket pri deaktivácii – mapovanie a návrh (podľa tvojej druhej požiadavky)
+
+Na otázku, či sa dá WS vyriešiť už v K94 namiesto odloženia do PO NASADENÍM, som zmapoval 5 bodov nižšie priamo v kóde (backend aj frontend – `frontend/src` je moja oblasť, `frontend/e2e` som sa nedotkol).
+
+### 9.1 Aké dáta môže deaktivovaný používateľ naďalej prijímať
+
+Vypísal som všetky miesta, ktoré posielajú WS udalosť (`notify_user`/`notification_dispatch.notify_user`, 24 volaní) – ide výlučne o typy: `notification_created`, `notification_read`, `profile_like_changed`, `skill_request`, `messaging_read`, `messaging_peer_read`, `messaging_message`, `messaging_message_deleted`, `messaging_pinned_message_updated`, `messaging_group_*`. Overil som konkrétne `messaging/api/message_views.py:287-293` (nová správa) – payload obsahuje len `conversation_id`, `message_id`, `sender_id`, `created_at` a počty neprečítaného – **nikdy nie je v ňom text správy**. `NotificationConsumer` (`accounts/consumers.py`) nemá `receive()` handler, takže sa ním nedá nič vypýtať – je to čisto jednosmerný kanál s tým, čo appka sama pošle. Záver: deaktivovaný účet môže už len dostať metadáta o udalosti, ktorá by sa mu poslala aj pred deaktiváciou (nový obsah/súkromné dáta sa cezeň nedajú vyčítať).
+
+### 9.2 Ako dlho môže spojenie zostať aktívne
+
+V appke samotnej nie je nastavený žiadny časový limit: `daphne` sa spúšťa bez prepínačov pre timeout/ping (`backend/start.sh`, `daphne -b 0.0.0.0 -p "$PORT" swaply.asgi:application`). Reálny horný strop preto závisí od infraštruktúry (Railway, sieťová cesta klienta), čo nie je overiteľné z repozitára – **nehádam číslo, poctivo priznávam, že to nevieme zistiť z kódu**. Dôležitejšie pre návrh: frontendový klient (`frontend/src/components/dashboard/contexts/RequestsNotificationsContext.tsx:320-340`) má už dnes vstavanú logiku pre kód zatvorenia `4401`/`4403` – skúsi obnoviť access token (`refreshAccessTokenForWs`) a ak sa to podarí, znova sa pripojí (`WS_REAUTH_RECONNECT_DELAY_MS`). Toto je kľúčové pre návrh v 9.4.
+
+### 9.3 Existujúce mechanizmy na ukončenie spojenia
+
+`self.close(code=...)` už appka používa (`accounts/consumers.py:28`, pri neúspešnej autentifikácii, kód `4401`). Channels (`channels==4.1.0`, `channels-redis==4.2.0`, potvrdené v `requirements.txt`) smeruje `group_send` správy na metódu pomenovanú podľa `"type"` poľa – dnes existuje len `"notify"` → `notify()` (`accounts/realtime.py:26-29` → `accounts/consumers.py:45-47`). `channel_layer` je v produkcii Redis-backed (`settings_split/channels_cfg.py`), takže `group_send` zasiahne spojenie na ktoromkoľvek worker procese – rovnaký mechanizmus, aký už bežne doručuje notifikácie. Žiadny mechanizmus na vynútené zatvorenie cudzieho spojenia dnes neexistuje.
+
+### 9.4 Návrh najjednoduchšieho bezpečného odpojenia (R122 – žiadna nová infraštruktúra)
+
+Pridať nový Channels message type `force_logout` a jeho handler v `NotificationConsumer`:
+```python
+async def force_logout(self, event):
+    await self.close(code=4401)
+```
+a malú funkciu `force_disconnect_user(user_id)` v `accounts/realtime.py`, presne podľa vzoru `notify_user` (rovnaký fail-open `try/except`, rovnaký `group_send` na `f"user_{user_id}"`, len `{"type": "force_logout"}`). Zavolať ju z toho istého `transaction.on_commit(...)` callbacku ako cache invalidáciu a blacklist (8.3b, 8.4) – teda z `account_deletion.py` aj z nového `update()` override pre 349.
+
+**Prečo kód `4401` (nie nový kód) rieši aj reconnect bez zmeny frontendu:** frontend pri `4401` skúsi obnoviť token (9.2). Keďže blacklist tokenov beží v tom istom callbacku PRED/so zatvorením spojenia, refresh token je už zablacklistovaný → `refreshAccessTokenForWs` zlyhá → `refreshed === false` → frontend sa podľa vlastného kódu (r. 329-330) **nepokúsi znova pripojiť**. Bez blacklistu (teda keby sa WS odpojenie riešilo bez 349) by refresh mohol uspieť (refresh token sám o sebe je ešte platný) a klient by sa pripojil znova – pripojenie by aj tak skončilo na auth kontrole v `connect()` (cache je už neplatná → DB → `is_active=False` → odmietnuté), len s jedným zbytočným kolom navyše. To je technický dôvod, prečo dáva zmysel riešiť 349 a WS spolu, nielen organizačný: zdieľajú presne to isté miesto spustenia aj závisia na tom istom blackliste.
+
+### 9.5 Vplyv na výkon, ostatných používateľov a existujúcu funkcionalitu
+
+Udalosť sa spustí len pri deaktivácii účtu (zriedkavé, nie hot path). `group_send` cieli výlučne na skupinu `user_{id}` DANÉHO účtu – iní používatelia majú vlastné skupiny, nie sú zasiahnutí (rovnaký mechanizmus, akým dnes fungujú bežné notifikácie, žiadna zmena v ich doručovaní). Existujúci handler `notify` sa nemení, `force_logout` je samostatná metóda. `self.close()` je lacná štandardná operácia bez DB/cache záťaže navyše.
+
+### 9.6 R122/R136 a odporúčanie
+
+**R122:** celý návrh znovupoužíva len existujúce mechanizmy – `group_send`/Channels type-dispatch, `self.close()`, `transaction.on_commit`, frontendovú 4401-reconnect logiku. Nepridáva sa žiadna nová infraštruktúra (žiadny nový kanál, knižnica ani proces).
+
+**R136:** podľa kritéria v `AGENTS.md` (zložitosť L, vysoký dopad, rizikový zásah, alebo významná technická dilema → kontrola; zložitosť S/M so stredným/nízkym dopadom opakujúca overený vzor → rozhodujem sám) hodnotím tento návrh ako **S/M, nízky až stredný dopad, opakujúci trikrát samostatne už overený vzor** (group_send, close(), on_commit) – nespúšťam preto druhú nezávislú kontrolu. 349 (vlastný QuerySet/Manager nad autentifikáciou) kontrolu dostal, lebo menil správanie na autentifikačnom hot path; toto pridáva len jeden nový, úzko ohraničený handler na existujúcom kanáli.
+
+**Odporúčanie:** áno, dá sa to bezpečne vyriešiť už v K94, v tom istom kole ako 349, so spoločným spúšťacím miestom (`on_commit`), ale samostatným commitom a samostatnými testami, ako si žiadal. Čakám na schválenie tejto časti aj na odpoveď k otázke v 8.3b.
