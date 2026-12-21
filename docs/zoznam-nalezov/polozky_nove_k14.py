@@ -125,21 +125,27 @@ NEW_ITEMS_K14 = [
               'pripraví otázku s odporúčaním, keď nález príde na rad. Ak sa rozhodne skrývať: jedna podmienka v '
               '`offer_hidden_from_user` v tom istom tvare ako pri 339, testy a kontrola ostatných volajúcich pomocníka. Skupina a '
               'dôležitosť sú predbežný návrh agenta (súkromie ako 339, nízka dôležitosť, lebo ide o administrátorské účty). Odhad: '
-              'nízky · S.',
-         dec=None, src='K30 (kolega, 18. 11. 2026) a kontrola agenta čítaním kódu'),
-    dict(n=348, bucket=P, imp=N, eff=ES, pkg='Súkromie a krajina',
-         kratko='osirotená recenzia (ponuka zmazaná) neaktívneho hodnoteného používateľa je cez priame id viditeľná a dá sa lajkovať',
-         what='Kolega pri K30 (18. 11. 2026, sonda mimo repozitára: ponuka zmazaná, hodnotený vlastník neaktívny, cudzí prihlásený '
-              'divák): `review_hidden_from_user` vráti False, detail recenzie 200, lajk recenzie 201 a riadok `ReviewLike` sa uloží. '
-              'Agent overil čítaním kódu (18. 11. 2026): vetva pre `offer=None` v `review_hidden_from_user` '
-              '(`accounts/services/offer_visibility.py`) kontroluje súkromný profil a blok hodnoteného používateľa, ale nie '
-              '`is_active`; pri existujúcej ponuke pomocník deleguje na `offer_hidden_from_user`, ktorý od K30 neaktívneho vlastníka '
-              'skrýva. Dopad: text recenzie deaktivovaného účtu ostáva cez priame id dostupný a dá sa naň dávať lajky; prípad je '
-              'zriedkavý (ponuka musí byť zmazaná). Sondu agent nespúšťal.',
-         note='Návrh (neoverený): doplniť do vetvy `offer=None` kontrolu `is_active` hodnoteného používateľa (rovnaký tvar ako pri 339) '
-              'a testy; malá backendová oprava, môže ísť spolu s 347. Skupina a dôležitosť sú predbežný návrh agenta (súkromie ako '
-              '339, nízka dôležitosť pre zriedkavý prípad). Odhad: nízky · S.',
-         dec=None, src='K30 (kolega, 18. 11. 2026) a kontrola agenta čítaním kódu'),
+              'nízky · S. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): stav na `main` `07fa1b7c` sa nezmenil, '
+              '`offer_hidden_from_user` (`accounts/services/offer_visibility.py` r. 18 až 39) kontroluje skrytie, neaktívneho aj '
+              'neverejného vlastníka a blok, ale nie `is_staff` ani `is_superuser`. Skrytie by pokrylo aj recenzie a lajky ponuky, '
+              'lebo `review_hidden_from_user` pri existujúcej ponuke deleguje na tohto pomocníka; výnimka pre vlastníka ostáva. '
+              'OTÁZKA PRE MAJITEĽA (R93): A) skrývať ponuky účtov `is_staff` a `is_superuser` aj pri priamom prístupe, ako to robí '
+              'vyhľadávanie (jedna podmienka, testy, odporúčam); B) nechať ako zámer a len zdokumentovať, že ponuky administrátorských '
+              'účtov sú dostupné cez priame id; C) odložiť. Dôležité pre rozhodnutie: má účet, na ktorom máte vlastné ponuky, príznak '
+              '`is_staff` alebo `is_superuser`? Vyhľadávanie ho už dnes vynecháva. DOPLNOK K93 (21. 12. 2026, ZASTAVENÉ podľa '
+              'podmienky R139, bod 3; kód ani údaje sa nezmenili, otázka je R140): prešetrené kódom a jednorazovou sondou (SQLite, '
+              'súbor zmazaný). Cudzí divák dostane pri vlastníkovi bežnom, `is_staff` aj `is_superuser` rovnako detail ponuky 200, '
+              'lajk 201 (riadok sa uloží), profil podľa id aj slugu 200 a zoznam ponúk profilu 200 s ponukou. Pravidlo '
+              '„administrátorské účty nie sú swap partneri“ platí vo vyhľadávaní, obľúbených, blokovaní, žiadosti o ponuku, '
+              'sledovaní ponúk a v správach, ale nie v detaile ponuky, lajkoch, zozname lajkujúcich, recenziách ponuky, detaile '
+              'profilu (`public_profiles.py` filtruje len `is_active`, blok a `is_public`) ani zozname ponúk profilu. Prečo nestačí '
+              'jedna podmienka: skrytie v `offer_hidden_from_user` by nechalo kartu v zozname ponúk na profile, no jej detail, lajk '
+              'a recenzie by dali 404 (klik na kartu = chyba); konzistentná oprava musí pokryť aj profilové koncové body. '
+              'Neoveriteľné z pieskoviska: príznaky `is_staff` a `is_superuser` na produkcii (majiteľov vlastný účet, demo a E2E '
+              'účty). E2E: `offer-reviews-back.spec.ts` (posledný test) otvára profil druhého testovacieho účtu a recenzie jeho '
+              'ponuky, takže by padol, ak by bol tento účet staff alebo superuser. Odporúčanie: najprv read-only dotaz (znenie v '
+              'karte K93, časť 11); ak vyjde 0 účtov s ponukami a oba E2E účty sú bežné, A ako samostatná dávka, inak B.',
+         dec='ROZHODNUTIE R140', src='K30 (kolega, 18. 11. 2026) a kontrola agenta čítaním kódu'),
     dict(n=349, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='deaktivovaný účet ostáva autentifikovaný, kým platí cache autentifikácie (predvolene 24 hodín), ak sa deaktivuje bez '
                 '`save()` alebo v súbehu s vlastnou požiadavkou toho účtu',
@@ -163,7 +169,16 @@ NEW_ITEMS_K14 = [
               '`is_active` pri každom zásahu cache (spomalí požiadavky); oprava súbehu pri zápise do cache je samostatná zmena. '
               'Dôležitosť je predbežná (agent: stredná, lebo ide o okrajové cesty a súbeh); ak majiteľ plánuje hromadné deaktivácie '
               'v administrácii (akcie s `update()`), zvýšiť. Súvisí s 339 (docstring v `offer_hidden_from_user` o výnimke pre '
-              'vlastníka). Odhad: stredný · M.',
+              'vlastníka). Odhad: stredný · M. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): jediné miesto v kóde aplikácie '
+              '(mimo testov), ktoré nastavuje `is_active = False`, je `accounts/account_deletion.py` r. 287 a po ňom nasleduje `save()`, '
+              'takže signál zneplatní cache; hromadnú zmenu `is_active` (`update(is_active=…)` aj s viacriadkovým zápisom, `bulk_update`) '
+              'som mimo testov nenašiel, `update(is_active=False)` sa vyskytuje len v testoch, kde tento stav simulujú. Praktické riziko '
+              'je dnes okrajové (priamy zásah do databázy, SQL, budúca hromadná akcia v administrácii). MOŽNOSTI (opýtať sa majiteľa '
+              'pri tomto nálezu, R93): A) zdokumentovať (poznámka pri `signals.py` a v prevádzkovom návode: deaktivácia len cez '
+              '`save()` alebo s výslovným zneplatnením cache) a presunúť do PO; B) pridať administračný príkaz „deaktivovať účet“ '
+              '(`save()` + zneplatnenie cache + zneplatnenie tokenov), aby operátor nemusel robiť SQL; C) overovať `is_active` aj pri '
+              'zásahu cache (cena na horúcej ceste každej požiadavky a zmena bezpečnosti, preto posúdenie podľa R136). Odporúčanie: A; B '
+              'až keď majiteľ naplánuje hromadné deaktivácie.',
          dec=None, src='K30 (kolega, druhý commit `2f5ba6ef`, 18. 11. 2026) a kontrola agenta čítaním kódu'),
     dict(n=353, bucket=P, imp=N, eff=ES, pkg='Vzhľad Nástenky',
          kratko='komentáre: chybová hláška pri donačítaní odpovedí (`feed.repliesLoadError`) sa ukáže aj pre dopyt, '

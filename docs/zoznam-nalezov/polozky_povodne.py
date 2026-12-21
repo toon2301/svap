@@ -14,8 +14,6 @@ ORIG_OPEN = {
     14: (P, S_, EM, 'Navigácia a Späť',
          'Šípka v konverzácii pridáva záznam do histórie namiesto kroku späť. Nález 160 to vyriešil len pre '
          'konverzáciu otvorenú z profilu, ostatné vstupy ostávajú.', None),
-    17: (P, S_, ES, 'Žiadosti',
-         'Obyčajné opätovné kliknutie na tú istú položku menu neočakávane zmení údaje (všetko sa označí ako prečítané).', None),
     51: (A, N, EM, 'Zvýraznenie ponuky',
          'Zvyšok po oprave 104; po oprave 49 / 105 (service worker) sa tvrdé navigácie takmer nevyskytujú.', None),
     57: (A, N, ES, 'Mazanie ponuky',

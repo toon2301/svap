@@ -28,19 +28,6 @@ NEW_ITEMS_NASTENKA = [
               'obrazovka nezopakuje, zatvoriť rozhodnutím. Ak sa zopakuje, povýšiť na PRED NASADENÍM a zachytiť adresu, čas a prípadnú '
               'chybu z konzoly (bez osobných údajov). Zdroj má stav k 29. 9. 2026, odvtedy sa kód zmenil.',
          dec=None, src=ZDROJ),
-    dict(n=252, bucket=P, imp=S_, eff=EM, pkg='Produkčná odolnosť aplikácie',
-         kratko='nekonečná slučka v mobilnom onboardingu nových používateľov (zmapované v pôvodnej práci, nezačaté)',
-         what='Samostatný nález v inej časti aplikácie, zmapovaný v pôvodnej práci a nezačatý: riziko zamrznutia mobilného onboardingu '
-              'nových používateľov (nekonečná slučka). Majiteľa sa netýka priamo (jeho účet má onboarding preskočený), no ide o prvý dojem '
-              'každého nového používateľa. Podrobnosti mapovania (súbor, riadok, spúšťač) v zozname nie sú. Agent slučku v tomto kole '
-              'nehľadal ani nepotvrdil: vyhľadávanie v správach commitov našlo onboarding len pri refaktoroch `DashboardContent`. Mobilný '
-              'onboarding je v `dashboard/onboarding/MobileOnboardingContext.tsx` (661 riadkov) a `MobileOnboardingOverlay.tsx` (763 '
-              'riadkov), oba nad limitom 500 riadkov.',
-         note='Neoverené. Majiteľ pôvodné mapovanie nemá (6. 11. 2026), preto ho zopakuje agent čítaním `MobileOnboarding*` a '
-              'reprodukciou na novom účte; až potom sa určí závažnosť a oprava. Zaradené PRED NASADENÍM, lebo ide o prvý dojem nových '
-              'používateľov; ak sa slučka nepotvrdí, presunúť alebo zatvoriť. Oba súbory sú nad 500 riadkov, takže zmena si vyžaduje '
-              'nový súbor alebo výnimku od majiteľa.',
-         dec=None, src=ZDROJ),
     dict(n=253, bucket=A, imp=N, eff=EM, pkg='Výkon a plynulosť',
          kratko='pomalé otvorenie a návrat z cudzieho portfólia na desktope (príčina nezmapovaná)',
          what='Na desktope je citeľne pomalšie otvorenie aj návrat z cudzieho portfólia. Príčina nie je zmapovaná, iba zaznamenaná.',
@@ -163,7 +150,15 @@ NEW_ITEMS_NASTENKA = [
               '`get_shared_content` v `accounts/feed_serializers.py`.',
          note='Súkromie: starý text zmazaného alebo skrytého príspevku zostáva čitateľný každému, kto vidí repost. Návrh: pri `unavailable` '
               'vykresliť len neutrálnu správu a rozhodnúť, či sa snapshot (text) z odpovede backendu vôbec má posielať; test na oboch '
-              'stranách. Frontend súbor má 327 riadkov, takže sa smie meniť.',
+              'stranách. Frontend súbor má 327 riadkov, takže sa smie meniť. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): '
+              '`SharedContentPreviewCard.tsx` má teraz 476 riadkov (údaj 327 je zastaraný), stále pod limitom 500, takže sa smie meniť. '
+              'Stav sa nezmenil: pri `unavailable` (r. 180) sa vykreslí neutrálny text (r. 206 až 210, r. 334 až 336), no telo s '
+              'názvom, popisom a cenou ostáva (r. 384: `unavailable || title || meta || priceBadge ? body : null`) a je len stlmené '
+              '(`mutedClass`, r. 366). Backend naďalej posiela snapshot zámerne (`get_shared_content`, `accounts/feed_serializers.py` '
+              'r. 294). MOŽNOSTI (opýtať sa majiteľa pri oprave, R93; mení sa viditeľný obsah, takže aj podľa R49): A) len frontend: pri '
+              '`unavailable` ukázať iba neutrálnu správu, snapshot ostáva v odpovedi API (malá oprava, test so skutočným jazykom); B) aj '
+              'backend: snapshot pre nedostupný zdroj neposielať (zmena súkromia a tvaru odpovede; najprv overiť, kde sa snapshot ešte '
+              'používa; vhodné posúdenie podľa R136); C) nechať stlmené zobrazenie ako zámer. Odporúčanie: A.',
          dec=None, src=ZDROJ),
     dict(n=261, bucket=P, imp=S_, eff=EL, pkg='Vzhľad Nástenky',
          kratko='Nástenka: tri nezačaté skupiny úprav z pôvodného backlogu zdieľania (mobilné doladenia, komentáre, '

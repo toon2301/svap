@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 const mockApiGet = jest.fn();
 const mockToast = jest.fn();
 const mockRouterPush = jest.fn();
+const mockRouterReplace = jest.fn();
 
 jest.mock('@/lib/api', () => ({
   api: {
@@ -33,7 +34,7 @@ jest.mock('@/contexts/LanguageContext', () => {
 let mockSearch = 'review_id=5';
 jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(mockSearch),
-  useRouter: () => ({ push: mockRouterPush }),
+  useRouter: () => ({ push: mockRouterPush, replace: mockRouterReplace }),
 }));
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: (...a: any[]) => mockToast(...a) }));
 jest.mock('../../profile/profileOffersCache', () => ({ invalidateOffersCache: jest.fn() }));
@@ -78,6 +79,7 @@ describe('OfferReviewsView – notifikácia na recenziu so zmazanou ponukou', ()
     mockApiGet.mockReset();
     mockToast.mockReset();
     mockRouterPush.mockReset();
+    mockRouterReplace.mockReset();
     mockSearch = 'review_id=5';
   });
 
@@ -230,7 +232,8 @@ describe('OfferReviewsView – notifikácia na recenziu so zmazanou ponukou', ()
 
       render(<OfferReviewsView offerId={5} />);
 
-      await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith('/dashboard'));
+      await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/dashboard'));
+      expect(mockRouterPush).not.toHaveBeenCalled();
       expect(mockToast).toHaveBeenCalledWith('Tento obsah už nie je dostupný.');
       // Žiadne presmerovanie na profil recenzovaného.
       expect(goToUserProfileIdentifiers(dispatchSpy)).toHaveLength(0);
@@ -252,7 +255,8 @@ describe('OfferReviewsView – notifikácia na recenziu so zmazanou ponukou', ()
 
     render(<OfferReviewsView offerId={5} />);
 
-    await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith('/dashboard'));
+    await waitFor(() => expect(mockRouterReplace).toHaveBeenCalledWith('/dashboard'));
+    expect(mockRouterPush).not.toHaveBeenCalled();
     expect(mockToast).toHaveBeenCalledWith('Tento obsah už nie je dostupný.');
     expect(goToUserProfileIdentifiers(dispatchSpy)).toHaveLength(0);
 
@@ -294,6 +298,7 @@ describe('OfferReviewsView – notifikácia na recenziu so zmazanou ponukou', ()
     await waitFor(() => {
       expect(mockToast).not.toHaveBeenCalled();
       expect(mockRouterPush).not.toHaveBeenCalled();
+      expect(mockRouterReplace).not.toHaveBeenCalled();
       expect(goToUserProfileIdentifiers(dispatchSpy)).toHaveLength(0);
     });
 

@@ -8,13 +8,6 @@ voľné číslo, čísla sa nikdy nepoužívajú znova. Voliteľný kľúč `kra
 from konstanty import A, EL, EM, ES, H, N, P, S_, V  # noqa: F401
 
 NEW_ITEMS = [
-    dict(n=174, bucket=P, imp=N, eff=ES, pkg='Navigácia a Späť',
-         what='`OfferReviewsView.tsx:189`: pri upozornení na recenziu zmazanej ponuky, keď sa profil nedá otvoriť (blokovanie, súkromný '
-              'profil, recenzia neexistuje), sa na Nástenku ide cez `router.push` namiesto `replace`. Pasca na tlačidle Späť: každé Späť '
-              'vráti na recenzie a tie vložia `/dashboard` znova.',
-         note='Vzácny okrajový prípad; nezasekáva sa (modul sa tu odmountuje), je to len pasca na Späť. Súbor má 692 riadkov '
-              '(chránený), takže ide o jednoriadkovú zmenu `push` → `replace` + test; rieši sa spolu s balíkom 13 / 14.',
-         dec=None, src='vetva 137'),
     dict(n=176, bucket=P, imp=S_, eff=EL, pkg='Preklady a hlášky',
          what='Zvyšné slovenské kópie v češtine a poľštine (a jedna v nemčine). V profile a vyhľadávaní je to asi 30 hodnôt v češtine a 14 v '
               'poľštine (karty ponúk „Správa“, „Cena do“, „Skrytá“, vyhľadávanie „PONÚKAM/HĽADÁM“, „Posledné vyhľadávania“, portfólio); v nemčine '
@@ -231,30 +224,6 @@ NEW_ITEMS = [
          note='Zmerané 26. 10. v Chromiu na produkčnom builde. Dotýka sa len starých odkazov s číselným ID (route ich podporuje kvôli '
               'spätnej kompatibilite). Nízka priorita; vyplynulo z nálezu 189.',
          dec=None, src='vetva 141'),
-    dict(n=193, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='kód hotový v K10; ručný test po K10: BMP prijaté v portfóliu a na Nástenke (nevysvetlené)',
-         what='ČIASTOČNE HOTOVÉ: kód je hotový v K10 (PR #239, zlúčené 7. 11. 2026, commit `bc105f53`). Spoločný zoznam povolených formátov '
-              'a pomocník `open_allowed_image` v `swaply/image_signature.py` používa všetkých päť miest (`staged_image_moderation.py`, '
-              '`tasks/offer_images.py`, `image_metadata.py`, `portfolio/image_processing.py`, `messaging/services/image_thumbnails.py`): '
-              'JPEG, PNG, WebP, GIF a HEIC (HEIF len keď je `pillow-heif` zaregistrovaný); MPO z mobilov ide cez JPEG (MPO do `formats=` '
-              'nepatrí: Pillow ho nemá ako samostatný opener a pri nezhodnom vstupe by vyhodil `KeyError`). Validátor `validate_image_file` '
-              'už nepustí BMP a TIFF podľa obsahu súboru; TIFF pomenovaný `.jpg` predtým prešiel nahrávaním správy a uložil sa originál aj '
-              's polohou GPS. Odmietnutie ostalo na každom mieste také, aké už malo (zamietnutý záznam, `ModerationRejectedError` s HTTP '
-              '400, `None`) a platí so SafeSearch aj bez neho. Overenie podľa kolegu: 118 nových testov, 13 mutácií zachytili testy, '
-              'backend 2 161 prešlo; CI prešlo (`checks` aj `backend-postgres`). OSTÁVA: ručný test majiteľa 7. 11. 2026 po K10 vyšiel '
-              'podozrivo. Súbor BMP s názvom `….png.bmp` sa podarilo nahrať do portfólia aj na Nástenku a po obnovení stránky sa fotka '
-              'zobrazovala (či ho aplikácia prekódovala, alebo server prijal nepovolený formát, nie je známe). Podľa kódu to nemalo '
-              'prejsť: klient (`PORTFOLIO_ALLOWED_IMAGE_EXTENSIONS`, `FEED_IMAGE_EXTENSIONS`) aj server (`upload-init` a `upload-complete` '
-              'pre portfólio aj príspevky) odmietajú príponu `.bmp` a v aplikácii nie je žiadne prekódovanie obrázka v prehliadači (žiadny '
-              '`canvas` ani `toBlob`). V ponukách server odmietol nepovolený typ súboru (snímka majiteľa: „Neplatný typ súboru.“; nález 293).',
-         note='Možné vysvetlenia (neoverené): súbor mal pri nahrávaní inú príponu než `.bmp` (obsah BMP s príponou `.png` prešiel pred K10, '
-              'teraz ho odmietne kontrola obsahu), test bežal pred nasadením K10, alebo je na Railway nastavená `ALLOWED_IMAGE_EXTENSIONS` '
-              '(podľa majiteľa nie je; `SAFESEARCH_ENABLED` nie je potvrdené). Prvý krok je zopakovať test s dôkazom: sieťový panel '
-              'prehliadača (názov súboru, odpoveď `upload-init` a `upload-complete`) a skutočná prípona súboru, alebo E2E test z nálezu '
-              '295. Django `ImageField` pri validácii otvára obrázok tiež bez `formats` (len hlavičky); nemení sa. Pôvodné zistenie '
-              '(mapovanie 183a): Pillow 12.3.0 mal 37 známych chýb v dekóderoch formátov, ktoré aplikácia neprijíma; Pillow 13.0.0 ich '
-              'nemá, obmedzenie formátov je lacná poistka proti budúcim.',
-         dec=None, src='vetva 143, čiastočne K10 a manuálny test majiteľa'),
     dict(n=195, bucket=A, imp=N, eff=ES, pkg='Nástroje a testy',
          what='`backend/.coveragerc`: prah `fail_under = 94.8` sa líši od `--cov-fail-under=85` v `pytest.ini` a riadok `accounts/views/*` '
               'v zozname `omit` vynecháva z merania pokrytia všetky views. Päť neexistujúcich súborov v `omit` (`swaply/settings_clean.py`, '
@@ -279,18 +248,6 @@ NEW_ITEMS = [
               'povýšiť spolu s `deploy.yml`. Doplnok z K14 (8. 11. 2026): `actions/setup-python@v4` je v `deploy.yml` stále dvakrát (riadky 57 a '
               '132) a podľa kolegu to `actionlint` hlási aj na `main`.',
          dec=None, src='vetva 143'),
-    dict(n=204, bucket=P, imp=N, eff=ES, pkg='Preklady a hlášky', kratko='nepoužitý kľúč `profile.photoRemovedError` (zvyšok po K6)',
-         what='ČIASTOČNE HOTOVÉ: tri chýbajúce kľúče (`feed.captionPlaceholder`, `feed.commentsClose`, `feed.openProfile`) aj tri falošné '
-              'kľúče zo skriptu sú hotové v K6 (nález 120, PR #234, zlúčené 6. 11. 2026, commit `6fe2c8ea`): '
-              '`npm run check:used-translation-keys` teraz končí s 0 chýbajúcimi kľúčmi. Časť CI je hotová v K12 (PR #242, zlúčené 8. 11. 2026, '
-              'commit `3eff7772`): v jobe `checks` v `deploy.yml` beží po `npm ci` krok `check:used-translation-keys` (v CI je zelený). '
-              'OSTÁVA: `profile.photoRemovedError` je preložený '
-              'vo všetkých jazykoch, no kód ho nepoužíva a ukazuje doslovný text „Nepodarilo sa odstrániť fotku. Skúste znova.“ v '
-              '`ProfileModule.tsx:468` (563 riadkov, nad limitom). Ten istý text je aj v `ProfileEditForm.tsx:250` (432 riadkov), no ten '
-              'komponent je nepoužitý (nález 239), takže sa neopravuje: zmizne so zmazaním komponentu.',
-         note='`ProfileModule.tsx` vyžaduje delenie súboru alebo výnimku od majiteľa (oprava: `t("profile.photoRemovedError", …)`). '
-              'Druhý skript `check:missing-translations` (úplnosť ostatných jazykov) v CI zatiaľ nie je: nález 297.',
-         dec=None, src='vetva 144, čiastočne K6'),
     dict(n=205, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra', kratko='päť lenivých registrácií HEIC je po nálezu 200 nadbytočných',
          what='`register_heif_opener()` sa volá lenivo v piatich moduloch spracovania obrázkov: `swaply/image_metadata.py`, '
               '`swaply/staged_image_moderation.py`, `swaply/tasks/offer_images.py`, `portfolio/image_processing.py` a '

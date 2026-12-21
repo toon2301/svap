@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { api, endpoints } from '@/lib/api';
 import { getApiErrorMessage, getFieldErrorMessage } from '@/lib/apiError';
+import { getProfileDisplayName } from '@/lib/profileDisplayName';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { User } from '@/types';
@@ -185,10 +186,10 @@ export default function OfferReviewsView({
       if (handledDeletedOfferRef.current === deletedOfferId) return;
       handledDeletedOfferRef.current = deletedOfferId;
 
-      // Neutrálny fallback: hláška „obsah nedostupný" + návrat na nástenku.
+      // Neutrálny fallback: hláška „obsah nedostupný" + nástenka cez replace (Späť nevráti sem).
       const goToDashboardUnavailable = () => {
         toast(t('reviews.contentUnavailable', 'Tento obsah už nie je dostupný.'));
-        router.push(DASHBOARD_HOME_PATH);
+        router.replace(DASHBOARD_HOME_PATH);
       };
 
       try {
@@ -380,15 +381,10 @@ export default function OfferReviewsView({
     return offer.user_display_name || formatDashboardName(offer as NameLike);
   }, [offer, isBusinessOwner]);
 
-  const reviewerName = useMemo(() => {
-    if (user) {
-      if (accountType === 'business' && user.company_name) {
-        return user.company_name;
-      }
-      return formatDashboardName(user) || user.email || '';
-    }
-    return '';
-  }, [user, accountType]);
+  const reviewerName = useMemo(
+    () => (user ? getProfileDisplayName(user, accountType) : ''),
+    [user, accountType],
+  );
 
   const reviewerAvatarUrl = user?.avatar_url || null;
 
