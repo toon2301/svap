@@ -95,6 +95,13 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('21. 12. 2026',
+      'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`), pokračovanie 5: majiteľ odpovedal na otázku k architektonickej '
+      'pripomienke 2. kola kontroly PR 377 (rozhodnutie R141): ponechať súčasné správanie sprievodcu po jednej prechodnej '
+      'chybe servera bez straty siete (možnosť A). Samočinný nový pokus pri návrate na kartu prehliadača (možnosť B) sa '
+      'nepridáva a kód hooku `useMobileOnboardingReconcile.ts` ostáva bez zmeny. Rozhodnutie je zapísané cez `zapis.py '
+      'rozhodnutie`, záznam 252 a karta K93_zapis_K92.md (časť 14) ho uvádzajú. Dopad na E2E: žiadny. Ďalšia kontrola: '
+      'netreba (zmena je len zápis rozhodnutia v zozname, kód ani správanie aplikácie sa nemenia).'),
+    ('21. 12. 2026',
       'Vetva K93 (agent, 21. 12. 2026; z `main` `07fa1b7c`), pokračovanie 4: kontrola PR 377 (druhé kolo na `de1bd725`, '
       'kontroly spustil majiteľ o 18:22 UTC). Codex nenašiel nič (18:23 UTC), CodeRabbit (18:30 UTC) dal 5 pripomienok: 4 '
       'Minor a 1 architektonickú (trivial); každú som overil proti kódu, všetky sú platné a nebijú sa s logikou Svaply. Kód '

@@ -191,7 +191,8 @@ DONE_SINCE_ZAZNAMY = [
               'bez straty siete (prehliadač ostáva online, udalosť `online` nepríde) sa ten istý prechod nezopakuje a sprievodca '
               'ostane na profile skrytý, kým používateľ z profilu neodíde a nevráti sa (alebo sa nezmení stav či režim úprav). Je to '
               'zámerný kompromis, ktorý návrh opísal ako riziko variantu A (karta K93, časť 6.1) a ktorý majiteľ schválil v R139; '
-              'samočinné opakovanie (napríklad pri návrate na kartu prehliadača) by bola zmena správania a o tej rozhoduje majiteľ.'),
+              'samočinné opakovanie (napríklad pri návrate na kartu prehliadača) by bola zmena správania, preto o ňom rozhodol '
+              'majiteľ samostatne: 21. 12. 2026 v R141 (možnosť A) ponechať súčasné správanie, samočinný nový pokus sa nepridáva.'),
     dict(n=174, vetva='K93', pr=None, zlucene=False, rucny_test='caka',
          text='HOTOVÉ: v `OfferReviewsView.tsx` pri nedostupnom obsahu recenzií (404, 403 alebo odpoveď bez `reviewed_user_id`) '
               '`goToDashboardUnavailable` volá `router.replace` namiesto `push`, takže tlačidlo Späť nevráti na adresu recenzií a '
