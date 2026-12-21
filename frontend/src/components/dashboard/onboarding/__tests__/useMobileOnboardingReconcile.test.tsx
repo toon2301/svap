@@ -34,6 +34,25 @@ function ulozenieSoZotavenim() {
 }
 
 /**
+ * Prvé uloženie ostane čakať, kým ho test nezamietne (zlyhá až po navigácii používateľa); každé ďalšie
+ * uloženie uspeje (`dalsieZlyha: false`) alebo zlyhá hneď (`dalsieZlyha: true`).
+ */
+function odlozeneZlyhanie(dalsieZlyha = false) {
+  let zamietni: (chyba: Error) => void = () => {};
+  const persist = jest
+    .fn<ReturnType<Persist>, Parameters<Persist>>((next) =>
+      dalsieZlyha ? Promise.reject(new Error('Sieť nie je dostupná')) : Promise.resolve({ ...next }),
+    )
+    .mockImplementationOnce(
+      () =>
+        new Promise<MobileOnboardingState>((_, reject) => {
+          zamietni = reject;
+        }),
+    );
+  return { persist, zamietniPrve: () => zamietni(new Error('Sieť nie je dostupná')) };
+}
+
+/**
  * Kopíruje, ako `MobileOnboardingContext` ukladá zosúladený stav: stav sa zmení hneď, po zlyhaní sa vráti
  * pôvodný objekt a po úspechu ho nahradí odpoveď servera. Tlačidlo nahradí stav novým objektom s rovnakým
  * krokom (ako odpoveď servera).
@@ -258,4 +277,67 @@ describe('useMobileOnboardingReconcile (nález 252)', () => {
     expect(odober).toHaveBeenCalledWith('online', pridany?.[1]);
   });
 
+  describe('odchod z profilu počas prebiehajúceho uloženia (kontrola PR 377)', () => {
+    it('po návrate na profil a zlyhaní pôvodného uloženia sa krok zosúladí znova', async () => {
+      const { persist, zamietniPrve } = odlozeneZlyhanie();
+      const { rerender } = render(<Harness persist={persist} activeModule="profile" />);
+      await dobehni();
+      expect(persist).toHaveBeenCalledTimes(1);
+      expect(krok()).toBe('profile_edit');
+
+      rerender(<Harness persist={persist} activeModule="home" />);
+      await dobehni();
+      rerender(<Harness persist={persist} activeModule="profile" />);
+      await dobehni();
+      expect(persist).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        zamietniPrve();
+      });
+      await dobehni();
+
+      expect(persist).toHaveBeenCalledTimes(2);
+      expect(persist).toHaveBeenLastCalledWith(expect.objectContaining({ step: 'profile_edit' }));
+      expect(krok()).toBe('profile_edit');
+    });
+
+    it('ak zlyhá aj nový pokus, ďalší sa nespustí (jeden dodatočný pokus, nie slučka)', async () => {
+      const { persist, zamietniPrve } = odlozeneZlyhanie(true);
+      const { rerender } = render(<Harness persist={persist} activeModule="profile" />);
+      await dobehni();
+
+      rerender(<Harness persist={persist} activeModule="home" />);
+      await dobehni();
+      rerender(<Harness persist={persist} activeModule="profile" />);
+      await dobehni();
+
+      await act(async () => {
+        zamietniPrve();
+      });
+      await dobehni();
+      for (let i = 0; i < 5; i += 1) {
+        rerender(<Harness persist={persist} activeModule="profile" />);
+      }
+      await dobehni();
+
+      expect(persist).toHaveBeenCalledTimes(2);
+      expect(krok()).toBe('home');
+    });
+
+    it('ak sa používateľ na profil nevráti, po zlyhaní uloženia sa nič nové neukladá', async () => {
+      const { persist, zamietniPrve } = odlozeneZlyhanie();
+      const { rerender } = render(<Harness persist={persist} activeModule="profile" />);
+      await dobehni();
+
+      rerender(<Harness persist={persist} activeModule="home" />);
+      await dobehni();
+      await act(async () => {
+        zamietniPrve();
+      });
+      await dobehni();
+
+      expect(persist).toHaveBeenCalledTimes(1);
+      expect(krok()).toBe('home');
+    });
+  });
 });

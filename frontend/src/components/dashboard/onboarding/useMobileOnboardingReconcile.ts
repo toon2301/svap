@@ -29,9 +29,12 @@ type UseMobileOnboardingReconcileOptions = {
  * úprav) prinesie nový objekt alebo nové vstupy, a teda aj nový pokus. Modul v pokuse nie je: zosúladenie
  * sa týka len profilu, takže je pri každom pokuse rovnaký; odchod z profilu pamäť zahodí (nižšie).
  *
- * Pamäť sa zahodí, keď už nie je čo zosúlaďovať a stav nie je výsledok prebiehajúceho pokusu (odchod zo
- * scény, pozastavenie, úspech), takže ďalší vstup na scénu je nový pokus. Po návrate siete (`online`) sa
- * zlyhaný pokus skúsi znova, aby tutoriál po výpadku neostal skrytý. Žiadne časovače.
+ * Pamäť sa zahodí, keď už nie je čo zosúlaďovať a stav nie je výsledok prebiehajúceho pokusu (pozastavenie,
+ * úspech), a vždy pri odchode z profilu, aj počas prebiehajúceho uloženia: mimo profilu sa nič nezosúlaďuje,
+ * takže tam opakovanie nehrozí. Ak uloženie zlyhá, kým je používateľ inde alebo kým sa na profil vracia,
+ * ďalší vstup na profil je nový pokus (najviac jeden za každý odchod a návrat, potom opäť platí ochrana).
+ * Po návrate siete (`online`) sa zlyhaný pokus skúsi znova, aby tutoriál po výpadku neostal skrytý.
+ * Žiadne časovače.
  */
 export function useMobileOnboardingReconcile({
   isEnabled,
@@ -61,8 +64,10 @@ export function useMobileOnboardingReconcile({
 
     const reconciled = reconcileOnboardingState(stored, activeModule, isProfileEditMode);
     if (reconciled.step === stored.step) {
-      // Stav, ktorý je práve výsledkom pokusu (uloženie ešte beží), pamäť zachová: po zlyhaní sa vráti pôvodný.
-      if (last && last.to !== stored) lastAttemptRef.current = null;
+      // Na profile stav, ktorý je práve výsledkom pokusu (uloženie ešte beží), pamäť zachová: po zlyhaní sa
+      // vráti pôvodný. Mimo profilu ju zahodí vždy: zlyhanie uloženia počas odchodu a návratu nesmie
+      // ponechať tutoriál skrytý (návrat na profil spraví nový pokus).
+      if (last && (activeModule !== 'profile' || last.to !== stored)) lastAttemptRef.current = null;
       return;
     }
 

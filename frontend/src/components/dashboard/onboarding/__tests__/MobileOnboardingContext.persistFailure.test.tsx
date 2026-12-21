@@ -153,6 +153,37 @@ describe('MobileOnboardingProvider: zlyhanie uloženia zosúladeného kroku (ná
     expect(krok()).toBe('profile_edit');
   });
 
+  it('po odchode z profilu a návrate počas prebiehajúceho uloženia sa po jeho zlyhaní krok zosúladí znova', async () => {
+    let zamietni: (chyba: Error) => void = () => {};
+    mockUpdateState
+      .mockImplementationOnce(
+        () =>
+          new Promise<MobileOnboardingState>((_, reject) => {
+            zamietni = reject;
+          }),
+      )
+      .mockImplementation((next) => Promise.resolve({ ...next }));
+    const { prekresli } = renderProvider('profile');
+    await dobehni();
+    expect(mockUpdateState).toHaveBeenCalledTimes(1);
+    expect(krok()).toBe('profile_edit');
+
+    prekresli('home');
+    await dobehni();
+    prekresli('profile');
+    await dobehni();
+    expect(mockUpdateState).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      zamietni(new Error('Sieť nie je dostupná'));
+    });
+    await dobehni();
+
+    expect(mockUpdateState).toHaveBeenCalledTimes(2);
+    expect(krok()).toBe('profile_edit');
+    expect(mockLogError).toHaveBeenCalledTimes(1);
+  });
+
   it('mimo profilu nič neukladá', async () => {
     mockUpdateState.mockImplementation((next) => Promise.resolve({ ...next }));
     renderProvider('home');
