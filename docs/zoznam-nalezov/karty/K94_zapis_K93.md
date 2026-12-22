@@ -352,7 +352,7 @@ Rovnaký koreň ako 455 (deaktivácia+reaktivácia toho istého pk v jednej tran
 
 ### 14.6 Testy a kontrola
 
-`test_user_queryset_update.py` 14/14 passed – **len 1 nový test** v tomto kole (`test_update_with_alias_on_self_resolves_in_kwargs`, časť 14.3); nitpick z časti 14.4 len doplnil asercie do existujúceho testu, nejde o nový test (CodeRabbit upozornil na nepresný počet v tomto riadku, opravené). `ruff`/`black` čisté. Celá regresia `accounts/`+`swaply/`: **2865 passed, 20 skipped, 0 zlyhaní** (rovnaký počet ako v časti 13 – žiadny nový test v tomto behu, len oprava kódu). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ po všetkých úpravách (455 doplnok, 456 nový, 454 znenie).
+`test_user_queryset_update.py` 14/14 passed – **len 1 nový test** v tomto kole (`test_update_with_alias_on_self_resolves_in_kwargs`, časť 14.3); nitpick z časti 14.4 len doplnil asercie do existujúceho testu, nejde o nový test (CodeRabbit upozornil na nepresný počet v tomto riadku, opravené). `ruff`/`black` čisté. Celá regresia **`accounts/`+`swaply/` (bez `tests/test_migrations_up_to_date.py`)**: **2865 passed, 20 skipped, 0 zlyhaní**. `build.py --check` → „ZOZNAM.md zodpovedá dátam“ po všetkých úpravách (455 doplnok, 456 nový, 454 znenie). (Pôvodné znenie tu nesprávne porovnávalo tento rozsah s iným rozsahom z časti 13 – `accounts/`+`swaply/`+migrácie – ako keby šlo o rovnaké číslo; oprava a presné zosúladenie oboch rozsahov je v časti 16.3.)
 
 ### 14.7 Stav
 
@@ -380,8 +380,38 @@ CodeRabbit upozornil, že časť 14.6 tvrdila "15/15 passed, 2 nové testy", hoc
 
 ### 15.4 Testy a kontrola
 
-`test_user_queryset_update.py` 16/16 passed (2 nové testy z tohto kola: 15.1 a 15.2). `ruff`/`black` čisté (black doplnil zátvorky okolo ternárneho výrazu, kozmeticky). Celá regresia `accounts/`+`swaply/`: **2867 passed, 20 skipped, 0 zlyhaní** (o 2 viac ako v časti 14.6 – presne oba nové testy). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ (žiadny nový nález so zoznamovým číslom – obe sú vlastná regresia tohto PR, opravená pred zlúčením, rovnako ako 14.3).
+`test_user_queryset_update.py` 16/16 passed (2 nové testy z tohto kola: 15.1 a 15.2). `ruff`/`black` čisté (black doplnil zátvorky okolo ternárneho výrazu, kozmeticky). Celá regresia **`accounts/`+`swaply/` (bez `tests/test_migrations_up_to_date.py`)**: **2867 passed, 20 skipped, 0 zlyhaní** (o 2 viac ako v časti 14.6 v tom istom rozsahu – presne oba nové testy). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ (žiadny nový nález so zoznamovým číslom – obe sú vlastná regresia tohto PR, opravená pred zlúčením, rovnako ako 14.3).
 
 ### 15.5 Stav
+
+Pushnuté na `K94` (commit `b326057e`), CI zelené, `mergeable_state: clean`. Nasledovala 5. kontrola CodeRabbitu nad týmto stavom – pozri časť 16.
+
+## 16. CodeRabbitova 5. kontrola nad `b326057e` (22. 12. 2026)
+
+Majiteľ zopakoval `@coderabbitai review` (prvý pokus narazil na rate limit, druhý prebehol) aj `@codex review` nad stavom z časti 15. Codex: bez nálezov. CodeRabbit: 1 nový Minor architektonický nález (mimo zmien tohto PR), 1 nový Minor inline nález (ďalší hraničný prípad na rovnakom riadku 75 ako 15.1/15.2) a 1 presná pripomienka k vlastnému zápisu výsledkov testov v časti 14.6.
+
+### 16.1 Architektonický nález – druhá (po-commitová) invalidácia cache sa môže stratiť pri páde procesu
+
+CodeRabbit: v `anonymize_user` (`account_deletion.py`) spustí jediné `.save()` na `User` (`_scrub_user_pii`) `post_save` signál (`invalidate_auth_cache_after_user_save`, `accounts/signals.py`) PRED commitom; K94 pridáva DRUHÚ invalidáciu AŽ PO commite (`schedule_deactivation_side_effects` → `on_commit`). Ak HTTP proces skončí presne medzi commitom a spustením tohto callbacku, druhá invalidácia sa stratí (Django `on_commit` callbacky sú len pamäťový stav procesu, reštart ich nezopakuje) a zostáva len prvá, ktorá sama osebe TOCTOU rieši (rovnaká medzera, aká je už zdokumentovaná pri náleze 454).
+
+**Vyhodnotenie:** nejde o nový, nezávislý mechanizmus – len presnejší popis toho, prečo mitigácia z K94 nález 454 úplne neuzatvára (454 ho už opisuje ako „Difficult“ vyvolať). Doplnené priamo do `note` poľa nálezu 454 v `zaznamy_nove_02.py` (bez zmeny kódu, bez novej otázky majiteľovi – R93 Samostatnosť: rovnaká už rozhodnutá kategória, iná ilustrácia na inom kóde).
+
+### 16.2 Ďalší hraničný prípad na riadku 75 – F() odkazujúci na vynechaný alias
+
+CodeRabbit: `values("pk").annotate(is_active=Value(True)).update(is_active=F("is_active"))` nad neaktívnym účtom vráti `rows=1`, ale účet zostane neaktívny – oprava z časti 15.1 (vynechanie anotácií kolidujúcich s reálnym poľom z prenosu) spôsobí, že `F("is_active")` v `kwargs` sa po vynechaní vyrieši proti REÁLNEMU poľu (nezmenená hodnota) namiesto proti pôvodnej anotácii `Value(True)` – zápis "uspeje" (žiadna výnimka), ale ticho bez zamýšľanej zmeny.
+
+**Vyhodnotenie:** potvrdené mechanicky (rovnaká logika ako 15.1, len s F() navyše) – nejde o chybu v tom, čo bolo doteraz opravené (15.1/15.2 zostávajú správne pre všetky doteraz testované vstupy), len o ĎALŠÍ, ešte užší hraničný prípad nad tým istým riadkom (3. kolo za sebou). Systematická oprava (preniesť aj kolidujúci alias pod náhradným menom + prepísať zodpovedajúce `F()` v `kwargs`, alebo obísť Djangovu kontrolu priamo cez `query.add_annotation()`) by vyžadovala buď prepis výrazového stromu `kwargs`, alebo spoliehanie sa na interné (nie verejné) Django API – neprimeraný náklad/riziko pre vstup, ktorý dnes v kóde nikto nevolá (rovnaký dôvod, aký CodeRabbit sám uvádza pri 15.1: „0 produkčných volajúcich“). Zdokumentované priamo v kóde ako známa zvyšková medzera (komentár v `user.py` pred `if self.query.annotations:`) – agentovo rozhodnutie (R93 Samostatnosť: bežné technické rozhodnutie, nemení schválené správanie, keďže vstup dnes neexistuje), bez ďalšej opravy a bez zápisu ako nálezu (je to vlastná, nemergnutá regresia tohto PR, nie nález v existujúcom kóde).
+
+### 16.3 Vlastná chyba vo vlastnom zápise – nesprávne porovnanie dvoch rôznych rozsahov testov
+
+CodeRabbit presne upozornil, že časť 14.6 (môj predošlý zápis) porovnávala **dva rôzne rozsahy** pytest behu, akoby išlo o rovnaké číslo: časť 13 uvádzala 2866 passed pre `accounts/`+`swaply/`+`tests/test_migrations_up_to_date.py` (3 cesty), kým môj riadok uvádzal 2865 passed len pre `accounts/`+`swaply/` (2 cesty, bez migrácií) a tvrdil „rovnaký počet ako v časti 13“ – čo nesedí ani číselne (2865 ≠ 2866), ani rozsahovo.
+
+**Overenie:** `tests/test_migrations_up_to_date.py` má presne 2 testy (`test_project_apps_are_detected`, `test_models_and_migrations_are_in_sync`). Spustenie presne rovnakého (3-cestného) rozsahu ako v časti 13, nad aktuálnym stavom (po 16 testoch v `test_user_queryset_update.py`): `accounts/`+`swaply/`+`tests/test_migrations_up_to_date.py` → **2869 passed, 20 skipped, 0 zlyhaní** = 2867 (časť 15.4, `accounts/`+`swaply/` samotné) + 2 (migrácie) – presne sedí, žiadna nezrovnalosť v samotných číslach, len v tom, ako boli doteraz oproti sebe porovnávané (časti 14.6 a 15.4 vyššie opravené, aby vždy uvádzali presný rozsah a neporovnávali ho s iným rozsahom ako rovnaké číslo).
+
+### 16.4 Testy a kontrola
+
+Bez zmeny v `test_user_queryset_update.py` v tomto kole (16/16 passed, nezmenené od časti 15.4) – 16.1 a 16.2 sú len zápis/komentár, bez nového testu (16.2 je zdokumentovaná medzera, nie oprava, preto bez regresného testu). `ruff`/`black` čisté. Celá regresia `accounts/`+`swaply/`+`tests/test_migrations_up_to_date.py`: **2869 passed, 20 skipped, 0 zlyhaní** (pozri 16.3). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ po doplnení 454.
+
+### 16.5 Stav
 
 Pushnuté na `K94`. Čaká sa na CI a prípadnú ďalšiu kontrolu CodeRabbitu/Codexu.
