@@ -88,6 +88,18 @@ class UserQuerySet(models.QuerySet):
             # na Django 5.2). Taký názov sa preto len vynechá – rovnako, ako
             # keby `self` túto anotáciu nemal (čítanie `affected` nižšie sa
             # vždy viaže na reálne pole, nie je čím ho zatieniť).
+            #
+            # ZNÁMA ZVYŠKOVÁ MEDZERA (CodeRabbit, PR #378, 5. kolo, bez opravy –
+            # R93 Samostatnosť, 0 produkčných volajúcich): ak by kwargs cielene
+            # odkazoval na TAKTO vynechaný alias cez F() rovnakého mena (napr.
+            # values("pk").annotate(is_active=Value(True)).update(is_active=
+            # F("is_active"))), F() by sa po vynechaní vyriešil proti reálnemu
+            # poľu namiesto proti anotácii – zápis by "uspel" (rows>0), ale bez
+            # zamýšľanej zmeny hodnoty. Systematická oprava (preniesť aj takýto
+            # alias pod iným menom a prepísať F() v kwargs, alebo priamo cez
+            # query.add_annotation() obísť Djangovu kontrolu) by si vyžiadala
+            # prístup k internému API alebo prepis výrazového stromu kwargs –
+            # neprimerané pre vstup, ktorý dnes nikto v kóde nevolá.
             if self.query.annotations:
                 model_field_names = set(
                     chain.from_iterable(
