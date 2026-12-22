@@ -88,4 +88,33 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 21. 12. 2026: A, ponechať súčasné správanie sprievodcu po prechodnej chybe servera. Samočinný nový pokus pri '
                 'návrate na kartu prehliadača sa nepridáva.',
          datum='21. 12. 2026'),
+    dict(id='R142', tema='Schválený rozsah dávky K95',
+         otazka='Agent predložil návrh rozsahu K95 (karta K95_zapis_K94.md, časti 5 a 6): nález 457 (obnova hesla nezneplatní '
+                'existujúce prihlásenia; varianty: A) po úspešnej zmene hesla zneplatniť refresh tokeny existujúcim pomocníkom '
+                'blacklist_user_tokens, B) to isté a navyše odpojiť WebSockety (viazané na odložené nálezy 454 až 456), C) ponechať a '
+                'zdokumentovať), položka OW-17 (otvorený panel vyhľadávania pohltí prvý klik na otočenie karty; zatvorenie panela na '
+                'click s klasifikáciou pri mousedown), nález 14 (mobilné Späť v konverzácii pridá nový záznam /dashboard/messages; Späť '
+                'skutočným krokom späť), nálezy 304 a 266 (súkromie fotiek správ a S3; oprava README podľa prefixov a samostatná '
+                'kontrola AWS), položka OW-07 (skutočné vypršanie prihlásenia; overenie v Chromiu bez zmeny kódu) a položka APP-03 '
+                '(slovenské literály vo vyhľadávaní; záznam je zastaraný, opravené v K66). Otázky: schváliť rozsah K95 vrátane nálezu '
+                '14, variant pri 457, opravu OW-17, opravu dokumentácie 304 a 266, overenie OW-07, zatvorenie APP-03 a plán testov.',
+         odporucanie='Agent odporučil: 457 variant A (volanie existujúceho pomocníka po úspešnej zmene hesla, best-effort, bez zásahu do '
+                    'WebSocketov a modelu tokenov), OW-17 oprava zatvorenia na click, 14 Späť skutočným krokom späť so zachovaním pôvodu z '
+                    'profilu, 304 oprava README podľa prefixov, 266 kontrola bucketu majiteľom v AWS samostatne, OW-07 overenie v Chromiu, '
+                    'APP-03 zatvoriť ako opravené v K66. R136 sa v návrhu pri 457 nepoužívalo (malé volanie hotového pomocníka).',
+         kedy='Od implementácie dávky K95.',
+         odpoved='Majiteľ 22. 12. 2026: schvaľuje celý navrhovaný rozsah K95 vrátane nálezu 14 a navrhovaný plán automatických a '
+                'manuálnych testov. (1) Nález 457: variant A; pred implementáciou sa urobí cielená nezávislá kontrola podľa R136 (ide o '
+                'autentifikáciu a bezpečnosť), ktorá preverí transakčné správanie, výpadok blacklistovania, súbežné obnovovanie tokenov '
+                'a zachovanie funkčnosti nového prihlásenia; overí sa aj deklarovaný maximálny čas platnosti starých prístupových '
+                'tokenov. (2) OW-17: navrhovaná oprava je schválená. (3) Nález 14: schválený; pred implementáciou sa zmapujú aj dve '
+                'ďalšie volania navigateMessagesUrl() (ConversationDetail.tsx a useConversationActionsController.ts), aby bol známy '
+                'celý rozsah príčiny; ak majú rovnakú chybu, agent predloží návrh ich zahrnutia a rozsah sa automaticky nerozširuje. '
+                '(4) Nálezy 304 a 266: oprava dokumentácie je schválená; skutočné nastavenie AWS sa preverí samostatne. (5) OW-07: '
+                'samostatné overenie v Chromiu je schválené. (6) APP-03: zatvorenie ako opravené v K66 je schválené. Ak mapovanie a '
+                'nezávislá kontrola neodhalia zásadný problém alebo potrebu rozšírenia rozsahu, agent pokračuje implementáciou bez '
+                'ďalšieho schvaľovania; platia R122, R126, R136, limit 500 riadkov, samostatné commity a ostatné pravidlá projektu; '
+                'existujúce testy sa nezmäkčujú; pri nepredvídanom riziku sa agent zastaví a informuje majiteľa; zmeny sa nahrajú do '
+                'vetvy K95 a PR otvára majiteľ.',
+         datum='22. 12. 2026'),
 ]

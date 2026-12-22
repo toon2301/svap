@@ -101,7 +101,7 @@ Zistené pri hľadaní, čo robí odhlásenie a čo obnova hesla (kontext OW-07)
 | E2E položky (189, 209, 223, 225, 295, TEST-03/04/09/12 až 16/18) | oblasť Codexu |
 | 358, 379, 176 | čakajú na majiteľa (fronta): kontrola v produkcii, dotaz na schválené fotky, kontrola prekladov rodeným hovorcom |
 
-## 6. Návrh rozsahu K95 (čaká na schválenie majiteľa)
+## 6. Návrh rozsahu K95 (schválené majiteľom 22. 12. 2026, R142)
 
 Implementácia sa nezačala. Navrhovaná jedna vetva `K95`, samostatné commity:
 
@@ -122,3 +122,19 @@ Implementácia sa nezačala. Navrhovaná jedna vetva `K95`, samostatné commity:
 - **R136:** nepoužije sa. Žiadna položka nie je zložitosť L ani rizikový zásah do dát; 457 je malé volanie hotového pomocníka s jasnou sémantikou. Ak by implementácia ukázala potrebu zásahu do WebSocketov alebo do modelu tokenov nad rámec A, zastavím sa a prehodnotím.
 - **Ručné testy po nasadení (krok 42):** OW-17 na počítači; 14 na iPhone Safari (zoznam → konverzácia → šípka → Späť; konverzácia z profilu (160) ostane funkčná). 457: ručný test voliteľný (potrebuje e-mail a dve zariadenia), podľa R130 stačí automatický. 304 a 266: kontrola bucketu majiteľom v AWS.
 - **Čo nebude overené:** iPhone a WebKit, živý S3 bucket, reálne vypršanie na zariadení majiteľa, a že obnova hesla naživo odhlási ďalšie zariadenie.
+
+## 7. Schválenie majiteľa (22. 12. 2026, R142) a začiatok implementácie
+
+Majiteľ schválil celý navrhovaný rozsah K95 vrátane nálezu 14 a plán automatických aj ručných testov. Znenie je v zázname R142 v zozname. Zhrnutie rozhodnutí:
+
+- **457:** variant A (zneplatniť refresh tokeny po úspešnej obnove hesla existujúcim pomocníkom). **Pred implementáciou sa urobí nezávislá kontrola podľa R136**, hoci ju návrh v časti 6 neuvádzal (išlo o malé volanie hotového pomocníka). Kontrola má preveriť transakčné správanie, výpadok blacklistovania, súbežné obnovovanie tokenov, zachovanie funkčnosti nového prihlásenia a deklarovaný maximálny čas platnosti starých prístupových tokenov.
+- **OW-17:** navrhovaná oprava je schválená.
+- **14:** schválený. Pred implementáciou sa zmapujú aj dve ďalšie volania `navigateMessagesUrl()` (`ConversationDetail.tsx`, `useConversationActionsController.ts`). Ak majú rovnakú chybu, agent len predloží návrh ich zahrnutia a rozsah sa automaticky nerozširuje.
+- **304 a 266:** oprava dokumentácie je schválená; skutočné nastavenie AWS sa preverí samostatne.
+- **OW-07:** samostatné overenie v Chromiu je schválené.
+- **APP-03:** zatvorenie ako opravené v K66 je schválené.
+- Ak mapovanie a nezávislá kontrola neodhalia zásadný problém alebo potrebu rozšírenia rozsahu, agent pokračuje bez ďalšieho schvaľovania. Pri nepredvídanom riziku sa zastaví. PR otvára majiteľ.
+
+**R136 a skúška pravidla.** R136 sa už raz použilo (K94, nález 349, karta `K94_zapis_K93.md`, časť 8.3). Kontrola pri 457 je teda druhé použitie. Údaje pre majiteľove vyhodnotenie skúšky (čo kontrolór našiel, koľko pripomienok bolo platných, približné trvanie) sa zapíšu do tejto karty po skončení kontroly.
+
+**Prostredie na backendové testy.** V kontajneri nebol nainštalovaný Django. Virtuálne prostredie s Pythonom 3.11 a závislosťami z `requirements.txt`, `requirements-test.txt` a `requirements-dev.txt` je v pracovnom adresári mimo repozitára (nič sa nekomituje). Existujúce testy obnovy hesla a relácie (24) v ňom prešli.
