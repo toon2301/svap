@@ -246,24 +246,50 @@ def materialize_auth_user(user):
 
 def blacklist_user_tokens(user_id: int | None) -> None:
     """
-    Best-effort blacklist všetkých outstanding refresh tokenov používateľa.
+    Best-effort zneplatnenie všetkých živých refresh tokenov používateľa.
 
     DB zápis – volať priamo (nie cez transaction.on_commit), aby pri rollbacku
     okolitej transakcie zanikol spolu so zvyškom zmeny. Zdieľané medzi
-    account_deletion.py (anonymize_user) a UserQuerySet.update() (nález 349).
+    account_deletion.py (anonymize_user), UserQuerySet.update() (nález 349)
+    a obnovou hesla cez e-mail (nález 457).
+
+    Zneplatní len tokeny, ktoré ešte nevypršali a nie sú v blackliste: vypršaný
+    token odmietne už samotná kontrola platnosti, takže zápis by nič nezmenil,
+    a tabuľka outstanding tokenov sa nečistí (rastie s každým obnovením). Zápis
+    je jedna dávka (`ignore_conflicts`, takže je idempotentný aj voči súbežnému
+    zápisu), cena teda nezávisí od počtu starých záznamov.
+
+    Beží vo vlastnom `atomic()`: vo väčšej transakcii (anonymize_user,
+    UserQuerySet.update()) z neho vznikne savepoint a zlyhanie zápisu sa vráti
+    späť len tu. `bulk_create` sám savepoint nerobí – bez neho by prehltnutá
+    výnimka označila celú okolitú transakciu na vrátenie a zmena účtu by sa
+    pri jej konci potichu stratila. Prístupové (access) tokeny sa nezneplatňujú,
+    platia do vypršania (najviac 15 minút).
     """
 
     if not user_id:
         return
 
     try:
+        from django.db import transaction
+        from django.utils import timezone
         from rest_framework_simplejwt.token_blacklist.models import (
             BlacklistedToken,
             OutstandingToken,
         )
 
-        for token in OutstandingToken.objects.filter(user_id=user_id):
-            BlacklistedToken.objects.get_or_create(token=token)
+        with transaction.atomic():
+            live_token_ids = list(
+                OutstandingToken.objects.filter(
+                    user_id=user_id,
+                    expires_at__gt=timezone.now(),
+                    blacklistedtoken__isnull=True,
+                ).values_list("pk", flat=True)
+            )
+            BlacklistedToken.objects.bulk_create(
+                [BlacklistedToken(token_id=pk) for pk in live_token_ids],
+                ignore_conflicts=True,
+            )
     except Exception as exc:
         logger.warning("Token blacklist failed for user_id=%s: %s", user_id, exc)
 
