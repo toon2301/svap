@@ -138,3 +138,116 @@ Majiteľ schválil celý navrhovaný rozsah K95 vrátane nálezu 14 a plán auto
 **R136 a skúška pravidla.** R136 sa už raz použilo (K94, nález 349, karta `K94_zapis_K93.md`, časť 8.3). Kontrola pri 457 je teda druhé použitie. Údaje pre majiteľove vyhodnotenie skúšky (čo kontrolór našiel, koľko pripomienok bolo platných, približné trvanie) sa zapíšu do tejto karty po skončení kontroly.
 
 **Prostredie na backendové testy.** V kontajneri nebol nainštalovaný Django. Virtuálne prostredie s Pythonom 3.11 a závislosťami z `requirements.txt`, `requirements-test.txt` a `requirements-dev.txt` je v pracovnom adresári mimo repozitára (nič sa nekomituje). Existujúce testy obnovy hesla a relácie (24) v ňom prešli.
+
+## 8. Implementácia a výsledky (22. 12. 2026)
+
+Vetva `K95` vychádza z `main` `342a69dc` (zlúčenie PR #378, K94). PR neotváram, otvorí ho majiteľ. Commity v poradí:
+
+| Commit | Obsah |
+| --- | --- |
+| `1e1e4d8e`, `95f66d81`, `109fc27e` | zápis zlúčenia K94, mapovanie a návrh (nález 457), zápis schválenia majiteľa (R142) |
+| `6f3092ba` | OW-17: panel vyhľadávania sa zatvára až pri kliknutí |
+| `3978c187` | 14: šípka v konverzácii zo zoznamu nepridáva záznam |
+| `587a9606` | 457: obnova hesla zneplatní refresh tokeny účtu |
+| `bdd7199b` | 304: README, verejné čítanie S3 po prefixoch |
+| `e16ac61d` | 14: šípka nahradí záznam len v adrese Správ (stráž) |
+| záverečné commity zoznamu | hotové 14, 457 a 304, register (OW-07, OW-17, APP-03), nálezy 458 až 461, poznámky, táto časť karty, krok 42 manuálu, denník |
+
+**Úpravy oproti častiam 5 a 6.** Časť 5.3 uvádza dve ďalšie miesta s `navigateMessagesUrl()`; mapovanie pri implementácii našlo štyri (8.2, nález 458). Časť 6 uvádza, že R136 sa nepoužije; po pokyne majiteľa (časť 7) sa použilo pri nálezu 457 (8.3).
+
+### 8.1 OW-17: panel vyhľadávania pohltí prvý klik (`6f3092ba`)
+
+- **Oprava.** `SearchLayout.tsx` (257 → 272 r.): pri `mousedown` sa len posúdi, či je stlačenie mimo panela (rovnaká klasifikácia a rovnaké výnimky ako doteraz: panel, otvorený filter, tlačidlá Vyhľadávanie a Upozornenia v ľavom menu) a výsledok sa zapamätá. Panel sa zatvorí až v záchytnej fáze nasledujúceho `click`, takže ho zatvorí aj prvok, ktorý šírenie kliknutia zastaví. Každý kláves rozhodnutie zruší, aby neskoršie kliknutie z klávesnice panel nezatvorilo. Escape sa nemení. Je to variant A z časti 5.1. Rozloženie ani vzhľad sa nemenia (R49 a R126 sa neuplatňujú).
+- **Testy.** V `SearchLayout.navigation.test.tsx` (354 → 466 r.) pribudol blok v slovenčine, ktorý kryje samotné stlačenie, zastavené šírenie, klávesnicu, označovanie z panela von a prepínanie z menu. Existujúce testy zatvárania teraz používajú celé kliknutie; v `SearchLayout.upozornenia.test.tsx` (506 r., nad 500) sa zmenilo 12 riadkov pridaných a 6 odobratých, teda len málo (R27). Jest `src/components/search`: 24 súborov, 363 testov prešlo. 7 zámerných pokazení kódu, každé zachytené aspoň jedným testom.
+- **Chromium** (1366 × 900, skutočný lokálny backend, syntetické údaje): pred opravou stlačenie tlačidla „Otočiť“ zatvorilo panel ešte pred pustením tlačidla myši, tlačidlo sa posunulo (x 951 → 695) a karta sa neotočila. Po oprave jedno kliknutie kartu otočí a panel sa zatvorí.
+- **Neoverené.** Prehliadače okrem Chromia. Dotykové zariadenia (panel je stĺpec len na počítači).
+
+### 8.2 Nález 14: šípka v konverzácii (`3978c187`, `e16ac61d`)
+
+- **Mapovanie ďalších volaní** (podmienka schválenia). `navigateMessagesUrl()` s predvoleným `push` volajú **štyri** miesta, nie dve ako uvádza časť 5.3: `useConversationActionsController.ts:184`, `ConversationDetail.tsx:551`, `ConversationsList.tsx:354` a `ConversationsList.tsx:394`. Zapísané ako nález 458 s možnosťami A, B a C; rozsah sa automaticky nerozšíril. Časť 5.3 sa tým opravuje.
+- **Oprava (variant B z časti 5.3).** Konverzácia otvorená nad zoznamom Správ (`navigateMessagesUrl`, `push` z holej adresy Správ) dostane do nového záznamu rovnakú značku pôvodu ako konverzácia z profilu (`createOriginHistoryState`, `carryMessagesProfileOrigin`). Šípka potom urobí skutočný krok späť a história nerastie. Bez značky (upozornenie, žiadosť, odkaz) zoznam nahradí konverzáciu (`replace`).
+- **Stráž (`e16ac61d`).** Celý Jest odhalil dva existujúce testy v `DashboardContent.mobileMessagePeer.test.tsx`. Jeden opisoval práve chybu (nové očakávanie: história nerastie). Druhý kontroloval, že volanie z adresy mimo Správ pridá záznam, a môj prvý návrh (`replace` vždy) ho porušil. Preto `isShowingMessages()` v `messagesRouting.ts`: `replace` len keď prehliadač ukazuje `/dashboard/messages` alebo `/dashboard/messages/…`, mimo Správ ostáva `push`. Šípka sa zobrazuje len v otvorenej konverzácii, takže v bežnom použití sa správanie nemení.
+- **Testy.** Nový súbor `useDashboardBackHandlers.zoznam.test.ts` (314 r., 23 testov: 17 v prvom commite a 6 v stráži) so skutočnou históriou jsdom. V `useDashboardBackHandlers.test.ts` sa zmenili dva testy z `push` na `replace` a jeden riadok prípravy. Tri dotknuté súbory: 166 testov prešlo. 8 zámerných pokazení hlavnej opravy a 6 pokazení stráže, všetky zachytené.
+- **Chromium** (mobilný viewport 390 × 844, dotyk, skutočný lokálny backend). A: zoznam → konverzácia → šípka → Späť, história nerastie a Späť končí na `/dashboard`. B: priamy odkaz na konverzáciu, šípka, Späť končí na `/dashboard`. C: konverzácia → profil → šípka → šípka, z profilu sa vrátiš do konverzácie a druhá šípka nepridá záznam. Po pridaní stráže som beh zopakoval celý a A, B aj C boli v poriadku.
+- **Neoverené.** Skutočný iPhone a WebKit (krok 42).
+
+### 8.3 Nález 457 a nezávislá kontrola R136 (`587a9606`)
+
+- **Prečo kontrola.** Majiteľ ju pri schválení K95 výslovne žiadal, lebo ide o autentifikáciu a bezpečnosť (transakčné správanie, výpadok blacklistovania, súbežné obnovovanie tokenov, nové prihlásenie, maximálny čas platnosti starých prístupových tokenov). Je to druhé použitie R136 (prvé bolo pri nálezu 349 v K94). O skúške rozhoduje majiteľ.
+- **Postup.** Čistý subagent typu `Plan` bez histórie diskusie dostal úlohu, návrh (variant A s krokmi 1 až 3), relevantný kód, pravidlá a rozhodnutia. Kód nemenil. Trvanie približne 17 minút. Verdikt: „v poriadku s úpravami“. Každú pripomienku som overil proti kódu (aj proti zdrojom Django 5.2.18 a simplejwt 5.5.1 vo virtuálnom prostredí).
+
+| # | Pripomienka | Overenie | Čo sa urobilo |
+| --- | --- | --- | --- |
+| P1 (vysoká) | `bulk_create` beží v `atomic(savepoint=False)`. Pri chybe vo väčšej transakcii by prehltnutá výnimka označila celú transakciu na vrátenie, takže anonymizácia alebo deaktivácia účtu by sa potichu stratila | platná (`django/db/models/query.py:805`, `django/db/transaction.py:279`); existujúce testy volajúcich pomocníka ho patchujú (11 miest v `test_user_queryset_update.py`), takže ju nezachytia | pomocník beží vo vlastnom `atomic()` (vo väčšej transakcii vznikne savepoint); test: zlyhanie zápisu v okolitej transakcii ju nepoškodí |
+| P2 (stredná) | volanie vo view vnútri existujúceho `try` s odpoveďou 500 by po úspešnom `save()` vrátilo 500 | platná (`password_reset.py`) | `try` je zúžený len na `set_password` a `save`, volanie pomocníka a odpoveď 200 idú za ním |
+| P3 (stredná) | „do 15 minút“ platí len pre HTTP a podmienečne | platná (WebSocket, výpadok DB, súbeh s obnovou) | znenie záruky opravené v hotovom zázname, docstringu a správe commitu |
+| P4 (stredná) | voliteľný krok 3 (druhý prechod) je neúčinný, okno súbehu určuje dĺžka už bežiacej obnovy | platná | krok vypustený, zvyškové riziko je zdokumentované |
+| P5 (nízka) | zmluva pomocníka a testy (len nevypršané tokeny, docstringy, počet dotazov namiesto časového prahu) | platná | pomocník zneplatňuje len nevypršané a nezneplatnené tokeny jednou dávkou, docstringy doplnené, test počtu dotazov |
+
+- **Mimo rozsahu, len nahlásené.** (i) `user.save()` bez `update_fields` (lost update) je v `poznamky.md`. (ii) Čistenie tabuliek tokenov je nález 460. (iii) `REFRESH_TOKEN_CLASS` (`jwt.py:37`) nepatrí medzi nastavenia simplejwt 5.5.1, projekt používa `SwaplyRefreshToken` výslovne; poznámka v `poznamky.md`. (iv) Push predplatné prežijú odhlásenie a obnovu hesla, nález 459.
+- **Presné znenie záruky** (opravené oproti pôvodnému „do 15 minút“). Po úspešnej obnove hesla sú všetky refresh tokeny účtu zneplatnené a obnova starým refresh tokenom hneď zlyhá (401). Už vydaný prístupový token pre HTTP API platí do vypršania, najviac 15 minút (`ACCESS_TOKEN_LIFETIME` v `backend/swaply/settings_split/jwt.py:22`; `LEEWAY` sa nenastavuje, predvolená hodnota simplejwt je 0). Otvorené spojenia WebSocket ostávajú podľa nálezov 454 až 456. Zneplatnenie je best-effort ako pri odhlásení: pri výpadku DB sa obnova hesla dokončí a zapíše sa varovanie. Obnova, ktorá práve beží počas resetu, môže vydať nový token a je mimo záruky.
+- **Testy.** 25 nových testov: 13 v `accounts/test/test_blacklist_user_tokens.py` (pomocník, vrátane vnoreného volania a počtu dotazov) a 12 v `accounts/test/test_password_reset_token_revocation.py` (API obnovy hesla). 13 zámerných pokazení pomocníka a view, všetky zachytené. Celý backend 3 440 prešlo, 24 preskočených, 0 zlyhalo.
+- **Podklady pre vyhodnotenie skúšky R136 (rozhodne majiteľ).** Trvanie približne 17 minút; 5 pripomienok k návrhu a 4 poznámky mimo rozsahu; všetkých 5 pripomienok sa po overení uplatnilo (1 zmena pomocníka so zásahom do dvoch ďalších ciest, 1 zmena umiestnenia volania, 1 oprava znenia záruky, 1 vypustený krok, 1 doplnenie testov a dokumentácie). P1 existujúce testy nezachytili, takže bez kontroly by prešla do kódu.
+
+### 8.4 Nálezy 304 a 266: verejné čítanie S3 (`bdd7199b`)
+
+- **304 (hotové, len README).** Časť „S3 bucket – verejné čítanie“ radila politiku na celý bucket (`TvojBucket/*`). Je prepísaná na politiku po prefixoch s tabuľkou: verejné sú `avatars/`, `conversation-avatars/` a `media/offers/`, súkromné `media/portfolio/`, `media/feed/`, `uploads/` a `messages/`. Každý riadok odkazuje na miesto v kóde, z ktorého vychádza, a README uvádza postup overenia priamej adresy objektu bez prihlásenia (verejné prefixy 200, súkromné 403). Prečítané proti kódu, kód ani testy sa nemenili.
+- **266 (otvorené).** Tabuľka vychádza z kódu, nie zo skutočnej politiky produkčného bucketu. Podľa R142 skutočné nastavenie AWS preverí majiteľ samostatne, postup je v kroku 42. Nález 266 ostáva otvorený, README slúži ako vzor na porovnanie.
+
+### 8.5 OW-07: overenie vypršania prihlásenia (bez zmeny kódu)
+
+- **Nastavenie.** Lokálny backend so skrátenými životnosťami tokenov: prístupový 20 s a refresh 45 s, produkčné 15 minút a 7 dní som nepoužil. Životnosti sú v `backend/swaply/settings_split/jwt.py:22-23` zapísané pevne a nedajú sa zmeniť premennou prostredia, preto bežali z nastavení mimo repozitára (v repozitári sa nič nezmenilo). Chromium proti skutočnému lokálnemu backendu, počítač (1366 × 900) aj mobilné okno (390 × 844), pracovné údaje.
+- **Po vypršaní server nič nevydá.** Vyhľadávanie, obnova (`token_refresh`) aj `me` vrátia 401 (počítač aj mobil).
+- **Vypršanie na už načítanej stránke.** Staré výsledky ostávajú na obrazovke až do ďalšej akcie používateľa: obnova relácie na pozadí vráti `invalid_session`, ale `markSessionInvalid()` nezavolá; signál `auth:session-invalid` príde až po 401 z bežnej požiadavky (`api.ts:727`). Potom aplikácia presmeruje na `/` a kľúč `searchRecentResults_<id>` zmaže (overené). Je to vlastnosť návrhu, nie nová chyba; zapísané v `poznamky.md`.
+- **Studené načítanie po reálnom vypršaní: únik potvrdený** (počítač aj mobil). Presmerovanie na `/` prebehne (volania `me` končia 401, obnova sa nevolá), no v `localStorage` ostane `searchRecentResults_<id>` s jednou sadou výsledkov (výsledky iných používateľov: zručnosti a používatelia; uložených sád môže byť až 20). Príčina: výsledky maže len `AuthContext.tsx:225` (obsluha neplatnej relácie, ktorá potrebuje v pamäti známe `userRef.current?.id`) a `AuthContext.tsx:369` (výslovné odhlásenie). Po nanovo načítanej stránke je id neznáme, takže sa nič nezmaže. Používateľské rozhranie ich inému účtu neukáže (kľúč je podľa id), ostávajú však v úložisku prehliadača a po opätovnom prihlásení ich uvidí ten istý používateľ. Zapísané ako nález 461 (možnosti A, B, C, odporúčam A). OW-07 ostáva otvorené, kým sa 461 nerozhodne a neopraví. Podľa pravidla registra („potvrdený únik = hneď“) to hlásim pri odovzdaní tejto dávky.
+- **Neoverené.** WebKit a skutočný iPhone.
+
+### 8.6 APP-03: zatvorené ako opravené v K66 (schválil majiteľ, R142)
+
+Sken z časti 5.2 sa nemenil: v 11 súboroch vyhľadávania nie je žiadny riadok s diakritikou mimo `t()`, 8 kľúčov existuje vo všetkých šiestich katalógoch a zostávajú len značky Facebook, Instagram, LinkedIn a YouTube (`SearchUsersResults.tsx`). Položka sa presunula z `REG_ITEMS` do `REG_CLOSED`, riadok v `docs/testing/findings-register.md` je doplnený a APP-03 je odstránené z vlny 3. Ostatných 105 literálov v 41 súboroch (K63) ostáva v nálezu 176; zatvorenie APP-03 nič z toho nezatvára.
+
+### 8.7 Nové nálezy a poznámky (len zapísané, neopravené)
+
+| Nález | Zaradenie | Čo | Rozhodnutie |
+| --- | --- | --- | --- |
+| 458 | PRED, dopad S, zložitosť M | zmazanie konverzácie, odchod zo skupiny či jej zmazanie a zmazanie žiadosti o správu pridajú zoznam Správ ako nový záznam: Späť vráti na adresu zmazanej konverzácie (čo sa tam zobrazí, som neoveril) | A: len zapísať a rozhodnúť pri plánovaní (odporúčam); B: len `useConversationActionsController.ts:184`; C: všetky štyri miesta vrátane dvoch výnimiek z 500 riadkov bez nárastu počtu riadkov (`ConversationDetail.tsx`, `ConversationsList.tsx`) a rozhodnutia o správaní pri pôvode z profilu (160) |
+| 459 | PO, S, M | push predplatné prežijú odhlásenie aj obnovu hesla; doručenie po odhlásení som netestoval | A: frontend pri odhlásení zruší odber aktuálneho prehliadača (existuje `unsubscribeCurrentBrowserFromPush`) a backend pri obnove hesla zmaže všetky odbery; B: len backend, odbery sa mažú pri odhlásení a pri obnove hesla, bez zásahu do frontendu (odporúčam; treba odlíšiť odber aktuálneho zariadenia od ostatných); C: ponechať a zdokumentovať |
+| 460 | PO, S, S | tabuľky `OutstandingToken` a `BlacklistedToken` sa nikdy nečistia; oprava je denná úloha Celery s `flushexpiredtokens` podľa `purge_old_bug_reports_task` | či sa čistenie pridá do plánovača Celery, ak na Railway beží (nezistené v tomto nálezu), alebo sa spúšťa inak; ručný test sa nevyžaduje (R130) |
+| 461 | PRED, S, S | OW-07: po studenom načítaní po vypršaní ostáva `searchRecentResults_<id>` v `localStorage` | A: vyčistiť všetky kľúče `searchRecentResults_*` pri neúspešnom overení identity (nový pomocník v novom súbore, lebo `AuthContext.tsx` má 438 r.; odporúčam); B: vyčistiť cudzie kľúče pri ďalšom prihlásení; C: ponechať a zdokumentovať |
+
+Šesť poznámok bez čísla je v `poznamky.md` (22. 12. 2026): (1) stratená aktualizácia pri `user.save()` bez `update_fields` v `password_reset.py`, (2) `REFRESH_TOKEN_CLASS` nepatrí medzi nastavenia simplejwt, (3) simplejwt `CHECK_REVOKE_TOKEN` a `REVOKE_TOKEN_CLAIM` ako pripomienka pre nálezy 454 až 456 (s vlastnou autentifikáciou projektu neskúšané), (4) vzor `addEventListener('mousedown', …)` v 22 produkčných súboroch frontendu spolu so zoznamom siedmich E2E špecifikácií citlivých na takú zmenu, (5) obnova relácie na pozadí nevolá `markSessionInvalid()`, (6) jeden 401 pri obnove okolo 41. sekundy pri skrátenej prístupovej cookie (pravdepodobne vyvolané skúškou, neskúmané).
+
+### 8.8 Overenie po sebe (R103)
+
+- **Backend.** Celý beh 3 440 prešlo, 24 preskočených, 0 zlyhalo; `ruff` čistý; dva nové súbory (25 testov) znova prešli pri záverečnej kontrole.
+- **Frontend.** Celý Jest 878 súborov, 15 404 testov prešlo (172 s). **Prvý celý beh pred strážou zlyhal** na 2 testoch v `DashboardContent.mobileMessagePeer.test.tsx` (877 z 878 súborov, 15 396 z 15 398 testov), ktoré cielené behy nezahŕňali; po oprave je plný beh zelený. `tsc` a ESLint: časť 8.9.
+- **Prehliadač.** Chromium proti skutočnému lokálnemu backendu: OW-17 (pred a po), 14 (A, B a C po pridaní stráže), OW-07 (počítač aj mobil).
+- **Jednorazové testy** (súbor po behu vymazaný, repozitár čistý): pri nálezoch 459 a 460 dôkaz v databáze (po odhlásení aj po obnove hesla ostáva 1 predplatné; po 1 prihlásení a 3 obnoveniach je 4 outstanding a 3 zneplatnených tokenov).
+
+### 8.9 Záverečné kontroly frontendu
+
+`tsc --noEmit` nad celým frontendom: bez chyby. ESLint nad všetkými 9 zmenenými `.ts` a `.tsx` súbormi vetvy: 0 chýb a 1 varovanie `no-unused-vars` pre parameter `_summary` v `SearchLayout.tsx:114`. Rovnaký riadok je na `main` rovnaký (starý commit majiteľa), takže ho táto dávka nezaviedla a nemenil som ho (mimo úlohy, len nahlásené).
+
+### 8.10 Čo nie je overené
+
+- Skutočný iPhone a WebKit (nález 14, krok 42).
+- Živý S3 bucket a nastavenie AWS (304, 266).
+- Reálne vypršanie na zariadení majiteľa a produkčné životnosti tokenov (použité skrátené).
+- PostgreSQL lokálne (testy bežali na SQLite); backend v CI beží aj na PostgreSQL (`backend-postgres`).
+- Obnova hesla e-mailom naživo na dvoch zariadeniach (457; podľa R130 sa ručný test nevyžaduje).
+- Doručenie push po odhlásení (459); dôkaz je len stav v databáze.
+- E2E sa nespúšťalo (oblasť Codexu).
+
+### 8.11 Dopad na E2E (pre Codexa)
+
+- **OW-17.** Pravdepodobne žiadny. `grep` v `frontend/e2e`: jediné `mouse.down` a `mouse.up` je v `search-mobile-cards.spec.ts:169-171` pri potiahnutí úchytky spodného listu na mobile, kde panel nie je stĺpec; `mousedown` samostatne nepoužíva žiadna špecifikácia. Špecifikácie panela a kariet klikajú metódou `click()` (stlačenie aj uvoľnenie): `search-panel-return` (5 volaní), `search-preview-tab-top` (1), `offer-card-translations` (2) a `offer-card-review-translations` (2). Poznámka v `poznamky.md` uvádza sedem špecifikácií citlivých na zmenu vzoru (`search-panel-return`, `search-panel-fixture`, `search-panel-matching`, `search-preview-tab-top`, `offer-card-translations`, `offer-card-review-translations`, `search-mobile-cards`); odporúčam ich znovu pustiť, overí Codex.
+- **14.** `messages-peer-profile.spec.ts` (1. test, šípka zo zoznamu) kontroluje len konečnú adresu a zoznam, výsledok sa nemá zmeniť; odporúčam ho znovu pustiť. Codex môže doplniť overenie, že Späť po šípke nevráti konverzáciu.
+- **457, 304.** Žiadny (špecifikácia obnovy hesla neexistuje, 304 je len README).
+- **461 (ak sa schváli oprava).** `search-cache-revalidation.spec.ts` číta kľúče `searchRecentResults_*` (r. 129 a 147).
+- **458.** Žiadny známy dopad, žiadna špecifikácia nepokrýva zmazanie konverzácie, skupiny ani žiadosti o správu.
+
+## 9. Čaká na majiteľa
+
+- **Rozhodnutia.** 458 (A, B alebo C, odporúčam A), 461 (A, B alebo C, odporúčam A), potom 459 a 460 pri plánovaní. Stále otvorené: R140 (347), R1, R3 až R7, R10 až R12.
+- **PR a kontroly.** PR otvára majiteľ, CodeRabbit a Codex spúšťa majiteľ (R135). Po „pozri nálezy“ pripomienky overím a opravím na tej istej vetve.
+- **Krok 42 manuálu** po zlúčení a nasadení (počítač a iPhone, kontrola bucketu v konzole AWS). Po „zlúčené“ zapíšem zlúčenie K95 (`zapis.py zlucene --vetva K95 --pr <PR>`) a výsledok kroku 42 (`rucny-test`) na začiatku K96.
