@@ -152,6 +152,10 @@ class TestUserQuerySetUpdate:
         ):
             with django_capture_on_commit_callbacks(execute=True):
                 User.objects.filter(pk=user.pk).update(is_active=False)
+                # Callbacky sú v tomto bode len ZAREGISTROVANÉ, nie spustené –
+                # vykonajú sa až pri ukončení bloku (CodeRabbit, PR #378, 3. kolo).
+                mock_invalidate.assert_not_called()
+                mock_disconnect.assert_not_called()
             mock_invalidate.assert_called_once_with(user.pk)
             mock_disconnect.assert_called_once_with(user.pk)
 
