@@ -3,6 +3,7 @@
 import re
 import unicodedata
 import uuid
+from itertools import chain
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
@@ -53,6 +54,14 @@ class UserQuerySet(models.QuerySet):
         if "is_active" not in kwargs:
             return super().update(**kwargs)
 
+        if self.query.is_sliced:
+            # QuerySet.update() by na `self` zamietol rovnako (kontrola na
+            # jeho začiatku) – táto vetva sa tam ale nedostane, lebo
+            # update() na `self` priamo nevolá, len si z neho vyberie PK
+            # (CodeRabbit, PR #378, 4. kolo). Bez tejto kontroly by sa
+            # orezaný queryset potichu zapísal namiesto zamietnutia.
+            raise TypeError("Cannot update a query once a slice has been taken.")
+
         with transaction.atomic():
             # Zamkni riadky PRED update() – bez select_for_update by súbežná
             # transakcia mohla medzi čítaním PK a zápisom zmeniť, ktoré
@@ -71,8 +80,32 @@ class UserQuerySet(models.QuerySet):
             # kwargs obsahoval výraz odkazujúci sa naň (napr. F("alias") z
             # self.alias(...)), update() by ho nevedel vyriešiť (CodeRabbit,
             # PR #378, 3. kolo). Preniesme ich, nech sa dajú v kwargs použiť.
+            # Názov kolidujúci s reálnym poľom modelu (platný len na querysete
+            # zúženom cez values(), napr. values("pk").annotate(is_active=...))
+            # sa pri prenose na `affected` (bez values()) nedá – Django by
+            # vyhodil ValueError "conflicts with a field on the model" aj keď
+            # ho kwargs vôbec nepoužíva (CodeRabbit, PR #378, 4. kolo, overené
+            # na Django 5.2). Taký názov sa preto len vynechá – rovnako, ako
+            # keby `self` túto anotáciu nemal (čítanie `affected` nižšie sa
+            # vždy viaže na reálne pole, nie je čím ho zatieniť).
             if self.query.annotations:
-                affected = affected.alias(**self.query.annotations)
+                model_field_names = set(
+                    chain.from_iterable(
+                        (
+                            (field.name, field.attname)
+                            if hasattr(field, "attname")
+                            else (field.name,)
+                        )
+                        for field in self.model._meta.get_fields()
+                    )
+                )
+                safe_annotations = {
+                    name: expr
+                    for name, expr in self.query.annotations.items()
+                    if name not in model_field_names
+                }
+                if safe_annotations:
+                    affected = affected.alias(**safe_annotations)
             rows = models.QuerySet.update(affected, **kwargs)
 
             # kwargs["is_active"] môže byť výraz (Value/Case/F – napr. z

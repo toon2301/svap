@@ -283,6 +283,36 @@ class TestUserQuerySetUpdate:
         assert rows == 1
         assert User.objects.get().is_active is False
 
+    def test_update_with_values_annotation_named_like_field_does_not_raise(self):
+        """CodeRabbit (PR #378, 4. kolo): anotácia pomenovaná ako reálne pole
+        (napr. `is_active`) je platná na querysete zúženom cez `values()` –
+        bezpodmienečný prenos cez `affected.alias(**self.query.annotations)`
+        (bez `values()`) by na ňu vyhodil ValueError "conflicts with a field
+        on the model", hoci kwargs túto anotáciu vôbec nepoužíva."""
+        _make_user()
+        qs = User.objects.values("pk").annotate(
+            is_active=Value(True, output_field=models.BooleanField())
+        )
+
+        with (
+            patch("accounts.models.user.blacklist_user_tokens"),
+            patch("accounts.models.user.schedule_deactivation_side_effects"),
+        ):
+            rows = qs.update(is_active=False)
+
+        assert rows == 1
+        assert User.objects.get().is_active is False
+
+    def test_update_on_sliced_queryset_raises_typeerror(self):
+        """CodeRabbit (PR #378, 4. kolo): `affected` sa stavia nanovo z PK,
+        nie cez `super().update()` na `self` – Djangova vlastná kontrola
+        orezaného querysetu (na začiatku `QuerySet.update()`) by sa tak
+        nikdy nespustila a orezaný queryset by sa potichu zapísal."""
+        _make_user()
+
+        with pytest.raises(TypeError):
+            User.objects.all()[:1].update(is_active=False)
+
     def test_create_user_and_create_superuser_still_work(self):
         """UserManager.from_queryset(UserQuerySet) nesmie stratiť metódy UserManager."""
         user = User.objects.create_user(
