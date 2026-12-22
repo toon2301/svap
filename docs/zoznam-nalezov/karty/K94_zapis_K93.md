@@ -288,4 +288,36 @@ Testy po oprave: `test_user_queryset_update.py` 12/12 passed (nový test pridan�
 
 ### 12.3 Stav
 
-Oprava a nový regresný test pushnuté. CI po tomto pushi [doplní sa po behu]. CodeRabbitova nová kontrola (`@coderabbitai review`) v čase písania tejto časti ešte bežala.
+Oprava a nový regresný test pushnuté (`b2472b03`), CI zelené. CodeRabbitova paralelná kontrola (spustená pred týmto pushom, viazaná ešte na `ea828ab7`) priniesla ďalšie nálezy – pozri časť 13.
+
+## 13. CodeRabbitova kontrola nad `ea828ab7` – zvyšné nálezy (22. 12. 2026)
+
+CodeRabbit dokončil kontrolu nad `ea828ab7` (teda PRED opravou z časti 12) a nahlásil 4 veci. Jedna (rovnaký neserializovaný-filter bug ako Codexov nález z časti 12, "Major", inline aj architektonický) bola už vyriešená v `b2472b03` skôr, než review dorazilo – žiadna ďalšia akcia. Zvyšné tri:
+
+### 13.1 `self._result_cache` po zápise cez `affected` (Minor, quick win)
+
+Štandardné `QuerySet.update()` na konci čistí `self._result_cache`. Keďže oprava z časti 11/12 zapisuje cez samostatný queryset (`affected`/pôvodne `locked`), táto cache sa na pôvodnom `self` nečistila – ak by volajúci queryset vopred vyhodnotil (`list(qs)`) a potom naň zavolal `.update()`, `qs[0]` by po zápise vrátil zastaranú hodnotu. Oprava: `self._result_cache = None` na konci `update()`. **R103 – vlastná kontrola:** nový test (`test_update_clears_result_cache_on_self`) najprv spustený BEZ tejto opravy – zlyhal presne na `qs._result_cache` (vrátil starý objekt namiesto `None`); až potom vrátená oprava a overená celá sada (13/13 passed).
+
+### 13.2 Nepresné znenie v zázname 349/454 – force_logout ako „zaručené“ a dĺžka WS okna (dokumentačné, bez zmeny kódu)
+
+Dva samostatné CodeRabbit nálezy, oba len o presnosti ZÁZNAMU (nie kódu):
+- Záznam 349 tvrdil, že `force_logout` sa „naplánuje“ bez výhrady – v skutočnosti ide o POKUS (`group_send`), ktorý pri chýbajúcom channel layeri alebo zlyhaní ticho nič neurobí a nezopakuje sa. Opravené znenie v `zaznamy_hotove_05.py` (text 349).
+- Záznam 454 tvrdil, že reálne okno zneužitia je ohraničené životnosťou access tokenu (≤15 min) – **toto je chyba, ktorú som predtým povedal aj priamo majiteľovi**. Overené v `consumers.py`: `NotificationConsumer.connect()` kontroluje auth LEN raz, pri nadviazaní spojenia; po `accept()` sa už token ani `is_active` nekontroluje vôbec. 15-minútové okno platí pre HTTP (`authentication.py` kontroluje pri každom requeste), NIE pre WS – tam spojenie nadviazané proti zastaranej cache beží ďalej, kým sa nezatvorí z iného dôvodu (klient, výpadok, reštart, explicitný `force_logout`). Náročnosť VYVOLAŤ samotnú zhodu časovania sa nemení (CodeRabbit ju stále hodnotí „Difficult“), mení sa len dôsledok, keď sa to podarí.
+
+  **Predložené majiteľovi** (oprava faktu, ktorý ovplyvňuje už prijaté rozhodnutie o 349/454): majiteľ zvolil opraviť len ZNENIE teraz (záznam 454 aj táto karta), ale explicitne nechať otvorenou otázkou AKO presne okno ohraničiť (nezmeniť nič / rýchla záplata / systematická oprava) až pri budúcom riešení 454 – nerozhoduje sa teraz. Opravené `what` aj `note` v `zaznamy_nove_02.py` (454) a text 349 v `zaznamy_hotove_05.py`.
+
+### 13.3 Nový nález 455 – on_commit hooky sa nekolabujú pri deaktivácii+reaktivácii v jednej transakcii (Minor/reliability)
+
+CodeRabbit (inferred, bez konkrétneho reprodukčného scenára): ak by budúci volajúci zavolal `.update(is_active=False)` a hneď `.update(is_active=True)` na toho istého používateľa v JEDNEJ transakcii, zaregistrujú sa DVE samostatné sady `on_commit` hookov – obe sa pri commite spustia, teda aj `force_logout` z prvého (deaktivačného) volania, hoci účet pri commite reálne skončil aktívny (Django on_commit hooky sa nedajú zrušiť/nahradiť po zaregistrovaní). Overené grepom: žiadny dnešný produkčný ani testovací volajúci toto nerobí – jediná produkčná cesta (`anonymize_user`) ide cez `save()`, nie `update()`. **Predložené majiteľovi:** zvolil zapísať ako nový nález bez opravy teraz (0 volajúcich dnes, oprava – kolabovanie na posledný naplánovaný stav per (transakcia, pk) – by bola netriviálna zmena v bezpečnostne citlivej časti bez dnešného prínosu). Zapísané cez `zapis.py novy` ako nález **455** (skupina P, dopad nízky, zložitosť M, rovnaký balík ako 454).
+
+### 13.4 Nerelevantný nález – zamrznutý text vlny (stav.py)
+
+CodeRabbit žiadal aktualizovať text vlny 3 v `stav.py` (stále odporúča rozhodnutie o 349, ktorý je už hotový). Toto je ZÁMERNÉ správanie vlastného nástroja, nie chyba: `zapis_operacie.py` explicitne dokumentuje, že text vlny `co` sa po uzavretí nálezu NEMENÍ („je to zamrznutý popis“ – `hotove()` to pri odstránení nálezu z vlny aj vypisuje). Nález odmietnutý bez zmeny kódu/dát – vysvetlené tu, nie samostatná otázka majiteľovi (nejde o rozhodnutie, len o overenie existujúceho zámeru nástroja).
+
+### 13.5 Testy a kontrola
+
+`test_user_queryset_update.py` 13/13 passed (2 nové testy pridané v tomto pod-kole). `ruff`/`black` čisté. Celá regresia `accounts/`+`swaply/`+migrácie: **2866 passed, 20 skipped** (o 2 viac ako v časti 11 – oba nové testy z časti 12 aj 13). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ po zápise 455 aj oprave znenia 349/454.
+
+### 13.6 Stav
+
+Všetko pushnuté na `K94`. Zostáva: sledovať, či CodeRabbitova/Codexova ďalšia kontrola nad týmto finálnym stavom nájde niečo nové; APP-03 a OW-17/266/OW-07/347 mimo rozsahu tohto zápisu.
