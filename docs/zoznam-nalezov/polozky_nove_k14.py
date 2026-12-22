@@ -146,40 +146,6 @@ NEW_ITEMS_K14 = [
               'ponuky, takže by padol, ak by bol tento účet staff alebo superuser. Odporúčanie: najprv read-only dotaz (znenie v '
               'karte K93, časť 11); ak vyjde 0 účtov s ponukami a oba E2E účty sú bežné, A ako samostatná dávka, inak B.',
          dec='ROZHODNUTIE R140', src='K30 (kolega, 18. 11. 2026) a kontrola agenta čítaním kódu'),
-    dict(n=349, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='deaktivovaný účet ostáva autentifikovaný, kým platí cache autentifikácie (predvolene 24 hodín), ak sa deaktivuje bez '
-                '`save()` alebo v súbehu s vlastnou požiadavkou toho účtu',
-         what='Kolega pri K30 (18. 11. 2026, druhý commit `2f5ba6ef`, sonda mimo repozitára, len stavové kódy): po prihlásení, teplej '
-              'cache autentifikácie a `QuerySet.update(is_active=False)` bez `post_save` vráti detail vlastnej ponuky 200, hoci '
-              'databáza má `is_active=False`; to isté cez `save()` dá 401. Agent overil čítaním kódu (18. 11. 2026): '
-              '`SwaplyJWTAuthentication.get_user` (`accounts/authentication.py`) pri zásahu cache verí uloženému `is_active` a po '
-              'čítaní z databázy ho zapíše na `AUTH_USER_REDIS_CACHE_TTL_SECONDS`, predvolene 86 400 s '
-              '(`accounts/authentication_helpers.py`, riadok 53); cache sa zneplatňuje pri `save()` používateľa '
-              '(`accounts/signals.py`, `invalidate_auth_cache_after_user_save`) a výslovnými volaniami. Súbeh (čítanie z databázy '
-              'pred deaktiváciou, zápis do cache až po zneplatnení) vedie k tomu istému stavu; netestoval sa, vyplýva z poradia '
-              'riadkov. Dopad: deaktivovaný účet môže až do vypršania cache používať koncové body, ktoré sa spoliehajú na autentifikáciu '
-              '(pri zásahu cache sa používateľ stavia z uloženého stavu, takže aj kontrola `request.user.is_active` vidí uloženú '
-              'hodnotu; koncové body, ktoré čítajú stav žiadateľa priamo z databázy, by ho mohli odmietnuť; agent ich nehľadal a '
-              'kolega sondou overil jeden: detail vlastnej ponuky 200); v kóde aplikácie sa účty deaktivujú cez `save()` '
-              '(administrácia, `anonymize_user`), takže ide o okrajové cesty (hromadný `update()`, SQL, zásah do databázy) a '
-              'súbeh. Neoverené: účinné hodnoty `AUTH_LAZY_USER_ENABLED` (predvolene zapnuté) a '
-              '`AUTH_USER_REDIS_CACHE_TTL_SECONDS` v Railway. Sondu agent nespúšťal.',
-         note='NEJASNÉ: najprv rozhodnúť dôležitosť a postup; agent pripraví otázku s odporúčaním. Možnosti (neoverené): zneplatniť '
-              'cache pri každej ceste deaktivácie (hromadné operácie volajú výslovnú invalidáciu), skrátiť TTL alebo overovať '
-              '`is_active` pri každom zásahu cache (spomalí požiadavky); oprava súbehu pri zápise do cache je samostatná zmena. '
-              'Dôležitosť je predbežná (agent: stredná, lebo ide o okrajové cesty a súbeh); ak majiteľ plánuje hromadné deaktivácie '
-              'v administrácii (akcie s `update()`), zvýšiť. Súvisí s 339 (docstring v `offer_hidden_from_user` o výnimke pre '
-              'vlastníka). Odhad: stredný · M. DOPLNOK 21. 12. 2026 (mapovanie K93, len čítanie kódu): jediné miesto v kóde aplikácie '
-              '(mimo testov), ktoré nastavuje `is_active = False`, je `accounts/account_deletion.py` r. 287 a po ňom nasleduje `save()`, '
-              'takže signál zneplatní cache; hromadnú zmenu `is_active` (`update(is_active=…)` aj s viacriadkovým zápisom, `bulk_update`) '
-              'som mimo testov nenašiel, `update(is_active=False)` sa vyskytuje len v testoch, kde tento stav simulujú. Praktické riziko '
-              'je dnes okrajové (priamy zásah do databázy, SQL, budúca hromadná akcia v administrácii). MOŽNOSTI (opýtať sa majiteľa '
-              'pri tomto nálezu, R93): A) zdokumentovať (poznámka pri `signals.py` a v prevádzkovom návode: deaktivácia len cez '
-              '`save()` alebo s výslovným zneplatnením cache) a presunúť do PO; B) pridať administračný príkaz „deaktivovať účet“ '
-              '(`save()` + zneplatnenie cache + zneplatnenie tokenov), aby operátor nemusel robiť SQL; C) overovať `is_active` aj pri '
-              'zásahu cache (cena na horúcej ceste každej požiadavky a zmena bezpečnosti, preto posúdenie podľa R136). Odporúčanie: A; B '
-              'až keď majiteľ naplánuje hromadné deaktivácie.',
-         dec=None, src='K30 (kolega, druhý commit `2f5ba6ef`, 18. 11. 2026) a kontrola agenta čítaním kódu'),
     dict(n=353, bucket=P, imp=N, eff=ES, pkg='Vzhľad Nástenky',
          kratko='komentáre: chybová hláška pri donačítaní odpovedí (`feed.repliesLoadError`) sa ukáže aj pre dopyt, '
                 'ktorý zneplatnila mutácia alebo zmena príspevku (zastaraný pokus), na rozdiel od donačítania '

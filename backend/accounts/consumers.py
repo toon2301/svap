@@ -45,3 +45,11 @@ class NotificationConsumer(AsyncWebsocketConsumer):
     async def notify(self, event):
         payload = event.get("event") or {}
         await self.send(text_data=json.dumps(payload))
+
+    async def force_logout(self, event):
+        """Ukončí spojenie deaktivovaného účtu (nález 349) kódom 4401 –
+        rovnakým ako bežný auth-reject vyššie. Frontend naň už reaguje
+        (reconnect po refreshi), ktorý so zablacklistovaným tokenom zlyhá
+        (realtime.py)."""
+
+        await self.close(code=4401)

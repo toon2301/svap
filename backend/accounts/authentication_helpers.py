@@ -244,6 +244,64 @@ def materialize_auth_user(user):
     return user
 
 
+def blacklist_user_tokens(user_id: int | None) -> None:
+    """
+    Best-effort blacklist všetkých outstanding refresh tokenov používateľa.
+
+    DB zápis – volať priamo (nie cez transaction.on_commit), aby pri rollbacku
+    okolitej transakcie zanikol spolu so zvyškom zmeny. Zdieľané medzi
+    account_deletion.py (anonymize_user) a UserQuerySet.update() (nález 349).
+    """
+
+    if not user_id:
+        return
+
+    try:
+        from rest_framework_simplejwt.token_blacklist.models import (
+            BlacklistedToken,
+            OutstandingToken,
+        )
+
+        for token in OutstandingToken.objects.filter(user_id=user_id):
+            BlacklistedToken.objects.get_or_create(token=token)
+    except Exception as exc:
+        logger.warning("Token blacklist failed for user_id=%s: %s", user_id, exc)
+
+
+def schedule_deactivation_side_effects(user_id: int | None, *, disconnect: bool) -> None:
+    """
+    Zaregistruje zneplatnenie auth cache (vždy) a nútené odpojenie WS (len pri
+    disconnect=True) AŽ PO úspešnom commite okolitej transakcie – nie priamo.
+
+    Cache (Redis) nie je súčasťou DB transakcie – pod READ COMMITTED by
+    súbežné čítanie mohlo cache znova naplniť dátami spred commitu, keby sa
+    invalidovalo priamo (rovnaký dôvod ako accounts/services/user_blocks.py).
+    WS odpojenie musí počkať na commit z iného dôvodu (nález 349): pri
+    rollbacku deaktivácie by inak prišiel o spojenie používateľ, ktorého účet
+    ostal aktívny.
+
+    Cache sa registruje PRED WS odpojením – dve SAMOSTATNÉ
+    transaction.on_commit(..., robust=True) volania, nie jeden spoločný
+    callback. Django spúšťa zaregistrované hooky synchrónne v poradí
+    registrácie (run_and_clear_commit_hooks), takže auth cache je zneplatnená
+    skôr, než sa vôbec odošle správa na zatvorenie WS spojenia. robust=True
+    izoluje zlyhanie PO JEDNOTLIVOM hooku (Django ho samo zaloguje) – zlyhanie
+    cache invalidácie tak nesmie ponechať WS odpojenie bez povšimnutia
+    nevykonané, a naopak.
+    """
+
+    if not user_id:
+        return
+
+    from django.db import transaction
+
+    from .realtime import force_disconnect_user
+
+    transaction.on_commit(lambda: invalidate_user_auth_cache(user_id), robust=True)
+    if disconnect:
+        transaction.on_commit(lambda: force_disconnect_user(user_id), robust=True)
+
+
 def invalidate_user_auth_cache(user_id: int | None) -> None:
     """
     Best-effort invalidation for all auth-related user cache layers.

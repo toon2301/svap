@@ -186,9 +186,12 @@ class TestAnonymizeUser(APITestCase):
         user.avatar = "avatars/test2.jpg"
         user.save(update_fields=["avatar"])
 
-        with patch("accounts.account_deletion.default_storage") as mock_storage, patch(
-            "accounts.account_deletion._scrub_user_profile",
-            side_effect=RuntimeError("boom"),
+        with (
+            patch("accounts.account_deletion.default_storage") as mock_storage,
+            patch(
+                "accounts.account_deletion._scrub_user_profile",
+                side_effect=RuntimeError("boom"),
+            ),
         ):
             with pytest.raises(RuntimeError):
                 anonymize_user(user)
@@ -198,6 +201,38 @@ class TestAnonymizeUser(APITestCase):
         user.refresh_from_db()
         assert user.is_active is True
         assert user.email == "ava2@example.com"
+
+    def test_auth_cache_invalidated_after_successful_commit(self):
+        """Nález 453: zneplatnenie auth cache beží AŽ po úspešnom commite
+        (on_commit), nie priamo vnútri transakcie (race so súbežným čítaním
+        pod READ COMMITTED – rovnaký dôvod ako accounts/services/user_blocks.py)."""
+        user = _make_user(username="cache1", email="cache1@example.com")
+
+        with patch(
+            "accounts.authentication_helpers.invalidate_user_auth_cache"
+        ) as mock_invalidate:
+            with self.captureOnCommitCallbacks(execute=True):
+                anonymize_user(user)
+            mock_invalidate.assert_called_once_with(user.pk)
+
+    def test_auth_cache_not_invalidated_when_db_op_fails(self):
+        """Nález 453: ak transakcia zlyhá, on_commit hook sa pri rollbacku zahodí
+        – k pokusu o zneplatnenie vôbec nedôjde (žiadny polovičný stav)."""
+        user = _make_user(username="cache2", email="cache2@example.com")
+
+        with (
+            patch(
+                "accounts.authentication_helpers.invalidate_user_auth_cache"
+            ) as mock_invalidate,
+            patch(
+                "accounts.account_deletion._scrub_user_profile",
+                side_effect=RuntimeError("boom"),
+            ),
+        ):
+            with pytest.raises(RuntimeError):
+                anonymize_user(user)
+
+        mock_invalidate.assert_not_called()
 
     def test_tokens_blacklisted(self):
         from rest_framework_simplejwt.tokens import RefreshToken
@@ -268,7 +303,9 @@ class TestDeleteAccountOAuthFlow(APITestCase):
         self.request_url = reverse("accounts:request_account_deletion")
         self.confirm_url = reverse("accounts:confirm_account_deletion")
 
-    @patch("accounts.models.AccountDeletionRequest.send_deletion_email", return_value=True)
+    @patch(
+        "accounts.models.AccountDeletionRequest.send_deletion_email", return_value=True
+    )
     def test_request_creates_token_and_sends_email(self, mock_send):
         self.client.force_authenticate(user=self.user)
         resp = self.client.post(self.request_url, {}, format="json")
@@ -288,7 +325,9 @@ class TestDeleteAccountOAuthFlow(APITestCase):
         assert dr.is_used is True
 
     def test_confirm_invalid_token_rejected(self):
-        resp = self.client.post(self.confirm_url, {"token": "not-a-uuid"}, format="json")
+        resp = self.client.post(
+            self.confirm_url, {"token": "not-a-uuid"}, format="json"
+        )
         assert resp.status_code == status.HTTP_400_BAD_REQUEST
 
     def test_confirm_expired_token_rejected(self):

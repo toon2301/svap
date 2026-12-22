@@ -3,14 +3,20 @@
 import re
 import unicodedata
 import uuid
+from itertools import chain
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import UserManager as DjangoUserManager
 from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from swaply.validators import validate_image_file
+from ..authentication_helpers import (
+    blacklist_user_tokens,
+    schedule_deactivation_side_effects,
+)
 from ..avatar_images import avatar_upload_to
 from ..name_normalization import get_canonical_display_name
 from .enums import (
@@ -21,6 +27,127 @@ from .enums import (
     UserType,
 )
 from .mfa import decrypt_mfa_secret, encrypt_mfa_secret
+
+
+class UserQuerySet(models.QuerySet):
+    """QuerySet pre User s bezpečnostnou poistkou pri hromadnej (de)aktivácii.
+
+    ``User.save()`` má post_save signál (invalidácia auth cache), ale
+    hromadný ``QuerySet.update()`` signály nevyvolá – bez tohto by zostala
+    auth cache aj refresh tokeny deaktivovaného účtu platné až do vypršania
+    TTL a aktívne WS spojenia by sa neodpojili (nález 349). Jediná dnešná
+    produkčná cesta deaktivácie (``anonymize_user``) ide cez ``.save()`` a
+    rieši si to sama, toto je poistka pre akékoľvek budúce hromadné
+    ``.update(is_active=...)``.
+
+    Nedá sa zachytiť priamy SQL (napr. cez ``RawSQL``/DB klienta mimo ORM) –
+    ten žiadny signál ani túto poistku neobíde cez Django vôbec nevyvolá.
+    """
+
+    def update(self, **kwargs):
+        """Ako ``QuerySet.update()``, ale pri kľúči ``is_active`` navyše
+        zamkne dotknuté riadky (``select_for_update`` v ``transaction.atomic``)
+        a po zápise spustí ``blacklist_user_tokens``/
+        ``schedule_deactivation_side_effects`` podľa SKUTOČNÉHO výsledného
+        stavu v DB – nie podľa tvaru ``kwargs`` (pozri komentáre nižšie)."""
+
+        if "is_active" not in kwargs:
+            return super().update(**kwargs)
+
+        if self.query.is_sliced:
+            # QuerySet.update() by na `self` zamietol rovnako (kontrola na
+            # jeho začiatku) – táto vetva sa tam ale nedostane, lebo
+            # update() na `self` priamo nevolá, len si z neho vyberie PK
+            # (CodeRabbit, PR #378, 4. kolo). Bez tejto kontroly by sa
+            # orezaný queryset potichu zapísal namiesto zamietnutia.
+            raise TypeError("Cannot update a query once a slice has been taken.")
+
+        with transaction.atomic():
+            # Zamkni riadky PRED update() – bez select_for_update by súbežná
+            # transakcia mohla medzi čítaním PK a zápisom zmeniť, ktoré
+            # riadky filter zachytáva (nález CodeRabbit/Codex na PR #378).
+            pks = list(self.select_for_update().values_list("pk", flat=True))
+
+            # Od tohto miesta sa UPDATE aj spätné čítanie viažu len na
+            # pk__in – nie na pôvodný filter zo `self` (napr. is_active=True).
+            # Ten po zápise už so zapísanou hodnotou nesedí, takže by sa cez
+            # `self`/`locked` znova vykonaný SELECT netrafil do žiadneho
+            # riadku a poistka by sa nespustila vôbec (nález Codex na PR #378,
+            # 2. kolo). `_default_manager` dá čistý queryset bez tohto rizika,
+            # `using(self._db)` zachová prípadný iný DB alias zo `self`.
+            affected = self.model._default_manager.using(self._db).filter(pk__in=pks)
+            # `affected` je nový queryset bez aliasov/anotácií zo `self` – ak by
+            # kwargs obsahoval výraz odkazujúci sa naň (napr. F("alias") z
+            # self.alias(...)), update() by ho nevedel vyriešiť (CodeRabbit,
+            # PR #378, 3. kolo). Preniesme ich, nech sa dajú v kwargs použiť.
+            # Názov kolidujúci s reálnym poľom modelu (platný len na querysete
+            # zúženom cez values(), napr. values("pk").annotate(is_active=...))
+            # sa pri prenose na `affected` (bez values()) nedá – Django by
+            # vyhodil ValueError "conflicts with a field on the model" aj keď
+            # ho kwargs vôbec nepoužíva (CodeRabbit, PR #378, 4. kolo, overené
+            # na Django 5.2). Taký názov sa preto len vynechá – rovnako, ako
+            # keby `self` túto anotáciu nemal (čítanie `affected` nižšie sa
+            # vždy viaže na reálne pole, nie je čím ho zatieniť).
+            #
+            # ZNÁMA ZVYŠKOVÁ MEDZERA (CodeRabbit, PR #378, 5. kolo, bez opravy –
+            # R93 Samostatnosť, 0 produkčných volajúcich): ak by kwargs cielene
+            # odkazoval na TAKTO vynechaný alias cez F() rovnakého mena (napr.
+            # values("pk").annotate(is_active=Value(True)).update(is_active=
+            # F("is_active"))), F() by sa po vynechaní vyriešil proti reálnemu
+            # poľu namiesto proti anotácii – zápis by "uspel" (rows>0), ale bez
+            # zamýšľanej zmeny hodnoty. Systematická oprava (preniesť aj takýto
+            # alias pod iným menom a prepísať F() v kwargs, alebo priamo cez
+            # query.add_annotation() obísť Djangovu kontrolu) by si vyžiadala
+            # prístup k internému API alebo prepis výrazového stromu kwargs –
+            # neprimerané pre vstup, ktorý dnes nikto v kóde nevolá.
+            if self.query.annotations:
+                model_field_names = set(
+                    chain.from_iterable(
+                        (
+                            (field.name, field.attname)
+                            if hasattr(field, "attname")
+                            else (field.name,)
+                        )
+                        for field in self.model._meta.get_fields()
+                    )
+                )
+                safe_annotations = {
+                    name: expr
+                    for name, expr in self.query.annotations.items()
+                    if name not in model_field_names
+                }
+                if safe_annotations:
+                    affected = affected.alias(**safe_annotations)
+            rows = models.QuerySet.update(affected, **kwargs)
+
+            # kwargs["is_active"] môže byť výraz (Value/Case/F – napr. z
+            # bulk_update()), nie doslovný bool, takže sa po UPDATE číta
+            # SKUTOČNÝ výsledný stav z DB (nález CodeRabbit/Codex na PR #378).
+            # Cache sa plánuje pre každý dotknutý riadok (aj reaktivovaný),
+            # blacklist a odpojenie WS len pre tie, čo skončili neaktívne.
+            for pk, is_active in affected.values_list("pk", "is_active"):
+                if not is_active:
+                    blacklist_user_tokens(pk)
+                schedule_deactivation_side_effects(pk, disconnect=not is_active)
+
+        # Štandardné QuerySet.update() na konci čistí _result_cache na `self` –
+        # tu sa ale zapisuje cez `affected`, nie `self`, takže by prípadný už
+        # vyhodnotený (zacachovaný) výsledok na `self` ostal zastaraný
+        # (CodeRabbit, PR #378, 2. kolo).
+        self._result_cache = None
+
+        return rows
+
+
+class UserManager(DjangoUserManager.from_queryset(UserQuerySet)):
+    """Pomenovaná trieda nad ``UserQuerySet`` (nález 349).
+
+    Výsledok ``from_queryset()`` je anonymná trieda bez stabilnej cesty na
+    import – Django ju preto nevie zapísať do migrácie (chyba „Could not
+    find manager … Please note that you need to inherit from managers you
+    dynamically generated with 'from_queryset()'.“). Pomenovaním triedy tu
+    dostane stabilnú cestu ``accounts.models.user.UserManager``.
+    """
 
 
 class User(AbstractUser):
@@ -139,6 +266,8 @@ class User(AbstractUser):
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
+
+    objects = UserManager()
 
     class Meta:
         verbose_name = _("Používateľ")
@@ -376,4 +505,3 @@ class UserProfile(models.Model):
         if self.mfa_secret:
             self.mfa_secret = encrypt_mfa_secret(decrypt_mfa_secret(self.mfa_secret))
         super().save(*args, **kwargs)
-
