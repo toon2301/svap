@@ -15,8 +15,10 @@ REG_ITEMS = [
     dict(id='OW-07', bucket=P, imp=V, eff=ES, pkg='Produkčná odolnosť aplikácie', what='Overiť skutočné vypršanie prihlásenia (staré výsledky nesmú byť prístupné).', note='Povinný test; potvrdený únik = hneď. Overené v K95 (22. 12. 2026, Chromium, počítač aj mobil, skrátená životnosť tokenov '
          'mimo repozitára, bez zmeny kódu; karta K95, časť 8): po vypršaní server nič nevydá (vyhľadávanie, obnova aj `me` vrátia 401). '
          'ÚNIK POTVRDENÝ pri studenom načítaní po reálnom vypršaní: presmerovanie na `/` prebehne, no v `localStorage` ostane kľúč '
-         '`searchRecentResults_<id>` s výsledkami iných používateľov. Zapísané ako nález 461 (rozhodnutie majiteľa A, B alebo C); '
-         'OW-07 ostáva otvorené, kým sa 461 nerozhodne a neopraví.', dec=None),
+         '`searchRecentResults_<id>` s výsledkami iných používateľov. Zapísané ako nález 461 (rozhodnutie majiteľa: variant A, R143); '
+         'OW-07 sa zatvorí po zlúčení K95. OPRAVENÉ vo vetve K95 (22. 12. 2026, nález 461, commity `3ca62255` a `752cc972`): história hľadaní '
+         'sa maže vo všetkých účtoch pri strate prihlásenia; po oprave zopakované v Chromiu (počítač aj mobil): po vypršaní a studenom načítaní '
+         '0 kľúčov, pri prechodnom výpadku API kľúče ostanú. Čaká na zlúčenie; ručný test sa nevyžaduje (R130).', dec=None),
     dict(id='OW-14', bucket=P, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania', what='Otváracie hodiny pri firemnej ponuke vo výsledkoch sú nefunkčné (tlačidlo bez obsluhy).', note='Buď doplniť popover, alebo ovládač nezobraziť.', dec='ROZHODNUTIE R5'),
     dict(id='OW-17', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Desktop vyhľadávanie: otvorený panel pohltí prvý klik na otočenie karty.', note='Potvrdené na Railway; každý desktopový používateľ s otvoreným panelom to zažije. OPRAVENÉ vo vetve K95 (22. 12. 2026, '
          'commit `6f3092ba`): panel sa zatvorí až pri `click`, klasifikácia (mimo panela, výnimky) ostáva pri `mousedown`. Čaká na '

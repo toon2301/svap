@@ -151,7 +151,10 @@ Vetva `K95` vychádza z `main` `342a69dc` (zlúčenie PR #378, K94). PR neotvár
 | `587a9606` | 457: obnova hesla zneplatní refresh tokeny účtu |
 | `bdd7199b` | 304: README, verejné čítanie S3 po prefixoch |
 | `e16ac61d` | 14: šípka nahradí záznam len v adrese Správ (stráž) |
-| záverečné commity zoznamu | hotové 14, 457 a 304, register (OW-07, OW-17, APP-03), nálezy 458 až 461, poznámky, táto časť karty, krok 42 manuálu, denník |
+| `ed90bbcc` (zoznam) | hotové 14, 457 a 304, register (OW-07, OW-17, APP-03), nálezy 458 až 461, poznámky, táto časť karty, krok 42 manuálu, denník |
+| `3ca62255` | 461: pomocník `clearAllRecentSearches()` na zmazanie histórie hľadaní všetkých účtov (časť 10) |
+| `752cc972` | 461: história hľadaní sa maže pri strate prihlásenia (časť 10) |
+| záverečné commity zoznamu (nález 461) | R143, hotové 461, nález 462, register (OW-07), poznámky, časť 10 tejto karty, denník |
 
 **Úpravy oproti častiam 5 a 6.** Časť 5.3 uvádza dve ďalšie miesta s `navigateMessagesUrl()`; mapovanie pri implementácii našlo štyri (8.2, nález 458). Časť 6 uvádza, že R136 sa nepoužije; po pokyne majiteľa (časť 7) sa použilo pri nálezu 457 (8.3).
 
@@ -200,6 +203,7 @@ Vetva `K95` vychádza z `main` `342a69dc` (zlúčenie PR #378, K94). PR neotvár
 - **Po vypršaní server nič nevydá.** Vyhľadávanie, obnova (`token_refresh`) aj `me` vrátia 401 (počítač aj mobil).
 - **Vypršanie na už načítanej stránke.** Staré výsledky ostávajú na obrazovke až do ďalšej akcie používateľa: obnova relácie na pozadí vráti `invalid_session`, ale `markSessionInvalid()` nezavolá; signál `auth:session-invalid` príde až po 401 z bežnej požiadavky (`api.ts:727`). Potom aplikácia presmeruje na `/` a kľúč `searchRecentResults_<id>` zmaže (overené). Je to vlastnosť návrhu, nie nová chyba; zapísané v `poznamky.md`.
 - **Studené načítanie po reálnom vypršaní: únik potvrdený** (počítač aj mobil). Presmerovanie na `/` prebehne (volania `me` končia 401, obnova sa nevolá), no v `localStorage` ostane `searchRecentResults_<id>` s jednou sadou výsledkov (výsledky iných používateľov: zručnosti a používatelia; uložených sád môže byť až 20). Príčina: výsledky maže len `AuthContext.tsx:225` (obsluha neplatnej relácie, ktorá potrebuje v pamäti známe `userRef.current?.id`) a `AuthContext.tsx:369` (výslovné odhlásenie). Po nanovo načítanej stránke je id neznáme, takže sa nič nezmaže. Používateľské rozhranie ich inému účtu neukáže (kľúč je podľa id), ostávajú však v úložisku prehliadača a po opätovnom prihlásení ich uvidí ten istý používateľ. Zapísané ako nález 461 (možnosti A, B, C, odporúčam A). OW-07 ostáva otvorené, kým sa 461 nerozhodne a neopraví. Podľa pravidla registra („potvrdený únik = hneď“) to hlásim pri odovzdaní tejto dávky.
+- **Po oprave nálezu 461 (časť 10).** To isté studené načítanie po vypršaní nechá 0 kľúčov (počítač aj mobil); pri prechodnom výpadku API kľúče ostanú. OW-07 ostáva otvorené do zlúčenia K95.
 - **Neoverené.** WebKit a skutočný iPhone.
 
 ### 8.6 APP-03: zatvorené ako opravené v K66 (schválil majiteľ, R142)
@@ -213,9 +217,9 @@ Sken z časti 5.2 sa nemenil: v 11 súboroch vyhľadávania nie je žiadny riado
 | 458 | PRED, dopad S, zložitosť M | zmazanie konverzácie, odchod zo skupiny či jej zmazanie a zmazanie žiadosti o správu pridajú zoznam Správ ako nový záznam: Späť vráti na adresu zmazanej konverzácie (čo sa tam zobrazí, som neoveril) | A: len zapísať a rozhodnúť pri plánovaní (odporúčam); B: len `useConversationActionsController.ts:184`; C: všetky štyri miesta vrátane dvoch výnimiek z 500 riadkov bez nárastu počtu riadkov (`ConversationDetail.tsx`, `ConversationsList.tsx`) a rozhodnutia o správaní pri pôvode z profilu (160) |
 | 459 | PO, S, M | push predplatné prežijú odhlásenie aj obnovu hesla; doručenie po odhlásení som netestoval | A: frontend pri odhlásení zruší odber aktuálneho prehliadača (existuje `unsubscribeCurrentBrowserFromPush`) a backend pri obnove hesla zmaže všetky odbery; B: len backend, odbery sa mažú pri odhlásení a pri obnove hesla, bez zásahu do frontendu (odporúčam; treba odlíšiť odber aktuálneho zariadenia od ostatných); C: ponechať a zdokumentovať |
 | 460 | PO, S, S | tabuľky `OutstandingToken` a `BlacklistedToken` sa nikdy nečistia; oprava je denná úloha Celery s `flushexpiredtokens` podľa `purge_old_bug_reports_task` | či sa čistenie pridá do plánovača Celery, ak na Railway beží (nezistené v tomto nálezu), alebo sa spúšťa inak; ručný test sa nevyžaduje (R130) |
-| 461 | PRED, S, S | OW-07: po studenom načítaní po vypršaní ostáva `searchRecentResults_<id>` v `localStorage` | A: vyčistiť všetky kľúče `searchRecentResults_*` pri neúspešnom overení identity (nový pomocník v novom súbore, lebo `AuthContext.tsx` má 438 r.; odporúčam); B: vyčistiť cudzie kľúče pri ďalšom prihlásení; C: ponechať a zdokumentovať |
+| 461 | PRED, S, S | OW-07: po studenom načítaní po vypršaní ostáva `searchRecentResults_<id>` v `localStorage` | rozhodnuté: A (R143), opravené v tejto vetve (`3ca62255`, `752cc972`), časť 10 |
 
-Šesť poznámok bez čísla je v `poznamky.md` (22. 12. 2026): (1) stratená aktualizácia pri `user.save()` bez `update_fields` v `password_reset.py`, (2) `REFRESH_TOKEN_CLASS` nepatrí medzi nastavenia simplejwt, (3) simplejwt `CHECK_REVOKE_TOKEN` a `REVOKE_TOKEN_CLAIM` ako pripomienka pre nálezy 454 až 456 (s vlastnou autentifikáciou projektu neskúšané), (4) vzor `addEventListener('mousedown', …)` v 22 produkčných súboroch frontendu spolu so zoznamom siedmich E2E špecifikácií citlivých na takú zmenu, (5) obnova relácie na pozadí nevolá `markSessionInvalid()`, (6) jeden 401 pri obnove okolo 41. sekundy pri skrátenej prístupovej cookie (pravdepodobne vyvolané skúškou, neskúmané).
+Z mapovania nálezu 461 pribudol nález 462 (rozpísaný registračný formulár, časť 10.3) a sedem poznámok (časť 10.9). Šesť poznámok bez čísla je v `poznamky.md` (22. 12. 2026) z práce pred nálezom 461: (1) stratená aktualizácia pri `user.save()` bez `update_fields` v `password_reset.py`, (2) `REFRESH_TOKEN_CLASS` nepatrí medzi nastavenia simplejwt, (3) simplejwt `CHECK_REVOKE_TOKEN` a `REVOKE_TOKEN_CLAIM` ako pripomienka pre nálezy 454 až 456 (s vlastnou autentifikáciou projektu neskúšané), (4) vzor `addEventListener('mousedown', …)` v 22 produkčných súboroch frontendu spolu so zoznamom siedmich E2E špecifikácií citlivých na takú zmenu, (5) obnova relácie na pozadí nevolá `markSessionInvalid()`, (6) jeden 401 pri obnove okolo 41. sekundy pri skrátenej prístupovej cookie (pravdepodobne vyvolané skúškou, neskúmané).
 
 ### 8.8 Overenie po sebe (R103)
 
@@ -237,17 +241,147 @@ Sken z časti 5.2 sa nemenil: v 11 súboroch vyhľadávania nie je žiadny riado
 - Obnova hesla e-mailom naživo na dvoch zariadeniach (457; podľa R130 sa ručný test nevyžaduje).
 - Doručenie push po odhlásení (459); dôkaz je len stav v databáze.
 - E2E sa nespúšťalo (oblasť Codexu).
+- Nález 461: neoverené časti sú v časti 10.9.
 
 ### 8.11 Dopad na E2E (pre Codexa)
 
 - **OW-17.** Pravdepodobne žiadny. `grep` v `frontend/e2e`: jediné `mouse.down` a `mouse.up` je v `search-mobile-cards.spec.ts:169-171` pri potiahnutí úchytky spodného listu na mobile, kde panel nie je stĺpec; `mousedown` samostatne nepoužíva žiadna špecifikácia. Špecifikácie panela a kariet klikajú metódou `click()` (stlačenie aj uvoľnenie): `search-panel-return` (5 volaní), `search-preview-tab-top` (1), `offer-card-translations` (2) a `offer-card-review-translations` (2). Poznámka v `poznamky.md` uvádza sedem špecifikácií citlivých na zmenu vzoru (`search-panel-return`, `search-panel-fixture`, `search-panel-matching`, `search-preview-tab-top`, `offer-card-translations`, `offer-card-review-translations`, `search-mobile-cards`); odporúčam ich znovu pustiť, overí Codex.
 - **14.** `messages-peer-profile.spec.ts` (1. test, šípka zo zoznamu) kontroluje len konečnú adresu a zoznam, výsledok sa nemá zmeniť; odporúčam ho znovu pustiť. Codex môže doplniť overenie, že Späť po šípke nevráti konverzáciu.
 - **457, 304.** Žiadny (špecifikácia obnovy hesla neexistuje, 304 je len README).
-- **461 (ak sa schváli oprava).** `search-cache-revalidation.spec.ts` číta kľúče `searchRecentResults_*` (r. 129 a 147).
+- **461 (opravené).** `search-cache-revalidation.spec.ts` číta kľúče `searchRecentResults_*` prihlásenej relácie (r. 129 a 147); oprava ich v prihlásenej relácii nemaže, no odporúčam ho po zlúčení spustiť znova (Codex).
 - **458.** Žiadny známy dopad, žiadna špecifikácia nepokrýva zmazanie konverzácie, skupiny ani žiadosti o správu.
 
 ## 9. Čaká na majiteľa
 
-- **Rozhodnutia.** 458 (A, B alebo C, odporúčam A), 461 (A, B alebo C, odporúčam A), potom 459 a 460 pri plánovaní. Stále otvorené: R140 (347), R1, R3 až R7, R10 až R12.
+- **Rozhodnutia.** 458 (A, B alebo C, odporúčam A; ostáva na plánovanie K96), potom 459, 460 a 462 pri plánovaní. Rozhodnutie k 461 je zapísané (R143, variant A) a nález je opravený (časť 10). Stále otvorené: R140 (347), R1, R3 až R7, R10 až R12.
 - **PR a kontroly.** PR otvára majiteľ, CodeRabbit a Codex spúšťa majiteľ (R135). Po „pozri nálezy“ pripomienky overím a opravím na tej istej vetve.
 - **Krok 42 manuálu** po zlúčení a nasadení (počítač a iPhone, kontrola bucketu v konzole AWS). Po „zlúčené“ zapíšem zlúčenie K95 (`zapis.py zlucene --vetva K95 --pr <PR>`) a výsledok kroku 42 (`rucny-test`) na začiatku K96.
+
+## 10. Nález 461: mapovanie, kontrola R136 a oprava (22. 12. 2026)
+
+Majiteľ schválil variant A (R143) a chce nález vyriešiť ešte v K95 pred otvorením PR. Pokyn: najprv cielené mapovanie (čistenie pri odhlásení a vypršaní, definitívne neplatné prihlásenie proti dočasnému výpadku, iné údaje v úložisku prehliadača, viac kariet a prepínanie účtov), využiť existujúce mechanizmy (R122), zohľadniť R136, doplniť regresné testy a zámerné pokazenia a zopakovať OW-07 v Chromiu na počítači aj mobile. Ak mapovanie potvrdí bezpečnosť rozsahu, pokračovať bez ďalšieho schvaľovania; pri zásadnom riziku alebo potrebe rozšíriť rozsah sa zastaviť. Žiadna zo zastavovacích podmienok nenastala: kontrola R136 nenašla zásadné riziko a rozsah sa nerozšíril (oprava mení len `recentSearchStorage.ts` a `AuthContext.tsx` a pridáva nové testy). Nález 458 ostáva na plánovanie K96 a pri 459 som overil súkromie push upozornení (10.8).
+
+**Rozhodnutia, ktoré som urobil sám (R93, bežné technické).** (1) Pomocník je v existujúcom `recentSearchStorage.ts`, nie v novom súbore, ako uvádzal návrh v zázname 461 (R122: tam už je zvyšok práce s kľúčom histórie a súbor má 91 riadkov). (2) Mazanie je na dvoch miestach `AuthContext.tsx` (vetva 401 vo `refreshUser` a obsluha `auth:session-invalid`), vždy po `applyResolvedUser(null)`. (3) Výslovné odhlásenie sa nemení: maže len kľúč odhlasovaného účtu (zámer, R143).
+
+### 10.1 Existujúce mechanizmy čistenia (stav pred opravou, čísla riadkov sú po oprave)
+
+| Mechanizmus | Kde | Čo mazal pred opravou |
+| --- | --- | --- |
+| Výslovné odhlásenie `logout()` | `AuthContext.tsx` r. 364 až 377 | kľúč `searchRecentResults_<id>` odhlasovaného účtu, `activeModule`, `forceHome` a snímku Nástenky |
+| Obsluha signálu `auth:session-invalid` | `AuthContext.tsx` r. 238 až 242 | históriu len účtu, ktorého id bolo v pamäti (`userRef.current?.id`); pri studenom štarte je id neznáme, takže nič; snímku Nástenky |
+| Vetva HTTP 401 vo `refreshUser` | `AuthContext.tsx` r. 165 | nič (len `applyResolvedUser(null)`) |
+| `clearAuthState()` | `frontend/src/utils/auth.ts` r. 8 až 11 | nič (prázdna funkcia, ostala pre existujúce volania) |
+| Serverové odhlásenie `logout_view` | backend | cookies; push predplatné nemaže (nález 459) |
+
+### 10.2 Definitívne neplatné prihlásenie a dočasný výpadok
+
+Aplikácia ich nerozlišuje dokonale. `probeSessionAfterRefresh401` v `api.ts` berie akékoľvek zlyhanie `/auth/me/` po neúspešnej obnove za stratu prihlásenia a server mení aj nečakané výnimky na 401 (poznámka (4) v 10.9). Oprava preto nezavádza nové rozlišovanie: história sa maže v tých istých bodoch, v ktorých aplikácia už dnes sama zhodí identitu účtu (`applyResolvedUser(null)`). Navyše sa tak maže len lokálna pohodlná vyrovnávacia pamäť (výsledky vyhľadávania), nikdy údaje na serveri. Pri chybne vyhodnotenej strate prihlásenia používateľ aj dnes vidí odhlásenie a po opätovnom prihlásení mu zmizne len história posledných hľadaní.
+
+| Situácia | Čo aplikácia vyhodnotí | História | Dôkaz |
+| --- | --- | --- | --- |
+| sieť nedostupná pri štarte (`/me` zlyhá bez odpovede, 3 pokusy) | prechodný stav | ostane | Jest, Chromium `cold` (krok s prerušeným API) |
+| 401 označený ako prechodné zlyhanie obnovy | prechodný stav | ostane | Jest (`isTransientAuthFailureError` po jednotlivých chybách) |
+| 503 | prechodný stav (3 pokusy) | ostane | Jest, Chromium `s503` (počítač aj mobil) |
+| 429, 403, 404 | iná chyba bez straty prihlásenia (1 pokus) | ostane | Jest (3 riadky), Chromium `s429` (počítač) |
+| 200 bez údajov | nepoužiteľná odpoveď bez straty prihlásenia | ostane | Jest |
+| zlyhanie overenia po prihlásení | chyba prihlásenia bez straty | ostane | Jest |
+| prechodná chyba, keď je používateľ už prihlásený | prechodný stav | ostane | Jest |
+| platné prihlásenie (prístupový token vypršal, refresh platí) | úspech | ostane | Jest, Chromium `refresh-ok` (počítač aj mobil) |
+| starý 401 po novšom úspechu | zastaraná chyba | ignoruje sa, ostane | Jest |
+| 401 po zlyhanej obnove pri studenom štarte | strata prihlásenia | zmaže sa všetko | Jest, Chromium `cold` (počítač aj mobil) |
+| signál `auth:session-invalid` (neznámy aj známy účet) | strata prihlásenia | zmaže sa všetko | Jest (2 testy), Chromium `two-tabs` po akcii |
+| 401 pri opätovnom overení prihláseného účtu | strata prihlásenia | zmaže sa všetko | Jest |
+| 401 hneď po prihlásení | strata prihlásenia | zmaže sa všetko | Jest |
+| návštevník bez prihlásenia (`/auth/me/` 401) | anonymný stav | zvyšky z minulosti sa zmažú | Jest, Chromium `anon` (počítač aj mobil) |
+| výslovné odhlásenie | odhlásenie používateľom | len kľúč odhlasovaného účtu | Jest (2 testy), Chromium `switch` |
+| obnova 401 a kontrola `/auth/me/` 503 | strata prihlásenia (hrubé triedenie) | zmaže sa všetko | Chromium `probe-503` (počítač); existujúce správanie, poznámka (4) v 10.9 |
+
+### 10.3 Iné údaje v úložisku prehliadača
+
+| Úložisko a kľúč | Obsah | Viazané na účet | Po strate prihlásenia | Záver |
+| --- | --- | --- | --- | --- |
+| `localStorage` `searchRecentResults_<id>` | výsledky vyhľadávania (zručnosti a používatelia) | áno | maže sa (oprava 461) | opravené |
+| `localStorage` `searchRecentResults` (bez prípony) | náhradný kľúč, keď chýba id účtu | nie | maže sa (oprava 461) | poznámka (1) |
+| `sessionStorage` `svaplySearchScrollV1` | pozícia a stav posunu výsledkov | áno (id prezerajúceho), limit 30 minút | ostane do konca karty alebo limitu | bez nálezu |
+| `sessionStorage` snímka Nástenky | návrat do Nástenky | karta aj účet, časový limit | maže sa pri odhlásení a v obsluhe signálu, nie vo vetve 401 pri štarte | poznámka (5) |
+| `sessionStorage` `skillsDescribeReturnModule` | názov modulu pre návrat | nie je osobný údaj | ostane | bez nálezu |
+| `localStorage` `svaply:verify-email-sent:<id>`, `svaply:seen-badge:<scope>:<id>` | čísla a časové značky | áno | ostanú | bez osobných údajov, bez nálezu |
+| `localStorage` priebeh mobilného sprievodcu | stav priebehu | áno (podľa používateľa) | ostane | bez osobných údajov, bez nálezu |
+| `localStorage` `registration_draft` | meno, priezvisko, používateľské meno, e-mail, typ účtu, názov firmy a web rozpísaného registračného formulára (bez hesiel) | nie (neprihlásený návštevník) | nemaže ho nič, len úspešná registrácia | **nález 462** |
+| `localStorage` `__oauth_trace_v1__` | ladiaca stopa prihlásenia | nie | ostane | zapisuje sa len pri `NEXT_PUBLIC_OAUTH_TRACE=true`; nastavenie na produkcii som nepreveril |
+| `activeModule`, `forceHome`, `highlightedSkill*` | stav rozhrania | nie | `activeModule` a `forceHome` sa mažú pri odhlásení | bez osobných údajov |
+| `appLocale`, téma | nastavenia | nie | zámerne ostanú | bez nálezu |
+| service worker `public/sw.js` (v10) | `/api/*`, avatary, RSC, HTML a `_next` idú len cez sieť | nie | nepoužíva sa | žiadna vyrovnávacia pamäť osobných údajov, bez nálezu |
+
+**Nález 462** (PO NASADENÍ, nízky dopad, S): rozpísaný registračný formulár sa 30 s po poslednej zmene uloží do `localStorage['registration_draft']` (`useRegisterForm.ts:78-83`, `useFormValidation.ts:146-205`), pri ďalšom otvorení sa predvyplní a zmaže sa až po úspešnej registrácii (`useRegisterForm.ts:394`). Na zdieľanom zariadení ostanú osobné údaje návštevníka bez časového limitu. Neprihlásený návštevník nemá účet, takže strata prihlásenia sa ho netýka. Do tejto dávky nepatrí (rozsah schválil majiteľ len pre 461); možnosti a odporúčanie sú v zázname nálezu.
+
+### 10.4 Viaceré karty a prepínanie účtov (Chromium, počítač aj mobil)
+
+- **`two-tabs` (počítač).** Po výslovnom odhlásení v 1. karte zmizol kľúč odhlasovaného účtu a ostali 2 kľúče (zasiate kľúče iného účtu a záložný). 2. karta ostala na `/dashboard`: obnova na pozadí vracia 401 a `/auth/me/` 401 asi každých 10 s, ale k presmerovaniu ani zmazaniu nedôjde (existujúce správanie, poznámka (3)). Po akcii v 2. karte (vyhľadávanie) aplikácia prešla na `/` a kľúče sa zmazali všetky; o 4 s neskôr sa nič nezapísalo znova. Skript pritom čakal na odpoveď vyhľadávania 60 s a skončil s chybou čakania (odpoveď s očakávaným tvarom neprišla); výsledok sa teda posudzoval podľa adresy a počtu kľúčov, nie podľa odpovede.
+- **`switch` (počítač aj mobil).** Odhlásenie účtu A cez rozhranie zmaže len jeho kľúč (3 → 2). Po prihlásení B a hľadaní má B vlastný kľúč. Po výmene relácie bez odhlásenia (prihlásenie A cez cookies, kým je v prehliadači história B) ostane kľúč B (zámer R143, poznámka (2)). Prvý beh na mobile zlyhal na mojom skripte: po vyhľadávaní prekrýval spodnú navigáciu panel výsledkov a tlačidlo odhlásenia sa nedalo kliknúť; skript som opravil (pred odhlásením sa načíta čistá stránka) a beh zopakoval, prešiel. Aplikácia sa tým nezmenila.
+- **`expire-switch` (počítač aj mobil).** Po vypršaní účtu A a studenom načítaní 0 kľúčov; po prihlásení B a hľadaní práve jediný kľúč B.
+
+### 10.5 Nezávislá kontrola R136 (tretie použitie skúšobného pravidla)
+
+- **Prečo.** Ide o zásah do autentifikácie a ochrany údajov; majiteľ žiadal zohľadniť R136.
+- **Postup.** Čistý subagent typu `Plan` bez histórie diskusie dostal úlohu, návrh s možnosťami, relevantný kód, pravidlá a rozhodnutia a kód nemenil. Trvanie približne 18 minút, približne 72 volaní nástrojov a 307 tisíc tokenov (údaj z odovzdania subagenta). Verdikt „v poriadku s úpravami“; 10 pripomienok a 6 poznámok mimo rozsahu. Každú pripomienku som overil proti kódu.
+
+| # | Pripomienka | Overenie | Čo sa urobilo |
+| --- | --- | --- | --- |
+| P1 | formulácia „definitívne neplatné prihlásenie“ je nepresná, aplikácia triedi hrubo | platná (`probeSessionAfterRefresh401` v `api.ts`, server mení výnimky na 401) | formulácia „keď aplikácia vyhodnotí prihlásenie ako stratené“ v komentári pomocníka, v zázname aj v tejto karte; oprava nemení, kedy aplikácia odhlási |
+| P2 | volať mazanie až po `applyResolvedUser(null)`, aby chyba pri mazaní nezastavila zhodenie identity | platná | obe volania sú po `applyResolvedUser(null)` |
+| P3 | testy prechodných zlyhaní musia počkať na koniec štartovacej slučky (`/me` sa opakuje 3× s čakaním 500 ms a 1 000 ms), inak tvrdenie „história ostala“ platí aj len preto, že slučka ešte beží | platná | čakanie do 5 s (`PO_OPAKOVANIACH`), pomocník `pockajNaKoniecNacitania()` |
+| P4 | overiť počet volaní `get` (3 pri sieti, 5xx a značke prechodného zlyhania, 1 pri 429, 403 a 404) | platná | pridané do testov |
+| P5 | značku prechodného zlyhania skúšať po jednotlivých chybách, nie jedným mockom | platná | `isTransientAuthFailureError` sa mockuje pre každú chybu zvlášť |
+| P6 | test pre odpoveď 200 bez údajov | platná | pridaný |
+| P7 | test pre zlyhanie overenia po prihlásení | platná | pridaný |
+| P8 | rozšíriť zámerné pokazenia (mazanie pri prechodných chybách, pri iných 4xx, pred kontrolou zastaranosti, vnútri `applyResolvedUser`, pri výslovnom odhlásení) | platná | 11 pokazení `AuthContext` a 9 pokazení pomocníka (10.6) |
+| P9 | rozšíriť maticu Chromia (obnova s platným refresh tokenom, kontrola `/auth/me/` 503, akcia v druhej karte, výmena účtov po vypršaní) | platná | scenáre `refresh-ok`, `probe-503`, `two-tabs` s akciou a `expire-switch` (10.7) |
+| P10 | komentár pri `logout()`: maže sa len vlastný kľúč, históriu iných účtov maže strata prihlásenia | platná | komentár doplnený |
+
+- **Mimo rozsahu, len nahlásené (6).** Spoločný príznak obnovy v `localStorage` zdieľaný kartami, server mení výnimky na 401, `probeSessionAfterRefresh401` nerozlišuje chybu od 401, snímka Nástenky sa nemaže vo vetve 401 pri štarte, rozdielne identity v dvoch kartách a nechránené volania `localStorage` pri `logout()` a `login`. Sú v `poznamky.md` (10.9).
+- **Podklady pre vyhodnotenie skúšky R136 (rozhodne majiteľ).** Trvanie približne 18 minút, 10 pripomienok a 6 poznámok mimo rozsahu. Všetkých 10 pripomienok sa po overení uplatnilo (3 zmeny znenia a poradia v kóde: P1, P2 a P10; 5 úprav testov: P3 až P7; 2 rozšírenia overenia: P8 a P9), žiadna sa nezamietla. Čo by existujúce kontroly nezachytili: nepresné tvrdenie v komentári a zázname (P1) by nezachytil žiadny test; bez P3 by testy prechodných zlyhaní mohli skončiť skôr, než sa štartovacia slučka dokončí (vyplýva z návrhu testu, neskúšané).
+
+### 10.6 Oprava, testy a kontroly
+
+- **Pomocník.** `recentSearchStorage.ts` (53 → 91 riadkov, +39 a −1): `clearAllRecentSearches()` najprv zozbiera kľúče `searchRecentResults` a `searchRecentResults_*` a až potom ich maže (mazanie počas prechádzania úložiska by kľúče preskočilo), každý kľúč zvlášť v `try/catch`, nikdy nevyhodí výnimku a nesúvisiace kľúče (aj podobne pomenované) nechá.
+- **`AuthContext.tsx`** (438 → 436 riadkov, +13 a −15): dve volania (r. 165 a r. 238), starý blok mazania podľa známeho id odstránený, komentár pri `logout()`. `api.ts` (912 riadkov) som nemenil.
+- **Testy** (nové súbory, R27; popisy po slovensky, R62): `recentSearchStorage.clearAll.test.ts` (8 testov), `recentSearchStorage.clearAll.ssr.test.ts` (1 test, prostredie `node`) a `AuthContext.coldLoadSearchHistory.test.tsx` (18 testov: 5 strata prihlásenia, 11 prechodný výpadok alebo platné prihlásenie, 2 odhlásenie používateľom).
+- **Červená fáza.** Na kóde pred opravou padlo 5 z 18 testov `AuthContext` (presne tie o strate prihlásenia), 13 prešlo; po oprave prešlo všetkých 18.
+- **Zámerné pokazenia.** `AuthContext`: 11 z 11 zachytených. Pomocník: 8 z 9 zachytených; nezachytené odstránenie kontroly `typeof window` je rovnocenná mutácia, lebo vonkajší `try/catch` chybu prehltne.
+- **Celý Jest** (`jest --ci`): 881 súborov a 15 431 testov prešlo (pred zmenou 878 a 15 404, teda +3 súbory a +27 testov sú nové). `tsc --noEmit` čistý. ESLint nad zmenenými a novými súbormi: 5 chýb `no-explicit-any` v `AuthContext.tsx`, rovnakých ako na `main` (už evidované v dlhu ESLint, nový nález nevznikol), všetko ostatné čisté.
+
+### 10.7 Chromium pred a po oprave
+
+| Scenár | Pred opravou | Po oprave |
+| --- | --- | --- |
+| `cold` (reprodukcia OW-07), počítač aj mobil | po vypršaní a studenom načítaní ostal 1 kľúč | pri prerušenom API 3 zasiate kľúče ostali; po definitívnom zneplatnení 0 kľúčov; nesúvisiaci kľúč, jazyk a téma ostali |
+| `anon`, počítač aj mobil | zasiate kľúče (cudzí účet, záložný, vlastný) ostali | 0 kľúčov po prvom `/auth/me/` 401; nesúvisiaci kľúč, jazyk a téma ostali |
+| `refresh-ok`, počítač aj mobil | nemerané | kľúče ostali, prihlásený; volania `/auth/me/` 401, `token/refresh/` 200 a `/auth/me/` 200 |
+| `s503` počítač aj mobil, `s429` počítač | nemerané | kľúče ostali a bežné obnovenie stránky je prihlásené |
+| `probe-503`, počítač | nemerané | `/auth/me/` sa volalo 2×, 0 kľúčov (zdokumentované hrubé triedenie) |
+| `expire-switch`, počítač aj mobil | nemerané | po vypršaní A 0 kľúčov, po prihlásení B jediný kľúč B |
+| `two-tabs`, počítač | výslovné odhlásenie v 1. karte zmazalo vlastný kľúč, 2. karta ostala na `/dashboard` a nič nezapísala | rovnaké; po akcii v 2. karte sa zmazali všetky kľúče a po 4 s sa nič nezapísalo |
+| `switch`, počítač aj mobil | odhlásenie zmazalo vlastný kľúč; po výmene relácie bez odhlásenia ostal kľúč B | rovnako (zámer R143) |
+
+Prostredie: lokálny backend na SQLite s pracovnými účtami a krátkymi životnosťami tokenov (prístupový 20 s a refresh 45 s, nastavené mimo repozitára), `next dev`, Chromium 1366 × 900 a 390 × 844. Zasiate kľúče: cudzí účet `searchRecentResults_999`, záložný `searchRecentResults` a nesúvisiaci `svaply:test-nesuvisiaci`. Skript je mimo repozitára (nekomituje sa) a vypisuje len počty, cesty bez ID a áno či nie. Servery som po behu zastavil.
+
+### 10.8 Nález 459: súkromie push upozornení po odhlásení (čítaním kódu)
+
+Obsah správy sa podľa kódu neprezradí. Server posiela všeobecné upozornenie (`webpush_delivery.py` r. 26 až 28 a 128 až 137, `build_message_push_payload`: typ `message_push`, `conversationId`, adresa `/dashboard/messages?conversationId=<id>`, názov „Nova sprava“, text „Mas novu spravu v aplikacii Svaply.“, značka `messages-conversation-<id>`). Service worker (`public/sw.js` r. 97 až 114 a 387 až 402) len otvorí túto adresu a backend ju neúčastníkovi zamietne (404, `messaging/api/view_helpers_conversations.py` r. 35 až 49, `_conversation_for_user_or_404`). Odhlásenie predplatné nemaže (`logout_view`) a frontend ho ruší len pri vypnutí prepínača (`usePushMessagesPreference.ts` r. 305). Ostáva teda len signál a čas, že niektorý účet dostal novú správu; identifikátor konverzácie je v dátach upozornenia a pri otvorení ho server zamietne. Súkromný text správy ani meno odosielateľa sa nezobrazia. Zaradenie 459 sa nemení (PO NASADENÍ, rozhodnutie A, B alebo C zostáva), doplnenie je v zázname 459. Doručenie som netestoval.
+
+### 10.9 Poznámky, neoverené a dopad na E2E
+
+**Sedem poznámok bez čísla** (`poznamky.md`, 22. 12. 2026): (1) záložný kľúč `searchRecentResults` bez prípony, (2) odhlásenie maže len vlastný kľúč a výmena relácie bez odhlásenia, (3) druhá karta sa o strate prihlásenia dozvie až pri akcii, (4) tri súvisiace miesta hrubého triedenia straty prihlásenia (spoločný príznak obnovy v `localStorage`, `api.ts` r. 212 až 223 a 322 až 327; server mení výnimky na 401, `token_refresh_cookie.py` r. 268 až 302 a `authentication.py` r. 224 až 226; `probeSessionAfterRefresh401` berie akékoľvek zlyhanie `/auth/me/` za stratu prihlásenia), (5) snímka Nástenky sa nemaže vo vetve 401 pri štarte, (6) rozdielne identity v dvoch kartách, (7) `logout()` a `login` volajú `localStorage` bez `try/catch`. Poznámka (4) je kandidát na povýšenie na samostatný nález (dočasný výpadok servera môže odhlásiť používateľa); nemeral som ju. Limit piatich nových nálezov na dávku je využitý (458 až 462).
+
+**Neoverené.**
+- Skutočný iPhone a WebKit; matica bežala len v Chromiu. Podľa R130 sa ručný test pri 461 nevyžaduje.
+- Produkčné životnosti tokenov (15 minút a 7 dní); použité skrátené (20 s a 45 s).
+- `two-tabs` len na počítači; `s429` a `probe-503` len na počítači.
+- Či sa náhradný kľúč bez prípony dá v bežnom používaní vytvoriť (poznámka (1)) a poznámky (4) až (7) som nemeral.
+- E2E sa nespúšťalo (oblasť Codexu); CI a kontroly CodeRabbit a Codex neprebehli, lebo PR ešte neexistuje.
+- Doručenie push upozornení po odhlásení (459) nie je testované.
+
+**Dopad na E2E.** Žiadny známy; podrobnosti v 8.11 (odporúčam znovu spustiť `search-cache-revalidation.spec.ts`).
+
+**Čo je na majiteľovi.** Nič nové oproti časti 9: PR, kontroly a krok 42 sa nemenia; ručný test nálezu 461 sa nevyžaduje (R130). Rozhodnutia pri 458, 459, 460 a 462 sa budú robiť pri plánovaní.

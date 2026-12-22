@@ -32,34 +32,25 @@ NEW_ITEMS_ZAZNAMY = [
               'pokazenie: zmazanie aj nevypršaných). Dopad na E2E: žiadny. Ručný test sa nevyžaduje (R130, bez viditeľnej zmeny). '
               'Odhad: stredný · S.',
          dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri revízii nálezu 457 (nezávislý kontrolór R136 upozornil na chýbajúce čistenie)'),
-    dict(n=461, bucket=P, imp=S_, eff=ES, pkg='Súkromie a krajina',
-         kratko='Po vypršaní relácie ostanú v `localStorage` výsledky vyhľadávania (`searchRecentResults_<id>`) pri novom načítaní '
-                'stránky: čistia sa len pri odhlásení a pri neplatnosti zistenej na načítanej stránke',
-         what='Overené v Chromiu proti skutočnému lokálnemu backendu na pracovných údajoch (K95, agent, 22. 12. 2026; počítač '
-              '1366×900 aj mobilné okno 390×844; krátke životnosti tokenov: prístupový 20 s a refresh 45 s, produkčné 15 minút a 7 '
-              'dní som nepoužil). Po skutočnom vypršaní oboch tokenov a načítaní stránky nanovo (nová karta alebo obnovenie) '
-              'aplikácia presmeruje na `/` (volania `me` končia 401, obnovenie sa nevolá, signál `auth:session-invalid` neprebehne), '
-              'no `localStorage[\'searchRecentResults_<id>\']` ostane s jednou sadou výsledkov (výsledky vyhľadávania iných '
-              'používateľov: zručnosti a používatelia; uložených sád môže byť až 20). Príčina: výsledky maže len '
-              '`AuthContext.tsx:225` (obsluha signálu neplatnej relácie, ktorá potrebuje v pamäti známe `userRef.current?.id`) a '
-              '`AuthContext.tsx:369` (výslovné odhlásenie). Pri nanovo načítanej stránke je id používateľa neznáme, takže sa nič '
-              'nezmaže. Kľúče vznikajú v `useSearchApi.tsx:105-116`, `useRecentSearches.tsx:53`, `:151` a `:284` (náhradný kľúč '
-              '`searchRecentResults` bez id, keď používateľ nie je známy) a `recentSearchStorage.ts:6`; iné údaje tento kľúč '
-              'nepatria. Používateľské rozhranie ich inému účtu neukáže (kľúč je podľa id používateľa), ostávajú však v úložisku '
-              'prehliadača (viditeľné v jeho nástrojoch) a po opätovnom prihlásení ich uvidí ten istý používateľ. Pri odhlásení a pri '
-              'neplatnosti zistenej na už načítanej stránke sa kľúč maže správne (overené aj to). Na skutočnom iPhone a vo WebKit som '
-              'to neskúšal.',
-         note='JASNÉ. Zaradenie PRED NASADENÍM: ide o súkromie na zdieľanom zariadení (výsledky vyhľadávania iných ľudí ostávajú po '
-              'vypršaní relácie v prehliadači, kým sa používateľ výslovne neodhlási) a oprava je malá. Vznikol pri overovaní OW-07 z '
-              'registra; samotný OW-07 je tým overený: server po vypršaní nič nevydá (vyhľadávanie, obnovenie aj `me` končia 401). '
-              'Rozhodnutie majiteľa (R93, agent sa opýta pred opravou; kód sa dovtedy nemení). Možnosti: (A) pri zlyhaní overenia '
-              'totožnosti na nanovo načítanej stránke a pri neplatnosti relácie bez známeho id zmazať všetky kľúče '
-              '`searchRecentResults_*` (nový pomocník v novom súbore, lebo `AuthContext.tsx` má 438 riadkov); zhoduje sa to s '
-              'odhlásením a posledné výsledky po vypršaní relácie zmiznú; (B) zmazať cudzie kľúče až pri nasledujúcom prihlásení (iný '
-              'používateľ už nič nezdedí, údaje však ostanú v úložisku do prihlásenia); (C) ponechať a zdokumentovať. Odporúčanie: A. '
-              'Testy: Jest (po zlyhaní overenia sa kľúče zmažú, nesúvisiace kľúče ostanú), skúšobné pokazenie (vynechané čistenie) a '
-              'kontrola v Chromiu s krátkymi životnosťami tokenov ako pri tomto overení. Dopad na E2E: žiadny známy; '
-              '`search-cache-revalidation.spec.ts` číta kľúče `searchRecentResults_*` a počíta ich zápisy v prihlásenej relácii, '
-              'oprava A maže len pri zlyhaní overenia totožnosti (po oprave to overí Codex). Odhad: stredný · S.',
-         dec=None, src='overenie OW-07 v Chromiu (K95, agent, 22. 12. 2026)'),
+    dict(n=462, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Rozpísaný registračný formulár (meno, e-mail, firma, web; bez hesla) ostane v `localStorage` (`registration_draft`) a '
+                'maže sa len po úspešnej registrácii',
+         what='Overené čítaním kódu (K95, agent, 22. 12. 2026), v prehliadači som to neskúšal. '
+              '`frontend/src/components/register/useRegisterForm.ts:78-83` zostaví koncept formulára bez hesiel a `useAutoSave` '
+              '(`frontend/src/hooks/useFormValidation.ts:146-205`) ho 30 s po poslednej zmene uloží do '
+              '`localStorage[\'registration_draft\']`: meno, priezvisko, používateľské meno, e-mail, typ účtu, názov firmy a web. Pri '
+              'ďalšom otvorení formulára ho `loadDraft` načíta a predvyplní (`useRegisterForm.ts:84-100`, heslá sa čistia). '
+              '`clearDraft` sa volá len po úspešnej registrácii (`useRegisterForm.ts:394`), nie pri odchode zo stránky, nie pri '
+              'vypršaní prihlásenia a nie po čase. Návštevník, ktorý registráciu rozpíše a odíde (typicky na zdieľanom zariadení), '
+              'nechá svoje osobné údaje v prehliadači bez časového limitu a ďalší človek ich uvidí predvyplnené.',
+         note='JASNÉ. Zaradenie PO NASADENÍ, nízky dopad: ide o osobné údaje len rozpísaného formulára (bez hesla) a len na zdieľanom '
+              'zariadení; na rozdiel od nálezu 461 to nie sú údaje iných používateľov. Vznikol pri mapovaní nálezu 461 (iné údaje v '
+              'úložisku prehliadača, K95). Rozhodnutie majiteľa (R93, agent sa opýta pred opravou; kód sa dovtedy nemení). Možnosti: '
+              '(A) uložený koncept dostane časovú značku a po limite (napríklad 24 hodín) sa pri načítaní zahodí a zmaže; (B) '
+              'neukladať meno, priezvisko a e-mail, len nezávislé polia (typ účtu, firma); koncept je potom menej užitočný; (C) '
+              'ponechať a zdokumentovať. Odporúčanie: A, lebo zachová funkciu konceptu a obmedzí dobu uloženia. Mazanie pri odhlásení '
+              'by tu nepomohlo, lebo koncept patrí neprihlásenému návštevníkovi. Testy: Jest (starší koncept sa nenačíta a zmaže, '
+              'čerstvý sa načíta, heslá sa neukladajú) a skúšobné pokazenie (vynechaný limit). Dopad na E2E: žiadny známy. Odhad: '
+              'nízky · S.',
+         dec=None, src='mapovanie nálezu 461 (K95, agent, 22. 12. 2026), iné údaje v úložisku prehliadača'),
 ]

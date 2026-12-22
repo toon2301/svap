@@ -114,6 +114,20 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('22. 12. 2026',
+      'K95 (agent): nález 461 opravený podľa schváleného variantu A (R143) vo vetve K95: `3ca62255` (pomocník '
+      '`clearAllRecentSearches()`) a `752cc972` (volanie pri strate prihlásenia); čaká na zlúčenie, ručný test sa podľa R130 '
+      'nevyžaduje. História hľadaní sa maže vo všetkých účtoch pri zlyhaní overenia totožnosti a v obsluhe signálu neplatnej '
+      'relácie; prechodné zlyhania ju nemažú a výslovné odhlásenie ostáva bez zmeny (maže len kľúč odhlasovaného účtu). Po '
+      'oprave sa v Chromiu (počítač aj mobil) zopakovalo OW-07: po vypršaní a studenom načítaní 0 kľúčov (pred opravou 1); '
+      'OW-07 ostáva otvorené do zlúčenia. Nezávislá kontrola R136 pred implementáciou (tretie použitie skúšobného pravidla, '
+      'približne 18 minút): 10 pripomienok a 6 poznámok mimo rozsahu, všetky overené proti kódu; najdôležitejšie: presná '
+      'formulácia „keď aplikácia vyhodnotí prihlásenie ako stratené“ (klasifikácia aplikácie je hrubá), čistenie až po '
+      'vynulovaní identity a testy, ktoré počkajú na koniec štartovacej slučky a skúšajú každý druh chyby zvlášť; starý test '
+      'by chybnú formuláciu nezachytil. Mapovanie iných údajov v úložisku prehliadača: nový nález 462 (rozpísaný registračný '
+      'formulár ostáva v `localStorage`), ďalšie drobnosti sú v `poznamky.md`. Kontrola nálezu 459 (push upozornenia po '
+      'odhlásení): súkromný obsah sa neprezradí (všeobecný text, serverom zamietnuté cudzie konverzácie), ostáva len signál o '
+      'novej správe a jej čas; zaradenie 459 sa nemení. Nález 458 ostáva na plánovanie K96. Podklady sú v karte K95, časť 10.'),
+    ('22. 12. 2026',
       'K95 (agent): implementácia podľa schváleného rozsahu (R142), vetva K95 z `main` `342a69dc`; PR neotvorený (otvára '
       'majiteľ). HOTOVÉ vo vetve a čakajú na zlúčenie: OW-17 (panel vyhľadávania sa zatvára až pri kliknutí, `6f3092ba`; čaká '
       'aj na ručný test, krok 42, počítač), nález 14 (šípka v konverzácii mobilných Správ robí skutočný krok späť, `3978c187` '

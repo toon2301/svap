@@ -117,4 +117,25 @@ DECISIONS_ZAZNAMY = [
                 'existujúce testy sa nezmäkčujú; pri nepredvídanom riziku sa agent zastaví a informuje majiteľa; zmeny sa nahrajú do '
                 'vetvy K95 a PR otvára majiteľ.',
          datum='22. 12. 2026'),
+    dict(id='R143', tema='Nález 461: história hľadaní po strate prihlásenia – variant A (zmazať všetky kľúče)',
+         otazka='Pri overení OW-07 (K95) sa ukázalo, že po skutočnom vypršaní prihlásenia a novom načítaní stránky ostane v '
+                '`localStorage` história hľadaní (`searchRecentResults_<id>`), lebo ju maže len výslovné odhlásenie a obsluha signálu '
+                'neplatnej relácie, ktorá potrebuje v pamäti známe id používateľa (nález 461). Možnosti: A) pri zlyhaní overenia '
+                'totožnosti na nanovo načítanej stránke a pri neplatnosti bez známeho id zmazať všetky kľúče histórie hľadaní (zhoduje '
+                'sa to s odhlásením); B) zmazať cudzie kľúče až pri nasledujúcom prihlásení; C) ponechať a zdokumentovať.',
+         odporucanie='Agent odporučil A: maže údaje v tých istých prípadoch, v ktorých aplikácia už dnes zhodí identitu účtu, a údaje zmiznú '
+                    'hneď, nie až pri ďalšom prihlásení (B), ani nezostanú bez ochrany na zdieľanom zariadení (C).',
+         kedy='Od implementácie nálezu 461 (dávka K95).',
+         odpoved='Majiteľ 22. 12. 2026: schvaľuje variant A pre nález 461 a chce ho bezpečne vyriešiť ešte v K95 pred otvorením PR. Pred '
+                'implementáciou sa urobí cielené mapovanie: (1) existujúce mechanizmy čistenia údajov pri odhlásení a vypršaní '
+                'prihlásenia, (2) rozlíšenie definitívne neplatného prihlásenia od dočasného výpadku internetu, servera alebo '
+                'prebiehajúcej obnovy tokenu, (3) kontrola, či v úložisku prehliadača nezostávajú aj iné používateľské údaje s rovnakým '
+                'problémom (ďalšie nálezy sa zapíšu, rozsah sa automaticky nerozširuje), (4) správanie pri viacerých otvorených kartách '
+                'a pri prepínaní účtov. Využijú sa existujúce mechanizmy (R122) a vzhľadom na zásah do autentifikácie a ochrany údajov '
+                'sa zohľadní R136. Doplnia sa regresné testy, zámerné pokazenia a zopakuje sa reprodukcia OW-07 v Chromiu na počítači '
+                'aj v mobilnom zobrazení. Ak mapovanie potvrdí bezpečnosť navrhovaného rozsahu, agent pokračuje bez ďalšieho '
+                'schvaľovania; pri zásadnom riziku alebo potrebe rozšírenia rozsahu sa zastaví. Nález 458 ostáva na plánovanie K96. Pri '
+                'nálezu 459 sa má ešte preveriť, či push upozornenia po odhlásení nemôžu sprístupniť súkromné údaje inému používateľovi '
+                'zariadenia. Zmeny sa nahrajú do vetvy K95, PR sa neotvára.',
+         datum='22. 12. 2026'),
 ]

@@ -337,6 +337,18 @@ NEW_ITEMS_ZAZNAMY = [
               'toho zariadenia, ktorého refresh token prišiel v cookie, preto treba pri návrhu rozlíšiť odber aktuálneho zariadenia '
               'od ostatných. Testy: backend (odber po odhlásení a po obnove hesla zmizne, odber iného používateľa ostane, odber iného '
               'zariadenia toho istého účtu ostane pri odhlásení) a skúšobné pokazenie (vynechané mazanie). Dopad na E2E: žiadny '
-              'známy; ručný test na skutočnom iPhone (push v nainštalovanej PWA) by bol potrebný. Odhad: stredný · M.',
+              'známy; ručný test na skutočnom iPhone (push v nainštalovanej PWA) by bol potrebný. Odhad: stredný · M. '
+              'Doplnok 22. 12. 2026 (K95, agent, na žiadosť majiteľa pri schválení opravy 461: či upozornenia po odhlásení nemôžu '
+              'sprístupniť súkromné údaje inému používateľovi zariadenia; čítanie kódu, skutočnú push službu som neskúšal): '
+              'PODĽA KÓDU SA SÚKROMNÝ OBSAH NEPREZRADÍ, ostáva len signál. Obsah upozornenia vytvára jediná funkcia '
+              '`build_message_push_payload` (`webpush_delivery.py:26-28` a `:128-137`): typ `message_push`, `conversationId`, adresa '
+              '`/dashboard/messages?conversationId=<id>`, nadpis „Nova sprava“, text „Mas novu spravu v aplikacii Svaply.“ a značka '
+              '`messages-conversation-<id>`. Nie je v ňom text správy, meno odosielateľa ani iný osobný údaj. Service worker '
+              '(`public/sw.js` r. 97-114 a 387-402) po kliknutí otvorí len túto adresu. Backend vráti pre konverzáciu, ktorej nie je '
+              'používateľ účastníkom, 404 (`messaging/api/view_helpers_conversations.py:35-49`, `_conversation_for_user_or_404`), '
+              'takže ani iný prihlásený používateľ na zariadení z nej nič nenačíta. Zostáva metaúdaj: zariadenie ukáže, že pôvodný '
+              'účet dostal novú správu a kedy, a v dátach upozornenia je číslo konverzácie. Odber po odhlásení nezaniká '
+              '(`logout_view` ho nemaže; frontend ho ruší len pri vypnutí upozornení, `usePushMessagesPreference.ts:305`), preto '
+              'ostáva rozhodnutie o oprave podľa možností A až C vyššie a zaradenie PO NASADENÍ sa nemení.',
          dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri kontrole obnovy hesla (nález 457)'),
 ]
