@@ -138,4 +138,23 @@ DECISIONS_ZAZNAMY = [
                 'nálezu 459 sa má ešte preveriť, či push upozornenia po odhlásení nemôžu sprístupniť súkromné údaje inému používateľovi '
                 'zariadenia. Zmeny sa nahrajú do vetvy K95, PR sa neotvára.',
          datum='22. 12. 2026'),
+    dict(id='R144', tema='Kontrola PR 379, 2. kolo: zápis histórie hľadaní z pamäte druhej karty – variant A (poistka v K95)',
+         otazka='CodeRabbit (2. kolo kontroly PR 379, architektonický nález stupňa Major) upozornil, že druhá karta s históriou v '
+                'pamäti môže po vymazaní kľúčov (strata prihlásenia, odhlásenie v inej karte) zapísať históriu hľadaní späť do '
+                '`localStorage`. Robia to dve miesta v `useRecentSearches.tsx` (obnova mien v efekte a obnova mien na pozadí po kliku '
+                'na históriu), ktoré zapisujú celý zoznam z pamäte karty. Nové hľadanie (`saveResultsToHistory`) a odstránenie '
+                'zablokovaného používateľa (`removeUserFromRecentSearches`) berú základ zo skutočného úložiska, takže zastaranú '
+                'históriu nezapíšu. Možnosti: A) malá poistka „zapíš len ak kľúč ešte existuje“ na oboch miestach zápisu z pamäte, s '
+                'Jest testami, zámernými pokazeniami a skúškou v Chromiu so dvoma kartami ešte v K95; B) nechať na plánovanie K96 ako '
+                'samostatný nález spolu s poznámkou (4).',
+         odporucanie='Agent odporučil A: je to ten istý problém ako nález 461 (údaje po strate prihlásenia), oprava je malá (dve miesta v '
+                    'súbore s 302 riadkami, pomocník v existujúcom `recentSearchStorage.ts`) a bez nej by CodeRabbit nález zopakoval pri '
+                    'každej ďalšej kontrole. Poistka zabráni opätovnému vytvoreniu vymazaného kľúča; neochráni pred prepísaním, ak sa kľúč '
+                    'medzitým znova vytvoril novým hľadaním.',
+         kedy='Od implementácie poistky (dávka K95, po 2. kole kontroly PR 379).',
+         odpoved='Majiteľ 22. 12. 2026 odpovedal „Opraviť v K95“, teda schvaľuje variant A: poistka sa urobí ešte vo vetve K95. Rozsah '
+                'sa nerozširuje: ostatné body architektonických nálezov (poznámka (4), zámer variantu A podľa R143, súbeh pri obnove '
+                'hesla) sa nemenia. Platia R122, R126 a pravidlo 500 riadkov; nové testy idú do nového súboru so slovenskými popismi '
+                '(R27, R62).',
+         datum='22. 12. 2026'),
 ]
