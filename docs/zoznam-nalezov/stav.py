@@ -114,6 +114,13 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('22. 12. 2026',
+      'K95 (agent): majiteľ odpovedal „Ponechať na K96“ na otázku k architektonickému nálezu 3. kola kontroly PR 379 (zápis '
+      'nového hľadania po zmazaní histórie druhou kartou); zapísané ako R145 (variant B). Kód sa v K95 nemení. Hranica ostáva '
+      'zdokumentovaná v `poznamky.md` a v karte K95 (časť 11, Tretie kolo, riadok 17), rieši sa pri plánovaní K96 spolu s '
+      'tromi miestami možného falošného odhlásenia ako jedna medzikartová synchronizácia a číslo nálezu sa pridelí až vtedy '
+      '(K95 už využila päť nových čísel, 458 až 462). Texty v zázname 461, poznámke a karte, ktoré hovorili, že rozhoduje '
+      'majiteľ, sú upravené na konečný stav. Dopad na E2E: žiadny.'),
+    ('22. 12. 2026',
       'K95 (agent): 3. kolo kontroly PR 379 na `df4de3d0` (kontroly spustil majiteľ): Codex bez nálezu; CodeRabbit 4 '
       'pripomienky k riadkom (všetky Minor, „Low value“) a 1 architektonický nález (Minor). Každú som overil proti kódu a '
       'pravidlám. Opravené: README (`7da2ebaa`): ukážka politiky S3 ostane po pridaní riadka `offers/*` platným JSON len s '

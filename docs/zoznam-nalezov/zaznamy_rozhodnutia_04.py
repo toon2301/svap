@@ -157,4 +157,28 @@ DECISIONS_ZAZNAMY = [
                 'hesla) sa nemenia. Platia R122, R126 a pravidlo 500 riadkov; nové testy idú do nového súboru so slovenskými popismi '
                 '(R27, R62).',
          datum='22. 12. 2026'),
+    dict(id='R145', tema='Kontrola PR 379, 3. kolo: zápis nového hľadania po zmazaní histórie druhou kartou – variant B (ponechať, naplánovať na '
+              'K96)',
+         otazka='CodeRabbit (3. kolo kontroly PR 379, architektonický nález stupňa Minor) upozornil, že hromadné čistenie histórie '
+                'hľadaní (nález 461) neodoberá druhej karte možnosť uložiť výsledok hľadania, ktorý server obslúžil pred stratou '
+                'prihlásenia. Zápis nového hľadania (`saveResultsToHistory` v `useSearchApi.tsx`) kľúč vytvorí, ak chýba, a poistka z '
+                'R144 sa naň zámerne nevzťahuje, lebo pri prvom hľadaní musí kľúč vzniknúť. Druhá karta zmenu úložiska nezistí (jediný '
+                'poslucháč `storage` v aplikácii je diagnostický) a `mayCommit()` chráni len pred zastaranou požiadavkou v tej istej '
+                'karte. Okno je dĺžka jednej požiadavky počas straty prihlásenia a dôsledok je jeden záznam výsledkov hľadania pod '
+                'kľúčom účtu do najbližšieho čistenia. Možnosti: A) opraviť ešte v K95 poslucháčom udalosti `storage` na kľúč histórie '
+                'vlastného účtu v novom súbore, ktorý cez existujúce `clearSearchResultsCache()` zahodí rozbehnutú požiadavku (Jest '
+                'testy a skúška v Chromiu s dvoma kartami; zmena v hlavnom toku hľadania); B) ponechať ako zdokumentovanú hranicu '
+                'poistky a naplánovať na K96 spolu s tromi miestami možného falošného odhlásenia (poznámka z mapovania 461) ako jednu '
+                'spoločnú medzikartovú synchronizáciu.',
+         odporucanie='Agent odporučil B: okno vyžaduje súbeh jednej požiadavky so stratou prihlásenia, dôsledok je jeden záznam výsledkov '
+                    'hľadania, ktoré aplikácia ukazuje každému prihlásenému, a iný účet ho nezobrazí (kľúč je podľa účtu). Ide o tú istú '
+                    'príčinu (chýbajúci medzikartový signál) ako pri troch miestach možného falošného odhlásenia, takže ju lepšie rieši '
+                    'jeden spoločný mechanizmus než ďalšia bodová oprava v hlavnom toku hľadania. Variant A by zmenil správanie hlavného '
+                    'hľadania a odporúčanie k ďalšej kontrole by sa zmenilo na „treba (jedno kolo)“.',
+         kedy='Od plánovania dávky K96 (po zlúčení K95).',
+         odpoved='Majiteľ 22. 12. 2026 odpovedal „Ponechať na K96“, teda schvaľuje variant B podľa návrhu agenta. Dôsledok: kód sa v K95 '
+                'nemení; hranica ostáva zdokumentovaná v `poznamky.md` a v karte K95 (časť 11, Tretie kolo, riadok 17); rieši sa pri '
+                'plánovaní K96 spolu s tromi miestami možného falošného odhlásenia ako jedna medzikartová synchronizácia a nález '
+                'dostane číslo až vtedy (K95 už využila päť nových čísel, 458 až 462).',
+         datum='22. 12. 2026'),
 ]
