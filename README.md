@@ -86,8 +86,20 @@ Nastav v Railway → Project → Variables (pre backend službu):
 | `AWS_S3_REGION_NAME` | Región, napr. `eu-north-1` |
 | `AWS_S3_CUSTOM_DOMAIN` | (voliteľné) CloudFront alebo custom doména |
 
-### S3 bucket – verejné čítanie
-Bucket alebo prefix pre avatary musí byť verejne čitateľný (public-read). V S3 bucket policy pridaj:
+### S3 bucket – verejné čítanie (po prefixoch)
+**Neotváraj celý bucket.** Verejné čítanie (`s3:GetObject`) daj len prefixom, ktoré aplikácia servíruje priamou adresou S3. Všetko ostatné musí ostať súkromné: kód počíta s tým, že priama adresa fotiek portfólia, Nástenky a správ je zablokovaná politikou bucketu a tieto fotky idú cez backend, ktorý najprv skontroluje prístup (komentár v `backend/accounts/feed_serializers.py`).
+
+| Prefix | Obsah | Verejné čítanie | Podľa kódu |
+|--------|-------|-----------------|------------|
+| `avatars/` | profilové fotky | áno | `accounts/avatar_images.py`; adresu dáva `default_storage.url` bez podpisu (`AWS_QUERYSTRING_AUTH = False` v `swaply/settings_production.py`) |
+| `conversation-avatars/` | fotky skupinových konverzácií | áno | `messaging/models.py`; adresa z `default_storage.url` (`messaging/api/user_serialization.py`) |
+| `media/offers/` | schválené fotky ponúk | áno | `swaply/tasks/offer_images.py`; adresa je `MEDIA_URL` + kľúč (`messaging/api/offer_share_serialization.py`) |
+| `media/portfolio/` | schválené fotky portfólia | **nie** | idú cez backend (`portfolio/image_file_views.py`) |
+| `media/feed/` | schválené fotky Nástenky | **nie** | idú cez backend (`accounts/views/feed_image_files.py`) |
+| `uploads/` | nahrané fotky pred kontrolou (ponuky, portfólio, Nástenka) | **nie** | neskontrolovaný obsah; číta ich len worker so svojimi prístupovými údajmi |
+| `messages/` | fotky správ a ich náhľady | **nie** | súkromné ACL a podpísané adresy (`messaging/storage.py`), servíruje ich proxy `MessageImageView` |
+
+V S3 bucket policy pridaj len verejné prefixy:
 ```json
 {
   "Version": "2012-10-17",
@@ -95,10 +107,16 @@ Bucket alebo prefix pre avatary musí byť verejne čitateľný (public-read). V
     "Effect": "Allow",
     "Principal": "*",
     "Action": "s3:GetObject",
-    "Resource": "arn:aws:s3:::TvojBucket/*"
+    "Resource": [
+      "arn:aws:s3:::TvojBucket/avatars/*",
+      "arn:aws:s3:::TvojBucket/conversation-avatars/*",
+      "arn:aws:s3:::TvojBucket/media/offers/*"
+    ]
   }]
 }
 ```
+
+Tabuľka vychádza z kódu, nie zo skutočnej politiky produkčného bucketu (tá v repozitári nie je). Po každej zmene politiky over bez prihlásenia a bez podpisu priamu adresu objektu: pod `avatars/`, `conversation-avatars/` a `media/offers/` musí vrátiť 200, pod `messages/`, `uploads/`, `media/portfolio/` a `media/feed/` musí vrátiť 403.
 
 ### Frontend – Railway Variables (frontend service)
 Ak používaš iný S3 bucket alebo CloudFront doménu:
