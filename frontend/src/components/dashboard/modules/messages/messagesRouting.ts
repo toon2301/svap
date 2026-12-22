@@ -42,6 +42,13 @@ function isShowingMessagesList(): boolean {
   return window.location.pathname + window.location.search === buildMessagesUrl();
 }
 
+/** Prehliadač ukazuje niektorú obrazovku Správ (zoznam aj konverzáciu), nie inú časť dashboardu. */
+export function isShowingMessages(): boolean {
+  const base = buildMessagesUrl();
+  const { pathname } = window.location;
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
 /**
  * Stav histórie pre záznam, ktorý `navigateMessagesUrl` zapisuje.
  *

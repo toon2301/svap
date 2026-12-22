@@ -484,6 +484,7 @@ describe('recenzie otvorila appka (značka pôvodu)', () => {
 
 describe('mobilná konverzácia v Správach (handleMobileMessagesBack)', () => {
   it('prepne na Správy, zavrie pravý panel aj mobilné menu a nahradí záznam adresou Správ (história nerastie)', () => {
+    window.history.replaceState({ __NA: true }, '', '/dashboard/messages?conversationId=9');
     const mounted = mountHook();
     recordReplaceState();
 

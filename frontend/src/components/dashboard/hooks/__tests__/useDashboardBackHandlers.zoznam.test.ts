@@ -273,3 +273,42 @@ describe('šípka späť v konverzácii bez značky pôvodu (notifikácia, žiad
     expect(here()).toBe('/dashboard');
   });
 });
+
+describe('šípka späť podľa toho, kde sa prehliadač práve nachádza', () => {
+  it.each([
+    ['konverzácia v dotaze', `${LIST}?conversationId=9`],
+    ['rozpísaná konverzácia v dotaze', `${LIST}?targetUserId=42`],
+    ['konverzácia v adrese', `${LIST}/9`],
+  ])('v adrese Správ (%s) nahradí záznam zoznamom a história nerastie', (_nazov, odkial) => {
+    window.history.replaceState(null, '', '/dashboard');
+    window.history.pushState({ __NA: true }, '', odkial);
+    const length = window.history.length;
+    const pushState = jest.spyOn(window.history, 'pushState');
+    const replaceState = jest.spyOn(window.history, 'replaceState');
+
+    pressArrow();
+
+    expect(replaceState).toHaveBeenCalledWith(null, '', LIST);
+    expect(pushState).not.toHaveBeenCalled();
+    expect(here()).toBe(LIST);
+    expect(window.history.length).toBe(length);
+  });
+
+  it.each([
+    ['dashboard', '/dashboard'],
+    ['cudzí profil', '/dashboard/users/jana'],
+    ['adresa, ktorá len začína ako Správy', `${LIST}-archiv`],
+  ])('mimo Správ (%s) zapíše zoznam ako nový záznam, nič nenahradí', (_nazov, odkial) => {
+    window.history.replaceState(null, '', odkial);
+    const length = window.history.length;
+    const pushState = jest.spyOn(window.history, 'pushState');
+    const replaceState = jest.spyOn(window.history, 'replaceState');
+
+    pressArrow();
+
+    expect(pushState).toHaveBeenCalledWith(null, '', LIST);
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(here()).toBe(LIST);
+    expect(window.history.length).toBe(length + 1);
+  });
+});
