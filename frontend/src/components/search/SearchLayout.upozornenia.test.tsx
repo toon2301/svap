@@ -122,6 +122,12 @@ function navButton(id: string): HTMLButtonElement {
 
 const jePanelUpozorneniOtvoreny = () => screen.queryByTestId('notifications-child') !== null;
 
+/** Celé kliknutie myšou: stlačenie a `click`. Panel sa zatvára až pri `click` (OW-17), samotné stlačenie ho nezatvorí. */
+const kliknutie = (prvok: Element) => {
+  fireEvent.mouseDown(prvok);
+  fireEvent.click(prvok);
+};
+
 /** Otvorí panel upozornení ťukom na menu a overí, že sa naozaj otvoril (inak by ďalšie overenia nič nedokazovali). */
 function otvorPanelUpozorneni() {
   fireEvent.click(navButton('notifications'));
@@ -271,21 +277,21 @@ describe('stránka výsledkov: panel upozornení', () => {
 });
 
 describe('stránka výsledkov: zatvorenie panela upozornení', () => {
-  it('stlačenie myši na výsledkoch mimo panela ho zatvorí bez navigácie', () => {
+  it('kliknutie na výsledkoch mimo panela ho zatvorí bez navigácie', () => {
     renderLayout();
     otvorPanelUpozorneni();
 
-    fireEvent.mouseDown(screen.getByText('Výsledky stránky'));
+    kliknutie(screen.getByText('Výsledky stránky'));
 
     expect(jePanelUpozorneniOtvoreny()).toBe(false);
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('stlačenie myši vnútri panela ho nezatvorí', () => {
+  it('kliknutie vnútri panela ho nezatvorí', () => {
     renderLayout();
     otvorPanelUpozorneni();
 
-    fireEvent.mouseDown(screen.getByTestId('notifications-child'));
+    kliknutie(screen.getByTestId('notifications-child'));
 
     expect(jePanelUpozorneniOtvoreny()).toBe(true);
   });
@@ -301,11 +307,11 @@ describe('stránka výsledkov: zatvorenie panela upozornení', () => {
     expect(jePanelUpozorneniOtvoreny()).toBe(false);
   });
 
-  it('stlačenie myši na inej položke menu ho zatvorí', () => {
+  it('kliknutie na inej položke menu ho zatvorí', () => {
     renderLayout();
     otvorPanelUpozorneni();
 
-    fireEvent.mouseDown(navButton('favorites'));
+    kliknutie(navButton('favorites'));
 
     expect(jePanelUpozorneniOtvoreny()).toBe(false);
   });
