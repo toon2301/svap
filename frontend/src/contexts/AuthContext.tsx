@@ -6,6 +6,7 @@ import { api, endpoints, invalidateSession, isTransientAuthFailureError, setMayH
 import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePhase2 } from '@/lib/mobileOnboardingSession';
 import { setCurrentAccountId } from '@/lib/currentAccount';
 import { clearFeedReturn } from '@/components/dashboard/modules/feed/feedReturnState';
+import { clearAllRecentSearches } from '@/components/dashboard/modules/search/recentSearchStorage';
 import { clearAuthState } from '@/utils/auth';
 import { fetchCsrfToken, hasCsrfToken } from '@/utils/csrf';
 import { logClientError } from '@/utils/clientLogging';
@@ -157,6 +158,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Iba nastav user=null – setMayHaveRefreshCookie nevoláme (interceptor to rieši).
         if (status === 401) {
           applyResolvedUser(null);
+          // Aplikácia stratila prihlásenie. Po novom načítaní stránky ostáva história hľadaní z
+          // predošlých relácií a nepozná sa účet, ktorému patrila, preto sa maže pre všetky účty
+          // (nález 461). Prechodné zlyhania (sieť, 5xx, značka prechodného zlyhania obnovy) sem
+          // nedôjdu, vyšli by skôr. Volanie je po nulovaní identity, aby ho nič nezastavilo.
+          clearAllRecentSearches();
           return;
         }
 
@@ -214,20 +220,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const handler = () => {
       if (logoutInProgressRef.current) return;
 
-      // Skutočná invalidácia session (až po zlyhanom refreshi – nie prechodný
-      // 401). Vyčisti search históriu aktuálneho používateľa rovnako ako pri
-      // explicitnom logoute, aby PII iných používateľov neprežila expiráciu
-      // session (napr. na zdieľanom zariadení). userRef čítame PRED
-      // applyResolvedUser(null), ktorý ho nuluje.
-      const invalidatedUserId = userRef.current?.id;
-      if (typeof window !== 'undefined' && invalidatedUserId) {
-        try {
-          localStorage.removeItem(`searchRecentResults_${invalidatedUserId}`);
-        } catch {
-          // best effort – nesmie zhodiť invalidačný flow
-        }
-      }
-
       // Abort any in-flight /me request and deterministically clear identity
       try {
         meAbortControllerRef.current?.abort();
@@ -239,6 +231,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       setMayHaveRefreshCookie(false);
       applyResolvedUser(null);
+      // Aplikácia stratila prihlásenie (až po zlyhanom refreshi, nie pri prechodnom 401).
+      // História hľadaní obsahuje údaje iných používateľov, preto sa maže pre všetky účty
+      // v prehliadači, aj keď sa účet ešte nezistil, napríklad pri studenom štarte (nález 461).
+      // Volanie je po nulovaní identity, aby ho nič nezastavilo.
+      clearAllRecentSearches();
       // Rovnako ako pri explicitnom logoute: väzba snímky na účet ju cudziemu
       // nevydá, ale druhá vrstva platí pre KAŽDÚ cestu, ktorá účet nuluje –
       // vypršanie session je len menej častá z nich, nie menej dôležitá.
@@ -364,7 +361,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     meAbortControllerRef.current = null;
     mePromiseRef.current = null;
 
-    // Vymazať posledné vyhľadávania aktuálneho používateľa
+    // Vymazať posledné vyhľadávania odhlasovaného účtu. História iných účtov v prehliadači sa tu
+    // nemaže: tú zmaže až strata prihlásenia (nález 461), nie odhlásenie používateľom.
     if (user?.id) {
       localStorage.removeItem(`searchRecentResults_${user.id}`);
     }
