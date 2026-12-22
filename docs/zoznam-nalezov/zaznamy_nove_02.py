@@ -195,8 +195,10 @@ NEW_ITEMS_ZAZNAMY = [
               'Ak súbežný request prečíta z DB ešte nepotvrdený starý stav (is_active=True, legálne pod READ COMMITTED pred commitom '
               'deaktivujúcej transakcie) a jeho cache.set() prebehne AŽ PO cache.delete() z on_commit hooku, cache ostane nesprávne '
               '\'aktívna\' až do TTL (predvolene 24h). Naviac schedule_deactivation_side_effects registruje cache invalidáciu a '
-              'force_logout ako dve samostatné on_commit hooky (K94, nález 349) – force_logout sa odošle VŽDY, aj keby cache '
-              'invalidácia zlyhala; poradie pokusov nie je potvrdenie výsledku. Dôsledok: zariadenie s ešte platným '
+              'force_logout ako dve samostatné on_commit hooky (K94, nález 349) – samostatný callback zabezpečí POKUS o odoslanie '
+              'force_logout aj keby cache invalidácia zlyhala (nie zaručené odoslanie: group_send môže zlyhať, ak chýba channel '
+              'layer alebo sa odoslanie nepodarí – realtime.py); poradie pokusov nie je potvrdenie výsledku. Dôsledok: zariadenie '
+              's ešte platným '
               '(nezablacklistovaným) access tokenom môže v okne po 4401 úspešne zavolať /auth/me/ alebo otvoriť nové WS pripojenie '
               'proti zastaranej cache. Cez HTTP (napr. /auth/me/) je toto okno ohraničené životnosťou access tokenu (15 min, nie 24h '
               'TTL cache) – autentifikácia sa tam overuje pri KAŽDOM requeste. Cez WS NIE JE ohraničené vôbec: '
@@ -230,7 +232,11 @@ NEW_ITEMS_ZAZNAMY = [
               'force_logout naplánovaný prvým (deaktivačným) volaním, hoci účet pri commite reálne skončil aktívny. Django on_commit '
               'hooky sa nedajú zrušiť/nahradiť po zaregistrovaní, takže raz naplánovaný force_logout sa odošle bez ohľadu na '
               'neskoršiu zmenu v tej istej transakcii. Dôsledok: platná relácia reaktivovaného používateľa by dostala zbytočné 4401 '
-              'odpojenie.',
+              'odpojenie. DOPLNOK z 3. kola (CodeRabbit, Trivial): ten istý vzor zasiahne aj blacklist_user_tokens – ten sa na '
+              'rozdiel od on_commit hookov volá OKAMŽITE (nie cez on_commit), takže prvé (deaktivačné) volanie zablacklistuje '
+              'existujúce refresh tokeny ihneď; druhé (reaktivačné) volanie ich neobnoví (žiadny mechanizmus na odstránenie z '
+              'blacklistu neexistuje). Používateľ, ktorého účet pri commite skončil aktívny, by tak musel po vypršaní access tokenu '
+              '(≤15 min) urobiť nové prihlásenie, aj keby sa vyššie opísané odpojenie WS opravilo.',
          note='Objavené pri 2. kole kontroly CodeRabbitu na PR #378 (K94, 22.12.2026), hodnotené ako Minor/reliability, \'inferred\' '
               '(žiadny konkrétny reprodukčný scenár, len analýza kódu). Overené grepom: žiadny dnešný produkčný ani testovací '
               'volajúci nerobí deaktiváciu+reaktiváciu toho istého pk v jednej transakcii – jediná produkčná cesta (anonymize_user) '
@@ -238,6 +244,32 @@ NEW_ITEMS_ZAZNAMY = [
               'Možná oprava: namiesto okamžitého on_commit pri každom volaní update() sledovať len POSLEDNÝ naplánovaný stav pre '
               '(transakcia, pk) a zaregistrovať jediný finálny on_commit až s touto hodnotou (napr. cez transaction-scoped slovník) – '
               'kontajnovaná, ale nie triviálna zmena v bezpečnostne citlivej časti. Majiteľ rozhodol zapísať ako nový nález bez '
-              'opravy teraz (žiadny dnešný prínos, 0 volajúcich).',
-         dec=None, src='CodeRabbit, PR #378, 2. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
+              'opravy teraz (žiadny dnešný prínos, 0 volajúcich). DOPLNOK 22.12.2026 (3. kolo): CodeRabbit nahlásil rovnaký koreň aj '
+              'pre blacklist_user_tokens (Trivial, pozri `what`) – doplnené do tohto nálezu (agentovo rozhodnutie, R93 Samostatnosť: '
+              'nemení schválené správanie, len dopĺňa opis už rozhodnutého nálezu), bez novej otázky majiteľovi.',
+         dec=None, src='CodeRabbit, PR #378, 2. a 3. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
+    dict(n=456, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='WS force-disconnect (349) nezasiahne zariadenie, ktoré sa pripája presne v okne medzi schválením a vstupom do skupiny',
+         what='Overené v kóde (swaply/ws_auth.py + accounts/consumers.py): JwtAuthMiddleware rozhodne o autorizácii cez '
+              'database_sync_to_async(self._auth.get_user)(validated) – reálne prepnutie kontextu (await) – a výsledok zapíše do '
+              'scope[\'user\']. Konzument NotificationConsumer.connect() tento scope[\'user\'] prečíta a AŽ POTOM zavolá await '
+              'self.channel_layer.group_add(group_name, channel_name) a await self.accept(). Medzi rozhodnutím middlewaru a '
+              'dokončením group_add existuje nenulové okno (minimálne jeden ďalší await bod). force_disconnect_user() (realtime.py) '
+              'robí JEDNORAZOVÝ channel_layer.group_send() do skupiny user_<id> – zasiahne len kanály, ktoré sú v tej chvíli UŽ '
+              'členmi skupiny. Ak sa deaktivácia toho istého používateľa (a teda force_disconnect_user) spustí presne v tomto okne, '
+              'broadcast prejde skôr, než pripájané zariadenie stihne group_add – spojenie ho jednoducho nezachytí, no napriek tomu '
+              'dokončí handshake (group_add + accept()) a zostane živé. Keďže connect() je jediné miesto, kde sa auth kontroluje '
+              '(žiadna periodická revalidácia, žiadny receive()-time re-check – rovnako ako pri 454/455), takéto spojenie potom beží '
+              'ĎALEJ BEZ ČASOVÉHO OBMEDZENIA, kým sa nezatvorí z iného dôvodu. Nezávisí od zastaranej auth cache (454 je o tom, že '
+              'SAMOTNÉ rozhodnutie middlewaru môže byť zastarané) ani od zlyhania odoslania (349 je o tom, že group_send môže zlyhať '
+              'úplne) – ide o TRETÍ, nezávislý mechanizmus: aj dokonale čerstvé a správne rozhodnutie middlewaru môže prísť tesne '
+              'PRED deaktiváciou, a jednorazový broadcast narodeniu/vstupu do skupiny nestihne.',
+         note='Objavené pri 3. kole kontroly CodeRabbitu na PR #378 (K94, 22.12.2026), hodnotené ako Major/security, \'inferred\'. '
+              'Overené osobne čítaním ws_auth.py a consumers.py (nie len prevzaté od CodeRabbitu) – mechanizmus je reálny. Predložené '
+              'majiteľovi s možnosťami A) zdokumentovať a riešiť spolu s 454/455 (rovnaký postoj ako pri 454 – Difficult vyvolať, '
+              'rovnaký typ kompromisu už vedome prijatý pri variante D), B) rýchla záplata – priamy DB SELECT is_active tesne pred '
+              'group_add()/accept() v connect() (zužuje okno na minimum, nerieši koncepčne), C) ponechať bez odporúčania. Majiteľ '
+              'zvolil A: zapísať ako nový nález bez opravy teraz, rozhodnúť spolu s 454/455 neskôr (prípadná spoločná oprava, napr. '
+              'systematická periodická revalidácia, by mohla pokryť všetky tri naraz).',
+         dec=None, src='CodeRabbit, PR #378, 3. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
 ]
