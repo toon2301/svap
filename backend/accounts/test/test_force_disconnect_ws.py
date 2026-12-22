@@ -32,17 +32,19 @@ def test_force_disconnect_user_sends_force_logout_to_own_group():
     with patch("channels.layers.get_channel_layer", return_value=mock_layer):
         force_disconnect_user(42)
 
-    mock_layer.group_send.assert_called_once_with(
-        "user_42", {"type": "force_logout"}
-    )
+    mock_layer.group_send.assert_called_once_with("user_42", {"type": "force_logout"})
 
 
 def test_force_disconnect_user_fails_open_without_channel_layer():
+    """Chýbajúci channel layer nesmie zhodiť volajúceho (fail-open, rovnako
+    ako notify_user)."""
     with patch("channels.layers.get_channel_layer", return_value=None):
         force_disconnect_user(42)  # nesmie zhodiť volajúceho
 
 
 async def _connect_send_force_logout_and_observe(user):
+    """Pripojí sa ako `user`, pošle group_send s `force_logout` do jeho
+    skupiny a vráti (connected, prijatá_udalosť_zatvorenia)."""
     communicator = WebsocketCommunicator(
         NotificationConsumer.as_asgi(), "/ws/notifications/"
     )
