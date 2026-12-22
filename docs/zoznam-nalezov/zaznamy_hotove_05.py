@@ -242,6 +242,33 @@ DONE_SINCE_ZAZNAMY = [
               'obsah kontroluje až `upload-complete`). Ostáva nevysvetlené, čo sa 7. 11. skutočne nahralo (iné miesto, napríklad fotka '
               'ponuky, alebo iný súbor); voliteľne sa dá overiť v kroku 41 (sieťový panel). Ručný test nie je povinný (R130).'
               ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'),
+    dict(n=453, vetva='K94', pr='#378', zlucene=False,
+         text='HOTOVÉ: `invalidate_user_auth_cache(locked.pk)` vo funkcii `anonymize_user` (accounts/account_deletion.py) sa už '
+              'nevolá priamo vnútri transakcie, ale cez `schedule_deactivation_side_effects(locked.pk, disconnect=True)` '
+              '(accounts/authentication_helpers.py), ktorá ju zaregistruje cez `transaction.on_commit(..., robust=True)` – spustí sa '
+              'až po úspešnom commite, pri rollbacku sa vôbec nevykoná. Rovnaký mechanizmus zdieľa aj nová poistka '
+              'UserQuerySet.update() (nález 349). 2 nové testy (`test_auth_cache_invalidated_after_successful_commit`, '
+              '`test_auth_cache_not_invalidated_when_db_op_fails`), existujúci `test_tokens_blacklisted` bez zmeny prešiel. '
+              '`ruff`/`black`/`manage.py check` čisté.'),
+    dict(n=349, vetva='K94', pr='#378', zlucene=False,
+         text='HOTOVÉ: nová bezpečnostná poistka `UserQuerySet.update()` (`accounts/models/user.py`) zachytáva aj hromadné '
+              '`update(is_active=…)`/`bulk_update()` mimo `save()`: pri kľúči `is_active` zamkne dotknuté riadky (`select_for_update` '
+              'v `transaction.atomic`), obmedzí zápis presne na ne a PO zápise podľa SKUTOČNÉHO výsledného stavu v DB (nie podľa '
+              'tvaru kwargs – pokrýva aj `Value`/`Case`/`F` výrazy z `bulk_update()`) spustí `blacklist_user_tokens` a '
+              '`schedule_deactivation_side_effects(disconnect=…)`. Tá cez dva SAMOSTATNÉ `transaction.on_commit(..., robust=True)` '
+              'naplánuje zneplatnenie auth cache (vždy) a nové – nútené odpojenie WS (`force_disconnect_user` → '
+              '`NotificationConsumer.force_logout`, kód 4401) len pri deaktivácii. Reaktivácia zneplatní cache, ale nikoho neodpojí a '
+              'nikoho neblacklistuje. `anonymize_user` (`account_deletion.py`) prepojený na rovnaké zdieľané funkcie. Pred '
+              'implementáciou 2. nezávislá kontrola podľa R136 (transakcie a WS), po nej implementácia bez ďalšieho schvaľovania '
+              '(rozhodnutie majiteľa, K94). Commity: `1eec20aa`/`f15aa6b9` (mapovanie a návrh), `154b813a` (jadro – '
+              'queryset/manager), `caaf6c21` (WS force-disconnect), `980eccc7` (self-check R103). 13 nových testov (queryset vrátane '
+              '`bulk_update` s Case výrazom a rollbacku on_commit hookov, WS end-to-end cez skutočný Channels protokol), celé '
+              'accounts/+swaply/ 2864 passed/20 skipped, `manage.py check` a migrácie čisté. ZVYŠKOVÉ RIZIKO (CodeRabbit+Codex, '
+              'kontrola PR #378, 22.12.2026): auth cache sa po deaktivácii môže krátko (viazané životnosťou access tokenu, ≤15 min, '
+              'nie 24h TTL cache) nesprávne obnoviť na \'aktívna\' pri nepriaznivom časovaní súbežného cache-miss čítania (TOCTOU, '
+              'ťažko vyvolateľné) – pozri nález 454 (samostatný, zapísaný na rozhodnutie majiteľa namiesto opravy v tomto kole). '
+              'Jadro nálezu 349 (blacklist, cache invalidácia, odpojenie existujúcich WS spojení pri bežnej deaktivácii) funguje '
+              'správne a je tým uzavreté.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

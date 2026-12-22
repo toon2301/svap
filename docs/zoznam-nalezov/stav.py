@@ -3160,7 +3160,7 @@ PORADIE = [
          co='176, APP-03 a 186 (R2: všetkých šesť jazykov pred štartom; 175 je hotová v K66; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
             'a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026).',
-         polozky=['176', 'APP-03', '186', '347', '349']),
+         polozky=['176', 'APP-03', '186', '347']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '
             '(diagnostiku 180 možno začať už teraz)',

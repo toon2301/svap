@@ -187,18 +187,31 @@ NEW_ITEMS_ZAZNAMY = [
               '(ako pri novej položke); C mení vzhľad zoznamu (R49) a vyžaduje schválenie majiteľa. Je to len zápis, neopravuje sa. '
               'Súvisí: 193 (testy BMP a TIFF), krok 41 manuálu (opisuje toto správanie).',
          dec=None, src='Agent, kontrola PR #377 (2. kolo, 21. 12. 2026): čítanie `usePortfolioImageUploadQueue.ts`, `PortfolioImageUploadItem.tsx` a `portfolio/image_views.py`.'),
-    dict(n=453, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Neatomická invalidácia auth cache pri anonymizácii účtu (race)',
-         what='accounts/account_deletion.py, funkcia anonymize_user (cela je @transaction.atomic): '
-              'invalidate_user_auth_cache(locked.pk) sa dnes vola priamo vnutri transakcie, nie cez transaction.on_commit. Pod READ '
-              'COMMITTED izolaciou moze subezny request pre toho isteho pouzivatela v okne medzi touto invalidaciou a commitom '
-              'precitat este-nepotvrdenu (staru, is_active=True) hodnotu z DB a cache ňou znova naplnit. Stara hodnota by tak mohla '
-              'vydrzat az do vyprsania auth cache TTL (predvolene 24h) namiesto okamziteho spravneho stavu.',
-         note='Objavene pri mapovani nalezu 349 (K94) ako vedlajsi, iny mechanizmus nez povodne zadanie 349 (tam chybal trigger '
-              'uplne; tu by trigger existoval, len by mohol prist v nevhodnom okamihu). Rovnaky typ race uz v projekte rieši '
-              'accounts/services/user_blocks.py (transaction.on_commit s komentarom \'a concurrent read cannot repopulate the cache '
-              'from the not-yet-committed state\'). Oprava je lokalna: zabalit existujuci riadok do transaction.on_commit(..., '
-              'robust=True) - rovnaky mechanizmus, aky uz anonymize_user pouziva o par riadkov vyssie pre mazanie avatara (r. '
-              '339-340). Rieši sa v K94 ako samostatny commit, schvalene majitelom.',
-         dec=None, src='Claude, mapovanie nálezu 349 (K94), R136 kontrola doplneného návrhu'),
+    dict(n=454, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Zastaraná auth cache po deaktivácii môže krátko obnoviť prístup (TOCTOU)',
+         what='accounts/authentication_helpers.py (invalidate_user_auth_cache, warm_user_auth_cache) a accounts/authentication.py '
+              '(cache-miss vetva, riadky ~153-192): invalidácia cache pri deaktivácii (transaction.on_commit) a jej opätovné '
+              'naplnenie pri cache-miss inej, súbežnej požiadavky sú dve nezávislé operácie bez verzovania/zámku (CWE-367, TOCTOU). '
+              'Ak súbežný request prečíta z DB ešte nepotvrdený starý stav (is_active=True, legálne pod READ COMMITTED pred commitom '
+              'deaktivujúcej transakcie) a jeho cache.set() prebehne AŽ PO cache.delete() z on_commit hooku, cache ostane nesprávne '
+              '\'aktívna\' až do TTL (predvolene 24h). Naviac schedule_deactivation_side_effects registruje cache invalidáciu a '
+              'force_logout ako dve samostatné on_commit hooky (K94, nález 349) – force_logout sa odošle VŽDY, aj keby cache '
+              'invalidácia zlyhala; poradie pokusov nie je potvrdenie výsledku. Dôsledok: zariadenie s ešte platným '
+              '(nezablacklistovaným) access tokenom môže v okne po 4401 úspešne zavolať /auth/me/ alebo otvoriť nové WS pripojenie '
+              'proti zastaranej cache. Reálne okno je ohraničené životnosťou access tokenu (15 min, nie 24h TTL cache), nie '
+              'neobmedzené.',
+         note='Objavené pri kontrole CodeRabbitu (Major, Reachability: External, Exploitability: Difficult) a 2 \'Architecture '
+              'Findings\' + Codex na PR #378 (K94, 22. 12. 2026). Tento vzor cache (delete+lazy-refill bez verzovania) existoval už '
+              'PRED K94 na viacerých miestach (rovnaký mechanizmus rieši accounts/services/user_blocks.py) – K94 ho nespôsobil ani '
+              'nezhoršil, len naň prvýkrát stavia silnejšiu garanciu (\'deaktivovaný účet sa nemôže znova pripojiť\'), ktorú tento vzor '
+              'cache 100%-ne nezaručí pri nepriaznivom časovaní. Súvisí s nálezom 453 (rovnaká rodina: zastaraná auth cache po '
+              'deaktivácii), ktorý rieši iný, priamy mechanizmus (poradie invalidácie v transakcii) a je už opravený. Nález 349 (K94) '
+              'sa touto poznámkou uzatvára ako hotový – jadro (blacklist, cache invalidácia, odpojenie existujúcich WS spojení) '
+              'funguje správne, toto je samostatná zvyšková medzera. Možnosti opravy pri budúcom riešení: A) nechať zdokumentované '
+              'ako ohraničené riziko (zvolené teraz pre uzavretie 349), B) rýchla záplata – invalidácia zapíše krátkodobý \'is_active: '
+              'False\' záznam namiesto cache.delete() (zužuje okno, neodstraňuje race systematicky), C) verzia/generácia v cache '
+              'zázname, aby starší zápis nikdy neprepísal novší (systematicky odstraňuje celú triedu tohto TOCTOU race, zásah do '
+              'zdieľanej cache vrstvy). Majiteľ rozhodol zapísať ako nový nález a 349 uzavrieť s touto poznámkou namiesto opravy '
+              'teraz.',
+         dec=None, src='CodeRabbit+Codex, PR #378 (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
 ]
