@@ -352,8 +352,36 @@ Rovnaký koreň ako 455 (deaktivácia+reaktivácia toho istého pk v jednej tran
 
 ### 14.6 Testy a kontrola
 
-`test_user_queryset_update.py` 15/15 passed (2 nové testy od časti 14: alias/F(), plus doplnené asercie v existujúcom teste). `ruff`/`black` čisté. Celá regresia `accounts/`+`swaply/`: 0 zlyhaní (presný počet passed/skipped v behu po tomto kole – pozri commit). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ po všetkých úpravách (455 doplnok, 456 nový, 454 znenie).
+`test_user_queryset_update.py` 14/14 passed – **len 1 nový test** v tomto kole (`test_update_with_alias_on_self_resolves_in_kwargs`, časť 14.3); nitpick z časti 14.4 len doplnil asercie do existujúceho testu, nejde o nový test (CodeRabbit upozornil na nepresný počet v tomto riadku, opravené). `ruff`/`black` čisté. Celá regresia `accounts/`+`swaply/`: **2865 passed, 20 skipped, 0 zlyhaní** (rovnaký počet ako v časti 13 – žiadny nový test v tomto behu, len oprava kódu). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ po všetkých úpravách (455 doplnok, 456 nový, 454 znenie).
 
 ### 14.7 Stav
 
-Pushnuté na `K94`. Čaká sa na ďalšiu kontrolu CI/CodeRabbitu/Codexu nad týmto stavom; APP-03 a OW-17/266/OW-07/347 mimo rozsahu tohto zápisu.
+Pushnuté na `K94` (commit `473470da`), CI zelené, `mergeable_state: clean`. Nasledovala 4. kontrola CodeRabbitu nad týmto stavom – pozri časť 15.
+
+## 15. CodeRabbitova 4. kontrola nad `473470da` (22. 12. 2026)
+
+Majiteľ spustil `@coderabbitai review` aj `@codex review` nad stavom z časti 14. Codex: bez nálezov. CodeRabbit: 2 nové Minor nálezy, obidva priamo na opravu aliasov z časti 14.3 (riadok 75) – oba vlastná regresia tohto PR, nie nález v existujúcom (mergnutom) kóde, preto bez čísla v `zaznamy_nove_02.py` (rovnaký prístup ako pri 14.3).
+
+### 15.1 Alias pomenovaný ako reálne pole po `values()` zlyhá na ValueError
+
+`User.objects.values("pk").annotate(is_active=Value(True)).update(is_active=False)` – anotácia `is_active` je na querysete zúženom cez `values()` platná (Django kontroluje kolíziu s poľami modelu len cez `self._fields`, ktoré `values()` obmedzí). Bezpodmienečný prenos `affected.alias(**self.query.annotations)` z časti 14.3 ale na `affected` (bez `values()`) skúša alias s rovnakým menom ako reálne pole – Django vyhodí `ValueError: The annotation 'is_active' conflicts with a field on the model.`, hoci `kwargs` túto anotáciu vôbec nepoužíva.
+
+**R103 – vlastná kontrola:** reprodukované priamo (dočasný pytest test) – zlyhalo presne touto chybou, zhodne s CodeRabbitovým (nimi samými nespusteným) tvrdením. Oprava: pred `.alias()` sa vypočíta množina mien reálnych polí modelu (`field.name`/`field.attname` cez `model._meta.get_fields()`, rovnako ako to robí Django vo vnútri `_annotate()`) a anotácie s takým menom sa z prenosu vynechajú – rovnako, ako keby ich `self` nemal (čítanie `affected.values_list("pk", "is_active")` nižšie sa tak vždy viaže na reálne pole, nie je čím ho zatieniť). Dočasný repro nahradený trvalým testom `test_update_with_values_annotation_named_like_field_does_not_raise` – znova overené, že na kóde bez tejto opravy zlyhá tou istou chybou, s opravou prejde.
+
+### 15.2 Sliced queryset s `is_active` sa potichu aktualizuje namiesto `TypeError`
+
+`User.objects.all()[:1].update(is_active=False)` – bežný `QuerySet.update()` na začiatku kontroluje `self.query.is_sliced` a vyhodí `TypeError("Cannot update a query once a slice has been taken.")`. Vetva `is_active` ale `super().update()`/`QuerySet.update()` na `self` nikdy nevolá (len `self.select_for_update().values_list("pk", ...)`, čo na SQLite pri sliced querysete nespadne – `select_for_update()` je tam no-op), takže sa táto kontrola nikdy nespustí a jeden riadok (bez explicitného poradia, teda DB-závislý) sa potichu zapíše.
+
+**R103 – vlastná kontrola:** reprodukované priamo – `pytest.raises(TypeError)` skutočne `DID NOT RAISE`, zhodne s nálezom. Oprava: guard `if self.query.is_sliced: raise TypeError(...)` (presne Djangovo vlastné znenie) hneď na začiatku `is_active` vetvy, pred `transaction.atomic()`. Trvalý test `test_update_on_sliced_queryset_raises_typeerror` – zlyhá rovnako bez opravy, prejde s ňou.
+
+### 15.3 Oprava počtu testov v tejto karte (časť 14.6)
+
+CodeRabbit upozornil, že časť 14.6 tvrdila "15/15 passed, 2 nové testy", hoci v tom kole pribudol len 1 nový test (`test_update_with_alias_on_self_resolves_in_kwargs`); nitpick z 14.4 len doplnil asercie do existujúceho testu. Opravené v časti 14.6 vyššie (14/14, 1 nový test, jasne odlíšené od nitpicku).
+
+### 15.4 Testy a kontrola
+
+`test_user_queryset_update.py` 16/16 passed (2 nové testy z tohto kola: 15.1 a 15.2). `ruff`/`black` čisté (black doplnil zátvorky okolo ternárneho výrazu, kozmeticky). Celá regresia `accounts/`+`swaply/`: **2867 passed, 20 skipped, 0 zlyhaní** (o 2 viac ako v časti 14.6 – presne oba nové testy). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ (žiadny nový nález so zoznamovým číslom – obe sú vlastná regresia tohto PR, opravená pred zlúčením, rovnako ako 14.3).
+
+### 15.5 Stav
+
+Pushnuté na `K94`. Čaká sa na CI a prípadnú ďalšiu kontrolu CodeRabbitu/Codexu.
