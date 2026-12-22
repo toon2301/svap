@@ -79,6 +79,12 @@ class UserQuerySet(models.QuerySet):
                     blacklist_user_tokens(pk)
                 schedule_deactivation_side_effects(pk, disconnect=not is_active)
 
+        # Štandardné QuerySet.update() na konci čistí _result_cache na `self` –
+        # tu sa ale zapisuje cez `affected`, nie `self`, takže by prípadný už
+        # vyhodnotený (zacachovaný) výsledok na `self` ostal zastaraný
+        # (CodeRabbit, PR #378, 2. kolo).
+        self._result_cache = None
+
         return rows
 
 

@@ -242,6 +242,24 @@ class TestUserQuerySetUpdate:
         assert active.is_active is False
         assert inactive.is_active is False
 
+    def test_update_clears_result_cache_on_self(self):
+        """CodeRabbit (PR #378, 2. kolo): zápis teraz beží cez samostatný
+        queryset (`affected`), nie `self` – základné `QuerySet.update()` na
+        konci čistí `_result_cache` na `self`, toto musí robiť to isté, inak
+        by už vyhodnotený (zacachovaný) `self` vrátil zastaranú hodnotu."""
+        user = _make_user()
+        qs = User.objects.filter(pk=user.pk)
+        list(qs)
+
+        with (
+            patch("accounts.models.user.blacklist_user_tokens"),
+            patch("accounts.models.user.schedule_deactivation_side_effects"),
+        ):
+            qs.update(is_active=False)
+
+        assert qs._result_cache is None
+        assert list(qs)[0].is_active is False
+
     def test_create_user_and_create_superuser_still_work(self):
         """UserManager.from_queryset(UserQuerySet) nesmie stratiť metódy UserManager."""
         user = User.objects.create_user(
