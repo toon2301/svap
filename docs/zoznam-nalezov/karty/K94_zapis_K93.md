@@ -266,4 +266,26 @@ Po všetkých opravách: `accounts/`+`swaply/`+`tests/test_migrations_up_to_date
 
 ### 11.5 Stav
 
-CI oprava aj nálezy z kontroly PR #378 vyriešené na tej istej vetve `K94`, 3 commity (`bb28d71e`, `f2e6f7b3`, `f70d50c4`). Odpovede na vlákna CodeRabbitu/Codexu na GitHube a uzatváranie vlákien robí podľa AGENTS.md majiteľ, nie agent – agent len pushol opravy a nahlásil ich tu a v správe majiteľovi. Zostáva: ďalšia kontrola CI/CodeRabbitu na PR, APP-03 a pôvodne navrhnuté OW-17/266/OW-07/347 mimo rozsahu tohto zápisu.
+CI oprava aj nálezy z kontroly PR #378 vyriešené na tej istej vetve `K94`, 3 commity (`bb28d71e`, `f2e6f7b3`, `f70d50c4`), pushnuté (4. commit `ea828ab7` – táto karta). Odpovede na vlákna CodeRabbitu/Codexu na GitHube a uzatváranie vlákien robí podľa AGENTS.md majiteľ, nie agent – agent len pushol opravy a nahlásil ich tu a v správe majiteľovi. CI po pushi zelené (`checks`, `backend-postgres` success), PR `mergeable_state: clean`. Majiteľ si na PR vyžiadal nové kolo kontroly (`@coderabbitai review`, `@codex review`).
+
+## 12. Druhé kolo kontroly PR #378 – oprava nálezu Codexu v samotnej oprave (22. 12. 2026)
+
+Codexova nová kontrola nad commitom `ea828ab7` našla ďalší, reálny a závažný nález (P2) priamo v mojej oprave z časti 11 – nie duplicitu, nové zistenie nad novým kódom.
+
+### 12.1 Nález: spätné čítanie cez pôvodný filter
+
+`backend/accounts/models/user.py:70` – po `UPDATE` som čítal skutočný stav cez `locked.values_list("pk", "is_active")`, kde `locked = self.filter(pk__in=pks)`. Lenže `self` je queryset AKO HO ZOSTAVIL VOLAJÚCI – ak obsahuje podmienku na `is_active` (napr. idiomatické `User.objects.filter(is_active=True).update(is_active=False)`), táto podmienka ostáva aj v `locked`. `UPDATE` samotný ešte prebehne správne (riadky v tej chvíli podmienke vyhovovali), ale `locked.values_list(...)` je LENIVÝ queryset – jeho opätovné vyhodnotenie PO zápise znova vykoná `SELECT … WHERE is_active=True AND pk IN (…)`, a keďže riadky už majú `is_active=False`, nenájde ani jeden. Cyklus sa pre takýto update nespustí vôbec – `blacklist_user_tokens` ani `schedule_deactivation_side_effects` sa nezavolajú pre ŽIADNY riadok, hoci `UPDATE` ich reálne zasiahol. Presne ten istý mechanizmus (znovupoužitie zastaranej podmienky po zápise), aký opravovala časť 11 pre finding C, len o krok ďalej – tentoraz v mojom vlastnom fixe.
+
+Codex nález doložil vlastným izolovaným testom nad Django 5.2.18 (1 aktualizovaný riadok, 0 volaní oboch helperov). Grepom cez `backend/` potvrdené, že žiadny existujúci produkčný ani testovací volajúci dnes `.filter(is_active=...)` pred `.update(is_active=...)` nepoužíva – presne preto to moje testy z časti 11 neodhalili.
+
+### 12.2 Oprava a jej vlastné overenie
+
+Oprava: `UPDATE` aj spätné čítanie teraz idú cez queryset viazaný LEN na `pk__in=pks` (žiadna podmienka zo `self`) – `self.model._default_manager.using(self._db).filter(pk__in=pks)` (rovnaký idióm ako už v `authentication_helpers.py:215`, nie vlastná improvizácia). PK na zamknutie sa stále čítajú cez `self.select_for_update()` (časť 11 bod 3 ostáva v platnosti).
+
+**R103 – vlastná kontrola nad rámec štandardného behu testov:** pred potvrdením som dočasne vrátil presne ten kód z commitu `bb28d71e` (pred touto opravou) a spustil nad ním nový test `test_filter_on_is_active_itself_still_dispatches_side_effects` – zlyhal presne na `blacklist_user_tokens` volané 0× namiesto 1× (zhoda s Codexovým vlastným nálezom). Až potom vrátený opravený kód a znova spustená celá sada – **overené: test so zapojením ako v produkcii**, nielen že nový test prejde, ale že by bez opravy skutočne zlyhal.
+
+Testy po oprave: `test_user_queryset_update.py` 12/12 passed (nový test pridaný), `test_user_queryset_update.py`+`test_account_deletion.py`+`test_force_disconnect_ws.py` 35 passed, `ruff`/`black` čisté, celá regresia `accounts/`+`swaply/`+migrácie **2865 passed, 20 skipped** (o 1 viac ako v časti 11 – presne ten nový test).
+
+### 12.3 Stav
+
+Oprava a nový regresný test pushnuté. CI po tomto pushi [doplní sa po behu]. CodeRabbitova nová kontrola (`@coderabbitai review`) v čase písania tejto časti ešte bežala.
