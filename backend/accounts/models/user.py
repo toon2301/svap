@@ -5,7 +5,8 @@ import unicodedata
 import uuid
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import UserManager as DjangoUserManager
 from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -43,21 +44,46 @@ class UserQuerySet(models.QuerySet):
     """
 
     def update(self, **kwargs):
+        """Ako ``QuerySet.update()``, ale pri kľúči ``is_active`` navyše
+        zamkne dotknuté riadky (``select_for_update`` v ``transaction.atomic``)
+        a po zápise spustí ``blacklist_user_tokens``/
+        ``schedule_deactivation_side_effects`` podľa SKUTOČNÉHO výsledného
+        stavu v DB – nie podľa tvaru ``kwargs`` (pozri komentáre nižšie)."""
+
         if "is_active" not in kwargs:
             return super().update(**kwargs)
 
-        # PK-čka zachyť PRED update() – po ňom by rovnaký filter (napr.
-        # filter(is_active=True)) už nemusel vrátiť tie isté riadky.
-        pks = list(self.values_list("pk", flat=True))
-        rows = super().update(**kwargs)
+        with transaction.atomic():
+            # Zamkni riadky PRED update() – bez select_for_update by súbežná
+            # transakcia mohla medzi čítaním PK a zápisom zmeniť, ktoré
+            # riadky filter zachytáva (nález CodeRabbit/Codex na PR #378).
+            # UPDATE potom obmedz presne na tieto zamknuté PK.
+            pks = list(self.select_for_update().values_list("pk", flat=True))
+            locked = self.filter(pk__in=pks)
+            rows = models.QuerySet.update(locked, **kwargs)
 
-        deactivating = kwargs.get("is_active") is False
-        for pk in pks:
-            if deactivating:
-                blacklist_user_tokens(pk)
-            schedule_deactivation_side_effects(pk, disconnect=deactivating)
+            # kwargs["is_active"] môže byť výraz (Value/Case/F – napr. z
+            # bulk_update()), nie doslovný bool, takže sa po UPDATE číta
+            # SKUTOČNÝ výsledný stav z DB (nález CodeRabbit/Codex na PR #378).
+            # Cache sa plánuje pre každý dotknutý riadok (aj reaktivovaný),
+            # blacklist a odpojenie WS len pre tie, čo skončili neaktívne.
+            for pk, is_active in locked.values_list("pk", "is_active"):
+                if not is_active:
+                    blacklist_user_tokens(pk)
+                schedule_deactivation_side_effects(pk, disconnect=not is_active)
 
         return rows
+
+
+class UserManager(DjangoUserManager.from_queryset(UserQuerySet)):
+    """Pomenovaná trieda nad ``UserQuerySet`` (nález 349).
+
+    Výsledok ``from_queryset()`` je anonymná trieda bez stabilnej cesty na
+    import – Django ju preto nevie zapísať do migrácie (chyba „Could not
+    find manager … Please note that you need to inherit from managers you
+    dynamically generated with 'from_queryset()'.“). Pomenovaním triedy tu
+    dostane stabilnú cestu ``accounts.models.user.UserManager``.
+    """
 
 
 class User(AbstractUser):
@@ -177,7 +203,7 @@ class User(AbstractUser):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
 
-    objects = UserManager.from_queryset(UserQuerySet)()
+    objects = UserManager()
 
     class Meta:
         verbose_name = _("Používateľ")
@@ -415,4 +441,3 @@ class UserProfile(models.Model):
         if self.mfa_secret:
             self.mfa_secret = encrypt_mfa_secret(decrypt_mfa_secret(self.mfa_secret))
         super().save(*args, **kwargs)
-

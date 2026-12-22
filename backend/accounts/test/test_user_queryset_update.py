@@ -17,6 +17,7 @@ User = get_user_model()
 
 
 def _make_user(**kwargs):
+    """Vytvorí testovacieho User-a s rozumnými predvolenými hodnotami."""
     defaults = dict(
         username="queryset1",
         email="queryset1@example.com",
@@ -28,37 +29,54 @@ def _make_user(**kwargs):
 
 @pytest.mark.django_db
 class TestUserQuerySetUpdate:
+    """Testy bezpečnostnej poistky UserQuerySet.update() pri is_active (nález 349)."""
+
     def test_non_is_active_update_skips_side_effects(self):
         """ensure_slug() a podobné interné update() volania bez is_active
         nesmú spúšťať blacklist ani plánovanie cache/WS (žiadna réžia navyše)."""
         user = _make_user()
 
-        with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_deactivation_side_effects"
-        ) as mock_sched:
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
             User.objects.filter(pk=user.pk).update(slug="ine-ako-bolo")
 
         mock_bl.assert_not_called()
         mock_sched.assert_not_called()
 
     def test_deactivation_blacklists_and_schedules_cache_and_disconnect(self):
+        """update(is_active=False) musí zablacklistovať tokeny a naplánovať
+        cache invalidáciu aj odpojenie WS pre dotknutého používateľa."""
         user = _make_user()
 
-        with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_deactivation_side_effects"
-        ) as mock_sched:
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
             rows = User.objects.filter(pk=user.pk).update(is_active=False)
 
         assert rows == 1
         mock_bl.assert_called_once_with(user.pk)
         mock_sched.assert_called_once_with(user.pk, disconnect=True)
 
-    def test_reactivation_schedules_cache_without_disconnect_and_does_not_blacklist(self):
+    def test_reactivation_schedules_cache_without_disconnect_and_does_not_blacklist(
+        self,
+    ):
+        """update(is_active=True) smie naplánovať iba cache invalidáciu –
+        bez blacklistu tokenov a bez núteného odpojenia WS."""
         user = _make_user(is_active=False)
 
-        with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_deactivation_side_effects"
-        ) as mock_sched:
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
             User.objects.filter(pk=user.pk).update(is_active=True)
 
         mock_bl.assert_not_called()
@@ -69,9 +87,12 @@ class TestUserQuerySetUpdate:
         istom update() musí stále spustiť poistku aj zapísať obe polia."""
         user = _make_user()
 
-        with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_deactivation_side_effects"
-        ) as mock_sched:
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
             User.objects.filter(pk=user.pk).update(is_active=False, bio="nahoda")
 
         mock_bl.assert_called_once_with(user.pk)
@@ -81,23 +102,34 @@ class TestUserQuerySetUpdate:
         assert user.bio == "nahoda"
 
     def test_bulk_update_covers_every_matched_pk(self):
+        """Hromadný update() viacerých PK naraz musí spustiť poistku pre
+        KAŽDÉ zasiahnuté PK, nie len pre prvé/posledné."""
         u1 = _make_user(username="bulk1", email="bulk1@example.com")
         u2 = _make_user(username="bulk2", email="bulk2@example.com")
 
-        with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_deactivation_side_effects"
-        ) as mock_sched:
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
             rows = User.objects.filter(pk__in=[u1.pk, u2.pk]).update(is_active=False)
 
         assert rows == 2
         assert {c.args[0] for c in mock_bl.call_args_list} == {u1.pk, u2.pk}
         assert {c.args[0] for c in mock_sched.call_args_list} == {u1.pk, u2.pk}
-        assert all(c.kwargs.get("disconnect") is True for c in mock_sched.call_args_list)
+        assert all(
+            c.kwargs.get("disconnect") is True for c in mock_sched.call_args_list
+        )
 
     def test_empty_queryset_is_noop(self):
-        with patch("accounts.models.user.blacklist_user_tokens") as mock_bl, patch(
-            "accounts.models.user.schedule_deactivation_side_effects"
-        ) as mock_sched:
+        """Prázdny queryset (žiadny zhodný riadok) nesmie spustiť poistku."""
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
             rows = User.objects.filter(pk=0).update(is_active=False)
 
         assert rows == 0
@@ -111,22 +143,30 @@ class TestUserQuerySetUpdate:
         odpojenie bežia až po commite, nie priamo (rovnaký dôvod ako nález 453)."""
         user = _make_user()
 
-        with patch(
-            "accounts.authentication_helpers.invalidate_user_auth_cache"
-        ) as mock_invalidate, patch("accounts.realtime.force_disconnect_user") as mock_disconnect:
+        with (
+            patch(
+                "accounts.authentication_helpers.invalidate_user_auth_cache"
+            ) as mock_invalidate,
+            patch("accounts.realtime.force_disconnect_user") as mock_disconnect,
+        ):
             with django_capture_on_commit_callbacks(execute=True):
                 User.objects.filter(pk=user.pk).update(is_active=False)
             mock_invalidate.assert_called_once_with(user.pk)
             mock_disconnect.assert_called_once_with(user.pk)
 
-    def test_reactivation_does_not_register_disconnect(self, django_capture_on_commit_callbacks):
+    def test_reactivation_does_not_register_disconnect(
+        self, django_capture_on_commit_callbacks
+    ):
         """R93 – reaktivácia musí zneplatniť cache (nová DB hodnota má byť
         viditeľná hneď), ale nesmie nikoho nútene odpojiť."""
         user = _make_user(is_active=False)
 
-        with patch(
-            "accounts.authentication_helpers.invalidate_user_auth_cache"
-        ) as mock_invalidate, patch("accounts.realtime.force_disconnect_user") as mock_disconnect:
+        with (
+            patch(
+                "accounts.authentication_helpers.invalidate_user_auth_cache"
+            ) as mock_invalidate,
+            patch("accounts.realtime.force_disconnect_user") as mock_disconnect,
+        ):
             with django_capture_on_commit_callbacks(execute=True):
                 User.objects.filter(pk=user.pk).update(is_active=True)
             mock_invalidate.assert_called_once_with(user.pk)
@@ -138,9 +178,12 @@ class TestUserQuerySetUpdate:
         odpojeniu WS vôbec nedôjde (rovnaký mechanizmus ako nález 453)."""
         user = _make_user()
 
-        with patch(
-            "accounts.authentication_helpers.invalidate_user_auth_cache"
-        ) as mock_invalidate, patch("accounts.realtime.force_disconnect_user") as mock_disconnect:
+        with (
+            patch(
+                "accounts.authentication_helpers.invalidate_user_auth_cache"
+            ) as mock_invalidate,
+            patch("accounts.realtime.force_disconnect_user") as mock_disconnect,
+        ):
             with pytest.raises(RuntimeError):
                 with transaction.atomic():
                     User.objects.filter(pk=user.pk).update(is_active=False)
@@ -149,16 +192,44 @@ class TestUserQuerySetUpdate:
         mock_invalidate.assert_not_called()
         mock_disconnect.assert_not_called()
 
+    def test_bulk_update_with_mixed_states_dispatches_per_actual_row_state(self):
+        """CodeRabbit/Codex (PR #378): bulk_update() odovzdá update() výraz
+        Case/When, nie doslovný bool – kwargs.get("is_active") is False by
+        preto neodhalilo ani jednu z dvoch riadkov. Poistka musí po zápise
+        reagovať na SKUTOČNÝ výsledný stav KAŽDÉHO riadku zvlášť."""
+        u1 = _make_user(username="caseA", email="casea@example.com")
+        u2 = _make_user(username="caseB", email="caseb@example.com", is_active=False)
+        u1.is_active = False
+        u2.is_active = True
+
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
+            User.objects.bulk_update([u1, u2], ["is_active"])
+
+        mock_bl.assert_called_once_with(u1.pk)
+        calls_by_pk = {
+            c.args[0]: c.kwargs.get("disconnect") for c in mock_sched.call_args_list
+        }
+        assert calls_by_pk == {u1.pk: True, u2.pk: False}
+
     def test_create_user_and_create_superuser_still_work(self):
         """UserManager.from_queryset(UserQuerySet) nesmie stratiť metódy UserManager."""
         user = User.objects.create_user(
-            username="plainuser", email="plainuser@example.com", password="StrongPass123"
+            username="plainuser",
+            email="plainuser@example.com",
+            password="StrongPass123",
         )
         assert user.is_active is True
         assert user.is_staff is False
 
         admin = User.objects.create_superuser(
-            username="adminuser", email="adminuser@example.com", password="StrongPass123"
+            username="adminuser",
+            email="adminuser@example.com",
+            password="StrongPass123",
         )
         assert admin.is_staff is True
         assert admin.is_superuser is True
