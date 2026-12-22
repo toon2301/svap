@@ -67,15 +67,18 @@ export function useDashboardBackHandlers({
   }, [handleMobileBack]);
 
   const handleMobileMessagesBack = useCallback(() => {
-    // Konverzáciu otvorila appka z profilu: skutočný krok späť na ten profil.
-    // Ostatné vstupy (zoznam, notifikácie, žiadosti…) idú na zoznam konverzácií.
+    // Konverzáciu otvorila appka z profilu alebo zo zoznamu: skutočný krok späť na
+    // ten profil či zoznam, história nerastie. Ostatné vstupy (notifikácie, žiadosti,
+    // odkaz, F5 v starom zázname…) značku nemajú: zoznam sa zapíše na miesto konverzácie
+    // (`replace`), nie ako ďalší záznam – inak by „Späť" vrátilo konverzáciu, ktorú
+    // používateľ práve opustil (nález 14).
     if (returnToMessagesProfileOrigin()) return;
 
     setActiveModule('messages');
     setIsRightSidebarOpen(false);
     setActiveRightItem('');
     setIsMobileMenuOpen(false);
-    navigateMessagesUrl();
+    navigateMessagesUrl(null, { mode: 'replace' });
   }, [setActiveModule, setActiveRightItem, setIsMobileMenuOpen, setIsRightSidebarOpen]);
 
   return {

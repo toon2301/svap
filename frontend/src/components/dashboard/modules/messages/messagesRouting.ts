@@ -1,4 +1,4 @@
-import { carryMessagesProfileOrigin } from './messagesProfileOrigin';
+import { carryMessagesProfileOrigin, createOriginHistoryState } from './messagesProfileOrigin';
 
 export function parseConversationId(value: string | null | undefined): number | null {
   if (!value) return null;
@@ -37,6 +37,25 @@ export function buildMessagesUrl(
     : '/dashboard/messages';
 }
 
+/** Prehliadač ukazuje zoznam konverzácií: holú adresu Správ, bez konverzácie, adresáta či iných parametrov. */
+function isShowingMessagesList(): boolean {
+  return window.location.pathname + window.location.search === buildMessagesUrl();
+}
+
+/**
+ * Stav histórie pre záznam, ktorý `navigateMessagesUrl` zapisuje.
+ *
+ * Zoznam (bez konverzácie) značku pôvodu nenesie. Nahradenie záznamu konverzácie
+ * (prvá správa, existujúca konverzácia) nesmie zahodiť pôvod z profilu ani zo zoznamu.
+ * Nový záznam konverzácie nad zoznamom dostane značku, aby šípka späť mohla urobiť
+ * skutočný krok späť na ten zoznam (nález 14). Inde (z konverzácie, z profilu) nie.
+ */
+function historyStateFor(url: string, isReplace: boolean) {
+  if (url === buildMessagesUrl()) return null;
+  if (isReplace) return carryMessagesProfileOrigin();
+  return isShowingMessagesList() ? createOriginHistoryState() : null;
+}
+
 export function navigateMessagesUrl(
   conversationId?: number | null,
   options?: { targetUserId?: number | null; mode?: 'push' | 'replace' },
@@ -45,10 +64,7 @@ export function navigateMessagesUrl(
 
   if (typeof window !== 'undefined') {
     const isReplace = options?.mode === 'replace';
-    // Nahradenie záznamu konverzácie (prvá správa, existujúca konverzácia) nesmie
-    // zahodiť pôvod z profilu. Zoznam (bez konverzácie) a nový záznam ho nenesú.
-    const state = isReplace && url !== buildMessagesUrl() ? carryMessagesProfileOrigin() : null;
-    window.history[isReplace ? 'replaceState' : 'pushState'](state, '', url);
+    window.history[isReplace ? 'replaceState' : 'pushState'](historyStateFor(url, isReplace), '', url);
   }
 
   return url;
