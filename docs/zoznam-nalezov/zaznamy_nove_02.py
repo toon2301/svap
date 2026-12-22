@@ -198,8 +198,12 @@ NEW_ITEMS_ZAZNAMY = [
               'force_logout ako dve samostatné on_commit hooky (K94, nález 349) – force_logout sa odošle VŽDY, aj keby cache '
               'invalidácia zlyhala; poradie pokusov nie je potvrdenie výsledku. Dôsledok: zariadenie s ešte platným '
               '(nezablacklistovaným) access tokenom môže v okne po 4401 úspešne zavolať /auth/me/ alebo otvoriť nové WS pripojenie '
-              'proti zastaranej cache. Reálne okno je ohraničené životnosťou access tokenu (15 min, nie 24h TTL cache), nie '
-              'neobmedzené.',
+              'proti zastaranej cache. Cez HTTP (napr. /auth/me/) je toto okno ohraničené životnosťou access tokenu (15 min, nie 24h '
+              'TTL cache) – autentifikácia sa tam overuje pri KAŽDOM requeste. Cez WS NIE JE ohraničené vôbec: '
+              'NotificationConsumer.connect() overí auth len raz pri nadviazaní spojenia (consumers.py), potom sa už nekontroluje – '
+              'nové spojenie nadviazané proti zastaranej cache beží ďalej, kým sa nezatvorí z iného dôvodu (klient, výpadok siete, '
+              'reštart servera, explicitný force_logout), nie len 15 minút. (Opravené tvrdenie – pôvodne uvedené ≤15 min aj pre WS, '
+              'CodeRabbit upozornil pri 2. kole kontroly PR #378, 22.12.2026.)',
          note='Objavené pri kontrole CodeRabbitu (Major, Reachability: External, Exploitability: Difficult) a 2 \'Architecture '
               'Findings\' + Codex na PR #378 (K94, 22. 12. 2026). Tento vzor cache (delete+lazy-refill bez verzovania) existoval už '
               'PRED K94 na viacerých miestach (rovnaký mechanizmus rieši accounts/services/user_blocks.py) – K94 ho nespôsobil ani '
@@ -212,6 +216,28 @@ NEW_ITEMS_ZAZNAMY = [
               'False\' záznam namiesto cache.delete() (zužuje okno, neodstraňuje race systematicky), C) verzia/generácia v cache '
               'zázname, aby starší zápis nikdy neprepísal novší (systematicky odstraňuje celú triedu tohto TOCTOU race, zásah do '
               'zdieľanej cache vrstvy). Majiteľ rozhodol zapísať ako nový nález a 349 uzavrieť s touto poznámkou namiesto opravy '
-              'teraz.',
+              'teraz. DOPLNOK 22.12.2026 (2. kolo kontroly PR #378): opravené tvrdenie o dĺžke okna pre WS (pozri `what`) – ako presne '
+              'okno ohraničiť (žiadna zmena/B/C) ostáva otvorená otázka na vyriešenie AŽ spolu s týmto nálezom, majiteľ ju teraz '
+              'nerozhoduje.',
          dec=None, src='CodeRabbit+Codex, PR #378 (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
+    dict(n=455, bucket=P, imp=N, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='UserQuerySet.update(): deaktivácia a reaktivácia toho istého pk v jednej transakcii môže vyvolať zbytočné WS odpojenie',
+         what='accounts/models/user.py, UserQuerySet.update(): každé volanie s kľúčom is_active okamžite (v rámci '
+              'transaction.atomic()) zavolá schedule_deactivation_side_effects(pk, disconnect=...) pre skutočný stav PO SVOJOM '
+              'zápise. Ak by budúci volajúci v JEDNEJ DB transakcii zavolal .update(is_active=False) a následne '
+              '.update(is_active=True) na toho istého používateľa (napr. cez nový bezpečnostný ORM postup), zaregistrujú sa DVE '
+              'samostatné sady on_commit(robust=True) hookov – z prvého aj druhého volania. Pri commite transakcie sa spustia OBE: aj '
+              'force_logout naplánovaný prvým (deaktivačným) volaním, hoci účet pri commite reálne skončil aktívny. Django on_commit '
+              'hooky sa nedajú zrušiť/nahradiť po zaregistrovaní, takže raz naplánovaný force_logout sa odošle bez ohľadu na '
+              'neskoršiu zmenu v tej istej transakcii. Dôsledok: platná relácia reaktivovaného používateľa by dostala zbytočné 4401 '
+              'odpojenie.',
+         note='Objavené pri 2. kole kontroly CodeRabbitu na PR #378 (K94, 22.12.2026), hodnotené ako Minor/reliability, \'inferred\' '
+              '(žiadny konkrétny reprodukčný scenár, len analýza kódu). Overené grepom: žiadny dnešný produkčný ani testovací '
+              'volajúci nerobí deaktiváciu+reaktiváciu toho istého pk v jednej transakcii – jediná produkčná cesta (anonymize_user) '
+              'ide cez save(), nie update(). Je to medzera v bezpečnostnej poistke (349) pre BUDÚCE použitie, nie aktívna chyba. '
+              'Možná oprava: namiesto okamžitého on_commit pri každom volaní update() sledovať len POSLEDNÝ naplánovaný stav pre '
+              '(transakcia, pk) a zaregistrovať jediný finálny on_commit až s touto hodnotou (napr. cez transaction-scoped slovník) – '
+              'kontajnovaná, ale nie triviálna zmena v bezpečnostne citlivej časti. Majiteľ rozhodol zapísať ako nový nález bez '
+              'opravy teraz (žiadny dnešný prínos, 0 volajúcich).',
+         dec=None, src='CodeRabbit, PR #378, 2. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
 ]
