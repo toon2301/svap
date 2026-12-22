@@ -114,6 +114,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('22. 12. 2026',
+      'K95 (agent): 2. kolo kontroly PR 379 na `0b6fa4fa` (kontroly spustil majiteľ): Codex bez nálezu; CodeRabbit 2 nové '
+      'riadkové pripomienky na README (1 Major a 1 Minor) a 3 architektonické nálezy (1 Major, 2 Minor); obe staré '
+      'pripomienky označil za vyriešené. Každú som overil proti kódu. Opravené (`8919c00f`): ukážka politiky S3 v README už '
+      'neobsahuje `offers/*` (o staršom prefixe rozhoduje vlastník; README uvádza tri možnosti a podmienený riadok pod '
+      'ukážkou) a postup presunu uvádza, že treba prepísať aj odkazy v databáze (staršie záznamy bez `approved_key` skladajú '
+      'adresu z `image.url`); riadok tabuľky, kontrolná veta a krok 42 manuálu sú zosúladené. Len zdokumentované: súbeh pri '
+      'obnove hesla v opačnom smere (platný ako teoretický súbeh v okne milisekúnd, bezpečný smer; záznam 457, poznámka a '
+      'karta 8.3) a dôsledok variantu A po odhlásení a novom načítaní stránky (zámer R143; záznam 461 a poznámka). Čaká na '
+      'rozhodnutie majiteľa (R93): architektonický nález o zápise histórie z druhej karty (stupeň Major podľa nástroja, môj '
+      'odhad je nízky dopad): A) malá poistka „zapíš len ak kľúč ešte existuje“ v `useRecentSearches.tsx` v tejto vetve, '
+      'alebo B) nechať na plánovanie K96. Kód aplikácie sa nezmenil. Dopad na E2E: žiadny. Podklady sú v karte K95, časť 11 '
+      '(Druhé kolo).'),
+    ('22. 12. 2026',
       'K95 (agent): PR 379 otvorený majiteľom (vetva K95 z `main` `342a69dc`; kontroly spustil majiteľ na `76cf0990`), 1. '
       'kolo kontroly: CodeRabbit 7 pripomienok (6 Minor v kóde a dokumentácii a 1 kontrola názvu PR), Codex 1 (P2, zhodná s '
       'pripomienkou k README). Každú som overil proti kódu. Opravené: 9 chýbajúcich docstringov pomocných funkcií v dvoch '
