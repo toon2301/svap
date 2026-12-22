@@ -320,4 +320,40 @@ CodeRabbit žiadal aktualizovať text vlny 3 v `stav.py` (stále odporúča rozh
 
 ### 13.6 Stav
 
-Všetko pushnuté na `K94`. Zostáva: sledovať, či CodeRabbitova/Codexova ďalšia kontrola nad týmto finálnym stavom nájde niečo nové; APP-03 a OW-17/266/OW-07/347 mimo rozsahu tohto zápisu.
+Všetko pushnuté na `K94`. CI zelené (`78573780`, aj po malej doplňujúcej oprave karty `c7ac3340`), Codex dokončil kontrolu nad `78573780` bez nálezov. CodeRabbit narazil na limit bezplatných kontrol OSS repozitára pri prvom pokuse o novú kontrolu – majiteľ o pár minút zopakoval `@coderabbitai review`, tentoraz prebehla.
+
+## 14. CodeRabbitova 3. kontrola nad `c7ac3340` (22. 12. 2026)
+
+Táto kontrola priniesla 4 veci – 2 nové nálezy vyžadujúce rozhodnutie majiteľa (R93), 1 skutočnú chybu v kóde (vlastná regresia z časti 13) a 1 nitpick v teste.
+
+### 14.1 Nový Major nález – medzera v jednorazovom WS odpojení (nález 456)
+
+CodeRabbit: jednorazové `group_send` pri deaktivácii nepokrýva zariadenie, ktorého handshake `JwtAuthMiddleware` už schválil, ale ktoré ešte nestihlo `group_add` do WS skupiny. Osobne overené čítaním `swaply/ws_auth.py` (`database_sync_to_async(get_user)` – reálne prepnutie kontextu) a `accounts/consumers.py` (`connect()`: najprv číta `scope['user']`, AŽ POTOM `group_add()` + `accept()`, žiadna periodická revalidácia potom). Ak `force_disconnect_user()` (iná, súbežná deaktivácia) pošle svoj jednorazový broadcast presne v tomto okne, pripájané zariadenie ho nezachytí (ešte nie je členom skupiny), no pripojenie aj tak dokončí a zostane živé bez časového obmedzenia – rovnako ako pri 454/455. Nezávisí od zastaranej cache (454) ani od zlyhania odoslania (349); je to tretí, samostatný mechanizmus.
+
+**Predložené majiteľovi** (Major, zásah do už schválenej architektúry 349) s možnosťami A) zdokumentovať a riešiť spolu s 454/455 neskôr (odporúčané – rovnaký typ kompromisu ako pri 454, Difficult vyvolať), B) rýchla záplata – priamy DB SELECT `is_active` tesne pred `group_add`/`accept()`, C) ponechať bez odporúčania. **Majiteľ zvolil A.** Zapísaný ako nález **456** (skupina P, dopad stredný, zložitosť M, rovnaký balík ako 454/455) – bez opravy teraz.
+
+### 14.2 Nový Trivial nález – blacklist tokenov sa pri reaktivácii v tej istej transakcii neobnoví (doplnok k 455)
+
+Rovnaký koreň ako 455 (deaktivácia+reaktivácia toho istého pk v jednej transakcii), iný dôsledok: `blacklist_user_tokens` sa volá OKAMŽITE (nie cez `on_commit`), takže prvé volanie zablacklistuje tokeny ihneď a druhé (reaktivačné) ich neobnoví – commit zachová zablokovanie pre účet, ktorý skončil aktívny. 0 dnešných volajúcich (rovnako ako 455). Keďže ide o ten istý už rozhodnutý nález (majiteľ: zapísať bez opravy), doplnené priamo do `what`/`note` nálezu 455 – bez novej otázky majiteľovi (R93 Samostatnosť: nemení schválené správanie, len dopĺňa opis).
+
+### 14.3 Skutočná chyba – strata aliasov zo `self` pri `update()` (Minor, vlastná regresia z časti 13)
+
+`affected` sa v časti 13 stavia nanovo cez `self.model._default_manager...` – to správne zbavuje čítanie pôvodného (potenciálne zastaraného) filtra zo `self`, ale ako vedľajší účinok stratí aj `self.alias(...)` definície. Výraz v kwargs odkazujúci sa na alias (napr. `update(is_active=F("nejaky_alias"))`) by zlyhal na `FieldError`, keďže `affected` o aliase nevie.
+
+**R103 – vlastná kontrola:** najprv reprodukované priamo (dočasný pytest test s `.alias(target_active=Value(False))` + `update(is_active=F("target_active"))`) – skutočne zlyhalo presne na `FieldError: Cannot resolve keyword 'target_active'`. Oprava: `affected = affected.alias(**self.query.annotations)` pred samotným `update()`. Dočasný repro vymazaný, nahradený riadnym testom (`test_update_with_alias_on_self_resolves_in_kwargs`) v `test_user_queryset_update.py` – znova overené, že na kóde BEZ opravy zlyhá presne tou istou chybou, s opravou prejde. Dopad bol aj podľa CodeRabbitu obmedzený (výnimka pred zápisom, `transaction.atomic` by všetko vrátil, 0 produkčných volajúcich s `.alias()` dnes) – šlo o bežné technické rozhodnutie (R93 Samostatnosť), opravené bez otázky majiteľovi.
+
+### 14.4 Nitpick – test neoveroval, že účinky nebežia pred commitom
+
+`test_deactivation_registers_oncommit_cache_invalidation_and_disconnect` tvrdil v docstringu, že cache invalidácia a odpojenie bežia až po commite, ale asercie `assert_called_once_with` boli až PO skončení bloku `django_capture_on_commit_callbacks(execute=True)` – vnútri bloku sa nekontrolovalo nič. Doplnené `assert_not_called()` pre oba mocky hneď po `.update()`, ešte vnútri bloku. Dopad bol podľa CodeRabbitu obmedzený (rollback test by rovnaký regres aj tak zachytil) – opravené ako bežné zlepšenie testu.
+
+### 14.5 Doplnená oprava znenia – nález 454 mal rovnaký problém ako 349
+
+Časť 13.2 opravila znenie "force_logout sa odošle VŽDY" len v zázname **349**; CodeRabbit upozornil, že úplne rovnaká formulácia zostala aj vo VLASTNOM texte nálezu **454** (`zaznamy_nove_02.py`, pole `what`). Opravené na rovnaké "POKUS o odoslanie, nie zaručené" znenie.
+
+### 14.6 Testy a kontrola
+
+`test_user_queryset_update.py` 15/15 passed (2 nové testy od časti 14: alias/F(), plus doplnené asercie v existujúcom teste). `ruff`/`black` čisté. Celá regresia `accounts/`+`swaply/`: 0 zlyhaní (presný počet passed/skipped v behu po tomto kole – pozri commit). `build.py --check` → „ZOZNAM.md zodpovedá dátam“ po všetkých úpravách (455 doplnok, 456 nový, 454 znenie).
+
+### 14.7 Stav
+
+Pushnuté na `K94`. Čaká sa na ďalšiu kontrolu CI/CodeRabbitu/Codexu nad týmto stavom; APP-03 a OW-17/266/OW-07/347 mimo rozsahu tohto zápisu.
