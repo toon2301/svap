@@ -125,7 +125,7 @@ V S3 bucket policy pridaj len verejné prefixy:
 }
 ```
 
-Ak sa vlastník rozhodol nechať staršie fotky ponúk verejné a pod `offers/` objekty sú, pridaj do zoznamu `Resource` aj riadok `"arn:aws:s3:::TvojBucket/offers/*"`; inak ho nepridávaj.
+Ak sa vlastník rozhodol nechať staršie fotky ponúk verejné a pod `offers/` objekty sú, pridaj do poľa `Resource` aj riadok `"arn:aws:s3:::TvojBucket/offers/*"` ako novú poslednú položku a za dovtedajšiu poslednú položku (`"arn:aws:s3:::TvojBucket/media/offers/*"`) doplň čiarku: JSON ju vyžaduje za každou položkou poľa okrem poslednej, inak by politika nebola platná. V ostatných prípadoch riadok nepridávaj.
 
 Tabuľka vychádza z kódu, nie zo skutočnej politiky produkčného bucketu (tá v repozitári nie je). Po každej zmene politiky over bez prihlásenia a bez podpisu priamu adresu objektu: pod `avatars/`, `conversation-avatars/` a `media/offers/` musí vrátiť 200 (pod `offers/` len vtedy, ak ho vlastník ponechal verejný), pod `messages/`, `uploads/`, `media/portfolio/` a `media/feed/` musí vrátiť 403 (pod `offers/` tiež, ak ho verejným nenechal).
 
