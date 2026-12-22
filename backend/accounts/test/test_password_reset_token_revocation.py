@@ -44,6 +44,7 @@ def isolated_cache(db):
 
 @pytest.fixture
 def account(db):
+    """Overený účet, ktorému sa v testoch obnovuje heslo."""
     return User.objects.create_user(
         username="reset-revocation",
         email="reset-revocation@example.com",
@@ -54,6 +55,7 @@ def account(db):
 
 @pytest.fixture
 def other_account(db):
+    """Cudzí účet: obnova hesla účtu `account` sa jeho prihlásení nesmie dotknúť."""
     return User.objects.create_user(
         username="reset-bystander",
         email="reset-bystander@example.com",
@@ -80,6 +82,7 @@ def _refresh(device):
 
 
 def _reset_url(account):
+    """Adresa odkazu na obnovu hesla s platným tokenom, ako ju používateľ dostane e-mailom."""
     return reverse(
         "accounts:password_reset_confirm",
         kwargs={
@@ -95,6 +98,7 @@ def _confirm(url, password=NEW_PASSWORD):
 
 
 def _blacklisted_count(account):
+    """Počet zneplatnených refresh tokenov účtu."""
     return BlacklistedToken.objects.filter(token__user=account).count()
 
 

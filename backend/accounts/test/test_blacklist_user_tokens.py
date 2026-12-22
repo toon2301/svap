@@ -36,6 +36,7 @@ EXPIRED = timedelta(seconds=-1)
 
 @pytest.fixture
 def user(db):
+    """Hlavný overený používateľ, ktorého tokeny sa v testoch zneplatňujú."""
     return User.objects.create_user(
         username="blacklist-user",
         email="blacklist-user@example.com",
@@ -46,6 +47,7 @@ def user(db):
 
 @pytest.fixture
 def other(db):
+    """Cudzí používateľ: zneplatnenie tokenov účtu `user` sa ho nesmie dotknúť."""
     return User.objects.create_user(
         username="blacklist-other",
         email="blacklist-other@example.com",
@@ -83,6 +85,7 @@ def _outstanding(owner, expires_in=LIVE, blacklisted=False):
 
 
 def _blacklisted_ids():
+    """Id outstanding tokenov, ktoré už majú záznam v blackliste."""
     return set(BlacklistedToken.objects.values_list("token_id", flat=True))
 
 
@@ -92,6 +95,7 @@ def _record_batches():
     original = QuerySet.bulk_create
 
     def spy(self, objs, *args, **kwargs):
+        """Zapíše tokeny idúce do blacklistu a hromadný zápis nechá prebehnúť bezo zmeny."""
         if self.model is BlacklistedToken:
             batches.append([obj.token_id for obj in objs])
         return original(self, objs, *args, **kwargs)
@@ -199,6 +203,7 @@ def test_token_blacklisted_concurrently_does_not_break_the_batch(user, caplog):
     original = QuerySet.bulk_create
 
     def with_concurrent_blacklisting(self, objs, *args, **kwargs):
+        """Pred zápisom zneplatní prvý token inou cestou, ako súbežná rotácia či odhlásenie."""
         if self.model is BlacklistedToken:
             BlacklistedToken.objects.get_or_create(token_id=objs[0].token_id)
         return original(self, objs, *args, **kwargs)
