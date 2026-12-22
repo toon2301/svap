@@ -67,6 +67,12 @@ class UserQuerySet(models.QuerySet):
             # 2. kolo). `_default_manager` dá čistý queryset bez tohto rizika,
             # `using(self._db)` zachová prípadný iný DB alias zo `self`.
             affected = self.model._default_manager.using(self._db).filter(pk__in=pks)
+            # `affected` je nový queryset bez aliasov/anotácií zo `self` – ak by
+            # kwargs obsahoval výraz odkazujúci sa naň (napr. F("alias") z
+            # self.alias(...)), update() by ho nevedel vyriešiť (CodeRabbit,
+            # PR #378, 3. kolo). Preniesme ich, nech sa dajú v kwargs použiť.
+            if self.query.annotations:
+                affected = affected.alias(**self.query.annotations)
             rows = models.QuerySet.update(affected, **kwargs)
 
             # kwargs["is_active"] môže byť výraz (Value/Case/F – napr. z

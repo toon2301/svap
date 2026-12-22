@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import models, transaction
+from django.db.models import F, Value
 
 User = get_user_model()
 
@@ -259,6 +260,24 @@ class TestUserQuerySetUpdate:
 
         assert qs._result_cache is None
         assert list(qs)[0].is_active is False
+
+    def test_update_with_alias_on_self_resolves_in_kwargs(self):
+        """CodeRabbit (PR #378, 3. kolo): `affected` je nový queryset – bez
+        prenesenia aliasov zo `self.alias(...)` by `F("alias")` v kwargs
+        zlyhal na FieldError, lebo `affected` o aliase nevie."""
+        _make_user()
+        qs = User.objects.all().alias(
+            target_active=Value(False, output_field=models.BooleanField())
+        )
+
+        with (
+            patch("accounts.models.user.blacklist_user_tokens"),
+            patch("accounts.models.user.schedule_deactivation_side_effects"),
+        ):
+            rows = qs.update(is_active=F("target_active"))
+
+        assert rows == 1
+        assert User.objects.get().is_active is False
 
     def test_create_user_and_create_superuser_still_work(self):
         """UserManager.from_queryset(UserQuerySet) nesmie stratiť metódy UserManager."""
