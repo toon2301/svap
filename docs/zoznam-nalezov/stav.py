@@ -114,6 +114,21 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('22. 12. 2026',
+      'K95 (agent): PR 379 otvorený majiteľom (vetva K95 z `main` `342a69dc`; kontroly spustil majiteľ na `76cf0990`), 1. '
+      'kolo kontroly: CodeRabbit 7 pripomienok (6 Minor v kóde a dokumentácii a 1 kontrola názvu PR), Codex 1 (P2, zhodná s '
+      'pripomienkou k README). Každú som overil proti kódu. Opravené: 9 chýbajúcich docstringov pomocných funkcií v dvoch '
+      'testoch nálezu 457 (`1bd4d3e9`; pravidlo je v `.cursor/rules/svaply.mdc`, AST kontrola nad súbormi vetvy našla presne '
+      'týchto 9), prefix `offers/` v README a v kroku 42 manuálu (`59539a71`; staršie fotky ponúk sa servírujú priamou '
+      'adresou bez podpisu a politika ich vynechala; README uvádza aj to, že fotky pred nálezom 282 mohli niesť polohu GPS a '
+      'názov súboru) a presnejšie znenie záznamov 461 a 304 (401 hneď po prihlásení históriu maže, výpadok siete po '
+      'prihlásení nie), poznámok (3) a (4) a karty (časť 11). Neopravené, s dôvodom: architektonický nález o hrubom triedení '
+      'straty prihlásenia v `api.ts` (už zdokumentovaný ako poznámka (4); zmena `api.ts` s 912 riadkami a rozhodnutie, kedy '
+      'sa používateľ odhlási, sú mimo schváleného rozsahu; odporúčam ho pri plánovaní K96 povýšiť na nález) a pripomienka o '
+      'zápise histórie z pamäte druhej karty (zriedkavý prípad, mimo rozsahu, poznámka (3)). Názov PR „K95“ ostáva na majiteľovi '
+      '(posledných osem PR má názov len podľa dávky, takže ide len o štylistické upozornenie; voliteľný popisný názov: '
+      '„K95: nálezy 457, 14, 304, 461, OW-17 a zatvorenie APP-03“). Čaká na zlúčenie; krok 42 manuálu po zlúčení a '
+      'nasadení. Podklady sú v karte K95, časť 11.'),
+    ('22. 12. 2026',
       'K95 (agent): nález 461 opravený podľa schváleného variantu A (R143) vo vetve K95: `3ca62255` (pomocník '
       '`clearAllRecentSearches()`) a `752cc972` (volanie pri strate prihlásenia); čaká na zlúčenie, ručný test sa podľa R130 '
       'nevyžaduje. História hľadaní sa maže vo všetkých účtoch pri zlyhaní overenia totožnosti a v obsluhe signálu neplatnej '
