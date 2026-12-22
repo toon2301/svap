@@ -237,3 +237,33 @@ Celé `accounts/` (2326, potom 2860 s `swaply/`) prešlo bez zlyhania po oboch c
 ### 10.6 Stav
 
 349, WS aj 453 sú opravené, otestované a pushnuté na `K94`. PR otvára majiteľ. Zostáva APP-03 (schválená výnimka 500 riadkov) a pôvodne navrhnuté OW-17/266/OW-07/347 – mimo rozsahu tohto zápisu, čakajú na pokračovanie K94.
+
+## 11. Oprava CI a nálezov z kontroly PR #378 (22. 12. 2026)
+
+Majiteľ otvoril PR #378 (`K94` → `main`, commit `980eccc7`). 2 CI joby (`checks`, `backend-postgres`) padli; CodeRabbit (1× Major, 2× Minor inline, 2× Architecture Findings, 6× docstring nit) a Codex (2× P2) pridali komentáre. Majiteľ požiadal o overenie a opravu podľa pravidiel Svaply.
+
+### 11.1 CI pád – chýbajúca migrácia
+
+`tests/test_migrations_up_to_date.py::test_models_and_migrations_are_in_sync` padol s „chýba migrácia: Change managers on user“. Príčina: `UserManager.from_queryset(UserQuerySet)()` je výsledok anonymnej triedy bez stabilnej cesty na import (`UserManagerFromUserQuerySet`), Django ju nevie serializovať do migrácie (`ValueError: Could not find manager… Please note that you need to inherit from managers you dynamically generated with 'from_queryset()'.`). Zhodne nahlásili aj Codex aj CodeRabbit (nezávisle od seba, inline).
+
+### 11.2 Opravené (vlastný kód z tohto kola, commit `bb28d71e`)
+
+1. **Neserializovateľný manažér** (Codex P2 + CodeRabbit Major) – pomenovaná trieda `class UserManager(DjangoUserManager.from_queryset(UserQuerySet)): pass` (stabilná cesta `accounts.models.user.UserManager`) + vygenerovaná migrácia `accounts/migrations/0127_alter_user_managers.py`. **Overené: test so zapojením ako v produkcii** (`makemigrations --check` → „No changes detected“, celá sada testov).
+2. **Výrazy namiesto literálu `False` obchádzali poistku** (Codex P2 + CodeRabbit Minor, zhodne) – `kwargs.get("is_active") is False` nezachytilo `Value`/`Case`/`F` výrazy, ktoré `bulk_update()` reálne posiela namiesto doslovného `bool`; poistka by pre taký zápis vôbec nezabehla. Oprava: po zápise sa pre každý riadok zvlášť číta SKUTOČNÝ výsledný stav `is_active` z DB (nie tvar `kwargs`). Nový regresný test volá skutočné `User.objects.bulk_update(...)` s dvoma riadkami v opačných smeroch naraz a overuje, že poistka reaguje správne pre oba. **Overené: test so zapojením ako v produkcii.**
+3. **Čítanie PK pred `update()` bez zámku** (CodeRabbit Minor) – súbežná transakcia mohla medzi čítaním PK a zápisom zmeniť, ktoré riadky filter zachytáva; vedľajšie účinky by sa mohli spustiť pre iné riadky, než update skutočne zasiahol. Oprava: celý blok (čítanie, zápis, dispatch) v `transaction.atomic()`; PK sa čítajú cez `self.select_for_update()`, zápis sa volá priamo ako `models.QuerySet.update(locked, **kwargs)` na riadkoch obmedzených na zamknuté PK (`locked = self.filter(pk__in=pks)`) – obchádza vlastné preťaženie `update()`, aby nevznikla nekonečná rekurzia. **Overené: len čítanie kódu** – správnosť vyplýva z konštrukcie (čítaná, zapisovaná aj dispatchovaná množina PK je teraz vždy tá istá zamknutá množina); skutočný pretekový beh s viacerými vláknami sa v projekte nikde netestuje, nová infraštruktúra len pre toto by bola neprimeraná (R122).
+4. **6× chýbajúci docstring** (CodeRabbit, nízka hodnota, vynucuje vlastné pravidlo kódovania) – doplnené do `UserQuerySet.update()`, `NotificationConsumer.force_logout` a 6 testovacích funkcií/metód (commit `f2e6f7b3`).
+5. **Zoznam nálezov nezodpovedal realite** (CodeRabbit) – 453 bol stále zapísaný ako otvorený, hoci opravený v tejto vetve; pozri 11.3.
+
+### 11.3 Zvyškové riziko (CodeRabbit Major + 2 Architecture Findings) – nález 349 uzavretý s poznámkou, nový nález 454
+
+CodeRabbit upozornil, že auth cache (Redis, TTL 24h) a jej opätovné naplnenie pri cache-miss (`authentication.py`, aj `warm_user_auth_cache`) sú nezávislé operácie bez verzovania – TOCTOU (CWE-367): súbežný cache-miss tesne pred deaktiváciou môže zapísať do cache stav spred commitu AŽ PO tom, čo `on_commit` invalidáciu zmazal. `schedule_deactivation_side_effects` navyše registruje cache invalidáciu a `force_logout` ako dve samostatné hooky (10.2) – `force_logout` sa odošle vždy, aj keby cache invalidácia zlyhala (poradie pokusov ≠ potvrdenie výsledku). Dôsledok: zariadenie s ešte platným (nezablacklistovaným) access tokenom by v tomto okne mohlo úspešne zavolať `/auth/me/` alebo otvoriť nové WS pripojenie proti zastaranej cache. Dôležité ohraničenie, ktoré CodeRabbit sám uvádza (Reachability: External, Exploitability: Difficult): reálne okno je viazané životnosťou access tokenu (15 min), nie 24h TTL cache.
+
+Tento vzor cache (delete + lazy-refill bez verzovania) existoval už PRED K94 na viacerých miestach (rovnaký mechanizmus rieši `accounts/services/user_blocks.py`) – K94 ho nespôsobil ani nezhoršil, len naň prvýkrát stavia silnejšiu, explicitne požadovanú garanciu („nedá sa znova pripojiť“). Keďže ide presne o vlastnosť, ktorú mal agent podľa zadania (9.) overiť PRED implementáciou, predložené majiteľovi s možnosťami A) zdokumentovať ako ohraničené riziko a 349 uzavrieť (odporúčané), B) rýchla záplata – tombstone `cache.set` namiesto `delete` (zužuje okno, neodstraňuje race systematicky), C) systematická oprava – verzia/generácia v cache zázname. **Rozhodnutie majiteľa: A.** Nález 349 uzavretý s touto poznámkou (jadro – blacklist, cache invalidácia, odpojenie existujúcich WS spojení pri bežnej deaktivácii – funguje správne); zvyškové riziko zapísané ako samostatný **nález 454** (skupina P, dopad stredný, zložitosť M) pre budúce rozhodnutie o B/C. Zápis `453`+`349`+`454` v commite `f70d50c4`.
+
+### 11.4 Testy a kontrola
+
+Po všetkých opravách: `accounts/`+`swaply/`+`tests/test_migrations_up_to_date.py` spolu 2864 passed/20 skipped (0 zlyhaní), `manage.py check` aj `makemigrations --check` čisté, `ruff`/`black` čisté (black preformátoval 4 súbory – len zalomenia riadkov, žiadna zmena správania). `zapis.py hotove`×2 (453, 349) a `novy` (454) – `--na-sucho` overené pred ostrým behom. `build.py --check` → „ZOZNAM.md zodpovedá dátam“. Pytest zoznamu nálezov po všetkých zápisoch (`docs/zoznam-nalezov`): 751 passed, 2 skipped, 0 zlyhaní – **overené: test so zapojením ako v produkcii**.
+
+### 11.5 Stav
+
+CI oprava aj nálezy z kontroly PR #378 vyriešené na tej istej vetve `K94`, 3 commity (`bb28d71e`, `f2e6f7b3`, `f70d50c4`). Odpovede na vlákna CodeRabbitu/Codexu na GitHube a uzatváranie vlákien robí podľa AGENTS.md majiteľ, nie agent – agent len pushol opravy a nahlásil ich tu a v správe majiteľovi. Zostáva: ďalšia kontrola CI/CodeRabbitu na PR, APP-03 a pôvodne navrhnuté OW-17/266/OW-07/347 mimo rozsahu tohto zápisu.
