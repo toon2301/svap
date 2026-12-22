@@ -216,6 +216,32 @@ class TestUserQuerySetUpdate:
         }
         assert calls_by_pk == {u1.pk: True, u2.pk: False}
 
+    def test_filter_on_is_active_itself_still_dispatches_side_effects(self):
+        """Codex (PR #378, 2. kolo): ``filter(is_active=True).update(is_active=False)``
+        malo po zápise čítať cez `self`/`locked`, teda znova aj s podmienkou
+        ``is_active=True`` – tá už po zápise nesedí so žiadnym riadkom a poistka
+        by sa nespustila vôbec. Spätné čítanie musí ísť len cez pk__in."""
+        active = _make_user(username="bolAktivny", email="bola@example.com")
+        inactive = _make_user(
+            username="bolNeaktivny", email="bolne@example.com", is_active=False
+        )
+
+        with (
+            patch("accounts.models.user.blacklist_user_tokens") as mock_bl,
+            patch(
+                "accounts.models.user.schedule_deactivation_side_effects"
+            ) as mock_sched,
+        ):
+            rows = User.objects.filter(is_active=True).update(is_active=False)
+
+        assert rows == 1
+        mock_bl.assert_called_once_with(active.pk)
+        mock_sched.assert_called_once_with(active.pk, disconnect=True)
+        active.refresh_from_db()
+        inactive.refresh_from_db()
+        assert active.is_active is False
+        assert inactive.is_active is False
+
     def test_create_user_and_create_superuser_still_work(self):
         """UserManager.from_queryset(UserQuerySet) nesmie stratiť metódy UserManager."""
         user = User.objects.create_user(

@@ -57,17 +57,24 @@ class UserQuerySet(models.QuerySet):
             # Zamkni riadky PRED update() – bez select_for_update by súbežná
             # transakcia mohla medzi čítaním PK a zápisom zmeniť, ktoré
             # riadky filter zachytáva (nález CodeRabbit/Codex na PR #378).
-            # UPDATE potom obmedz presne na tieto zamknuté PK.
             pks = list(self.select_for_update().values_list("pk", flat=True))
-            locked = self.filter(pk__in=pks)
-            rows = models.QuerySet.update(locked, **kwargs)
+
+            # Od tohto miesta sa UPDATE aj spätné čítanie viažu len na
+            # pk__in – nie na pôvodný filter zo `self` (napr. is_active=True).
+            # Ten po zápise už so zapísanou hodnotou nesedí, takže by sa cez
+            # `self`/`locked` znova vykonaný SELECT netrafil do žiadneho
+            # riadku a poistka by sa nespustila vôbec (nález Codex na PR #378,
+            # 2. kolo). `_default_manager` dá čistý queryset bez tohto rizika,
+            # `using(self._db)` zachová prípadný iný DB alias zo `self`.
+            affected = self.model._default_manager.using(self._db).filter(pk__in=pks)
+            rows = models.QuerySet.update(affected, **kwargs)
 
             # kwargs["is_active"] môže byť výraz (Value/Case/F – napr. z
             # bulk_update()), nie doslovný bool, takže sa po UPDATE číta
             # SKUTOČNÝ výsledný stav z DB (nález CodeRabbit/Codex na PR #378).
             # Cache sa plánuje pre každý dotknutý riadok (aj reaktivovaný),
             # blacklist a odpojenie WS len pre tie, čo skončili neaktívne.
-            for pk, is_active in locked.values_list("pk", "is_active"):
+            for pk, is_active in affected.values_list("pk", "is_active"):
                 if not is_active:
                     blacklist_user_tokens(pk)
                 schedule_deactivation_side_effects(pk, disconnect=not is_active)
