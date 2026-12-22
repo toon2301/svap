@@ -282,4 +282,36 @@ NEW_ITEMS_ZAZNAMY = [
               'zvolil A: zapísať ako nový nález bez opravy teraz, rozhodnúť spolu s 454/455 neskôr (prípadná spoločná oprava, napr. '
               'systematická periodická revalidácia, by mohla pokryť všetky tri naraz).',
          dec=None, src='CodeRabbit, PR #378, 3. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
+    dict(n=457, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Obnova hesla cez e-mail nezneplatní existujúce prihlásenia: zariadenie s platným refresh tokenom ostáva prihlásené aj '
+                'po zmene hesla',
+         what='Overené čítaním kódu a testov (K95, agent, 22. 12. 2026), na živom serveri nereprodukované. '
+              '`backend/accounts/views/password_reset.py:151-152` (`password_reset_confirm_view`): po kontrole odkazu a nového hesla '
+              'sa len zavolá `user.set_password(new_password)` a `user.save()`. Existujúce refresh tokeny používateľa ostávajú '
+              'platné. Pomocník `blacklist_user_tokens` (`accounts/authentication_helpers.py:247`) sa volá len pri anonymizácii účtu '
+              '(`account_deletion.py:332`) a pri hromadnej deaktivácii cez `UserQuerySet.update()` (`models/user.py:130`, K94). '
+              'Odhlásenie zneplatní len refresh token z cookie aktuálneho zariadenia (`views/auth.py:208`). V `authentication.py`, '
+              '`authentication_helpers.py` ani v modeli používateľa nie je nič, čo by token viazalo na heslo (hash hesla, verzia '
+              'relácie); signál `post_save` pre `User` (`signals.py:70`) len zneplatní vyrovnávacie pamäte, tokeny nie. Refresh token '
+              'žije 7 dní a pri každom obnovení sa vymení (`ROTATE_REFRESH_TOKENS=True`, `swaply/settings_split/jwt.py:22-25`), takže '
+              'zariadenie s platným refresh tokenom (napr. po krádeži cookie alebo po prihlásení na cudzom zariadení) si prihlásenie '
+              'obnovuje ďalej aj po zmene hesla. Používateľ, ktorý heslo obnovil práve preto, že účet mohol byť napadnutý, tak o '
+              'ostatné relácie neprichádza. Test `accounts/test/test_password_reset_api.py::test_password_reset_confirm_success` '
+              'overuje len stavový kód 200. Samostatná zmena hesla pre prihláseného používateľa v aplikácii neexistuje (hľadané '
+              '`change_password`, `set_password`: len obnova cez e-mail a registrácia), takže obnova cez e-mail je jediná cesta zmeny '
+              'hesla. Platný prístupový token (do 15 minút) a už otvorené spojenie WebSocket ostávajú podľa nálezov 454 až 456 mimo '
+              'tohto nálezu.',
+         note='JASNÉ. Zaradenie PRED NASADENÍM: ide o bezpečnosť účtu a oprava je malá, lebo existuje hotový pomocník. Rozhodnutie '
+              'majiteľa (R93, agent sa opýta pred opravou; kód sa dovtedy nemení). Možnosti: (A) po úspešnej obnove hesla zneplatniť '
+              'všetky refresh tokeny používateľa existujúcim pomocníkom `blacklist_user_tokens` (R122, rovnaký ako pri anonymizácii a '
+              'deaktivácii; best-effort rovnako ako pri odhlásení, výpadok blacklistu obnovu hesla neblokuje); všetky zariadenia '
+              '(aj to, na ktorom je používateľ práve prihlásený) sa odhlásia najneskôr po vypršaní prístupového tokenu, teda do 15 '
+              'minút, a prihlásia sa novým heslom; (B) A a naviac okamžité odpojenie WebSocket cez `force_disconnect_user`, ktorý sa ale viaže na '
+              'nálezy 454 až 456 a na ich spoločné riešenie, ktoré majiteľ odložil; (C) ponechať a zdokumentovať. Odporúčanie: A. '
+              'Testy pre A: backend, staré refresh tokeny po obnove odmietnuté (401 na obnovení), nové prihlásenie s novým heslom '
+              'funguje, tokeny iného používateľa nedotknuté, výpadok blacklistu obnovu hesla nezablokuje a zachytí zásah (mutácia: '
+              'vynechané zneplatnenie). Dopad na E2E: žiadny známy, špecifikácia obnovy hesla neexistuje (hľadané `reset-password`, '
+              '`password-reset`, `forgot` v `frontend/e2e`: len diagnostické pomôcky). Ručný test sa nevyžaduje (R130, bez viditeľnej '
+              'zmeny; obnova hesla vyžaduje e-mail). Odhad: stredný · S.',
+         dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri čítaní obnovy hesla pri overovaní nálezu OW-07'),
 ]

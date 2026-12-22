@@ -114,6 +114,18 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('22. 12. 2026',
+      'K95 (agent): mapovanie kandidátov a návrh rozsahu, bez zmeny aplikačného kódu; návrh čaká na schválenie majiteľa '
+      '(karta `karty/K95_zapis_K94.md`, časti 5 a 6). Nový nález 457 (PRED, stredný · S): obnova hesla cez e-mail nezneplatní '
+      'existujúce refresh tokeny (`password_reset.py:151-152`), existuje hotový pomocník `blacklist_user_tokens`; otázka '
+      'A/B/C podľa R93 čaká na majiteľa. Zistenie k APP-03: záznam je zastaraný, krok 4 nálezu 176 (K66) vyhľadávanie '
+      'preložil; sken 11 súborov nenašiel žiadny slovenský literál mimo `t()` (len názvy značiek Facebook, Instagram, '
+      'LinkedIn, YouTube), kľúče existujú vo všetkých šiestich katalógoch; návrh zatvoriť čaká na súhlas majiteľa, výnimka z '
+      '500 riadkov pre `app/search/page.tsx` sa nepotrebuje. Zmapované: OW-17 (zatváranie panela na `mousedown`, '
+      '`SearchLayout.tsx:191`), nález 14 (`pushState` zoznamu pri Späť, `useDashboardBackHandlers.ts:69-79`), OW-07 (testy už '
+      'pokrývajú obnovenie aj čistenie; chýba reálne vypršanie v prehliadači) a 266 a 304 (README radí verejné čítanie celého '
+      'bucketu). Počty: nálezy spolu 457, HNEĎ 0, PRED 38, PO 132; hotové 249 a 3 čakajú na ručný test (K84). Dopad na E2E: '
+      'žiadny z tohto zápisu.'),
+    ('22. 12. 2026',
       'Zápis zlúčenia K94 (PR #378, merge `342a69dc`, 22. 12. 2026 o 12:48 UTC; nasadené na Railway, všetkých päť služieb '
       'beží na `342a69dc`): nálezy 453 (invalidácia auth cache v `anonymize_user` až po commite) a 349 (poistka '
       '`UserQuerySet.update()` pri hromadnej deaktivácii: zneplatnenie auth cache a blacklist tokenov, nútené odpojenie '
