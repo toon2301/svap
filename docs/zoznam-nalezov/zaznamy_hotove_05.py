@@ -368,7 +368,8 @@ DONE_SINCE_ZAZNAMY = [
               'preverí majiteľ samostatne, nález 266 preto ostáva otvorený a README slúži ako vzor na porovnanie. Dopad na E2E: '
               'žiadny.'),
     dict(n=461, vetva='K95', pr=None, zlucene=False,
-         text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commity `3ca62255` a `752cc972`). HLÁSENIE: agent pri overovaní OW-07 (22. 12. '
+         text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commity `3ca62255` a `752cc972`, doplnenie po 2. kole kontroly PR 379: '
+              '`d23f594c`). HLÁSENIE: agent pri overovaní OW-07 (22. 12. '
               '2026): po skutočnom vypršaní prihlásenia a novom načítaní stránky ostala v `localStorage` história hľadaní '
               '(`searchRecentResults_<id>`) s výsledkami iných používateľov. PRÍČINA: históriu mazalo len výslovné odhlásenie a '
               'obsluha signálu neplatnej relácie, ktorá potrebovala v pamäti známe id používateľa; pri nanovo načítanej stránke je id '
@@ -405,9 +406,22 @@ DONE_SINCE_ZAZNAMY = [
               'čistý subagent `Plan`, približne 18 minút, verdikt v poriadku s úpravami, 10 pripomienok a 6 poznámok mimo rozsahu, '
               'všetko overené proti kódu a premietnuté do návrhu a testov). Súvisiace nové záznamy: nález 462 (rozpísaný registračný '
               'formulár) a poznámky v `poznamky.md`. NEOVERENÉ: skutočný iPhone a WebKit, produkčné životnosti tokenov (15 minút a 7 '
-              'dní), beh E2E, CI a kontrola CodeRabbit a Codex (PR ešte neexistuje). Dopad na E2E: žiadny známy; '
+              'dní), beh E2E, CI a kontroly CodeRabbitu a Codexu na najnovších commitoch (1. a 2. kolo PR 379 prebehlo na '
+              'starších, karta K95, časť 11). Dopad na E2E: žiadny známy; '
               '`search-cache-revalidation.spec.ts` (r. 129 a 147) číta kľúče `searchRecentResults_*` prihlásenej relácie, tú oprava '
-              'nemaže; po zlúčení ju spustí Codex znova. Ručný test sa podľa R130 nevyžaduje.'),
+              'nemaže; po zlúčení ju spustí Codex znova. Ručný test sa podľa R130 nevyžaduje. DOPLNENIE PO 2. KOLE KONTROLY '
+              'PR 379 (R144, `d23f594c`): CodeRabbit upozornil, že karta s históriou v pamäti ju môže po zmazaní v inej karte '
+              'zapísať späť do `localStorage`: obnova mien v efekte a obnova mien na pozadí po kliku na záznam histórie '
+              'zapisovali celý zoznam z pamäte karty. Majiteľ 22. 12. 2026 rozhodol opraviť to vo vetve K95 (variant A). '
+              'OPRAVA: nový pomocník `writeRecentSearchesIfPresent()` v `recentSearchStorage.ts` zapíše históriu, len ak kľúč '
+              'účtu v úložisku ešte existuje, pri neplatnom id nič a nikdy nevyhodí výnimku; používajú ho oba zápisy v '
+              '`useRecentSearches.tsx` (301 riadkov), nové hľadanie sa nemení (kľúč vytvára a základ berie z úložiska). Zmena '
+              'správania: zápis pod starým kľúčom bez prípony zanikol, vetva bola nedosiahnuteľná. Poistka nie je atomická voči '
+              'iným kartám a neochráni pred prepísaním, ak sa kľúč medzitým znova vytvoril novým hľadaním. OVERENIE: 19 nových '
+              'Jest testov (14, 1 a 4), 7 z 8 zámerných pokazení zachytených (jedno je rovnocenná mutácia), celý frontend Jest '
+              '884 súborov a 15 450 testov prešlo, `tsc` a ESLint čisté, Chromium na počítači aj mobile s dvoma kartami: po '
+              'zmazaní histórie druhou kartou kliknutie na záznam histórie kľúč nevytvorilo (s pokazeným zápisom po kliku ho '
+              'vytvorilo); efekt obnovy mien je overený len Jest testami. NEOVERENÉ: skutočný iPhone a WebKit.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

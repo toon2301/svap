@@ -114,6 +114,18 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('22. 12. 2026',
+      'K95 (agent): majiteľ odpovedal „Opraviť v K95“ na architektonický nález 2. kola kontroly PR 379 (zápis histórie '
+      'hľadaní z pamäte druhej karty; R144, variant A). Oprava (`d23f594c`): nový pomocník `writeRecentSearchesIfPresent` v '
+      '`recentSearchStorage.ts` zapíše históriu, len ak kľúč účtu v úložisku ešte existuje; používajú ho oba zápisy z pamäte '
+      'karty v `useRecentSearches.tsx` (obnova mien v efekte a obnova mien po kliku na záznam histórie); nové hľadanie sa '
+      'nemení. Zmena správania: zápis pod starým kľúčom bez prípony zanikol (vetva bola nedosiahnuteľná). Overené: 19 nových '
+      'Jest testov, 7 z 8 zámerných pokazení zachytených (jedno je rovnocenná mutácia), celý frontend Jest 884 súborov a 15 '
+      '450 testov prešlo, `tsc` a ESLint čisté, Chromium na počítači aj mobile s dvoma kartami (po zmazaní histórie druhou '
+      'kartou ju kliknutie na záznam histórie nevytvorí znova; s pokazeným zápisom po kliku ju vytvorilo). Neoverené: efekt '
+      'obnovy mien v prehliadači (len Jest), skutočný iPhone a WebKit; ručný test sa podľa R130 nevyžaduje. Dopad na E2E: '
+      'žiadny známy, Codex po zlúčení spustí `search-cache-revalidation.spec.ts`. Zastarané vety v poznámkach (3) a (1), v '
+      'zázname 461 a v karte som opravil. Podklady sú v karte K95, časť 11 (Doplnenie po 2. kole).'),
+    ('22. 12. 2026',
       'K95 (agent): 2. kolo kontroly PR 379 na `0b6fa4fa` (kontroly spustil majiteľ): Codex bez nálezu; CodeRabbit 2 nové '
       'riadkové pripomienky na README (1 Major a 1 Minor) a 3 architektonické nálezy (1 Major, 2 Minor); obe staré '
       'pripomienky označil za vyriešené. Každú som overil proti kódu. Opravené (`8919c00f`): ukážka politiky S3 v README už '
