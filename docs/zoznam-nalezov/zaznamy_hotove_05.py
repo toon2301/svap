@@ -242,15 +242,16 @@ DONE_SINCE_ZAZNAMY = [
               'obsah kontroluje až `upload-complete`). Ostáva nevysvetlené, čo sa 7. 11. skutočne nahralo (iné miesto, napríklad fotka '
               'ponuky, alebo iný súbor); voliteľne sa dá overiť v kroku 41 (sieťový panel). Ručný test nie je povinný (R130).'
               ' ZLÚČENÉ (PR #377, 21. 12. 2026 o 19:35 UTC, merge `58f13791`).'),
-    dict(n=453, vetva='K94', pr='#378', zlucene=False,
+    dict(n=453, vetva='K94', pr='#378', zlucene=True,
          text='HOTOVÉ: `invalidate_user_auth_cache(locked.pk)` vo funkcii `anonymize_user` (accounts/account_deletion.py) sa už '
               'nevolá priamo vnútri transakcie, ale cez `schedule_deactivation_side_effects(locked.pk, disconnect=True)` '
               '(accounts/authentication_helpers.py), ktorá ju zaregistruje cez `transaction.on_commit(..., robust=True)` – spustí sa '
               'až po úspešnom commite, pri rollbacku sa vôbec nevykoná. Rovnaký mechanizmus zdieľa aj nová poistka '
               'UserQuerySet.update() (nález 349). 2 nové testy (`test_auth_cache_invalidated_after_successful_commit`, '
               '`test_auth_cache_not_invalidated_when_db_op_fails`), existujúci `test_tokens_blacklisted` bez zmeny prešiel. '
-              '`ruff`/`black`/`manage.py check` čisté.'),
-    dict(n=349, vetva='K94', pr='#378', zlucene=False,
+              '`ruff`/`black`/`manage.py check` čisté.'
+              ' ZLÚČENÉ (PR #378, 22. 12. 2026 o 12:48 UTC, merge `342a69dc`).'),
+    dict(n=349, vetva='K94', pr='#378', zlucene=True,
          text='HOTOVÉ: nová bezpečnostná poistka `UserQuerySet.update()` (`accounts/models/user.py`) zachytáva aj hromadné '
               '`update(is_active=…)`/`bulk_update()` mimo `save()`: pri kľúči `is_active` zamkne dotknuté riadky (`select_for_update` '
               'v `transaction.atomic`), obmedzí zápis presne na ne a PO zápise podľa SKUTOČNÉHO výsledného stavu v DB (nie podľa '
@@ -271,7 +272,8 @@ DONE_SINCE_ZAZNAMY = [
               '454 (samostatný, zapísaný na rozhodnutie majiteľa namiesto opravy v tomto kole; presná dĺžka WS okna doplnená pri '
               '2. kole kontroly rovnakého PR). '
               'Jadro nálezu 349 (blacklist, cache invalidácia, odpojenie existujúcich WS spojení pri bežnej deaktivácii) funguje '
-              'správne a je tým uzavreté.'),
+              'správne a je tým uzavreté.'
+              ' ZLÚČENÉ (PR #378, 22. 12. 2026 o 12:48 UTC, merge `342a69dc`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
