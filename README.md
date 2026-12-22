@@ -94,10 +94,13 @@ Nastav v Railway → Project → Variables (pre backend službu):
 | `avatars/` | profilové fotky | áno | `accounts/avatar_images.py`; adresu dáva `default_storage.url` bez podpisu (`AWS_QUERYSTRING_AUTH = False` v `swaply/settings_production.py`) |
 | `conversation-avatars/` | fotky skupinových konverzácií | áno | `messaging/models.py`; adresa z `default_storage.url` (`messaging/api/user_serialization.py`) |
 | `media/offers/` | schválené fotky ponúk | áno | `swaply/tasks/offer_images.py`; adresa je `MEDIA_URL` + kľúč (`messaging/api/offer_share_serialization.py`) |
+| `offers/` | staršie fotky ponúk (pole `image`) | áno | `accounts/offer_serializers.py` (`get_images`) a `messaging/api/offer_share_serialization.py` vracajú ich priamu adresu bez podpisu (`image.url`); pozri odsek pod tabuľkou |
 | `media/portfolio/` | schválené fotky portfólia | **nie** | idú cez backend (`portfolio/image_file_views.py`) |
 | `media/feed/` | schválené fotky Nástenky | **nie** | idú cez backend (`accounts/views/feed_image_files.py`) |
 | `uploads/` | nahrané fotky pred kontrolou (ponuky, portfólio, Nástenka) | **nie** | neskontrolovaný obsah; číta ich len worker so svojimi prístupovými údajmi |
 | `messages/` | fotky správ a ich náhľady | **nie** | súkromné ACL a podpísané adresy (`messaging/storage.py`), servíruje ich proxy `MessageImageView` |
+
+**Staršie fotky ponúk (`offers/`).** Nové fotky ponúk idú cez `upload-init` do `uploads/` a po kontrole do `media/offers/`. Priame nahratie `skills/<id>/images/` (pole `image`, kľúč `offers/…`) pri nastavenom bucketi nič neuloží a vráti 400 (nález 301), takže nové objekty pod `offers/` nevznikajú. Staršie záznamy s poľom `image` však aplikácia naďalej servíruje priamou adresou a z repozitára nevidno, či ich produkčný bucket obsahuje. Kým pod `offers/` nejaké objekty sú, musí ostať verejný, inak tieto fotky vrátia 403. Zúžiť politiku len na `media/offers/` sa dá až po presune týchto fotiek do `media/offers/`; takáto migrácia zatiaľ nie je naplánovaná. Fotky nahrané touto cestou pred nálezom 282 sa ukladali v pôvodnej podobe, takže mohli niesť polohu GPS a názov súboru vo verejnej adrese; pri rozhodnutí, či má byť `offers/` verejný, to zváž.
 
 V S3 bucket policy pridaj len verejné prefixy:
 ```json
@@ -110,13 +113,14 @@ V S3 bucket policy pridaj len verejné prefixy:
     "Resource": [
       "arn:aws:s3:::TvojBucket/avatars/*",
       "arn:aws:s3:::TvojBucket/conversation-avatars/*",
+      "arn:aws:s3:::TvojBucket/offers/*",
       "arn:aws:s3:::TvojBucket/media/offers/*"
     ]
   }]
 }
 ```
 
-Tabuľka vychádza z kódu, nie zo skutočnej politiky produkčného bucketu (tá v repozitári nie je). Po každej zmene politiky over bez prihlásenia a bez podpisu priamu adresu objektu: pod `avatars/`, `conversation-avatars/` a `media/offers/` musí vrátiť 200, pod `messages/`, `uploads/`, `media/portfolio/` a `media/feed/` musí vrátiť 403.
+Tabuľka vychádza z kódu, nie zo skutočnej politiky produkčného bucketu (tá v repozitári nie je). Po každej zmene politiky over bez prihlásenia a bez podpisu priamu adresu objektu: pod `avatars/`, `conversation-avatars/`, `media/offers/` a `offers/` (ak v ňom sú objekty) musí vrátiť 200, pod `messages/`, `uploads/`, `media/portfolio/` a `media/feed/` musí vrátiť 403.
 
 ### Frontend – Railway Variables (frontend service)
 Ak používaš iný S3 bucket alebo CloudFront doménu:
