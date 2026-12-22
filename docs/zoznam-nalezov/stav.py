@@ -114,6 +114,19 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('22. 12. 2026',
+      'K95 (agent): 3. kolo kontroly PR 379 na `df4de3d0` (kontroly spustil majiteľ): Codex bez nálezu; CodeRabbit 4 '
+      'pripomienky k riadkom (všetky Minor, „Low value“) a 1 architektonický nález (Minor). Každú som overil proti kódu a '
+      'pravidlám. Opravené: README (`7da2ebaa`): ukážka politiky S3 ostane po pridaní riadka `offers/*` platným JSON len s '
+      'čiarkou za dovtedajšou poslednou položkou a pokyn to teraz hovorí; manuál (krok 42, `7da2ebaa`): rozhodnutie o '
+      'objektoch pod `offers/` uvádza aj možnosť ponechať ich neverejné (403), ako README; záznam 457: ZÁRUKA zneplatnenia '
+      'refresh tokenov po obnove hesla je podmienená úspešným zápisom a pri výpadku DB ostávajú staré tokeny platné do '
+      'vypršania (každý najviac 7 dní od vydania; overené jednorazovým testom, súbor po behu zmazaný); karta a poznámka: '
+      'tvrdenie, že hľadanie po strate prihlásenia vráti 401 ešte pred uložením histórie, bolo nepresné a hranica poistky '
+      'R144 je opísaná presne. Platný architektonický nález (zápis nového hľadania môže po zmazaní histórie druhou kartou '
+      'kľúč znova vytvoriť, ak odpoveď servera na prijatú požiadavku príde až po zmazaní) je len zdokumentovaný v poznámke s '
+      'dvoma možnosťami; kód sa nemení a rozhoduje majiteľ (R93, odporúčam ponechať a naplánovať na K96). Dopad na E2E: '
+      'žiadny. Neoverené: beh Codexu a CodeRabbitu na novom commite. Podklady sú v karte K95, časť 11 (Tretie kolo).'),
+    ('22. 12. 2026',
       'K95 (agent): majiteľ odpovedal „Opraviť v K95“ na architektonický nález 2. kola kontroly PR 379 (zápis histórie '
       'hľadaní z pamäte druhej karty; R144, variant A). Oprava (`d23f594c`): nový pomocník `writeRecentSearchesIfPresent` v '
       '`recentSearchStorage.ts` zapíše históriu, len ak kľúč účtu v úložisku ešte existuje; používajú ho oba zápisy z pamäte '
