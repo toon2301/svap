@@ -129,6 +129,10 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('23. 12. 2026',
+      'Vetva K96 (PR #380, nezlúčená): opravené platné pripomienky z recenzie (oneskorené zrušenie odberu po odhlásení, '
+      'registrácia po zrušení súhlasu, krok 43, docstringy). Pripomienka k obnove hesla sa neopravuje (návrh majiteľovi). '
+      'Podrobnosti v karte K96, časť 9.6.'),
+    ('23. 12. 2026',
       'Vetva K96 (nezlúčená): implementované a zapísané ako hotové nálezy 459 (odber push sa viaže na účet a platnú reláciu; '
       'odhlásenie a obnova hesla ho rušia, po prihlásení sa obnoví; nová karta s tlačidlom „Potvrdiť upozornenia“), 464 '
       '(odhlásenie nevyžaduje prístupový token) a 465 (zmazaný a deaktivovaný účet push nedostáva); rozhodnutia R148 a R149 (text karty); nález '

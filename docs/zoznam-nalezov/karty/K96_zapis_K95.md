@@ -248,6 +248,10 @@ na PC; po otvorení appky a Nastavení sa na iPhone ukázal ako zapnutý a sprá
 | `3563caf2` | 459 | test: Nastavenia bez súhlasu odber nevytvoria |
 | `101eaea8` | 459 | test: karta aktivácie vo všetkých jazykoch so skutočným `LanguageProvider` |
 | `c5a6f205` | 459 | text karty žiada potvrdenie upozornení, šesť jazykov (R149) |
+| `cf34dedb` | 459 | recenzia PR #380: oneskorené zrušenie po odhlásení nezruší odber ďalšieho účtu |
+| `be847f7d` | 459 | recenzia PR #380: automatická registrácia sa po zrušení súhlasu zastaví |
+| `bb38d76c` | 459, 465 | recenzia PR #380: docstringy |
+| `e149e4b0` | – | recenzia PR #380: krok 43 kontroluje kartu pred prvým potvrdením |
 
 Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_user_id`; nový kód 403 `push_session_mismatch`;
 `POST /api/auth/logout/` prijíma voliteľné `push_endpoint`, nevyžaduje prístupový token a bez cookie vracia 200.
@@ -318,8 +322,37 @@ Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_us
   Nastavení); ukáže sa tlačidlo.
 - Karta aktivácie nemá „Nie teraz“, inak by sa na spoločnom zariadení push nedal zapnúť.
 - Vypršanie relácie bez odhlásenia odber neruší (nález 463, odložené).
+- Ak sa odhlásenie zrušenia odberu nedočká (prehliadač odpovedá dlhšie než 2,5 s), server adresu nedostane a riadok účtu
+  ostane, kým ho push služba neodmietne; odber v prehliadači sa zruší dodatočne alebo pri ďalšej registrácii. Bez záruky
+  ostávajú okrajové prípady: ďalší účet v inej karte, ktorého registrácia zlyhá, a prehliadač, ktorý do limitu neodpovie
+  ani pri ďalšej registrácii (len čítanie kódu).
 - Neoverené: doručenie cez skutočnú push službu, iPhone po nasadení, macOS Safari (ak tam `subscribe()` bez ťuknutia neprejde,
   Nastavenia ukážu chybu a registráciu spustí ťuknutie na „Zapnuté“ – len čítanie kódu), CI a kontroly CodeRabbitu a Codexu
   (PR ešte nie je).
 
 Dopad na E2E: žiadny známy (prečítané `auth-session.spec.ts`, `googleLoginAudit.ts` a testy upozornení; E2E som nespúšťal).
+
+### 9.6 Opravy z recenzie PR #380 (Codex a CodeRabbit, 23. 12. 2026)
+
+Každá pripomienka overená proti kódu. Odpovede a uzatvorenie vlákien robí majiteľ.
+
+| Pripomienka | Verdikt | Riešenie |
+| --- | --- | --- |
+| Zrušenie odberu po limite odhlásenia môže zrušiť odber ďalšieho účtu, aj z inej karty (Codex P2, CodeRabbit) | platná | začiatok registrácie sa zapíše (pamäť a `localStorage`), zrušenie ho porovná pred `unsubscribe()`; nedokončené zrušenie dokončí ďalšia registrácia pred prevzatím odberu |
+| Automatická registrácia pokračuje po zrušení súhlasu (CodeRabbit) | platná | obnova po prihlásení a Nastavenia posielajú `requireConsent`; výslovné zapnutie automatický beh nezdieľa |
+| Krok 43 by zlyhal aj pri správnej appke (CodeRabbit) | platná | kontrola karty pred prvým potvrdením a postup, ako ju vrátiť |
+| Chýbajúce docstringy (CodeRabbit) | platná | doplnené |
+| Obnova hesla zmaže aj odber, ktorý medzitým potvrdila nová relácia (CodeRabbit, mimo riadkov) | neopravované, návrh majiteľovi | okno trvá jednu požiadavku, SPA ponúka prihlásenie až po odpovedi a zariadenie sa pri ďalšom štarte zaregistruje znova; rozlíšenie relácií by chcelo nový stĺpec a migráciu |
+| Názov PR „K96“ je nekonkrétny (CodeRabbit) | pre majiteľa | napríklad „K96: push odbery viazané na účet a odhlásenie bez prístupového tokenu“ |
+
+Overenie:
+
+- **Testy (so skutočným modulom, napodobnený len prehliadač a API):** 11 nových testov na pôvodnom kóde zlyhalo, po oprave
+  prešli; 13 skúšobných pokazení opravy testy zachytili všetky; celá sada Jest 890 sád a 15 510 testov prešla; `tsc` čistý,
+  ESLint na zmenených súboroch bez chýb.
+- **Prehliadač (Chromium, lokálny produkčný build a daphne, `PushManager` nahradený atrapou):** zrušenie spomalené na 25 s,
+  odhlásenie A skončilo po 2,9 s, B sa zaregistroval s novým odberom a oneskorené zrušenie ho nechalo; pri zlyhanej
+  registrácii B odber po A v prehliadači neostal; vypnutie v druhej karte, kým prvá čaká na voľbu, nič neobnovilo; výslovné
+  zapnutie potom funguje.
+- **Server:** zmenili sa len docstringy; `test_push_api.py` a `test_webpush_delivery.py` 16 prešlo.
+- Skutočná push služba ani iPhone overené neboli; súbehy sa ručne netestujú.

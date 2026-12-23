@@ -37,8 +37,10 @@ DONE_SINCE_ZAZNAMY = [
               'OPROTI NÁVRHU: namiesto dvojitej kontroly s kompenzačným zmazaním zámok riadka, lebo kompenzácia by mohla zmazať '
               'novšiu platnú registráciu (test). OVERENIE a NEOVERENÉ: karta K96, časť 9. Dôsledky: existujúci používatelia musia raz '
               'ťuknúť na „Potvrdiť upozornenia“ (karta sa ukáže aj tým, komu push doteraz chodí); starý načítaný frontend sa '
-              'do obnovenia stránky nezaregistruje (400); vypršanie relácie bez odhlásenia odber neruší (nález 463). Dopad na E2E: '
-              'žiadny známy.'),
+              'do obnovenia stránky nezaregistruje (400); vypršanie relácie bez odhlásenia odber neruší (nález 463). Po recenzii PR '
+              '#380 (commity cf34dedb a be847f7d, karta K96, časť 9.6): zrušenie, ktoré presiahne limit odhlásenia, odber ďalšieho '
+              'účtu nezruší a ďalšia registrácia ho najprv dokončí; automatická registrácia sa po zrušení súhlasu zastaví. Dopad '
+              'na E2E: žiadny známy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
