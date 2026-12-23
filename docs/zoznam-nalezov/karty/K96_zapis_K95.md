@@ -421,7 +421,7 @@ Každá pripomienka overená proti kódu; platné chyby najprv zreprodukované t
 | Manuál, krok 43: na počítači musí byť push povolený | platná | doplnené (commit 0306829c) |
 | Po tichom zlyhaní uloženia obnova hesla zmaže odbery, hoci heslo sa nezmenilo | platná, príčina je nález 468 | 468 opravený (commit 0bde09fc); postihoval aj úpravu a mazanie kariet |
 | Záložná vetva po obnove hesla môže zmazať odber novej relácie (minor) | platná, správanie sa nemení | zmazať navyše je bezpečnejšie a zariadenie sa obnoví; doplnený docstring (commit 9435b888) |
-| Odhlásenie v karte A môže odhlásiť účet, ktorý sa do 2,5 s prihlásil v karte B (minor) | platná, neopravená | okno je veľmi úzke; oprava by menila server aj odhlásenie (odhlásiť len očakávaný účet) |
+| Odhlásenie v karte A môže odhlásiť účet, ktorý sa do 2,5 s prihlásil v karte B (minor) | platná, neopravená; nález 471 (PO NASADENÍ) | okno je veľmi úzke; oprava by menila server aj odhlásenie (odhlásiť len očakávaný účet) |
 | Ďalší účet na spoločnom zariadení môže stratiť doručovanie (prenesené z minula) | neplatí ako chyba | odpoveď na odhlásenie maže cookies celého prehliadača, takže aj účet prihlásený počas čakania je odhlásený; navrhovaná zmena by nechala push po odhlásení (test) |
 | Odložené opakovania push po obnove hesla zaniknú (trivial) | zámer | po obnove hesla majú odbery zaniknúť |
 

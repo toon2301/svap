@@ -138,4 +138,15 @@ NEW_ITEMS_ZAZNAMY = [
               'zariadení zapísať voľbu aj vtedy, keď ju karta považuje za zapnutú (napríklad voľba `force` v `updatePreference`), a '
               'Jest test s dvoma kartami. Odhad S.',
          dec=None, src='vlastné overenie opráv z recenzie PR #380 (K96, 23. 12. 2026)'),
+    dict(n=471, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Odhlásenie v jednej karte môže odhlásiť účet, ktorý sa medzitým prihlásil v druhej karte',
+         what='`AuthContext.logout` pred požiadavkou na odhlásenie čaká na zrušenie odberu push (najviac 2,5 s, nález 459). '
+              '`logout_view` berie totožnosť z refresh cookie v čase požiadavky, takže ak sa v tomto okne v inej karte prihlási iný '
+              'účet, zneplatní sa jeho relácia a zmažú jeho cookies. Odber pôvodného účtu sa vtedy na serveri nezmaže (mazanie je '
+              'viazané na účet z tokenu), v prehliadači je už zrušený. Pred K96 bolo okno len príprava a trvanie požiadavky. Odvodené '
+              'z kódu, v prehliadači neskúšané.',
+         note='JASNÉ. Navrhnuté PO NASADENÍ: treba dve karty, prihlásenie iného účtu do pár sekúnd a pomalé zrušenie odberu; nič '
+              'neuniká, používateľ sa prihlási znova. Možné riešenie: frontend pošle očakávaný účet a server iný účet neodhlási ani '
+              'mu nezmaže cookies. Odhad S.',
+         dec=None, src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
 ]
