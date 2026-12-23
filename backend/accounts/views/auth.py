@@ -194,9 +194,17 @@ def login_view(request):
 
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def logout_view(request):
-    """Odhlásenie používateľa"""
+    """
+    Odhlásenie používateľa.
+
+    Nevyžaduje prístupový token (nález 464): po jeho vypršaní by server odhlásenie odmietol a relácia by
+    ostala platná. Totožnosť sa berie len z refresh cookie, ktorá sa zneplatní; proti odhláseniu z cudzej
+    stránky chráni CSRF (`EnforceCSRFMiddleware`). Bez cookie vráti 200 a cookies aj tak zmaže. Počet
+    požiadaviek sa zámerne neobmedzuje: odmietnuté odhlásenie by nechalo cookies v prehliadači.
+    """
     try:
         refresh_token = request.COOKIES.get("refresh_token")
         if refresh_token:

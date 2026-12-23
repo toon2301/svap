@@ -54,7 +54,8 @@ def test_login_me_logout_and_protected_route(session_client, session_user):
     logout_url = reverse("accounts:logout")
 
     assert session_client.get(me_url).status_code == 401
-    assert session_client.post(logout_url, {}, format="json").status_code == 401
+    # Odhlásenie nevyžaduje prístupový token (nález 464): anonymná požiadavka dostane 200 a zmaže cookies.
+    assert session_client.post(logout_url, {}, format="json").status_code == 200
 
     login = _login(session_client)
     assert login.status_code == 200
