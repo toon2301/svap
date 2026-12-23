@@ -5,7 +5,8 @@
  *
  * Odber patrí prehliadaču, nie účtu: na spoločnom zariadení ho preto smie zaregistrovať len účet, ktorý to sám potvrdil
  * (súhlas v `localStorage` podľa id účtu), a odhlásenie ho zruší. Registrácia po prihlásení, v Nastaveniach aj pri
- * zapnutí ide cez jednu funkciu, ktorá po zmene účtu ani počas odhlasovania nič neposiela.
+ * zapnutí ide cez jednu funkciu, ktorá po zmene účtu ani počas odhlasovania nič neposiela. Zrušenie, ktoré presiahne
+ * limit odhlásenia, beží ďalej, no po začatí ďalšej registrácie (aj v inej karte) odber už nezruší.
  */
 
 import { api, endpoints, ensureSessionRefreshed } from '@/lib/api';
@@ -21,6 +22,8 @@ import {
 } from './pushBrowser';
 
 const CONSENT_KEY_PREFIX = 'svaplyPushDeviceConsentV1:';
+/** Posledný začiatok registrácie v tomto prehliadači (spoločný pre karty), bez údajov o účte. */
+const REGISTRATION_STAMP_KEY = 'svaplyPushRegistrationStampV1';
 /** Najdlhšie čakanie odhlásenia na zrušenie miestneho odberu. */
 export const LOGOUT_PUSH_TIMEOUT_MS = 2500;
 /** Koľkokrát sa obnova po prihlásení skúsi (pri štarte a po obnovení pripojenia). */
@@ -29,6 +32,9 @@ export const MAX_DEVICE_SYNC_ATTEMPTS = 3;
 let logoutInProgress = false;
 let releaseSettled = true;
 let pendingRegistration: { userId: number; promise: Promise<boolean> } | null = null;
+let registrationsStarted = 0;
+/** Práve bežiace `unsubscribe()` z odhlásenia. */
+let unsubscribing: Promise<unknown> | null = null;
 
 /** Aktivoval účet upozornenia na tomto zariadení? Bez úložiska nie (nič sa samo neregistruje). */
 export function hasPushDeviceConsent(userId: number | null): boolean {
@@ -60,6 +66,27 @@ export function revokePushDeviceConsent(userId: number): void {
   }
 }
 
+/** Stav začiatkov registrácie: v tejto karte z pamäte, z ostatných kariet z úložiska. */
+function readRegistrationMark(): string {
+  let stored: string | null = null;
+  try {
+    stored = window.localStorage.getItem(REGISTRATION_STAMP_KEY);
+  } catch {
+    // Bez úložiska ostáva počítadlo tejto karty.
+  }
+  return `${registrationsStarted}:${stored}`;
+}
+
+/** Zapíše začiatok registrácie, po ktorom môže odber patriť novému účtu. */
+function markRegistrationStart(): void {
+  registrationsStarted += 1;
+  try {
+    window.localStorage.setItem(REGISTRATION_STAMP_KEY, String(Math.random()));
+  } catch {
+    // Bez úložiska ostáva počítadlo tejto karty.
+  }
+}
+
 /** Server odmietol registráciu, lebo relácia sa nezhoduje (napr. práve rotovala refresh cookie). */
 function isSessionMismatch(error: unknown): boolean {
   const response = (error as { response?: { status?: number; data?: { error_code?: string } } } | null)?.response;
@@ -71,6 +98,16 @@ async function runRegistration(userId: number): Promise<boolean> {
   const isCurrent = () => !logoutInProgress && getCurrentAccountId() === userId;
   if (!isCurrent()) {
     return false;
+  }
+  markRegistrationStart();
+  if (unsubscribing || !releaseSettled) {
+    // Predošlý odber sa ešte ruší alebo sa ho odhlásenie nedočkalo: nový účet ho nesmie prevziať, ani keď jeho
+    // registrácia zlyhá.
+    const settled = await settlesWithin(unsubscribing ?? unsubscribeExisting(), LOGOUT_PUSH_TIMEOUT_MS);
+    if (!isCurrent()) {
+      return false;
+    }
+    releaseSettled = settled;
   }
   const subscription = await ensureBrowserPushSubscription();
   if (!isCurrent()) {
@@ -126,13 +163,21 @@ async function unsubscribeExisting(onEndpoint?: (endpoint: string) => void): Pro
   if (!detectBrowserPushSupport().supported) {
     return;
   }
+  const mark = readRegistrationMark();
   const registration = await navigator.serviceWorker.getRegistration();
   const subscription = await registration?.pushManager.getSubscription();
   if (!subscription) {
     return;
   }
   onEndpoint?.(subscription.endpoint);
-  await subscription.unsubscribe();
+  // Začala ďalšia registrácia (po limite odhlásenia alebo v inej karte): odber už môže patriť novému účtu (nález 459).
+  if (readRegistrationMark() !== mark) {
+    return;
+  }
+  unsubscribing = subscription.unsubscribe().finally(() => {
+    unsubscribing = null;
+  });
+  await unsubscribing;
 }
 
 /**

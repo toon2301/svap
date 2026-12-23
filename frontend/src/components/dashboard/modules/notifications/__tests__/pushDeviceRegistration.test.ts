@@ -8,6 +8,7 @@ import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import {
   finishDevicePushLogout,
+  LOGOUT_PUSH_TIMEOUT_MS,
   registerThisDevice,
   releaseDevicePushOnLogout,
 } from '../pushDeviceRegistration';
@@ -174,5 +175,195 @@ describe('registerThisDevice', () => {
 
     expect(api.post).toHaveBeenCalledTimes(posts);
     expect(ensureSessionRefreshed).toHaveBeenCalledTimes(refreshes);
+  });
+});
+
+describe('oneskorené zrušenie odberu po odhlásení (nález 459)', () => {
+  type FakeSubscription = { endpoint: string; unsubscribe: jest.Mock; toJSON: () => object };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    window.localStorage.clear();
+    jest.mocked(api.get).mockResolvedValue({ data: { public_key: 'AAAA' } } as never);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  /** Prehliadač, ktorý odber naozaj drží (zrušenie ho odstráni, `subscribe` vytvorí nový); na začiatku odber účtu 7. */
+  function setupDevice() {
+    const browser = setupBrowser();
+    let current: FakeSubscription | null = null;
+    const create = (endpoint: string): FakeSubscription => {
+      const subscription: FakeSubscription = {
+        endpoint,
+        unsubscribe: jest.fn(async () => {
+          if (current === subscription) current = null;
+          return true;
+        }),
+        toJSON: () => ({ endpoint, keys: { p256dh: 'p', auth: 'a' } }),
+      };
+      return subscription;
+    };
+    const previous = create(ENDPOINT);
+    current = previous;
+    browser.registration.pushManager.getSubscription.mockImplementation(async () => current);
+    browser.registration.pushManager.subscribe.mockImplementation(async () => (current = create(`${ENDPOINT}-novy`)));
+    browser.serviceWorker.getRegistration.mockResolvedValue(browser.registration);
+    return { ...browser, previous, current: () => current };
+  }
+
+  /** Odhlásenie, ktoré na zrušenie odberu čaká len po limit, a jeho dokončenie po odpovedi servera. */
+  async function logoutPastLimit() {
+    const release = releaseDevicePushOnLogout();
+    await jest.advanceTimersByTimeAsync(LOGOUT_PUSH_TIMEOUT_MS);
+    await release;
+    await finishDevicePushLogout();
+  }
+
+  /** Ďalší účet si na tom istom zariadení aktivuje upozornenia. */
+  async function activateNextAccount() {
+    setCurrentAccountId(8);
+    await expect(registerThisDevice(8)).resolves.toBe(true);
+  }
+
+  it.each(['service workera', 'odberu'] as const)(
+    'pri pomalom čítaní %s nový účet dostane vlastný odber a oneskorené zrušenie ho nechá',
+    async (slow) => {
+      const device = setupDevice();
+      const pending = deferred<unknown>();
+      const read =
+        slow === 'service workera' ? device.serviceWorker.getRegistration : device.registration.pushManager.getSubscription;
+      read.mockReturnValueOnce(pending.promise);
+
+      await logoutPastLimit();
+      await activateNextAccount();
+      const mine = device.current();
+      pending.resolve(slow === 'service workera' ? device.registration : mine);
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(mine).not.toBe(device.previous);
+      expect(mine?.unsubscribe).not.toHaveBeenCalled();
+      expect(device.current()).toBe(mine);
+    },
+  );
+
+  it('druhé zrušenie po odpovedi servera, ktoré presiahlo limit, odber ďalšieho účtu nezruší', async () => {
+    const device = setupDevice();
+    await releaseDevicePushOnLogout();
+    expect(device.previous.unsubscribe).toHaveBeenCalledTimes(1);
+
+    const pending = deferred<unknown>();
+    device.serviceWorker.getRegistration.mockReturnValueOnce(pending.promise);
+    const finish = finishDevicePushLogout();
+    await jest.advanceTimersByTimeAsync(LOGOUT_PUSH_TIMEOUT_MS);
+    await finish;
+    await activateNextAccount();
+    const mine = device.current();
+    pending.resolve(device.registration);
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(mine?.unsubscribe).not.toHaveBeenCalled();
+    expect(device.current()).toBe(mine);
+  });
+
+  it('odber účtu aktivovaného v inej karte sa oneskoreným zrušením nezruší', async () => {
+    const device = setupDevice();
+    const pending = deferred<unknown>();
+    device.serviceWorker.getRegistration.mockReturnValueOnce(pending.promise);
+    await logoutPastLimit();
+
+    // Druhá karta má vlastné moduly, ale spoločný prehliadač aj úložisko; existujúci odber použije.
+    let otherTab!: typeof import('../pushDeviceRegistration');
+    let otherAccount!: typeof import('@/lib/currentAccount');
+    await jest.isolateModulesAsync(async () => {
+      otherTab = await import('../pushDeviceRegistration');
+      otherAccount = await import('@/lib/currentAccount');
+    });
+    otherAccount.setCurrentAccountId(8);
+    await expect(otherTab.registerThisDevice(8)).resolves.toBe(true);
+    pending.resolve(device.registration);
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(device.previous.unsubscribe).not.toHaveBeenCalled();
+    expect(device.current()).toBe(device.previous);
+  });
+
+  it('aj bez úložiska odber ďalšieho účtu v tej istej karte ostane', async () => {
+    const storage = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage');
+    });
+    const device = setupDevice();
+    const pending = deferred<unknown>();
+    device.serviceWorker.getRegistration.mockReturnValueOnce(pending.promise);
+    await logoutPastLimit();
+    await activateNextAccount();
+    const mine = device.current();
+    pending.resolve(device.registration);
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(mine?.unsubscribe).not.toHaveBeenCalled();
+    expect(device.current()).toBe(mine);
+    storage.mockRestore();
+  });
+
+  it('bez ďalšej registrácie sa odber po limite aj tak zruší', async () => {
+    const device = setupDevice();
+    const pending = deferred<unknown>();
+    device.serviceWorker.getRegistration.mockReturnValueOnce(pending.promise);
+    await logoutPastLimit();
+    pending.resolve(device.registration);
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(device.previous.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(device.current()).toBeNull();
+  });
+
+  it('odber, ktorý odhlásenie nestihlo zrušiť, nový účet neprevezme ani pri zlyhanej registrácii', async () => {
+    const device = setupDevice();
+    device.serviceWorker.getRegistration.mockReturnValueOnce(deferred<unknown>().promise);
+    await logoutPastLimit();
+    jest.mocked(api.post).mockRejectedValueOnce(new Error('network'));
+    setCurrentAccountId(8);
+
+    await expect(registerThisDevice(8)).rejects.toThrow('network');
+
+    expect(device.previous.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(device.current()).not.toBe(device.previous);
+  });
+
+  it.each([
+    ['nový účet počká, kým sa predošlý odber zruší', 0, 1],
+    ['zaseknuté rušenie nový účet nezdrží dlhšie než limit', LOGOUT_PUSH_TIMEOUT_MS, 2],
+  ])('%s', async (_name, wait, reads) => {
+    const device = setupDevice();
+    const pending = deferred<boolean>();
+    device.previous.unsubscribe.mockReturnValueOnce(pending.promise);
+    await logoutPastLimit();
+
+    setCurrentAccountId(8);
+    const run = registerThisDevice(8);
+    await jest.advanceTimersByTimeAsync(wait);
+    expect(device.registration.pushManager.getSubscription).toHaveBeenCalledTimes(reads);
+    pending.resolve(true);
+
+    await expect(run).resolves.toBe(true);
+    expect(device.registration.pushManager.getSubscription).toHaveBeenCalledTimes(2);
+  });
+
+  it('ak sa počas čakania na rušenie zmení účet, registrácia sa prehliadača už nedotkne', async () => {
+    const device = setupDevice();
+    const pending = deferred<boolean>();
+    device.previous.unsubscribe.mockReturnValueOnce(pending.promise);
+    await logoutPastLimit();
+
+    setCurrentAccountId(8);
+    const run = registerThisDevice(8);
+    setCurrentAccountId(9);
+    pending.resolve(true);
+
+    await expect(run).resolves.toBe(false);
+    expect(device.serviceWorker.register).not.toHaveBeenCalled();
   });
 });
