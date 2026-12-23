@@ -137,17 +137,27 @@ def get_active_web_push_subscriptions_for_users(
     return queryset.order_by("id")
 
 
+def _save_delivery_state(subscription: WebPushSubscription, **fields) -> None:
+    """
+    Zapíše výsledok doručenia do odberu.
+
+    Odber mohlo počas odosielania zmazať odhlásenie alebo zmazanie účtu. `save(update_fields=...)` by vtedy
+    vyhodil `DatabaseError` a ďalšie zariadenia by push nedostali, `update()` chýbajúci riadok preskočí.
+    """
+    for field, value in fields.items():
+        setattr(subscription, field, value)
+    WebPushSubscription.objects.filter(pk=subscription.pk).update(
+        **fields, updated_at=timezone.now()
+    )
+
+
 def mark_web_push_delivery_success(*, subscription: WebPushSubscription) -> None:
-    subscription.last_success_at = timezone.now()
-    subscription.last_failure_at = None
-    subscription.failure_count = 0
-    subscription.save(
-        update_fields=[
-            "last_success_at",
-            "last_failure_at",
-            "failure_count",
-            "updated_at",
-        ]
+    """Zaznamená úspešné doručenie a vynuluje počítadlo zlyhaní."""
+    _save_delivery_state(
+        subscription,
+        last_success_at=timezone.now(),
+        last_failure_at=None,
+        failure_count=0,
     )
 
 
@@ -156,12 +166,11 @@ def mark_web_push_delivery_failure(
     subscription: WebPushSubscription,
     deactivate: bool = False,
 ) -> None:
-    subscription.last_failure_at = timezone.now()
-    subscription.failure_count = int(subscription.failure_count or 0) + 1
-
-    update_fields = ["last_failure_at", "failure_count", "updated_at"]
+    """Zaznamená zlyhanie doručenia; pri zrušenom odbere (`deactivate`) ho vypne."""
+    fields = {
+        "last_failure_at": timezone.now(),
+        "failure_count": int(subscription.failure_count or 0) + 1,
+    }
     if deactivate and subscription.is_active:
-        subscription.is_active = False
-        update_fields.append("is_active")
-
-    subscription.save(update_fields=update_fields)
+        fields["is_active"] = False
+    _save_delivery_state(subscription, **fields)
