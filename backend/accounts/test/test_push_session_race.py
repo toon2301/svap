@@ -1,9 +1,11 @@
-"""Súbeh registrácie odberu push s odhlásením, obnovou hesla a zmazaním účtu (nález 459).
+"""Súbeh registrácie odberu push s odhlásením, obnovou hesla a zmazaním účtu (nálezy 459 a 467).
 
-Registrácia pod zámkom riadku používateľa overí reláciu a zapíše odber. Odhlásenie a obnova hesla najprv
-zneplatnia token a potom pod tým istým zámkom odber zmažú, takže po nich žiadny neostane, nech prídu v
-akomkoľvek poradí. Poradie vlákien sa vynucuje udalosťami: čakanie druhého vlákna na zámok prejaví sa tým, že
-neskončí, kým prvé nepokračuje. SQLite riadky nezamyká, preto testy bežia len na PostgreSQL (`backend-postgres`).
+Registrácia pod zámkom riadku používateľa overí reláciu a zapíše odber. Odhlásenie najprv zneplatní token a potom
+pod tým istým zámkom odber zmaže. Obnova hesla pod tým zámkom v jednej transakcii zneplatní tokeny a zmaže odbery:
+odber zrušenej relácie po nich neostane a relácia prihlásená po zneplatnení o svoj nepríde, nech prídu v
+akomkoľvek poradí. Poradie vlákien sa vynucuje udalosťami: čakanie druhého vlákna na zámok prejaví sa
+tým, že neskončí, kým prvé nepokračuje. SQLite riadky nezamyká, preto testy bežia len na PostgreSQL
+(`backend-postgres`).
 """
 
 import threading
@@ -17,6 +19,7 @@ from django.test import TransactionTestCase, override_settings
 
 from accounts import account_deletion
 from accounts.models import WebPushSubscription
+from accounts.views import password_reset as password_reset_views
 from accounts.views import push as push_views
 
 from .test_push_session import (
@@ -24,6 +27,7 @@ from .test_push_session import (
     User,
     _endpoint,
     _kopia,
+    _odbery,
     _obnov_heslo,
     _odhlas,
     _prihlaseny,
@@ -111,6 +115,71 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
             registracia.join()
             druhe.join()
         return results
+
+    def _spusti_pocas_obnovy(self, akcia, *, pred_zneplatnenim):
+        """
+        Zastaví obnovu hesla tesne pred zneplatnením tokenov alebo hneď po ňom, spustí `akcia` v druhom vlákne a
+        obnovu pustí, až keď `akcia` skončí alebo vyprší čakanie. Vráti výsledky oboch.
+        """
+        zastavena = threading.Event()
+        akcia_hotova = threading.Event()
+        obnova_hotova = threading.Event()
+        results = {}
+        original = password_reset_views.blacklist_user_tokens
+
+        def pozastavene_zneplatnenie(user_id):
+            """Zneplatnenie so zastávkou, počas ktorej môže druhé vlákno vojsť do obnovy."""
+            if not pred_zneplatnenim:
+                original(user_id)
+            zastavena.set()
+            akcia_hotova.wait(HANDOVER_TIMEOUT_SECONDS)
+            if pred_zneplatnenim:
+                original(user_id)
+
+        def pocas_obnovy():
+            """Druhé vlákno štartuje, keď obnova stojí na zastávke."""
+            zastavena.wait(START_TIMEOUT_SECONDS)
+            return akcia()
+
+        with mock.patch.object(
+            password_reset_views, "blacklist_user_tokens", pozastavene_zneplatnenie
+        ):
+            obnova = threading.Thread(
+                target=_vo_vlakne,
+                args=(results, "obnova", lambda: _obnov_heslo(self.user), obnova_hotova),
+            )
+            druhe = threading.Thread(
+                target=_vo_vlakne, args=(results, "akcia", pocas_obnovy, akcia_hotova)
+            )
+            obnova.start()
+            druhe.start()
+            obnova.join()
+            druhe.join()
+        return results
+
+    def test_nova_relacia_pocas_obnovy_o_odber_nepride(self):
+        """Relácia prihlásená po zneplatnení tokenov sa zaregistruje až po zmazaní, takže odber ostane (467)."""
+        _registruj(self.client_zariadenia, self.user, "telefon")
+
+        results = self._spusti_pocas_obnovy(
+            lambda: _registruj(_prihlaseny(self.user), self.user, "tablet"),
+            pred_zneplatnenim=False,
+        )
+
+        self.assertEqual(results, {"obnova": 200, "akcia": 201})
+        self.assertEqual(_odbery(self.user), [_endpoint("tablet")])
+
+    def test_stara_relacia_pred_zneplatnenim_nic_nezanecha(self):
+        """Registrácia starej relácie, ktorá príde tesne pred zneplatnením, po obnove neostane (459)."""
+        results = self._spusti_pocas_obnovy(
+            lambda: _registruj(self.client_zariadenia, self.user, "telefon"),
+            pred_zneplatnenim=True,
+        )
+
+        self.assertEqual(results["obnova"], 200)
+        # Buď počká na zámok a je odmietnutá (403), alebo sa zapíše skôr a obnova ju zmaže (201).
+        self.assertIn(results["akcia"], (201, 403))
+        self.assertFalse(WebPushSubscription.objects.exists())
 
     def test_odhlasenie_pocas_registracie_odber_nezanecha(self):
         """Odhlásenie počká na zámok a zmaže aj odber, ktorý sa práve ukladal."""

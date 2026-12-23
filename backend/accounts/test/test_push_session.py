@@ -11,13 +11,17 @@ from cryptography.fernet import Fernet
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
+from django.db import DatabaseError, connection, transaction
+from django.db.models.query import QuerySet
 from django.test import override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from rest_framework.test import APIClient, APITestCase
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
 from accounts.authentication import SwaplyRefreshToken
+from accounts.authentication_helpers import blacklist_user_tokens
 from accounts.models import WebPushSubscription
 
 User = get_user_model()
@@ -80,6 +84,13 @@ def _obnov_heslo(user):
         },
     )
     return APIClient().post(url, {"password": NOVE_HESLO}, format="json")
+
+
+def _zive_tokeny(user):
+    """Počet refresh tokenov účtu, ktoré ešte neboli zneplatnené."""
+    return OutstandingToken.objects.filter(
+        user=user, blacklistedtoken__isnull=True
+    ).count()
 
 
 def _odbery(user):
@@ -298,7 +309,9 @@ class ObnovaHeslaZrusiOdberyTests(_DvaUctyMixin, APITestCase):
         self.assertEqual(_odbery(self.jana), [_endpoint("janin-telefon")])
 
     def test_zlyhanie_mazania_obnovu_nezablokuje(self):
-        """Heslo sa zmení aj pri chybe mazania odberov."""
+        """Pri chybe mazania odberov sa heslo zmení a tokeny sa zneplatnia."""
+        self.assertGreater(_zive_tokeny(self.peter), 0)
+
         with patch(
             "accounts.views.password_reset.delete_web_push_subscriptions_for_user",
             side_effect=RuntimeError("databáza"),
@@ -308,3 +321,56 @@ class ObnovaHeslaZrusiOdberyTests(_DvaUctyMixin, APITestCase):
         self.assertEqual(response.status_code, 200)
         self.peter.refresh_from_db()
         self.assertTrue(self.peter.check_password(NOVE_HESLO))
+        self.assertEqual(_zive_tokeny(self.peter), 0)
+
+    def test_zlyhanie_zneplatnenia_odbery_zmaze(self):
+        """Chyba pri zneplatnení tokenov nezabráni zmazaniu odberov."""
+        with patch.object(
+            QuerySet, "_batched_insert", side_effect=DatabaseError("simulovaný výpadok")
+        ):
+            response = _obnov_heslo(self.peter)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(_odbery(self.peter), [])
+        # Poistka, že simulovaný výpadok naozaj zasiahol zneplatnenie.
+        self.assertGreater(_zive_tokeny(self.peter), 0)
+
+    def test_chyba_databazy_pri_mazani_tokeny_aj_tak_zneplatni(self):
+        """Skutočná chyba SQL pri mazaní nezruší zmenu hesla ani zneplatnenie tokenov."""
+
+        def pokazeny_zamok(user_id):
+            """Dopyt na neexistujúcu tabuľku: na PostgreSQL pokazí transakciu, kým sa nevráti k savepointu."""
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1 FROM neexistujuca_tabulka_467")
+
+        with patch(
+            "accounts.services.webpush_subscriptions.lock_user_for_web_push",
+            pokazeny_zamok,
+        ):
+            response = _obnov_heslo(self.peter)
+
+        self.assertEqual(response.status_code, 200)
+        self.peter.refresh_from_db()
+        self.assertTrue(self.peter.check_password(NOVE_HESLO))
+        self.assertEqual(_zive_tokeny(self.peter), 0)
+        self.assertEqual(len(_odbery(self.peter)), 2)
+
+    def test_tiche_vratenie_transakcie_upratanie_zopakuje(self):
+        """Ak je spoločná transakcia označená na vrátenie, oboje sa urobí znova samostatne."""
+        volania = []
+
+        def zneplatnenie(user_id):
+            """Prvé volanie po zneplatnení označí transakciu na vrátenie (ako zlyhaný návrat k savepointu)."""
+            blacklist_user_tokens(user_id)
+            if not volania:
+                transaction.set_rollback(True)
+            volania.append(user_id)
+
+        with patch(
+            "accounts.views.password_reset.blacklist_user_tokens", zneplatnenie
+        ):
+            response = _obnov_heslo(self.peter)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(_zive_tokeny(self.peter), 0)
+        self.assertEqual(_odbery(self.peter), [])
