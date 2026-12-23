@@ -252,4 +252,23 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 23. 12. 2026: presunúť medzi PRED NASADENÍM vzhľadom na potvrdené pretrvávanie relácie a možné doručovanie '
                 'upozornení pôvodného účtu; oprava ostáva na K97.',
          datum='23. 12. 2026'),
+    dict(id='R153', tema='K96 – zaradenie nálezov 473 a 474 a uzavretie rozsahu',
+         otazka='Pri overovaní nálezu 472 pribudli nálezy 473 (oneskorená odpoveď na vypnutie zruší neskoršie zapnutie z inej karty) a '
+                '474 (klik na už vybranú kategóriu v staršej karte nič nezapíše). Ostávajú PO NASADENÍ?',
+         odporucanie='Áno, PO NASADENÍ: treba dve karty a presné načasovanie, resp. klik na už vybranú voľbu.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: súhlasí s ponechaním nálezov 473 a 474 medzi PO NASADENÍM; K96 sa už rozsahovo uzatvára a ďalšie '
+                'opravy sa zatiaľ nerobia, počká sa na poslednú nezávislú kontrolu.',
+         datum='23. 12. 2026'),
+    dict(id='R154', tema='K96 – pripomienky z poslednej kontroly PR #380: čo pred zlúčením a čo v K97',
+         otazka='Codex a CodeRabbit našli na `328e1649` súbehy push medzi kartami (podľa Codexu môže zariadenie ďalej dostávať '
+                'upozornenia odhláseného účtu) a chybu v manuáli. Možnosti: (1) opraviť len dokumentáciu, zapísať nové nálezy a zlúčiť; '
+                '(2) pred zlúčením pridať zapamätanú adresu odberu (návrh A); (3) pred zlúčením A aj jeden zámok pre prehliadač (návrh '
+                'B).',
+         odporucanie='Možnosť 1: K96 je pre súkromie lepšia než `main`; A aj B urobiť v K97 spolu s nálezom 471.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: schvaľuje možnosť 1 – opraviť dokumentáciu (krok 43, veta o OW-17), zapísať potvrdené nové '
+                'nálezy podľa navrhovaného zaradenia, do karty K96 zapísať spoločnú príčinu, reprodukcie a návrhy A a B pre ďalšieho '
+                'riešiteľa a aplikačný kód nemeniť; K97 bude riešiť kolega.',
+         datum='23. 12. 2026'),
 ]

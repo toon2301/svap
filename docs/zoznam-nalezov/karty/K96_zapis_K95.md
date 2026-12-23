@@ -327,8 +327,8 @@ Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_us
   zneplatnenie; predtým bolo v tej chvíli už potvrdené.
 - Ak sa odhlásenie zrušenia odberu nedočká (prehliadač odpovedá dlhšie než 2,5 s), server adresu nedostane a riadok účtu
   ostane, kým ho push služba neodmietne; odber v prehliadači sa zruší dodatočne alebo pri ďalšej registrácii. Bez záruky
-  ostáva okrajový prípad: ďalší účet v inej karte, ktorého registrácia zlyhá (len čítanie kódu). Prehliadač, ktorý do
-  limitu neodpovie ani pri ďalšej registrácii, ju od 9.8 neodošle.
+  ostáva okrajový prípad: ďalší účet v inej karte, ktorého registrácia zlyhá (len čítanie kódu; neskôr reprodukovaný ako
+  nález 475, časť 9.11). Prehliadač, ktorý do limitu neodpovie ani pri ďalšej registrácii, ju od 9.8 neodošle.
 - Neoverené: doručenie cez skutočnú push službu, iPhone po nasadení, macOS Safari (ak tam `subscribe()` bez ťuknutia neprejde,
   Nastavenia ukážu chybu a registráciu spustí ťuknutie na „Zapnuté“ – len čítanie kódu), CI a kontroly CodeRabbitu a Codexu
   (PR ešte nie je).
@@ -593,3 +593,104 @@ na `main`; po oprave 472 sa dá trafiť aj zo staršej karty, lebo aj tá teraz 
 5. **Vlastný diff:** prečítaný celý.
 
 **Zostáva.** Railway a skutočný iPhone neoverené (krok 43).
+
+### 9.11 Posledná kontrola na `328e1649`: spoločná príčina a podklady pre K97 (23. 12. 2026)
+
+**Zadanie majiteľa (R154):** schválená možnosť 1. Kód aplikácie sa už nemení. Opraviť manuál (krok 43) a vetu o OW-17,
+zapísať potvrdené nálezy a sem podklady pre ďalšieho riešiteľa. K97 robí **kolega**.
+
+#### Pripomienky a ich zaradenie
+
+| Pripomienka | Verdikt a pôvod | Kde je |
+| --- | --- | --- |
+| Zariadenie môže ďalej dostávať upozornenia odhláseného účtu (Codex P2) | platná, reprodukovaná; vedľajší účinok poistky `cf34dedb`; na `main` odber ostáva po každom odhlásení | nález 475 (PRED, K97) |
+| Po teste 472 ostanú Správy vypnuté a test odhlásenia „prejde“ aj pri chybe (CodeRabbit) | platná, moja chyba v manuáli | krok 43 opravený |
+| Oneskorené „Zapnuté“ prepíše novšie „Vypnuté“ (CodeRabbit) | platná; súbeh dvoch zápisov je aj na `main` | nález 477 (PO) |
+| Prerušené zapínanie zruší odber z novšieho zapnutia (CodeRabbit) | platná, sama sa opraví; nový kód K96 | nález 478 (PO) |
+| Zlyhané vypnutie v druhej karte zruší zapínanie (CodeRabbit) | platná; nová regresia K96 (oprava 470) | nález 476 (PO) |
+| Veta o OW-17 vo vlne 2 (CodeRabbit, mimo riadkov) | platná, dokumentácia | opravená |
+| Odhlásenie ukončí reláciu účtu prihláseného v inej karte (súhrn) | platná; K96 rozšírila okno | nález 471 (PRED, K97, R152) |
+| Oneskorené vypnutie zruší neskoršie zapnutie (súhrn) | platná; rovnaké poradie krokov je na `main` | nález 473 (PO, R153) |
+| Staré otvorené appky sa nezaregistrujú (súhrn) | zámer: server žiada `expected_user_id`, manuál žiada obnovenie | bez zmeny |
+| Obnova hesla (záložná vetva, stratené opakovania) a záverečné čistenie po odhlásení (súhrn, z minula) | posúdené v 9.8 | bez zmeny |
+| Názov PR „K96“ (súhrn) | pre majiteľa | návrh v 9.6 |
+
+#### Spoločná príčina
+
+Odber push (service worker) aj súhlas (`localStorage`) sú spoločné pre všetky karty prehliadača, no každá karta robí svoje
+viackrokové operácie sama: zapnutie (registrácia → `PATCH` → súhlas), vypnutie (`PATCH` → zrušenie súhlasu → `delete-current`
+a `unsubscribe()`), automatickú registráciu (po štarte a v Nastaveniach) a odhlásenie (zrušenie odberu do 2,5 s → požiadavka →
+druhé čistenie). Bránia tomu len príznaky v pamäti karty (`logoutInProgress`, `releaseSettled`, `pendingRegistration`,
+`unsubscribing`) a značky v `localStorage`, ktoré hovoria, že niekto niečo začal, nie ako to dopadlo, a nič nezamknú. Preto
+každá poistka priniesla ďalší okrajový prípad: limit pri odhlásení → značka registrácie → 475; porovnanie súhlasu a značka
+vypínania → 476 a 478. Ďalšia jednotlivá poistka by pridala ďalší; treba jednu koordináciu (návrh B).
+
+#### Reprodukcie
+
+Dočasný Jest test na `328e1649` (po behu zmazaný): skutočný hook `usePushMessagesPreference` a modul
+`pushDeviceRegistration`, napodobnený prehliadač (jeden odber pre všetky karty; karta je samostatný `renderHook`, druhá
+inštancia modulu pre iný účet cez `jest.isolateModulesAsync`) a API (voľba na serveri je premenná). Zreprodukovalo sa všetkých
+6 prípadov.
+
+| Nález | Kroky | Výsledok |
+| --- | --- | --- |
+| 475 | odhlásenie A, `getRegistration()` visí dlhšie než 2,5 s; druhá inštancia (účet B) začne registráciu a `POST` zlyhá; potom sa `getRegistration()` vyrieši | serveru neodišla adresa, `unsubscribe()` sa nezavolalo, odber A ostal |
+| 476 (chyba servera aj bez internetu) | karta 1 zapína (`POST` registrácie čaká); karta 2 klikne „Vypnuté“ a zápis zlyhá; potom `POST` dobehne | server nezmenený (vypnutý), bez súhlasu a odberu; karta 1 ukazuje „Vypnuté“ bez chyby, chybu má len karta 2 |
+| 477 | karta 1 zapína, jej `PATCH` server spracuje až po `PATCH` `false` z karty 2 | server **zapnutý**, bez súhlasu; karta 1 „Zapnuté“, karta 2 „Vypnuté“ |
+| 478 | karta 1 zapína (`PATCH` čaká); karta 2 vypne, karta 3 zapne; potom karta 1 dobehne | odber karty 3 sa zrušil; karta 1 si sama vytvorila nový, server zapnutý, súhlas platí |
+| 473 | karta 1 vypína (`PATCH` čaká); karta 2 zapne; potom karta 1 dobehne | server zapnutý, bez súhlasu a odberu; karta 2 „Zapnuté“ bez chyby (overené aj v prehliadači, 9.10) |
+
+Serverová časť 475 (riadok účtu ostane, ak adresa nepríde) je overená len čítaním kódu. 475 až 478 neoverené v skutočnom
+prehliadači, na iPhone ani na Railway.
+
+#### Návrh A – zapamätaná adresa odberu
+
+- Pri každej registrácii (`runRegistration`, pred `POST`) uložiť adresu odberu do `localStorage` (jedna hodnota pre prehliadač,
+  bez údajov o účte). `releaseDevicePushOnLogout` vráti čerstvo prečítanú adresu, a keď ju prehliadač do limitu nedá,
+  uloženú.
+- Backend sa nemení: `remove_push_subscription_on_logout` (`backend/accounts/views/push.py`) zmaže len riadok účtu z overeného
+  refresh tokenu, takže riadok, ktorý medzitým patrí inému účtu, ostane.
+- Odstráni dôsledok 475 aj pri zatvorenej karte. Rozsah asi 10 riadkov a Jest test. Existujúce zariadenia adresu uložia pri
+  ďalšej registrácii.
+- **Obmedzenia a riziká:** bez úložiska (napr. zakázané) správanie ako dnes. Adresa je citlivá; poslať na ňu push sa dá len s
+  naším súkromným VAPID kľúčom a skript na našej stránke ju aj dnes prečíta cez service worker; do logov nepatrí. Po
+  rotácii odberu je uložená hodnota stará, preto má prednosť čerstvo prečítaná. Nerieši 471 ani súbehy 473 a 476 až 478.
+
+#### Návrh B – jeden zámok pre celý prehliadač (Web Locks)
+
+- `navigator.locks.request` s jedným názvom (napr. `svaply-push-device`), bez knižnice. Podpora (`@mdn/browser-compat-data`):
+  Chrome 69, Edge 79, Firefox 96, Safari a iOS 15.4; push na iOS je až od 16.4, takže iPhony s pushom zámok majú. Bez
+  `navigator.locks` spustiť operáciu priamo.
+- Pod zámkom beží vždy celá operácia: zapnutie, vypnutie, automatická registrácia (`startPushDeviceSync` aj efekt v hooku;
+  súhlas overiť až vo vnútri) a odhlásenie (zrušenie odberu aj požiadavka, aby sa medzitým nikto nezaregistroval).
+  Žiadosť o povolenie upozornení ostáva mimo zámku (vyžaduje ťuknutie).
+- Čakanie s limitom: akcie používateľa asi 10 s, potom doterajšia chybová hláška; automatické cesty preskočiť a skúsiť
+  neskôr; odhlásenie čaká na zámok a zrušenie spolu najviac 2,5 s ako dnes a potom pošle požiadavku s adresou z návrhu A.
+  Nedokončené zrušenie zámok drží alebo čaká v rade (FIFO), takže neskoršie registrácie pôjdu až po ňom.
+- Zámok nie je re-entrantný: zamyká len najvyššia operácia, vnútorné funkcie nikdy (inak sa zasekne).
+- Odpadnú obe značky v `localStorage`, značka po zrušení súhlasu, `releaseSettled`, `unsubscribing` a druhé čistenie po
+  odhlásení; kódu bude menej.
+- **Rieši:** 475 (neskoré zrušenie dobehne skôr, než sa ktokoľvek zaregistruje), 473 a 476 až 478 v jednom prehliadači a
+  okrajový prípad z 9.8 (vypnutie medzi uložením voľby a zrušením súhlasu). **Nerieši:** 471 (server musí overiť, ktorý účet
+  sa odhlasuje), 474 (kategórie nemajú `force`) ani poradie zmien z dvoch zariadení.
+- **Obmedzenia a riziká:** nový mechanizmus. jsdom `navigator.locks` nemá, testom treba jednoduchú atrapu; testy viazané na
+  značky treba prepísať (oneskorené zrušenie v `pushDeviceRegistration.test.ts`, dve karty v
+  `usePushMessagesPreference.consent.test.tsx`). Zaseknutá karta drží zámok a ostatné dovtedy ukážu chybu (uvoľní sa jej
+  zatvorením). Pri pomalej sieti drží zapnutie zámok dlho (časový limit API je 30 s). Na iPhone a macOS Safari neoverené, či
+  `subscribe()` po čakaní na zámok ešte prejde (platnosť ťuknutia môže vypršať).
+
+#### Pre riešiteľa K97
+
+1. Rozsah (R154): 471 a 475 (PRED), návrhy A a B. B pokrýva aj 473 a 476 až 478: pred zatvorením každý over scenárom z
+   tabuľky (sonda sa neuložila, urob z nich regresné testy).
+2. Pred implementáciou kontrola návrhu podľa R136 (nový mechanizmus a zásah do odhlásenia).
+3. 471: frontend pošle očakávaný účet; pri nezhode server neodhlási prihláseného ani mu nezmaže cookies; reláciu a odber
+   pôvodného účtu treba ošetriť zvlášť. Návrh A by dovolil poslať odhlásenie hneď a okno 471 zmenšiť, no majiteľ pri 459
+   požadoval zrušenie odberu pred odhlásením: také poradie meň len s jeho súhlasom.
+4. Po implementácii skutočný iPhone a Chrome (zapnutie, vypnutie, odhlásenie, obnova po prihlásení, dve karty) a doplniť manuál.
+
+#### Kontrola po sebe (R103) pre 9.11
+
+Menila sa len dokumentácia. **Manuál:** krok 43 po teste 472 znova zapne Správy na iPhone a overí doručenie; postup prejdený
+proti kódu (zapnutie na iPhone odber zaregistruje aj po vypnutí z počítača). **Vlastný diff:** prečítaný celý. Tvrdenia o
+reprodukciách sú zo sondy, serverové z čítania kódu; skutočný iPhone a Railway neoverené.

@@ -166,4 +166,55 @@ NEW_ITEMS_ZAZNAMY = [
          note='JASNÉ. Navrhnuté PO NASADENÍ: treba dve karty alebo zariadenia a klik na už vybranú voľbu. Možné riešenie: kategórie '
               'zapisovať s `force`, prípadne voľby pri návrate na kartu načítať znova. Odhad S.',
          dec=None, src='kontrola po sebe k nálezu 472 (K96, 23. 12. 2026)'),
+    dict(n=475, bucket=P, imp=N, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Po odhlásení pri pomalom prehliadači môže na zariadení ostať odber odhláseného účtu a doručovať jeho upozornenia',
+         what='Ak prehliadač pri odhlásení účtu A do 2,5 s neodpovie, server nedostane adresu zariadenia a riadok odberu A ostane; '
+              'zrušenie odberu v prehliadači beží ďalej. Ak medzitým iná karta začne registráciu pre účet B, oneskorené zrušenie '
+              'odber nechá (`unsubscribeExisting` v `pushDeviceRegistration.ts` porovná značku `svaplyPushRegistrationStampV1`), a '
+              'keď registrácia B zlyhá, už ho nezruší nikto: zariadenie ďalej dostáva upozornenia účtu A („Nova sprava“, bez textu a '
+              'odosielateľa, s číslom konverzácie). Rovnako dopadne zatvorenie karty skôr, než prehliadač odpovie (len čítanie kódu). '
+              'Trvá, kým na zariadení úspešne nezaregistruje odber iný účet (server riadok prepíše), kým sa A neodhlási s '
+              'odpovedajúcim prehliadačom alebo kým push služba odber neodmietne. Na `main` odber ostáva po každom odhlásení, takže '
+              'to nie je regresia; poistka s touto značkou pribudla v K96 (`cf34dedb`). Reprodukované Jest sondou so skutočným '
+              'modulom (napodobnený prehliadač a API, 23. 12. 2026): serveru neodišla adresa, `unsubscribe()` sa nezavolalo a odber '
+              'ostal. Server overený len čítaním kódu; skutočný prehliadač a iPhone neoverené.',
+         note='JASNÉ. PRED NASADENÍM rozhodnutím majiteľa (23. 12. 2026, R154); oprava v K97 spolu s 471, robí kolega. Podmienky sú '
+              'úzke: prehliadač mešká viac než 2,5 s a buď registrácia iného účtu v druhej karte zlyhá, alebo sa karta zatvorí skôr, '
+              'než prehliadač odpovie. Návrh A (zapamätaná adresa odberu poslaná pri odhlásení, server ju už prijíma) dôsledok '
+              'odstráni, ak je úložisko dostupné; návrh B (jeden zámok pre celý prehliadač) rieši aj 473 a 476 až 478. Podrobnosti v '
+              'karte K96, časť 9.11. Odhad S pre A, M pre A aj B.',
+         dec='ROZHODNUTIE R154', src='recenzia PR #380, Codex (K96, 23. 12. 2026)'),
+    dict(n=476, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Zlyhané vypnutie Správ v druhej karte ticho zruší zapínanie rozbehnuté v prvej',
+         what='`disablePushMessages` zapíše začiatok vypínania (`markPushDisableStart`) ešte pred zápisom na server, takže ho '
+              'zapínanie v inej karte uvidí aj vtedy, keď vypnutie potom zlyhá (chyba servera alebo siete). Zapínanie potom voľbu '
+              'nezapíše, vytvorený odber zruší a skončí bez chyby; chybu ukáže len druhá karta. Nová regresia K96 (poistka z opravy '
+              '470; na `main` zlyhané vypnutie zapínanie neruší). Pomôže nový klik na „Zapnuté“ (len čítanie kódu). Reprodukované '
+              'Jest sondou so skutočným modulom (napodobnený prehliadač a API) s chybou servera aj bez internetu (druhý prípad je v '
+              'praxi nepravdepodobný, lebo pripojenie majú obe karty spoločné); v skutočnom prehliadači neoverené.',
+         note='JASNÉ. PO NASADENÍ rozhodnutím majiteľa (23. 12. 2026, R154): treba dve karty a zlyhané vypnutie práve počas '
+              'zapínania. Rieši ho návrh B z karty K96 (časť 9.11). Odhad S.',
+         dec='ROZHODNUTIE R154', src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
+    dict(n=477, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Oneskorený zápis „Zapnuté“ môže na serveri prepísať novšie „Vypnuté“',
+         what='Ak server spracuje zapnutie z jednej karty až po neskoršom vypnutí z druhej, voľba Správ ostane zapnutá, hoci posledný '
+              'klik bol „Vypnuté“. Tento prehliadač nič nedostáva (zapínanie po odpovedi zbadá vypnutie, odber zruší a súhlas '
+              'nezapíše), no iné zariadenia s odberom upozornenia dostávajú ďalej; prvá karta ukazuje „Zapnuté“, druhá „Vypnuté“. '
+              'Súbeh dvoch zápisov voľby je aj na `main`; od opravy 470 ho vyvolá aj klik na „Zapnuté“ v karte, ktorá už „Zapnuté“ '
+              'ukazuje. Reprodukované Jest sondou s prehodeným poradím spracovania (napodobnený prehliadač a API); so skutočným '
+              'serverom neoverené.',
+         note='JASNÉ. PO NASADENÍ rozhodnutím majiteľa (23. 12. 2026, R154): treba, aby server spracoval dve požiadavky v opačnom '
+              'poradí. Návrh B z karty K96 (časť 9.11) to v jednom prehliadači vyrieši; medzi zariadeniami by bolo treba poradie '
+              'alebo verziu na serveri. Odhad S.',
+         dec='ROZHODNUTIE R154', src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
+    dict(n=478, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Prerušené zapínanie môže zrušiť odber z novšieho zapnutia v tom istom prehliadači',
+         what='Karta A zapína a čaká na server; v iných kartách sa medzitým Správy vypnú a znova zapnú. A po odpovedi zbadá vypnutie '
+              'a zruší odber prehliadača, teda aj ten, ktorý vytvorilo novšie zapnutie. Potom si ho sama obnoví (automatická '
+              'registrácia v `usePushMessagesPreference.ts`, lebo súhlas aj voľba platia), takže výsledok je v poriadku; keby obnova '
+              'zlyhala, ukáže chybu a zariadenie ostane bez odberu do ďalšieho štartu aplikácie alebo otvorenia Nastavení (len '
+              'čítanie kódu). Nový kód K96. Reprodukované Jest sondou s tromi kartami (napodobnený prehliadač a API).',
+         note='JASNÉ. PO NASADENÍ rozhodnutím majiteľa (23. 12. 2026, R154): prakticky bez dopadu, lebo sa sám opraví. Rieši ho návrh '
+              'B z karty K96 (časť 9.11). Odhad S.',
+         dec='ROZHODNUTIE R154', src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
 ]
