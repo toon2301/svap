@@ -72,9 +72,9 @@ export default function NotificationSettingsModule({ onBack }: NotificationSetti
     activateTitle: t('notifications.pushActivateTitle', 'Upozornenia na tomto zariadení'),
     activateBody: t(
       'notifications.pushActivateBody',
-      'Upozornenia na správy máte zapnuté, no na tomto zariadení ešte nie sú aktivované. Po aktivácii vám správy prídu aj vtedy, keď Svaply nemáte otvorené.',
+      'Potvrď, že chceš na tomto zariadení dostávať upozornenia na nové správy.',
     ),
-    activate: t('notifications.pushActivate', 'Aktivovať na tomto zariadení'),
+    activate: t('notifications.pushActivate', 'Potvrdiť upozornenia'),
   };
 
   return (

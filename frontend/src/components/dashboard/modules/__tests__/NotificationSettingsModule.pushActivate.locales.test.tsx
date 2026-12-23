@@ -1,8 +1,9 @@
 /**
- * Karta „Aktivovať na tomto zariadení“ v Nastaveniach → Upozornenia (nález 459) pod skutočným `LanguageProvider` a
- * uloženým jazykom (`appLocale`), vo všetkých šiestich jazykoch aplikácie. Globálny mock jazyka z `jest.setup.js` vracia
- * slovenčinu a chýbajúci preklad by skryl, preto sú názvy karty a tlačidla zapísané výslovne pre každý jazyk. Používa sa
- * skutočný hook nastavení; mockuje sa len sieťový klient a prehliadač s udeleným povolením bez aktivácie účtu.
+ * Karta „Upozornenia na tomto zariadení“ s tlačidlom „Potvrdiť upozornenia“ v Nastaveniach → Upozornenia (nález 459)
+ * pod skutočným `LanguageProvider` a uloženým jazykom (`appLocale`), vo všetkých šiestich jazykoch aplikácie. Globálny
+ * mock jazyka z `jest.setup.js` vracia slovenčinu a chýbajúci preklad by skryl, preto sú nadpis, text aj tlačidlo
+ * zapísané výslovne pre každý jazyk. Používa sa skutočný hook nastavení; mockuje sa len sieťový klient a prehliadač
+ * s udeleným povolením bez aktivácie účtu.
  */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -12,12 +13,6 @@ import { api } from '@/lib/api';
 import { setCurrentAccountId } from '@/lib/currentAccount';
 import { GEO_DETECTION_CACHE_KEY } from '@/shared/offerCountryPreference';
 
-import cs from '../../../../../messages/cs.json';
-import de from '../../../../../messages/de.json';
-import en from '../../../../../messages/en.json';
-import hu from '../../../../../messages/hu.json';
-import pl from '../../../../../messages/pl.json';
-import sk from '../../../../../messages/sk.json';
 import NotificationSettingsModule from '../NotificationSettingsModule';
 
 jest.unmock('@/contexts/LanguageContext');
@@ -35,12 +30,42 @@ jest.mock('@/lib/api', () => ({
 }));
 
 const TEXTY = [
-  ['sk', sk, 'Upozornenia na tomto zariadení', 'Aktivovať na tomto zariadení'],
-  ['en', en, 'Notifications on this device', 'Activate on this device'],
-  ['cs', cs, 'Upozornění na tomto zařízení', 'Aktivovat na tomto zařízení'],
-  ['de', de, 'Benachrichtigungen auf diesem Gerät', 'Auf diesem Gerät aktivieren'],
-  ['hu', hu, 'Értesítések ezen az eszközön', 'Aktiválás ezen az eszközön'],
-  ['pl', pl, 'Powiadomienia na tym urządzeniu', 'Aktywuj na tym urządzeniu'],
+  [
+    'sk',
+    'Upozornenia na tomto zariadení',
+    'Potvrď, že chceš na tomto zariadení dostávať upozornenia na nové správy.',
+    'Potvrdiť upozornenia',
+  ],
+  [
+    'en',
+    'Notifications on this device',
+    'Confirm that you want to get notifications about new messages on this device.',
+    'Confirm notifications',
+  ],
+  [
+    'cs',
+    'Upozornění na tomto zařízení',
+    'Potvrď, že chceš na tomto zařízení dostávat upozornění na nové zprávy.',
+    'Potvrdit upozornění',
+  ],
+  [
+    'de',
+    'Benachrichtigungen auf diesem Gerät',
+    'Bestätige, dass du auf diesem Gerät Benachrichtigungen über neue Nachrichten erhalten möchtest.',
+    'Benachrichtigungen bestätigen',
+  ],
+  [
+    'hu',
+    'Értesítések ezen az eszközön',
+    'Erősítsd meg, hogy ezen az eszközön szeretnél értesítéseket kapni az új üzenetekről.',
+    'Értesítések megerősítése',
+  ],
+  [
+    'pl',
+    'Powiadomienia na tym urządzeniu',
+    'Potwierdź, że chcesz otrzymywać na tym urządzeniu powiadomienia o nowych wiadomościach.',
+    'Potwierdź powiadomienia',
+  ],
 ] as const;
 
 /** Prehliadač s podporou push, udeleným povolením a bez odberu; zariadenie účtu aktivované nie je. */
@@ -75,7 +100,7 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'serviceWorker');
 });
 
-describe.each(TEXTY)('Karta aktivácie push na zariadení (%s)', (jazyk, katalog, nadpis, tlacidlo) => {
+describe.each(TEXTY)('Karta aktivácie push na zariadení (%s)', (jazyk, nadpis, text, tlacidlo) => {
   it('ukáže nadpis, vysvetlenie a tlačidlo v zvolenom jazyku, bez „Nie teraz“', async () => {
     window.localStorage.setItem('appLocale', jazyk);
     window.localStorage.setItem(
@@ -92,7 +117,7 @@ describe.each(TEXTY)('Karta aktivácie push na zariadení (%s)', (jazyk, katalog
     const karta = await waitFor(() => screen.getByTestId('notifications-push-prompt-desktop'));
     await waitFor(() => expect(within(karta).getByRole('button', { name: tlacidlo })).toBeEnabled());
     expect(within(karta).getByRole('heading', { name: nadpis })).toBeInTheDocument();
-    expect(karta).toHaveTextContent(katalog.notifications.pushActivateBody);
+    expect(karta).toHaveTextContent(text);
     // Iné tlačidlo v karte nie je, takže ani „Nie teraz“.
     expect(within(karta).getAllByRole('button')).toHaveLength(1);
     // Bez aktivácie sa nič neregistruje.

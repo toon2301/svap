@@ -307,7 +307,7 @@ describe('NotificationSettingsModule: výzva na povolenie push, tlačidlo „Zap
   });
 });
 
-describe('NotificationSettingsModule: tlačidlo „Aktivovať na tomto zariadení“ (nález 459)', () => {
+describe('NotificationSettingsModule: tlačidlo „Potvrdiť upozornenia“ (nález 459)', () => {
   it('povolené, ale neaktivované zariadenie: ponúkne aktiváciu bez „Nie teraz“, po kliknutí zaregistruje a zapamätá', async () => {
     const { notification } = setupBrowser({ permission: 'granted', subscription: SUBSCRIPTION });
     const preferences = deferPreferences();

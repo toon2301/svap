@@ -15,7 +15,7 @@ type PushPermissionPromptProps = {
  * Výzva na povolenie push upozornení pre Správy v Nastaveniach → Upozornenia (nález 321, etapa 3b, R36 a). Pomenovaná
  * oblasť s nadpisom, textom a tlačidlami: „Zapnúť“ (len pri `enable`) vyžiada povolenie priamo v obsluhe kliknutia, kvôli
  * geste používateľa, a kým beží ukladanie alebo iná akcia, je zakázané; „Nie teraz“ výzvu skryje. Pri `activate` (nález
- * 459) má vlastný nadpis a text, tlačidlo „Aktivovať na tomto zariadení“ a „Nie teraz“ nemá. Pri `ios-install` je
+ * 459) má vlastný nadpis a text, tlačidlo „Potvrdiť upozornenia“ a „Nie teraz“ nemá. Pri `ios-install` je
  * namiesto bežného textu návod pre iPhone a tlačidlo na povolenie chýba (mimo nainštalovanej aplikácie by nič neurobilo).
  * Pri `null` sa nevykreslí nič. Rozloženia na počítači aj na mobile sú v DOM obe, preto má každá výzva vlastný `useId`.
  * Komponent nepozná hooky ani server, dostáva len hotový stav a preložené texty.
