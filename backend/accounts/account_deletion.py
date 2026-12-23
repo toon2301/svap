@@ -18,7 +18,7 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 
 from .authentication_helpers import blacklist_user_tokens, schedule_deactivation_side_effects
-from .services.webpush_subscriptions import delete_web_push_subscriptions_for_user
+from .webpush_models import WebPushSubscription
 
 logger = logging.getLogger("swaply")
 
@@ -331,9 +331,9 @@ def anonymize_user(user) -> None:
     _scrub_user_pii(locked)
     _scrub_user_profile(locked)
     blacklist_user_tokens(locked.pk)
-    # Odbery push sú údaje o zariadeniach účtu, pri zmazaní sa nezachovajú (nález 465). Zmazanie je v tejto
-    # transakcii pod zámkom používateľa, takže pri chybe sa vráti spolu s anonymizáciou.
-    delete_web_push_subscriptions_for_user(user_id=locked.pk)
+    # Odbery push sú údaje o zariadeniach účtu, pri zmazaní sa nezachovajú (nález 465). Riadok používateľa je už
+    # zamknutý vyššie, takže súbežná registrácia počká na commit; pri chybe sa zmazanie vráti s anonymizáciou.
+    WebPushSubscription.objects.filter(user_id=locked.pk).delete()
     # Nález 453 (cache) + K94 WS odpojenie – obe bežia až po commite.
     schedule_deactivation_side_effects(locked.pk, disconnect=True)
 

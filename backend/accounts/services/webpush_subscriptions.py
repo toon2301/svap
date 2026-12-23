@@ -97,8 +97,7 @@ def delete_web_push_subscriptions_for_user(
     """
     Zmaže odbery účtu (všetky, alebo len odber zariadenia s daným `endpoint`) a vráti ich počet.
 
-    Odber obsahuje údaje o zariadení (endpoint, kľúče, prehliadač), preto po zmazaní účtu nesmie ostať (nález 465).
-    Po odhlásení a obnove hesla sa volá až po zneplatnení tokenov: pod zámkom používateľa sa registrácia, ktorá
+    Volá sa po odhlásení a obnove hesla, až po zneplatnení tokenov: pod zámkom používateľa sa registrácia, ktorá
     reláciu skontrolovala skôr, dokončí pred týmto zmazaním, a neskoršia už kontrolou neprejde (nález 459).
     """
     with transaction.atomic():
