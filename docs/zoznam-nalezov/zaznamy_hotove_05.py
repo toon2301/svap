@@ -274,7 +274,7 @@ DONE_SINCE_ZAZNAMY = [
               'Jadro nálezu 349 (blacklist, cache invalidácia, odpojenie existujúcich WS spojení pri bežnej deaktivácii) funguje '
               'správne a je tým uzavreté.'
               ' ZLÚČENÉ (PR #378, 22. 12. 2026 o 12:48 UTC, merge `342a69dc`).'),
-    dict(n=14, vetva='K95', pr='#379', zlucene=True, rucny_test='caka',
+    dict(n=14, vetva='K95', pr='#379', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commity `3978c187` a `e16ac61d`). HLÁSENIE: pôvodný nález zo staršieho zoznamu: '
               'šípka v hornej lište konverzácie v mobilných Správach pridáva do histórie záznam namiesto kroku späť. Nález 160 to '
               'vyriešil len pre konverzáciu otvorenú z profilu. PRÍČINA: `handleMobileMessagesBack` '
@@ -298,7 +298,8 @@ DONE_SINCE_ZAZNAMY = [
               'NEOVERENÉ: skutočný iPhone a WebKit (krok 42 manuálu). Dopad na E2E: výsledok `messages-peer-profile.spec.ts` (1. '
               'test, šípka zo zoznamu) sa nemá zmeniť, lebo kontroluje len konečnú adresu a zoznam; odporúčam ho znovu pustiť a Codex '
               'môže doplniť overenie, že Späť po šípke nevráti konverzáciu.'
-              ' ZLÚČENÉ (PR #379, 23. 12. 2026 o 05:23 UTC, merge `0f22216d`).'),
+              ' ZLÚČENÉ (PR #379, 23. 12. 2026 o 05:23 UTC, merge `0f22216d`).'
+              ' RUČNÝ TEST MAJITEĽA (23. 12. 2026): prešiel.'),
     dict(n=457, vetva='K95', pr='#379', zlucene=True,
          text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commit `587a9606`). HLÁSENIE: agent pri overovaní OW-07 (22. 12. 2026): obnova '
               'hesla cez e-mail nezneplatnila existujúce prihlásenia, takže zariadenie s platným refresh tokenom ostalo prihlásené aj '

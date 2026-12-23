@@ -13,9 +13,6 @@ REG_ITEMS = [
     dict(id='OW-05', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Vstup do výsledkov Sledovaní v iOS PWA chýba (v Safari prešlo).', note='Súvisí s plánom mobilných výsledkov.', dec='ROZHODNUTIE R6'),
     dict(id='OW-06', bucket=P, imp=V, eff=ES, pkg='Produkčná odolnosť aplikácie', what='Overiť produkčné CORS domény (varovanie o záložných doménach).', note='Rieši sa pri nasadení (N5); potvrdený bezpečnostný problém = okamžitá oprava.', dec=None),
     dict(id='OW-14', bucket=P, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania', what='Otváracie hodiny pri firemnej ponuke vo výsledkoch sú nefunkčné (tlačidlo bez obsluhy).', note='Buď doplniť popover, alebo ovládač nezobraziť.', dec='ROZHODNUTIE R5'),
-    dict(id='OW-17', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Desktop vyhľadávanie: otvorený panel pohltí prvý klik na otočenie karty.', note='Potvrdené na Railway; každý desktopový používateľ s otvoreným panelom to zažije. OPRAVENÉ vo vetve K95 (22. 12. 2026, '
-         'commit `6f3092ba`): panel sa zatvorí až pri `click`, klasifikácia (mimo panela, výnimky) ostáva pri `mousedown`. Čaká na '
-         'zlúčenie a ručný test majiteľa (krok 42 manuálu, počítač).', dec=None),
     dict(id='RET-01', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='iPhone: zapamätaný text nad systémovou lištou pri „Cena od“ (M13).', note='Odložené manuálne overenie.', dec=None),
     dict(id='RET-02', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='To isté pri „Cena do“ (M14).', note='Spolu s RET-01.', dec=None),
     dict(id='RET-03', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='Porovnanie Cena od / do a systémovej lišty v Safari a v nainštalovanej PWA (M33).', note='Spolu s RET-01.', dec=None),
@@ -86,6 +83,9 @@ REG_CLOSED = {
     'OW-07': 'PR #379 (K95, nález 461, commity `3ca62255` a `752cc972`), zlúčené 23. 12. 2026 (`0f22216d`): história hľadaní sa maže vo '
              'všetkých účtoch pri strate prihlásenia; po oprave overené v Chromiu (počítač aj mobil) – po vypršaní a studenom načítaní '
              '0 kľúčov. Ručný test sa podľa R130 nevyžadoval.',
+    'OW-17': 'PR #379 (K95, commit `6f3092ba`), zlúčené 23. 12. 2026 (`0f22216d`): panel sa zatvorí až pri `click`, klasifikácia '
+             '(mimo panela, výnimky) ostáva pri `mousedown`. Ručný test majiteľa (krok 42, počítač) PREŠIEL 23. 12. 2026: otočenie '
+             'karty na prvé kliknutie, zatvorenie panela, Escape, označovanie textu aj prepínanie panelov fungujú správne.',
 }
 REG_AWAIT_LIVE = {
     'OW-16': 'PR #178', 'OW-18': 'PR #179 + #183', 'OW-19': 'PR #183', 'OW-20': 'PR #186', 'OW-23': 'PR #185',
