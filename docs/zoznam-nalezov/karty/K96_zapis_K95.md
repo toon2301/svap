@@ -247,6 +247,7 @@ na PC; po otvorení appky a Nastavení sa na iPhone ukázal ako zapnutý a sprá
 | `8e83e1c3` | 465 | anonymizácia nezamyká používateľa druhýkrát |
 | `3563caf2` | 459 | test: Nastavenia bez súhlasu odber nevytvoria |
 | `101eaea8` | 459 | test: karta aktivácie vo všetkých jazykoch so skutočným `LanguageProvider` |
+| `c5a6f205` | 459 | text karty žiada potvrdenie upozornení, šesť jazykov (R149) |
 
 Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_user_id`; nový kód 403 `push_session_mismatch`;
 `POST /api/auth/logout/` prijíma voliteľné `push_endpoint`, nevyžaduje prístupový token a bez cookie vracia 200.
@@ -283,6 +284,12 @@ Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_us
   počítač, slovensky aj anglicky, svetlý aj tmavý režim; nemčina a maďarčina sa na mobile zmestia. Vývojový server `next dev` sa
   na overenie nehodil: `ServiceWorker.tsx` v ňom odregistruje service worker a obnoví stránku (bolo to tak aj pred K96, v
   produkcii nie).
+- **Po zmene textu karty (R149, `c5a6f205`):** jazykový test so starými očakávaniami zlyhal vo všetkých šiestich jazykoch, po
+  úprave prešiel; testy upozornení 56 sád a 574 testov, kontroly prekladov, `tsc` a ESLint bez chýb. V Chromiu na novom
+  produkčnom builde: šesť jazykov na počítači aj na mobile má nový nadpis, text a jediné tlačidlo, nič nepreteká a po ťuknutí
+  karta zmizne a pribudne odber; vzhľad pozretý na snímkach.
+- **Text a oslovenie:** karta tyká ako slovenský text od majiteľa, v šiestich jazykoch rovnako; text nad kartou v slovenčine,
+  češtine, nemčine a maďarčine vyká (poľština tyká, angličtina nerozlišuje).
 
 ### 9.4 Kontrola po sebe (R103)
 
@@ -304,8 +311,9 @@ Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_us
 ### 9.5 Riziká a neoverené
 
 - Starý načítaný frontend (napr. otvorená appka na iPhone) sa do obnovenia nezaregistruje (400 bez `expected_user_id`).
-- Existujúci používatelia uvidia kartu „Aktivovať na tomto zariadení“ aj vtedy, keď im push chodí (text hovorí, že ešte nie je
-  aktivované); kým neťuknú, po odhlásení alebo obnove hesla sa push neobnoví.
+- Existujúci používatelia uvidia kartu „Upozornenia na tomto zariadení“ aj vtedy, keď im push chodí; jej text žiada
+  potvrdenie, takže platí aj pre nich (R149). Kým neťuknú na „Potvrdiť upozornenia“, po odhlásení alebo obnove hesla sa push
+  neobnoví.
 - Zariadenie, na ktorom používateľ push vypol, sa po zapnutí na inom zariadení samo neobnoví (dnes ho obnoví otvorenie
   Nastavení); ukáže sa tlačidlo.
 - Karta aktivácie nemá „Nie teraz“, inak by sa na spoločnom zariadení push nedal zapnúť.

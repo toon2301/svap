@@ -25,18 +25,18 @@ DONE_SINCE_ZAZNAMY = [
               'službu. Mimo nálezu ostáva: správu zmazanému účtu možno stále poslať (201). Ručný test sa nevyžaduje (pri bežnom '
               'používaní nie je viditeľný rozdiel).'),
     dict(n=459, vetva='K96', pr=None, zlucene=False, rucny_test='caka',
-         text='HOTOVÉ (K96; commity bf4e7907, b7e058c9, a63c11de, 4a70e14c, 3563caf2 a 101eaea8). Koreňová príčina: odber push patril '
+         text='HOTOVÉ (K96; commity bf4e7907, b7e058c9, a63c11de, 4a70e14c, 3563caf2, 101eaea8 a c5a6f205). Koreňová príčina: odber push patril '
               'prehliadaču, nie účtu, a odhlásenie ani obnova hesla ho nemazali. OPRAVA (návrh po dvoch kontrolách R136, rozhodnutia '
               'R147 a R148): (1) server registruje len s platnou reláciou (nové povinné `expected_user_id`, platná refresh cookie '
               'toho istého účtu; kontrola aj zápis pod zámkom riadka používateľa, inak 403 `push_session_mismatch`); (2) odhlásenie '
               'zmaže odber tohto zariadenia podľa `push_endpoint`, obnova hesla všetky odbery účtu, pod tým istým zámkom; (3) '
               'frontend pred odhlásením zruší odber prehliadača (každé čakanie najviac 2,5 s), súhlas si pamätá pre účet '
               'v zariadení, po prihlásení aktivované zariadenie obnoví aj bez Nastavení (najviac 3 pokusy, pri `online`) a '
-              'neaktivovanému účtu v Nastaveniach ponúkne „Aktivovať na tomto zariadení“ (6 jazykov); (4) doručovanie prežije odber '
+              'neaktivovanému účtu v Nastaveniach ponúkne kartu s tlačidlom „Potvrdiť upozornenia“ (6 jazykov, text podľa R149); (4) doručovanie prežije odber '
               'zmazaný počas odosielania (`QuerySet.update()`; predtým `DatabaseError` zastavil push ďalším zariadeniam). ZMENA '
               'OPROTI NÁVRHU: namiesto dvojitej kontroly s kompenzačným zmazaním zámok riadka, lebo kompenzácia by mohla zmazať '
               'novšiu platnú registráciu (test). OVERENIE a NEOVERENÉ: karta K96, časť 9. Dôsledky: existujúci používatelia musia raz '
-              'ťuknúť na „Aktivovať na tomto zariadení“ (karta sa ukáže aj tým, komu push doteraz chodí); starý načítaný frontend sa '
+              'ťuknúť na „Potvrdiť upozornenia“ (karta sa ukáže aj tým, komu push doteraz chodí); starý načítaný frontend sa '
               'do obnovenia stránky nezaregistruje (400); vypršanie relácie bez odhlásenia odber neruší (nález 463). Dopad na E2E: '
               'žiadny známy.'),
 ]

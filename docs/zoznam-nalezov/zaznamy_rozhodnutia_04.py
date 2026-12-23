@@ -216,4 +216,14 @@ DECISIONS_ZAZNAMY = [
                 'by mohlo odstrániť novšiu platnú. Nález 466 presunúť medzi PRED NASADENÍM a riešiť v ďalšom kole; 458, 460, 462 a 463 '
                 'ostávajú mimo K96.',
          datum='23. 12. 2026'),
+    dict(id='R149', tema='K96 – text karty aktivácie push na zariadení (nález 459)',
+         otazka='Kartu vidia aj tí, komu push na zariadení práve chodí, a jej text im hovoril, že upozornenia tam ešte nie sú '
+                'aktivované. Upraviť text karty vo všetkých šiestich jazykoch?',
+         odporucanie='Áno, zmeniť ho na výzvu potvrdiť upozornenia na tomto zariadení, aby bol pravdivý pre nových aj existujúcich '
+                    'používateľov.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: áno. Nadpis „Upozornenia na tomto zariadení“, text „Potvrď, že chceš na tomto zariadení dostávať '
+                'upozornenia na nové správy.“, tlačidlo „Potvrdiť upozornenia“; vzhľad a logika ostávajú. Nahrádza názov tlačidla z '
+                'R148.',
+         datum='23. 12. 2026'),
 ]
