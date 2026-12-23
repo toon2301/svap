@@ -31,7 +31,7 @@ export const MAX_DEVICE_SYNC_ATTEMPTS = 3;
 
 let logoutInProgress = false;
 let releaseSettled = true;
-let pendingRegistration: { userId: number; promise: Promise<boolean> } | null = null;
+let pendingRegistration: { userId: number; requireConsent: boolean; promise: Promise<boolean> } | null = null;
 let registrationsStarted = 0;
 /** Práve bežiace `unsubscribe()` z odhlásenia. */
 let unsubscribing: Promise<unknown> | null = null;
@@ -57,7 +57,7 @@ export function grantPushDeviceConsent(userId: number): void {
   }
 }
 
-/** Zruší súhlas po výslovnom vypnutí na tomto zariadení. */
+/** Zruší súhlas po výslovnom vypnutí na tomto zariadení; rozbehnutá automatická registrácia sa potom zastaví. */
 export function revokePushDeviceConsent(userId: number): void {
   try {
     window.localStorage.removeItem(`${CONSENT_KEY_PREFIX}${userId}`);
@@ -93,9 +93,13 @@ function isSessionMismatch(error: unknown): boolean {
   return response?.status === 403 && response.data?.error_code === 'push_session_mismatch';
 }
 
-/** Jeden beh registrácie; pred odberom aj pred odoslaním overí, že sa účet nezmenil a neodhlasuje sa. */
-async function runRegistration(userId: number): Promise<boolean> {
-  const isCurrent = () => !logoutInProgress && getCurrentAccountId() === userId;
+/**
+ * Jeden beh registrácie; pred odberom aj pred odoslaním overí, že sa účet nezmenil, neodhlasuje sa a pri `requireConsent`
+ * súhlas stále platí.
+ */
+async function runRegistration(userId: number, requireConsent: boolean): Promise<boolean> {
+  const isCurrent = () =>
+    !logoutInProgress && getCurrentAccountId() === userId && (!requireConsent || hasPushDeviceConsent(userId));
   if (!isCurrent()) {
     return false;
   }
@@ -130,19 +134,20 @@ async function runRegistration(userId: number): Promise<boolean> {
 
 /**
  * Zaregistruje odber tohto zariadenia pre účet `userId`; súbežné volania pre ten istý účet zdieľajú jeden beh.
- * Vráti `false`, ak sa účet medzitým zmenil alebo beží odhlásenie (vtedy nič neposiela). Chyby prehliadača a servera
- * vyhodí volajúcemu.
+ * Automatické cesty posielajú `requireConsent`, aby sa po zrušení súhlasu nič neobnovilo. Vráti `false`, ak sa účet
+ * medzitým zmenil, beží odhlásenie alebo chýba vyžadovaný súhlas. Chyby prehliadača a servera vyhodí volajúcemu.
  */
-export function registerThisDevice(userId: number): Promise<boolean> {
-  if (pendingRegistration?.userId === userId) {
+export function registerThisDevice(userId: number, { requireConsent = false } = {}): Promise<boolean> {
+  // Výslovné zapnutie nezdieľa automatický beh, lebo ten sa po zrušení súhlasu zastaví.
+  if (pendingRegistration?.userId === userId && (requireConsent || !pendingRegistration.requireConsent)) {
     return pendingRegistration.promise;
   }
-  const promise: Promise<boolean> = runRegistration(userId).finally(() => {
+  const promise: Promise<boolean> = runRegistration(userId, requireConsent).finally(() => {
     if (pendingRegistration?.promise === promise) {
       pendingRegistration = null;
     }
   });
-  pendingRegistration = { userId, promise };
+  pendingRegistration = { userId, requireConsent, promise };
   return promise;
 }
 
@@ -237,7 +242,7 @@ export function startPushDeviceSync(userId: number): () => void {
     try {
       const response = await api.get<NotificationPreferencesApiPayload>(endpoints.push.preferences);
       if (!stopped && mapApiPayloadToState(response.data).pushNotifications) {
-        await registerThisDevice(userId);
+        await registerThisDevice(userId, { requireConsent: true });
       }
       stop();
     } catch (error) {

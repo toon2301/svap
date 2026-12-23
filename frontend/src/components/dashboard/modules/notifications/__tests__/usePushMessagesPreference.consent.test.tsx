@@ -8,7 +8,7 @@ import { act, renderHook } from '@testing-library/react';
 import { api } from '@/lib/api';
 import { setCurrentAccountId } from '@/lib/currentAccount';
 
-import { grantPushDeviceConsent, hasPushDeviceConsent } from '../pushDeviceRegistration';
+import { grantPushDeviceConsent, hasPushDeviceConsent, revokePushDeviceConsent } from '../pushDeviceRegistration';
 import { usePushMessagesPreference } from '../usePushMessagesPreference';
 
 jest.mock('@/lib/api', () => ({
@@ -47,7 +47,7 @@ function setupBrowser() {
     configurable: true,
     value: { register: jest.fn().mockResolvedValue(registration) },
   });
-  return { registration };
+  return { registration, subscription };
 }
 
 /** Uložená voľba Správ na serveri; ďalšie zmeny server potvrdí. */
@@ -170,5 +170,26 @@ describe('usePushMessagesPreference: súhlas zariadenia (nález 459)', () => {
     await renderPreference();
 
     expect(api.post).toHaveBeenCalledWith('/auth/push/subscriptions/', expect.objectContaining({ expected_user_id: 1 }));
+  });
+
+  it('súhlas zrušený v inej karte rozbehnutú automatickú registráciu zastaví', async () => {
+    grantPushDeviceConsent(1);
+    const { registration, subscription } = setupBrowser();
+    let finishRead!: (value: unknown) => void;
+    registration.pushManager.getSubscription
+      .mockResolvedValueOnce(null)
+      .mockReturnValueOnce(new Promise((resolve) => {
+        finishRead = resolve;
+      }));
+    setPreference(true);
+
+    await renderPreference();
+    expect(registration.pushManager.getSubscription).toHaveBeenCalledTimes(2);
+    revokePushDeviceConsent(1);
+    await act(async () => {
+      finishRead(subscription);
+    });
+
+    expect(api.post).not.toHaveBeenCalled();
   });
 });

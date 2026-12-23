@@ -220,8 +220,8 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
     void (/** Registrácia odberu. */ async () => {
       try {
         const userId = getCurrentAccountId();
-        // Po zmene účtu alebo počas odhlásenia sa nič neposiela a stav sa nemení (nález 459).
-        if (userId === null || !(await registerThisDevice(userId))) {
+        // Po zmene účtu, počas odhlásenia ani po zrušení súhlasu sa nič neposiela a stav sa nemení (nález 459).
+        if (userId === null || !(await registerThisDevice(userId, { requireConsent: true }))) {
           return;
         }
         setSubscriptionStatus('subscribed');

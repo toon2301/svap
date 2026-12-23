@@ -9,6 +9,8 @@ import { setCurrentAccountId } from '@/lib/currentAccount';
 import {
   grantPushDeviceConsent,
   MAX_DEVICE_SYNC_ATTEMPTS,
+  registerThisDevice,
+  revokePushDeviceConsent,
   startPushDeviceSync,
 } from '../pushDeviceRegistration';
 
@@ -47,10 +49,20 @@ function setupBrowser(permission: NotificationPermission = 'granted', supported 
     configurable: true,
     value: { register: jest.fn().mockResolvedValue(registration) },
   });
+  return { registration };
 }
 
 /** Dobehne rozbehnuté sľuby. */
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/** Sľub, ktorý test dokončí sám. */
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
 
 /** Obnovenie pripojenia a dobehnutie pokusu. */
 async function goOnline() {
@@ -172,5 +184,42 @@ describe('startPushDeviceSync', () => {
     await settle();
 
     expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it.each(['čítania voľby', 'čakania na prehliadač'] as const)(
+    'zrušenie súhlasu (aj v inej karte) počas %s registráciu zastaví',
+    async (phase) => {
+      grantPushDeviceConsent(3);
+      const { registration } = setupBrowser();
+      const pending = deferred<unknown>();
+      const slow = phase === 'čítania voľby' ? jest.mocked(api.get) : registration.pushManager.getSubscription;
+      (slow as jest.Mock).mockReturnValueOnce(pending.promise);
+
+      stop = startPushDeviceSync(3);
+      await settle();
+      revokePushDeviceConsent(3);
+      pending.resolve(phase === 'čítania voľby' ? { data: { push_notifications: true } } : SUBSCRIPTION);
+      await settle();
+
+      expect(registration.pushManager.getSubscription).toHaveBeenCalledTimes(phase === 'čítania voľby' ? 0 : 1);
+      expect(api.post).not.toHaveBeenCalled();
+    },
+  );
+
+  it('výslovné zapnutie po zrušení súhlasu nezdieľa zastavený automatický beh', async () => {
+    grantPushDeviceConsent(3);
+    const { registration } = setupBrowser();
+    const pending = deferred<unknown>();
+    registration.pushManager.getSubscription.mockReturnValueOnce(pending.promise);
+    stop = startPushDeviceSync(3);
+    await settle();
+    revokePushDeviceConsent(3);
+
+    const explicit = registerThisDevice(3);
+    pending.resolve(SUBSCRIPTION);
+
+    await expect(explicit).resolves.toBe(true);
+    await settle();
+    expect(api.post).toHaveBeenCalledTimes(1);
   });
 });
