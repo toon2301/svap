@@ -17,6 +17,7 @@ import {
   hasPushDeviceConsent,
   registerThisDevice,
   revokePushDeviceConsent,
+  watchPushDeviceConsent,
 } from './pushDeviceRegistration';
 import {
   isBrowserOffline,
@@ -289,13 +290,25 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
       }
 
       const userId = getCurrentAccountId();
-      if (userId === null || !(await registerThisDevice(userId))) {
+      if (userId === null) {
+        throw new Error('Push registration skipped: no current account');
+      }
+      const turnedOffElsewhere = watchPushDeviceConsent(userId);
+      if (!(await registerThisDevice(userId))) {
         throw new Error('Push registration skipped: account changed or logging out');
       }
       setSubscriptionStatus('subscribed');
 
-      const saved = await updatePreference('pushNotifications', true);
-      if (!saved) {
+      if (!turnedOffElsewhere()) {
+        const saved = await updatePreference('pushNotifications', true);
+        if (!saved) {
+          return;
+        }
+      }
+      if (turnedOffElsewhere()) {
+        // Iná karta medzitým Správy na tomto zariadení vypla: práve vytvorený odber zrušíme, súhlas ostane zrušený.
+        await unsubscribeCurrentBrowserFromPush();
+        setSubscriptionStatus('missing');
         return;
       }
 

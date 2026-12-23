@@ -3,7 +3,7 @@
  * aktivoval; zapnutie súhlas zapíše, vypnutie ho zruší a neúspešné zapnutie ho nevytvorí.
  */
 
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { api } from '@/lib/api';
 import { setCurrentAccountId } from '@/lib/currentAccount';
@@ -140,6 +140,74 @@ describe('usePushMessagesPreference: súhlas zariadenia (nález 459)', () => {
 
     expect(hasPushDeviceConsent(1)).toBe(false);
     consoleError.mockRestore();
+  });
+
+  it('vypnutie v inej karte počas ukladania zapnutia súhlas neobnoví', async () => {
+    setupBrowser();
+    setPreference(false);
+    let finishSave: () => void = () => undefined;
+    jest.mocked(api.patch).mockImplementation(
+      ((_url: string, body: unknown) =>
+        new Promise((resolve) => {
+          finishSave = () => resolve({ data: body });
+        })) as never,
+    );
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1));
+    // Druhá karta medzitým voľbu vypla a súhlas tohto zariadenia zrušila.
+    revokePushDeviceConsent(1);
+    await act(async () => {
+      finishSave();
+    });
+
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    expect(result.current.deviceActivated).toBe(false);
+  });
+
+  it('vypnutie v inej karte počas registrácie zapnutia voľbu neuloží a odber zruší', async () => {
+    const { subscription } = setupBrowser();
+    setPreference(false);
+    let finishRegistration: () => void = () => undefined;
+    jest.mocked(api.post).mockImplementationOnce(
+      (() =>
+        new Promise((resolve) => {
+          finishRegistration = () => resolve({ data: {} });
+        })) as never,
+    );
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+    revokePushDeviceConsent(1);
+    await act(async () => {
+      finishRegistration();
+    });
+
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(subscription.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(api.post).toHaveBeenLastCalledWith('/auth/push/subscriptions/current/', { endpoint: ENDPOINT });
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    expect(result.current.error).toBeNull();
+  });
+
+  it('po skoršom vypnutí opätovné zapnutie súhlas znova zapíše', async () => {
+    revokePushDeviceConsent(1);
+    setupBrowser();
+    setPreference(false);
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    expect(hasPushDeviceConsent(1)).toBe(true);
   });
 
   it('vypnutie zruší súhlas, aj keď odhlásenie odberu zlyhá', async () => {

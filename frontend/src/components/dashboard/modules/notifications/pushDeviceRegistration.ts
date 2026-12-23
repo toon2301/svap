@@ -61,10 +61,31 @@ export function grantPushDeviceConsent(userId: number): void {
 /** Zruší súhlas po výslovnom vypnutí na tomto zariadení; rozbehnutá automatická registrácia sa potom zastaví. */
 export function revokePushDeviceConsent(userId: number): void {
   try {
-    window.localStorage.removeItem(`${CONSENT_KEY_PREFIX}${userId}`);
+    const key = `${CONSENT_KEY_PREFIX}${userId}`;
+    window.localStorage.removeItem(key);
+    // Pri každom vypnutí nová hodnota, aby ho zbadalo aj zapínanie rozbehnuté v inej karte.
+    window.localStorage.setItem(key, `0:${Math.random()}`);
   } catch {
     // Bez úložiska niet čo mazať.
   }
+}
+
+/** Surová hodnota súhlasu účtu vrátane značky po vypnutí. */
+function readConsentValue(userId: number): string | null {
+  try {
+    return window.localStorage.getItem(`${CONSENT_KEY_PREFIX}${userId}`);
+  } catch {
+    return null;
+  }
+}
+
+/** Zapamätá si súhlas; vrátená funkcia povie, či ho odvtedy niekto na tomto zariadení zrušil (aj v inej karte). */
+export function watchPushDeviceConsent(userId: number): () => boolean {
+  const before = readConsentValue(userId);
+  return () => {
+    const value = readConsentValue(userId);
+    return value !== '1' && value !== before;
+  };
 }
 
 /** Stav začiatkov registrácie: v tejto karte z pamäte, z ostatných kariet z úložiska. */
