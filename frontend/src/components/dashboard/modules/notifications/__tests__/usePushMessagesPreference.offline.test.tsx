@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { api } from '@/lib/api';
+import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import { usePushMessagesPreference } from '../usePushMessagesPreference';
 
@@ -76,11 +77,14 @@ describe('usePushMessagesPreference pri vypnutom internete (nález 319)', () => 
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
+    setCurrentAccountId(1);
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     onLine = jest.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true);
   });
 
   afterEach(() => {
+    setCurrentAccountId(null);
     jest.restoreAllMocks();
   });
 

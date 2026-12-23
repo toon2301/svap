@@ -10,6 +10,7 @@ import '@testing-library/jest-dom';
 
 import NotificationSettingsModule from '../NotificationSettingsModule';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { setCurrentAccountId } from '@/lib/currentAccount';
 
 jest.mock('@/lib/api', () => ({
   api: {
@@ -153,6 +154,8 @@ function getDesktopOffButton() {
 describe('NotificationSettingsModule', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
+    setCurrentAccountId(1);
     const { api } = require('@/lib/api');
 
     api.get.mockImplementation(async (url: string) => {
@@ -232,6 +235,7 @@ describe('NotificationSettingsModule', () => {
             auth: 'mock-auth',
           },
         },
+        expected_user_id: 1,
       });
       expect(api.patch).toHaveBeenCalledWith('/auth/push/preferences/', {
         push_notifications: true,

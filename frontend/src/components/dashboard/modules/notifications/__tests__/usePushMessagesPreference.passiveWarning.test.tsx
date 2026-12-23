@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { api } from '@/lib/api';
+import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import sk from '../../../../../../messages/sk.json';
 import { getPassiveBrowserWarning, usePushMessagesPreference } from '../usePushMessagesPreference';
@@ -122,6 +123,8 @@ describe('usePushMessagesPreference: pasívne varovanie počas vykresľovania (n
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
+    setCurrentAccountId(1);
     jest.mocked(api.patch).mockImplementation(async (_url: string, payload: unknown) => ({
       data: { in_app_notifications: true, push_notifications: (payload as { push_notifications: boolean }).push_notifications },
     }));
@@ -130,6 +133,7 @@ describe('usePushMessagesPreference: pasívne varovanie počas vykresľovania (n
   });
 
   afterEach(() => {
+    setCurrentAccountId(null);
     consoleError.mockRestore();
   });
 

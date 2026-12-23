@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import { api } from '@/lib/api';
+import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import sk from '../../../../../messages/sk.json';
 import NotificationSettingsModule from '../NotificationSettingsModule';
@@ -154,9 +155,12 @@ beforeEach(() => {
   jest.clearAllMocks();
   window.localStorage.clear();
   jest.mocked(api.post).mockResolvedValue({ data: {} });
+  // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
+  setCurrentAccountId(1);
 });
 
 afterEach(() => {
+  setCurrentAccountId(null);
   resetBrowser();
 });
 
@@ -277,6 +281,7 @@ describe('NotificationSettingsModule: výzva na povolenie push, tlačidlo „Zap
     expect(registration.pushManager.subscribe).toHaveBeenCalledTimes(1);
     expect(api.post).toHaveBeenCalledWith('/auth/push/subscriptions/', {
       subscription: { endpoint: SUBSCRIPTION.endpoint, keys: { p256dh: 'p', auth: 'a' } },
+      expected_user_id: 1,
     });
     expect(anyPrompt()).toBe(false);
   });

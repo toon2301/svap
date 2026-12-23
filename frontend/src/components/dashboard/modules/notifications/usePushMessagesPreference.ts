@@ -3,16 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useLanguage } from '@/contexts/LanguageContext';
+import { getCurrentAccountId } from '@/lib/currentAccount';
 
 import {
   detectBrowserPushSupport,
-  ensureBrowserPushSubscription,
   getBrowserPushPermissionState,
   getCurrentBrowserPushSubscription,
-  registerBrowserPushSubscription,
   type PushPermissionState,
   unsubscribeCurrentBrowserFromPush,
 } from './pushBrowser';
+import { registerThisDevice } from './pushDeviceRegistration';
 import {
   isBrowserOffline,
   useNotificationPreferences,
@@ -209,8 +209,11 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
     /** Zaregistruje odber tohto prehliadača a zapíše výsledok: úspech zruší chybu po akcii, zlyhanie ju nastaví. */
     void (/** Registrácia odberu. */ async () => {
       try {
-        const subscription = await ensureBrowserPushSubscription();
-        await registerBrowserPushSubscription(subscription);
+        const userId = getCurrentAccountId();
+        // Po zmene účtu alebo počas odhlásenia sa nič neposiela a stav sa nemení (nález 459).
+        if (userId === null || !(await registerThisDevice(userId))) {
+          return;
+        }
         setSubscriptionStatus('subscribed');
         setActionError(null);
       } catch (error) {
@@ -274,8 +277,10 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
         return;
       }
 
-      const subscription = await ensureBrowserPushSubscription();
-      await registerBrowserPushSubscription(subscription);
+      const userId = getCurrentAccountId();
+      if (userId === null || !(await registerThisDevice(userId))) {
+        throw new Error('Push registration skipped: account changed or logging out');
+      }
       setSubscriptionStatus('subscribed');
 
       const saved = await updatePreference('pushNotifications', true);
