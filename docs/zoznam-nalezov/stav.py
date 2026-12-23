@@ -129,6 +129,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('23. 12. 2026',
+      'Vetva K96: po schválení smeru 459 (R147) zmapované a zapísané nálezy 464 (odhlásenie s vypršaným tokenom, PRED), 465 '
+      '(push po zmazaní a deaktivácii účtu, PRED) a 466 (odhlásenie pri výpadku siete, PO); pri náleze 463 doplnený odber po '
+      'vypršaní relácie; v karte K96 (časť 8) je spoločný návrh po nezávislej kontrole R136. Kód sa nemenil, čaká sa na '
+      'schválenie majiteľom.'),
+    ('23. 12. 2026',
       'Vetva K96 (z `main` `0f22216d`): zápis zlúčenia K95 (PR #379) a výsledkov ručného testu kroku 42 podľa správy majiteľa '
       '– OW-17 (PC) a nález 14 (iPhone Safari) PREŠLI, nález 266 (kontrola S3 bucketu) zostáva otvorený, žiadne nové nálezy z '
       'testovania. OW-07 a OW-17 zatvorené v registri. Mapovanie pre K96: nový spojený nález 463 (tri miesta hrubého '

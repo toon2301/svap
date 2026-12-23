@@ -95,6 +95,54 @@ NEW_ITEMS_ZAZNAMY = [
               'simulovaným 503 aj sieťovou chybou pri obnove aj pri `/auth/me/`, skúšobné pokazenie (vrátenie k pôvodnému stavu) a '
               'kontrola v Chromiu s dvoma kartami (scenár probe-503 aj zápis po vymazaní). Dopad na E2E: žiadny známy, no zmena '
               'triediacej logiky v `api.ts` je citlivá na prihlasovacie špecifikácie – Codex posúdi pri zmene popisu vetvy. Odhad: '
-              'stredný · L.',
+              'stredný · L. Doplnenie (23. 12. 2026, R147): sem patrí aj odber push po vypršaní relácie – ostáva aktívny, takže '
+              'iný účet na tom istom zariadení môže vidieť upozornenia predchádzajúceho; a okno, v ktorom obnova tokenu rozbehnutá '
+              'v inej karte po odhlásení cookies vráti (podľa kódu, neoverené testom).',
          dec='ROZHODNUTIE R146', src='K95, kontrola R136 k náleze 461 a kontrola PR 379 (1. a 3. kolo); číslo pridelené pri plánovaní K96 podľa R145'),
+    dict(n=464, bucket=P, imp=V, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Odhlásenie s vypršaným prístupovým tokenom server odmietne: rozhranie ukáže odhlásenie, relácia však ostane a dá sa '
+                'obnoviť',
+         what='Overené v prehliadači (K96, agent, 23. 12. 2026): lokálny backend (daphne) s prístupovým tokenom skráteným na 60 s '
+              'namiesto 15 minút, frontend s proxy na backend ako na Railway, Chromium; pomocné skripty mimo repozitára. Po vypršaní '
+              'tokenu vráti `POST /api/auth/logout/` 401 aj po opakovaní s novým CSRF tokenom, lebo `logout_view` '
+              '(`backend/accounts/views/auth.py:196`) vyžaduje `IsAuthenticated`; `AuthContext.logout` '
+              '(`frontend/src/contexts/AuthContext.tsx`, okolo r. 350-403) chybu zahodí a v `finally` ukáže odhlásený stav. Cookies '
+              '`refresh_token` a `auth_state` ostanú a refresh token ostane platný: po priamej obnove (200) ukázal `/dashboard` '
+              'prihláseného používateľa. S dvoma kartami stačí návrat do druhej karty (udalosť focus): obnova tokenu prejde a nové '
+              'otvorenie `/` v prvej karte je znova prihlásené. Po obnovení stránky bez toho vyzerá odhlásene (`/api/auth/me/` 401, '
+              'obnova sa nespustí, lebo príznak obnovy sa vymazal). Kontrola: s platným tokenom server odhlásil (200) a cookies '
+              'zmazal. Token platí 15 minút a s pripojeným WebSocketom ho počas nečinnosti nič neobnovuje (pri teste žiadna '
+              'požiadavka); ako často k tomu dôjde na Railway, som nemeral.',
+         note='JASNÉ. PRED NASADENÍM na pokyn majiteľa (23. 12. 2026): na zdieľanom zariadení môže ďalší človek pokračovať v relácii '
+              'odhláseného účtu. Návrh po kontrole R136 (karta K96, časť 8): odhlásenie nevyžaduje prístupový token '
+              '(`authentication_classes([])`, `AllowAny`), totožnosť sa berie len z platnej refresh cookie, cookies sa zmažú vždy, '
+              'CSRF ostáva vynútený middleware a počet požiadaviek sa neobmedzuje (429 by cookies v prehliadači nechalo). Anonymné '
+              'odhlásenie potom vráti 200, preto sa mení očakávanie 401 v `accounts/test/test_auth_session_contract.py:57`. Overené '
+              'bez zmeny kódu dočasným prepnutím oprávnení: len s refresh cookie 200 a token zneplatnený, bez CSRF tokenu 403. Ide '
+              'spolu s nálezom 459 (to isté `logout_view`). Sieťové zlyhanie odhlásenia je samostatný nález. Zložitosť S.',
+         dec=None, src='preverenie pre nález 459 (K96, 23. 12. 2026)'),
+    dict(n=465, bucket=P, imp=V, eff=ES, pkg='Upozornenia a push',
+         kratko='Zmazaný aj deaktivovaný účet si ponechá push odbery a jeho zariadenie ďalej dostáva upozornenia na nové správy',
+         what='Overené dočasným testom (K96, agent, 23. 12. 2026; SQLite, test sa po behu zmazal): po `anonymize_user` aj po '
+              '`is_active=False` + `save()` ostal účtu riadok `WebPushSubscription`; iný účet mu cez API poslal správu (201), push sa '
+              'zaradil a `send_web_push_request` sa pre toto zariadenie zavolal. `backend/accounts/account_deletion.py` odbery nikde '
+              'nemaže; `get_active_web_push_subscriptions_for_users` (`backend/accounts/services/webpush_subscriptions.py:88`) '
+              'nekontroluje `user__is_active` a priama správa kontroluje len blokovanie. Skutočné doručenie cez push službu som '
+              'neskúšal.',
+         note='JASNÉ. PRED NASADENÍM (upozornenia zmazanému účtu a jeho údaje o zariadení po zmazaní). Návrh po kontrole R136 (karta '
+              'K96, časť 8): pri anonymizácii zmazať odbery účtu (v existujúcej transakcii) a vo výbere na doručenie vyžadovať '
+              '`user__is_active=True` (pokryje deaktiváciu v admine aj neskorý zápis); pri deaktivácii sa riadky nemažú, aby sa po '
+              'obnovení účtu push vrátil. Ide spolu s nálezom 459. Mimo nálezu: správu zmazanému účtu možno stále poslať (201), lebo '
+              'odosielanie nekontroluje `is_active` príjemcu. Zložitosť S.',
+         dec=None, src='preverenie pre nález 459 (K96, 23. 12. 2026)'),
+    dict(n=466, bucket=A, imp=S_, eff=EM, pkg='Údaje a cache',
+         kratko='Keď odhlásenie nedorazí na server, rozhranie ukáže odhlásenie, ale po novom otvorení je používateľ znova prihlásený',
+         what='Overené v prehliadači (K96, agent, 23. 12. 2026; prostredie ako pri náleze o vypršanom tokene): odhlasovacia '
+              'požiadavka prerušená na sieti, rozhranie ukázalo odhlásený stav, cookies `access_token`, `refresh_token` a '
+              '`auth_state` ostali; po novom otvorení `/` prešlo `/api/auth/me/` (200) a zobrazil sa dashboard. Príčina: '
+              '`AuthContext.logout` v `finally` vymaže stav bez ohľadu na výsledok a HttpOnly cookies vie zmazať len server.',
+         note='JASNÉ. Zaradenie PO NASADENÍ (odporúčanie): treba výpadok siete presne pri odhlásení a rozhodnutie, čo má používateľ '
+              'vidieť. Možnosti: ponechať ho prihláseného s hláškou, alebo odhlásenie zopakovať pri ďalšom spustení. Súvisí s nálezom '
+              '464 (odhlásenie s vypršaným tokenom), ktorého oprava toto nerieši. Zložitosť M.',
+         dec=None, src='preverenie pre nález 459 (K96, 23. 12. 2026)'),
 ]

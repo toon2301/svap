@@ -190,4 +190,15 @@ DECISIONS_ZAZNAMY = [
          odporucanie='Agent odporúča medzi A a B podľa toho, koľko ďalších PRED NASADENÍM opráv má K96 (najmä 458) – ide o najzložitejší a '
                     'najrizikovejší kandidát tohto kola, preto rozhodnutie necháva na majiteľa.',
          kedy='Od implementácie nálezu 463 (kým neodpovieš, kód sa nemení).'),
+    dict(id='R147', tema='Nález 459: smer riešenia po kontrole R136, odklad pri vypršaní relácie',
+         otazka='Schváliť smer riešenia 459 (zrušenie odberu pri odhlásení a obnove hesla, obnova po prihlásení) a čo s odberom, keď '
+                'relácia iba vyprší?',
+         odporucanie='Prehliadač zruší odber pri odhlásení, server zmaže odbery pri odhlásení a obnove hesla a po prihlásení sa odber '
+                    'obnoví; vypršanie relácie riešiť v rámci nálezu 463.',
+         kedy='Pred implementáciou K96.',
+         odpoved='Majiteľ 23. 12. 2026: smer riešenia 459 po kontrole R136 schvaľuje; automatické zrušenie odberu pri vypršaní relácie '
+                'odkladá do riešenia 463. Pred implementáciou chce zmapovať odhlásenie s vypršaným tokenom (PRED NASADENÍM) a odbery po '
+                'zmazaní účtu, navrhnúť ochranu zdieľaného zariadenia a overiť súbeh registrácie s odhlásením. Implementáciu zatiaľ '
+                'neschválil.',
+         datum='23. 12. 2026'),
 ]

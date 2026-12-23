@@ -138,3 +138,85 @@ pri zápise popisu vetvy pod „Dopad na E2E“, ak sa K96 schváli.
 Implementácia nezačala (kód sa nemení, kým nepríde schválenie). Otvorené otázky R93 pred opravou: nález 458 (A/B/C),
 nález 459 (A/B/C), nález 460 (beží plánovač Celery na Railway, alebo inak), nález 462 (A/B/C) a R146 pre nález 463
 (A/B/C). Nález 266 čaká na kontrolu majiteľa v AWS, mimo rozsahu K96.
+
+## 8. Spoločný návrh pre 459, 464 a 465 po kontrole R136 (23. 12. 2026) – čaká na schválenie
+
+Nahrádza návrh pre 459 z častí 4.2, 5 a 6. Majiteľ schválil smer 459 (R147), implementáciu ešte nie; kód sa nemenil. Kontrolu
+R136 urobil čistý subagent (len čítanie) a dal 11 pripomienok; overené v kóde a v nainštalovanej knižnici `simplejwt` a
+zapracované. Nález 466 (odhlásenie pri výpadku siete) je mimo K96.
+
+### 8.1 Odhlásenie s vypršaným tokenom (464)
+
+- `logout_view`: `authentication_classes([])` a `AllowAny`; totožnosť len z platnej refresh cookie; cookies sa zmažú vždy; CSRF
+  stráži middleware; vetva `logout_failed` ostáva; počet požiadaviek sa neobmedzuje (429 by cookies v prehliadači nechalo).
+- Mení sa kontrakt: anonymné odhlásenie vráti 200 namiesto 401.
+
+### 8.2 Zmazaný a deaktivovaný účet (465)
+
+- Pri anonymizácii zmazať odbery účtu; vo výbere na doručenie vyžadovať `user__is_active=True`; bez migrácie; pri deaktivácii
+  riadky ostávajú.
+
+### 8.3 Server pre 459
+
+- Odhlásenie: po zneplatnení tokenu zmazať riadok podľa `push_endpoint` z tela. Telo čítať a overiť vo vlastnom `try`
+  (`WebPushSubscriptionDeleteSerializer`); chyba nikdy nezabráni zmazaniu cookies.
+- Registrácia: povinné `expected_user_id`, ktoré musí sedieť s `request.user`; refresh cookie musí byť platná (nie je na
+  blackliste v databáze) a patriť tomu istému účtu (`str(token["user_id"])`). Inak 403 `push_session_mismatch` a nič sa
+  nezapíše. Po zápise sa token overí znova; pri zlyhaní sa riadok zmaže a vráti sa 403.
+- Zápisy ostávajú samostatné, bez spoločného `atomic()`, inak by súbežná registrácia zneplatnenie nevidela.
+- Obnova hesla: po `blacklist_user_tokens` zmazať všetky odbery účtu, best-effort, nikdy 500.
+- Predvoľba upozornení sa nikde nemení.
+
+### 8.4 Frontend pre 459
+
+- Odhlásenie (logika v `pushBrowser.ts`, v `AuthContext.tsx` len volanie): zapne príznak prebiehajúceho odhlásenia, prečíta
+  existujúci odber (`getRegistration`, service worker sa neregistruje) a spustí lokálne `unsubscribe()`, najviac asi 2,5 s;
+  `push_endpoint` ide v oboch pokusoch o POST, bez odberu sa posiela `{}`; po odpovedi ešte jedno lokálne zrušenie.
+- Súhlas na účet v tomto zariadení (`localStorage` podľa id účtu): vznikne po úspešnom výslovnom zapnutí, zmaže sa pri
+  výslovnom vypnutí, odhlásenie ho ponechá.
+- Jedna funkcia registrácie pre prihlásenie aj Nastavenia: pred `subscribe()` aj pred POST overí `getCurrentAccountId()` a
+  príznak odhlásenia a pri zmene nič neposiela ani neruší; naraz beží len jedna; na 403 `push_session_mismatch` raz
+  `ensureSessionRefreshed()` a jeden opakovaný pokus; chyby cez `logClientError` (bez textu odpovede).
+- Po štarte a prihlásení (malý komponent v `ClientComponents.tsx`): bez podpory, povolenia alebo súhlasu neposiela nič; so
+  súhlasom načíta predvoľbu a pri „Zapnuté“ zaregistruje (aj existujúci odber, tým obnoví riadok po obnove hesla); pri udalosti
+  `online` najviac 3 pokusy, bez časovačov. Pre účet so súhlasom je to pri štarte jedno čítanie a jeden zápis.
+- Automatická registrácia v Nastaveniach sa viaže na ten istý súhlas.
+- Súbory nad 500 riadkov sa nemenia.
+
+### 8.5 Na rozhodnutie majiteľa
+
+1. Odbery zapnuté pred touto zmenou nemajú súhlas v zariadení: po prvom odhlásení alebo obnove hesla sa samy neobnovia a treba
+   raz ťuknúť na „Zapnuté“. Odporúčanie: prijať. Alternatíva (ak appku so zapnutým push už používajú ľudia): server pri
+   odhlásení vráti, komu zmazaný odber patril, a prehliadač mu súhlas doplní – viac kódu.
+2. Zapnutie push na účte bez súhlasu (napríklad druhý účet na zdieľanom zariadení): (a) bez zmeny vzhľadu – vidí vybrané
+   „Zapnuté“ a hlášku, že prehliadač nie je zaregistrovaný, a registráciu spustí ťuknutie na „Zapnuté“ (odporúčanie);
+   (b) viditeľné tlačidlo – nový prvok (R49) a 6 prekladov.
+3. Anonymné odhlásenie 200 namiesto 401 (úprava očakávania v `test_auth_session_contract.py:57`).
+
+Dôsledok: zariadenie, na ktorom používateľ push vypol, sa po zapnutí na inom zariadení samo neobnoví (dnes ho obnoví otvorenie
+Nastavení upozornení).
+
+### 8.6 Testy
+
+- Backend: vypršaný prístupový a platný obnovovací token → 200, cookies preč, token na blackliste; bez CSRF 403; bez cookies
+  200; neplatné telo → aj tak 200 a zmazané cookies; maže sa len vlastný riadok tohto zariadenia (cudzí účet a iné zariadenie
+  ostanú); registrácia s chýbajúcou, zneplatnenou alebo cudzou cookie a s nesediacim id → 403 bez zápisu; súbeh (odhlásenie aj
+  obnova hesla medzi kontrolou a zápisom) → riadok neostane; obnova hesla maže len daný účet a vráti 200 aj pri chybe mazania;
+  anonymizácia maže odbery; deaktivovanému účtu (`save()` aj `queryset.update()`) sa nedoručuje.
+- Jest: `push_endpoint` v oboch pokusoch a `{}` bez odberu; visiace `getRegistration` neblokuje odhlásenie; bez súhlasu alebo
+  podpory žiadne požiadavky; pri „Vypnuté“ sa neregistruje; po začatom odhlásení alebo zmene účtu neodíde POST; jedno
+  opakovanie po 403; najviac 3 pokusy pri `online`.
+- Úpravy existujúcich testov pre nový kontrakt (nie zmäkčenie): `test_push_api.py` (refresh cookie a `expected_user_id`),
+  `test_auth_session_contract.py:57`, `usePushMessagesPreference.passiveWarning.test.tsx` (súhlas v príprave),
+  `NotificationsModule.test.tsx` a `NotificationSettingsModule.pushPrompt.test.tsx` (`expected_user_id` v tele).
+- Vedomé pokazenie pri každej novej poistke. Ručné kroky do `dymovy_test.md`: iPhone (nainštalovaná appka), dve karty s
+  prepnutím účtu, zdieľané zariadenie A → B, obnova hesla.
+
+### 8.7 Overiť pred implementáciou
+
+- iPhone: po prihlásení sa `subscribe()` volá bez ťuknutia. Dá sa vyskúšať už na nasadenej verzii: na iPhone „Vypnuté“, na PC
+  „Zapnuté“, appku na iPhone zavrieť, otvoriť a ísť do Nastavenia → Upozornenia. Ak sa neukáže chyba registrácie a na zamknutý
+  telefón príde upozornenie na novú správu, funguje to. Ak nie, pred implementáciou sa vrátime k návrhu.
+- Neoverené ostáva: doručenie cez skutočnú push službu (mimo ručného testu) a súbeh na PostgreSQL.
+
+Dopad na E2E: žiadny známy.
