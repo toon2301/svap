@@ -53,4 +53,48 @@ NEW_ITEMS_ZAZNAMY = [
               'čerstvý sa načíta, heslá sa neukladajú) a skúšobné pokazenie (vynechaný limit). Dopad na E2E: žiadny známy. Odhad: '
               'nízky · S.',
          dec=None, src='mapovanie nálezu 461 (K95, agent, 22. 12. 2026), iné údaje v úložisku prehliadača'),
+    dict(n=463, bucket=P, imp=S_, eff=EL, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Hrubé triedenie straty prihlásenia (zdieľaný príznak, 401 pri každej výnimke, aj zlyhanie /auth/me/) môže pri výpadku '
+                'odhlásiť naoko; druhá karta môže históriu hľadaní po vymazaní znova zapísať',
+         what='Zistené pri kontrole R136 k mapovaniu nálezu 461 a pri 3. kole kontroly PR 379 (K95, 22. 12. 2026), číslo pridelené '
+              'pri plánovaní K96 podľa rozhodnutia R145 (spája dva súvisiace zápisy z `poznamky.md`). Tri miesta hrubého triedenia: '
+              '(1) príznak možnej obnovy `REFRESH_HINT_STORAGE_KEY` je v `localStorage`, ktorý zdieľajú všetky karty '
+              '(`frontend/src/lib/api.ts` riadky 212 až 223 a 322 až 327) – falošné zneplatnenie v jednej karte ho zhodí a pri ďalšom '
+              'studenom štarte v ktorejkoľvek karte sa platné cookies berú ako anonymné; (2) server mení akúkoľvek výnimku pri obnove '
+              'tokenu aj pri overení prístupového tokenu na 401 (`backend/accounts/views/token_refresh_cookie.py` riadky 268 až 302 a '
+              '`backend/accounts/authentication.py` riadky 224 až 226), teda aj chybu databázy; (3) `probeSessionAfterRefresh401` '
+              '(`frontend/src/lib/api.ts`) berie akékoľvek zlyhanie `/auth/me/` po neúspešnej obnove za stratu prihlásenia – v '
+              'Chromiu zachytené (scenár probe-503, K95): obnova 401 a `/auth/me/` 503 odhlásili používateľa naoko '
+              '(`applyResolvedUser(null)`) a zmazali históriu hľadaní všetkých účtov. Kontrola PR 379 (CodeRabbit, 1. kolo, '
+              'architektonický nález) to isté pozorovala na rozhraní medzi `api.ts` a `AuthContext`. K tomu samostatné, no súvisiace '
+              'okno (R145, 3. kolo kontroly PR 379, CodeRabbit, Minor): zápis nového hľadania do histórie (`saveResultsToHistory`, '
+              '`frontend/src/components/dashboard/modules/search/hooks/useSearchApi.tsx` riadky 102 až 120, volaný na riadku 184) '
+              'môže po vymazaní histórie druhou kartou (ktorákoľvek z príčin 1 až 3, alebo skutočná strata prihlásenia) kľúč znova '
+              'vytvoriť, ak odpoveď servera na požiadavku prijatú pred stratou prihlásenia príde až po vymazaní; druhá karta zmenu '
+              'úložiska nezistí (jediný poslucháč udalosti `storage` v aplikácii je diagnostický, `feedKeyboardDiagnostics.ts`). '
+              'Dôsledok oboch javov dnes (po opravách nálezu 461 a R144): používateľ aj pri nepotvrdenej strate prihlásenia vidí seba '
+              'ako odhláseného, kým sa relácia pri ďalšej akcii neoverí znova, a história hľadaní sa zmaže (prípadne ju druhá karta '
+              'na jednu požiadavku znova zapíše) – ide o lokálnu históriu hľadaní, nie o údaje na serveri. Pravdepodobnosť vyžaduje '
+              'súbeh prechodného výpadku (5xx, sieť) presne s overovaním relácie na pozadí; mimo vynúteného testu v Chromiu to nebolo '
+              'pozorované.',
+         note='JASNÉ (diagnóza je overená čítaním kódu aj vynúteným testom v Chromiu; otvorený je rozsah a tvar opravy). Zaradenie '
+              'PRED NASADENÍM: ide o ten istý druh chyby ako 454 až 456 (hrubé/predčasné vyhodnotenie stavu účtu pri prechodnom '
+              'zlyhaní), v tom istom balíku, a dotýka sa základného toku „zostať prihlásený“, nie len histórie hľadaní. Dopad je '
+              'stredný, nie vysoký: spúšťa ho len súbeh dvoch zriedkavých udalostí (prechodný výpadok a práve prebiehajúce overenie '
+              'relácie) a používateľ sa pri ďalšej akcii opäť uvidí prihlásený, žiadne údaje na serveri sa nestrácajú ani neunikajú. '
+              'Rozhodnutie majiteľa (R93, otázka R146): (A) navrhnúť a opraviť v K96 – odlíšiť potvrdenú stratu prihlásenia od '
+              'zlyhanej kontroly (napríklad: za stratu brať len vtedy, keď obnova aj `/auth/me/` vrátia 401, nie iný stavový kód ani '
+              'sieťovú chybu) a zatvoriť okno R145 jedným zdieľaným signálom (poslucháč udalosti `storage` namiesto nezávislých kópií '
+              'tej istej logiky na 3 miestach); vzhľadom na dotknuté súbory (`api.ts` má 912 riadkov, výnimka z limitu 500 už platí; '
+              '`AuthContext.tsx`, `useSearchApi.tsx`) a riziko zásahu do prihlásenia odporúčam pred implementáciou nezávislú kontrolu '
+              'R136; (B) nechať zapísané ako zdokumentovanú hranicu a posunúť na samostatné, neskoršie kolo (rovnako ako boli pri K94 '
+              'odložené 454 až 456), kým sa neobjaví dôkaz skutočného dopadu mimo vynúteného testu (napríklad z produkčných logov '
+              'Railway); (C) ponechať natrvalo a len zdokumentovať. Odporúčanie: medzi A a B podľa toho, koľko ďalších PRED NASADENÍM '
+              'opráv má K96 už aj tak (458) – zložitosť (L) je vyššia než pri ostatných kandidátoch K96, preto cenu a prínos necháva '
+              'agent na zváženie majiteľovi. Testy pri variante A: Jest (`api.ts`, `AuthContext.tsx`, `useSearchApi.tsx`) so '
+              'simulovaným 503 aj sieťovou chybou pri obnove aj pri `/auth/me/`, skúšobné pokazenie (vrátenie k pôvodnému stavu) a '
+              'kontrola v Chromiu s dvoma kartami (scenár probe-503 aj zápis po vymazaní). Dopad na E2E: žiadny známy, no zmena '
+              'triediacej logiky v `api.ts` je citlivá na prihlasovacie špecifikácie – Codex posúdi pri zmene popisu vetvy. Odhad: '
+              'stredný · L.',
+         dec='ROZHODNUTIE R146', src='K95, kontrola R136 k náleze 461 a kontrola PR 379 (1. a 3. kolo); číslo pridelené pri plánovaní K96 podľa R145'),
 ]

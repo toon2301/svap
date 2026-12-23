@@ -181,4 +181,13 @@ DECISIONS_ZAZNAMY = [
                 'plánovaní K96 spolu s tromi miestami možného falošného odhlásenia ako jedna medzikartová synchronizácia a nález '
                 'dostane číslo až vtedy (K95 už využila päť nových čísel, 458 až 462).',
          datum='22. 12. 2026'),
+    dict(id='R146', tema='Nález 463 – medzikartová synchronizácia straty prihlásenia: opraviť v K96, alebo odložiť?',
+         otazka='Nález 463 (tri miesta hrubého triedenia straty prihlásenia + okno R145 pri zápise nového hľadania) je zložitosti L a '
+                'dotýka sa základného toku prihlásenia cez `api.ts` (912 riadkov, existujúca výnimka), `AuthContext.tsx` a '
+                '`useSearchApi.tsx`. Možnosti: (A) zaradiť do K96, navrhnúť opravu (jeden zdieľaný signál namiesto 3 nezávislých miest) '
+                'a pred implementáciou urobiť nezávislú kontrolu R136; (B) odložiť na samostatné neskoršie kolo ako zdokumentovanú '
+                'hranicu, podobne ako 454 až 456 pri K94; (C) ponechať natrvalo a len zdokumentovať.',
+         odporucanie='Agent odporúča medzi A a B podľa toho, koľko ďalších PRED NASADENÍM opráv má K96 (najmä 458) – ide o najzložitejší a '
+                    'najrizikovejší kandidát tohto kola, preto rozhodnutie necháva na majiteľa.',
+         kedy='Od implementácie nálezu 463 (kým neodpovieš, kód sa nemení).'),
 ]
