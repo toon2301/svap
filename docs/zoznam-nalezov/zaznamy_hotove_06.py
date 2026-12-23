@@ -1,0 +1,88 @@
+# -*- coding: utf-8 -*-
+"""Hotové položky zapísané skriptom `zapis.py hotove` (formát drží skript; ručne ich neupravuj bez dôvodu).
+
+Rovnaký tvar ako `hotove_k59.py`: `dict(n=…, vetva='K64', pr='#345', zlucene=True, rucny_test='caka', text='HOTOVÉ …')`. Pole `rucny_test`
+(`caka`, `prešiel`, `neprešiel`) sa vypĺňa, keď dávka vyžaduje ručný test; bez neho ručný test nie je požadovaný.
+"""
+
+DONE_SINCE_ZAZNAMY = [
+    dict(n=464, vetva='K96', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K96; commit d5c38d04). `logout_view` nevyžaduje prístupový token (`authentication_classes([])`, `AllowAny`): '
+              'totožnosť sa berie len z platnej refresh cookie, cookies sa zmažú vždy, CSRF stráži `EnforceCSRFMiddleware`, počet '
+              'požiadaviek sa neobmedzuje; bez cookie vráti 200 (predtým 401, upravené očakávanie v `test_auth_session_contract.py`). '
+              'OVERENIE: 5 nových testov v `test_logout_expired_access.py` (vypršaný prístupový token, bez CSRF 403, bez cookies 200, '
+              'neplatné telo) so zapojením ako v produkcii, skúšobné pokazenia zachytené, celé sady pytest prešli; Chromium na '
+              'lokálnom produkčnom builde: bez cookie `access_token` odhlásenie 200, cookies zmazané a po obnovení stránky '
+              '`/api/auth/me/` 401. NEOVERENÉ: Railway a skutočný iPhone. Dopad na E2E: žiadny známy (`googleLoginAudit.ts` očakáva '
+              'pri odhlásení s platnou reláciou 200 ako doteraz).'),
+    dict(n=465, vetva='K96', pr=None, zlucene=False,
+         text='HOTOVÉ (K96; commity 895ea6b1 a 8e83e1c3). `anonymize_user` zmaže odbery push účtu v existujúcej transakcii, pod '
+              'zámkom, ktorý už drží, a výber na doručenie vyžaduje `user__is_active=True`; pri deaktivácii sa riadky nemažú, takže '
+              'po opätovnej aktivácii sa doručovanie obnoví. Bez migrácie. OVERENIE: 4 nové testy v `test_push_account_state.py` '
+              '(anonymizácia, deaktivácia cez `save()` aj `update()`, odber iného účtu ostane), skúšobné pokazenie zachytené, celé '
+              'sady pytest na SQLite aj PostgreSQL 16 prešli. Druhý commit: priame mazanie namiesto pomocníka, lebo celá sada '
+              'odhalila dvojité zamknutie používateľa (`test_account_deletion_share_race.py`). NEOVERENÉ: doručenie cez skutočnú push '
+              'službu. Mimo nálezu ostáva: správu zmazanému účtu možno stále poslať (201). Ručný test sa nevyžaduje (pri bežnom '
+              'používaní nie je viditeľný rozdiel).'),
+    dict(n=459, vetva='K96', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K96; commity bf4e7907, b7e058c9, a63c11de, 4a70e14c, 3563caf2, 101eaea8 a c5a6f205). Koreňová príčina: odber push patril '
+              'prehliadaču, nie účtu, a odhlásenie ani obnova hesla ho nemazali. OPRAVA (návrh po dvoch kontrolách R136, rozhodnutia '
+              'R147 a R148): (1) server registruje len s platnou reláciou (nové povinné `expected_user_id`, platná refresh cookie '
+              'toho istého účtu; kontrola aj zápis pod zámkom riadka používateľa, inak 403 `push_session_mismatch`); (2) odhlásenie '
+              'zmaže odber tohto zariadenia podľa `push_endpoint`, obnova hesla všetky odbery účtu, pod tým istým zámkom; (3) '
+              'frontend pred odhlásením zruší odber prehliadača (každé čakanie najviac 2,5 s), súhlas si pamätá pre účet '
+              'v zariadení, po prihlásení aktivované zariadenie obnoví aj bez Nastavení (najviac 3 pokusy, pri `online`) a '
+              'neaktivovanému účtu v Nastaveniach ponúkne kartu s tlačidlom „Potvrdiť upozornenia“ (6 jazykov, text podľa R149); (4) doručovanie prežije odber '
+              'zmazaný počas odosielania (`QuerySet.update()`; predtým `DatabaseError` zastavil push ďalším zariadeniam). ZMENA '
+              'OPROTI NÁVRHU: namiesto dvojitej kontroly s kompenzačným zmazaním zámok riadka, lebo kompenzácia by mohla zmazať '
+              'novšiu platnú registráciu (test). OVERENIE a NEOVERENÉ: karta K96, časť 9. Dôsledky: existujúci používatelia musia raz '
+              'ťuknúť na „Potvrdiť upozornenia“ (karta sa ukáže aj tým, komu push doteraz chodí); starý načítaný frontend sa '
+              'do obnovenia stránky nezaregistruje (400); vypršanie relácie bez odhlásenia odber neruší (nález 463). Po recenzii PR '
+              '#380 (commity cf34dedb a be847f7d, karta K96, časť 9.6): zrušenie, ktoré presiahne limit odhlásenia, odber ďalšieho '
+              'účtu nezruší a ďalšia registrácia ho najprv dokončí; automatická registrácia sa po zrušení súhlasu zastaví. Dopad '
+              'na E2E: žiadny známy.'),
+    dict(n=467, vetva='K96', pr=None, zlucene=False,
+         text='HOTOVÉ (K96; commit e85a1561; R151, mení R150). Obnova hesla zmení heslo ako doteraz samostatným zápisom a potom v '
+              'jednej transakcii pod zámkom používateľa zneplatní tokeny a zmaže odbery push: registrácia relácie prihlásenej po '
+              'zneplatnení počká na jej koniec, takže o odber nepríde, a registrácia zrušenej relácie po nej neprejde kontrolou. '
+              'Zmena hesla v transakcii nie je zámerne: kým nie je potvrdená, staré heslo by ešte fungovalo (pokus na PostgreSQL). '
+              'Mazanie je posledný krok a chybu neprehĺta; ak spoločná transakcia zlyhá, prebehne zneplatnenie aj mazanie samostatne '
+              'ako doteraz. Bez migrácie. Návrh pred implementáciou skontroloval nezávislý kontrolór (R136): odhalil tiché vrátenie '
+              'transakcie pri rozbitom spojení, preto sa zmenilo poradie krokov. OVERENIE (test so zapojením ako v produkcii, '
+              'PostgreSQL 16): test novej relácie počas obnovy na pôvodnom kóde zlyhal, po oprave prešiel; 5 nových testov, 7 '
+              'skúšobných pokazení zachytených. ZOSTÁVA: pád procesu medzi zneplatnením a potvrdením (milisekundy) stratí aj '
+              'zneplatnenie. Mimo tohto nálezu: prihlásenie starým heslom alebo obnova tokenu rozbehnuté počas obnovy ju môžu prežiť '
+              '(nález 469) a chyba projekcie Nástenky potichu zahodí uloženie účtu (nález 468). Ručný test sa nevyžaduje (súbeh sa '
+              'ručne nedá vyvolať).'),
+    dict(n=468, vetva='K96', pr=None, zlucene=False,
+         text='HOTOVÉ (K96; commit 0bde09fc; pripomienka z recenzie PR #380). Obe synchronizácie projekcie Nástenky v `signals.py` '
+              'bežia vo vlastnom savepointe: pri chybe databázy sa vráti len savepoint, účet aj karta sa uložia či zmažú a zaloguje '
+              'sa typ výnimky. Keď sa nedá vrátiť ani savepoint, chyba ide k volajúcemu, lebo Django by inak celú transakciu vrátil '
+              'bez výnimky. Postihnuté boli aj karty: úprava cez API aj zmazanie sa potichu stratili (overené testom na pôvodnom '
+              'kóde), pôvodné „cesty neoverené“ už neplatí. ZMENA: synchronizácia kariet jedného používateľa je celá alebo žiadna '
+              '(najviac 6 kariet). Návrh pred implementáciou skontroloval nezávislý kontrolór (R136). OVERENIE (test so zapojením ako '
+              'v produkcii, PostgreSQL 16): 6 testov, na pôvodnom kóde všetky zlyhali; 4 skúšobné pokazenia zachytené. ZOSTÁVA: po '
+              'zlyhaní ostane projekcia staršia do ďalšieho uloženia (príkaz na prestavbu neexistuje); vyhľadávanie na Nástenke a '
+              'odporúčania pri zobrazení filtrujú podľa skutočných príznakov účtu. Ručný test sa nevyžaduje (chyba databázy sa ručne '
+              'nedá vyvolať).'),
+    dict(n=470, vetva='K96', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K96; commit 78093772; schválil majiteľ 23. 12. 2026). Tlačidlo „Potvrdiť upozornenia“ a zapnutie Správ zapíšu '
+              'voľbu na server vždy (`force` v `updatePreference`), aj keď ju karta už ukazuje ako zapnutú; bez úspešného zápisu sa '
+              'zapnutie nepotvrdí (karta aktivácie ostane a ukáže sa chyba). Aby vynútený zápis neprebil vypnutie, ktoré v inej karte '
+              'ešte čaká na odpoveď, vypínanie zapíše svoj začiatok do prehliadača už pri kliknutí a rozbehnuté zapínanie potom nič '
+              'nezapíše a odber zruší. OVERENIE: nové Jest testy (staršia karta, zlyhaný zápis, vypnutie počas potvrdzovania aj ešte '
+              'neukončené, zápis s `force`), pred opravou zlyhali, skúšobné pokazenia zachytené; Chromium na lokálnom produkčnom '
+              'builde so skutočným serverom a dvoma kartami. NEOVERENÉ: Railway a skutočný iPhone. Zrkadlový prípad pri vypnutí je '
+              'nález 472. Dopad na E2E: žiadny známy.'),
+    dict(n=472, vetva='K96', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K96; commit 2e45578b; schválil majiteľ 23. 12. 2026). Vypnutie Správ zapíše voľbu na server vždy (`force`), aj '
+              'keď ju karta už ukazuje ako vypnutú; bez úspešného zápisu sa súhlas ani odber nezruší a karta ukáže chybu. OVERENIE: '
+              'nové Jest testy (staršia karta, zlyhaný zápis, vypnutie počas potvrdzovania v inej karte, striedanie dvoch kariet), '
+              'pred opravou zlyhali; Chromium na lokálnom produkčnom builde so skutočným serverom (počítač aj mobilný režim), jedno '
+              'kliknutie alebo dotyk odošle jeden zápis. Súbeh s vypnutím, ktoré ešte čaká na odpoveď, pri neskoršom zapnutí inde je '
+              'samostatný nález 473. NEOVERENÉ: Railway a skutočný iPhone. Dopad na E2E: žiadny známy.'),
+]
+
+# Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
+DONE_PR_TABLE_CASTOCNE_ZAZNAMY = [
+]

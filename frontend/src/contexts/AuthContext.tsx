@@ -7,6 +7,10 @@ import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePh
 import { setCurrentAccountId } from '@/lib/currentAccount';
 import { clearFeedReturn } from '@/components/dashboard/modules/feed/feedReturnState';
 import { clearAllRecentSearches } from '@/components/dashboard/modules/search/recentSearchStorage';
+import {
+  finishDevicePushLogout,
+  releaseDevicePushOnLogout,
+} from '@/components/dashboard/modules/notifications/pushDeviceRegistration';
 import { clearAuthState } from '@/utils/auth';
 import { fetchCsrfToken, hasCsrfToken } from '@/utils/csrf';
 import { logClientError } from '@/utils/clientLogging';
@@ -377,18 +381,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     clearFeedReturn();
 
     void (async () => {
+      // Odber push tohto zariadenia sa zruší ešte pred odhlásením, server potom vymaže jeho riadok (nález 459).
+      const pushEndpoint = await releaseDevicePushOnLogout();
+      const payload = pushEndpoint ? { push_endpoint: pushEndpoint } : {};
       try {
         if (!hasCsrfToken()) {
           await fetchCsrfToken();
         }
-        await api.post(endpoints.auth.logout, {});
+        await api.post(endpoints.auth.logout, payload);
       } catch {
         try {
           // Google/cookie-only sessions may not have a readable CSRF token loaded yet.
           // Retry once after explicitly fetching a fresh token so backend cookies are
           // actually cleared and a hard reload cannot resurrect the old session.
           await fetchCsrfToken();
-          await api.post(endpoints.auth.logout, {});
+          await api.post(endpoints.auth.logout, payload);
         } catch {
           // ignore - local logout state must still be applied
         }
@@ -396,6 +403,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         clearAuthState();
         applyResolvedUser(null);
         setIsLoading(false);
+        // Účet je už vynulovaný, takže rozbehnutá registrácia nič nepošle ani po uvoľnení príznaku (nález 459).
+        await finishDevicePushLogout();
         logoutInProgressRef.current = false;
         router.replace('/');
       }

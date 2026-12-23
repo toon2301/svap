@@ -12,17 +12,7 @@ REG_ITEMS = [
     # otvorené, PRED
     dict(id='OW-05', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Vstup do výsledkov Sledovaní v iOS PWA chýba (v Safari prešlo).', note='Súvisí s plánom mobilných výsledkov.', dec='ROZHODNUTIE R6'),
     dict(id='OW-06', bucket=P, imp=V, eff=ES, pkg='Produkčná odolnosť aplikácie', what='Overiť produkčné CORS domény (varovanie o záložných doménach).', note='Rieši sa pri nasadení (N5); potvrdený bezpečnostný problém = okamžitá oprava.', dec=None),
-    dict(id='OW-07', bucket=P, imp=V, eff=ES, pkg='Produkčná odolnosť aplikácie', what='Overiť skutočné vypršanie prihlásenia (staré výsledky nesmú byť prístupné).', note='Povinný test; potvrdený únik = hneď. Overené v K95 (22. 12. 2026, Chromium, počítač aj mobil, skrátená životnosť tokenov '
-         'mimo repozitára, bez zmeny kódu; karta K95, časť 8): po vypršaní server nič nevydá (vyhľadávanie, obnova aj `me` vrátia 401). '
-         'ÚNIK POTVRDENÝ pri studenom načítaní po reálnom vypršaní: presmerovanie na `/` prebehne, no v `localStorage` ostane kľúč '
-         '`searchRecentResults_<id>` s výsledkami iných používateľov. Zapísané ako nález 461 (rozhodnutie majiteľa: variant A, R143); '
-         'OW-07 sa zatvorí po zlúčení K95. OPRAVENÉ vo vetve K95 (22. 12. 2026, nález 461, commity `3ca62255` a `752cc972`): história hľadaní '
-         'sa maže vo všetkých účtoch pri strate prihlásenia; po oprave zopakované v Chromiu (počítač aj mobil): po vypršaní a studenom načítaní '
-         '0 kľúčov, pri prechodnom výpadku API kľúče ostanú. Čaká na zlúčenie; ručný test sa nevyžaduje (R130).', dec=None),
     dict(id='OW-14', bucket=P, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania', what='Otváracie hodiny pri firemnej ponuke vo výsledkoch sú nefunkčné (tlačidlo bez obsluhy).', note='Buď doplniť popover, alebo ovládač nezobraziť.', dec='ROZHODNUTIE R5'),
-    dict(id='OW-17', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Desktop vyhľadávanie: otvorený panel pohltí prvý klik na otočenie karty.', note='Potvrdené na Railway; každý desktopový používateľ s otvoreným panelom to zažije. OPRAVENÉ vo vetve K95 (22. 12. 2026, '
-         'commit `6f3092ba`): panel sa zatvorí až pri `click`, klasifikácia (mimo panela, výnimky) ostáva pri `mousedown`. Čaká na '
-         'zlúčenie a ručný test majiteľa (krok 42 manuálu, počítač).', dec=None),
     dict(id='RET-01', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='iPhone: zapamätaný text nad systémovou lištou pri „Cena od“ (M13).', note='Odložené manuálne overenie.', dec=None),
     dict(id='RET-02', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='To isté pri „Cena do“ (M14).', note='Spolu s RET-01.', dec=None),
     dict(id='RET-03', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='Porovnanie Cena od / do a systémovej lišty v Safari a v nainštalovanej PWA (M33).', note='Spolu s RET-01.', dec=None),
@@ -90,6 +80,12 @@ REG_CLOSED = {
     'APP-05': 'opravené v K4 (PR #231, commit `bda2bc53`, 6. 11. 2026): klik na položku histórie ruší predchádzajúce hľadanie aj klik cez '
               'zdieľaný `searchAbortControllerRef` a zrušený klik už nič nezapíše; nový test `useRecentSearches.race.test.tsx` (10 testov nad '
               'skutočnými hookmi, 7 z nich pred opravou zlyhalo); zvyšky sú nálezy 247 a 248',
+    'OW-07': 'PR #379 (K95, nález 461, commity `3ca62255` a `752cc972`), zlúčené 23. 12. 2026 (`0f22216d`): história hľadaní sa maže vo '
+             'všetkých účtoch pri strate prihlásenia; po oprave overené v Chromiu (počítač aj mobil) – po vypršaní a studenom načítaní '
+             '0 kľúčov. Ručný test sa podľa R130 nevyžadoval.',
+    'OW-17': 'PR #379 (K95, commit `6f3092ba`), zlúčené 23. 12. 2026 (`0f22216d`): panel sa zatvorí až pri `click`, klasifikácia '
+             '(mimo panela, výnimky) ostáva pri `mousedown`. Ručný test majiteľa (krok 42, počítač) PREŠIEL 23. 12. 2026: otočenie '
+             'karty na prvé kliknutie, zatvorenie panela, Escape, označovanie textu aj prepínanie panelov fungujú správne.',
 }
 REG_AWAIT_LIVE = {
     'OW-16': 'PR #178', 'OW-18': 'PR #179 + #183', 'OW-19': 'PR #183', 'OW-20': 'PR #186', 'OW-23': 'PR #185',

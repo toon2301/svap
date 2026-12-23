@@ -1,8 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { api } from '@/lib/api';
+import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import sk from '../../../../../../messages/sk.json';
+import { grantPushDeviceConsent } from '../pushDeviceRegistration';
 import { getPassiveBrowserWarning, usePushMessagesPreference } from '../usePushMessagesPreference';
 
 jest.mock('@/lib/api', () => ({
@@ -122,6 +124,9 @@ describe('usePushMessagesPreference: pasívne varovanie počas vykresľovania (n
 
   beforeEach(() => {
     jest.clearAllMocks();
+    window.localStorage.clear();
+    // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
+    setCurrentAccountId(1);
     jest.mocked(api.patch).mockImplementation(async (_url: string, payload: unknown) => ({
       data: { in_app_notifications: true, push_notifications: (payload as { push_notifications: boolean }).push_notifications },
     }));
@@ -130,6 +135,7 @@ describe('usePushMessagesPreference: pasívne varovanie počas vykresľovania (n
   });
 
   afterEach(() => {
+    setCurrentAccountId(null);
     consoleError.mockRestore();
   });
 
@@ -160,6 +166,8 @@ describe('usePushMessagesPreference: pasívne varovanie počas vykresľovania (n
   });
 
   it('povolené, no tento prehliadač nie je zaregistrovaný: varovanie je vo vykreslení, v ktorom skončí načítavanie', async () => {
+    // Varovanie o registrácii platí len pre zariadenie, ktoré si účet aktivoval (nález 459).
+    grantPushDeviceConsent(1);
     setupBrowser('granted', { subscription: null });
     const preferences = deferPreferences();
     const { seen } = renderPushHook();
@@ -173,6 +181,7 @@ describe('usePushMessagesPreference: pasívne varovanie počas vykresľovania (n
   });
 
   it('chyba po akcii má prednosť pred pasívnym varovaním: zlyhaná automatická registrácia prekryje „nie je zaregistrovaný“', async () => {
+    grantPushDeviceConsent(1);
     setupBrowser('granted', { subscription: null });
     const preferences = deferPreferences();
     const { result } = renderPushHook();
@@ -319,7 +328,16 @@ describe('getPassiveBrowserWarning', () => {
     ],
     ['zablokované povolenie', { pushEnabled: true, supportState: supported, permission: 'denied', subscriptionStatus: 'missing' }, BLOCKED],
     ['povolenie nevyžiadané', { pushEnabled: true, supportState: supported, permission: 'default', subscriptionStatus: 'missing' }, null],
-    ['povolené, odber chýba', { pushEnabled: true, supportState: supported, permission: 'granted', subscriptionStatus: 'missing' }, NOT_REGISTERED],
+    [
+      'povolené, odber chýba',
+      { pushEnabled: true, supportState: supported, permission: 'granted', subscriptionStatus: 'missing', deviceActivated: true },
+      NOT_REGISTERED,
+    ],
+    [
+      'povolené, odber chýba, zariadenie neaktivované (ponúka ho tlačidlo)',
+      { pushEnabled: true, supportState: supported, permission: 'granted', subscriptionStatus: 'missing', deviceActivated: false },
+      null,
+    ],
     ['povolené, odber sa kontroluje', { pushEnabled: true, supportState: supported, permission: 'granted', subscriptionStatus: 'checking' }, null],
     ['povolené, odber existuje', { pushEnabled: true, supportState: supported, permission: 'granted', subscriptionStatus: 'subscribed' }, null],
   ] as const)('%s', (_name, input, expected) => {

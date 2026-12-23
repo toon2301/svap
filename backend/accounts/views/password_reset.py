@@ -7,6 +7,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
+from django.db import transaction
 from django.http import JsonResponse
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
@@ -27,6 +28,10 @@ from swaply.rate_limiting import (
 from ..api_errors import json_error_response
 from ..authentication_helpers import blacklist_user_tokens
 from ..models import User
+from ..services.webpush_subscriptions import (
+    delete_web_push_subscriptions_for_user,
+    lock_user_for_web_push,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +108,37 @@ def password_reset_request_view(request):
     return _password_reset_request_response()
 
 
+def _revoke_sessions_and_push(user_id):
+    """
+    Po obnove hesla zneplatní refresh tokeny účtu a zruší všetky jeho odbery push.
+
+    Oboje beží v jednej transakcii pod zámkom používateľa, takže relácia prihlásená po zneplatnení zaregistruje
+    odber až po zmazaní a nepríde oň (nález 467). Mazanie je posledný krok a chybu neprehĺta: pokazená transakcia
+    sa preto prejaví výnimkou, nie tichým vrátením. Vtedy prebehne oboje samostatne; nič z toho nevyhodí výnimku.
+    Táto záložná vetva zámok nemá, takže zmaže aj odber, ktorý medzitým zaregistrovala nová relácia; radšej zmazať
+    navyše než nechať starý. Zariadenie so súhlasom a povolenými upozorneniami sa pri ďalšom spustení aplikácie
+    po prihlásení zaregistruje znova.
+    """
+    try:
+        with transaction.atomic():
+            lock_user_for_web_push(user_id)
+            blacklist_user_tokens(user_id)
+            delete_web_push_subscriptions_for_user(user_id=user_id)
+    except Exception as exc:
+        logger.warning(
+            "Session cleanup after password reset failed, running separately: %s",
+            type(exc).__name__,
+        )
+        blacklist_user_tokens(user_id)
+        try:
+            delete_web_push_subscriptions_for_user(user_id=user_id)
+        except Exception as retry_exc:
+            logger.warning(
+                "Push subscriptions removal after password reset failed: %s",
+                type(retry_exc).__name__,
+            )
+
+
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
@@ -111,9 +147,10 @@ def password_reset_confirm_view(request, uidb64, token):
     """
     Nastaví nové heslo iba aktívnemu používateľovi s platným tokenom.
 
-    Po zmene hesla zneplatní všetky refresh tokeny účtu (nález 457), takže sa
-    ostatné zariadenia prihlásia novým heslom. Zneplatnenie je best-effort:
-    jeho výpadok obnovu hesla neblokuje (heslo je už zmenené a odkaz spotrebovaný).
+    Po zmene hesla zneplatní všetky refresh tokeny účtu (nález 457) a zruší jeho
+    odbery push (nález 459), takže sa ostatné zariadenia prihlásia novým heslom.
+    Upratovanie je best-effort: jeho výpadok obnovu hesla neblokuje (heslo je už
+    zmenené a odkaz spotrebovaný).
     Prístupový token platí do vypršania, najviac 15 minút; otvorené spojenie
     WebSocket ostáva mimo tejto záruky (nálezy 454 až 456).
     """
@@ -176,9 +213,8 @@ def password_reset_confirm_view(request, uidb64, token):
         logger.info("Password reset successful")
 
     # Mimo `try` vyššie: heslo je už zmenené a odkaz spotrebovaný (hash hesla je v
-    # ňom), takže žiadna chyba pri zneplatnení nesmie vrátiť 500. Pomocník výnimky
-    # sám zachytí a zaloguje (best-effort).
-    blacklist_user_tokens(user.pk)
+    # ňom), takže žiadna chyba pri upratovaní nesmie vrátiť 500.
+    _revoke_sessions_and_push(user.pk)
 
     return JsonResponse(
         {"message": "Heslo bolo úspešne zmenené. Môžete sa prihlásiť s novým heslom."},

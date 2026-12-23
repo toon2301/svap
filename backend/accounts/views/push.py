@@ -1,11 +1,16 @@
 import logging
 
 from django.core.exceptions import ImproperlyConfigured
+from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
 
+from accounts.api_errors import error_response
+from accounts.authentication import SwaplyRefreshToken
 from accounts.push_serializers import (
     PushPreferencesSerializer,
     WebPushSubscriptionCreateSerializer,
@@ -17,7 +22,8 @@ from accounts.services.settings import (
 )
 from accounts.services.webpush_crypto import get_web_push_vapid_public_key
 from accounts.services.webpush_subscriptions import (
-    delete_web_push_subscription,
+    delete_web_push_subscriptions_for_user,
+    lock_user_for_web_push,
     upsert_web_push_subscription,
 )
 from swaply.rate_limiting import api_rate_limit
@@ -45,10 +51,27 @@ def push_vapid_public_key_view(request):
     return Response({"public_key": public_key}, status=status.HTTP_200_OK)
 
 
+def _matches_live_session(request, expected_user_id: int) -> bool:
+    """
+    Platí, len keď požiadavka patrí účtu, pre ktorý frontend registruje, a jeho relácia nie je zrušená.
+
+    `expected_user_id` zabráni, aby stará karta po prepnutí účtu priradila zariadenie inému účtu. Refresh cookie
+    sa overuje preto, že prístupový token po odhlásení alebo obnove hesla ešte chvíľu platí (nález 459).
+    """
+    if expected_user_id != request.user.pk:
+        return False
+    try:
+        token = SwaplyRefreshToken(request.COOKIES.get("refresh_token") or "")
+    except TokenError:
+        return False
+    return str(token.get(jwt_settings.USER_ID_CLAIM)) == str(request.user.pk)
+
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def push_subscriptions_view(request):
+    """Zaregistruje odber push tohto zariadenia pre prihlásený účet."""
     serializer = WebPushSubscriptionCreateSerializer(data=request.data)
     if not serializer.is_valid():
         return Response(
@@ -59,14 +82,25 @@ def push_subscriptions_view(request):
     payload = serializer.validated_data["subscription"]
 
     try:
-        _, created = upsert_web_push_subscription(
-            user=request.user,
-            endpoint=payload["endpoint"],
-            p256dh=payload["keys"]["p256dh"],
-            auth=payload["keys"]["auth"],
-            user_agent=request.META.get("HTTP_USER_AGENT", ""),
-            device_label=serializer.validated_data.get("device_label", ""),
-        )
+        with transaction.atomic():
+            # Zámok drží od kontroly relácie po zápis, aby medzi ne nevošlo odhlásenie ani obnova hesla (459).
+            lock_user_for_web_push(request.user.pk)
+            if not _matches_live_session(
+                request, serializer.validated_data["expected_user_id"]
+            ):
+                return error_response(
+                    "Prihlásenie sa medzitým zmenilo. Skúste to znova.",
+                    "push_session_mismatch",
+                    status.HTTP_403_FORBIDDEN,
+                )
+            _, created = upsert_web_push_subscription(
+                user=request.user,
+                endpoint=payload["endpoint"],
+                p256dh=payload["keys"]["p256dh"],
+                auth=payload["keys"]["auth"],
+                user_agent=request.META.get("HTTP_USER_AGENT", ""),
+                device_label=serializer.validated_data.get("device_label", ""),
+            )
     except ValueError as exc:
         return Response(
             {"error": "Neplatné údaje", "details": str(exc)},
@@ -90,6 +124,7 @@ def push_subscriptions_view(request):
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def push_subscription_current_view(request):
+    """Zmaže odber prihláseného účtu s daným `endpoint` (vypnutie push); cudzí odber nezmaže a opakovanie je neškodné."""
     serializer = WebPushSubscriptionDeleteSerializer(data=request.data)
     if not serializer.is_valid():
         return Response(
@@ -98,8 +133,8 @@ def push_subscription_current_view(request):
         )
 
     try:
-        deleted = delete_web_push_subscription(
-            user=request.user,
+        deleted = delete_web_push_subscriptions_for_user(
+            user_id=request.user.pk,
             endpoint=serializer.validated_data["endpoint"],
         )
     except ValueError:
@@ -112,6 +147,30 @@ def push_subscription_current_view(request):
         {"ok": True, "deleted": bool(deleted)},
         status=status.HTTP_200_OK,
     )
+
+
+def remove_push_subscription_on_logout(request, refresh_token) -> None:
+    """
+    Zruší odber push zariadenia, z ktorého sa používateľ odhlasuje (nález 459).
+
+    Zariadenie pošle v tele svoj `push_endpoint`; zmaže sa len odber účtu z overeného refresh tokenu. Volá sa po
+    zneplatnení tokenu a žiadna chyba odhlásenie nezablokuje.
+    """
+    try:
+        endpoint = request.data.get("push_endpoint")
+        if not endpoint:
+            return
+        serializer = WebPushSubscriptionDeleteSerializer(data={"endpoint": endpoint})
+        if serializer.is_valid():
+            delete_web_push_subscriptions_for_user(
+                user_id=int(refresh_token[jwt_settings.USER_ID_CLAIM]),
+                endpoint=serializer.validated_data["endpoint"],
+            )
+    except Exception as exc:
+        # Stačí typ chyby: endpoint je tajná adresa zariadenia a do logu nepatrí.
+        logger.warning(
+            "Push subscription removal on logout failed: %s", type(exc).__name__
+        )
 
 
 @api_view(["GET", "PATCH"])

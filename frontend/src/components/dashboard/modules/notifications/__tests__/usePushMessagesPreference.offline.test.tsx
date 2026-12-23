@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { api } from '@/lib/api';
+import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import { usePushMessagesPreference } from '../usePushMessagesPreference';
 
@@ -76,11 +77,14 @@ describe('usePushMessagesPreference pri vypnutom internete (nález 319)', () => 
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
+    setCurrentAccountId(1);
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     onLine = jest.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true);
   });
 
   afterEach(() => {
+    setCurrentAccountId(null);
     jest.restoreAllMocks();
   });
 
@@ -119,6 +123,25 @@ describe('usePushMessagesPreference pri vypnutom internete (nález 319)', () => 
     expect(api.delete).not.toHaveBeenCalled();
     expect(subscription.unsubscribe).not.toHaveBeenCalled();
     expect(result.current.value).toBe(true);
+    expect(result.current.error).toBe(OFFLINE_TEXT);
+    expect(result.current.disabled).toBe(false);
+  });
+
+  it('vypnutie v karte s „Vypnuté“: neohlási úspech, odber nezruší a chyba je preložená (nález 472)', async () => {
+    const subscription = makeSubscription();
+    setupBrowser('granted', subscription);
+    // Karta voľbu načítala vypnutú; na serveri ju medzitým mohla zapnúť iná karta, čo bez internetu nevie overiť.
+    loadPreferences(false);
+    const { result } = await renderLoaded();
+    onLine.mockReturnValue(false);
+
+    await act(async () => {
+      result.current.onChange(false);
+    });
+
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
     expect(result.current.error).toBe(OFFLINE_TEXT);
     expect(result.current.disabled).toBe(false);
   });

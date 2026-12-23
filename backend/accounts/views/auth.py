@@ -33,6 +33,7 @@ from ..serializers import (
     UserLoginSerializer,
     UserProfileSerializer,
 )
+from .push import remove_push_subscription_on_logout
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -194,21 +195,33 @@ def login_view(request):
 
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def logout_view(request):
-    """Odhlásenie používateľa"""
+    """
+    Odhlásenie používateľa.
+
+    Nevyžaduje prístupový token (nález 464): po jeho vypršaní by server odhlásenie odmietol a relácia by
+    ostala platná. Totožnosť sa berie len z refresh cookie, ktorá sa zneplatní; proti odhláseniu z cudzej
+    stránky chráni CSRF (`EnforceCSRFMiddleware`). Bez cookie vráti 200 a cookies aj tak zmaže. Počet
+    požiadaviek sa zámerne neobmedzuje: odmietnuté odhlásenie by nechalo cookies v prehliadači.
+    Voliteľné `push_endpoint` v tele zruší odber push tohto zariadenia (nález 459).
+    """
     try:
         refresh_token = request.COOKIES.get("refresh_token")
         if refresh_token:
             # Použi custom RefreshToken s Redis fallback
             from ..authentication import SwaplyRefreshToken
 
+            token = None
             try:
                 token = SwaplyRefreshToken(refresh_token)
                 token.blacklist()
             except Exception as blacklist_error:
                 logger.warning(f"Token blacklisting failed: {blacklist_error}")
                 # Pokračuj aj ak blacklisting zlyhá
+            if token is not None:
+                remove_push_subscription_on_logout(request, token)
 
         resp = Response(
             {"message": "Odhlásenie bolo úspešné"}, status=status.HTTP_200_OK

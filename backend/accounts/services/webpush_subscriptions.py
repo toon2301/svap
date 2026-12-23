@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -76,12 +77,37 @@ def upsert_web_push_subscription(
         return subscription, False
 
 
-def delete_web_push_subscription(*, user, endpoint: str) -> int:
-    endpoint_hash = hash_web_push_endpoint(endpoint)
-    deleted, _ = WebPushSubscription.objects.filter(
-        user=user,
-        endpoint_hash=endpoint_hash,
-    ).delete()
+def lock_user_for_web_push(user_id: int) -> None:
+    """
+    Zamkne riadok používateľa, aby registrácia a mazanie odberov toho istého účtu nebežali naraz (nález 459).
+
+    Musí bežať v transakcii. `FOR NO KEY UPDATE` nebráni zápisom, ktoré na používateľa iba odkazujú.
+    """
+    list(
+        get_user_model()
+        .objects.select_for_update(no_key=True)
+        .filter(pk=user_id)
+        .values_list("pk", flat=True)
+    )
+
+
+def delete_web_push_subscriptions_for_user(
+    *, user_id: int, endpoint: str | None = None
+) -> int:
+    """
+    Zmaže odbery účtu (všetky, alebo len odber zariadenia s daným `endpoint`) a vráti ich počet.
+
+    Volá sa po odhlásení a obnove hesla, až po zneplatnení tokenov: pod zámkom používateľa sa registrácia, ktorá
+    reláciu skontrolovala skôr, dokončí pred týmto zmazaním, a neskoršia už kontrolou neprejde (nález 459).
+    """
+    with transaction.atomic():
+        lock_user_for_web_push(user_id)
+        queryset = WebPushSubscription.objects.filter(user_id=user_id)
+        if endpoint is not None:
+            queryset = queryset.filter(
+                endpoint_hash=hash_web_push_endpoint(endpoint)
+            )
+        deleted, _ = queryset.delete()
     return deleted
 
 
@@ -90,6 +116,12 @@ def get_active_web_push_subscriptions_for_users(
     user_ids,
     subscription_ids=None,
 ):
+    """
+    Vráti aktívne odbery, na ktoré sa smie doručiť push.
+
+    Deaktivovaný účet push nedostane (nález 465): deaktivácia cez admin alebo `update()` odbery nemaže, takže
+    po opätovnej aktivácii sa doručovanie obnoví.
+    """
     normalized_user_ids = _normalize_positive_ids(user_ids)
     if not normalized_user_ids:
         return WebPushSubscription.objects.none()
@@ -97,6 +129,7 @@ def get_active_web_push_subscriptions_for_users(
     queryset = WebPushSubscription.objects.filter(
         user_id__in=normalized_user_ids,
         is_active=True,
+        user__is_active=True,
         user__profile__push_notifications=True,
     ).only(
         "id",
@@ -119,17 +152,27 @@ def get_active_web_push_subscriptions_for_users(
     return queryset.order_by("id")
 
 
+def _save_delivery_state(subscription: WebPushSubscription, **fields) -> None:
+    """
+    Zapíše výsledok doručenia do odberu.
+
+    Odber mohlo počas odosielania zmazať odhlásenie alebo zmazanie účtu. `save(update_fields=...)` by vtedy
+    vyhodil `DatabaseError` a ďalšie zariadenia by push nedostali, `update()` chýbajúci riadok preskočí.
+    """
+    for field, value in fields.items():
+        setattr(subscription, field, value)
+    WebPushSubscription.objects.filter(pk=subscription.pk).update(
+        **fields, updated_at=timezone.now()
+    )
+
+
 def mark_web_push_delivery_success(*, subscription: WebPushSubscription) -> None:
-    subscription.last_success_at = timezone.now()
-    subscription.last_failure_at = None
-    subscription.failure_count = 0
-    subscription.save(
-        update_fields=[
-            "last_success_at",
-            "last_failure_at",
-            "failure_count",
-            "updated_at",
-        ]
+    """Zaznamená úspešné doručenie a vynuluje počítadlo zlyhaní."""
+    _save_delivery_state(
+        subscription,
+        last_success_at=timezone.now(),
+        last_failure_at=None,
+        failure_count=0,
     )
 
 
@@ -138,12 +181,11 @@ def mark_web_push_delivery_failure(
     subscription: WebPushSubscription,
     deactivate: bool = False,
 ) -> None:
-    subscription.last_failure_at = timezone.now()
-    subscription.failure_count = int(subscription.failure_count or 0) + 1
-
-    update_fields = ["last_failure_at", "failure_count", "updated_at"]
+    """Zaznamená zlyhanie doručenia; pri zrušenom odbere (`deactivate`) ho vypne."""
+    fields = {
+        "last_failure_at": timezone.now(),
+        "failure_count": int(subscription.failure_count or 0) + 1,
+    }
     if deactivate and subscription.is_active:
-        subscription.is_active = False
-        update_fields.append("is_active")
-
-    subscription.save(update_fields=update_fields)
+        fields["is_active"] = False
+    _save_delivery_state(subscription, **fields)

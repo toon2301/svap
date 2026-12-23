@@ -128,8 +128,13 @@ export async function ensureBrowserPushSubscription(): Promise<PushSubscription>
   });
 }
 
+/**
+ * Zaregistruje odber na serveri pre účet `userId`. Server ho odmietne (403 `push_session_mismatch`), ak relácia v
+ * cookies patrí inému účtu alebo už neplatí (nález 459).
+ */
 export async function registerBrowserPushSubscription(
   subscription: PushSubscription,
+  userId: number,
 ): Promise<void> {
   const payload = toPushSubscriptionPayload(subscription);
 
@@ -141,6 +146,7 @@ export async function registerBrowserPushSubscription(
         auth: payload.keys?.auth,
       },
     },
+    expected_user_id: userId,
   });
 }
 

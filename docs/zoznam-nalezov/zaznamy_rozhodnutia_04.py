@@ -181,4 +181,94 @@ DECISIONS_ZAZNAMY = [
                 'plánovaní K96 spolu s tromi miestami možného falošného odhlásenia ako jedna medzikartová synchronizácia a nález '
                 'dostane číslo až vtedy (K95 už využila päť nových čísel, 458 až 462).',
          datum='22. 12. 2026'),
+    dict(id='R146', tema='Nález 463 – medzikartová synchronizácia straty prihlásenia: opraviť v K96, alebo odložiť?',
+         otazka='Nález 463 (tri miesta hrubého triedenia straty prihlásenia + okno R145 pri zápise nového hľadania) je zložitosti L a '
+                'dotýka sa základného toku prihlásenia cez `api.ts` (912 riadkov, existujúca výnimka), `AuthContext.tsx` a '
+                '`useSearchApi.tsx`. Možnosti: (A) zaradiť do K96, navrhnúť opravu (jeden zdieľaný signál namiesto 3 nezávislých miest) '
+                'a pred implementáciou urobiť nezávislú kontrolu R136; (B) odložiť na samostatné neskoršie kolo ako zdokumentovanú '
+                'hranicu, podobne ako 454 až 456 pri K94; (C) ponechať natrvalo a len zdokumentovať.',
+         odporucanie='Agent odporúča medzi A a B podľa toho, koľko ďalších PRED NASADENÍM opráv má K96 (najmä 458) – ide o najzložitejší a '
+                    'najrizikovejší kandidát tohto kola, preto rozhodnutie necháva na majiteľa.',
+         kedy='Od implementácie nálezu 463 (kým neodpovieš, kód sa nemení).'),
+    dict(id='R147', tema='Nález 459: smer riešenia po kontrole R136, odklad pri vypršaní relácie',
+         otazka='Schváliť smer riešenia 459 (zrušenie odberu pri odhlásení a obnove hesla, obnova po prihlásení) a čo s odberom, keď '
+                'relácia iba vyprší?',
+         odporucanie='Prehliadač zruší odber pri odhlásení, server zmaže odbery pri odhlásení a obnove hesla a po prihlásení sa odber '
+                    'obnoví; vypršanie relácie riešiť v rámci nálezu 463.',
+         kedy='Pred implementáciou K96.',
+         odpoved='Majiteľ 23. 12. 2026: smer riešenia 459 po kontrole R136 schvaľuje; automatické zrušenie odberu pri vypršaní relácie '
+                'odkladá do riešenia 463. Pred implementáciou chce zmapovať odhlásenie s vypršaným tokenom (PRED NASADENÍM) a odbery po '
+                'zmazaní účtu, navrhnúť ochranu zdieľaného zariadenia a overiť súbeh registrácie s odhlásením. Implementáciu zatiaľ '
+                'neschválil.',
+         datum='23. 12. 2026'),
+    dict(id='R148', tema='K96 – implementácia nálezov 459, 464 a 465: existujúce odbery, zdieľané zariadenie, anonymné odhlásenie a zaradenie '
+              'nálezu 466',
+         otazka='1. Odbery push zapnuté pred zmenou nemajú v zariadení súhlas účtu: prijať jednorazové opätovné zapnutie, alebo súhlas '
+                'doplniť migráciou? 2. Ako aktivovať push na účte bez súhlasu (napríklad druhý účet na zdieľanom zariadení): (a) bez '
+                'zmeny vzhľadu, alebo (b) viditeľným tlačidlom (R49, šesť jazykov)? 3. Môže anonymné odhlásenie vracať 200?',
+         odporucanie='1. Prijať jednorazové opätovné zapnutie. 2. (a) bez zmeny vzhľadu. 3. Áno, 200 pri zachovanej ochrane CSRF.',
+         kedy='Pred implementáciou K96.',
+         odpoved='Majiteľ 23. 12. 2026: predbežný test na skutočnom iPhone prešiel (push vypnutý na iPhone, zapnutý na PC; po opätovnom '
+                'otvorení appky a Nastavení na iPhone sa ukázal ako zapnutý bez chyby a správa prišla na zamknutý telefón bez ďalšieho '
+                'kliknutia). Implementáciu 459, 464 a 465 schvaľuje: 1. jednorazové opätovné zapnutie bez migrácie súhlasu; 2. variant '
+                'B – viditeľné tlačidlo „Aktivovať na tomto zariadení“ v existujúcom dizajne (R49), vo všetkých šiestich jazykoch; 3. '
+                'anonymné odhlásenie HTTP 200 pri zachovanej ochrane CSRF. Otestovať aj oneskorenú neplatnú registráciu, ktorej mazanie '
+                'by mohlo odstrániť novšiu platnú. Nález 466 presunúť medzi PRED NASADENÍM a riešiť v ďalšom kole; 458, 460, 462 a 463 '
+                'ostávajú mimo K96.',
+         datum='23. 12. 2026'),
+    dict(id='R149', tema='K96 – text karty aktivácie push na zariadení (nález 459)',
+         otazka='Kartu vidia aj tí, komu push na zariadení práve chodí, a jej text im hovoril, že upozornenia tam ešte nie sú '
+                'aktivované. Upraviť text karty vo všetkých šiestich jazykoch?',
+         odporucanie='Áno, zmeniť ho na výzvu potvrdiť upozornenia na tomto zariadení, aby bol pravdivý pre nových aj existujúcich '
+                    'používateľov.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: áno. Nadpis „Upozornenia na tomto zariadení“, text „Potvrď, že chceš na tomto zariadení dostávať '
+                'upozornenia na nové správy.“, tlačidlo „Potvrdiť upozornenia“; vzhľad a logika ostávajú. Nahrádza názov tlačidla z '
+                'R148.',
+         datum='23. 12. 2026'),
+    dict(id='R150', tema='K96 – pripomienka z recenzie PR #380 k mazaniu push odberov pri obnove hesla',
+         otazka='CodeRabbit upozornil, že obnova hesla môže zmazať aj odber, ktorý medzitým zaregistrovala nová relácia. Opraviť v K96, '
+                'alebo ponechať?',
+         odporucanie='Neopravovať v K96: okno trvá jednu požiadavku a zariadenie sa zaregistruje znova. Agent vtedy uviedol, že oprava '
+                    'potrebuje nový stĺpec a migráciu; pri zápise nálezu 467 sa ukázalo, že migrácia potrebná nie je.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: súhlasí s ponechaním pripomienky bez opravy v K96; chce ju zapísať ako samostatný nález PO '
+                'NASADENÍ s príčinou, dôsledkami a možným riešením.',
+         datum='23. 12. 2026'),
+    dict(id='R151', tema='K96 – nález 467 opraviť ešte v K96 (prehodnotenie R150)',
+         otazka='Nález 467 sa dá opraviť bez migrácie a nového stĺpca. Opraviť ho ešte v K96?',
+         odporucanie='Opraviť po overení návrhu (tokeny, cache, čiastočné zlyhanie, súbeh na PostgreSQL) a kontrole podľa R136; pri väčšom '
+                    'riziku zastaviť a informovať.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: prehodnocuje R150 a chce nález 467 vyriešiť ešte v K96; ak sa potvrdí malý a bezpečný rozsah bez '
+                'neželaných zmien správania, schvaľuje implementáciu v samostatnom commite s regresnými testami a dokumentáciou; pri '
+                'väčšom riziku chce byť informovaný.',
+         datum='23. 12. 2026'),
+    dict(id='R152', tema='K96 – závažnosť a termín opravy nálezu 471',
+         otazka='Nález 471 (odhlásenie v jednej karte a prihlásenie iného účtu v druhej): overenie ukázalo, že relácia pôvodného účtu '
+                'ostane na serveri platná a pri zlyhanom zrušení odberu môžu na zariadenie chodiť jeho upozornenia. Ostáva PO NASADENÍ?',
+         odporucanie='Ponechať PO NASADENÍ: treba dve karty a prihlásenie iného účtu do 2,5 s po kliknutí na odhlásenie.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: presunúť medzi PRED NASADENÍM vzhľadom na potvrdené pretrvávanie relácie a možné doručovanie '
+                'upozornení pôvodného účtu; oprava ostáva na K97.',
+         datum='23. 12. 2026'),
+    dict(id='R153', tema='K96 – zaradenie nálezov 473 a 474 a uzavretie rozsahu',
+         otazka='Pri overovaní nálezu 472 pribudli nálezy 473 (oneskorená odpoveď na vypnutie zruší neskoršie zapnutie z inej karty) a '
+                '474 (klik na už vybranú kategóriu v staršej karte nič nezapíše). Ostávajú PO NASADENÍ?',
+         odporucanie='Áno, PO NASADENÍ: treba dve karty a presné načasovanie, resp. klik na už vybranú voľbu.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: súhlasí s ponechaním nálezov 473 a 474 medzi PO NASADENÍM; K96 sa už rozsahovo uzatvára a ďalšie '
+                'opravy sa zatiaľ nerobia, počká sa na poslednú nezávislú kontrolu.',
+         datum='23. 12. 2026'),
+    dict(id='R154', tema='K96 – pripomienky z poslednej kontroly PR #380: čo pred zlúčením a čo v K97',
+         otazka='Codex a CodeRabbit našli na `328e1649` súbehy push medzi kartami (podľa Codexu môže zariadenie ďalej dostávať '
+                'upozornenia odhláseného účtu) a chybu v manuáli. Možnosti: (1) opraviť len dokumentáciu, zapísať nové nálezy a zlúčiť; '
+                '(2) pred zlúčením pridať zapamätanú adresu odberu (návrh A); (3) pred zlúčením A aj jeden zámok pre prehliadač (návrh '
+                'B).',
+         odporucanie='Možnosť 1: K96 je pre súkromie lepšia než `main`; A aj B urobiť v K97 spolu s nálezom 471.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: schvaľuje možnosť 1 – opraviť dokumentáciu (krok 43, veta o OW-17), zapísať potvrdené nové '
+                'nálezy podľa navrhovaného zaradenia, do karty K96 zapísať spoločnú príčinu, reprodukcie a návrhy A a B pre ďalšieho '
+                'riešiteľa a aplikačný kód nemeniť; K97 bude riešiť kolega.',
+         datum='23. 12. 2026'),
 ]

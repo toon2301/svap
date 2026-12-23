@@ -3,9 +3,11 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import { api } from '@/lib/api';
+import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import sk from '../../../../../messages/sk.json';
 import NotificationSettingsModule from '../NotificationSettingsModule';
+import { grantPushDeviceConsent, hasPushDeviceConsent } from '../notifications/pushDeviceRegistration';
 import { PUSH_PROMPT_DISMISSED_KEY } from '../notifications/usePushPermissionPrompt';
 
 jest.mock('@/lib/api', () => ({
@@ -154,9 +156,14 @@ beforeEach(() => {
   jest.clearAllMocks();
   window.localStorage.clear();
   jest.mocked(api.post).mockResolvedValue({ data: {} });
+  // Server zápis voľby potvrdí tak, že vráti uložené hodnoty.
+  jest.mocked(api.patch).mockImplementation((async (_url: string, body: unknown) => ({ data: body })) as never);
+  // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
+  setCurrentAccountId(1);
 });
 
 afterEach(() => {
+  setCurrentAccountId(null);
   resetBrowser();
 });
 
@@ -212,9 +219,13 @@ describe('NotificationSettingsModule: výzva na povolenie push, kedy sa ukáže'
 
   it.each([
     ['voľba Správ je vypnutá', { permission: 'default' as const, push: false }],
-    ['povolenie je už udelené', { permission: 'granted' as const, push: true, subscription: SUBSCRIPTION }],
+    [
+      'povolenie je udelené a zariadenie aktivované',
+      { permission: 'granted' as const, push: true, subscription: SUBSCRIPTION, activated: true },
+    ],
     ['povolenie je zablokované', { permission: 'denied' as const, push: true }],
-  ])('%s: výzva nie je v žiadnom rozložení', async (_label, { permission, push, subscription }) => {
+  ])('%s: výzva nie je v žiadnom rozložení', async (_label, { permission, push, subscription, activated }) => {
+    if (activated) grantPushDeviceConsent(1);
     setupBrowser({ permission, subscription });
     const preferences = deferPreferences();
     render(<NotificationSettingsModule />);
@@ -277,7 +288,9 @@ describe('NotificationSettingsModule: výzva na povolenie push, tlačidlo „Zap
     expect(registration.pushManager.subscribe).toHaveBeenCalledTimes(1);
     expect(api.post).toHaveBeenCalledWith('/auth/push/subscriptions/', {
       subscription: { endpoint: SUBSCRIPTION.endpoint, keys: { p256dh: 'p', auth: 'a' } },
+      expected_user_id: 1,
     });
+    expect(api.patch).toHaveBeenCalledWith('/auth/push/preferences/', { push_notifications: true });
     expect(anyPrompt()).toBe(false);
   });
 
@@ -294,6 +307,37 @@ describe('NotificationSettingsModule: výzva na povolenie push, tlačidlo „Zap
     expect(anyPrompt()).toBe(false);
     expect(within(desktopBox()).getByRole('alert')).toHaveTextContent(BLOCKED);
     expect(window.localStorage.getItem(PUSH_PROMPT_DISMISSED_KEY)).toBeNull();
+  });
+});
+
+describe('NotificationSettingsModule: tlačidlo „Potvrdiť upozornenia“ (nález 459)', () => {
+  it('povolené, ale neaktivované zariadenie: ponúkne aktiváciu bez „Nie teraz“, po kliknutí zaregistruje a zapamätá', async () => {
+    const { notification } = setupBrowser({ permission: 'granted', subscription: SUBSCRIPTION });
+    const preferences = deferPreferences();
+    render(<NotificationSettingsModule />);
+    await preferences.respond(true);
+
+    for (const layout of ['desktop', 'mobile'] as const) {
+      const prompt = promptIn(layout) as HTMLElement;
+      expect(prompt).toHaveTextContent(sk.notifications.pushActivateTitle);
+      expect(prompt).toHaveTextContent(sk.notifications.pushActivateBody);
+      expect(within(prompt).queryByRole('button', { name: DISMISS })).not.toBeInTheDocument();
+    }
+    // Bez aktivácie sa nič neregistruje.
+    expect(api.post).not.toHaveBeenCalled();
+
+    fireEvent.click(within(mobileBox()).getByRole('button', { name: sk.notifications.pushActivate }));
+    await flush();
+
+    expect(notification.requestPermission).not.toHaveBeenCalled();
+    expect(api.post).toHaveBeenCalledWith('/auth/push/subscriptions/', {
+      subscription: { endpoint: SUBSCRIPTION.endpoint, keys: { p256dh: 'p', auth: 'a' } },
+      expected_user_id: 1,
+    });
+    // Aj pri voľbe, ktorú karta už ukazuje ako zapnutú, sa zapíše na server (nález 470).
+    expect(api.patch).toHaveBeenCalledWith('/auth/push/preferences/', { push_notifications: true });
+    expect(hasPushDeviceConsent(1)).toBe(true);
+    expect(anyPrompt()).toBe(false);
   });
 });
 

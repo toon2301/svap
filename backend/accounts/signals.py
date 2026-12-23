@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.db import DatabaseError, transaction
@@ -20,6 +22,7 @@ from .search_projection import (
 )
 
 User = get_user_model()
+logger = logging.getLogger("swaply")
 
 # Polia User, ktoré sú denormalizované do DashboardSkillSearchProjection. Len ich
 # zmena vyžaduje re-sync projekcie pre všetky skills používateľa. Pri save s
@@ -49,22 +52,36 @@ def _user_save_touches_projection(update_fields) -> bool:
     return bool(_PROJECTION_RELEVANT_USER_FIELDS.intersection(update_fields))
 
 
+def _run_projection_sync_safely(sync, **kwargs):
+    """
+    Spustí synchronizáciu projekcie Nástenky tak, aby chyba databázy nezrušila uloženie ani mazanie (nález 468).
+
+    Signál beží vnútri transakcie zápisu. Bez vlastného savepointu by ju PostgreSQL po chybe SQL označil ako pokazenú
+    a COMMIT by účet či kartu potichu zahodil. Keď sa nedá vrátiť ani savepoint, chyba ide ďalej: Django by inak
+    celú transakciu vrátil bez výnimky.
+    """
+    try:
+        with transaction.atomic():
+            sync(**kwargs)
+    except DatabaseError as exc:
+        connection = transaction.get_connection()
+        if connection.in_atomic_block and connection.needs_rollback:
+            raise
+        logger.warning("Dashboard search projection sync failed: %s", type(exc).__name__)
+
+
 def _sync_dashboard_search_projection_for_user_safely(user_id):
+    """Obnoví projekciu všetkých kariet používateľa; zlyhanie nezablokuje uloženie účtu."""
     if not user_id:
         return
-    try:
-        sync_dashboard_skill_search_projections_for_user(user_id=user_id)
-    except DatabaseError:
-        pass
+    _run_projection_sync_safely(sync_dashboard_skill_search_projections_for_user, user_id=user_id)
 
 
 def _sync_dashboard_search_projection_for_skill_safely(skill_id):
+    """Obnoví projekciu jednej karty; zlyhanie nezablokuje jej uloženie ani mazanie."""
     if not skill_id:
         return
-    try:
-        sync_dashboard_skill_search_projection(skill_id=skill_id)
-    except DatabaseError:
-        pass
+    _run_projection_sync_safely(sync_dashboard_skill_search_projection, skill_id=skill_id)
 
 
 @receiver(post_save, sender=User)

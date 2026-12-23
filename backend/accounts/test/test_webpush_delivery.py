@@ -7,6 +7,7 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from unittest.mock import patch
 
+from accounts.models import WebPushSubscription
 from accounts.services.webpush_delivery import (
     MESSAGE_PUSH_BODY,
     MESSAGE_PUSH_TITLE,
@@ -39,6 +40,8 @@ User = get_user_model()
     WEB_PUSH_VAPID_SUBJECT="mailto:info@svaply.com",
 )
 class WebPushDeliveryTests(TestCase):
+    """Doručovanie push: komu sa pošle, čo obsahuje a čo sa stane so zlyhaním služby alebo vypnutou voľbou."""
+
     def setUp(self):
         cache.clear()
         self.sender = User.objects.create_user(
@@ -164,6 +167,32 @@ class WebPushDeliveryTests(TestCase):
         self.assertEqual(result.delivered_count, 0)
         self.assertEqual(result.retry_subscription_ids, ())
         send_web_push_request_mock.assert_not_called()
+
+    def test_odber_zmazany_pocas_odosielania_nezastavi_dalsie_zariadenia(self):
+        """Odhlásenie môže odber zmazať, kým sa naň odosiela; ostatné zariadenia push dostanú (459)."""
+        upsert_web_push_subscription(
+            user=self.recipient,
+            endpoint="https://push.example.test/subscriptions/device-2",
+            p256dh="p256dh-test-key",
+            auth="auth-test-key",
+        )
+
+        def send_and_delete_first(**kwargs):
+            """Počas odosielania na prvé zariadenie jeho odber zmizne (ako pri odhlásení)."""
+            WebPushSubscription.objects.filter(pk=self.subscription.pk).delete()
+            return object()
+
+        with patch(
+            "accounts.services.webpush_delivery.send_web_push_request",
+            side_effect=send_and_delete_first,
+        ) as send_web_push_request_mock:
+            result = deliver_message_push(
+                message_id=self.message.id,
+                recipient_user_ids=[self.recipient.id],
+            )
+
+        self.assertEqual(send_web_push_request_mock.call_count, 2)
+        self.assertEqual(result.delivered_count, 2)
 
     @override_settings(WEB_PUSH_MESSAGES_ENABLED=False)
     def test_deliver_message_push_skips_delivery_when_feature_flag_is_disabled(self):

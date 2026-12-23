@@ -264,6 +264,38 @@ describe('useNotificationPreferences: zápisy tej istej voľby sa serializujú',
     await expect(duplicate).resolves.toBe(true);
   });
 
+  it('zápis s `force` ide na server, aj keď karta hodnotu už má (nález 470)', async () => {
+    const calls = mockManualPatch();
+    const view = await renderLoaded();
+
+    const forced = change(view, 'pushNotifications', true, { force: true });
+
+    expect(calls.map((call) => call.body)).toEqual([{ push_notifications: true }]);
+    await act(async () => {
+      calls[0].respond();
+    });
+    await expect(forced).resolves.toBe(true);
+  });
+
+  it('zápis s `force` čakajúci za zlyhaným zápisom sa aj tak odošle (nález 470)', async () => {
+    const calls = mockManualPatch();
+    const view = await renderLoaded();
+
+    void change(view, 'pushNotifications', false, { onError: jest.fn() });
+    const forced = change(view, 'pushNotifications', true, { force: true });
+    await act(async () => {
+      calls[0].fail();
+    });
+
+    // Potvrdená hodnota je stále `true`, no karta si ňou pri `force` nie je istá.
+    expect(calls).toHaveLength(2);
+    expect(calls[1].body).toEqual({ push_notifications: true });
+    await act(async () => {
+      calls[1].respond();
+    });
+    await expect(forced).resolves.toBe(true);
+  });
+
   it('zmeny rôznych volieb sa nezdržiavajú: každá ide hneď vlastným PATCH', async () => {
     const calls = mockManualPatch();
     const view = await renderLoaded();

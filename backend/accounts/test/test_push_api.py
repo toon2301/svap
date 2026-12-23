@@ -5,6 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
+from accounts.authentication import SwaplyRefreshToken
 from accounts.models import WebPushSubscription
 
 User = get_user_model()
@@ -18,7 +19,10 @@ TEST_PUSH_SETTINGS = {
 
 @override_settings(**TEST_PUSH_SETTINGS)
 class WebPushApiTests(APITestCase):
+    """API odberov push: verejný kľúč, registrácia so šifrovanými údajmi, preradenie zariadenia a mazanie."""
+
     def setUp(self):
+        """Dva účty, prihlásený klient prvého z nich a ukážkový odber zariadenia."""
         self.user = User.objects.create_user(
             username="push-user",
             email="push@example.com",
@@ -29,7 +33,7 @@ class WebPushApiTests(APITestCase):
             email="other-push@example.com",
             password="testpass123",
         )
-        self.client.force_authenticate(user=self.user)
+        self._authenticate(self.client, self.user)
         self.subscribe_url = reverse("accounts:push_subscriptions")
         self.unsubscribe_url = reverse("accounts:push_subscription_current")
         self.public_key_url = reverse("accounts:push_vapid_public_key")
@@ -40,6 +44,11 @@ class WebPushApiTests(APITestCase):
                 "auth": "auth-test-key",
             },
         }
+
+    def _authenticate(self, client, user):
+        """Prihlásený klient s platnou refresh cookie, akú registrácia odberu overuje (nález 459)."""
+        client.force_authenticate(user=user)
+        client.cookies["refresh_token"] = str(SwaplyRefreshToken.for_user(user))
 
     def test_vapid_public_key_returns_configured_value(self):
         response = self.client.get(self.public_key_url)
@@ -58,10 +67,12 @@ class WebPushApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_subscribe_creates_encrypted_subscription(self):
+        """Registrácia uloží odber prihlásenému účtu a endpoint je v databáze šifrovaný."""
         response = self.client.post(
             self.subscribe_url,
             {
                 "subscription": self.subscription,
+                "expected_user_id": self.user.id,
                 "device_label": "Chrome desktop",
             },
             format="json",
@@ -85,14 +96,15 @@ class WebPushApiTests(APITestCase):
         self.assertEqual(subscription.auth, self.subscription["keys"]["auth"])
 
     def test_subscribe_rebinds_existing_endpoint_to_latest_user(self):
+        """Endpoint registrovaný iným účtom prejde na neho; druhý riadok nevznikne."""
         self.client.post(
             self.subscribe_url,
-            {"subscription": self.subscription},
+            {"subscription": self.subscription, "expected_user_id": self.user.id},
             format="json",
         )
 
         other_client = APIClient()
-        other_client.force_authenticate(user=self.other_user)
+        self._authenticate(other_client, self.other_user)
         response = other_client.post(
             self.subscribe_url,
             {
@@ -102,7 +114,8 @@ class WebPushApiTests(APITestCase):
                         "p256dh": "new-p256dh",
                         "auth": "new-auth",
                     },
-                }
+                },
+                "expected_user_id": self.other_user.id,
             },
             format="json",
         )
@@ -117,9 +130,10 @@ class WebPushApiTests(APITestCase):
         self.assertEqual(subscription.auth, "new-auth")
 
     def test_delete_current_removes_only_matching_subscription(self):
+        """Vypnutie zmaže len odber s daným endpointom; odber iného účtu ostane."""
         self.client.post(
             self.subscribe_url,
-            {"subscription": self.subscription},
+            {"subscription": self.subscription, "expected_user_id": self.user.id},
             format="json",
         )
 
@@ -131,10 +145,13 @@ class WebPushApiTests(APITestCase):
             },
         }
         other_client = APIClient()
-        other_client.force_authenticate(user=self.other_user)
+        self._authenticate(other_client, self.other_user)
         other_client.post(
             self.subscribe_url,
-            {"subscription": second_subscription},
+            {
+                "subscription": second_subscription,
+                "expected_user_id": self.other_user.id,
+            },
             format="json",
         )
 
@@ -164,9 +181,10 @@ class WebPushApiTests(APITestCase):
         WEB_PUSH_SUBSCRIPTION_ENCRYPTION_KEY="",
     )
     def test_subscribe_returns_503_when_encryption_key_is_missing(self):
+        """Bez šifrovacieho kľúča server odber neuloží a vráti 503."""
         response = self.client.post(
             self.subscribe_url,
-            {"subscription": self.subscription},
+            {"subscription": self.subscription, "expected_user_id": self.user.id},
             format="json",
         )
 

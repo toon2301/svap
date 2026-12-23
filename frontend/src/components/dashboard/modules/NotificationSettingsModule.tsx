@@ -69,6 +69,12 @@ export default function NotificationSettingsModule({ onBack }: NotificationSetti
       'notifications.pushPromptIosGuide',
       'Na iPhone a iPade fungujú upozornenia len v aplikácii pridanej na plochu. V Safari ťuknite na Zdieľať, vyberte Pridať na plochu a Svaply potom otvorte z ikony na ploche.',
     ),
+    activateTitle: t('notifications.pushActivateTitle', 'Upozornenia na tomto zariadení'),
+    activateBody: t(
+      'notifications.pushActivateBody',
+      'Potvrď, že chceš na tomto zariadení dostávať upozornenia na nové správy.',
+    ),
+    activate: t('notifications.pushActivate', 'Potvrdiť upozornenia'),
   };
 
   return (
