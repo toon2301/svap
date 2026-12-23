@@ -252,6 +252,7 @@ na PC; po otvorení appky a Nastavení sa na iPhone ukázal ako zapnutý a sprá
 | `be847f7d` | 459 | recenzia PR #380: automatická registrácia sa po zrušení súhlasu zastaví |
 | `bb38d76c` | 459, 465 | recenzia PR #380: docstringy |
 | `e149e4b0` | – | recenzia PR #380: krok 43 kontroluje kartu pred prvým potvrdením |
+| `e85a1561` | 467 | obnova hesla zneplatní tokeny a zmaže odbery v jednej transakcii pod zámkom (R151, časť 9.7) |
 
 Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_user_id`; nový kód 403 `push_session_mismatch`;
 `POST /api/auth/logout/` prijíma voliteľné `push_endpoint`, nevyžaduje prístupový token a bez cookie vracia 200.
@@ -322,6 +323,8 @@ Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_us
   Nastavení); ukáže sa tlačidlo.
 - Karta aktivácie nemá „Nie teraz“, inak by sa na spoločnom zariadení push nedal zapnúť.
 - Vypršanie relácie bez odhlásenia odber neruší (nález 463, odložené).
+- Obnova hesla (467): pád alebo reštart procesu medzi zneplatnením tokenov a potvrdením transakcie (milisekundy) vráti aj
+  zneplatnenie; predtým bolo v tej chvíli už potvrdené.
 - Ak sa odhlásenie zrušenia odberu nedočká (prehliadač odpovedá dlhšie než 2,5 s), server adresu nedostane a riadok účtu
   ostane, kým ho push služba neodmietne; odber v prehliadači sa zruší dodatočne alebo pri ďalšej registrácii. Bez záruky
   ostávajú okrajové prípady: ďalší účet v inej karte, ktorého registrácia zlyhá, a prehliadač, ktorý do limitu neodpovie
@@ -342,7 +345,7 @@ Každá pripomienka overená proti kódu. Odpovede a uzatvorenie vlákien robí 
 | Automatická registrácia pokračuje po zrušení súhlasu (CodeRabbit) | platná | obnova po prihlásení a Nastavenia posielajú `requireConsent`; výslovné zapnutie automatický beh nezdieľa |
 | Krok 43 by zlyhal aj pri správnej appke (CodeRabbit) | platná | kontrola karty pred prvým potvrdením a postup, ako ju vrátiť |
 | Chýbajúce docstringy (CodeRabbit) | platná | doplnené |
-| Obnova hesla zmaže aj odber, ktorý medzitým potvrdila nová relácia (CodeRabbit, mimo riadkov) | platná, v K96 neopravované (R150) | nález č. 467 (PO NASADENÍ): okno trvá jednu požiadavku a zariadenie sa pri ďalšom štarte zaregistruje znova; možné riešenie bez migrácie je v náleze |
+| Obnova hesla zmaže aj odber, ktorý medzitým potvrdila nová relácia (CodeRabbit, mimo riadkov) | platná, opravená v K96 (R151, mení R150) | nález č. 467: zneplatnenie tokenov a mazanie odberov v jednej transakcii pod zámkom používateľa, bez migrácie (časť 9.7) |
 | Názov PR „K96“ je nekonkrétny (CodeRabbit) | pre majiteľa | napríklad „K96: push odbery viazané na účet a odhlásenie bez prístupového tokenu“ |
 
 Overenie:
@@ -356,3 +359,51 @@ Overenie:
   zapnutie potom funguje.
 - **Server:** zmenili sa len docstringy; `test_push_api.py` a `test_webpush_delivery.py` 16 prešlo.
 - Skutočná push služba ani iPhone overené neboli; súbehy sa ručne netestujú.
+
+### 9.7 Nález 467 – oprava v K96 (R151, 23. 12. 2026)
+
+**Riešenie.** Zmena hesla ostáva samostatným zápisom ako doteraz. Po nej v jednej transakcii pod zámkom používateľa:
+zneplatnenie tokenov a potom zmazanie odberov (`_revoke_sessions_and_push` v `password_reset.py`, rovnaké poradie ako
+v `anonymize_user`). Registrácia novej relácie počká na koniec transakcie, registrácia zrušenej relácie po nej neprejde
+kontrolou. Bez migrácie a bez zmeny API.
+
+**Prečo nie aj zmena hesla v tej istej transakcii** (pôvodný návrh v náleze 467): kým nie je potvrdená, staré heslo ešte
+funguje. Pokus na PostgreSQL: prihlásenie starým heslom počas takej transakcie obnovu prežilo.
+
+**Kontrola podľa R136** (nezávislý kontrolór): navrhnuté poradie „mazanie s `try`, potom zneplatnenie“ odmietol ako
+horšie pri rozbitom spojení – chybu by prehltli pomocníci a Django by vrátil celú transakciu potichu, s odpoveďou 200 a
+platnými tokenmi. Prijaté: mazanie je posledné a bez `try`, takže pokazená transakcia vždy skončí výnimkou a záložnou
+cestou. Overené proti Django (`transaction.py`) aj testom.
+
+**Čiastočné zlyhanie.** Pri chybe zámku, mazania alebo potvrdenia sa transakcia vráti a zneplatnenie aj mazanie prebehnú
+samostatne ako pred opravou. Pri chybe zneplatnenia sa odbery zmažú (ako doteraz). Odpoveď po zmene hesla nikdy nie je
+500. Cache sa nemení: auth cache zneplatní uloženie hesla ako doteraz, zneplatnenie tokenov sa pri obnove tokenu aj
+registrácii číta z databázy.
+
+**Overenie (test so zapojením ako v produkcii, PostgreSQL 16).**
+
+- Test novej relácie počas obnovy na pôvodnom kóde zlyhal (odber zmazaný), po oprave prešiel.
+- 5 nových testov: dva súbehy vo vláknach (nová relácia po zneplatnení, stará relácia tesne pred ním) a tri prípady
+  zlyhania (zneplatnenia, skutočná chyba SQL pri mazaní, „tiché vrátenie“ transakcie); doterajší test zlyhania mazania
+  navyše overuje zneplatnené tokeny.
+- 7 skúšobných pokazení (bez zámku, pôvodne navrhnuté poradie, mazanie s `try`, zneplatnenie mimo transakcie, bez
+  záložnej cesty, záložná cesta bez `try`, bez zneplatnenia) testy zachytili všetky.
+
+**Kontrola po sebe (R103).**
+
+1. **Cesta používateľa:** dosiahnuteľné – potvrdenie obnovy hesla z e-mailu; je to jediná zmena hesla existujúceho účtu
+   (test so zapojením ako v produkcii).
+2. **Skutočný jazyk a Chromium:** nepatrí – bez zmeny textov, vzhľadu aj kontraktu API.
+3. **Manuál:** bez nového kroku, súbeh sa ručne nedá vyvolať; krok 43 ostáva.
+4. **Hraničné vstupy a rovnaký vzor:** zlyhania vyššie. `grep`: rovnaké poradie pod jedným zámkom už má `anonymize_user`;
+   odhlásenie tiež najprv zneplatní token a potom maže, ale len adresu vlastného zariadenia, ktorú frontend predtým zruší
+   (len čítanie kódu), preto ostáva.
+5. **Vlastný diff:** prečítaný celý.
+
+**Nové nálezy z overovania, mimo rozsahu (neopravené).** Existovali aj pred K96 a oprava 467 ich nemení.
+
+- **468:** ak pri uložení účtu zlyhá synchronizácia projekcie Nástenky, PostgreSQL celé uloženie potichu zahodí a
+  odpoveď je úspešná; pri obnove hesla ostane platiť staré heslo. Overené pokusom s vyvolanou chybou; ako často taká
+  chyba v prevádzke vzniká, nie je overené.
+- **469:** prihlásenie starým heslom alebo obnova tokenu rozbehnuté presne počas obnovy hesla ju môžu prežiť.
+

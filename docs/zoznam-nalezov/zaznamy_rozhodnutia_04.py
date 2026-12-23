@@ -235,4 +235,13 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 23. 12. 2026: súhlasí s ponechaním pripomienky bez opravy v K96; chce ju zapísať ako samostatný nález PO '
                 'NASADENÍ s príčinou, dôsledkami a možným riešením.',
          datum='23. 12. 2026'),
+    dict(id='R151', tema='K96 – nález 467 opraviť ešte v K96 (prehodnotenie R150)',
+         otazka='Nález 467 sa dá opraviť bez migrácie a nového stĺpca. Opraviť ho ešte v K96?',
+         odporucanie='Opraviť po overení návrhu (tokeny, cache, čiastočné zlyhanie, súbeh na PostgreSQL) a kontrole podľa R136; pri väčšom '
+                    'riziku zastaviť a informovať.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: prehodnocuje R150 a chce nález 467 vyriešiť ešte v K96; ak sa potvrdí malý a bezpečný rozsah bez '
+                'neželaných zmien správania, schvaľuje implementáciu v samostatnom commite s regresnými testami a dokumentáciou; pri '
+                'väčšom riziku chce byť informovaný.',
+         datum='23. 12. 2026'),
 ]

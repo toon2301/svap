@@ -41,6 +41,19 @@ DONE_SINCE_ZAZNAMY = [
               '#380 (commity cf34dedb a be847f7d, karta K96, časť 9.6): zrušenie, ktoré presiahne limit odhlásenia, odber ďalšieho '
               'účtu nezruší a ďalšia registrácia ho najprv dokončí; automatická registrácia sa po zrušení súhlasu zastaví. Dopad '
               'na E2E: žiadny známy.'),
+    dict(n=467, vetva='K96', pr=None, zlucene=False,
+         text='HOTOVÉ (K96; commit e85a1561; R151, mení R150). Obnova hesla zmení heslo ako doteraz samostatným zápisom a potom v '
+              'jednej transakcii pod zámkom používateľa zneplatní tokeny a zmaže odbery push: registrácia relácie prihlásenej po '
+              'zneplatnení počká na jej koniec, takže o odber nepríde, a registrácia zrušenej relácie po nej neprejde kontrolou. '
+              'Zmena hesla v transakcii nie je zámerne: kým nie je potvrdená, staré heslo by ešte fungovalo (pokus na PostgreSQL). '
+              'Mazanie je posledný krok a chybu neprehĺta; ak spoločná transakcia zlyhá, prebehne zneplatnenie aj mazanie samostatne '
+              'ako doteraz. Bez migrácie. Návrh pred implementáciou skontroloval nezávislý kontrolór (R136): odhalil tiché vrátenie '
+              'transakcie pri rozbitom spojení, preto sa zmenilo poradie krokov. OVERENIE (test so zapojením ako v produkcii, '
+              'PostgreSQL 16): test novej relácie počas obnovy na pôvodnom kóde zlyhal, po oprave prešiel; 5 nových testov, 7 '
+              'skúšobných pokazení zachytených. ZOSTÁVA: pád procesu medzi zneplatnením a potvrdením (milisekundy) stratí aj '
+              'zneplatnenie. Mimo tohto nálezu: prihlásenie starým heslom alebo obnova tokenu rozbehnuté počas obnovy ju môžu prežiť '
+              '(nález 469) a chyba projekcie Nástenky potichu zahodí uloženie účtu (nález 468). Ručný test sa nevyžaduje (súbeh sa '
+              'ručne nedá vyvolať).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

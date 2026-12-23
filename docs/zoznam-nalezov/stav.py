@@ -129,6 +129,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('23. 12. 2026',
+      'Vetva K96 (PR #380, nezlúčená): na pokyn majiteľa (R151, mení R150) opravený nález 467 – obnova hesla zneplatní tokeny '
+      'a zmaže odbery push v jednej transakcii pod zámkom používateľa (`e85a1561`, bez migrácie, návrh skontrolovaný podľa '
+      'R136). Pri overovaní nájdené a zapísané dva staršie problémy bez opravy: 468 (pri chybe synchronizácie Nástenky sa '
+      'uloženie účtu potichu zahodí) a 469 (relácia rozbehnutá počas obnovy hesla ju môže prežiť), navrhnuté PRED NASADENÍM, '
+      'zaradenie potvrdí majiteľ. Podrobnosti v karte K96, časť 9.7.'),
+    ('23. 12. 2026',
       'Vetva K96 (PR #380): na pokyn majiteľa (R150) sa pripomienka CodeRabbitu k obnove hesla v K96 neopravuje a je zapísaná '
       'ako nový nález č. 467 (PO NASADENÍ) s príčinou, dôsledkami a možným riešením bez migrácie.'),
     ('23. 12. 2026',

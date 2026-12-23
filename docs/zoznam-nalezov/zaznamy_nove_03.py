@@ -112,22 +112,31 @@ NEW_ITEMS_ZAZNAMY = [
               'nedoručenom odhlásení zariadenie push nedostáva, kým po obnovení relácie appka odber znova nezaregistruje (len čítanie '
               'kódu). Zložitosť M.',
          dec='ROZHODNUTIE R148', src='preverenie pre nález 459 (K96, 23. 12. 2026)'),
-    dict(n=467, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
-         kratko='Obnova hesla môže zmazať aj push odber, ktorý medzitým zaregistrovala nová relácia',
-         what='Príčina: `password_reset_confirm_view` (`backend/accounts/views/password_reset.py`, riadky 159 až 191) uloží nové '
-              'heslo samostatným zápisom (`ATOMIC_REQUESTS` nie je zapnuté), potom zneplatní tokeny a až potom zmaže všetky push '
-              'odbery účtu. Nová relácia, ktorá sa prihlási novým heslom a stihne registráciu medzi zneplatnením tokenov a mazaním, o '
-              'odber príde: zámok používateľa registráciu a mazanie len zoradí, mazanie nerozlišuje, či odber vznikol pred obnovou '
-              'alebo po nej. Dôsledok: toto zariadenie nedostáva push, kým sa znova nezaregistruje (ďalší štart appky, ak má súhlas '
-              'účtu, alebo vypnutie a zapnutie). Cez bežný formulár sa to nestane (prihlásenie sa ponúkne až po odpovedi 200), treba '
-              'nezávislé prihlásenie v okne jednej požiadavky. Bezpečnostný dopad nie je: maže sa viac, nie menej, a cudzí účet nič '
-              'nedostane. Našiel CodeRabbit pri recenzii PR #380 (23. 12. 2026); overené len čítaním kódu, nie testom.',
-         note='JASNÉ. PO NASADENÍ na pokyn majiteľa (R150), v K96 sa neopravuje. Možné riešenie bez migrácie: zmenu hesla, '
-              'zneplatnenie tokenov a mazanie odberov urobiť v jednej transakcii (`transaction.atomic()` vo view). Obe pomocné '
-              'funkcie majú vlastný `atomic()`, ktorý sa zmení na savepoint, takže ostanú best-effort. `user.save()` zamkne riadok '
-              'používateľa, takže registrácia počká na commit, a novým heslom sa pred commitom prihlásiť nedá. Auth cache treba '
-              'zneplatniť aj po commite (`transaction.on_commit`), lebo signál `post_save` ju maže už pred ním. Test: zlyhanie '
-              'mazania nesmie zmeniť odpoveď 200 ani zrušiť zmenu hesla; súbeh s registráciou na PostgreSQL. Väčšia náhrada: k odberu '
-              'ukladať čas relácie a mazať len staršie (migrácia). Odhad S.',
-         dec='ROZHODNUTIE R150', src='recenzia PR #380 (CodeRabbit), K96, 23. 12. 2026'),
+    dict(n=468, bucket=P, imp=V, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Pri chybe synchronizácie Nástenky sa uloženie účtu potichu zahodí (aj zmena hesla), odpoveď je úspech',
+         what='Príčina: `User.save()` (`backend/accounts/models/user.py`, `_save_with_slug_retry`) ukladá vo vlastnej transakcii, '
+              'takže signál `post_save` beží v nej. Synchronizácia projekcie Nástenky (`backend/accounts/signals.py`, riadky 52 až '
+              '67) chybu databázy prehltne bez savepointu a PostgreSQL potom celú transakciu pri potvrdení potichu zruší. Dôsledok: '
+              'zmena účtu sa neuloží, hoci odpoveď je úspešná; pri obnove hesla ostane platiť staré heslo, no relácie sa zneplatnia a '
+              'odbery zmažú. Týka sa každého uloženia účtu, pri ktorom projekcia zlyhá (napr. vypršanie `statement_timeout`); ponuky '
+              'len vtedy, keď sa ukladá vnútri transakcie (rovnaký vzor, cesty neoverené). Overené pokusom na PostgreSQL 16 (23. 12. '
+              '2026): pri vyvolanej chybe synchronizácie obnova vrátila 200 a nové heslo neplatilo. Ako často taká chyba v prevádzke '
+              'vzniká, nie je overené.',
+         note='JASNÉ. Na hrane HNEĎ a PRED NASADENÍM (bezpečnosť a strata dát, ale len pri chybe databázy): navrhnuté PRED, rozhodne '
+              'majiteľ. Možné riešenie: obe synchronizácie v `signals.py` obaliť vlastným `transaction.atomic()` (savepoint) a test '
+              'na PostgreSQL. Odhad S.',
+         dec=None, src='overovanie nálezu 467 (K96, 23. 12. 2026)'),
+    dict(n=469, bucket=P, imp=V, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Prihlásenie starým heslom alebo obnova tokenu rozbehnuté počas obnovy hesla ju môžu prežiť',
+         what='Príčina: prihlásenie ani obnova tokenu nie sú s obnovou hesla zoradené. Prihlásenie overí staré heslo (hašovanie trvá '
+              'stovky milisekúnd) a token vytvorí, až keď obnova ostatné tokeny už zneplatnila; obnova tokenu '
+              '(`TokenRefreshSerializer`) prejde kontrolou blacklistu pred potvrdením zneplatnenia a nový token vydá po ňom. '
+              'Dôsledok: taká relácia ostane po zmene hesla platná. Požiadavka musí bežať práve v okamihu obnovy (prihlásenie so '
+              'znalosťou starého hesla, alebo obnova tokenu s odcudzeným refresh tokenom). Overené pokusom na PostgreSQL 16 (23. 12. '
+              '2026): obe cesty po obnove hesla ešte úspešne obnovili reláciu. Zneplatnenie pri obnove (457) ich nepokrýva a oprava '
+              '467 ich nemení.',
+         note='JASNÉ. Bezpečnostné, ale len pri presnom načasovaní: navrhnuté PRED, rozhodne majiteľ. Možné riešenie: odtlačok hesla '
+              'v tokene (SimpleJWT `CHECK_REVOKE_TOKEN`), kontrolovaný pri obnove tokenu aj vo vlastnej autentifikačnej triede; '
+              'zapnutie by jednorazovo odhlásilo všetkých. Alternatíva: zámok používateľa pri prihlásení a obnove tokenu. Odhad M.',
+         dec=None, src='overovanie nálezu 467 (K96, 23. 12. 2026)'),
 ]
