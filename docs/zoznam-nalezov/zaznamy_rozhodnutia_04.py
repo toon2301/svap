@@ -88,4 +88,97 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 21. 12. 2026: A, ponechať súčasné správanie sprievodcu po prechodnej chybe servera. Samočinný nový pokus pri '
                 'návrate na kartu prehliadača sa nepridáva.',
          datum='21. 12. 2026'),
+    dict(id='R142', tema='Schválený rozsah dávky K95',
+         otazka='Agent predložil návrh rozsahu K95 (karta K95_zapis_K94.md, časti 5 a 6): nález 457 (obnova hesla nezneplatní '
+                'existujúce prihlásenia; varianty: A) po úspešnej zmene hesla zneplatniť refresh tokeny existujúcim pomocníkom '
+                'blacklist_user_tokens, B) to isté a navyše odpojiť WebSockety (viazané na odložené nálezy 454 až 456), C) ponechať a '
+                'zdokumentovať), položka OW-17 (otvorený panel vyhľadávania pohltí prvý klik na otočenie karty; zatvorenie panela na '
+                'click s klasifikáciou pri mousedown), nález 14 (mobilné Späť v konverzácii pridá nový záznam /dashboard/messages; Späť '
+                'skutočným krokom späť), nálezy 304 a 266 (súkromie fotiek správ a S3; oprava README podľa prefixov a samostatná '
+                'kontrola AWS), položka OW-07 (skutočné vypršanie prihlásenia; overenie v Chromiu bez zmeny kódu) a položka APP-03 '
+                '(slovenské literály vo vyhľadávaní; záznam je zastaraný, opravené v K66). Otázky: schváliť rozsah K95 vrátane nálezu '
+                '14, variant pri 457, opravu OW-17, opravu dokumentácie 304 a 266, overenie OW-07, zatvorenie APP-03 a plán testov.',
+         odporucanie='Agent odporučil: 457 variant A (volanie existujúceho pomocníka po úspešnej zmene hesla, best-effort, bez zásahu do '
+                    'WebSocketov a modelu tokenov), OW-17 oprava zatvorenia na click, 14 Späť skutočným krokom späť so zachovaním pôvodu z '
+                    'profilu, 304 oprava README podľa prefixov, 266 kontrola bucketu majiteľom v AWS samostatne, OW-07 overenie v Chromiu, '
+                    'APP-03 zatvoriť ako opravené v K66. R136 sa v návrhu pri 457 nepoužívalo (malé volanie hotového pomocníka).',
+         kedy='Od implementácie dávky K95.',
+         odpoved='Majiteľ 22. 12. 2026: schvaľuje celý navrhovaný rozsah K95 vrátane nálezu 14 a navrhovaný plán automatických a '
+                'manuálnych testov. (1) Nález 457: variant A; pred implementáciou sa urobí cielená nezávislá kontrola podľa R136 (ide o '
+                'autentifikáciu a bezpečnosť), ktorá preverí transakčné správanie, výpadok blacklistovania, súbežné obnovovanie tokenov '
+                'a zachovanie funkčnosti nového prihlásenia; overí sa aj deklarovaný maximálny čas platnosti starých prístupových '
+                'tokenov. (2) OW-17: navrhovaná oprava je schválená. (3) Nález 14: schválený; pred implementáciou sa zmapujú aj dve '
+                'ďalšie volania navigateMessagesUrl() (ConversationDetail.tsx a useConversationActionsController.ts), aby bol známy '
+                'celý rozsah príčiny; ak majú rovnakú chybu, agent predloží návrh ich zahrnutia a rozsah sa automaticky nerozširuje. '
+                '(4) Nálezy 304 a 266: oprava dokumentácie je schválená; skutočné nastavenie AWS sa preverí samostatne. (5) OW-07: '
+                'samostatné overenie v Chromiu je schválené. (6) APP-03: zatvorenie ako opravené v K66 je schválené. Ak mapovanie a '
+                'nezávislá kontrola neodhalia zásadný problém alebo potrebu rozšírenia rozsahu, agent pokračuje implementáciou bez '
+                'ďalšieho schvaľovania; platia R122, R126, R136, limit 500 riadkov, samostatné commity a ostatné pravidlá projektu; '
+                'existujúce testy sa nezmäkčujú; pri nepredvídanom riziku sa agent zastaví a informuje majiteľa; zmeny sa nahrajú do '
+                'vetvy K95 a PR otvára majiteľ.',
+         datum='22. 12. 2026'),
+    dict(id='R143', tema='Nález 461: história hľadaní po strate prihlásenia – variant A (zmazať všetky kľúče)',
+         otazka='Pri overení OW-07 (K95) sa ukázalo, že po skutočnom vypršaní prihlásenia a novom načítaní stránky ostane v '
+                '`localStorage` história hľadaní (`searchRecentResults_<id>`), lebo ju maže len výslovné odhlásenie a obsluha signálu '
+                'neplatnej relácie, ktorá potrebuje v pamäti známe id používateľa (nález 461). Možnosti: A) pri zlyhaní overenia '
+                'totožnosti na nanovo načítanej stránke a pri neplatnosti bez známeho id zmazať všetky kľúče histórie hľadaní (zhoduje '
+                'sa to s odhlásením); B) zmazať cudzie kľúče až pri nasledujúcom prihlásení; C) ponechať a zdokumentovať.',
+         odporucanie='Agent odporučil A: maže údaje v tých istých prípadoch, v ktorých aplikácia už dnes zhodí identitu účtu, a údaje zmiznú '
+                    'hneď, nie až pri ďalšom prihlásení (B), ani nezostanú bez ochrany na zdieľanom zariadení (C).',
+         kedy='Od implementácie nálezu 461 (dávka K95).',
+         odpoved='Majiteľ 22. 12. 2026: schvaľuje variant A pre nález 461 a chce ho bezpečne vyriešiť ešte v K95 pred otvorením PR. Pred '
+                'implementáciou sa urobí cielené mapovanie: (1) existujúce mechanizmy čistenia údajov pri odhlásení a vypršaní '
+                'prihlásenia, (2) rozlíšenie definitívne neplatného prihlásenia od dočasného výpadku internetu, servera alebo '
+                'prebiehajúcej obnovy tokenu, (3) kontrola, či v úložisku prehliadača nezostávajú aj iné používateľské údaje s rovnakým '
+                'problémom (ďalšie nálezy sa zapíšu, rozsah sa automaticky nerozširuje), (4) správanie pri viacerých otvorených kartách '
+                'a pri prepínaní účtov. Využijú sa existujúce mechanizmy (R122) a vzhľadom na zásah do autentifikácie a ochrany údajov '
+                'sa zohľadní R136. Doplnia sa regresné testy, zámerné pokazenia a zopakuje sa reprodukcia OW-07 v Chromiu na počítači '
+                'aj v mobilnom zobrazení. Ak mapovanie potvrdí bezpečnosť navrhovaného rozsahu, agent pokračuje bez ďalšieho '
+                'schvaľovania; pri zásadnom riziku alebo potrebe rozšírenia rozsahu sa zastaví. Nález 458 ostáva na plánovanie K96. Pri '
+                'nálezu 459 sa má ešte preveriť, či push upozornenia po odhlásení nemôžu sprístupniť súkromné údaje inému používateľovi '
+                'zariadenia. Zmeny sa nahrajú do vetvy K95, PR sa neotvára.',
+         datum='22. 12. 2026'),
+    dict(id='R144', tema='Kontrola PR 379, 2. kolo: zápis histórie hľadaní z pamäte druhej karty – variant A (poistka v K95)',
+         otazka='CodeRabbit (2. kolo kontroly PR 379, architektonický nález stupňa Major) upozornil, že druhá karta s históriou v '
+                'pamäti môže po vymazaní kľúčov (strata prihlásenia, odhlásenie v inej karte) zapísať históriu hľadaní späť do '
+                '`localStorage`. Robia to dve miesta v `useRecentSearches.tsx` (obnova mien v efekte a obnova mien na pozadí po kliku '
+                'na históriu), ktoré zapisujú celý zoznam z pamäte karty. Nové hľadanie (`saveResultsToHistory`) a odstránenie '
+                'zablokovaného používateľa (`removeUserFromRecentSearches`) berú základ zo skutočného úložiska, takže zastaranú '
+                'históriu nezapíšu. Možnosti: A) malá poistka „zapíš len ak kľúč ešte existuje“ na oboch miestach zápisu z pamäte, s '
+                'Jest testami, zámernými pokazeniami a skúškou v Chromiu so dvoma kartami ešte v K95; B) nechať na plánovanie K96 ako '
+                'samostatný nález spolu s poznámkou (4).',
+         odporucanie='Agent odporučil A: je to ten istý problém ako nález 461 (údaje po strate prihlásenia), oprava je malá (dve miesta v '
+                    'súbore s 302 riadkami, pomocník v existujúcom `recentSearchStorage.ts`) a bez nej by CodeRabbit nález zopakoval pri '
+                    'každej ďalšej kontrole. Poistka zabráni opätovnému vytvoreniu vymazaného kľúča; neochráni pred prepísaním, ak sa kľúč '
+                    'medzitým znova vytvoril novým hľadaním.',
+         kedy='Od implementácie poistky (dávka K95, po 2. kole kontroly PR 379).',
+         odpoved='Majiteľ 22. 12. 2026 odpovedal „Opraviť v K95“, teda schvaľuje variant A: poistka sa urobí ešte vo vetve K95. Rozsah '
+                'sa nerozširuje: ostatné body architektonických nálezov (poznámka (4), zámer variantu A podľa R143, súbeh pri obnove '
+                'hesla) sa nemenia. Platia R122, R126 a pravidlo 500 riadkov; nové testy idú do nového súboru so slovenskými popismi '
+                '(R27, R62).',
+         datum='22. 12. 2026'),
+    dict(id='R145', tema='Kontrola PR 379, 3. kolo: zápis nového hľadania po zmazaní histórie druhou kartou – variant B (ponechať, naplánovať na '
+              'K96)',
+         otazka='CodeRabbit (3. kolo kontroly PR 379, architektonický nález stupňa Minor) upozornil, že hromadné čistenie histórie '
+                'hľadaní (nález 461) neodoberá druhej karte možnosť uložiť výsledok hľadania, ktorý server obslúžil pred stratou '
+                'prihlásenia. Zápis nového hľadania (`saveResultsToHistory` v `useSearchApi.tsx`) kľúč vytvorí, ak chýba, a poistka z '
+                'R144 sa naň zámerne nevzťahuje, lebo pri prvom hľadaní musí kľúč vzniknúť. Druhá karta zmenu úložiska nezistí (jediný '
+                'poslucháč `storage` v aplikácii je diagnostický) a `mayCommit()` chráni len pred zastaranou požiadavkou v tej istej '
+                'karte. Okno je dĺžka jednej požiadavky počas straty prihlásenia a dôsledok je jeden záznam výsledkov hľadania pod '
+                'kľúčom účtu do najbližšieho čistenia. Možnosti: A) opraviť ešte v K95 poslucháčom udalosti `storage` na kľúč histórie '
+                'vlastného účtu v novom súbore, ktorý cez existujúce `clearSearchResultsCache()` zahodí rozbehnutú požiadavku (Jest '
+                'testy a skúška v Chromiu s dvoma kartami; zmena v hlavnom toku hľadania); B) ponechať ako zdokumentovanú hranicu '
+                'poistky a naplánovať na K96 spolu s tromi miestami možného falošného odhlásenia (poznámka z mapovania 461) ako jednu '
+                'spoločnú medzikartovú synchronizáciu.',
+         odporucanie='Agent odporučil B: okno vyžaduje súbeh jednej požiadavky so stratou prihlásenia, dôsledok je jeden záznam výsledkov '
+                    'hľadania, ktoré aplikácia ukazuje každému prihlásenému, a iný účet ho nezobrazí (kľúč je podľa účtu). Ide o tú istú '
+                    'príčinu (chýbajúci medzikartový signál) ako pri troch miestach možného falošného odhlásenia, takže ju lepšie rieši '
+                    'jeden spoločný mechanizmus než ďalšia bodová oprava v hlavnom toku hľadania. Variant A by zmenil správanie hlavného '
+                    'hľadania a odporúčanie k ďalšej kontrole by sa zmenilo na „treba (jedno kolo)“.',
+         kedy='Od plánovania dávky K96 (po zlúčení K95).',
+         odpoved='Majiteľ 22. 12. 2026 odpovedal „Ponechať na K96“, teda schvaľuje variant B podľa návrhu agenta. Dôsledok: kód sa v K95 '
+                'nemení; hranica ostáva zdokumentovaná v `poznamky.md` a v karte K95 (časť 11, Tretie kolo, riadok 17); rieši sa pri '
+                'plánovaní K96 spolu s tromi miestami možného falošného odhlásenia ako jedna medzikartová synchronizácia a nález '
+                'dostane číslo až vtedy (K95 už využila päť nových čísel, 458 až 462).',
+         datum='22. 12. 2026'),
 ]

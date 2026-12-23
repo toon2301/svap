@@ -25,6 +25,7 @@ from swaply.rate_limiting import (
 )
 
 from ..api_errors import json_error_response
+from ..authentication_helpers import blacklist_user_tokens
 from ..models import User
 
 logger = logging.getLogger(__name__)
@@ -107,7 +108,15 @@ def password_reset_request_view(request):
 @permission_classes([AllowAny])
 @password_reset_confirm_rate_limit
 def password_reset_confirm_view(request, uidb64, token):
-    """Nastaví nové heslo iba aktívnemu používateľovi s platným tokenom."""
+    """
+    Nastaví nové heslo iba aktívnemu používateľovi s platným tokenom.
+
+    Po zmene hesla zneplatní všetky refresh tokeny účtu (nález 457), takže sa
+    ostatné zariadenia prihlásia novým heslom. Zneplatnenie je best-effort:
+    jeho výpadok obnovu hesla neblokuje (heslo je už zmenené a odkaz spotrebovaný).
+    Prístupový token platí do vypršania, najviac 15 minút; otvorené spojenie
+    WebSocket ostáva mimo tejto záruky (nálezy 454 až 456).
+    """
     new_password = request.data.get("password")
 
     if not new_password:
@@ -150,19 +159,6 @@ def password_reset_confirm_view(request, uidb64, token):
         # Nastav nové heslo
         user.set_password(new_password)
         user.save()
-
-        if getattr(settings, "DEBUG", False):
-            logger.info(f"Password reset successful for user {user.email}")
-        else:
-            logger.info("Password reset successful")
-
-        return JsonResponse(
-            {
-                "message": "Heslo bolo úspešne zmenené. Môžete sa prihlásiť s novým heslom."
-            },
-            status=status.HTTP_200_OK,
-        )
-
     except Exception as e:
         if getattr(settings, "DEBUG", False):
             logger.error(f"Error resetting password: {e}")
@@ -173,6 +169,21 @@ def password_reset_confirm_view(request, uidb64, token):
             "reset_password_failed",
             status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
+    if getattr(settings, "DEBUG", False):
+        logger.info(f"Password reset successful for user {user.email}")
+    else:
+        logger.info("Password reset successful")
+
+    # Mimo `try` vyššie: heslo je už zmenené a odkaz spotrebovaný (hash hesla je v
+    # ňom), takže žiadna chyba pri zneplatnení nesmie vrátiť 500. Pomocník výnimky
+    # sám zachytí a zaloguje (best-effort).
+    blacklist_user_tokens(user.pk)
+
+    return JsonResponse(
+        {"message": "Heslo bolo úspešne zmenené. Môžete sa prihlásiť s novým heslom."},
+        status=status.HTTP_200_OK,
+    )
 
 
 @api_view(["GET"])

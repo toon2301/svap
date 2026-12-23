@@ -769,7 +769,7 @@ describe('krok späť z konverzácie (onMobileMessagesBack)', () => {
     expect(window.history.length).toBe(historyLength + 1);
   });
 
-  it('z otvorenej konverzácie zapíše adresu zoznamu Správ novým záznamom histórie', async () => {
+  it('z otvorenej konverzácie nahradí jej záznam zoznamom Správ, história nerastie (nález 14)', async () => {
     mockListConversations.mockResolvedValue([conversation({ id: 7, other_user: anna() })]);
     await renderMessages('conversationId=7');
     await waitFor(() => expect(peerName()).toBe('Anna Nováková'));
@@ -780,7 +780,7 @@ describe('krok späť z konverzácie (onMobileMessagesBack)', () => {
     expect(activeModule()).toBe('messages');
     expect(window.location.pathname).toBe('/dashboard/messages');
     expect(window.location.search).toBe('');
-    expect(window.history.length).toBe(historyLength + 1);
+    expect(window.history.length).toBe(historyLength);
   });
 
   it('zruší vybranú položku pravého panela', async () => {

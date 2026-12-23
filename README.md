@@ -86,8 +86,29 @@ Nastav v Railway → Project → Variables (pre backend službu):
 | `AWS_S3_REGION_NAME` | Región, napr. `eu-north-1` |
 | `AWS_S3_CUSTOM_DOMAIN` | (voliteľné) CloudFront alebo custom doména |
 
-### S3 bucket – verejné čítanie
-Bucket alebo prefix pre avatary musí byť verejne čitateľný (public-read). V S3 bucket policy pridaj:
+### S3 bucket – verejné čítanie (po prefixoch)
+**Neotváraj celý bucket.** Verejné čítanie (`s3:GetObject`) daj len prefixom, ktoré aplikácia servíruje priamou adresou S3. Všetko ostatné musí ostať súkromné: kód počíta s tým, že priama adresa fotiek portfólia, Nástenky a správ je zablokovaná politikou bucketu a tieto fotky idú cez backend, ktorý najprv skontroluje prístup (komentár v `backend/accounts/feed_serializers.py`).
+
+| Prefix | Obsah | Verejné čítanie | Podľa kódu |
+|--------|-------|-----------------|------------|
+| `avatars/` | profilové fotky | áno | `accounts/avatar_images.py`; adresu dáva `default_storage.url` bez podpisu (`AWS_QUERYSTRING_AUTH = False` v `swaply/settings_production.py`) |
+| `conversation-avatars/` | fotky skupinových konverzácií | áno | `messaging/models.py`; adresa z `default_storage.url` (`messaging/api/user_serialization.py`) |
+| `media/offers/` | schválené fotky ponúk | áno | `swaply/tasks/offer_images.py`; adresa je `MEDIA_URL` + kľúč (`messaging/api/offer_share_serialization.py`) |
+| `offers/` | staršie fotky ponúk (pole `image`) | **podľa rozhodnutia vlastníka** | `accounts/offer_serializers.py` (`get_images`) a `messaging/api/offer_share_serialization.py` skladajú ich priamu adresu bez podpisu z `image.url`, takže sa zobrazia len pri verejnom prefixe; pozri odsek pod tabuľkou |
+| `media/portfolio/` | schválené fotky portfólia | **nie** | idú cez backend (`portfolio/image_file_views.py`) |
+| `media/feed/` | schválené fotky Nástenky | **nie** | idú cez backend (`accounts/views/feed_image_files.py`) |
+| `uploads/` | nahrané fotky pred kontrolou (ponuky, portfólio, Nástenka) | **nie** | neskontrolovaný obsah; číta ich len worker so svojimi prístupovými údajmi |
+| `messages/` | fotky správ a ich náhľady | **nie** | súkromné ACL a podpísané adresy (`messaging/storage.py`), servíruje ich proxy `MessageImageView` |
+
+**Staršie fotky ponúk (`offers/`).** Nové fotky ponúk idú cez `upload-init` do `uploads/` a po kontrole do `media/offers/`. Priame nahratie `skills/<id>/images/` (pole `image`, kľúč `offers/…`) pri nastavenom bucketi nič neuloží a vráti 400 (nález 301), takže nové objekty pod `offers/` nevznikajú. Staršie záznamy s poľom `image` a bez `approved_key` však aplikácia naďalej servíruje priamou adresou z `image.url` a z repozitára nevidno, či ich produkčný bucket obsahuje. Ak pod `offers/` objekty sú, rozhoduje o nich vlastník, preto ukážka politiky nižšie prefix `offers/` neobsahuje. Možnosti:
+
+- **Nechať verejné:** pridať do politiky aj `offers/*` (pozri pod ukážkou). Fotky nahrané touto cestou pred nálezom 282 sa ukladali v pôvodnej podobe, takže mohli niesť polohu GPS a názov súboru vo verejnej adrese; pri tomto rozhodnutí to zváž.
+- **Presunúť do `media/offers/`:** nestačí presunúť objekty, treba prepísať aj odkazy v databáze (pole `image` dotknutých záznamov; kým záznam nemá `approved_key`, skladá sa adresa z `image.url`), inak by ukazovali na neexistujúce kľúče. Takáto migrácia nie je implementovaná ani naplánovaná.
+- **Nechať neverejné:** bez `offers/*` v politike vrátia tieto fotky 403 (ak doterajšia politika pokrývala celý bucket, po jej zúžení sa prestanú zobrazovať).
+
+Ak pod `offers/` objekty nie sú, `offers/*` do politiky nepridávaj.
+
+V S3 bucket policy pridaj len verejné prefixy:
 ```json
 {
   "Version": "2012-10-17",
@@ -95,10 +116,18 @@ Bucket alebo prefix pre avatary musí byť verejne čitateľný (public-read). V
     "Effect": "Allow",
     "Principal": "*",
     "Action": "s3:GetObject",
-    "Resource": "arn:aws:s3:::TvojBucket/*"
+    "Resource": [
+      "arn:aws:s3:::TvojBucket/avatars/*",
+      "arn:aws:s3:::TvojBucket/conversation-avatars/*",
+      "arn:aws:s3:::TvojBucket/media/offers/*"
+    ]
   }]
 }
 ```
+
+Ak sa vlastník rozhodol nechať staršie fotky ponúk verejné a pod `offers/` objekty sú, pridaj do poľa `Resource` aj riadok `"arn:aws:s3:::TvojBucket/offers/*"` ako novú poslednú položku a za dovtedajšiu poslednú položku (`"arn:aws:s3:::TvojBucket/media/offers/*"`) doplň čiarku: JSON ju vyžaduje za každou položkou poľa okrem poslednej, inak by politika nebola platná. V ostatných prípadoch riadok nepridávaj.
+
+Tabuľka vychádza z kódu, nie zo skutočnej politiky produkčného bucketu (tá v repozitári nie je). Po každej zmene politiky over bez prihlásenia a bez podpisu priamu adresu objektu: pod `avatars/`, `conversation-avatars/` a `media/offers/` musí vrátiť 200 (pod `offers/` len vtedy, ak ho vlastník ponechal verejný), pod `messages/`, `uploads/`, `media/portfolio/` a `media/feed/` musí vrátiť 403 (pod `offers/` tiež, ak ho verejným nenechal).
 
 ### Frontend – Railway Variables (frontend service)
 Ak používaš iný S3 bucket alebo CloudFront doménu:

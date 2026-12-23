@@ -127,6 +127,15 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+/** Od zavolania zapisuje do `calls` aj `replaceState`, ale adresu skutočne nahradí (príprava stavu ho používa tiež). */
+const recordReplaceState = () => {
+  const original = window.history.replaceState.bind(window.history);
+  jest.spyOn(window.history, 'replaceState').mockImplementation((...args) => {
+    record('history.replaceState', ...args);
+    original(...args);
+  });
+};
+
 describe('východiskový stav', () => {
   it('vráti ref a štyri handlery v tomto poradí', () => {
     const mounted = mountHook();
@@ -474,8 +483,10 @@ describe('recenzie otvorila appka (značka pôvodu)', () => {
 });
 
 describe('mobilná konverzácia v Správach (handleMobileMessagesBack)', () => {
-  it('prepne na Správy, zavrie pravý panel aj mobilné menu a pridá adresu Správ do histórie', () => {
+  it('prepne na Správy, zavrie pravý panel aj mobilné menu a nahradí záznam adresou Správ (história nerastie)', () => {
+    window.history.replaceState({ __NA: true }, '', '/dashboard/messages?conversationId=9');
     const mounted = mountHook();
+    recordReplaceState();
 
     fire(mounted, 'handleMobileMessagesBack');
 
@@ -484,7 +495,7 @@ describe('mobilná konverzácia v Správach (handleMobileMessagesBack)', () => {
       entry('setIsRightSidebarOpen', false),
       entry('setActiveRightItem', ''),
       entry('setIsMobileMenuOpen', false),
-      entry('history.pushState', null, '', '/dashboard/messages'),
+      entry('history.replaceState', null, '', '/dashboard/messages'),
     ]);
   });
 
@@ -542,9 +553,10 @@ describe('konverzáciu otvorila appka z profilu (značka pôvodu)', () => {
     expect(calls).toEqual([entry('history.back')]);
   });
 
-  it('bez značky (zoznam, notifikácia, žiadosť, odkaz) ide šípka na zoznam konverzácií ako doteraz', () => {
+  it('bez značky (notifikácia, žiadosť, odkaz) ide šípka na zoznam konverzácií, ktorý nahradí konverzáciu', () => {
     window.history.replaceState({ __NA: true }, '', '/dashboard/messages?conversationId=9');
     const mounted = mountHook();
+    recordReplaceState();
 
     fire(mounted, 'handleMobileMessagesBack');
 
@@ -553,7 +565,7 @@ describe('konverzáciu otvorila appka z profilu (značka pôvodu)', () => {
       entry('setIsRightSidebarOpen', false),
       entry('setActiveRightItem', ''),
       entry('setIsMobileMenuOpen', false),
-      entry('history.pushState', null, '', '/dashboard/messages'),
+      entry('history.replaceState', null, '', '/dashboard/messages'),
     ]);
   });
 });

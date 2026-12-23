@@ -282,4 +282,73 @@ NEW_ITEMS_ZAZNAMY = [
               'zvolil A: zapísať ako nový nález bez opravy teraz, rozhodnúť spolu s 454/455 neskôr (prípadná spoločná oprava, napr. '
               'systematická periodická revalidácia, by mohla pokryť všetky tri naraz).',
          dec=None, src='CodeRabbit, PR #378, 3. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
+    dict(n=458, bucket=P, imp=S_, eff=EM, pkg='Navigácia a Späť',
+         kratko='Zmazanie konverzácie, odchod zo skupiny či jej zmazanie a zmazanie žiadosti o správu pridajú zoznam Správ ako nový '
+                'záznam histórie: Späť vráti na adresu zmazanej konverzácie',
+         what='Zistené pri oprave nálezu 14 (K95, agent, 22. 12. 2026), potvrdené čítaním kódu; v prehliadači nereprodukované. Nález '
+              '14 opravil len šípku späť v mobilnej konverzácii (`useDashboardBackHandlers.ts`), ktorá teraz záznam konverzácie '
+              'nahrádza (`replace`). `navigateMessagesUrl` (`messagesRouting.ts:66`) má predvolený režim `push`. Štyri ďalšie miesta '
+              'ho volajú bez režimu, takže adresa zoznamu Správ sa pridá nad adresu práve zmazanej konverzácie a Späť v prehliadači '
+              'vráti na jej adresu: (1) `useConversationActionsController.ts:184` po zmazaní konverzácie z jej ponuky, (2) '
+              '`ConversationDetail.tsx:551` po opustení alebo zmazaní skupiny (`GroupSettingsModal.tsx:111` aj `:128` volajú '
+              '`onDeleted`), (3) `ConversationsList.tsx:354` po zmazaní žiadosti o správu a (4) `ConversationsList.tsx:394` po '
+              'zmazaní konverzácie zo zoznamu (oba len vtedy, keď je zmazaná konverzácia práve otvorená). Správne (`replace`) sú už '
+              '`ConversationsList.tsx:299`, `ConversationDetail.tsx:54` a `DraftConversationDetail.tsx:89` a `:270`. Čo sa po takom '
+              'Späť zobrazí (chyba, prázdna obrazovka alebo znova otvorená konverzácia), som nezisťoval. Súbory '
+              '`ConversationDetail.tsx` (556 riadkov) a `ConversationsList.tsx` (864 riadkov) sú nad limitom 500 riadkov; '
+              '`useConversationActionsController.ts` má 457 riadkov.',
+         note='JASNÉ. Zaradenie PRED NASADENÍM: je to ten istý typ chyby ako nález 14 (Späť v prehliadači neurobí krok späť), na '
+              'mobile, kde sa Späť používa najčastejšie. Rozhodnutie majiteľa (R93, agent sa opýta pred opravou; kód sa dovtedy '
+              'nemení). Možnosti: (A) len zapísať a rozhodnúť pri plánovaní ďalšieho kola (odporúčam: pri zriedkavej akcii (zmazanie) '
+              'ide o zbytočný krok Späť, no čo sa na adrese zmazanej konverzácie zobrazí, som neoveril, a oprava všetkých miest '
+              'znamená dve výnimky z limitu 500 riadkov); (B) opraviť len `useConversationActionsController.ts:184` (súbor pod '
+              'limitom, `replace` v jednom riadku a test); (C) opraviť všetky štyri vrátane dvoch výnimiek z limitu 500 riadkov '
+              '(`ConversationDetail.tsx`, `ConversationsList.tsx`; zmena je jeden riadok v každom, počet riadkov by sa nezvýšil) a '
+              'rozhodnúť, ako sa má Späť správať pri konverzácii otvorenej z profilu (nález 160, `carryMessagesProfileOrigin`). Testy '
+              'pre B a C: Jest s históriou jsdom ako pri nálezoch 14 (dĺžka histórie sa nezmení, Späť nevráti na zmazanú '
+              'konverzáciu), skúšobné pokazenie (`push` namiesto `replace`) a kontrola v Chromiu na mobilnej šírke (zmazať '
+              'konverzáciu, potom Späť). Dopad na E2E: žiadny známy, špecifikácie v `frontend/e2e` zmazanie konverzácie, skupiny ani '
+              'žiadosti nepokrývajú (hľadané `hideConversation`, `leaveGroup`, `deleteGroup`, `messageRequest`). Odhad: stredný · M.',
+         dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri oprave nálezu 14'),
+    dict(n=459, bucket=A, imp=S_, eff=EM, pkg='Service worker a PWA',
+         kratko='Odhlásenie ani obnova hesla neodstránia odbery push zariadenia: účet môže na ňom ďalej dostávať upozornenia „Nová '
+                'správa“',
+         what='Overené čítaním kódu a jednorazovým testom (K95, agent, 22. 12. 2026; SQLite, test sa po behu zmazal). '
+              '`WebPushSubscription` (`accounts/webpush_models.py`) sa maže len v `delete_web_push_subscription` '
+              '(`accounts/services/webpush_subscriptions.py:79`), ktorý volá jediné miesto: `accounts/views/push.py:101` (používateľ '
+              'výslovne vypne upozornenia; frontend `usePushMessagesPreference.ts:316` a `pushBrowser.ts:147`). `logout_view` '
+              '(`accounts/views/auth.py:196-230`) zneplatní len refresh token z cookie a vymaže cookies; `AuthContext.logout` odber '
+              'nezruší a obnova hesla (nález 457) sa odberov nedotýka. Jednorazový test: účet s jedným odberom mal po úspešnom '
+              'odhlásení aj po úspešnej obnove hesla stále 1 odber a `is_active` ostalo pravdivé. Odoslanie správy vyberá odbery '
+              'podľa príjemcu a príznaku `is_active` (`accounts/services/webpush_delivery.py:269-273`, '
+              '`get_active_web_push_subscriptions_for_users`) a nekontroluje, či je používateľ prihlásený. Obsah upozornenia je '
+              'všeobecný (`webpush_delivery.py:27-28`: „Nova sprava“, „Mas novu spravu v aplikacii Svaply.“), v dátach však je '
+              '`conversationId` a adresa (`build_message_push_payload`, r. 128-137). Odber zanikne, až keď push služba vráti, že '
+              'koncový bod neplatí, alebo keď používateľ upozornenia vypne. Skutočné doručenie po odhlásení som neskúšal (vyžaduje '
+              'skutočnú push službu).',
+         note='JASNÉ. Zaradenie PO NASADENÍ: obsah upozornenia je všeobecný a po kliknutí aplikácia vyžiada prihlásenie, takže ide o '
+              'signál (zariadenie vie, že účet dostal správu), nie o únik obsahu; dopad je stredný len pri zdieľanom zariadení a pri '
+              'obnove hesla po napadnutí účtu. Oprava mení správanie, preto rozhodnutie majiteľa (R93, agent sa opýta pred opravou; '
+              'kód sa dovtedy nemení). Možnosti: (A) frontend pri odhlásení zruší odber aktuálneho prehliadača (existuje '
+              '`unsubscribeCurrentBrowserFromPush`, R122) a backend pri obnove hesla zmaže všetky odbery účtu (rovnaký bod ako '
+              'zneplatnenie tokenov v nálezu 457); (B) len backend: odbery sa mažú pri odhlásení (`logout_view`) a pri obnove hesla, '
+              'bez zásahu do frontendu; (C) ponechať a zdokumentovať. Odporúčanie: B (jedno miesto pravdy na serveri a funguje aj '
+              'vtedy, keď odhlásenie z prehliadača nedobehne), no pozor: odhlásenie z jedného zariadenia by tak zrušilo odber len '
+              'toho zariadenia, ktorého refresh token prišiel v cookie, preto treba pri návrhu rozlíšiť odber aktuálneho zariadenia '
+              'od ostatných. Testy: backend (odber po odhlásení a po obnove hesla zmizne, odber iného používateľa ostane, odber iného '
+              'zariadenia toho istého účtu ostane pri odhlásení) a skúšobné pokazenie (vynechané mazanie). Dopad na E2E: žiadny '
+              'známy; ručný test na skutočnom iPhone (push v nainštalovanej PWA) by bol potrebný. Odhad: stredný · M. '
+              'Doplnok 22. 12. 2026 (K95, agent, na žiadosť majiteľa pri schválení opravy 461: či upozornenia po odhlásení nemôžu '
+              'sprístupniť súkromné údaje inému používateľovi zariadenia; čítanie kódu, skutočnú push službu som neskúšal): '
+              'PODĽA KÓDU SA SÚKROMNÝ OBSAH NEPREZRADÍ, ostáva len signál. Obsah upozornenia vytvára jediná funkcia '
+              '`build_message_push_payload` (`webpush_delivery.py:26-28` a `:128-137`): typ `message_push`, `conversationId`, adresa '
+              '`/dashboard/messages?conversationId=<id>`, nadpis „Nova sprava“, text „Mas novu spravu v aplikacii Svaply.“ a značka '
+              '`messages-conversation-<id>`. Nie je v ňom text správy, meno odosielateľa ani iný osobný údaj. Service worker '
+              '(`public/sw.js` r. 97-114 a 387-402) po kliknutí otvorí len túto adresu. Backend vráti pre konverzáciu, ktorej nie je '
+              'používateľ účastníkom, 404 (`messaging/api/view_helpers_conversations.py:35-49`, `_conversation_for_user_or_404`), '
+              'takže ani iný prihlásený používateľ na zariadení z nej nič nenačíta. Zostáva metaúdaj: zariadenie ukáže, že pôvodný '
+              'účet dostal novú správu a kedy, a v dátach upozornenia je číslo konverzácie. Odber po odhlásení nezaniká '
+              '(`logout_view` ho nemaže; frontend ho ruší len pri vypnutí upozornení, `usePushMessagesPreference.ts:305`), preto '
+              'ostáva rozhodnutie o oprave podľa možností A až C vyššie a zaradenie PO NASADENÍ sa nemení.',
+         dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri kontrole obnovy hesla (nález 457)'),
 ]

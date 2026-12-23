@@ -147,17 +147,12 @@ export function SearchLayout({ children }: SearchLayoutProps) {
   useEffect(() => {
     if (!isAuxiliaryPanelOpen) return;
 
-    /** Interakcie v paneli a vo filtri ignoruje, kliknutie mimo panela ho zatvorí. */
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-
-      if (typeof document !== 'undefined' && document.body.classList.contains('filter-modal-open')) {
-        return;
-      }
-
-      if (auxiliaryPanelRef.current?.contains(target)) {
-        return;
-      }
+    /**
+     * Či stlačenie myši na `target` patrí mimo panela. Interakcie v paneli a vo filtri sa ignorujú.
+     */
+    const isOutsidePress = (target: Node): boolean => {
+      if (document.body.classList.contains('filter-modal-open')) return false;
+      if (auxiliaryPanelRef.current?.contains(target)) return false;
 
       const leftSidebar = document.querySelector('[data-sidebar="left"]');
       if (leftSidebar?.contains(target)) {
@@ -167,17 +162,35 @@ export function SearchLayout({ children }: SearchLayoutProps) {
           el.closest?.('[data-sidebar-nav-item="search"]') ||
           el.closest?.('[data-sidebar-nav-item="notifications"]')
         ) {
-          return;
+          return false;
         }
-        handleCloseAuxiliaryPanel();
-        return;
       }
+      return true;
+    };
 
-      handleCloseAuxiliaryPanel();
+    /**
+     * Panel sa pri stlačení myši len posúdi a zatvorí sa až pri `click`. Zatvorenie hneď pri stlačení posunie
+     * rozloženie (stĺpec panela zmizne) skôr, než sa tlačidlo pustí, takže pustenie dopadne na iný prvok a prvý
+     * klik v hlavnej časti (napríklad otočenie karty) sa stratí (OW-17).
+     */
+    let closeOnClick = false;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      closeOnClick = isOutsidePress(event.target as Node);
+    };
+
+    /**
+     * Záchytná fáza: obsluha, ktorá zastaví šírenie kliknutia (napríklad tlačidlo otočenia karty), nesmie panel nechať
+     * otvorený. `click` bez predchádzajúceho stlačenia myši (klávesnica) panel nezatvorí.
+     */
+    const handleClick = () => {
+      if (closeOnClick) handleCloseAuxiliaryPanel();
     };
 
     /** Escape najprv prenechá modálnym dialógom; panel pod nimi zatvorí až potom. */
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Kláves po stlačení myši, ktoré nedoviedlo ku kliknutiu (napríklad posuvník), nesmie zatvoriť panel pri nasledujúcom `click` z klávesnice.
+      closeOnClick = false;
       if (event.key !== 'Escape') return;
       const el = event.target as HTMLElement;
       const isInFilterModal =
@@ -188,10 +201,12 @@ export function SearchLayout({ children }: SearchLayoutProps) {
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('click', handleClick, true);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('click', handleClick, true);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isAuxiliaryPanelOpen, handleCloseAuxiliaryPanel]);

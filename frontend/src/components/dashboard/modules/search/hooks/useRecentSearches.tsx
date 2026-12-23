@@ -6,6 +6,7 @@ import { getProfileDisplayName } from '@/lib/profileDisplayName';
 import { type User } from '@/types';
 import { type SearchResults, type SearchSkill } from '../types';
 import { getUserProfileFromCache } from '../../profile/profileUserCache';
+import { writeRecentSearchesIfPresent } from '../recentSearchStorage';
 import { type SearchStateProps } from './useSearchState';
 
 export interface RecentSearchesProps {
@@ -147,9 +148,8 @@ export function useRecentSearches({ user, searchState }: UseRecentSearchesParams
       });
 
       if (hasChanges) {
-        // Použiť kľúč per používateľ
-        const storageKey = user?.id ? `searchRecentResults_${user.id}` : 'searchRecentResults';
-        localStorage.setItem(storageKey, JSON.stringify(newSearches));
+        // Zapísať len ak história v úložisku ešte existuje: iná karta ju mohla zmazať (nález 461, R144).
+        writeRecentSearchesIfPresent(user.id, newSearches);
         return newSearches;
       }
       return prev;
@@ -280,9 +280,8 @@ export function useRecentSearches({ user, searchState }: UseRecentSearchesParams
                    });
                    return { ...search, users: searchUsers };
                  });
-                 // Použiť kľúč per používateľ
-                 const storageKey = user?.id ? `searchRecentResults_${user.id}` : 'searchRecentResults';
-                 localStorage.setItem(storageKey, JSON.stringify(newSearches));
+                 // Zapísať len ak história v úložisku ešte existuje: iná karta ju mohla zmazať (nález 461, R144).
+                 writeRecentSearchesIfPresent(user.id, newSearches);
                  return newSearches;
                });
              }

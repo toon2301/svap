@@ -11,9 +11,6 @@ from konstanty import A, EL, EM, ES, H, N, P, S_, V  # noqa: F401
 ORIG_OPEN = {
     # P1 – viditeľné a latentné chyby
     8: (A, N, ES, 'Navigácia – drobnosti', 'Kozmetika: prázdne zvýraznenie ľavého menu na jednej obrazovke.', None),
-    14: (P, S_, EM, 'Navigácia a Späť',
-         'Šípka v konverzácii pridáva záznam do histórie namiesto kroku späť. Nález 160 to vyriešil len pre '
-         'konverzáciu otvorenú z profilu, ostatné vstupy ostávajú.', None),
     51: (A, N, EM, 'Zvýraznenie ponuky',
          'Zvyšok po oprave 104; po oprave 49 / 105 (service worker) sa tvrdé navigácie takmer nevyskytujú.', None),
     57: (A, N, ES, 'Mazanie ponuky',

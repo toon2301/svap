@@ -14,10 +14,15 @@
  * pri commite novej stránky: otvorenie si cieľ zapamätá a zobrazený modul Správy
  * ho prevezme (`adoptMessagesProfileOrigin`).
  *
- * Značka patrí ZÁZNAMU histórie, nie načítaniu stránky, takže prežije F5. Ďalšie
- * vstupy do Správ (zoznam, notifikácie, žiadosti, Obľúbené) ju nedostanú a šípka
- * z nich ide na zoznam ako doteraz. Pri zmene adresy konverzácie nahradením
- * záznamu (prvá správa, existujúca konverzácia) ju prenáša `carryMessagesProfileOrigin`.
+ * Značka patrí ZÁZNAMU histórie, nie načítaniu stránky, takže prežije F5. Znamená
+ * „záznam pod konverzáciou je miesto, kam šípka vráti" – profil, alebo zoznam
+ * konverzácií, nad ktorým sa konverzácia otvorila (nález 14: bez nej šípka pridala
+ * ďalší záznam so zoznamom a „Späť" vrátilo konverzáciu, ktorú používateľ práve
+ * opustil). Zoznam ju zapíše do nového záznamu cez `createOriginHistoryState`
+ * (`navigateMessagesUrl`). Ostatné vstupy do Správ (notifikácie, žiadosti, Obľúbené,
+ * odkaz) ju nedostanú a šípka z nich nahradí konverzáciu zoznamom (`replace`).
+ * Pri zmene adresy konverzácie nahradením záznamu (prvá správa, existujúca
+ * konverzácia) ju prenáša `carryMessagesProfileOrigin`.
  *
  * Súbor zámerne neimportuje `messagesRouting` (ten importuje jeho) – adresu dostane
  * od volajúceho a potrebné časti si z nej prečíta sám.
@@ -129,22 +134,32 @@ export function adoptMessagesProfileOrigin(): void {
 }
 
 /**
- * Stav histórie pre nahradenie záznamu konverzácie (zmena jej adresy).
+ * Stav histórie so značkou pôvodu pre záznam konverzácie.
  *
  * Vracia LEN značku, nikdy celý stav: Next si doplní svoje vnútorné kľúče sám a
  * keby mu prišli hotové, preskočil by aktualizáciu adresy (`useSearchParams`).
- * Bez značky vráti `null`.
+ * Vždy nový objekt, lebo Next ten odovzdaný do histórie dopĺňa a zdieľaná
+ * konštanta by sa medzi záznamami „kazila".
  */
-export function carryMessagesProfileOrigin(): Record<string, MessagesProfileOriginMarker> | null {
-  if (typeof window === 'undefined') return null;
-  if (!hasMarker(window.history.state)) return null;
+export function createOriginHistoryState(): Record<string, MessagesProfileOriginMarker> {
   return { [ORIGIN_HISTORY_KEY]: { version: 1 } };
 }
 
 /**
- * Krok späť na profil, z ktorého sa konverzácia otvorila.
+ * Stav histórie pre nahradenie záznamu konverzácie (zmena jej adresy).
  *
- * Vracia `false`, keď pôvod známy nie je – volajúci ostáva pri zozname konverzácií.
+ * Prenáša značku pôvodu, ak ju záznam má; bez značky vráti `null`.
+ */
+export function carryMessagesProfileOrigin(): Record<string, MessagesProfileOriginMarker> | null {
+  if (typeof window === 'undefined') return null;
+  if (!hasMarker(window.history.state)) return null;
+  return createOriginHistoryState();
+}
+
+/**
+ * Krok späť na profil alebo zoznam, z ktorého sa konverzácia otvorila.
+ *
+ * Vracia `false`, keď pôvod známy nie je – volajúci ukáže zoznam konverzácií sám.
  * Krok späť je asynchrónny, preto druhé ťuknutie, kým neprebehne, nič nerobí
  * (inak by sa vrátilo o záznam ďalej, mimo profilu).
  */

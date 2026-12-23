@@ -2,7 +2,7 @@
 
 import React, { useCallback, useRef } from 'react';
 import { returnToMessagesProfileOrigin } from '../modules/messages/messagesProfileOrigin';
-import { navigateMessagesUrl } from '../modules/messages/messagesRouting';
+import { isShowingMessages, navigateMessagesUrl } from '../modules/messages/messagesRouting';
 import { returnToOfferReviewsOrigin } from '../modules/reviews/offerReviewsOrigin';
 import { getSafeDashboardReturnTo } from '../modules/reviews/offerReviewsRouting';
 import type { NotificationNavigateOptions } from './useNotificationNavigation';
@@ -67,15 +67,20 @@ export function useDashboardBackHandlers({
   }, [handleMobileBack]);
 
   const handleMobileMessagesBack = useCallback(() => {
-    // Konverzáciu otvorila appka z profilu: skutočný krok späť na ten profil.
-    // Ostatné vstupy (zoznam, notifikácie, žiadosti…) idú na zoznam konverzácií.
+    // Konverzáciu otvorila appka z profilu alebo zo zoznamu: skutočný krok späť na
+    // ten profil či zoznam, história nerastie. Ostatné vstupy (notifikácie, žiadosti,
+    // odkaz, F5 v starom zázname…) značku nemajú: zoznam sa zapíše na miesto konverzácie
+    // (`replace`), nie ako ďalší záznam – inak by „Späť" vrátilo konverzáciu, ktorú
+    // používateľ práve opustil (nález 14). Šípka býva len v konverzácii; keby sa
+    // zavolala z inej časti dashboardu, `replace` by zahodil jej záznam, preto tam
+    // ostáva `push` ako doteraz.
     if (returnToMessagesProfileOrigin()) return;
 
     setActiveModule('messages');
     setIsRightSidebarOpen(false);
     setActiveRightItem('');
     setIsMobileMenuOpen(false);
-    navigateMessagesUrl();
+    navigateMessagesUrl(null, { mode: isShowingMessages() ? 'replace' : 'push' });
   }, [setActiveModule, setActiveRightItem, setIsMobileMenuOpen, setIsRightSidebarOpen]);
 
   return {
