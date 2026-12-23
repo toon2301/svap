@@ -27,6 +27,7 @@ from swaply.rate_limiting import (
 from ..api_errors import json_error_response
 from ..authentication_helpers import blacklist_user_tokens
 from ..models import User
+from ..services.webpush_subscriptions import delete_web_push_subscriptions_for_user
 
 logger = logging.getLogger(__name__)
 
@@ -179,6 +180,15 @@ def password_reset_confirm_view(request, uidb64, token):
     # ňom), takže žiadna chyba pri zneplatnení nesmie vrátiť 500. Pomocník výnimky
     # sám zachytí a zaloguje (best-effort).
     blacklist_user_tokens(user.pk)
+    # Odbery push na všetkých zariadeniach účtu sa zrušia (nález 459). Zariadenie, na ktorom sa používateľ znova
+    # prihlási a push mal povolený, sa zaregistruje znova. Tiež best-effort: odpoveď nesmie byť 500.
+    try:
+        delete_web_push_subscriptions_for_user(user_id=user.pk)
+    except Exception as exc:
+        logger.warning(
+            "Push subscriptions removal after password reset failed: %s",
+            type(exc).__name__,
+        )
 
     return JsonResponse(
         {"message": "Heslo bolo úspešne zmenené. Môžete sa prihlásiť s novým heslom."},

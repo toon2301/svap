@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -76,23 +77,38 @@ def upsert_web_push_subscription(
         return subscription, False
 
 
-def delete_web_push_subscription(*, user, endpoint: str) -> int:
-    endpoint_hash = hash_web_push_endpoint(endpoint)
-    deleted, _ = WebPushSubscription.objects.filter(
-        user=user,
-        endpoint_hash=endpoint_hash,
-    ).delete()
-    return deleted
-
-
-def delete_web_push_subscriptions_for_user(*, user_id: int) -> int:
+def lock_user_for_web_push(user_id: int) -> None:
     """
-    Zmaže všetky odbery účtu a vráti ich počet.
+    Zamkne riadok používateľa, aby registrácia a mazanie odberov toho istého účtu nebežali naraz (nález 459).
 
-    Odber obsahuje údaje o zariadení (endpoint, kľúče, prehliadač), preto po zmazaní účtu nesmie ostať
-    (nález 465).
+    Musí bežať v transakcii. `FOR NO KEY UPDATE` nebráni zápisom, ktoré na používateľa iba odkazujú.
     """
-    deleted, _ = WebPushSubscription.objects.filter(user_id=user_id).delete()
+    list(
+        get_user_model()
+        .objects.select_for_update(no_key=True)
+        .filter(pk=user_id)
+        .values_list("pk", flat=True)
+    )
+
+
+def delete_web_push_subscriptions_for_user(
+    *, user_id: int, endpoint: str | None = None
+) -> int:
+    """
+    Zmaže odbery účtu (všetky, alebo len odber zariadenia s daným `endpoint`) a vráti ich počet.
+
+    Odber obsahuje údaje o zariadení (endpoint, kľúče, prehliadač), preto po zmazaní účtu nesmie ostať (nález 465).
+    Po odhlásení a obnove hesla sa volá až po zneplatnení tokenov: pod zámkom používateľa sa registrácia, ktorá
+    reláciu skontrolovala skôr, dokončí pred týmto zmazaním, a neskoršia už kontrolou neprejde (nález 459).
+    """
+    with transaction.atomic():
+        lock_user_for_web_push(user_id)
+        queryset = WebPushSubscription.objects.filter(user_id=user_id)
+        if endpoint is not None:
+            queryset = queryset.filter(
+                endpoint_hash=hash_web_push_endpoint(endpoint)
+            )
+        deleted, _ = queryset.delete()
     return deleted
 
 

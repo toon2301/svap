@@ -5,6 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
+from accounts.authentication import SwaplyRefreshToken
 from accounts.models import WebPushSubscription
 
 User = get_user_model()
@@ -29,7 +30,7 @@ class WebPushApiTests(APITestCase):
             email="other-push@example.com",
             password="testpass123",
         )
-        self.client.force_authenticate(user=self.user)
+        self._authenticate(self.client, self.user)
         self.subscribe_url = reverse("accounts:push_subscriptions")
         self.unsubscribe_url = reverse("accounts:push_subscription_current")
         self.public_key_url = reverse("accounts:push_vapid_public_key")
@@ -40,6 +41,11 @@ class WebPushApiTests(APITestCase):
                 "auth": "auth-test-key",
             },
         }
+
+    def _authenticate(self, client, user):
+        """Prihlásený klient s platnou refresh cookie, akú registrácia odberu overuje (nález 459)."""
+        client.force_authenticate(user=user)
+        client.cookies["refresh_token"] = str(SwaplyRefreshToken.for_user(user))
 
     def test_vapid_public_key_returns_configured_value(self):
         response = self.client.get(self.public_key_url)
@@ -62,6 +68,7 @@ class WebPushApiTests(APITestCase):
             self.subscribe_url,
             {
                 "subscription": self.subscription,
+                "expected_user_id": self.user.id,
                 "device_label": "Chrome desktop",
             },
             format="json",
@@ -87,12 +94,12 @@ class WebPushApiTests(APITestCase):
     def test_subscribe_rebinds_existing_endpoint_to_latest_user(self):
         self.client.post(
             self.subscribe_url,
-            {"subscription": self.subscription},
+            {"subscription": self.subscription, "expected_user_id": self.user.id},
             format="json",
         )
 
         other_client = APIClient()
-        other_client.force_authenticate(user=self.other_user)
+        self._authenticate(other_client, self.other_user)
         response = other_client.post(
             self.subscribe_url,
             {
@@ -102,7 +109,8 @@ class WebPushApiTests(APITestCase):
                         "p256dh": "new-p256dh",
                         "auth": "new-auth",
                     },
-                }
+                },
+                "expected_user_id": self.other_user.id,
             },
             format="json",
         )
@@ -119,7 +127,7 @@ class WebPushApiTests(APITestCase):
     def test_delete_current_removes_only_matching_subscription(self):
         self.client.post(
             self.subscribe_url,
-            {"subscription": self.subscription},
+            {"subscription": self.subscription, "expected_user_id": self.user.id},
             format="json",
         )
 
@@ -131,10 +139,13 @@ class WebPushApiTests(APITestCase):
             },
         }
         other_client = APIClient()
-        other_client.force_authenticate(user=self.other_user)
+        self._authenticate(other_client, self.other_user)
         other_client.post(
             self.subscribe_url,
-            {"subscription": second_subscription},
+            {
+                "subscription": second_subscription,
+                "expected_user_id": self.other_user.id,
+            },
             format="json",
         )
 
@@ -166,7 +177,7 @@ class WebPushApiTests(APITestCase):
     def test_subscribe_returns_503_when_encryption_key_is_missing(self):
         response = self.client.post(
             self.subscribe_url,
-            {"subscription": self.subscription},
+            {"subscription": self.subscription, "expected_user_id": self.user.id},
             format="json",
         )
 

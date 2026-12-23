@@ -20,12 +20,16 @@ class WebPushSubscriptionPayloadSerializer(serializers.Serializer):
 
 
 class WebPushSubscriptionCreateSerializer(serializers.Serializer):
+    """Registrácia odberu push jedného zariadenia."""
+
     subscription = WebPushSubscriptionPayloadSerializer()
     device_label = serializers.CharField(
         max_length=120,
         required=False,
         allow_blank=True,
     )
+    # Účet, pre ktorý frontend registruje; po prepnutí účtu v inej karte sa nezhoduje s prihláseným (nález 459).
+    expected_user_id = serializers.IntegerField(min_value=1)
 
 
 class WebPushSubscriptionDeleteSerializer(serializers.Serializer):
