@@ -220,3 +220,10 @@ Nastavení upozornení).
 - Neoverené ostáva: doručenie cez skutočnú push službu (mimo ručného testu) a súbeh na PostgreSQL.
 
 Dopad na E2E: žiadny známy.
+
+### 8.8 Nález 458 – novšie odporúčanie
+
+Po doplňujúcom preverení (23. 12.) odporúčam variant C namiesto B z častí 4.1 a 5: všetky štyri cesty dnes po Späť ukážu 404 a
+aplikácia sa sama zotaví; oprava (`{ mode: 'replace' }` na štyroch miestach) nemení počet riadkov, potrebuje však výnimku z
+limitu 500 riadkov pre `ConversationDetail.tsx` (556) a `ConversationsList.tsx` (864); tretí súbor
+`useConversationActionsController.ts` má 457 riadkov.
