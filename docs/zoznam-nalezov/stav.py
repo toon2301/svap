@@ -129,6 +129,9 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('23. 12. 2026',
+      'Vetva K96 (PR #380): na pokyn majiteľa (R150) sa pripomienka CodeRabbitu k obnove hesla v K96 neopravuje a je zapísaná '
+      'ako nový nález č. 467 (PO NASADENÍ) s príčinou, dôsledkami a možným riešením bez migrácie.'),
+    ('23. 12. 2026',
       'Vetva K96 (PR #380, nezlúčená): opravené platné pripomienky z recenzie (oneskorené zrušenie odberu po odhlásení, '
       'registrácia po zrušení súhlasu, krok 43, docstringy). Pripomienka k obnove hesla sa neopravuje (návrh majiteľovi). '
       'Podrobnosti v karte K96, časť 9.6.'),

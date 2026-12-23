@@ -342,7 +342,7 @@ Každá pripomienka overená proti kódu. Odpovede a uzatvorenie vlákien robí 
 | Automatická registrácia pokračuje po zrušení súhlasu (CodeRabbit) | platná | obnova po prihlásení a Nastavenia posielajú `requireConsent`; výslovné zapnutie automatický beh nezdieľa |
 | Krok 43 by zlyhal aj pri správnej appke (CodeRabbit) | platná | kontrola karty pred prvým potvrdením a postup, ako ju vrátiť |
 | Chýbajúce docstringy (CodeRabbit) | platná | doplnené |
-| Obnova hesla zmaže aj odber, ktorý medzitým potvrdila nová relácia (CodeRabbit, mimo riadkov) | neopravované, návrh majiteľovi | okno trvá jednu požiadavku, SPA ponúka prihlásenie až po odpovedi a zariadenie sa pri ďalšom štarte zaregistruje znova; rozlíšenie relácií by chcelo nový stĺpec a migráciu |
+| Obnova hesla zmaže aj odber, ktorý medzitým potvrdila nová relácia (CodeRabbit, mimo riadkov) | platná, v K96 neopravované (R150) | nález č. 467 (PO NASADENÍ): okno trvá jednu požiadavku a zariadenie sa pri ďalšom štarte zaregistruje znova; možné riešenie bez migrácie je v náleze |
 | Názov PR „K96“ je nekonkrétny (CodeRabbit) | pre majiteľa | napríklad „K96: push odbery viazané na účet a odhlásenie bez prístupového tokenu“ |
 
 Overenie:

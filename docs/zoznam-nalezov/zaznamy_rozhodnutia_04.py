@@ -226,4 +226,13 @@ DECISIONS_ZAZNAMY = [
                 'upozornenia na nové správy.“, tlačidlo „Potvrdiť upozornenia“; vzhľad a logika ostávajú. Nahrádza názov tlačidla z '
                 'R148.',
          datum='23. 12. 2026'),
+    dict(id='R150', tema='K96 – pripomienka z recenzie PR #380 k mazaniu push odberov pri obnove hesla',
+         otazka='CodeRabbit upozornil, že obnova hesla môže zmazať aj odber, ktorý medzitým zaregistrovala nová relácia. Opraviť v K96, '
+                'alebo ponechať?',
+         odporucanie='Neopravovať v K96: okno trvá jednu požiadavku a zariadenie sa zaregistruje znova. Agent vtedy uviedol, že oprava '
+                    'potrebuje nový stĺpec a migráciu; pri zápise nálezu 467 sa ukázalo, že migrácia potrebná nie je.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: súhlasí s ponechaním pripomienky bez opravy v K96; chce ju zapísať ako samostatný nález PO '
+                'NASADENÍ s príčinou, dôsledkami a možným riešením.',
+         datum='23. 12. 2026'),
 ]
