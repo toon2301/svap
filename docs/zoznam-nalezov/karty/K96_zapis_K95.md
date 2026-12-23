@@ -327,8 +327,8 @@ Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_us
   zneplatnenie; predtým bolo v tej chvíli už potvrdené.
 - Ak sa odhlásenie zrušenia odberu nedočká (prehliadač odpovedá dlhšie než 2,5 s), server adresu nedostane a riadok účtu
   ostane, kým ho push služba neodmietne; odber v prehliadači sa zruší dodatočne alebo pri ďalšej registrácii. Bez záruky
-  ostávajú okrajové prípady: ďalší účet v inej karte, ktorého registrácia zlyhá, a prehliadač, ktorý do limitu neodpovie
-  ani pri ďalšej registrácii (len čítanie kódu).
+  ostáva okrajový prípad: ďalší účet v inej karte, ktorého registrácia zlyhá (len čítanie kódu). Prehliadač, ktorý do
+  limitu neodpovie ani pri ďalšej registrácii, ju od 9.8 neodošle.
 - Neoverené: doručenie cez skutočnú push službu, iPhone po nasadení, macOS Safari (ak tam `subscribe()` bez ťuknutia neprejde,
   Nastavenia ukážu chybu a registráciu spustí ťuknutie na „Zapnuté“ – len čítanie kódu), CI a kontroly CodeRabbitu a Codexu
   (PR ešte nie je).
@@ -410,3 +410,67 @@ registrácii číta z databázy.
   chyba v prevádzke vzniká, nie je overené.
 - **469:** prihlásenie starým heslom alebo obnova tokenu rozbehnuté presne počas obnovy hesla ju môžu prežiť.
 
+### 9.8 Druhé kolo recenzie PR #380 (CodeRabbit, 23. 12. 2026; Codex bez pripomienok)
+
+Každá pripomienka overená proti kódu; platné chyby najprv zreprodukované testom. Odpovede a uzatvorenie vlákien robí majiteľ.
+
+| Pripomienka | Verdikt | Riešenie |
+| --- | --- | --- |
+| Oneskorené záložné zrušenie po 2,5 s môže zmazať práve zaregistrovaný odber | platná | kým predošlé zrušenie neskončí, registrácia sa neodošle a ohlási chybu (commit 6d58ae02) |
+| Vypnutie v inej karte počas zapínania sa prepíše súhlasom | platná | zapnutie porovná súhlas s hodnotou spred registrácie; po vypnutí voľbu neuloží, odber zruší (commit b2558225) |
+| Manuál, krok 43: na počítači musí byť push povolený | platná | doplnené (commit 0306829c) |
+| Po tichom zlyhaní uloženia obnova hesla zmaže odbery, hoci heslo sa nezmenilo | platná, príčina je nález 468 | 468 opravený (commit 0bde09fc); postihoval aj úpravu a mazanie kariet |
+| Záložná vetva po obnove hesla môže zmazať odber novej relácie (minor) | platná, správanie sa nemení | zmazať navyše je bezpečnejšie a zariadenie sa obnoví; doplnený docstring (commit 9435b888) |
+| Odhlásenie v karte A môže odhlásiť účet, ktorý sa do 2,5 s prihlásil v karte B (minor) | platná, neopravená | okno je veľmi úzke; oprava by menila server aj odhlásenie (odhlásiť len očakávaný účet) |
+| Ďalší účet na spoločnom zariadení môže stratiť doručovanie (prenesené z minula) | neplatí ako chyba | odpoveď na odhlásenie maže cookies celého prehliadača, takže aj účet prihlásený počas čakania je odhlásený; navrhovaná zmena by nechala push po odhlásení (test) |
+| Odložené opakovania push po obnove hesla zaniknú (trivial) | zámer | po obnove hesla majú odbery zaniknúť |
+
+**Kontrola podľa R136** (nezávislý kontrolór, pred implementáciou) zmenila dva z mojich návrhov. Po limite len znova zapísať
+začiatok registrácie by nestačilo: pri zlyhanej registrácii by odber odhláseného účtu ostal a zaseknuté `unsubscribe()` by
+sa tým nezastavilo. Značka na začiatku odhlásenia by nechala push po odhlásení. Obe pripomienky overené proti kódu a prijaté.
+
+**Zmeny správania.**
+
+- Ak sa predošlé zrušenie odberu zasekne, „Potvrdiť upozornenia“ (aj zapnutie Správ) ukáže doterajšiu chybu „Nepodarilo sa
+  aktivovať push notifikácie pre tento prehliadač.“; po dokončení zrušenia ďalší pokus prejde. Automatická registrácia to
+  skúsi po obnovení pripojenia alebo pri ďalšom spustení. Predtým hlásila úspech a odber mohol dodatočne zaniknúť.
+- Synchronizácia projekcie Nástenky je pre karty jedného používateľa celá alebo žiadna (najviac 6 kariet).
+- Starý test „zaseknuté rušenie nový účet nezdrží dlhšie než limit“ očakával úspech popri nedokončenom zrušení; nahradil ho
+  test, že registrácia po limite ohlási chybu bez odoslania a po dokončení zrušenia sa podarí.
+
+**Overenie.**
+
+- **Testy so zapojením ako v produkcii (PostgreSQL 16):** 6 testov 468 (chyba SQL pri obnove hesla, úprave karty cez API,
+  mazaní karty, uprostred synchronizácie, mimo transakcie a pri nevrátiteľnom savepointe); na pôvodnom kóde všetky zlyhali.
+- **Testy so skutočným modulom, napodobnený len prehliadač a API (Jest):** nové testy zaseknutého zrušenia, vypnutia počas
+  registrácie a ukladania, opätovného zapnutia a zrušenia po odhlásení.
+- **Skúšobné pokazenia:** 4 pre 468 a 7 pre push; testy zachytili všetky.
+- **Celé sady:** Jest 890 sád a 15 515 testov prešlo; pytest PostgreSQL 16: 3 502 prešlo a 2 preskočené, SQLite: 3 469
+  prešlo a 35 preskočených (len pre PostgreSQL); `tsc` čistý, ESLint na zmenených súboroch bez chýb, `manage.py check`
+  bez problémov, prekladové kontroly aj build prešli.
+- **Prehliadač (Chromium, lokálny produkčný build a daphne, `PushManager` nahradený atrapou), 21 kontrol prešlo:**
+  zaseknuté `unsubscribe()` (30 s) pri odhlásení A – odhlásenie skončilo po 2,9 s, po prihlásení B sa popri zaseknutí
+  neodoslala žiadna registrácia ani pri opakovanom pokuse a po jeho dokončení sa B zaregistroval s vlastným odberom;
+  vypnutie v druhej karte počas registrácie aj počas ukladania voľby – server vypnutý, bez odberu a bez súhlasu; potom
+  výslovné zapnutie funguje. Skutočná push služba ani iPhone overené neboli.
+
+**Kontrola po sebe (R103).**
+
+1. **Cesta používateľa:** zaseknuté `unsubscribe()` po odhlásení a potom prihlásenie iného účtu; dve karty Nastavení; obnova
+   hesla alebo úprava karty počas chyby databázy – dosiahnuteľné, prvé dve overené v prehliadači, tretia testom.
+2. **Skutočný jazyk a Chromium:** texty ani vzhľad sa nemenili (použité doterajšie preklady); Chromium vyššie.
+3. **Manuál:** krok 43 doplnený o povolený push na počítači; ostatné súbehy a chyby databázy sa ručne nedajú vyvolať.
+4. **Hraničné vstupy a rovnaký vzor:** bez úložiska, mimo transakcie a nevrátiteľný savepoint (testy). `grep` v signáloch:
+   rovnaký vzor (prehltnutá chyba dopytu bez savepointu) majú už len `_owner_id_for_*`, ktorých dopyt beží iba pri
+   chýbajúcej väzbe (len čítanie kódu, neopravené).
+5. **Vlastný diff:** prečítaný celý.
+
+**Zostáva.** Po zlyhaní synchronizácie ostane projekcia staršia do ďalšieho uloženia (príkaz na prestavbu neexistuje). Úplné
+obnovenie stránky počas zaseknutého `unsubscribe()` stav zruší a ďalšia registrácia prevezme existujúci odber, ako predtým
+(len čítanie kódu). Ak druhá karta vypne Správy v úzkom okne medzi uložením svojej voľby a zrušením súhlasu, voľba účtu
+môže ostať zapnutá; zariadenie upozornenia neprijíma a ukáže sa karta aktivácie (len čítanie kódu). Ďalší zápis po zistení
+zámerne nepridávam, mohol by prebiť opätovné zapnutie v druhej karte.
+
+**Nový nález z overovania, mimo pripomienok (neopravený, čaká na majiteľa):** 470 – po vypnutí Správ inde tlačidlo
+„Potvrdiť upozornenia“ v staršej karte voľbu na serveri nezapne, hoci zariadenie zaregistruje a súhlas zapíše. Overené
+v prehliadači na dvoch kartách. Tlačidlo je nové v K96.
