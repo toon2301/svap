@@ -139,7 +139,7 @@ Implementácia nezačala (kód sa nemení, kým nepríde schválenie). Otvorené
 nález 459 (A/B/C), nález 460 (beží plánovač Celery na Railway, alebo inak), nález 462 (A/B/C) a R146 pre nález 463
 (A/B/C). Nález 266 čaká na kontrolu majiteľa v AWS, mimo rozsahu K96.
 
-## 8. Spoločný návrh pre 459, 464 a 465 po kontrole R136 (23. 12. 2026) – čaká na schválenie
+## 8. Spoločný návrh pre 459, 464 a 465 po kontrole R136 (23. 12. 2026) – schválený (R148), výsledok v časti 9
 
 Nahrádza návrh pre 459 z častí 4.2, 5 a 6. Majiteľ schválil smer 459 (R147), implementáciu ešte nie; kód sa nemenil. Kontrolu
 R136 urobil čistý subagent (len čítanie) a dal 11 pripomienok; overené v kóde a v nainštalovanej knižnici `simplejwt` a
@@ -227,3 +227,91 @@ Po doplňujúcom preverení (23. 12.) odporúčam variant C namiesto B z častí
 aplikácia sa sama zotaví; oprava (`{ mode: 'replace' }` na štyroch miestach) nemení počet riadkov, potrebuje však výnimku z
 limitu 500 riadkov pre `ConversationDetail.tsx` (556) a `ConversationsList.tsx` (864); tretí súbor
 `useConversationActionsController.ts` má 457 riadkov.
+
+## 9. Implementácia 459, 464 a 465 (23. 12. 2026) – vo vetve K96, čaká na zlúčenie
+
+Schválenie: R147 a R148. Predbežný test majiteľa na skutočnom iPhone (stará verzia) prešiel: push vypnutý na iPhone, zapnutý
+na PC; po otvorení appky a Nastavení sa na iPhone ukázal ako zapnutý a správa prišla na zamknutý telefón. `subscribe()` bez
+ťuknutia teda v nainštalovanej appke funguje; obnovu po prihlásení bez otvorenia Nastavení overí až ručný test (krok 43).
+
+### 9.1 Commity
+
+| Commit | Nález | Obsah |
+| --- | --- | --- |
+| `d5c38d04` | 464 | odhlásenie nevyžaduje prístupový token |
+| `895ea6b1` | 465 | zmazaný a deaktivovaný účet nedostáva push |
+| `bf4e7907` | 459 | doručovanie prežije odber zmazaný počas odosielania |
+| `b7e058c9` | 459 | server: registrácia len s platnou reláciou, mazanie pri odhlásení a obnove hesla |
+| `a63c11de` | 459 | frontend: odhlásenie zruší odber zariadenia |
+| `4a70e14c` | 459 | frontend: súhlas na účet, obnova po prihlásení, tlačidlo aktivácie |
+| `8e83e1c3` | 465 | anonymizácia nezamyká používateľa druhýkrát |
+| `3563caf2` | 459 | test: Nastavenia bez súhlasu odber nevytvoria |
+| `101eaea8` | 459 | test: karta aktivácie vo všetkých jazykoch so skutočným `LanguageProvider` |
+
+Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_user_id`; nový kód 403 `push_session_mismatch`;
+`POST /api/auth/logout/` prijíma voliteľné `push_endpoint`, nevyžaduje prístupový token a bez cookie vracia 200.
+
+### 9.2 Odchýlky od návrhu v časti 8
+
+1. **Zámok riadka používateľa** namiesto „kontrola – zápis – kontrola – kompenzačné zmazanie“ (a namiesto vety „Zápisy ostávajú
+   samostatné, bez spoločného `atomic()`“): kompenzačné zmazanie podľa endpointu mohlo zmazať novšiu platnú registráciu toho
+   istého zariadenia, aj po prevzatí iným účtom. Registrácia teraz beží v transakcii pod `select_for_update(no_key=True)` a
+   reláciu overí až pod zámkom; odhlásenie a obnova hesla najprv zneplatnia tokeny a potom mažú pod tým istým zámkom. Skoršia
+   registrácia sa preto dokončí pred zmazaním a neskoršia kontrolou neprejde. SQLite zámky riadkov ignoruje, súbehy sa testujú
+   na PostgreSQL.
+2. **Chyba nájdená pri implementácii:** `save(update_fields=…)` na odbere zmazanom počas odosielania vyhodil `DatabaseError` a
+   ďalšie zariadenia príjemcu push nedostali; opravené `QuerySet.update()` (`bf4e7907`).
+3. **Dvojité zamknutie pri anonymizácii** odhalila celá sada (`test_account_deletion_share_race.py`); anonymizácia maže odbery
+   priamo pod zámkom, ktorý už drží (`8e83e1c3`). Test sa nemenil.
+
+### 9.3 Overenie
+
+- **Server (test so zapojením ako v produkcii, finálny kód):** `manage.py check` bez problémov; pytest na SQLite 3 466 prešlo a 27
+  preskočených (len pre PostgreSQL); na PostgreSQL 16 3 491 prešlo a 2 preskočené.
+- **Frontend:** celá sada Jest 889 sád a 15 490 testov prešla (beh pred pridaním jazykového testu; ten prešiel 6/6 samostatne);
+  `tsc` čistý; ESLint na zmenených súboroch hlási len chyby, ktoré v `AuthContext.tsx` (5) a `NotificationsModule.test.tsx` (7)
+  boli už predtým; kontroly prekladov a `npm run build` prešli.
+- **Skúšobné pokazenia:** server (odhlásenie bez tokenu, mazanie pri zmazaní účtu, doručovanie, zámok a kontrola relácie na
+  PostgreSQL) všetky zachytené; frontend 16 pokazení, 15 zachytených hneď, jedno (registrácia v Nastaveniach bez súhlasu)
+  odhalilo medzeru v teste, ktorý už mal odber v prehliadači – po novom teste zachytené; chýbajúci nemecký preklad zachytil
+  jazykový test.
+- **Prehliadač (Chromium, lokálny produkčný build a daphne so zapnutou CSRF, `PushManager` nahradený atrapou s odberom v
+  `localStorage`, povolenie udelené):** účet A zapne push → riadok na serveri; odhlásenie → riadok aj miestny odber preč; B v tom
+  istom prehliadači → nič sa neregistruje, ponúka sa aktivácia bez „Nie teraz“, po kliknutí riadok B; A sa prihlási → obnoví sa
+  bez Nastavení; obnova hesla → riadky zmazané, po prihlásení obnovené; odhlásenie bez cookie `access_token` → 200, cookies preč,
+  po obnovení stránky 401; dve karty s prepnutím účtu → 4 × 403, nič sa nezaregistrovalo, chyba zobrazená. Vzhľad: mobil aj
+  počítač, slovensky aj anglicky, svetlý aj tmavý režim; nemčina a maďarčina sa na mobile zmestia. Vývojový server `next dev` sa
+  na overenie nehodil: `ServiceWorker.tsx` v ňom odregistruje service worker a obnoví stránku (bolo to tak aj pred K96, v
+  produkcii nie).
+
+### 9.4 Kontrola po sebe (R103)
+
+1. **Cesta používateľa:** dosiahnuteľné – odhlásenie cez `AuthContext.logout`, karta v Nastaveniach → Upozornenia a
+   `PushDeviceSync` v `ClientComponents.tsx` vnútri `AuthProvider` (prehliadač); obnova hesla cez skutočný endpoint (prehliadač);
+   zmazanie účtu (test).
+2. **Skutočný jazyk:** karta aktivácie so skutočným `LanguageProvider` a `appLocale` vo všetkých šiestich jazykoch (test); ostatné
+   Jest testy používajú globálny slovenský mock.
+3. **Chromium:** pozri 9.3; mobilné zobrazenie nie je skutočný iPhone.
+4. **Manuál:** krok 43 prejdený proti kódu; upravený aj krok 3, lebo odhlásenie v kroku 1 už zruší odber a obnoví sa len
+   aktivovanému zariadeniu.
+5. **Hraničné vstupy a rovnaký vzor:** bez `expected_user_id` 400, cudzie id 403; neplatný `push_endpoint` ani prázdne telo
+   odhlásenie neblokujú; bez cookies 200; visiaci prehliadač odhlásenie nezablokuje (každé čakanie najviac 2,5 s); súbežné volania registrácie zdieľajú
+   jeden beh; výpadok siete pri obnove najviac 3 pokusy. `grep`: registráciu volá len `registerThisDevice`; odbery mažú len
+   odhlásenie, vypnutie, obnova hesla a anonymizácia.
+6. **Vlastný diff:** prečítaný server aj frontend; žiadny zmenený `.ts`/`.tsx` nemá nad 500 riadkov.
+7. **Označenia** sú pri tvrdeniach vyššie.
+
+### 9.5 Riziká a neoverené
+
+- Starý načítaný frontend (napr. otvorená appka na iPhone) sa do obnovenia nezaregistruje (400 bez `expected_user_id`).
+- Existujúci používatelia uvidia kartu „Aktivovať na tomto zariadení“ aj vtedy, keď im push chodí (text hovorí, že ešte nie je
+  aktivované); kým neťuknú, po odhlásení alebo obnove hesla sa push neobnoví.
+- Zariadenie, na ktorom používateľ push vypol, sa po zapnutí na inom zariadení samo neobnoví (dnes ho obnoví otvorenie
+  Nastavení); ukáže sa tlačidlo.
+- Karta aktivácie nemá „Nie teraz“, inak by sa na spoločnom zariadení push nedal zapnúť.
+- Vypršanie relácie bez odhlásenia odber neruší (nález 463, odložené).
+- Neoverené: doručenie cez skutočnú push službu, iPhone po nasadení, macOS Safari (ak tam `subscribe()` bez ťuknutia neprejde,
+  Nastavenia ukážu chybu a registráciu spustí ťuknutie na „Zapnuté“ – len čítanie kódu), CI a kontroly CodeRabbitu a Codexu
+  (PR ešte nie je).
+
+Dopad na E2E: žiadny známy (prečítané `auth-session.spec.ts`, `googleLoginAudit.ts` a testy upozornení; E2E som nespúšťal).

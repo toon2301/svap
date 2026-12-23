@@ -201,4 +201,19 @@ DECISIONS_ZAZNAMY = [
                 'zmazaní účtu, navrhnúť ochranu zdieľaného zariadenia a overiť súbeh registrácie s odhlásením. Implementáciu zatiaľ '
                 'neschválil.',
          datum='23. 12. 2026'),
+    dict(id='R148', tema='K96 – implementácia nálezov 459, 464 a 465: existujúce odbery, zdieľané zariadenie, anonymné odhlásenie a zaradenie '
+              'nálezu 466',
+         otazka='1. Odbery push zapnuté pred zmenou nemajú v zariadení súhlas účtu: prijať jednorazové opätovné zapnutie, alebo súhlas '
+                'doplniť migráciou? 2. Ako aktivovať push na účte bez súhlasu (napríklad druhý účet na zdieľanom zariadení): (a) bez '
+                'zmeny vzhľadu, alebo (b) viditeľným tlačidlom (R49, šesť jazykov)? 3. Môže anonymné odhlásenie vracať 200?',
+         odporucanie='1. Prijať jednorazové opätovné zapnutie. 2. (a) bez zmeny vzhľadu. 3. Áno, 200 pri zachovanej ochrane CSRF.',
+         kedy='Pred implementáciou K96.',
+         odpoved='Majiteľ 23. 12. 2026: predbežný test na skutočnom iPhone prešiel (push vypnutý na iPhone, zapnutý na PC; po opätovnom '
+                'otvorení appky a Nastavení na iPhone sa ukázal ako zapnutý bez chyby a správa prišla na zamknutý telefón bez ďalšieho '
+                'kliknutia). Implementáciu 459, 464 a 465 schvaľuje: 1. jednorazové opätovné zapnutie bez migrácie súhlasu; 2. variant '
+                'B – viditeľné tlačidlo „Aktivovať na tomto zariadení“ v existujúcom dizajne (R49), vo všetkých šiestich jazykoch; 3. '
+                'anonymné odhlásenie HTTP 200 pri zachovanej ochrane CSRF. Otestovať aj oneskorenú neplatnú registráciu, ktorej mazanie '
+                'by mohlo odstrániť novšiu platnú. Nález 466 presunúť medzi PRED NASADENÍM a riešiť v ďalšom kole; 458, 460, 462 a 463 '
+                'ostávajú mimo K96.',
+         datum='23. 12. 2026'),
 ]

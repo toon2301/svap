@@ -129,6 +129,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('23. 12. 2026',
+      'Vetva K96 (nezlúčená): implementované a zapísané ako hotové nálezy 459 (odber push sa viaže na účet a platnú reláciu; '
+      'odhlásenie a obnova hesla ho rušia, po prihlásení sa obnoví; nové tlačidlo „Aktivovať na tomto zariadení“), 464 '
+      '(odhlásenie nevyžaduje prístupový token) a 465 (zmazaný a deaktivovaný účet push nedostáva); rozhodnutie R148; nález '
+      '466 presunutý medzi PRED NASADENÍM na samostatné kolo. Ručný test (krok 43) čaká na majiteľa po zlúčení a nasadení. '
+      'Podrobnosti v karte K96, časť 9.'),
+    ('23. 12. 2026',
       'Vetva K96: po schválení smeru 459 (R147) zmapované a zapísané nálezy 464 (odhlásenie s vypršaným tokenom, PRED), 465 '
       '(push po zmazaní a deaktivácii účtu, PRED) a 466 (odhlásenie pri výpadku siete, PO); pri náleze 463 doplnený odber po '
       'vypršaní relácie; v karte K96 (časť 8) je spoločný návrh po nezávislej kontrole R136. Kód sa nemenil, čaká sa na '
