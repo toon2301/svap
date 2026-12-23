@@ -19,7 +19,10 @@ TEST_PUSH_SETTINGS = {
 
 @override_settings(**TEST_PUSH_SETTINGS)
 class WebPushApiTests(APITestCase):
+    """API odberov push: verejný kľúč, registrácia so šifrovanými údajmi, preradenie zariadenia a mazanie."""
+
     def setUp(self):
+        """Dva účty, prihlásený klient prvého z nich a ukážkový odber zariadenia."""
         self.user = User.objects.create_user(
             username="push-user",
             email="push@example.com",
@@ -64,6 +67,7 @@ class WebPushApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_subscribe_creates_encrypted_subscription(self):
+        """Registrácia uloží odber prihlásenému účtu a endpoint je v databáze šifrovaný."""
         response = self.client.post(
             self.subscribe_url,
             {
@@ -92,6 +96,7 @@ class WebPushApiTests(APITestCase):
         self.assertEqual(subscription.auth, self.subscription["keys"]["auth"])
 
     def test_subscribe_rebinds_existing_endpoint_to_latest_user(self):
+        """Endpoint registrovaný iným účtom prejde na neho; druhý riadok nevznikne."""
         self.client.post(
             self.subscribe_url,
             {"subscription": self.subscription, "expected_user_id": self.user.id},
@@ -125,6 +130,7 @@ class WebPushApiTests(APITestCase):
         self.assertEqual(subscription.auth, "new-auth")
 
     def test_delete_current_removes_only_matching_subscription(self):
+        """Vypnutie zmaže len odber s daným endpointom; odber iného účtu ostane."""
         self.client.post(
             self.subscribe_url,
             {"subscription": self.subscription, "expected_user_id": self.user.id},
@@ -175,6 +181,7 @@ class WebPushApiTests(APITestCase):
         WEB_PUSH_SUBSCRIPTION_ENCRYPTION_KEY="",
     )
     def test_subscribe_returns_503_when_encryption_key_is_missing(self):
+        """Bez šifrovacieho kľúča server odber neuloží a vráti 503."""
         response = self.client.post(
             self.subscribe_url,
             {"subscription": self.subscription, "expected_user_id": self.user.id},

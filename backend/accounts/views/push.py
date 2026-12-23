@@ -124,6 +124,7 @@ def push_subscriptions_view(request):
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def push_subscription_current_view(request):
+    """Zmaže odber prihláseného účtu s daným `endpoint` (vypnutie push); cudzí odber nezmaže a opakovanie je neškodné."""
     serializer = WebPushSubscriptionDeleteSerializer(data=request.data)
     if not serializer.is_valid():
         return Response(

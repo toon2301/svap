@@ -40,6 +40,8 @@ User = get_user_model()
     WEB_PUSH_VAPID_SUBJECT="mailto:info@svaply.com",
 )
 class WebPushDeliveryTests(TestCase):
+    """Doručovanie push: komu sa pošle, čo obsahuje a čo sa stane so zlyhaním služby alebo vypnutou voľbou."""
+
     def setUp(self):
         cache.clear()
         self.sender = User.objects.create_user(
