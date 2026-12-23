@@ -6,7 +6,8 @@
  * Odber patrí prehliadaču, nie účtu: na spoločnom zariadení ho preto smie zaregistrovať len účet, ktorý to sám potvrdil
  * (súhlas v `localStorage` podľa id účtu), a odhlásenie ho zruší. Registrácia po prihlásení, v Nastaveniach aj pri
  * zapnutí ide cez jednu funkciu, ktorá po zmene účtu ani počas odhlasovania nič neposiela. Zrušenie, ktoré presiahne
- * limit odhlásenia, beží ďalej, no po začatí ďalšej registrácie (aj v inej karte) odber už nezruší.
+ * limit odhlásenia, beží ďalej, no po začatí ďalšej registrácie (aj v inej karte) odber už nezruší. Kým sa predošlé
+ * zrušenie neskončí, ďalšia registrácia sa neodošle a ohlási chybu.
  */
 
 import { api, endpoints, ensureSessionRefreshed } from '@/lib/api';
@@ -112,6 +113,10 @@ async function runRegistration(userId: number, requireConsent: boolean): Promise
       return false;
     }
     releaseSettled = settled;
+    if (!settled) {
+      // Popri nedokončenom zrušení sa neregistruje: mohlo by nový odber dodatočne zrušiť alebo by ho účet prevzal.
+      throw new Error('Previous push subscription is still being released');
+    }
   }
   const subscription = await ensureBrowserPushSubscription();
   if (!isCurrent()) {
@@ -204,7 +209,8 @@ export async function releaseDevicePushOnLogout(): Promise<string | null> {
 
 /**
  * Po odpovedi servera: ešte jedno miestne zrušenie zachytí odber, ktorý rozbehnutá registrácia vytvorila až po prvom
- * (na zaseknutý prehliadač sa znova nečaká), a registrácie sa znova povolia.
+ * (na zaseknutý prehliadač sa znova nečaká), a registrácie sa znova povolia. Značku číta zámerne nanovo: odpoveď na
+ * odhlásenie maže cookies celého prehliadača, takže odber zaregistrovaný počas čakania (aj v inej karte) zaniknúť má.
  */
 export async function finishDevicePushLogout(): Promise<void> {
   if (releaseSettled) {

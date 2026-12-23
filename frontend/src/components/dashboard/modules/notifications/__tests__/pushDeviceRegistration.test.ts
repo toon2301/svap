@@ -333,10 +333,76 @@ describe('oneskorené zrušenie odberu po odhlásení (nález 459)', () => {
     expect(device.current()).not.toBe(device.previous);
   });
 
-  it.each([
-    ['nový účet počká, kým sa predošlý odber zruší', 0, 1],
-    ['zaseknuté rušenie nový účet nezdrží dlhšie než limit', LOGOUT_PUSH_TIMEOUT_MS, 2],
-  ])('%s', async (_name, wait, reads) => {
+  it('kým zrušenie pred registráciou beží, nič sa neodošle a jeho neskoré dokončenie nový odber nezasiahne', async () => {
+    const device = setupDevice();
+    const atLogout = deferred<unknown>();
+    const beforeRegistration = deferred<unknown>();
+    device.serviceWorker.getRegistration
+      .mockReturnValueOnce(atLogout.promise)
+      .mockReturnValueOnce(beforeRegistration.promise);
+    await logoutPastLimit();
+
+    setCurrentAccountId(8);
+    const rejected = expect(registerThisDevice(8)).rejects.toThrow('still being released');
+    await jest.advanceTimersByTimeAsync(LOGOUT_PUSH_TIMEOUT_MS);
+    await rejected;
+    expect(api.post).not.toHaveBeenCalled();
+    atLogout.resolve(device.registration);
+    beforeRegistration.resolve(device.registration);
+    await jest.advanceTimersByTimeAsync(0);
+    await activateNextAccount();
+    const mine = device.current();
+
+    expect(mine).not.toBe(device.previous);
+    expect(mine?.unsubscribe).not.toHaveBeenCalled();
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+
+  it('odber zaregistrovaný v inej karte počas čakania na odpoveď odhlásenia sa zruší (odpoveď maže cookies)', async () => {
+    const device = setupDevice();
+    await releaseDevicePushOnLogout();
+
+    let otherTab!: typeof import('../pushDeviceRegistration');
+    let otherAccount!: typeof import('@/lib/currentAccount');
+    await jest.isolateModulesAsync(async () => {
+      otherTab = await import('../pushDeviceRegistration');
+      otherAccount = await import('@/lib/currentAccount');
+      const otherApi = await import('@/lib/api');
+      jest.mocked(otherApi.api.get).mockResolvedValue({ data: { public_key: 'AAAA' } } as never);
+    });
+    otherAccount.setCurrentAccountId(8);
+    await expect(otherTab.registerThisDevice(8)).resolves.toBe(true);
+    const theirs = device.current();
+    await finishDevicePushLogout();
+
+    expect(theirs).not.toBeNull();
+    expect(theirs?.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(device.current()).toBeNull();
+  });
+
+  it('zaseknuté rušenie: registrácia po limite ohlási chybu bez odoslania a po jeho dokončení sa podarí', async () => {
+    const device = setupDevice();
+    const pending = deferred<void>();
+    const unsubscribe = device.previous.unsubscribe.getMockImplementation() as () => Promise<boolean>;
+    device.previous.unsubscribe.mockImplementationOnce(() => pending.promise.then(unsubscribe));
+    await logoutPastLimit();
+
+    setCurrentAccountId(8);
+    const rejected = expect(registerThisDevice(8)).rejects.toThrow('still being released');
+    await jest.advanceTimersByTimeAsync(LOGOUT_PUSH_TIMEOUT_MS);
+    await rejected;
+    expect(api.post).not.toHaveBeenCalled();
+    expect(device.registration.pushManager.subscribe).not.toHaveBeenCalled();
+
+    pending.resolve();
+    await jest.advanceTimersByTimeAsync(0);
+    await activateNextAccount();
+
+    expect(device.current()).not.toBeNull();
+    expect(device.current()).not.toBe(device.previous);
+  });
+
+  it('nový účet počká, kým sa predošlý odber zruší', async () => {
     const device = setupDevice();
     const pending = deferred<boolean>();
     device.previous.unsubscribe.mockReturnValueOnce(pending.promise);
@@ -344,8 +410,8 @@ describe('oneskorené zrušenie odberu po odhlásení (nález 459)', () => {
 
     setCurrentAccountId(8);
     const run = registerThisDevice(8);
-    await jest.advanceTimersByTimeAsync(wait);
-    expect(device.registration.pushManager.getSubscription).toHaveBeenCalledTimes(reads);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(device.registration.pushManager.getSubscription).toHaveBeenCalledTimes(1);
     pending.resolve(true);
 
     await expect(run).resolves.toBe(true);
