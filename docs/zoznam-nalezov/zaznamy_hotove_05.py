@@ -274,7 +274,7 @@ DONE_SINCE_ZAZNAMY = [
               'Jadro nálezu 349 (blacklist, cache invalidácia, odpojenie existujúcich WS spojení pri bežnej deaktivácii) funguje '
               'správne a je tým uzavreté.'
               ' ZLÚČENÉ (PR #378, 22. 12. 2026 o 12:48 UTC, merge `342a69dc`).'),
-    dict(n=14, vetva='K95', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=14, vetva='K95', pr='#379', zlucene=True, rucny_test='caka',
          text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commity `3978c187` a `e16ac61d`). HLÁSENIE: pôvodný nález zo staršieho zoznamu: '
               'šípka v hornej lište konverzácie v mobilných Správach pridáva do histórie záznam namiesto kroku späť. Nález 160 to '
               'vyriešil len pre konverzáciu otvorenú z profilu. PRÍČINA: `handleMobileMessagesBack` '
@@ -297,8 +297,9 @@ DONE_SINCE_ZAZNAMY = [
               'Späť končí na `/dashboard`), priamy odkaz na konverzáciu a konverzácia → profil → šípka → šípka, všetko v poriadku. '
               'NEOVERENÉ: skutočný iPhone a WebKit (krok 42 manuálu). Dopad na E2E: výsledok `messages-peer-profile.spec.ts` (1. '
               'test, šípka zo zoznamu) sa nemá zmeniť, lebo kontroluje len konečnú adresu a zoznam; odporúčam ho znovu pustiť a Codex '
-              'môže doplniť overenie, že Späť po šípke nevráti konverzáciu.'),
-    dict(n=457, vetva='K95', pr=None, zlucene=False,
+              'môže doplniť overenie, že Späť po šípke nevráti konverzáciu.'
+              ' ZLÚČENÉ (PR #379, 23. 12. 2026 o 05:23 UTC, merge `0f22216d`).'),
+    dict(n=457, vetva='K95', pr='#379', zlucene=True,
          text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commit `587a9606`). HLÁSENIE: agent pri overovaní OW-07 (22. 12. 2026): obnova '
               'hesla cez e-mail nezneplatnila existujúce prihlásenia, takže zariadenie s platným refresh tokenom ostalo prihlásené aj '
               'po zmene hesla. PRÍČINA: `backend/accounts/views/password_reset.py` (`password_reset_confirm_view`) po kontrole odkazu '
@@ -334,8 +335,9 @@ DONE_SINCE_ZAZNAMY = [
               'predplatné prežijú odhlásenie aj obnovu hesla) a 460 (tabuľky tokenov sa nečistia), ďalšie drobnosti sú v '
               '`poznamky.md`. NEOVERENÉ: skutočný PostgreSQL (lokálne beží SQLite; backendové testy spustí CI úloha '
               '`backend-postgres`) a obnova hesla e-mailom naživo na dvoch zariadeniach (podľa R130 sa ručný test nevyžaduje). Dopad '
-              'na E2E: žiadny, špecifikácia obnovy hesla neexistuje.'),
-    dict(n=304, vetva='K95', pr=None, zlucene=False,
+              'na E2E: žiadny, špecifikácia obnovy hesla neexistuje.'
+              ' ZLÚČENÉ (PR #379, 23. 12. 2026 o 05:23 UTC, merge `0f22216d`).'),
+    dict(n=304, vetva='K95', pr='#379', zlucene=True,
          text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commit `bdd7199b`, opravy po kontrole PR 379: `59539a71` a `8919c00f`). HLÁSENIE: agent pri mapovaní nálezu 301 (8. 11. 2026): README '
               'radilo sprístupniť na čítanie celý S3 bucket, kým kód počíta s tým, že priame adresy fotiek portfólia, Nástenky a '
               'správ sú zablokované. PRÍČINA: `README.md`, časť „S3 bucket – verejné čítanie“, uvádzala politiku `s3:GetObject` pre '
@@ -371,8 +373,9 @@ DONE_SINCE_ZAZNAMY = [
               'dokumentácia, kód ani testy sa nemenili. NEOVERENÉ: skutočná politika produkčného bucketu a nastavenie AWS '
               '(Permissions, Bucket policy, Block public access); tabuľka vychádza z kódu, nie z reálneho stavu. Podľa R142 to '
               'preverí majiteľ samostatne, nález 266 preto ostáva otvorený a README slúži ako vzor na porovnanie. Dopad na E2E: '
-              'žiadny.'),
-    dict(n=461, vetva='K95', pr=None, zlucene=False,
+              'žiadny.'
+              ' ZLÚČENÉ (PR #379, 23. 12. 2026 o 05:23 UTC, merge `0f22216d`).'),
+    dict(n=461, vetva='K95', pr='#379', zlucene=True,
          text='HOTOVÉ (K95, čaká na zlúčenie, PR 379; commity `3ca62255` a `752cc972`, doplnenie po 2. kole kontroly PR 379: '
               '`d23f594c`). HLÁSENIE: agent pri overovaní OW-07 (22. 12. '
               '2026): po skutočnom vypršaní prihlásenia a novom načítaní stránky ostala v `localStorage` história hľadaní '
@@ -429,7 +432,8 @@ DONE_SINCE_ZAZNAMY = [
               'Jest testov (14, 1 a 4), 7 z 8 zámerných pokazení zachytených (jedno je rovnocenná mutácia), celý frontend Jest '
               '884 súborov a 15 450 testov prešlo, `tsc` a ESLint čisté, Chromium na počítači aj mobile s dvoma kartami: po '
               'zmazaní histórie druhou kartou kliknutie na záznam histórie kľúč nevytvorilo (s pokazeným zápisom po kliku ho '
-              'vytvorilo); efekt obnovy mien je overený len Jest testami. NEOVERENÉ: skutočný iPhone a WebKit.'),
+              'vytvorilo); efekt obnovy mien je overený len Jest testami. NEOVERENÉ: skutočný iPhone a WebKit.'
+              ' ZLÚČENÉ (PR #379, 23. 12. 2026 o 05:23 UTC, merge `0f22216d`).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
