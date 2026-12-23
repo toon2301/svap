@@ -125,4 +125,17 @@ NEW_ITEMS_ZAZNAMY = [
               'v tokene (SimpleJWT `CHECK_REVOKE_TOKEN`), kontrolovaný pri obnove tokenu aj vo vlastnej autentifikačnej triede; '
               'zapnutie by jednorazovo odhlásilo všetkých. Alternatíva: zámok používateľa pri prihlásení a obnove tokenu. Odhad M.',
          dec=None, src='overovanie nálezu 467 (K96, 23. 12. 2026)'),
+    dict(n=470, bucket=P, imp=S_, eff=ES, pkg='Upozornenia a push',
+         kratko='Po vypnutí Správ inde tlačidlo „Potvrdiť upozornenia“ v staršej karte voľbu nezapne a upozornenia nechodia',
+         what='Karta Nastavení si drží voľbu Správ z načítania a pri návrate na ňu ju znova nečíta. Ak voľbu medzitým vypne iná karta '
+              'alebo iné zariadenie a v staršej karte sa klikne „Potvrdiť upozornenia“, zariadenie sa zaregistruje a súhlas sa '
+              'zapíše, no `updatePreference` (`useNotificationPreferences.ts`) zápis preskočí, lebo voľbu považuje za zapnutú. '
+              'Tlačidlo zmizne, karta ukazuje „Zapnuté“, server má vypnuté a nič nepošle, kým sa stránka neobnoví a voľba nezapne '
+              'znova. Tlačidlo je nové v K96, na `main` chyba nie je. Overené v prehliadači (lokálny produkčný build, dve karty, 23. '
+              '12. 2026): po kliknutí 0 zápisov voľby, na serveri vypnuté, registrácia aj súhlas zapísané. Iné zariadenie je odvodené '
+              'z kódu, neoverené.',
+         note='JASNÉ. Navrhnuté PRED NASADENÍM (chyba v novej funkcii K96), rozhodne majiteľ. Možné riešenie: pri potvrdení na '
+              'zariadení zapísať voľbu aj vtedy, keď ju karta považuje za zapnutú (napríklad voľba `force` v `updatePreference`), a '
+              'Jest test s dvoma kartami. Odhad S.',
+         dec=None, src='vlastné overenie opráv z recenzie PR #380 (K96, 23. 12. 2026)'),
 ]
