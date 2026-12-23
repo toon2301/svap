@@ -112,20 +112,6 @@ NEW_ITEMS_ZAZNAMY = [
               'nedoručenom odhlásení zariadenie push nedostáva, kým po obnovení relácie appka odber znova nezaregistruje (len čítanie '
               'kódu). Zložitosť M.',
          dec='ROZHODNUTIE R148', src='preverenie pre nález 459 (K96, 23. 12. 2026)'),
-    dict(n=468, bucket=P, imp=V, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Pri chybe synchronizácie Nástenky sa uloženie účtu potichu zahodí (aj zmena hesla), odpoveď je úspech',
-         what='Príčina: `User.save()` (`backend/accounts/models/user.py`, `_save_with_slug_retry`) ukladá vo vlastnej transakcii, '
-              'takže signál `post_save` beží v nej. Synchronizácia projekcie Nástenky (`backend/accounts/signals.py`, riadky 52 až '
-              '67) chybu databázy prehltne bez savepointu a PostgreSQL potom celú transakciu pri potvrdení potichu zruší. Dôsledok: '
-              'zmena účtu sa neuloží, hoci odpoveď je úspešná; pri obnove hesla ostane platiť staré heslo, no relácie sa zneplatnia a '
-              'odbery zmažú. Týka sa každého uloženia účtu, pri ktorom projekcia zlyhá (napr. vypršanie `statement_timeout`); ponuky '
-              'len vtedy, keď sa ukladá vnútri transakcie (rovnaký vzor, cesty neoverené). Overené pokusom na PostgreSQL 16 (23. 12. '
-              '2026): pri vyvolanej chybe synchronizácie obnova vrátila 200 a nové heslo neplatilo. Ako často taká chyba v prevádzke '
-              'vzniká, nie je overené.',
-         note='JASNÉ. Na hrane HNEĎ a PRED NASADENÍM (bezpečnosť a strata dát, ale len pri chybe databázy): navrhnuté PRED, rozhodne '
-              'majiteľ. Možné riešenie: obe synchronizácie v `signals.py` obaliť vlastným `transaction.atomic()` (savepoint) a test '
-              'na PostgreSQL. Odhad S.',
-         dec=None, src='overovanie nálezu 467 (K96, 23. 12. 2026)'),
     dict(n=469, bucket=P, imp=V, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='Prihlásenie starým heslom alebo obnova tokenu rozbehnuté počas obnovy hesla ju môžu prežiť',
          what='Príčina: prihlásenie ani obnova tokenu nie sú s obnovou hesla zoradené. Prihlásenie overí staré heslo (hašovanie trvá '

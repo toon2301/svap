@@ -54,6 +54,17 @@ DONE_SINCE_ZAZNAMY = [
               'zneplatnenie. Mimo tohto nálezu: prihlásenie starým heslom alebo obnova tokenu rozbehnuté počas obnovy ju môžu prežiť '
               '(nález 469) a chyba projekcie Nástenky potichu zahodí uloženie účtu (nález 468). Ručný test sa nevyžaduje (súbeh sa '
               'ručne nedá vyvolať).'),
+    dict(n=468, vetva='K96', pr=None, zlucene=False,
+         text='HOTOVÉ (K96; commit 0bde09fc; pripomienka z recenzie PR #380). Obe synchronizácie projekcie Nástenky v `signals.py` '
+              'bežia vo vlastnom savepointe: pri chybe databázy sa vráti len savepoint, účet aj karta sa uložia či zmažú a zaloguje '
+              'sa typ výnimky. Keď sa nedá vrátiť ani savepoint, chyba ide k volajúcemu, lebo Django by inak celú transakciu vrátil '
+              'bez výnimky. Postihnuté boli aj karty: úprava cez API aj zmazanie sa potichu stratili (overené testom na pôvodnom '
+              'kóde), pôvodné „cesty neoverené“ už neplatí. ZMENA: synchronizácia kariet jedného používateľa je celá alebo žiadna '
+              '(najviac 6 kariet). Návrh pred implementáciou skontroloval nezávislý kontrolór (R136). OVERENIE (test so zapojením ako '
+              'v produkcii, PostgreSQL 16): 6 testov, na pôvodnom kóde všetky zlyhali; 4 skúšobné pokazenia zachytené. ZOSTÁVA: po '
+              'zlyhaní ostane projekcia staršia do ďalšieho uloženia (príkaz na prestavbu neexistuje); vyhľadávanie na Nástenke a '
+              'odporúčania pri zobrazení filtrujú podľa skutočných príznakov účtu. Ručný test sa nevyžaduje (chyba databázy sa ručne '
+              'nedá vyvolať).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
