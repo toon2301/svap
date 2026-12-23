@@ -25,6 +25,11 @@ export interface UpdatePreferenceOptions {
    * chyba ukáže cez `error` (riadok pod voľbou Správy).
    */
   onError?: (message: string) => void;
+  /**
+   * Pošle `PATCH` aj vtedy, keď karta hodnotu už považuje za uloženú: medzitým ju mohla zmeniť iná karta alebo
+   * zariadenie a výsledok `true` nesmie vychádzať zo zastaraného stavu (nález 470).
+   */
+  force?: boolean;
 }
 
 /** Fronta zápisov jednej voľby: požiadavky idú po jednej a čakajúce zmeny sa zlučujú do najnovšej. */
@@ -55,7 +60,7 @@ export function isBrowserOffline(): boolean {
  * a po zlyhaní vráti len túto voľbu na poslednú potvrdenú hodnotu, nie celý predchádzajúci stav, takže neprepíše inú,
  * medzitým uloženú zmenu. Z odpovede servera sa použije len uložená voľba. Pri vypnutom internete sa nič neodošle,
  * hodnota sa nezmení a hneď sa ukáže preložená chyba. Rovnaká zmena, ktorá už beží alebo čaká, sa neposiela znova
- * (stlačenie aj kliknutie na ten istý riadok), a zmena na hodnotu, ktorú voľba už má, nespraví nič.
+ * (stlačenie aj kliknutie na ten istý riadok), a zmena na hodnotu, ktorú voľba už má, nespraví nič (okrem `force`).
  *
  * Zápisy tej istej voľby idú po jednej (PR 258): kým beží `PATCH`, ďalšia zmena tej istej voľby čaká a odošle sa až po
  * ňom, takže návrat po chybe vychádza z hodnoty, ktorú server skutočne potvrdil, aj keď predchádzajúci zápis uspel.
@@ -127,8 +132,9 @@ export function useNotificationPreferences() {
   }
 
   /**
-   * Zmení jednu voľbu (pozri hlavičku hooku). Vráti `true`, ak je voľba po volaní uložená (alebo už mala danú hodnotu),
-   * `false`, ak sa nič neuložilo (chyba, vypnutý internet, voľby ešte nie sú načítané, zmenu nahradila neskoršia).
+   * Zmení jednu voľbu (pozri hlavičku hooku). Vráti `true`, ak je voľba po volaní uložená (alebo už mala danú hodnotu;
+   * s `force` len po úspešnom zápise na server), `false`, ak sa nič neuložilo (chyba, vypnutý internet, voľby ešte nie
+   * sú načítané, zmenu nahradila neskoršia).
    */
   async function updatePreference(
     key: NotificationPreferenceKey,
@@ -141,7 +147,7 @@ export function useNotificationPreferences() {
 
     const queue = writesRef.current[key];
     // Porovnáva sa s hodnotou, ktorá sa nakoniec uloží (najnovšia zmena vo fronte), inak s potvrdenou zo servera.
-    if ((queue ? queue.desired : confirmedRef.current[key]) === value) {
+    if (!options.force && (queue ? queue.desired : confirmedRef.current[key]) === value) {
       return queue ? queue.tail : true;
     }
 
@@ -186,7 +192,7 @@ export function useNotificationPreferences() {
         // Nahradila ju novšia zmena: odošle sa len tá.
         return false;
       }
-      if (confirmedRef.current[key] === value) {
+      if (!options.force && confirmedRef.current[key] === value) {
         // Server túto hodnotu už má (napr. po zlyhaní staršieho zápisu používateľ vrátil pôvodnú), nie je čo posielať.
         finish();
         return true;

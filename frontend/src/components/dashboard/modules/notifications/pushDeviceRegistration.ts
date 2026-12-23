@@ -23,6 +23,8 @@ import {
 } from './pushBrowser';
 
 const CONSENT_KEY_PREFIX = 'svaplyPushDeviceConsentV1:';
+/** Posledný začiatok vypínania Správ podľa účtu, spoločný pre karty tohto prehliadača. */
+const DISABLE_STAMP_KEY_PREFIX = 'svaplyPushDisableStampV1:';
 /** Posledný začiatok registrácie v tomto prehliadači (spoločný pre karty), bez údajov o účte. */
 const REGISTRATION_STAMP_KEY = 'svaplyPushRegistrationStampV1';
 /** Najdlhšie čakanie odhlásenia na zrušenie miestneho odberu. */
@@ -79,12 +81,37 @@ function readConsentValue(userId: number): string | null {
   }
 }
 
-/** Zapamätá si súhlas; vrátená funkcia povie, či ho odvtedy niekto na tomto zariadení zrušil (aj v inej karte). */
+/**
+ * Zapíše, že účet na tomto zariadení začal Správy vypínať, ešte pred zápisom voľby na server: zapínanie rozbehnuté
+ * v inej karte tak vypnutie neprebije, ani keď ono na odpoveď ešte čaká (nález 470).
+ */
+export function markPushDisableStart(userId: number): void {
+  try {
+    window.localStorage.setItem(`${DISABLE_STAMP_KEY_PREFIX}${userId}`, String(Math.random()));
+  } catch {
+    // Bez úložiska sa karty o sebe nedozvedia.
+  }
+}
+
+/** Značka posledného začiatku vypínania účtu. */
+function readDisableStamp(userId: number): string | null {
+  try {
+    return window.localStorage.getItem(`${DISABLE_STAMP_KEY_PREFIX}${userId}`);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Zapamätá si stav; vrátená funkcia povie, či odvtedy niekto na tomto zariadení súhlas zrušil alebo začal Správy
+ * vypínať (aj v inej karte).
+ */
 export function watchPushDeviceConsent(userId: number): () => boolean {
   const before = readConsentValue(userId);
+  const disableBefore = readDisableStamp(userId);
   return () => {
     const value = readConsentValue(userId);
-    return value !== '1' && value !== before;
+    return (value !== '1' && value !== before) || readDisableStamp(userId) !== disableBefore;
   };
 }
 

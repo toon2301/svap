@@ -196,6 +196,105 @@ describe('usePushMessagesPreference: súhlas zariadenia (nález 459)', () => {
     expect(result.current.error).toBeNull();
   });
 
+  it('potvrdenie v staršej karte po vypnutí inde zapne voľbu aj na serveri (nález 470)', async () => {
+    setupBrowser();
+    let serverPush = true;
+    setPreference(true);
+    jest.mocked(api.patch).mockImplementation((async (_url: string, body: { push_notifications: boolean }) => {
+      serverPush = body.push_notifications;
+      return { data: body };
+    }) as never);
+    const { result } = await renderPreference();
+    // Iná karta medzitým Správy vypla; táto karta o tom nevie.
+    serverPush = false;
+    revokePushDeviceConsent(1);
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    expect(serverPush).toBe(true);
+    expect(hasPushDeviceConsent(1)).toBe(true);
+    expect(result.current.deviceActivated).toBe(true);
+  });
+
+  it('ak zápis voľby zlyhá, potvrdenie v karte so zapnutou voľbou neohlási úspech (nález 470)', async () => {
+    setupBrowser();
+    setPreference(true);
+    jest.mocked(api.patch).mockRejectedValue({ isAxiosError: true, message: 'Network Error' });
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    expect(result.current.deviceActivated).toBe(false);
+    expect(result.current.error).toBe('Nastavenia upozornení sa nepodarilo uložiť.');
+    consoleError.mockRestore();
+  });
+
+  it('vypnutie v inej karte počas potvrdzovania súhlas nezapíše a odber zruší (nález 470)', async () => {
+    const { subscription } = setupBrowser();
+    setPreference(true);
+    let finishSave: () => void = () => undefined;
+    jest.mocked(api.patch).mockImplementation(
+      ((_url: string, body: unknown) =>
+        new Promise((resolve) => {
+          finishSave = () => resolve({ data: body });
+        })) as never,
+    );
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1));
+    revokePushDeviceConsent(1);
+    await act(async () => {
+      finishSave();
+    });
+
+    expect(subscription.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    expect(result.current.deviceActivated).toBe(false);
+  });
+
+  it('vypínanie začaté v inej karte, ktorá ešte čaká na odpoveď, zapnutie neprebije (nález 470)', async () => {
+    const { subscription } = setupBrowser();
+    setPreference(true);
+    let finishRegistration: () => void = () => undefined;
+    jest.mocked(api.post).mockImplementationOnce(
+      (() =>
+        new Promise((resolve) => {
+          finishRegistration = () => resolve({ data: {} });
+        })) as never,
+    );
+    // Druhá karta: zápis `false` sa nedokončí, takže súhlas ešte zrušený nie je.
+    jest.mocked(api.patch).mockImplementationOnce((() => new Promise(() => undefined)) as never);
+    const enabling = await renderPreference();
+    const disabling = await renderPreference();
+
+    await act(async () => {
+      enabling.result.current.onChange(true);
+    });
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      disabling.result.current.onChange(false);
+    });
+    await act(async () => {
+      finishRegistration();
+    });
+
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    expect(api.patch).toHaveBeenCalledWith('/auth/push/preferences/', { push_notifications: false });
+    expect(subscription.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    expect(enabling.result.current.deviceActivated).toBe(false);
+  });
+
   it('po skoršom vypnutí opätovné zapnutie súhlas znova zapíše', async () => {
     revokePushDeviceConsent(1);
     setupBrowser();

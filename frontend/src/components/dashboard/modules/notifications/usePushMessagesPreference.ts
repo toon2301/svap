@@ -15,6 +15,7 @@ import {
 import {
   grantPushDeviceConsent,
   hasPushDeviceConsent,
+  markPushDisableStart,
   registerThisDevice,
   revokePushDeviceConsent,
   watchPushDeviceConsent,
@@ -250,9 +251,10 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
   ]);
 
   /**
-   * Zapnutie Správ: overí podporu prehliadača, pri vypnutom internete hneď ukáže chybu (bez vyžiadania povolenia),
-   * vyžiada povolenie, vytvorí a zaregistruje odber a až potom uloží voľbu, takže sa voľba neprepne, kým nie je všetko
-   * hotové. Každé zlyhanie ukáže chybu po akcii.
+   * Zapnutie Správ (aj tlačidlo potvrdenia na tomto zariadení): overí podporu prehliadača, pri vypnutom internete hneď
+   * ukáže chybu (bez vyžiadania povolenia), vyžiada povolenie, vytvorí a zaregistruje odber a až potom uloží voľbu,
+   * takže sa voľba neprepne, kým nie je všetko hotové. Voľbu zapíše na server aj vtedy, keď ju karta už ukazuje ako
+   * zapnutú; bez úspešného zápisu sa zapnutie nepotvrdí. Každé zlyhanie ukáže chybu po akcii.
    */
   async function enablePushMessages() {
     const nextSupportState = detectBrowserPushSupport();
@@ -300,13 +302,15 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
       setSubscriptionStatus('subscribed');
 
       if (!turnedOffElsewhere()) {
-        const saved = await updatePreference('pushNotifications', true);
+        // `force`: voľbu mohla medzitým vypnúť iná karta alebo zariadenie a táto karta to nevie (nález 470).
+        const saved = await updatePreference('pushNotifications', true, { force: true });
         if (!saved) {
           return;
         }
       }
       if (turnedOffElsewhere()) {
-        // Iná karta medzitým Správy na tomto zariadení vypla: práve vytvorený odber zrušíme, súhlas ostane zrušený.
+        // Iná karta medzitým Správy na tomto zariadení vypla alebo vypína: práve vytvorený odber zrušíme a súhlas
+        // nezapíšeme.
         await unsubscribeCurrentBrowserFromPush();
         setSubscriptionStatus('missing');
         return;
@@ -330,20 +334,23 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
   }
 
   /**
-   * Vypnutie Správ: najprv uloží voľbu, potom zruší súhlas tohto zariadenia a odhlási jeho odber. Ak sa odhlásenie
-   * nepodarí, voľba ostane vypnutá a ukáže sa varovanie.
+   * Vypnutie Správ: zapíše začiatok vypínania pre ostatné karty, uloží voľbu, potom zruší súhlas tohto zariadenia
+   * a odhlási jeho odber. Ak sa odhlásenie nepodarí, voľba ostane vypnutá a ukáže sa varovanie.
    */
   async function disablePushMessages() {
     setActionError(null);
     setBusyAction('disabling');
 
+    const userId = getCurrentAccountId();
+    if (userId !== null) {
+      markPushDisableStart(userId);
+    }
     const saved = await updatePreference('pushNotifications', false);
     if (!saved) {
       setBusyAction(null);
       return;
     }
 
-    const userId = getCurrentAccountId();
     if (userId !== null) {
       revokePushDeviceConsent(userId);
     }

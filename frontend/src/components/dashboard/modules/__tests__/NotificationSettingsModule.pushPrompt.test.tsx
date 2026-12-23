@@ -156,6 +156,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   window.localStorage.clear();
   jest.mocked(api.post).mockResolvedValue({ data: {} });
+  // Server zápis voľby potvrdí tak, že vráti uložené hodnoty.
+  jest.mocked(api.patch).mockImplementation((async (_url: string, body: unknown) => ({ data: body })) as never);
   // Registrácia posiela id prihláseného účtu, ktoré inak nastavuje `AuthContext` (nález 459).
   setCurrentAccountId(1);
 });
@@ -288,6 +290,7 @@ describe('NotificationSettingsModule: výzva na povolenie push, tlačidlo „Zap
       subscription: { endpoint: SUBSCRIPTION.endpoint, keys: { p256dh: 'p', auth: 'a' } },
       expected_user_id: 1,
     });
+    expect(api.patch).toHaveBeenCalledWith('/auth/push/preferences/', { push_notifications: true });
     expect(anyPrompt()).toBe(false);
   });
 
@@ -331,6 +334,8 @@ describe('NotificationSettingsModule: tlačidlo „Potvrdiť upozornenia“ (ná
       subscription: { endpoint: SUBSCRIPTION.endpoint, keys: { p256dh: 'p', auth: 'a' } },
       expected_user_id: 1,
     });
+    // Aj pri voľbe, ktorú karta už ukazuje ako zapnutú, sa zapíše na server (nález 470).
+    expect(api.patch).toHaveBeenCalledWith('/auth/push/preferences/', { push_notifications: true });
     expect(hasPushDeviceConsent(1)).toBe(true);
     expect(anyPrompt()).toBe(false);
   });
