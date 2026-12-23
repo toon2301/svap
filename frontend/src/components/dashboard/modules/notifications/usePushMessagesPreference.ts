@@ -334,8 +334,9 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
   }
 
   /**
-   * Vypnutie Správ: zapíše začiatok vypínania pre ostatné karty, uloží voľbu, potom zruší súhlas tohto zariadenia
-   * a odhlási jeho odber. Ak sa odhlásenie nepodarí, voľba ostane vypnutá a ukáže sa varovanie.
+   * Vypnutie Správ: zapíše začiatok vypínania pre ostatné karty, uloží voľbu na server (aj keď ju karta už ukazuje ako
+   * vypnutú), potom zruší súhlas tohto zariadenia a odhlási jeho odber. Bez úspešného zápisu sa nič z toho nestane.
+   * Ak sa odhlásenie nepodarí, voľba ostane vypnutá a ukáže sa varovanie.
    */
   async function disablePushMessages() {
     setActionError(null);
@@ -345,7 +346,8 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
     if (userId !== null) {
       markPushDisableStart(userId);
     }
-    const saved = await updatePreference('pushNotifications', false);
+    // `force`: voľbu mohla medzitým zapnúť iná karta alebo zariadenie a táto karta to nevie (nález 472).
+    const saved = await updatePreference('pushNotifications', false, { force: true });
     if (!saved) {
       setBusyAction(null);
       return;

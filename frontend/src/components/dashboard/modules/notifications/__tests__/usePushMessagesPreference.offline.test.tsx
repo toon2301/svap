@@ -127,6 +127,25 @@ describe('usePushMessagesPreference pri vypnutom internete (nález 319)', () => 
     expect(result.current.disabled).toBe(false);
   });
 
+  it('vypnutie v karte s „Vypnuté“: neohlási úspech, odber nezruší a chyba je preložená (nález 472)', async () => {
+    const subscription = makeSubscription();
+    setupBrowser('granted', subscription);
+    // Karta voľbu načítala vypnutú; na serveri ju medzitým mohla zapnúť iná karta, čo bez internetu nevie overiť.
+    loadPreferences(false);
+    const { result } = await renderLoaded();
+    onLine.mockReturnValue(false);
+
+    await act(async () => {
+      result.current.onChange(false);
+    });
+
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
+    expect(result.current.error).toBe(OFFLINE_TEXT);
+    expect(result.current.disabled).toBe(false);
+  });
+
   it('po obnovení pripojenia sa zapnutie vykoná normálne a chyba zmizne', async () => {
     const { requestPermission } = setupBrowser('default', makeSubscription());
     loadPreferences(false);

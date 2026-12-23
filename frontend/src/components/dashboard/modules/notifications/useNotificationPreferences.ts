@@ -27,7 +27,7 @@ export interface UpdatePreferenceOptions {
   onError?: (message: string) => void;
   /**
    * Pošle `PATCH` aj vtedy, keď karta hodnotu už považuje za uloženú: medzitým ju mohla zmeniť iná karta alebo
-   * zariadenie a výsledok `true` nesmie vychádzať zo zastaraného stavu (nález 470).
+   * zariadenie a výsledok `true` nesmie vychádzať zo zastaraného stavu (nálezy 470 a 472).
    */
   force?: boolean;
 }

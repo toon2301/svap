@@ -360,3 +360,110 @@ describe('usePushMessagesPreference: súhlas zariadenia (nález 459)', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 });
+
+/** Zápis voľby, ktorý mení hodnotu „na serveri“; vracia čítačku aktuálnej hodnoty a nastavenie zmeny odinakiaľ. */
+function setupServer(initial: boolean) {
+  const server = { push: initial };
+  jest.mocked(api.get).mockImplementation((async () => ({ data: { push_notifications: server.push } })) as never);
+  jest.mocked(api.patch).mockImplementation((async (_url: string, body: { push_notifications: boolean }) => {
+    server.push = body.push_notifications;
+    return { data: body };
+  }) as never);
+  return server;
+}
+
+describe('usePushMessagesPreference: vypnutie a viac kariet (nález 472)', () => {
+  it('„Vypnuté“ v staršej karte po zapnutí inde vypne voľbu aj na serveri a zruší odber', async () => {
+    const { subscription } = setupBrowser();
+    const server = setupServer(false);
+    const { result } = await renderPreference();
+    // Iná karta medzitým Správy zapla a zariadenie aktivovala; táto karta o tom nevie.
+    server.push = true;
+    grantPushDeviceConsent(1);
+
+    await act(async () => {
+      result.current.onChange(false);
+    });
+
+    expect(api.patch).toHaveBeenCalledWith('/auth/push/preferences/', { push_notifications: false });
+    expect(server.push).toBe(false);
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    expect(subscription.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toBeNull();
+  });
+
+  it('ak zápis vypnutia zlyhá, staršia karta neohlási úspech a zariadenie ostane aktivované', async () => {
+    const { subscription } = setupBrowser();
+    const server = setupServer(false);
+    const { result } = await renderPreference();
+    server.push = true;
+    grantPushDeviceConsent(1);
+    jest.mocked(api.patch).mockRejectedValue({ isAxiosError: true, message: 'Network Error' });
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await act(async () => {
+      result.current.onChange(false);
+    });
+
+    expect(result.current.error).toBe('Nastavenia upozornení sa nepodarilo uložiť.');
+    expect(hasPushDeviceConsent(1)).toBe(true);
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it('vypnutie zo staršej karty počas potvrdzovania v inej karte potvrdenie zastaví a voľbu vypne', async () => {
+    setupBrowser();
+    const server = setupServer(false);
+    const stale = await renderPreference();
+    server.push = true;
+    let finishRegistration: () => void = () => undefined;
+    jest.mocked(api.post).mockImplementationOnce(
+      (() =>
+        new Promise((resolve) => {
+          finishRegistration = () => resolve({ data: {} });
+        })) as never,
+    );
+    const confirming = await renderPreference();
+
+    await act(async () => {
+      confirming.result.current.onChange(true);
+    });
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      stale.result.current.onChange(false);
+    });
+    await act(async () => {
+      finishRegistration();
+    });
+
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    expect(server.push).toBe(false);
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    expect(confirming.result.current.deviceActivated).toBe(false);
+  });
+
+  it('striedavé zapínanie a vypínanie v dvoch kartách skončí na serveri vždy podľa posledného kliknutia', async () => {
+    setupBrowser();
+    const server = setupServer(false);
+    const first = await renderPreference();
+    const second = await renderPreference();
+
+    /** Klikne v karte a overí stav na serveri aj súhlas zariadenia. */
+    const clickAndCheck = async (view: typeof first, enabled: boolean) => {
+      await act(async () => {
+        view.result.current.onChange(enabled);
+      });
+      expect(server.push).toBe(enabled);
+      expect(hasPushDeviceConsent(1)).toBe(enabled);
+    };
+
+    await clickAndCheck(first, true);
+    // Druhá karta ešte ukazuje „Vypnuté“.
+    await clickAndCheck(second, false);
+    // Prvá karta ešte ukazuje „Zapnuté“.
+    await clickAndCheck(first, true);
+    await clickAndCheck(second, false);
+    await clickAndCheck(second, true);
+    await clickAndCheck(first, false);
+  });
+});
