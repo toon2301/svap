@@ -115,7 +115,9 @@ def _revoke_sessions_and_push(user_id):
     Oboje beží v jednej transakcii pod zámkom používateľa, takže relácia prihlásená po zneplatnení zaregistruje
     odber až po zmazaní a nepríde oň (nález 467). Mazanie je posledný krok a chybu neprehĺta: pokazená transakcia
     sa preto prejaví výnimkou, nie tichým vrátením. Vtedy prebehne oboje samostatne; nič z toho nevyhodí výnimku.
-    Zariadenie, na ktorom sa používateľ znova prihlási a push mal povolený, sa zaregistruje znova.
+    Táto záložná vetva zámok nemá, takže zmaže aj odber, ktorý medzitým zaregistrovala nová relácia; radšej zmazať
+    navyše než nechať starý. Zariadenie so súhlasom a povolenými upozorneniami sa pri ďalšom spustení aplikácie
+    po prihlásení zaregistruje znova.
     """
     try:
         with transaction.atomic():
