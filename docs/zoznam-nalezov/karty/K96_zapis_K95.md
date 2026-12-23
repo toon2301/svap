@@ -388,6 +388,9 @@ registrácii číta z databázy.
   navyše overuje zneplatnené tokeny.
 - 7 skúšobných pokazení (bez zámku, pôvodne navrhnuté poradie, mazanie s `try`, zneplatnenie mimo transakcie, bez
   záložnej cesty, záložná cesta bez `try`, bez zneplatnenia) testy zachytili všetky.
+- Celé sady pytest: PostgreSQL 16 3 496 prešlo a 2 preskočené; SQLite 3 469 prešlo a 29 preskočených (len pre
+  PostgreSQL). `manage.py check` bez problémov; testy zoznamu 766 prešlo a 2 preskočené; CI na `07923361` (`checks`,
+  `backend-postgres`) zelené.
 
 **Kontrola po sebe (R103).**
 
