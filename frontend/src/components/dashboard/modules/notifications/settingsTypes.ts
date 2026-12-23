@@ -75,12 +75,21 @@ export interface PushPromptLabels {
   dismiss: string;
   /** Návod pre iPhone a iPad mimo nainštalovanej aplikácie (namiesto textu a tlačidla na povolenie). */
   iosGuide: string;
+  /** Nadpis výzvy na aktiváciu na tomto zariadení (nález 459). */
+  activateTitle: string;
+  /** Text výzvy na aktiváciu. */
+  activateBody: string;
+  /** Tlačidlo, ktoré aktivuje upozornenia na tomto zariadení pre prihlásený účet. */
+  activate: string;
 }
 
 /** Výzva na povolenie push pre Správy z `usePushPermissionPrompt`; `variant` je `null`, keď sa výzva nemá ukázať. */
 export interface PushPromptProps {
-  /** `enable` = text a tlačidlo na povolenie, `ios-install` = návod bez tlačidla na povolenie, `null` = žiadna výzva. */
-  variant: 'enable' | 'ios-install' | null;
+  /**
+   * `enable` = text a tlačidlo na povolenie, `activate` = text a tlačidlo na aktiváciu na tomto zariadení,
+   * `ios-install` = návod bez tlačidla na povolenie, `null` = žiadna výzva.
+   */
+  variant: 'enable' | 'activate' | 'ios-install' | null;
   /** Tlačidlo na povolenie sa nedá stlačiť (beží ukladanie alebo iná akcia). */
   disabled: boolean;
   /** Vyžiada povolenie; volá sa priamo v obsluhe kliknutia, kvôli geste používateľa. */

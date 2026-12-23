@@ -7,6 +7,7 @@ import { setCurrentAccountId } from '@/lib/currentAccount';
 
 import sk from '../../../../../messages/sk.json';
 import NotificationSettingsModule from '../NotificationSettingsModule';
+import { grantPushDeviceConsent, hasPushDeviceConsent } from '../notifications/pushDeviceRegistration';
 import { PUSH_PROMPT_DISMISSED_KEY } from '../notifications/usePushPermissionPrompt';
 
 jest.mock('@/lib/api', () => ({
@@ -216,9 +217,13 @@ describe('NotificationSettingsModule: výzva na povolenie push, kedy sa ukáže'
 
   it.each([
     ['voľba Správ je vypnutá', { permission: 'default' as const, push: false }],
-    ['povolenie je už udelené', { permission: 'granted' as const, push: true, subscription: SUBSCRIPTION }],
+    [
+      'povolenie je udelené a zariadenie aktivované',
+      { permission: 'granted' as const, push: true, subscription: SUBSCRIPTION, activated: true },
+    ],
     ['povolenie je zablokované', { permission: 'denied' as const, push: true }],
-  ])('%s: výzva nie je v žiadnom rozložení', async (_label, { permission, push, subscription }) => {
+  ])('%s: výzva nie je v žiadnom rozložení', async (_label, { permission, push, subscription, activated }) => {
+    if (activated) grantPushDeviceConsent(1);
     setupBrowser({ permission, subscription });
     const preferences = deferPreferences();
     render(<NotificationSettingsModule />);
@@ -299,6 +304,35 @@ describe('NotificationSettingsModule: výzva na povolenie push, tlačidlo „Zap
     expect(anyPrompt()).toBe(false);
     expect(within(desktopBox()).getByRole('alert')).toHaveTextContent(BLOCKED);
     expect(window.localStorage.getItem(PUSH_PROMPT_DISMISSED_KEY)).toBeNull();
+  });
+});
+
+describe('NotificationSettingsModule: tlačidlo „Aktivovať na tomto zariadení“ (nález 459)', () => {
+  it('povolené, ale neaktivované zariadenie: ponúkne aktiváciu bez „Nie teraz“, po kliknutí zaregistruje a zapamätá', async () => {
+    const { notification } = setupBrowser({ permission: 'granted', subscription: SUBSCRIPTION });
+    const preferences = deferPreferences();
+    render(<NotificationSettingsModule />);
+    await preferences.respond(true);
+
+    for (const layout of ['desktop', 'mobile'] as const) {
+      const prompt = promptIn(layout) as HTMLElement;
+      expect(prompt).toHaveTextContent(sk.notifications.pushActivateTitle);
+      expect(prompt).toHaveTextContent(sk.notifications.pushActivateBody);
+      expect(within(prompt).queryByRole('button', { name: DISMISS })).not.toBeInTheDocument();
+    }
+    // Bez aktivácie sa nič neregistruje.
+    expect(api.post).not.toHaveBeenCalled();
+
+    fireEvent.click(within(mobileBox()).getByRole('button', { name: sk.notifications.pushActivate }));
+    await flush();
+
+    expect(notification.requestPermission).not.toHaveBeenCalled();
+    expect(api.post).toHaveBeenCalledWith('/auth/push/subscriptions/', {
+      subscription: { endpoint: SUBSCRIPTION.endpoint, keys: { p256dh: 'p', auth: 'a' } },
+      expected_user_id: 1,
+    });
+    expect(hasPushDeviceConsent(1)).toBe(true);
+    expect(anyPrompt()).toBe(false);
   });
 });
 

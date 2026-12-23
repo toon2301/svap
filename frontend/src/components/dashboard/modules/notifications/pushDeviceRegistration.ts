@@ -3,25 +3,62 @@
 /**
  * Odber push tohto zariadenia viazaný na účet (nález 459).
  *
- * Odber patrí prehliadaču, nie účtu, preto ho odhlásenie zruší. Registrácia ide cez jednu funkciu, ktorá po zmene účtu
- * ani počas odhlasovania nič neposiela.
+ * Odber patrí prehliadaču, nie účtu: na spoločnom zariadení ho preto smie zaregistrovať len účet, ktorý to sám potvrdil
+ * (súhlas v `localStorage` podľa id účtu), a odhlásenie ho zruší. Registrácia po prihlásení, v Nastaveniach aj pri
+ * zapnutí ide cez jednu funkciu, ktorá po zmene účtu ani počas odhlasovania nič neposiela.
  */
 
-import { ensureSessionRefreshed } from '@/lib/api';
+import { api, endpoints, ensureSessionRefreshed } from '@/lib/api';
 import { getCurrentAccountId } from '@/lib/currentAccount';
+import { logClientError } from '@/utils/clientLogging';
 
+import { mapApiPayloadToState, type NotificationPreferencesApiPayload } from './notificationPreferenceKeys';
 import {
   detectBrowserPushSupport,
   ensureBrowserPushSubscription,
+  getBrowserPushPermissionState,
   registerBrowserPushSubscription,
 } from './pushBrowser';
 
+const CONSENT_KEY_PREFIX = 'svaplyPushDeviceConsentV1:';
 /** Najdlhšie čakanie odhlásenia na zrušenie miestneho odberu. */
 export const LOGOUT_PUSH_TIMEOUT_MS = 2500;
+/** Koľkokrát sa obnova po prihlásení skúsi (pri štarte a po obnovení pripojenia). */
+export const MAX_DEVICE_SYNC_ATTEMPTS = 3;
 
 let logoutInProgress = false;
 let releaseSettled = true;
 let pendingRegistration: { userId: number; promise: Promise<boolean> } | null = null;
+
+/** Aktivoval účet upozornenia na tomto zariadení? Bez úložiska nie (nič sa samo neregistruje). */
+export function hasPushDeviceConsent(userId: number | null): boolean {
+  if (userId === null) {
+    return false;
+  }
+  try {
+    return window.localStorage.getItem(`${CONSENT_KEY_PREFIX}${userId}`) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Zapamätá súhlas účtu po výslovnom zapnutí; odhlásenie ho ponechá. */
+export function grantPushDeviceConsent(userId: number): void {
+  try {
+    window.localStorage.setItem(`${CONSENT_KEY_PREFIX}${userId}`, '1');
+  } catch {
+    // Bez úložiska sa po prihlásení nič neobnoví a Nastavenia ponúknu aktiváciu znova.
+  }
+}
+
+/** Zruší súhlas po výslovnom vypnutí na tomto zariadení. */
+export function revokePushDeviceConsent(userId: number): void {
+  try {
+    window.localStorage.removeItem(`${CONSENT_KEY_PREFIX}${userId}`);
+  } catch {
+    // Bez úložiska niet čo mazať.
+  }
+}
 
 /** Server odmietol registráciu, lebo relácia sa nezhoduje (napr. práve rotovala refresh cookie). */
 function isSessionMismatch(error: unknown): boolean {
@@ -124,4 +161,46 @@ export async function finishDevicePushLogout(): Promise<void> {
     await settlesWithin(unsubscribeExisting(), LOGOUT_PUSH_TIMEOUT_MS);
   }
   logoutInProgress = false;
+}
+
+/**
+ * Po prihlásení a po štarte aplikácie znova zaregistruje zariadenie, ktoré si účet aktivoval (napr. po obnove hesla
+ * server odber zmazal). Bez podpory, povolenia alebo súhlasu neposiela nič, pri vypnutej voľbe neregistruje. Po
+ * zlyhaní skúsi znova, keď sa obnoví pripojenie, spolu najviac `MAX_DEVICE_SYNC_ATTEMPTS`-krát. Vráti funkciu, ktorá
+ * čakanie zruší.
+ */
+export function startPushDeviceSync(userId: number): () => void {
+  if (getBrowserPushPermissionState() !== 'granted' || !hasPushDeviceConsent(userId)) {
+    return () => undefined;
+  }
+
+  let attempts = 0;
+  let stopped = false;
+
+  /** Prestane čakať na obnovenie pripojenia. */
+  function stop() {
+    stopped = true;
+    window.removeEventListener('online', attempt);
+  }
+
+  /** Jeden pokus: prečíta voľbu a pri „Zapnuté“ zaregistruje zariadenie. */
+  async function attempt() {
+    if (stopped || attempts >= MAX_DEVICE_SYNC_ATTEMPTS) {
+      return;
+    }
+    attempts += 1;
+    try {
+      const response = await api.get<NotificationPreferencesApiPayload>(endpoints.push.preferences);
+      if (!stopped && mapApiPayloadToState(response.data).pushNotifications) {
+        await registerThisDevice(userId);
+      }
+      stop();
+    } catch (error) {
+      logClientError('Push device sync failed', error);
+    }
+  }
+
+  window.addEventListener('online', attempt);
+  void attempt();
+  return stop;
 }

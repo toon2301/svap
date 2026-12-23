@@ -1,0 +1,153 @@
+/**
+ * Súhlas zariadenia s upozorneniami (nález 459): na spoločnom zariadení sa odber registruje sám len účtu, ktorý si ho
+ * aktivoval; zapnutie súhlas zapíše, vypnutie ho zruší a neúspešné zapnutie ho nevytvorí.
+ */
+
+import { act, renderHook } from '@testing-library/react';
+
+import { api } from '@/lib/api';
+import { setCurrentAccountId } from '@/lib/currentAccount';
+
+import { grantPushDeviceConsent, hasPushDeviceConsent } from '../pushDeviceRegistration';
+import { usePushMessagesPreference } from '../usePushMessagesPreference';
+
+jest.mock('@/lib/api', () => ({
+  api: { get: jest.fn(), post: jest.fn(), patch: jest.fn() },
+  endpoints: {
+    push: {
+      vapidPublicKey: '/auth/push/vapid-public-key/',
+      subscriptions: '/auth/push/subscriptions/',
+      subscriptionCurrent: '/auth/push/subscriptions/current/',
+      preferences: '/auth/push/preferences/',
+    },
+  },
+}));
+
+const ENDPOINT = 'https://push.example.test/zdielane';
+
+/** Spoločné zariadenie: povolenie je udelené a odber v prehliadači existuje. */
+function setupBrowser() {
+  const subscription = {
+    endpoint: ENDPOINT,
+    unsubscribe: jest.fn().mockResolvedValue(true),
+    toJSON: () => ({ endpoint: ENDPOINT, keys: { p256dh: 'p', auth: 'a' } }),
+  };
+  const registration = { pushManager: { getSubscription: jest.fn().mockResolvedValue(subscription) } };
+  for (const target of [window, globalThis]) {
+    Object.defineProperty(target, 'Notification', { configurable: true, value: { permission: 'granted' } });
+    Object.defineProperty(target, 'PushManager', { configurable: true, value: function PushManager() {} });
+  }
+  Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true,
+    value: { register: jest.fn().mockResolvedValue(registration) },
+  });
+  return { registration };
+}
+
+/** Uložená voľba Správ na serveri; ďalšie zmeny server potvrdí. */
+function setPreference(push: boolean) {
+  jest.mocked(api.get).mockResolvedValue({ data: { push_notifications: push } } as never);
+}
+
+/** Vykreslí hook a počká na načítanie voľby a stavu prehliadača. */
+async function renderPreference() {
+  const view = renderHook(() => usePushMessagesPreference());
+  await act(async () => {
+    await Promise.resolve();
+  });
+  return view;
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  window.localStorage.clear();
+  setCurrentAccountId(1);
+  jest.mocked(api.post).mockResolvedValue({ data: {} });
+  jest.mocked(api.patch).mockImplementation(async (_url: string, body: unknown) => ({
+    data: body,
+  }) as never);
+});
+
+afterEach(() => {
+  setCurrentAccountId(null);
+  for (const target of [window, globalThis] as Array<Record<string, unknown>>) {
+    Reflect.deleteProperty(target, 'Notification');
+    Reflect.deleteProperty(target, 'PushManager');
+  }
+  Reflect.deleteProperty(navigator, 'serviceWorker');
+});
+
+describe('usePushMessagesPreference: súhlas zariadenia (nález 459)', () => {
+  it('účtu, ktorý si zariadenie neaktivoval, sa odber sám nezaregistruje, hoci ho iný účet aktivoval', async () => {
+    grantPushDeviceConsent(2);
+    setupBrowser();
+    setPreference(true);
+
+    const { result } = await renderPreference();
+
+    expect(result.current.value).toBe(true);
+    expect(result.current.deviceActivated).toBe(false);
+    expect(api.post).not.toHaveBeenCalled();
+    expect(result.current.error).toBeNull();
+  });
+
+  it('zapnutie zapíše súhlas tohto účtu', async () => {
+    setupBrowser();
+    setPreference(false);
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+
+    expect(api.post).toHaveBeenCalledWith('/auth/push/subscriptions/', expect.objectContaining({ expected_user_id: 1 }));
+    expect(hasPushDeviceConsent(1)).toBe(true);
+    expect(result.current.deviceActivated).toBe(true);
+  });
+
+  it('neuložená voľba súhlas nevytvorí', async () => {
+    setupBrowser();
+    setPreference(false);
+    jest.mocked(api.patch).mockRejectedValue({ isAxiosError: true, message: 'Network Error' });
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(true);
+    });
+
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    consoleError.mockRestore();
+  });
+
+  it('vypnutie zruší súhlas, aj keď odhlásenie odberu zlyhá', async () => {
+    grantPushDeviceConsent(1);
+    setupBrowser();
+    setPreference(true);
+    jest.mocked(api.post).mockImplementation(async (url: string) => {
+      if (url === '/auth/push/subscriptions/current/') throw new Error('server');
+      return { data: {} } as never;
+    });
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { result } = await renderPreference();
+
+    await act(async () => {
+      result.current.onChange(false);
+    });
+
+    expect(hasPushDeviceConsent(1)).toBe(false);
+    consoleError.mockRestore();
+  });
+
+  it('aktivovanému zariadeniu bez odberu ho Nastavenia zaregistrujú samy', async () => {
+    grantPushDeviceConsent(1);
+    const { registration } = setupBrowser();
+    registration.pushManager.getSubscription.mockResolvedValueOnce(null);
+    setPreference(true);
+
+    await renderPreference();
+
+    expect(api.post).toHaveBeenCalledWith('/auth/push/subscriptions/', expect.objectContaining({ expected_user_id: 1 }));
+  });
+});

@@ -12,7 +12,12 @@ import {
   type PushPermissionState,
   unsubscribeCurrentBrowserFromPush,
 } from './pushBrowser';
-import { registerThisDevice } from './pushDeviceRegistration';
+import {
+  grantPushDeviceConsent,
+  hasPushDeviceConsent,
+  registerThisDevice,
+  revokePushDeviceConsent,
+} from './pushDeviceRegistration';
 import {
   isBrowserOffline,
   useNotificationPreferences,
@@ -58,17 +63,20 @@ type PassiveWarningInput = {
   supportState: ReturnType<typeof detectBrowserPushSupport>;
   permission: PushPermissionState;
   subscriptionStatus: PushSubscriptionStatus;
+  /** Prihlásený účet si upozornenia na tomto zariadení aktivoval (nález 459). */
+  deviceActivated: boolean;
 };
 
 /**
  * Pasívne varovanie pod voľbou Správy (nález 308): uložená voľba je „Zapnuté“, no prehliadač push nepodporuje, má ho
- * zablokovaný, alebo tento prehliadač nie je zaregistrovaný. Počíta sa čisto zo stavu počas vykresľovania, nie v efekte,
+ * zablokovaný, alebo aktivované zariadenie nie je zaregistrované (neaktivované namiesto varovania ponúka tlačidlo vo
+ * výzve, nález 459). Počíta sa čisto zo stavu počas vykresľovania, nie v efekte,
  * takže varovanie je už v tom istom vykreslení ako riadky voľby a neprichádza o snímok neskôr (inak by posunulo obsah
  * pod ním). Pri vypnutej voľbe a v ostatných stavoch (napr. povolenie ešte nebolo vyžiadané) vráti `null`. Texty sa
  * prekladajú cez `t` (nález 319).
  */
 export function getPassiveBrowserWarning(
-  { pushEnabled, supportState, permission, subscriptionStatus }: PassiveWarningInput,
+  { pushEnabled, supportState, permission, subscriptionStatus, deviceActivated }: PassiveWarningInput,
   t: Translate,
 ): string | null {
   if (!pushEnabled) {
@@ -83,7 +91,7 @@ export function getPassiveBrowserWarning(
     return buildPermissionMessage(permission, t);
   }
 
-  if (permission === 'granted' && subscriptionStatus === 'missing') {
+  if (permission === 'granted' && subscriptionStatus === 'missing' && deviceActivated) {
     return t(
       'notifications.pushNotRegistered',
       'Push notifikácie sú zapnuté, ale tento prehliadač ešte nie je zaregistrovaný.',
@@ -130,6 +138,8 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
   );
   const [actionError, setActionError] = useState<string | null>(null);
   const autoSyncAttemptedRef = useRef(false);
+  // Číta sa pri každom vykreslení; súhlas sa mení len akciami tohto hooku, po ktorých sa aj tak prekresľuje.
+  const deviceActivated = hasPushDeviceConsent(getCurrentAccountId());
 
   useEffect(() => {
     let cancelled = false;
@@ -180,8 +190,8 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
   }, [preferences.pushNotifications]);
 
   /**
-   * Automatická registrácia odberu: keď je uložená voľba zapnutá, povolenie udelené a tento prehliadač ešte nemá odber,
-   * zaregistruje ho (raz po každej zmene voľby). Zlyhanie sa ukáže ako chyba po akcii.
+   * Automatická registrácia odberu: keď je uložená voľba zapnutá, povolenie udelené, účet si toto zariadenie aktivoval a
+   * prehliadač ešte nemá odber, zaregistruje ho (raz po každej zmene voľby). Zlyhanie sa ukáže ako chyba po akcii.
    */
   useEffect(/** Automatická registrácia odberu. */ () => {
     if (loadingPreferences || busyAction !== null) {
@@ -196,7 +206,7 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
       return;
     }
 
-    if (!supportState.supported || permission !== 'granted') {
+    if (!supportState.supported || permission !== 'granted' || !deviceActivated) {
       return;
     }
 
@@ -228,6 +238,7 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
     })();
   }, [
     busyAction,
+    deviceActivated,
     loadingPreferences,
     permission,
     preferenceError,
@@ -288,6 +299,8 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
         return;
       }
 
+      // Výslovné zapnutie: od teraz sa zariadenie tohto účtu obnoví aj po ďalšom prihlásení (nález 459).
+      grantPushDeviceConsent(userId);
       setActionError(null);
     } catch (error) {
       console.error('Failed to enable push notifications:', error);
@@ -304,8 +317,8 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
   }
 
   /**
-   * Vypnutie Správ: najprv uloží voľbu, potom odhlási odber tohto prehliadača. Ak sa odhlásenie nepodarí, voľba ostane
-   * vypnutá a ukáže sa varovanie.
+   * Vypnutie Správ: najprv uloží voľbu, potom zruší súhlas tohto zariadenia a odhlási jeho odber. Ak sa odhlásenie
+   * nepodarí, voľba ostane vypnutá a ukáže sa varovanie.
    */
   async function disablePushMessages() {
     setActionError(null);
@@ -315,6 +328,11 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
     if (!saved) {
       setBusyAction(null);
       return;
+    }
+
+    const userId = getCurrentAccountId();
+    if (userId !== null) {
+      revokePushDeviceConsent(userId);
     }
 
     try {
@@ -339,6 +357,7 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
       supportState,
       permission,
       subscriptionStatus,
+      deviceActivated,
     },
     t,
   );
@@ -361,6 +380,7 @@ export function usePushMessagesPreferenceWith(controller: NotificationPreference
     error: preferenceError || actionError || passiveWarning,
     permission,
     supported: supportState.supported,
+    deviceActivated,
     onChange: (enabled: boolean) => {
       if (enabled) {
         void enablePushMessages();

@@ -9,10 +9,11 @@ import { isAppleMobile, isInstalledApp } from './pushPlatform';
 export const PUSH_PROMPT_DISMISSED_KEY = 'svaplyPushPromptDismissedV1';
 
 /**
- * Druh výzvy: `enable` = povolenie sa dá vyžiadať tlačidlom, `ios-install` = na iPhone alebo iPade mimo nainštalovanej
- * aplikácie push nefunguje, najprv treba pridať aplikáciu na plochu (tlačidlo na povolenie tam nie je).
+ * Druh výzvy: `enable` = povolenie sa dá vyžiadať tlačidlom, `activate` = povolenie už je, ale prihlásený účet si toto
+ * zariadenie neaktivoval (nález 459), `ios-install` = na iPhone alebo iPade mimo nainštalovanej aplikácie push
+ * nefunguje, najprv treba pridať aplikáciu na plochu (tlačidlo na povolenie tam nie je).
  */
-export type PushPromptVariant = 'enable' | 'ios-install';
+export type PushPromptVariant = 'enable' | 'activate' | 'ios-install';
 
 /** Časť návratovej hodnoty voľby Správy (`usePushMessagesPreferenceWith`), z ktorej sa výzva odvodzuje. */
 export interface PushPromptSource {
@@ -25,6 +26,8 @@ export interface PushPromptSource {
   supported: boolean;
   /** Ukladanie alebo iná akcia beží, voľbu nemožno meniť. */
   disabled: boolean;
+  /** Prihlásený účet si upozornenia na tomto zariadení aktivoval. */
+  deviceActivated: boolean;
   /** Zmena voľby Správ; `true` vyžiada povolenie, zaregistruje odber a uloží voľbu. */
   onChange: (enabled: boolean) => void;
 }
@@ -61,12 +64,22 @@ function writeDismissed(): void {
 
 /**
  * Ktorá výzva sa má ukázať. Výzva sa ukáže, len ak je uložená voľba Správ výslovne zapnutá a už načítaná (nie
- * predvolená ani neznáma po zlyhaní) a používateľ ju neodmietol: `enable`, ak prehliadač push podporuje a povolenie ešte
- * nebolo vyžiadané (`default`); `ios-install`, ak push nie je dostupný, pretože ide o iPhone alebo iPad mimo
- * nainštalovanej aplikácie. Inak `null` (povolené alebo zablokované povolenie už hlási existujúce varovanie).
+ * predvolená ani neznáma po zlyhaní): `activate`, ak je povolenie udelené, ale zariadenie nie je aktivované (nedá sa
+ * odmietnuť, inak by sa na spoločnom zariadení push nedal zapnúť). Ďalšie dve sa po „Nie teraz“ neukazujú: `enable`, ak
+ * prehliadač push podporuje a povolenie ešte nebolo vyžiadané (`default`); `ios-install`, ak push nie je dostupný,
+ * pretože ide o iPhone alebo iPad mimo nainštalovanej aplikácie. Inak `null` (zablokované povolenie už hlási existujúce
+ * varovanie).
  */
 function getPromptVariant(source: PushPromptSource, dismissed: boolean): PushPromptVariant | null {
-  if (dismissed || source.initialLoading || source.value !== true) {
+  if (source.initialLoading || source.value !== true) {
+    return null;
+  }
+
+  if (source.supported && source.permission === 'granted') {
+    return source.deviceActivated ? null : 'activate';
+  }
+
+  if (dismissed) {
     return null;
   }
 

@@ -24,6 +24,7 @@ const source = (overrides: Partial<PushPromptSource> = {}): PushPromptSource => 
   permission: 'default',
   supported: true,
   disabled: false,
+  deviceActivated: true,
   onChange: jest.fn(),
   ...overrides,
 });
@@ -65,6 +66,15 @@ describe('usePushPermissionPrompt: kedy sa výzva ukáže', () => {
     ['iPhone v nainštalovanej aplikácii, povolenie default', {}, 'iPhone v nainštalovanej aplikácii', 'enable'],
     ['iPhone v nainštalovanej aplikácii, povolenie udelené', { permission: 'granted' }, 'iPhone v nainštalovanej aplikácii', null],
     ['iPhone v prehliadači, no push je dostupný a povolenie default', {}, 'iPhone v prehliadači', 'enable'],
+    ['povolenie udelené, zariadenie účtu neaktivované', { permission: 'granted', deviceActivated: false }, 'iná platforma', 'activate'],
+    [
+      'iPhone v nainštalovanej aplikácii, povolenie udelené, neaktivované',
+      { permission: 'granted', deviceActivated: false },
+      'iPhone v nainštalovanej aplikácii',
+      'activate',
+    ],
+    ['povolenie udelené, neaktivované, voľba vypnutá', { permission: 'granted', deviceActivated: false, value: false }, 'iná platforma', null],
+    ['povolenie default, neaktivované: bežná výzva na povolenie', { deviceActivated: false }, 'iná platforma', 'enable'],
   ])('%s', (_label, overrides, device, expected) => {
     useDevice(device);
 
@@ -168,6 +178,16 @@ describe('usePushPermissionPrompt: odmietnutie', () => {
     rerender();
 
     expect(result.current.variant).toBe('enable');
+  });
+
+  it('odmietnutie výzvy neskryje ponuku aktivácie na tomto zariadení', () => {
+    window.localStorage.setItem(PUSH_PROMPT_DISMISSED_KEY, '1');
+
+    const { result } = renderHook(() =>
+      usePushPermissionPrompt(source({ permission: 'granted', deviceActivated: false })),
+    );
+
+    expect(result.current.variant).toBe('activate');
   });
 
   it('iný obsah pod kľúčom než „1“ sa nepovažuje za odmietnutie', () => {
