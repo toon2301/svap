@@ -269,7 +269,7 @@ Zmeny kontraktu API: `POST /api/auth/push/subscriptions/` vyžaduje `expected_us
 
 - **Server (test so zapojením ako v produkcii, finálny kód):** `manage.py check` bez problémov; pytest na SQLite 3 466 prešlo a 27
   preskočených (len pre PostgreSQL); na PostgreSQL 16 3 491 prešlo a 2 preskočené.
-- **Frontend:** celá sada Jest 889 sád a 15 490 testov prešla (beh pred pridaním jazykového testu; ten prešiel 6/6 samostatne);
+- **Frontend:** celá sada Jest na finálnom kóde (po zmene textu karty) 890 sád a 15 496 testov prešla;
   `tsc` čistý; ESLint na zmenených súboroch hlási len chyby, ktoré v `AuthContext.tsx` (5) a `NotificationsModule.test.tsx` (7)
   boli už predtým; kontroly prekladov a `npm run build` prešli.
 - **Skúšobné pokazenia:** server (odhlásenie bez tokenu, mazanie pri zmazaní účtu, doručovanie, zámok a kontrola relácie na
