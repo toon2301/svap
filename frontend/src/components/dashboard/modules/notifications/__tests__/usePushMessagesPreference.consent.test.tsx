@@ -32,7 +32,12 @@ function setupBrowser() {
     unsubscribe: jest.fn().mockResolvedValue(true),
     toJSON: () => ({ endpoint: ENDPOINT, keys: { p256dh: 'p', auth: 'a' } }),
   };
-  const registration = { pushManager: { getSubscription: jest.fn().mockResolvedValue(subscription) } };
+  const registration = {
+    pushManager: {
+      getSubscription: jest.fn().mockResolvedValue(subscription),
+      subscribe: jest.fn().mockResolvedValue(subscription),
+    },
+  };
   for (const target of [window, globalThis]) {
     Object.defineProperty(target, 'Notification', { configurable: true, value: { permission: 'granted' } });
     Object.defineProperty(target, 'PushManager', { configurable: true, value: function PushManager() {} });
@@ -88,6 +93,22 @@ describe('usePushMessagesPreference: súhlas zariadenia (nález 459)', () => {
 
     expect(result.current.value).toBe(true);
     expect(result.current.deviceActivated).toBe(false);
+    expect(api.post).not.toHaveBeenCalled();
+    expect(result.current.error).toBeNull();
+  });
+
+  it('po odhlásení predošlého účtu (prehliadač bez odberu) Nastavenia neaktivovanému účtu odber nevytvoria', async () => {
+    grantPushDeviceConsent(2);
+    const { registration } = setupBrowser();
+    registration.pushManager.getSubscription.mockResolvedValue(null);
+    setPreference(true);
+
+    const { result } = await renderPreference();
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(registration.pushManager.subscribe).not.toHaveBeenCalled();
     expect(api.post).not.toHaveBeenCalled();
     expect(result.current.error).toBeNull();
   });
