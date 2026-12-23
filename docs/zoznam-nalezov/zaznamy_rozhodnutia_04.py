@@ -244,4 +244,12 @@ DECISIONS_ZAZNAMY = [
                 'neželaných zmien správania, schvaľuje implementáciu v samostatnom commite s regresnými testami a dokumentáciou; pri '
                 'väčšom riziku chce byť informovaný.',
          datum='23. 12. 2026'),
+    dict(id='R152', tema='K96 – závažnosť a termín opravy nálezu 471',
+         otazka='Nález 471 (odhlásenie v jednej karte a prihlásenie iného účtu v druhej): overenie ukázalo, že relácia pôvodného účtu '
+                'ostane na serveri platná a pri zlyhanom zrušení odberu môžu na zariadenie chodiť jeho upozornenia. Ostáva PO NASADENÍ?',
+         odporucanie='Ponechať PO NASADENÍ: treba dve karty a prihlásenie iného účtu do 2,5 s po kliknutí na odhlásenie.',
+         kedy='Pred zlúčením K96.',
+         odpoved='Majiteľ 23. 12. 2026: presunúť medzi PRED NASADENÍM vzhľadom na potvrdené pretrvávanie relácie a možné doručovanie '
+                'upozornení pôvodného účtu; oprava ostáva na K97.',
+         datum='23. 12. 2026'),
 ]

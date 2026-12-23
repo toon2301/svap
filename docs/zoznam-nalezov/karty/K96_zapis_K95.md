@@ -541,3 +541,55 @@ Jeho jediným následkom nie je neželané odhlásenie.
 
 **Zostáva.** Railway a skutočný iPhone neoverené (krok 43). Teoretické okno: ak server spracuje vypnutie z druhej karty
 skôr než zápis, ktorý odišiel tesne pred ním, voľba účtu môže ostať zapnutá; zariadenie odber zruší (len čítanie kódu).
+
+### 9.10 Nález 472 – vypnutie zo staršej karty; nález 471 do PRED NASADENÍM (23. 12. 2026)
+
+**Zadanie majiteľa:** opraviť 472 ešte v K96, overiť oba smery zapínania a vypínania aj pri súbežných zmenách vo viacerých
+kartách a doplniť testy; 471 presunúť medzi PRED NASADENÍM a opravu ponechať na K97; ďalšie nálezy evidovať, rozsah bez
+schválenia nerozširovať.
+
+**Oprava (commit 2e45578b).** `disablePushMessages` zapisuje voľbu s `force`, ako zapnutie od 470. Pri chybe sa súhlas ani
+odber nezruší a karta ukáže „Nastavenia upozornení sa nepodarilo uložiť.“ R136 nepoužitá: zložitosť S a ten istý vzor.
+
+**Zmeny správania.**
+
+- Klik na „Vypnuté“ pošle `PATCH`, aj keď karta voľbu už ukazuje ako vypnutú. Bez internetu preto taká karta ukáže chybu
+  a nič nezruší (predtým zrušila súhlas a miestny odber, hoci voľbu na serveri nezmenila).
+- Stlačenie podržané dlhšie, než trvá zápis, pošle ten istý zápis dvakrát (`OptionRow` reaguje na stlačenie aj na klik); od
+  470 to platí aj pre „Zapnuté“. Opakovaný zápis nič nemení. Bežný klik a dotyk poslali jeden zápis.
+
+**Overenie oboch smerov.**
+
+| Situácia v dvoch kartách | Výsledok | Ako overené |
+| --- | --- | --- |
+| „Vypnuté“ v staršej karte po zapnutí inde | server vypnutý, bez odberu a súhlasu | Jest, prehliadač (počítač aj mobilný režim) |
+| Potvrdenie v staršej karte po vypnutí inde (470) | server zapnutý, odber a súhlas | Jest, prehliadač |
+| Zápis zo staršej karty zlyhá (oba smery) | nič sa nepotvrdí ani nezruší, karta ukáže chybu | Jest, prehliadač |
+| Vypnutie, kým druhá karta ešte zapína | zapnutie sa zastaví, ostáva vypnuté | Jest, prehliadač |
+| Striedavé klikanie bez obnovenia (6 krokov) | server vždy podľa posledného kliknutia | Jest, prehliadač |
+| Zapnutie, kým odpoveď na vypnutie ešte nedošla | **chyba:** karta ukáže „Zapnuté“, odber a súhlas sa zrušia | Jest sonda, prehliadač |
+
+- **Jest so skutočným modulom (napodobnený len prehliadač a API):** 5 nových testov (staršia karta, zlyhaný zápis, vypnutie
+  počas potvrdzovania, striedanie dvoch kariet, vypnutie bez internetu); pred opravou zlyhali.
+- **Prehliadač (Chromium, lokálny produkčný build a daphne, `PushManager` nahradený atrapou):** 29 kontrol nových scenárov
+  a 42 kontrol starších scenárov A–H prešlo.
+- **Skúšobné pokazenie:** vypnutie bez `force` – 5 nových testov zlyhalo.
+- **Celé sady:** Jest 890 sád a 15 526 testov prešlo; testy zoznamu 771 prešlo a 1 preskočený; `tsc`, ESLint na zmenených
+  súboroch, prekladové kontroly a build prešli. Backend sa nemenil.
+
+**Posledný riadok tabuľky je nový nález 473 (neopravený, mimo schváleného rozsahu).** Poradie krokov vypnutia je rovnaké ako
+na `main`; po oprave 472 sa dá trafiť aj zo staršej karty, lebo aj tá teraz čaká na server.
+
+**Nález 471.** Presunutý medzi PRED NASADENÍM rozhodnutím majiteľa (R152), oprava v K97, vo fronte prvý. Kód sa nemenil.
+
+**Kontrola po sebe (R103) pre 472.**
+
+1. **Cesta používateľa:** dve karty Nastavení – dosiahnuteľné, overené v prehliadači; iné zariadenie používa ten istý kód,
+   neoverené.
+2. **Skutočný jazyk a Chromium:** nové texty nepribudli; overené so slovenčinou v prehliadači.
+3. **Manuál:** krok 43 doplnený o vypnutie zo staršej karty; postup prejdený proti kódu.
+4. **Hraničné vstupy a rovnaký vzor:** zlyhaný zápis, bez internetu, podržané stlačenie, mobilný dotyk. Rovnakú skratku
+   majú riadky kategórií (nový nález 474, len čítanie kódu); hlavný vypínač ju nemá.
+5. **Vlastný diff:** prečítaný celý.
+
+**Zostáva.** Railway a skutočný iPhone neoverené (krok 43).

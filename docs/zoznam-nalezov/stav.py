@@ -129,6 +129,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('23. 12. 2026',
+      'Vetva K96 (PR #380, nezlúčená): na pokyn majiteľa opravený nález 472 – vypnutie Správ zapíše voľbu na server vždy a '
+      'pri chybe nič nezruší (`2e45578b`; Jest s dvoma kartami, Chromium; manuál krok 43). Pri overení oboch smerov vo '
+      'viacerých kartách zapísané nálezy 473 (oneskorená odpoveď na vypnutie zruší neskoršie zapnutie z inej karty) a 474 '
+      '(kategórie: klik v staršej karte na vybranú voľbu nič nezapíše), bez opravy. Nález 471 majiteľ presunul medzi PRED '
+      'NASADENÍM (R152), oprava v K97 a je prvý vo fronte. Kód aplikácie mimo 472 sa nemenil, backend vôbec.'),
+    ('23. 12. 2026',
       'Vetva K96 (PR #380, nezlúčená): na pokyn majiteľa opravený nález 470 – „Potvrdiť upozornenia“ aj zapnutie Správ zapíšu '
       'voľbu na server vždy a potvrdia sa len po úspešnom zápise; vypínanie rozbehnuté v inej karte voľbu neprepíše '
       '(`78093772`, Jest, pokazenia, Chromium; manuál krok 43). Overenie nálezu 471 v prehliadači ukázalo, že jeho následkom '

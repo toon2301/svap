@@ -125,6 +125,11 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
+    dict(n='471', davka='K97',
+         co='Odhlásenie v jednej karte môže odhlásiť účet z druhej karty a pôvodnému účtu nechá reláciu a odber na serveri; opraviť '
+            'obe časti.',
+         preco='JASNÉ (PRED NASADENÍM a oprava v K97 rozhodnutím majiteľa, R152; možné riešenie je v texte nálezu, pred implementáciou '
+               'posúdiť R136).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '

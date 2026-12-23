@@ -74,6 +74,13 @@ DONE_SINCE_ZAZNAMY = [
               'neukončené, zápis s `force`), pred opravou zlyhali, skúšobné pokazenia zachytené; Chromium na lokálnom produkčnom '
               'builde so skutočným serverom a dvoma kartami. NEOVERENÉ: Railway a skutočný iPhone. Zrkadlový prípad pri vypnutí je '
               'nález 472. Dopad na E2E: žiadny známy.'),
+    dict(n=472, vetva='K96', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K96; commit 2e45578b; schválil majiteľ 23. 12. 2026). Vypnutie Správ zapíše voľbu na server vždy (`force`), aj '
+              'keď ju karta už ukazuje ako vypnutú; bez úspešného zápisu sa súhlas ani odber nezruší a karta ukáže chybu. OVERENIE: '
+              'nové Jest testy (staršia karta, zlyhaný zápis, vypnutie počas potvrdzovania v inej karte, striedanie dvoch kariet), '
+              'pred opravou zlyhali; Chromium na lokálnom produkčnom builde so skutočným serverom (počítač aj mobilný režim), jedno '
+              'kliknutie alebo dotyk odošle jeden zápis. Súbeh s vypnutím, ktoré ešte čaká na odpoveď, pri neskoršom zapnutí inde je '
+              'samostatný nález 473. NEOVERENÉ: Railway a skutočný iPhone. Dopad na E2E: žiadny známy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
