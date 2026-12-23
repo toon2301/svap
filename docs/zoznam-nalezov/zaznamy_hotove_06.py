@@ -65,6 +65,15 @@ DONE_SINCE_ZAZNAMY = [
               'zlyhaní ostane projekcia staršia do ďalšieho uloženia (príkaz na prestavbu neexistuje); vyhľadávanie na Nástenke a '
               'odporúčania pri zobrazení filtrujú podľa skutočných príznakov účtu. Ručný test sa nevyžaduje (chyba databázy sa ručne '
               'nedá vyvolať).'),
+    dict(n=470, vetva='K96', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K96; commit 78093772; schválil majiteľ 23. 12. 2026). Tlačidlo „Potvrdiť upozornenia“ a zapnutie Správ zapíšu '
+              'voľbu na server vždy (`force` v `updatePreference`), aj keď ju karta už ukazuje ako zapnutú; bez úspešného zápisu sa '
+              'zapnutie nepotvrdí (karta aktivácie ostane a ukáže sa chyba). Aby vynútený zápis neprebil vypnutie, ktoré v inej karte '
+              'ešte čaká na odpoveď, vypínanie zapíše svoj začiatok do prehliadača už pri kliknutí a rozbehnuté zapínanie potom nič '
+              'nezapíše a odber zruší. OVERENIE: nové Jest testy (staršia karta, zlyhaný zápis, vypnutie počas potvrdzovania aj ešte '
+              'neukončené, zápis s `force`), pred opravou zlyhali, skúšobné pokazenia zachytené; Chromium na lokálnom produkčnom '
+              'builde so skutočným serverom a dvoma kartami. NEOVERENÉ: Railway a skutočný iPhone. Zrkadlový prípad pri vypnutí je '
+              'nález 472. Dopad na E2E: žiadny známy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

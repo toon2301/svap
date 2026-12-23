@@ -421,7 +421,7 @@ Každá pripomienka overená proti kódu; platné chyby najprv zreprodukované t
 | Manuál, krok 43: na počítači musí byť push povolený | platná | doplnené (commit 0306829c) |
 | Po tichom zlyhaní uloženia obnova hesla zmaže odbery, hoci heslo sa nezmenilo | platná, príčina je nález 468 | 468 opravený (commit 0bde09fc); postihoval aj úpravu a mazanie kariet |
 | Záložná vetva po obnove hesla môže zmazať odber novej relácie (minor) | platná, správanie sa nemení | zmazať navyše je bezpečnejšie a zariadenie sa obnoví; doplnený docstring (commit 9435b888) |
-| Odhlásenie v karte A môže odhlásiť účet, ktorý sa do 2,5 s prihlásil v karte B (minor) | platná, neopravená; nález 471 (PO NASADENÍ) | okno je veľmi úzke; oprava by menila server aj odhlásenie (odhlásiť len očakávaný účet) |
+| Odhlásenie v karte A môže odhlásiť účet, ktorý sa do 2,5 s prihlásil v karte B (minor) | platná, neopravená; nález 471 (PO NASADENÍ) | okno je veľmi úzke; následky overené neskôr v časti 9.9 |
 | Ďalší účet na spoločnom zariadení môže stratiť doručovanie (prenesené z minula) | neplatí ako chyba | odpoveď na odhlásenie maže cookies celého prehliadača, takže aj účet prihlásený počas čakania je odhlásený; navrhovaná zmena by nechala push po odhlásení (test) |
 | Odložené opakovania push po obnove hesla zaniknú (trivial) | zámer | po obnove hesla majú odbery zaniknúť |
 
@@ -471,6 +471,73 @@ obnovenie stránky počas zaseknutého `unsubscribe()` stav zruší a ďalšia r
 môže ostať zapnutá; zariadenie upozornenia neprijíma a ukáže sa karta aktivácie (len čítanie kódu). Ďalší zápis po zistení
 zámerne nepridávam, mohol by prebiť opätovné zapnutie v druhej karte.
 
-**Nový nález z overovania, mimo pripomienok (neopravený, čaká na majiteľa):** 470 – po vypnutí Správ inde tlačidlo
-„Potvrdiť upozornenia“ v staršej karte voľbu na serveri nezapne, hoci zariadenie zaregistruje a súhlas zapíše. Overené
-v prehliadači na dvoch kartách. Tlačidlo je nové v K96.
+**Nový nález z overovania, mimo pripomienok:** 470 – po vypnutí Správ inde tlačidlo „Potvrdiť upozornenia“ v staršej karte
+voľbu na serveri nezapne, hoci zariadenie zaregistruje a súhlas zapíše. Overené v prehliadači na dvoch kartách. Tlačidlo je
+nové v K96. Opravené po schválení majiteľom, časť 9.9.
+
+### 9.9 Nález 470 – oprava a overenie nálezu 471 (23. 12. 2026)
+
+**Zadanie majiteľa:** opraviť 470 ešte v K96, zachovať správne správanie pri súbežnom zapínaní a vypínaní, nič falošne
+nepotvrdiť, pokryť testami a overiť v prehliadači; 471 ponechať evidovaný a potvrdiť jeho následky; ďalší rozsah K96 bez
+schválenia nerozširovať.
+
+**Oprava (commit 78093772).**
+
+- `enablePushMessages` zapisuje voľbu s `force`: `updatePreference` pošle `PATCH` aj pri hodnote, ktorú karta už považuje za
+  uloženú, a `true` vráti len po úspešnom zápise. Pri chybe karta aktivácie ostane, ukáže sa „Nastavenia upozornení sa
+  nepodarilo uložiť.“ a súhlas sa nezapíše.
+- Samotné `force` by nestačilo: vypnutie, ktoré v druhej karte ešte čakalo na odpoveď, by vynútený zápis prebil (ukázal to
+  test ešte pred commitom). Vypínanie preto už pri kliknutí zapíše značku `svaplyPushDisableStampV1:<id účtu>` (náhodná
+  hodnota bez osobných údajov) a rozbehnuté zapínanie ju sleduje spolu so súhlasom. Potom nič nezapíše a odber zruší. Tým
+  zaniklo aj úzke okno z časti 9.8 („Zostáva“: druhá karta vypne medzi uložením voľby a zrušením súhlasu).
+- R136 nepoužitá: zložitosť S a bežný vzor.
+
+**Zmeny správania.**
+
+- Každé výslovné zapnutie („Zapnuté“ aj „Potvrdiť upozornenia“) pošle `PATCH`, aj keď sa hodnota v karte nemení.
+- Ak sa počas zapínania začne v inej karte vypínanie, zapnutie sa nepotvrdí ani vtedy, keď vypínanie nakoniec zlyhá: karta
+  aktivácie ostane a dá sa potvrdiť znova.
+
+**Overenie 470.**
+
+- **Testy so skutočným modulom, napodobnený len prehliadač a API (Jest):** 6 nových (staršia karta po vypnutí inde; zlyhaný
+  zápis; vypnutie počas potvrdzovania; vypnutie, ktoré ešte čaká na odpoveď; dva testy `force` v `useNotificationPreferences`);
+  pred príslušnou časťou opravy zlyhali. Dva testy Nastavení dostali mock odpovede na `PATCH` a kontrolu, že zápis odišiel.
+- **Skúšobné pokazenia:** 5 (zapnutie bez `force`, ktorákoľvek z dvoch skratiek bez `force`, vypínanie bez značky,
+  sledovanie bez značky); testy zachytili všetky.
+- **Prehliadač (Chromium, lokálny produkčný build a daphne, `PushManager` nahradený atrapou), 21 kontrol prešlo:** po vypnutí
+  v druhej karte potvrdenie pošle jeden `PATCH`, server má zapnuté, odber a súhlas sú zapísané; pri odpovedi 500 ostane
+  server vypnutý, bez súhlasu, s kartou a s chybou (snímka skontrolovaná); vypnutie, ktorého odpoveď ešte nedošla, prvá
+  karta neprepíše (0 `PATCH`, na konci bez odberu a súhlasu). Scenáre A–D z časti 9.8 zopakované, 21 kontrol prešlo.
+- **Celé sady:** Jest 890 sád a 15 521 testov prešlo; testy zoznamu 768 prešlo a 2 preskočené; `tsc` čistý, ESLint na
+  zmenených súboroch bez chýb, prekladové kontroly a build prešli. Backend sa nemenil.
+
+**Zrkadlový prípad (nález 472, neopravený, mimo schváleného rozsahu).** Klik na „Vypnuté“ v karte, ktorá ho už ukazuje,
+nič nezapíše, hoci Správy medzitým zaplo potvrdenie inde. Toto zariadenie upozornenia prestane dostávať, voľba účtu ostane
+zapnutá. Na `main` je skratka rovnaká. Overené v prehliadači.
+
+**Overenie 471 (bez zmeny kódu).** Pôvodný text nálezu („nič neuniká“, „odber v prehliadači je už zrušený“) bol nepresný.
+Jeho jediným následkom nie je neželané odhlásenie.
+
+| Následok | Ako overené |
+| --- | --- |
+| Účet B je neželane odhlásený a jeho relácia zneplatnená | prehliadač so skutočným serverom |
+| V prehliadači neostanú prihlasovacie cookies, takže sa z neho nedá dostať do žiadneho účtu | prehliadač so skutočným serverom |
+| Relácia účtu A na serveri ostane platná (najviac 7 dní) | prehliadač: obnova tokenu uspela |
+| Riadok odberu A ostane aktívny | prehliadač so skutočným serverom |
+| Ak zlyhá aj zrušenie odberu, odber ostane v prehliadači a všeobecné upozornenia A naň môžu chodiť | prehliadač: stav odberu; doručenie neoverené |
+| Pri úspešnom zrušení server mŕtvy riadok vypne po prvom doručení s odpoveďou 404/410 | len čítanie kódu |
+| Opačné poradie (požiadavka na odhlásenie odíde pred prihlásením B): B odhlásený, A zneplatnený správne | len čítanie kódu |
+
+**Kontrola po sebe (R103) pre 470.**
+
+1. **Cesta používateľa:** dve karty Nastavení – dosiahnuteľné, overené v prehliadači; iné zariadenie používa ten istý kód,
+   neoverené.
+2. **Skutočný jazyk a Chromium:** nové texty nepribudli; chyba pri zlyhanom zápise je doterajšia, snímka skontrolovaná.
+3. **Manuál:** krok 43 doplnený o potvrdenie po vypnutí inde a o poznámku k nálezu 472; postup prejdený proti kódu.
+4. **Hraničné vstupy a rovnaký vzor:** zlyhaný zápis, vypnutie pred aj po odoslaní zápisu, zápis `force` čakajúci za zlyhaným.
+   Rovnaká skratka pri vypínaní je nález 472.
+5. **Vlastný diff:** prečítaný celý.
+
+**Zostáva.** Railway a skutočný iPhone neoverené (krok 43). Teoretické okno: ak server spracuje vypnutie z druhej karty
+skôr než zápis, ktorý odišiel tesne pred ním, voľba účtu môže ostať zapnutá; zariadenie odber zruší (len čítanie kódu).

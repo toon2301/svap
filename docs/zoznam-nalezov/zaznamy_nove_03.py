@@ -125,28 +125,33 @@ NEW_ITEMS_ZAZNAMY = [
               'v tokene (SimpleJWT `CHECK_REVOKE_TOKEN`), kontrolovaný pri obnove tokenu aj vo vlastnej autentifikačnej triede; '
               'zapnutie by jednorazovo odhlásilo všetkých. Alternatíva: zámok používateľa pri prihlásení a obnove tokenu. Odhad M.',
          dec=None, src='overovanie nálezu 467 (K96, 23. 12. 2026)'),
-    dict(n=470, bucket=P, imp=S_, eff=ES, pkg='Upozornenia a push',
-         kratko='Po vypnutí Správ inde tlačidlo „Potvrdiť upozornenia“ v staršej karte voľbu nezapne a upozornenia nechodia',
-         what='Karta Nastavení si drží voľbu Správ z načítania a pri návrate na ňu ju znova nečíta. Ak voľbu medzitým vypne iná karta '
-              'alebo iné zariadenie a v staršej karte sa klikne „Potvrdiť upozornenia“, zariadenie sa zaregistruje a súhlas sa '
-              'zapíše, no `updatePreference` (`useNotificationPreferences.ts`) zápis preskočí, lebo voľbu považuje za zapnutú. '
-              'Tlačidlo zmizne, karta ukazuje „Zapnuté“, server má vypnuté a nič nepošle, kým sa stránka neobnoví a voľba nezapne '
-              'znova. Tlačidlo je nové v K96, na `main` chyba nie je. Overené v prehliadači (lokálny produkčný build, dve karty, 23. '
-              '12. 2026): po kliknutí 0 zápisov voľby, na serveri vypnuté, registrácia aj súhlas zapísané. Iné zariadenie je odvodené '
-              'z kódu, neoverené.',
-         note='JASNÉ. Navrhnuté PRED NASADENÍM (chyba v novej funkcii K96), rozhodne majiteľ. Možné riešenie: pri potvrdení na '
-              'zariadení zapísať voľbu aj vtedy, keď ju karta považuje za zapnutú (napríklad voľba `force` v `updatePreference`), a '
-              'Jest test s dvoma kartami. Odhad S.',
-         dec=None, src='vlastné overenie opráv z recenzie PR #380 (K96, 23. 12. 2026)'),
-    dict(n=471, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
-         kratko='Odhlásenie v jednej karte môže odhlásiť účet, ktorý sa medzitým prihlásil v druhej karte',
+    dict(n=471, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
+         kratko='Odhlásenie v jednej karte môže odhlásiť účet z druhej karty a pôvodnému účtu nechá reláciu a odber na serveri',
          what='`AuthContext.logout` pred požiadavkou na odhlásenie čaká na zrušenie odberu push (najviac 2,5 s, nález 459). '
-              '`logout_view` berie totožnosť z refresh cookie v čase požiadavky, takže ak sa v tomto okne v inej karte prihlási iný '
-              'účet, zneplatní sa jeho relácia a zmažú jeho cookies. Odber pôvodného účtu sa vtedy na serveri nezmaže (mazanie je '
-              'viazané na účet z tokenu), v prehliadači je už zrušený. Pred K96 bolo okno len príprava a trvanie požiadavky. Odvodené '
-              'z kódu, v prehliadači neskúšané.',
-         note='JASNÉ. Navrhnuté PO NASADENÍ: treba dve karty, prihlásenie iného účtu do pár sekúnd a pomalé zrušenie odberu; nič '
-              'neuniká, používateľ sa prihlási znova. Možné riešenie: frontend pošle očakávaný účet a server iný účet neodhlási ani '
-              'mu nezmaže cookies. Odhad S.',
+              '`logout_view` berie totožnosť z refresh cookie v čase požiadavky. Ak sa v tomto okne v inej karte prihlási účet B, '
+              'server zneplatní reláciu B a zmaže cookies prehliadača, no reláciu odhlasovaného účtu A nezneplatní (platí do '
+              'vypršania, 7 dní) a jeho odber na serveri ostane aktívny. V prehliadači po tom neostanú prihlasovacie cookies, takže sa '
+              'z neho nedá dostať do žiadneho účtu. Ak sa navyše nepodarí zrušiť odber v prehliadači, všeobecné upozornenia účtu A '
+              '(„Nova sprava“, bez textu a odosielateľa, s číslom konverzácie) môžu na toto zariadenie chodiť ďalej; po otvorení '
+              'aplikácia ukáže len dáta prihláseného účtu. Pred K96 bolo okno len príprava a trvanie požiadavky. Overené v prehliadači '
+              'so skutočným serverom (lokálny produkčný build, `PushManager` nahradený atrapou, 23. 12. 2026): B sa prihlásil do 0,9 s '
+              'po kliknutí na odhlásenie A, potom obnova relácie A uspela a B nie, riadok odberu A ostal aktívny a pri zlyhanom '
+              'zrušení ostal odber aj v prehliadači. Doručenie cez skutočnú push službu neoverené.',
+         note='JASNÉ. Navrhnuté PO NASADENÍ: treba dve karty, prihlásenie iného účtu do 2,5 s po kliknutí na odhlásenie a pre '
+              'doručovanie aj zlyhané zrušenie odberu; rozhodne majiteľ. Nie je to len neželané odhlásenie: relácia A ostáva na '
+              'serveri platná, hoci z tohto prehliadača už nedostupná. Možné riešenie: frontend pošle očakávaný účet a server pri '
+              'nezhode neodhlási prihláseného ani mu nezmaže cookies; reláciu a odber A treba ošetriť zvlášť, ešte pred čakaním na '
+              'prehliadač. Odhad M.',
          dec=None, src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
+    dict(n=472, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='V staršej karte, kde Správy ukazujú „Vypnuté“, klik na „Vypnuté“ nič nezapíše, hoci ich inde medzitým zapli',
+         what='Zrkadlový prípad nálezu 470. Vypnutie (`disablePushMessages`) zapisuje bez `force`: keď karta voľbu už považuje za '
+              'vypnutú, `PATCH` sa neposiela. Ak Správy medzitým zapla iná karta alebo zariadenie, klik na „Vypnuté“ zruší odber a '
+              'súhlas len tohto prehliadača, voľba účtu ostane zapnutá a ostatné zariadenia upozornenia dostávajú ďalej. Na `main` je '
+              'skratka rovnaká. Overené v prehliadači (lokálny produkčný build, dve karty, 23. 12. 2026): po potvrdení v prvej karte '
+              'klik na „Vypnuté“ v druhej nič nezapísal; po jej obnovení vypnutie zapísalo. Iné zariadenie je odvodené z kódu, '
+              'neoverené.',
+         note='JASNÉ. Navrhnuté PO NASADENÍ: toto zariadenie upozornenia prestane dostávať, zapnutá ostáva len voľba účtu; rozhodne '
+              'majiteľ. Možné riešenie: vypnutie zapisovať vždy (`force`, ako pri zapnutí) a Jest test. Odhad S.',
+         dec=None, src='overovanie nálezu 470 (K96, 23. 12. 2026)'),
 ]

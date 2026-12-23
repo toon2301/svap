@@ -129,6 +129,13 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('23. 12. 2026',
+      'Vetva K96 (PR #380, nezlúčená): na pokyn majiteľa opravený nález 470 – „Potvrdiť upozornenia“ aj zapnutie Správ zapíšu '
+      'voľbu na server vždy a potvrdia sa len po úspešnom zápise; vypínanie rozbehnuté v inej karte voľbu neprepíše '
+      '(`78093772`, Jest, pokazenia, Chromium; manuál krok 43). Overenie nálezu 471 v prehliadači ukázalo, že jeho následkom '
+      'nie je len neželané odhlásenie: relácia a riadok odberu pôvodného účtu ostanú na serveri a pri zlyhanom zrušení aj '
+      'odber v prehliadači; text nálezu opravený, ostáva PO NASADENÍ. Zrkadlový prípad pri vypnutí zapísaný ako 472 bez '
+      'opravy. Kód aplikácie mimo 470 sa nemenil, backend vôbec.'),
+    ('23. 12. 2026',
       'Vetva K96 (PR #380, nezlúčená): na pokyn majiteľa (R151, mení R150) opravený nález 467 – obnova hesla zneplatní tokeny '
       'a zmaže odbery push v jednej transakcii pod zámkom používateľa (`e85a1561`, bez migrácie, návrh skontrolovaný podľa '
       'R136). Pri overovaní nájdené a zapísané dva staršie problémy bez opravy: 468 (pri chybe synchronizácie Nástenky sa '
