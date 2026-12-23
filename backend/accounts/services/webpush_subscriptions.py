@@ -85,11 +85,28 @@ def delete_web_push_subscription(*, user, endpoint: str) -> int:
     return deleted
 
 
+def delete_web_push_subscriptions_for_user(*, user_id: int) -> int:
+    """
+    Zmaže všetky odbery účtu a vráti ich počet.
+
+    Odber obsahuje údaje o zariadení (endpoint, kľúče, prehliadač), preto po zmazaní účtu nesmie ostať
+    (nález 465).
+    """
+    deleted, _ = WebPushSubscription.objects.filter(user_id=user_id).delete()
+    return deleted
+
+
 def get_active_web_push_subscriptions_for_users(
     *,
     user_ids,
     subscription_ids=None,
 ):
+    """
+    Vráti aktívne odbery, na ktoré sa smie doručiť push.
+
+    Deaktivovaný účet push nedostane (nález 465): deaktivácia cez admin alebo `update()` odbery nemaže, takže
+    po opätovnej aktivácii sa doručovanie obnoví.
+    """
     normalized_user_ids = _normalize_positive_ids(user_ids)
     if not normalized_user_ids:
         return WebPushSubscription.objects.none()
@@ -97,6 +114,7 @@ def get_active_web_push_subscriptions_for_users(
     queryset = WebPushSubscription.objects.filter(
         user_id__in=normalized_user_ids,
         is_active=True,
+        user__is_active=True,
         user__profile__push_notifications=True,
     ).only(
         "id",
