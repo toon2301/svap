@@ -125,6 +125,9 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
+    dict(n='469', davka='K97',
+         co='Zmena hesla zneplatní aj reláciu vydanú počas obnovy: odtlačok hesla v obnovovacom tokene.',
+         preco='JASNÉ (PRED NASADENÍM potvrdené a rozsah schválený rozhodnutím majiteľa, R155).'),
     dict(n='479', davka='K97',
          co='Voliť v Upozorneniach len pri kliknutí, nie pri dotyku.',
          preco='JASNÉ (reprodukované v Chromiu; s prvým neúspešným pokusom testu 470 súvisí pravdepodobne, nepotvrdene; čaká na '
@@ -142,6 +145,10 @@ FRONTA = [
     dict(n='480', davka='K97',
          co='Karty po zmene účtu zosynchronizovať (načítať znova), aby nekonali pod iným účtom.',
          preco='JASNÉ (reprodukované v Chromiu; čaká na rozhodnutie o rozsahu K97).'),
+    dict(n='466', davka='K97',
+         co='Odhlásenie bez spojenia: dokončiť ho po pripojení bez obnovy relácie a bez zásahu do nového prihlásenia.',
+         preco='JASNÉ (variant A rozhodnutím majiteľa, R156; pred implementáciou cielená kontrola R136).',
+         po=['471']),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '

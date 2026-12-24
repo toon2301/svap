@@ -138,6 +138,9 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('24. 12. 2026',
+      'Vetva K97: majiteľ schválil R155 variant A (479, 471, 475, 480, 469 a 466 bez zámku pre karty; 469 je PRED NASADENÍM) '
+      'a R156 variant A. Pred implementáciou 466 a ochrany 480 na serveri ide nezávislá kontrola R136.'),
+    ('24. 12. 2026',
       'Vetva K97: majiteľ zopakoval test 2 kroku 43 (nález 470) v appke z plochy iPhonu bez dotyku riadkov volieb a test '
       'prešiel, takže K96 má 9/9 ručných testov a dávka je uzavretá. Nález 479 ostáva na opravu; jeho súvislosť s prvým '
       'neúspešným pokusom je pravdepodobná, ale nepotvrdená. Kód aplikácie sa nemení.'),

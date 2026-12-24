@@ -279,7 +279,11 @@ DECISIONS_ZAZNAMY = [
          odporucanie='A: rieši prípady, keď sa úkon alebo údaje dostanú k inému účtu alebo relácia prežije odhlásenie či zmenu hesla. Zámok '
                     'by prepísal nedávno ručne otestovaný kód kvôli problémom, ktoré medzi účtami nič neprenášajú. Podrobnosti v karte K97, '
                     'časti 7 a 8.',
-         kedy='Pred implementáciou K97.'),
+         kedy='Pred implementáciou K97.',
+         odpoved='Majiteľ 24. 12. 2026: variant A. Implementovať 479, 471, 475, 480, 469 a 466 bez spoločného zámku pre karty; 469 '
+                'potvrdzuje ako PRED NASADENÍM. Každá oprava samostatným logickým commitom. Pri 480 preveriť ochranu pred zápisom do '
+                'nesprávneho účtu aj na serveri.',
+         datum='24. 12. 2026'),
     dict(id='R156', tema='466: čo má aplikácia urobiť, keď server pri odhlásení neodpovie',
          otazka='(A) Obrazovka sa odhlási ako dnes a aplikácia si zapamätá nedokončené odhlásenie; dokončí ho pri najbližšom pripojení '
                 'skôr, než znova overí prihlásenie; voliteľne s krátkou hláškou (nový text v šiestich jazykoch). (B) Ponechať '
@@ -287,5 +291,8 @@ DECISIONS_ZAZNAMY = [
                 'zariadení je v tej chvíli už zrušený).',
          odporucanie='A s krátkou hláškou: obrazovka sa správa ako dnes a relácia sa dodatočne ukončí. Podrobnosti v karte K97, časť 8.6; '
                     'pred implementáciou cielená kontrola R136.',
-         kedy='Pred implementáciou nálezu 466.'),
+         kedy='Pred implementáciou nálezu 466.',
+         odpoved='Majiteľ 24. 12. 2026: variant A. Pôvodná relácia sa po obnovení internetu nesmie sama obnoviť a oneskorené odhlásenie '
+                'nesmie zasiahnuť novo prihlásený účet. Pred implementáciou plánovaná nezávislá kontrola R136.',
+         datum='24. 12. 2026'),
 ]
