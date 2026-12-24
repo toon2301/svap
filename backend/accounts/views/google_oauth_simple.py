@@ -8,7 +8,6 @@ from django.shortcuts import redirect
 from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import AllowAny
-from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import get_user_model
 import logging
 import urllib.parse
@@ -17,6 +16,8 @@ import secrets
 from django.core.cache import cache
 from django.core import signing
 from time import perf_counter
+
+from ..authentication import SwaplyRefreshToken
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -388,7 +389,7 @@ def google_callback_view(request):
                 )
 
         # Generuj JWT tokeny
-        refresh = RefreshToken.for_user(user)
+        refresh = SwaplyRefreshToken.for_user(user)
         access_token_jwt = refresh.access_token
 
         # Cookie-only: tokeny NESMÚ byť v URL (ani pri cross-origin).

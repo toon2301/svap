@@ -11,13 +11,22 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 import hashlib
 import logging
 from time import perf_counter
 
+from ..authentication import SwaplyRefreshToken
+
 logger = logging.getLogger(__name__)
 
 _GENERIC_INVALID_CREDENTIALS_DETAIL = "Invalid authentication credentials"
+
+
+class CookieRefreshSerializer(TokenRefreshSerializer):
+    """Obnova overuje aj vydáva náš token, ktorý nesie odtlačok hesla (nález 469)."""
+
+    token_class = SwaplyRefreshToken
 
 
 def _invalid_credentials_response():
@@ -187,9 +196,7 @@ def token_refresh_cookie_view(request):
                 return failed_rl
             return _invalid_credentials_response()
 
-        from rest_framework_simplejwt.serializers import TokenRefreshSerializer
-
-        serializer = TokenRefreshSerializer(data={"refresh": refresh_str})
+        serializer = CookieRefreshSerializer(data={"refresh": refresh_str})
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 

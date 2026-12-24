@@ -15,9 +15,12 @@ import time
 from collections import OrderedDict
 from types import MethodType
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.utils.crypto import constant_time_compare, salted_hmac
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework_simplejwt.exceptions import InvalidToken
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
 # Cache/serialize/lazy-user helpery sú vyčlenené do authentication_helpers.
@@ -293,10 +296,69 @@ class SwaplyJWTAuthentication(JWTAuthentication):
                 pass
 
 
+# Claim refresh tokenu s odtlačkom hesla, s ktorým relácia vznikla (nález 469).
+PASSWORD_CLAIM = "pwd"
+
+
+def _password_fingerprint(password_hash: str) -> str:
+    """HMAC z uloženého hashu hesla podpisovým kľúčom JWT; hash sa z neho nedá zistiť."""
+    return salted_hmac(
+        "accounts.refresh_token.password",
+        password_hash,
+        secret=jwt_settings.SIGNING_KEY,
+        algorithm="sha256",
+    ).hexdigest()
+
+
+def _current_password_fingerprint(user_id) -> str | None:
+    """Odtlačok aktuálneho hesla účtu z databázy; `None`, ak účet neexistuje."""
+    password_hash = (
+        get_user_model()
+        .objects.filter(**{jwt_settings.USER_ID_FIELD: user_id})
+        .values_list("password", flat=True)
+        .first()
+    )
+    return None if password_hash is None else _password_fingerprint(password_hash)
+
+
 class SwaplyRefreshToken(RefreshToken):
     """
     Custom RefreshToken with Redis/Django-cache blacklist fallback.
+
+    Nesie odtlačok hesla, s ktorým relácia vznikla (nález 469). Po zmene hesla ho obnova ani registrácia push neprijmú,
+    aj keď token vznikol súbežne so zmenou a blacklist ho nezachytil. Prístupové tokeny odtlačok nedostanú.
     """
+
+    no_copy_claims = (*RefreshToken.no_copy_claims, PASSWORD_CLAIM)
+    _fingerprint_for_old_token = None
+
+    @classmethod
+    def for_user(cls, user):
+        """Vydá token s odtlačkom hesla z objektu `user`, teda toho hesla, ktoré práve overilo prihlásenie."""
+        token = super().for_user(user)
+        token[PASSWORD_CLAIM] = _password_fingerprint(user.password)
+        return token
+
+    def verify(self, *args, **kwargs):
+        """
+        Po kontrole zo SimpleJWT porovná odtlačok hesla s aktuálnym. Token spred nasadenia ho nemá: prijme sa a odtlačok
+        dostane pri rotácii (`outstand`), aby nasadenie nikoho neodhlásilo.
+        """
+        super().verify(*args, **kwargs)
+        current = _current_password_fingerprint(
+            self.payload.get(jwt_settings.USER_ID_CLAIM)
+        )
+        claimed = self.payload.get(PASSWORD_CLAIM)
+        if claimed is None:
+            self._fingerprint_for_old_token = current
+        elif current is None or not constant_time_compare(str(claimed), current):
+            raise TokenError("Token is invalid")
+
+    def outstand(self):
+        """Pri rotácii doplní starému tokenu odtlačok hesla prečítaný pri overení."""
+        if PASSWORD_CLAIM not in self.payload and self._fingerprint_for_old_token:
+            self.payload[PASSWORD_CLAIM] = self._fingerprint_for_old_token
+        return super().outstand()
 
     def blacklist(self):
         try:
