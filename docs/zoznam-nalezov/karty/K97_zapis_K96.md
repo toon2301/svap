@@ -21,8 +21,8 @@ Vetva `K97` z `main` `71da48ce`. Kód aplikácie sa v tejto vetve nemení, kým 
 | 8. Odhlásenie s vypršaným prístupovým tokenom (464) | prešiel |
 | 9. Prepínanie účtov medzi dvoma kartami (459) | prešiel |
 
-Spolu 8/9. Zapísané cez `rucny-test` (459, 464 a 472 prešli; 470 neprešiel). Podľa `POSTUP.md` § 8 sa dávka K96 neuzatvára,
-kým sa test 470 nezopakuje.
+Spolu 8/9 pri prvom pokuse. Zapísané cez `rucny-test` (459, 464 a 472 prešli; 470 neprešiel), takže dávka K96 sa najprv
+neuzatvorila (`POSTUP.md` § 8). Zopakovaný test 2 v ten istý deň prešiel (koniec časti 3): spolu **9/9, dávka K96 uzavretá**.
 
 **Test 2 podľa majiteľa (dvakrát rovnako):** na iPhone vypnuté Správy → na počítači po obnovení „Vypnuté“ → na počítači znova
 zapnuté → appka na iPhone úplne zatvorená a otvorená → v Nastaveniach „Zapnuté“, ale karta s tlačidlom „Potvrdiť upozornenia“
@@ -57,8 +57,14 @@ posúvania, takže samotné posúvanie k nej nie je potrebné.
 **Skôr nie:** stará verzia appky (test 1 na tom istom iPhone ukázal kartu „Potvrdiť upozornenia“, ktorá existuje len v novom
 kóde, a testy 4 až 7 tiež prešli); zlyhaný zápis na server (počítač po obnovení ukázal „Vypnuté“).
 
-**Záver: príčina na iPhone majiteľa nie je potvrdená** a test 470 sa nezapisuje ako úspešný. Rozlíši to zopakovanie testu 2
-tak, že sa po otvorení appky na riadky volieb vôbec nesiaha (len sa pozerá), a informácia, či sa vypínalo v appke z plochy.
+**Záver po mapovaní:** príčina na iPhone majiteľa nebola potvrdená; rozlíšiť ju malo zopakovanie testu 2 bez dotyku na riadky
+volieb.
+
+**Zopakovanie (správa majiteľa, 24. 12. 2026): test 2 prešiel.** Appka z plochy iPhonu, bez dotyku riadkov „Zapnuté“
+a „Vypnuté“ pri posúvaní: karta s potvrdením sa ukázala, po vypnutí Správ na počítači a potvrdení na iPhone zmizla bez chyby,
+po obnovení stránky bolo na počítači „Zapnuté“ a upozornenie prišlo na zamknutý iPhone. Zapísané cez `rucny-test` (470
+prešiel), takže krok 43 má **9/9 a dávka K96 je uzavretá**. Súvislosť prvého neúspešného pokusu s nálezom 479 je
+pravdepodobná, ale **nepotvrdená**; 479 ostáva na opravu.
 
 ## 4. Nové nálezy
 
@@ -95,8 +101,9 @@ tak, že sa po otvorení appky na riadky volieb vôbec nesiaha (len sa pozerá),
 
 ## 6. Stav zoznamu a fronty (24. 12. 2026)
 
-Nálezy spolu 480. Otvorené: **HNEĎ 0, PRED NASADENÍM 43, PO NASADENÍ 139**. Hotových 263, z toho 4 čakajú na ručný test
-(424, 425, 427 z K84 a 470 z K96). Fronta: 479, 471, 475, 480 (K97); potom čakajú na majiteľa 358, 379, 176, 262 a 391.
+Nálezy spolu 480. Otvorené: **HNEĎ 0, PRED NASADENÍM 43, PO NASADENÍ 139**. Hotových 263, z toho 3 čakajú na ručný test
+(424, 425 a 427 z K84; 470 po zopakovaní prešiel). Fronta: 479, 471, 475, 480 (K97); potom čakajú na majiteľa 358, 379, 176, 262
+a 391.
 466 a 469 sú PRED NASADENÍM, do fronty K97 sa pridajú po schválení rozsahu.
 
 **Odložené mimo K97 (návrh ďalších kôl):**
@@ -228,9 +235,7 @@ nezasiahne uloženú reláciu ostatných testov; telo požiadavky na odhlásenie
 
 ## 11. Čo treba od majiteľa
 
-1. Rozhodnutie R155 (rozsah a návrhy A a B) a R156 (správanie pri 466).
-2. Test 2 kroku 43 (470) zopakovať tak, že sa po otvorení appky na riadky volieb nesiaha, a napísať, či sa vypínalo v appke
-   z plochy alebo v Safari.
+1. Rozhodnutie R155 (rozsah a návrhy A a B) a R156 (správanie pri 466). Test 2 kroku 43 už majiteľ zopakoval a prešiel.
 
 ## 12. Kontrola po sebe (R103)
 

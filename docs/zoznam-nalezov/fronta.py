@@ -126,8 +126,9 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # registra, napr. 'APP-05').
 FRONTA = [
     dict(n='479', davka='K97',
-         co='Voliť v Upozorneniach len pri kliknutí, nie pri dotyku; potom zopakovať test 2 kroku 43.',
-         preco='JASNÉ (ručný test 470 neprešiel a toto je jeho reprodukovateľná možná príčina; čaká na schválenie rozsahu K97).'),
+         co='Voliť v Upozorneniach len pri kliknutí, nie pri dotyku.',
+         preco='JASNÉ (reprodukované v Chromiu; s prvým neúspešným pokusom testu 470 súvisí pravdepodobne, nepotvrdene; čaká na '
+               'schválenie rozsahu K97).'),
     dict(n='471', davka='K97',
          co='Odhlásenie v jednej karte môže odhlásiť účet z druhej karty a pôvodnému účtu nechá reláciu a odber na serveri; opraviť '
             'obe časti.',

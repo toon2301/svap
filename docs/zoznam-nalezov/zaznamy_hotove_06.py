@@ -72,7 +72,7 @@ DONE_SINCE_ZAZNAMY = [
               'odporúčania pri zobrazení filtrujú podľa skutočných príznakov účtu. Ručný test sa nevyžaduje (chyba databázy sa ručne '
               'nedá vyvolať).'
               ' ZLÚČENÉ (PR #380, 23. 12. 2026 o 22:08 UTC, merge `71da48ce`).'),
-    dict(n=470, vetva='K96', pr='#380', zlucene=True, rucny_test='neprešiel',
+    dict(n=470, vetva='K96', pr='#380', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K96; commit 78093772; schválil majiteľ 23. 12. 2026). Tlačidlo „Potvrdiť upozornenia“ a zapnutie Správ zapíšu '
               'voľbu na server vždy (`force` v `updatePreference`), aj keď ju karta už ukazuje ako zapnutú; bez úspešného zápisu sa '
               'zapnutie nepotvrdí (karta aktivácie ostane a ukáže sa chyba). Aby vynútený zápis neprebil vypnutie, ktoré v inej karte '
@@ -82,7 +82,8 @@ DONE_SINCE_ZAZNAMY = [
               'builde so skutočným serverom a dvoma kartami. NEOVERENÉ: Railway a skutočný iPhone. Zrkadlový prípad pri vypnutí je '
               'nález 472. Dopad na E2E: žiadny známy.'
               ' ZLÚČENÉ (PR #380, 23. 12. 2026 o 22:08 UTC, merge `71da48ce`).'
-              ' RUČNÝ TEST MAJITEĽA (24. 12. 2026): neprešiel. Krok 43, test 2 (dvakrát): po vypnutí na iPhone a zapnutí na počítači sa na iPhone po zatvorení a otvorení appky karta s tlačidlom „Potvrdiť upozornenia“ neukázala, Správy boli „Zapnuté“ a upozornenie prišlo na obe zariadenia. Východiskový stav tak nevznikol a samotná oprava sa neoverila. V Chromiu s obyčajným ťukaním sa karta ukáže; príčina na iPhone nepotvrdená, reprodukovateľná možnosť je nález 479.'),
+              ' RUČNÝ TEST MAJITEĽA (24. 12. 2026): neprešiel. Krok 43, test 2 (dvakrát): po vypnutí na iPhone a zapnutí na počítači sa na iPhone po zatvorení a otvorení appky karta s tlačidlom „Potvrdiť upozornenia“ neukázala, Správy boli „Zapnuté“ a upozornenie prišlo na obe zariadenia. Východiskový stav tak nevznikol a samotná oprava sa neoverila. V Chromiu s obyčajným ťukaním sa karta ukáže; príčina na iPhone nepotvrdená, reprodukovateľná možnosť je nález 479.'
+              ' RUČNÝ TEST MAJITEĽA (24. 12. 2026): prešiel. Zopakovaný test 2 kroku 43 v appke z plochy iPhonu bez dotyku riadkov „Zapnuté“ a „Vypnuté“ pri posúvaní: potvrdzovacia karta sa ukázala, po vypnutí Správ na počítači a potvrdení na iPhone zmizla bez chyby, po obnovení stránky bolo na počítači zapnuté a upozornenie prišlo na zamknutý iPhone. Súvislosť prvého neúspešného pokusu s nálezom 479 je pravdepodobná, ale nepotvrdená; 479 ostáva na opravu.'),
     dict(n=472, vetva='K96', pr='#380', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K96; commit 2e45578b; schválil majiteľ 23. 12. 2026). Vypnutie Správ zapíše voľbu na server vždy (`force`), aj '
               'keď ju karta už ukazuje ako vypnutú; bez úspešného zápisu sa súhlas ani odber nezruší a karta ukáže chybu. OVERENIE: '
