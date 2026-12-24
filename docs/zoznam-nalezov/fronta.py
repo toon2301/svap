@@ -125,30 +125,6 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='469', davka='K97',
-         co='Zmena hesla zneplatní aj reláciu vydanú počas obnovy: odtlačok hesla v obnovovacom tokene.',
-         preco='JASNÉ (PRED NASADENÍM potvrdené a rozsah schválený rozhodnutím majiteľa, R155).'),
-    dict(n='479', davka='K97',
-         co='Voliť v Upozorneniach len pri kliknutí, nie pri dotyku.',
-         preco='JASNÉ (reprodukované v Chromiu; s prvým neúspešným pokusom testu 470 súvisí pravdepodobne, nepotvrdene; čaká na '
-               'schválenie rozsahu K97).'),
-    dict(n='471', davka='K97',
-         co='Odhlásenie v jednej karte môže odhlásiť účet z druhej karty a pôvodnému účtu nechá reláciu a odber na serveri; opraviť '
-            'obe časti.',
-         preco='JASNÉ (PRED NASADENÍM a oprava v K97 rozhodnutím majiteľa, R152; robí kolega, R154; možné riešenie je v texte nálezu a '
-               'v karte K96, časť 9.11; pred implementáciou posúdiť R136).'),
-    dict(n='475', davka='K97',
-         co='Po odhlásení môže na zariadení ostať odber odhláseného účtu: pri odhlásení posielať zapamätanú adresu (návrh A), spolu '
-            'so zámkom pre prehliadač (návrh B, rieši aj 473 a 476 až 478).',
-         preco='JASNÉ (PRED NASADENÍM a oprava v K97 spolu s 471 rozhodnutím majiteľa, R154; robí kolega; podklady v karte K96, časť '
-               '9.11; pred implementáciou posúdiť R136).'),
-    dict(n='480', davka='K97',
-         co='Karty po zmene účtu zosynchronizovať (načítať znova), aby nekonali pod iným účtom.',
-         preco='JASNÉ (reprodukované v Chromiu; čaká na rozhodnutie o rozsahu K97).'),
-    dict(n='466', davka='K97',
-         co='Odhlásenie bez spojenia: dokončiť ho po pripojení bez obnovy relácie a bez zásahu do nového prihlásenia.',
-         preco='JASNÉ (variant A rozhodnutím majiteľa, R156; pred implementáciou cielená kontrola R136).',
-         po=['471']),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '

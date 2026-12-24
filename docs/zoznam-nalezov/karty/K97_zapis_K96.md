@@ -1,6 +1,7 @@
 # K97 – zápis K96, mapovanie a návrh ďalšieho kola
 
-Vetva `K97` z `main` `71da48ce`. Kód aplikácie sa v tejto vetve nemení, kým majiteľ návrh neschváli.
+Vetva `K97` z `main` `71da48ce`. Časti 1 až 12 sú zápis K96, mapovanie a návrh; po schválení majiteľom (24. 12. 2026) je
+implementácia a jej overenie v častiach 13 až 16.
 
 ## 1. Zápis zlúčenia K96 (PR #380)
 
@@ -71,6 +72,13 @@ pravdepodobná, ale **nepotvrdená**; 479 ostáva na opravu.
 - **479** – potiahnutie prstom cez riadok voľby v Upozorneniach zmení nastavenie (`OptionRow.tsx`, `onPointerDown`).
 - **480** – po prihlásení iného účtu v druhej karte prvá karta ukazuje pôvodný účet, ale zapisuje do nového. Reprodukované:
   karta 1 na Upozorneniach účtu A, v druhej odhlásenie A a prihlásenie B; „Vypnuté“ v karte 1 zmenilo voľbu účtu B.
+
+Pri overovaní implementácie pribudli tri nálezy PO NASADENÍ mimo rozsahu K97 (neopravené):
+
+- **481** – odhlásenie bez pripojenia skončí na chybovej stránke prehliadača namiesto úvodnej obrazovky (kód
+  presmerovania je rovnaký ako na `main`).
+- **482** – na mobile lišta o stave pripojenia prekryje tlačidlo „Menu“, takže počas výpadku sa nedá otvoriť.
+- **483** – zoznam `CORS_ALLOWED_HEADERS` má meno, ktoré knižnica nečíta.
 
 ## 5. Mapovanie ostatných nálezov proti kódu `71da48ce`
 
@@ -228,19 +236,113 @@ odhlásenie s očakávaným účtom, zámky pri 469. Pripomienky a ich overenie:
 Nezaradené z kontroly: pri prihlásení iného účtu zrušiť odber, ktorý patril predošlému (kryje vypršanie relácie). R147 túto
 oblasť odložil k 463, preto do K97 nejde.
 
+### 9.2 Druhá kontrola – presný návrh 466 a ochrana 480 (pred implementáciou)
+
+| Pripomienka | Vyhodnotenie a zapracovanie |
+| --- | --- |
+| Vysoká, 466: obnova tokenu z inej karty počas odloženého odhlásenia vydá nový token, ktorý zneplatnenie pôvodného nezasiahne | potvrdené. Server ukončí celú reláciu (claim `sid`: všetky živé tokeny a značka v cache, ktorú overí `verify()`), ostatné karty toho istého účtu sa zrušia pri udalosti úložiska a pri štarte ešte pred prvou požiadavkou |
+| Stredná, 466: oneskorené odhlásenie bez platnej cookie by zmazalo nové prihlásenie | odložená požiadavka bez platného refresh tokenu dostane 200 bez zmeny cookies; klient ju neposiela počas prihlásenia heslom ani cez Google |
+| Stredná, 480: karta by ticho prevzala účet B | hlavička sa dopĺňa, len keď chýba; pri zmene ID v `applyResolvedUser` sa stránka načíta znova |
+| Záznam zapísať hneď pri kliknutí | zapracované (`rememberPendingLogout` pred čakaním na push), adresa sa doplní neskôr |
+| `session_kept` pri štarte musí obnoviť príznak obnovy relácie | zapracované; poradie overuje test |
+| Odhlásenie zo zastaranej karty by zrušilo odber účtu B | karta sa načíta znova bez uvoľnenia push |
+| `salted_hmac` s `algorithm="sha256"` a kľúčom JWT | zapracované (`secret=SIGNING_KEY`) |
+| Skok hodín dopredu po kliknutí | zvyškové riziko (časť 15); záporný vek sa berie ako 0 |
+
 ## 10. Dopad na E2E
 
-Žiadny známy. Prihlasovacie testy štartujú s prázdnym stavom (`auth-session.spec.ts`), takže zneplatnenie pri prihlásení
-nezasiahne uloženú reláciu ostatných testov; telo požiadavky na odhlásenie E2E nezachytáva (len čítanie kódu).
+Žiadny známy (len čítanie kódu, E2E sa nespúšťali). Prihlasovacie testy štartujú s prázdnym stavom, `global-setup` sa
+prihlasuje raz, pomocník `googleLoginAudit` posiela odhlásenie s prázdnym telom (správa sa ako doteraz) a identitu
+účtu žiadny test nepodvrhuje.
 
 ## 11. Čo treba od majiteľa
 
-1. Rozhodnutie R155 (rozsah a návrhy A a B) a R156 (správanie pri 466). Test 2 kroku 43 už majiteľ zopakoval a prešiel.
+1. Otvoriť PR z vetvy `K97` a spustiť CodeRabbit a Codex (R135).
+2. Po zlúčení a nasadení ručný test kroku 44 (`sablony/dymovy_test.md`): 479, 480 a 466.
+3. Po zlúčení napísať „zlúčené“; zápis sa urobí na začiatku ďalšej dávky.
 
 ## 12. Kontrola po sebe (R103)
+
+Návrh (pred implementáciou):
 
 - V prehliadači (Chromium, produkčný build `71da48ce`, lokálny server, push služba nahradená simuláciou): test 2 a 479, 480,
   466, 471 a 475. 469 overil predchodca v K96 na PostgreSQL 16.
 - Len čítanie kódu: deaktivácia odberu po 410, okno 15 minút pri 466, dopad na E2E a podmienky riešení v časti 8.
-- Neoverené: skutočný iPhone a Safari, Railway, doručenie cez skutočnú push službu, správanie navrhovaných riešení (nič
-  z časti 8 nie je implementované).
+- Neoverené pri návrhu: skutočný iPhone a Safari, Railway, doručenie cez skutočnú push službu.
+
+Implementácia (pred odovzdaním): vlastný diff produkčných súborov prejdený znova; hraničné vstupy v testoch (neplatný a
+vypršaný záznam, nedostupné úložisko, token spred nasadenia, chybné telo odhlásenia); hláška v šiestich katalógoch pod
+skutočným jazykom; manuál kroku 44 prejdený proti kódu; ochrana 480 overená pre všetky prihlásené zápisy (jediná trieda
+`SwaplyJWTAuthentication`, `authentication_classes([])` majú len verejné koncové body, WebSocket správy neprijíma).
+
+## 13. Schválenie a implementácia (24. 12. 2026)
+
+Majiteľ schválil R155 A (479, 471, 475, 480, 469 a 466 bez spoločného zámku pre karty; 469 PRED) a R156 A.
+
+| Commit | Nález | Obsah |
+| --- | --- | --- |
+| `887649bc` | 479 | voľbu upozornenia potvrdí len klik (`OptionRow.tsx`), test potvrdenia pri stlačení nahradený |
+| `e540e4f3` | 469 | refresh token nesie HMAC odtlačok hesla; obnova aj registrácia push ho porovnajú |
+| `162df9ca` | 475 | po registrácii sa zapamätá účet a adresa odberu; odhlásenie ju pošle, keď prehliadač neodpovie |
+| `3eb7565c` | 471 | server: `expected_user_id` a `intent_age_ms`, ukončenie celej relácie (`sid`), nové prihlásenie ukončí doterajšiu |
+| `9b8d0426` | 471 | klient posiela odhlasovaný účet a pri `session_kept` sa načíta znova |
+| `61220854` | 480 | server odmietne zápis s hlavičkou iného účtu (409 `account_mismatch`), preklady a CORS |
+| `1cdcf1e9` | 480 | karta si pamätá účet stránky, zápisy ho nesú; zmena účtu stránku načíta znova |
+| `2fd553a1` | 466 | zámer odhlásiť sa sa zapíše a dokončí pri štarte, po obnovení pripojenia, pri návrate a pred prihlásením |
+
+Odchýlky od návrhu v časti 8: server ukončuje celú reláciu, nie len predložený token (druhá kontrola R136); logika 480
+je v module `lib/accountSwitch.ts`; voliteľná hláška z R156 je doplnená („Odhlásenie sa na serveri dokončí po obnovení
+pripojenia.“, šesť jazykov, štandardný toast). Všetky produkčné súbory ostali pod 500 riadkov (`AuthContext.tsx` 489).
+
+Zmenený existujúci test: `test_push_session_race` simuloval prihlásenie po obnove hesla objektom používateľa z pamäte
+so starým heslom (token s odtlačkom starého hesla); teraz účet číta z databázy ako skutočné prihlásenie. Tvrdenia sú
+rovnaké. Test beží len na PostgreSQL.
+
+## 14. Overenie
+
+- **Backend:** pytest na SQLite s pokrytím 3 507 prešlo, 35 preskočených (pokrytie 87 %); PostgreSQL 16 (UTF-8,
+  premenné ako v CI) 3 540 prešlo, 2 preskočené. 38 nových testov (8 pre 469, 24 pre 466 a 471, 6 pre 480).
+- **Frontend:** celý Jest 903 sád, 15 608 testov prešlo; 13 nových testových súborov s 81 testami; `tsc` čistý; produkčný build
+  prešiel. ESLint hlási len chyby, ktoré sú aj na `main` (`LoginForm.tsx`, `AuthContext.tsx`); `ruff` čistý, `black` by
+  menil len súbory a riadky neupravené aj na `main`.
+- **Pokazenia:** 99 zámerných pokazení (469 7, 475 5, 479 1, 471 21, 480 24, 466 41), testy zachytili všetky.
+- **Súbeh 469 na PostgreSQL 16** (prihlásenie starým heslom zastavené pred vydaním tokenu, medzitým obnova hesla): na
+  `main` obnova takého tokenu vrátila 200, s opravou 401.
+- **Chromium** (produkčný build, `daphne`, SQLite, push služba nahradená simuláciou):
+  - 466: odhlásenie bez pripojenia na počítači aj v mobilnom zobrazení – po obnovení pripojenia a novom načítaní sa
+    odošle len odhlásenie, účet je odhlásený a starý refresh token dostane 401; pri nedostupnom serveri sa ukáže hláška
+    a dokončenie prebehne pri udalosti `online`; štart so záznamom neprihlási; oneskorené odhlásenie nezasiahne účet B
+    prihlásený mimo aplikácie ani cez formulár; druhá karta toho istého účtu sa zruší hneď.
+  - 471: B prihlásený počas odhlasovania A ostal prihlásený, starý refresh token A dostal 401.
+  - 475: s oneskorením prehliadača 0 aj 5 s sa riadok odberu pri odhlásení zmaže.
+  - 479: potiahnutie cez riadok voľby (dotykové udalosti) nezapíše nič, ťuknutie zapíše.
+  - 480: prihlásenie B v druhej karte načíta prvú znova; zápis zo starej karty dostal 409 a nič sa nezapísalo; priamy
+    zápis s cudzím ID 409, so svojím 200; predbežná kontrola CORS hlavičku povoľuje.
+  - 469: obnova pred zmenou hesla 200, po nej 401; prihlásenie starým heslom 400.
+  - Krok 44 ako ho robí majiteľ: dve karty na prihlásení, A v prvej a potom B v druhej cez formulár (prvá sa sama
+    načíta znova s B); zablokovaná požiadavka na odhlásenie (hláška, ktorá po chvíli zmizne, po F5 odhlásený a cookie
+    preč, potom prihlásenie B).
+
+## 15. Zvyškové riziká
+
+| Riziko | Závažnosť |
+| --- | --- |
+| Obnova tokenu rozbehnutá počas odhlásenia alebo prihlásenia môže do prehliadača vrátiť staré cookies; prístupový token platí najviac 15 minút, obnovu značka relácie odmietne. Okno je dĺžka jednej požiadavky. | stredná |
+| Riadok odberu predošlého účtu môže ostať, keď sa nový účet prihlási po neúspešnom odhlásení alebo bez odhlásenia (patrí k 463, R147). | stredná |
+| Odhlásenie, ktoré práve letí, keď sa v tom istom prehliadači prihlasuje nový účet (v inej karte), môže zmazať jeho nové cookies; používateľ sa prihlási znova. | nízka |
+| Automatické prihlásenie z overenia e-mailu neprechádza cez dokončenie odhlásenia; v úzkom súbehu s ním môže platiť to isté. | nízka |
+| Ak sa po kliknutí posunú hodiny zariadenia dopredu o viac, než mala relácia, pôvodná relácia sa nechá. | nízka |
+| Po nasadení sa tokeny bez `sst` považujú za staršie než kliknutie; odtlačok hesla dostanú až pri prvej obnove. | nízka |
+| Keď prihlásenie prepočíta uložené heslo silnejším algoritmom (po aktualizácii Django), ostatné zariadenia účtu sa pri najbližšej obnove tokenu jednorazovo odhlásia. | nízka |
+| Rozpísaný text v starej karte sa pri jej načítaní znova stratí (480). | nízka |
+| Bez `localStorage` (niektoré súkromné režimy) sa odhlásenie neodloží a adresa odberu sa nezapamätá, správanie ako doteraz. | nízka |
+| Keď server neodpovedá, no prehliadač hlási pripojenie, odhlásenie sa zopakuje až pri ďalšom návrate, obnovení pripojenia alebo prihlásení. | nízka |
+| Bez pripojenia skončí odhlásenie na chybovej stránke prehliadača (481) a relácia na serveri sa ukončí až pri ďalšom otvorení aplikácie. | nízka |
+
+Možné zlepšenia (mimo K97, neschválené): prístupový token by mohol niesť `sid` a server by ho overil proti značke
+ukončenej relácie (jedno čítanie z cache na požiadavku), čo zatvorí prvé riziko; druhé rieši plánovanie nálezu 463.
+
+## 16. Neoverené
+
+Skutočný iPhone a Safari (vrátane appky z plochy), Railway, doručenie cez skutočnú push službu, E2E (WebKit), CodeRabbit
+a Codex.

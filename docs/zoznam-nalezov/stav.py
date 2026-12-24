@@ -138,6 +138,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('24. 12. 2026',
+      'Vetva K97: majiteľ schválil implementáciu (R155 A, R156 A). Opravené a zapísané ako hotové nálezy 479, 471, 475, 480, '
+      '469 a 466, každý v samostatnom commite; čakajú na zlúčenie, 479, 480 a 466 aj na ručný test kroku 44. Pri overovaní '
+      'pribudli nálezy 481 až 483 (po nasadení). Overenie a zvyškové riziká v karte K97, časti 13 až 16; neoverené: iPhone, '
+      'Safari, Railway, E2E, CodeRabbit a Codex.'),
+    ('24. 12. 2026',
       'Vetva K97: majiteľ schválil R155 variant A (479, 471, 475, 480, 469 a 466 bez zámku pre karty; 469 je PRED NASADENÍM) '
       'a R156 variant A. Pred implementáciou 466 a ochrany 480 na serveri ide nezávislá kontrola R136.'),
     ('24. 12. 2026',

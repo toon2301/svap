@@ -99,51 +99,6 @@ NEW_ITEMS_ZAZNAMY = [
               'iný účet na tom istom zariadení môže vidieť upozornenia predchádzajúceho; a okno, v ktorom obnova tokenu rozbehnutá '
               'v inej karte po odhlásení cookies vráti (podľa kódu, neoverené testom).',
          dec='ROZHODNUTIE R146', src='K95, kontrola R136 k náleze 461 a kontrola PR 379 (1. a 3. kolo); číslo pridelené pri plánovaní K96 podľa R145'),
-    dict(n=466, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Keď odhlásenie nedorazí na server, rozhranie ukáže odhlásenie, ale po novom otvorení je používateľ znova prihlásený',
-         what='Overené v prehliadači (K96, agent, 23. 12. 2026; prostredie ako pri náleze o vypršanom tokene): odhlasovacia '
-              'požiadavka prerušená na sieti, rozhranie ukázalo odhlásený stav, cookies `access_token`, `refresh_token` a '
-              '`auth_state` ostali; po novom otvorení `/` prešlo `/api/auth/me/` (200) a zobrazil sa dashboard. Príčina: '
-              '`AuthContext.logout` v `finally` vymaže stav bez ohľadu na výsledok a HttpOnly cookies vie zmazať len server.',
-         note='JASNÉ. PRED NASADENÍM na pokyn majiteľa (23. 12. 2026), rieši sa samostatne v ďalšom kole po K96. Treba výpadok siete '
-              'presne pri odhlásení a rozhodnutie, čo má používateľ vidieť. Možnosti: ponechať ho prihláseného s hláškou, alebo '
-              'odhlásenie zopakovať pri ďalšom spustení. Súvisí s nálezom 464 (odhlásenie s vypršaným tokenom, opravené v K96), ktorý '
-              'toto nerieši. Pri návrhu treba rátať s K96: miestny push odber sa zruší ešte pred požiadavkou na server, takže po '
-              'nedoručenom odhlásení zariadenie push nedostáva, kým po obnovení relácie appka odber znova nezaregistruje (len čítanie '
-              'kódu). Zložitosť M.',
-         dec='ROZHODNUTIE R148', src='preverenie pre nález 459 (K96, 23. 12. 2026)'),
-    dict(n=469, bucket=P, imp=V, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Prihlásenie starým heslom alebo obnova tokenu rozbehnuté počas obnovy hesla ju môžu prežiť',
-         what='Príčina: prihlásenie ani obnova tokenu nie sú s obnovou hesla zoradené. Prihlásenie overí staré heslo (hašovanie trvá '
-              'stovky milisekúnd) a token vytvorí, až keď obnova ostatné tokeny už zneplatnila; obnova tokenu '
-              '(`TokenRefreshSerializer`) prejde kontrolou blacklistu pred potvrdením zneplatnenia a nový token vydá po ňom. '
-              'Dôsledok: taká relácia ostane po zmene hesla platná. Požiadavka musí bežať práve v okamihu obnovy (prihlásenie so '
-              'znalosťou starého hesla, alebo obnova tokenu s odcudzeným refresh tokenom). Overené pokusom na PostgreSQL 16 (23. 12. '
-              '2026): obe cesty po obnove hesla ešte úspešne obnovili reláciu. Zneplatnenie pri obnove (457) ich nepokrýva a oprava '
-              '467 ich nemení.',
-         note='JASNÉ. Bezpečnostné, ale len pri presnom načasovaní: navrhnuté PRED, rozhodne majiteľ. Možné riešenie: odtlačok hesla '
-              'v tokene (SimpleJWT `CHECK_REVOKE_TOKEN`), kontrolovaný pri obnove tokenu aj vo vlastnej autentifikačnej triede; '
-              'zapnutie by jednorazovo odhlásilo všetkých. Alternatíva: zámok používateľa pri prihlásení a obnove tokenu. Odhad M.',
-         dec=None, src='overovanie nálezu 467 (K96, 23. 12. 2026)'),
-    dict(n=471, bucket=P, imp=N, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Odhlásenie v jednej karte môže odhlásiť účet z druhej karty a pôvodnému účtu nechá reláciu a odber na serveri',
-         what='`AuthContext.logout` pred požiadavkou na odhlásenie čaká na zrušenie odberu push (najviac 2,5 s, nález 459). '
-              '`logout_view` berie totožnosť z refresh cookie v čase požiadavky. Ak sa v tomto okne v inej karte prihlási účet B, '
-              'server zneplatní reláciu B a zmaže cookies prehliadača, no reláciu odhlasovaného účtu A nezneplatní (platí do '
-              'vypršania, 7 dní) a jeho odber na serveri ostane aktívny. V prehliadači po tom neostanú prihlasovacie cookies, takže sa '
-              'z neho nedá dostať do žiadneho účtu. Ak sa navyše nepodarí zrušiť odber v prehliadači, všeobecné upozornenia účtu A '
-              '(„Nova sprava“, bez textu a odosielateľa, s číslom konverzácie) môžu na toto zariadenie chodiť ďalej; po otvorení '
-              'aplikácia ukáže len dáta prihláseného účtu. Pred K96 bolo okno len príprava a trvanie požiadavky. Overené v prehliadači '
-              'so skutočným serverom (lokálny produkčný build, `PushManager` nahradený atrapou, 23. 12. 2026): B sa prihlásil do 0,9 s '
-              'po kliknutí na odhlásenie A, potom obnova relácie A uspela a B nie, riadok odberu A ostal aktívny a pri zlyhanom '
-              'zrušení ostal odber aj v prehliadači. Doručenie cez skutočnú push službu neoverené.',
-         note='JASNÉ. PRED NASADENÍM rozhodnutím majiteľa (23. 12. 2026, R152) pre potvrdené pretrvávanie relácie pôvodného '
-              'účtu na serveri a možné doručovanie jeho upozornení; oprava v K97. Treba dve karty, prihlásenie iného účtu do '
-              '2,5 s po kliknutí na odhlásenie a pre doručovanie aj zlyhané zrušenie odberu. Nie je to len neželané '
-              'odhlásenie: relácia A ostáva na serveri platná, hoci z tohto prehliadača už nedostupná. Možné riešenie: '
-              'frontend pošle očakávaný účet a server pri nezhode neodhlási prihláseného ani mu nezmaže cookies; reláciu a '
-              'odber A treba ošetriť zvlášť, ešte pred čakaním na prehliadač. Odhad M.',
-         dec='ROZHODNUTIE R152', src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
     dict(n=473, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Vypnutie Správ, ktoré ešte čaká na odpoveď, zruší súhlas a odber aj po zapnutí v inej karte, ktorá ukazuje úspech',
          what='`disablePushMessages` po odpovedi na zápis `false` zruší súhlas zariadenia a odber v prehliadači bez ohľadu na to, čo '
@@ -166,24 +121,6 @@ NEW_ITEMS_ZAZNAMY = [
          note='JASNÉ. Navrhnuté PO NASADENÍ: treba dve karty alebo zariadenia a klik na už vybranú voľbu. Možné riešenie: kategórie '
               'zapisovať s `force`, prípadne voľby pri návrate na kartu načítať znova. Odhad S.',
          dec=None, src='kontrola po sebe k nálezu 472 (K96, 23. 12. 2026)'),
-    dict(n=475, bucket=P, imp=N, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Po odhlásení pri pomalom prehliadači môže na zariadení ostať odber odhláseného účtu a doručovať jeho upozornenia',
-         what='Ak prehliadač pri odhlásení účtu A do 2,5 s neodpovie, server nedostane adresu zariadenia a riadok odberu A ostane; '
-              'zrušenie odberu v prehliadači beží ďalej. Ak medzitým iná karta začne registráciu pre účet B, oneskorené zrušenie '
-              'odber nechá (`unsubscribeExisting` v `pushDeviceRegistration.ts` porovná značku `svaplyPushRegistrationStampV1`), a '
-              'keď registrácia B zlyhá, už ho nezruší nikto: zariadenie ďalej dostáva upozornenia účtu A („Nova sprava“, bez textu a '
-              'odosielateľa, s číslom konverzácie). Rovnako dopadne zatvorenie karty skôr, než prehliadač odpovie (len čítanie kódu). '
-              'Trvá, kým na zariadení úspešne nezaregistruje odber iný účet (server riadok prepíše), kým sa A neodhlási s '
-              'odpovedajúcim prehliadačom alebo kým push služba odber neodmietne. Na `main` odber ostáva po každom odhlásení, takže '
-              'to nie je regresia; poistka s touto značkou pribudla v K96 (`cf34dedb`). Reprodukované Jest sondou so skutočným '
-              'modulom (napodobnený prehliadač a API, 23. 12. 2026): serveru neodišla adresa, `unsubscribe()` sa nezavolalo a odber '
-              'ostal. Server overený len čítaním kódu; skutočný prehliadač a iPhone neoverené.',
-         note='JASNÉ. PRED NASADENÍM rozhodnutím majiteľa (23. 12. 2026, R154); oprava v K97 spolu s 471, robí kolega. Podmienky sú '
-              'úzke: prehliadač mešká viac než 2,5 s a buď registrácia iného účtu v druhej karte zlyhá, alebo sa karta zatvorí skôr, '
-              'než prehliadač odpovie. Návrh A (zapamätaná adresa odberu poslaná pri odhlásení, server ju už prijíma) dôsledok '
-              'odstráni, ak je úložisko dostupné; návrh B (jeden zámok pre celý prehliadač) rieši aj 473 a 476 až 478. Podrobnosti v '
-              'karte K96, časť 9.11. Odhad S pre A, M pre A aj B.',
-         dec='ROZHODNUTIE R154', src='recenzia PR #380, Codex (K96, 23. 12. 2026)'),
     dict(n=476, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Zlyhané vypnutie Správ v druhej karte ticho zruší zapínanie rozbehnuté v prvej',
          what='`disablePushMessages` zapíše začiatok vypínania (`markPushDisableStart`) ešte pred zápisom na server, takže ho '
@@ -217,27 +154,29 @@ NEW_ITEMS_ZAZNAMY = [
          note='JASNÉ. PO NASADENÍ rozhodnutím majiteľa (23. 12. 2026, R154): prakticky bez dopadu, lebo sa sám opraví. Rieši ho návrh '
               'B z karty K96 (časť 9.11). Odhad S.',
          dec='ROZHODNUTIE R154', src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
-    dict(n=479, bucket=P, imp=S_, eff=ES, pkg='Upozornenia a push',
-         kratko='Potiahnutie prstom cez riadok voľby v Upozorneniach zmení nastavenie (voľba sa potvrdí už pri dotyku)',
-         what='Riadky voľby v Nastaveniach → Upozornenia (`OptionRow.tsx`) potvrdia voľbu už pri stlačení (`onPointerDown`), nielen '
-              'pri kliknutí. Posúvanie stránky prstom začaté na riadku preto zmení nastavenie: na riadku „Zapnuté“ pri Správach '
-              'zaregistruje zariadenie a udelí mu súhlas s push, na riadku „Vypnuté“ vypne Správy celému účtu. Reprodukované v '
-              'Chromiu s dotykovým oknom 390×844 proti lokálnemu serveru, push služba nahradená simuláciou (24. 12. 2026); posun '
-              'začatý na nadpise nič nezmenil. Rovnaké riadky má mobilná aj počítačová verzia a ďalšie voľby na tej obrazovke.',
-         note='JASNÉ. Navrhnuté PRED NASADENÍM: nastavenie sa zmení bez úmyslu používateľa vrátane súhlasu s push na zariadení. '
-              'Súvisí s testom 2 kroku 43 (nález 470): takto sa mohol po vypnutí obnoviť súhlas, nepotvrdené. Návrh: voliť len pri '
-              'kliknutí a upraviť test `OptionRow.extra` („touch optimization“), ktorý dnešné správanie vyžaduje. Na skutočnom iPhone '
-              'neoverené. Odhad S.',
-         dec=None, src='mapovanie K97 po kroku 43 (agent, 24. 12. 2026)'),
-    dict(n=480, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Po prihlásení iného účtu v druhej karte prvá karta ukazuje pôvodný účet, ale zapisuje do nového',
-         what='Aplikácia neporovnáva prihlásený účet medzi kartami (`AuthContext` nemá poslucháča `storage` ani `visibilitychange`). '
-              'Keď sa v druhej karte používateľ odhlási a prihlási iný účet, prvá karta ďalej ukazuje údaje pôvodného účtu, no jej '
-              'požiadavky idú s cookies nového, takže zmena sa zapíše novému účtu. Reprodukované v Chromiu (24. 12. 2026): karta 1 na '
-              'Upozorneniach účtu A, v druhej odhlásenie A a prihlásenie B; klik na „Vypnuté“ v karte 1 zapísal voľbu účtu B, nie A.',
-         note='JASNÉ. Navrhnuté PRED NASADENÍM: údaje jedného účtu ostávajú na obrazovke a úkony sa vykonajú pod druhým, napríklad '
-              'pri striedaní osobného a firemného účtu v jednom prehliadači. Čo presne prepíše uloženie formulára profilu, neoverené. '
-              'Možné riešenie: zmena účtu sa zapíše do `localStorage` a ostatné karty sa pri udalosti `storage` a pri návrate do '
-              'popredia načítajú znova. Súvisí s nálezom 471. Odhad S.',
-         dec=None, src='mapovanie K97 (agent, 24. 12. 2026)'),
+    dict(n=481, bucket=A, imp=N, eff=ES, pkg='Service worker a PWA',
+         kratko='Odhlásenie bez pripojenia skončí na chybovej stránke prehliadača namiesto úvodnej obrazovky',
+         what='Po kliknutí na „Odhlásiť sa“ bez internetu aplikácia zruší stav v karte a volá `router.replace(\'/\')` '
+              '(`AuthContext.tsx`, riadok 454). Dáta stránky idú vždy zo siete (`public/sw.js`, požiadavky RSC bez zálohy), takže '
+              'prehliadač ukáže vlastnú chybovú stránku. Reprodukované v Chromiu na počítači aj v mobilnom zobrazení; na `main` je '
+              'rovnaký kód presmerovania.',
+         note='JASNÉ. Nie je to únik relácie: od K97 (nález 466) sa odhlásenie dokončí pri ďalšom spustení aplikácie. Správanie '
+              'obrazovky majiteľ v R156 ponechal. Možné riešenie: záložná stránka bez siete v service workeri alebo presmerovanie bez '
+              'dopytu na server; zmena vzhľadu potrebuje schválenie (R49). Neoverené na iPhone.',
+         dec=None, src='overenie K97 v Chromiu a kontrola vlastnej zmeny (24. 12. 2026)'),
+    dict(n=482, bucket=A, imp=N, eff=ES, pkg='Navigácia – drobnosti',
+         kratko='Na mobile lišta o stave pripojenia prekryje tlačidlo menu',
+         what='`OfflineIndicator.tsx` (riadok 66) zobrazuje lištu pevne hore (`fixed top-0 … z-50`) a prekryje hlavičku s tlačidlom '
+              '„Menu“ na mobile. Kým lišta svieti, menu sa nedá otvoriť, teda ani odhlásiť. Zistené v mobilnom zobrazení Chromia.',
+         note='JASNÉ. Menu otvorené pred výpadkom ostáva použiteľné. Neoverené na iPhone (výrez a bezpečná zóna). Riešenie mení '
+              'vzhľad, preto najprv návrh majiteľovi (R49).',
+         dec=None, src='overenie K97 v Chromiu a kontrola vlastnej zmeny (24. 12. 2026)'),
+    dict(n=483, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='Zoznam povolených hlavičiek CORS má meno, ktoré knižnica nepoužíva',
+         what='`backend/swaply/settings_split/cors_csrf.py` (riadok 25) definuje `CORS_ALLOWED_HEADERS`, no django-cors-headers číta '
+              '`CORS_ALLOW_HEADERS`. Hlavičky zo zoznamu (napríklad `sentry-trace`, `baggage`, `x-device-type`) sa preto pri '
+              'predbežnej kontrole z inej domény nepovoľujú. K97 pridalo správne nastavenie len pre `X-Svaply-Account` (riadok 45).',
+         note='JASNÉ (overené živou predbežnou kontrolou v K97). Dnes bez známeho dopadu; či produkcia volá API z inej domény, '
+              'neoverené. Oprava: zlúčiť zoznamy do `CORS_ALLOW_HEADERS` po overení, ktoré hlavičky sú potrebné.',
+         dec=None, src='overenie K97 v Chromiu a kontrola vlastnej zmeny (24. 12. 2026)'),
 ]

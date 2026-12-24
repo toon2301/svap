@@ -93,6 +93,45 @@ DONE_SINCE_ZAZNAMY = [
               'samostatný nález 473. NEOVERENÉ: Railway a skutočný iPhone. Dopad na E2E: žiadny známy.'
               ' ZLÚČENÉ (PR #380, 23. 12. 2026 o 22:08 UTC, merge `71da48ce`).'
               ' RUČNÝ TEST MAJITEĽA (24. 12. 2026): prešiel. Krok 43: 459 v testoch 1, 4 až 7 a 9, 464 v teste 8, 472 v teste 3.'),
+    dict(n=479, vetva='K97', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K97; commit `887649bc`; schválil majiteľ 24. 12. 2026, R155 A). PRÍČINA: `OptionRow.tsx` vyberal už pri '
+              'stlačení (`onPointerDown`), takže potiahnutie cez riadok zmenilo nastavenie. OPRAVA: voľbu potvrdí len klik; vzhľad sa '
+              'nemení. OVERENIE: test, že stlačenie nevyberá a klik áno (nahradil test, ktorý vyžadoval výber pri stlačení); zámerné '
+              'pokazenie zachytené; Chromium v mobilnom zobrazení: potiahnutie cez riadok nič nezapíše, ťuknutie zapíše. NEOVERENÉ: '
+              'skutočný iPhone (krok 44). Dopad na E2E: žiadny známy.'),
+    dict(n=471, vetva='K97', pr=None, zlucene=False,
+         text='HOTOVÉ (K97; commity `3eb7565c` server a `9b8d0426` klient; R155 A). PRÍČINA: odhlásenie bralo totožnosť z cookie v '
+              'čase spracovania, nie pre účet, pre ktorý používateľ kliklo. OPRAVA: klient posiela odhlasovaný účet; cudziu alebo '
+              'novšiu reláciu server nechá aj s cookies (`session_kept`), vlastnú ukončí celú (všetky tokeny prihlásenia); '
+              'prihlásenie heslom aj cez Google ukončí doterajšiu reláciu prehliadača. OVERENIE: nové testy backendu a Jest, 21 '
+              'zámerných pokazení zachytených, Chromium: účet prihlásený počas odhlasovania iného ostal prihlásený a starý token '
+              'dostal 401. Zvyškové riziko: odhlásenie, ktoré práve letí počas prihlásenia iného účtu, môže zmazať jeho cookies. '
+              'Dopad na E2E: žiadny známy.'),
+    dict(n=475, vetva='K97', pr=None, zlucene=False,
+         text='HOTOVÉ (K97; commit `162df9ca`; R155 A, návrh A). PRÍČINA: adresu push odberu dodával pri odhlásení len prehliadač, '
+              'ktorý do 2,5 s nemusel odpovedať. OPRAVA: po registrácii sa pre účet zapamätá adresa, odhlásenie ju pošle; čerstvo '
+              'prečítaná má prednosť, cudzieho účtu sa nepošle. OVERENIE: 5 nových Jest testov, 5 pokazení zachytených, Chromium so '
+              'zdržaním prehliadača 5 s: riadok odberu sa zmaže. Zvyšok: bez `localStorage` ako doteraz. Dopad na E2E: žiadny známy.'),
+    dict(n=480, vetva='K97', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K97; commity `61220854` server a `1cdcf1e9` klient; R155 A). PRÍČINA: karty neporovnávali prihlásený účet, '
+              'zápisy zo starej karty išli pod novým. OPRAVA: karta si pamätá účet stránky a zápisy ho nesú v hlavičke; pri zmene '
+              'účtu (iná karta, návrat na kartu, odpoveď `/me`) sa stránka načíta znova; odhlásenie zo starej karty neodhlási druhý '
+              'účet; server zápis s iným účtom odmietne 409 `account_mismatch` (platí pre všetky prihlásené zápisy). OVERENIE: testy '
+              'servera a Jest, 24 pokazení zachytených, Chromium s dvoma kartami. Zvyšok: rozpísaný text v starej karte sa stratí. '
+              'NEOVERENÉ: dve karty v Safari na iPhone. Dopad na E2E: žiadny známy.'),
+    dict(n=469, vetva='K97', pr=None, zlucene=False,
+         text='HOTOVÉ (K97; commit `e540e4f3`; R155 A, zaradenie PRED potvrdil majiteľ). PRÍČINA: prihlásenie alebo obnova tokenu '
+              'súbežná s obnovou hesla vydali token až po zneplatnení. OPRAVA: refresh token nesie HMAC odtlačok hesla, ktorý overuje '
+              'obnova aj registrácia push; tokeny spred nasadenia ho dostanú pri prvej obnove. OVERENIE: 8 nových testov, 7 pokazení '
+              'zachytených, súbeh na PostgreSQL 16 (na `main` obnova po zmene hesla 200, s opravou 401). Zvyšok: prístupový token '
+              'platí ešte najviac 15 minút. Dopad na E2E: žiadny známy.'),
+    dict(n=466, vetva='K97', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K97; commit `2fd553a1`; R155 A a R156 A). PRÍČINA: HttpOnly cookies vie zmazať len server, po zlyhanej '
+              'požiadavke sa vymazal len stav v karte a relácia sa dala obnoviť. OPRAVA: zámer odhlásiť sa sa zapíše pri kliknutí a '
+              'dokončí pri štarte, po obnovení pripojenia, pri návrate na kartu a pred prihlásením; pôvodná relácia sa neobnoví, '
+              'oneskorené odhlásenie nezasiahne novší účet, karta toho istého účtu sa odhlási hneď; hláška o odloženom odhlásení v '
+              'šiestich jazykoch. OVERENIE: nové testy, 41 pokazení zachytených, dve kontroly podľa R136, Chromium. Zvyšné riziká v '
+              'karte K97, časť 15. NEOVERENÉ: skutočný iPhone a Safari. Dopad na E2E: žiadny známy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
