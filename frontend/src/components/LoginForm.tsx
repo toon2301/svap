@@ -11,6 +11,7 @@ import Credentials from './login/Credentials';
 import GoogleLoginBlock from './login/GoogleLoginBlock';
 import { useGoogleLogin } from './login/useGoogleLogin';
 import { fetchCsrfToken, hasCsrfToken } from '@/utils/csrf';
+import { withPendingLogoutSettled } from '@/lib/pendingLogout';
 import { logClientError } from '@/utils/clientLogging';
 import { SessionVerificationError } from '@/lib/authSessionVerification';
 import { responseData, translatedErrorText } from '@/lib/apiFieldErrors';
@@ -146,10 +147,13 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     setLoginErrors({});
 
     try {
-      await ensureCsrfToken();
-      await api.post(endpoints.auth.login, loginData);
-      // Overenie session cez /me (HttpOnly cookies)
-      await refreshUser({ force: true, verifyLogin: true });
+      // Až po dokončení predošlého odhlásenia, inak by jeho neskorá odpoveď zasiahla nové prihlásenie (nález 466).
+      await withPendingLogoutSettled(async () => {
+        await ensureCsrfToken();
+        await api.post(endpoints.auth.login, loginData);
+        // Overenie session cez /me (HttpOnly cookies)
+        await refreshUser({ force: true, verifyLogin: true });
+      });
 
       // Reset preferovaného modulu po prihlásení a nastav flag na vynútenie HOME
       if (typeof window !== 'undefined') {

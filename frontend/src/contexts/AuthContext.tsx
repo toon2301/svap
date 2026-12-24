@@ -7,6 +7,13 @@ import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePh
 import { isShownAccountStale, trackShownAccount, watchShownAccount } from '@/lib/accountSwitch';
 import { setCurrentAccountId } from '@/lib/currentAccount';
 import { sendLogoutRequest } from '@/lib/logoutRequest';
+import {
+  announceDeferredLogout,
+  forgetPendingLogout,
+  rememberPendingLogout,
+  setPendingLogoutEndpoint,
+  withPendingLogoutSettled,
+} from '@/lib/pendingLogout';
 import { reloadPage } from '@/lib/reloadPage';
 import { clearFeedReturn } from '@/components/dashboard/modules/feed/feedReturnState';
 import { clearAllRecentSearches } from '@/components/dashboard/modules/search/recentSearchStorage';
@@ -18,6 +25,7 @@ import { clearAuthState } from '@/utils/auth';
 import { fetchCsrfToken, hasCsrfToken } from '@/utils/csrf';
 import { logClientError } from '@/utils/clientLogging';
 import { SessionVerificationError } from '@/lib/authSessionVerification';
+import { settlePendingLogoutAtStartup, usePendingLogoutRecovery } from '@/contexts/pendingLogoutRecovery';
 import type { User } from '@/types';
 
 interface AuthContextType {
@@ -228,43 +236,58 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
+  /** Zruší identitu v tejto karte; z chránenej stránky presmeruje na úvod. */
+  const dropSession = useCallback((afterReset?: () => void) => {
+    // Abort any in-flight /me request and deterministically clear identity
+    try {
+      meAbortControllerRef.current?.abort();
+    } catch {
+      // ignore
+    }
+    meAbortControllerRef.current = null;
+    mePromiseRef.current = null;
+
+    applyResolvedUser(null);
+    afterReset?.();
+    // Rovnako ako pri explicitnom logoute: väzba snímky na účet ju cudziemu
+    // nevydá, ale druhá vrstva platí pre KAŽDÚ cestu, ktorá účet nuluje –
+    // vypršanie session je len menej častá z nich, nie menej dôležitá.
+    clearFeedReturn();
+    setIsLoading(false);
+
+    // Presmerovať len ak sme na chránenej trase – na verejných (/register, /login, …) nepresmerovať
+    const path = typeof window !== 'undefined' ? window.location.pathname : '';
+    const isProtectedRoute = path.startsWith('/dashboard') || path.startsWith('/search');
+    if (isProtectedRoute) {
+      router.replace('/');
+    }
+  }, [applyResolvedUser, router]);
+
   // Hard-stop signal from axios interceptor (refresh 401)
   useEffect(() => {
     const handler = () => {
       if (logoutInProgressRef.current) return;
-
-      // Abort any in-flight /me request and deterministically clear identity
-      try {
-        meAbortControllerRef.current?.abort();
-      } catch {
-        // ignore
-      }
-      meAbortControllerRef.current = null;
-      mePromiseRef.current = null;
-
       setMayHaveRefreshCookie(false);
-      applyResolvedUser(null);
       // Aplikácia stratila prihlásenie (až po zlyhanom refreshi, nie pri prechodnom 401).
       // História hľadaní obsahuje údaje iných používateľov, preto sa maže pre všetky účty
       // v prehliadači, aj keď sa účet ešte nezistil, napríklad pri studenom štarte (nález 461).
       // Volanie je po nulovaní identity, aby ho nič nezastavilo.
-      clearAllRecentSearches();
-      // Rovnako ako pri explicitnom logoute: väzba snímky na účet ju cudziemu
-      // nevydá, ale druhá vrstva platí pre KAŽDÚ cestu, ktorá účet nuluje –
-      // vypršanie session je len menej častá z nich, nie menej dôležitá.
-      clearFeedReturn();
-      setIsLoading(false);
-
-      // Presmerovať len ak sme na chránenej trase – na verejných (/register, /login, …) nepresmerovať
-      const path = typeof window !== 'undefined' ? window.location.pathname : '';
-      const isProtectedRoute = path.startsWith('/dashboard') || path.startsWith('/search');
-      if (isProtectedRoute) {
-        router.replace('/');
-      }
+      dropSession(clearAllRecentSearches);
     };
     window.addEventListener('auth:session-invalid', handler);
     return () => window.removeEventListener('auth:session-invalid', handler);
-  }, [applyResolvedUser, router]);
+  }, [dropSession]);
+
+  // Odhlásenie, o ktorom server ešte nevie, aj odhlásenie toho istého účtu v inej karte (nález 466).
+  usePendingLogoutRecovery({
+    atStartup: !authBootstrapSnapshot.initialized,
+    getUserId: () => userRef.current?.id ?? null,
+    isPaused: () => logoutInProgressRef.current,
+    onLoggedOutElsewhere: () => {
+      invalidateSession();
+      dropSession();
+    },
+  });
 
   // Auth stav určujeme výhradne cez `/api/auth/me/` (HttpOnly cookies).
   useEffect(() => {
@@ -285,6 +308,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const bootstrap = async () => {
       let attempt = 0;
       try {
+        // Najprv dokončiť odhlásenie, o ktorom server ešte nevie; potom sa relácia neoveruje (nález 466).
+        const pendingLogout = settlePendingLogoutAtStartup();
+        if (pendingLogout && !(await pendingLogout)) return;
         while (!cancelled) {
           try {
             await refreshUser();
@@ -320,15 +346,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = async (email: string, password: string) => {
     try {
-      if (!hasCsrfToken()) {
-        await fetchCsrfToken();
-      }
-      const response = await api.post(endpoints.auth.login, { email, password });
-      if (!(response?.status >= 200 && response?.status < 300)) {
-        throw new Error('Prihlásenie zlyhalo');
-      }
-      // Overenie cez /me/ (cookie auth) – jediný zdroj pravdy pre auth stav
-      await refreshUser({ force: true, verifyLogin: true });
+      // Až po dokončení predošlého odhlásenia, inak by jeho neskorá odpoveď zasiahla nové prihlásenie (nález 466).
+      await withPendingLogoutSettled(async () => {
+        if (!hasCsrfToken()) {
+          await fetchCsrfToken();
+        }
+        const response = await api.post(endpoints.auth.login, { email, password });
+        if (!(response?.status >= 200 && response?.status < 300)) {
+          throw new Error('Prihlásenie zlyhalo');
+        }
+        // Overenie cez /me/ (cookie auth) – jediný zdroj pravdy pre auth stav
+        await refreshUser({ force: true, verifyLogin: true });
+      });
       // Reset preferovaného modulu po prihlásení a nastav flag na vynútenie HOME
       if (typeof window !== 'undefined') {
         clearMobileOnboardingPostponedForSession();
@@ -368,6 +397,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return;
     }
     logoutInProgressRef.current = true;
+    // Zámer sa zapíše hneď: bez spojenia alebo po zatvorení karty ho aplikácia dokončí neskôr (nález 466).
+    const pendingLogout = rememberPendingLogout(user?.id ?? null);
 
     // Deterministic: never allow refresh attempts after explicit logout
     invalidateSession();
@@ -396,9 +427,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     void (async () => {
       // Odber push tohto zariadenia sa zruší ešte pred odhlásením, server potom vymaže jeho riadok (nález 459).
-      const pushEndpoint = await releaseDevicePushOnLogout();
-      // Zlyhanie požiadavky miestne odhlásenie nezastaví.
+      const pushEndpoint = await releaseDevicePushOnLogout((endpoint) =>
+        setPendingLogoutEndpoint(pendingLogout, endpoint),
+      );
+      if (pushEndpoint) setPendingLogoutEndpoint(pendingLogout, pushEndpoint);
+      // Zlyhanie požiadavky miestne odhlásenie nezastaví; na serveri sa dokončí neskôr (nález 466).
       const outcome = await sendLogoutRequest({ userId: user?.id ?? null, pushEndpoint });
+      if (outcome === 'failed') {
+        announceDeferredLogout();
+      } else {
+        forgetPendingLogout(pendingLogout);
+      }
       if (outcome === 'session_kept') {
         // Cookies patria inému účtu, prihlásenému v inej karte: server ich nechal a táto karta ho načíta (nález 471).
         // Druhé čistenie odberu sa nespustí, odber v prehliadači už môže patriť jemu.

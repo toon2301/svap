@@ -1,0 +1,196 @@
+/** Zápis a dokončenie odhlásenia, ktoré server ešte nepotvrdil (nález 466). */
+
+import { sendLogoutRequest } from '@/lib/logoutRequest';
+
+import {
+  forgetPendingLogout,
+  PENDING_LOGOUT_KEY,
+  pendingLogoutFromStorageEvent,
+  readPendingLogout,
+  rememberPendingLogout,
+  setPendingLogoutEndpoint,
+  settlePendingLogout,
+  withPendingLogoutSettled,
+} from '../pendingLogout';
+
+jest.mock('@/lib/logoutRequest', () => ({ sendLogoutRequest: jest.fn() }));
+
+const send = jest.mocked(sendLogoutRequest);
+const NOW = Date.parse('2026-12-24T10:00:00Z');
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const ENDPOINT = 'https://push.example.test/zariadenie';
+
+/** Sľub, ktorý test dokončí sám. */
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+/** Nechá dobehnúť rozbehnuté mikroúlohy. */
+async function flush(): Promise<void> {
+  for (let index = 0; index < 5; index += 1) await Promise.resolve();
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.spyOn(Date, 'now').mockReturnValue(NOW);
+  window.localStorage.clear();
+  send.mockResolvedValue('done');
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+describe('záznam o nedokončenom odhlásení', () => {
+  it('zapíše účet a čas kliknutia', () => {
+    rememberPendingLogout(7);
+
+    expect(readPendingLogout()).toEqual({ userId: 7, endpoint: null, at: NOW });
+  });
+
+  it('adresu doplní a záznam zmaže len pre ten istý zámer', () => {
+    const first = rememberPendingLogout(7);
+    setPendingLogoutEndpoint(first, ENDPOINT);
+    expect(readPendingLogout()).toMatchObject({ endpoint: ENDPOINT });
+
+    jest.mocked(Date.now).mockReturnValue(NOW + 1000);
+    const second = rememberPendingLogout(7);
+    setPendingLogoutEndpoint(first, 'https://push.example.test/stara');
+    forgetPendingLogout(first);
+    expect(readPendingLogout()).toEqual(second);
+
+    forgetPendingLogout(second);
+    expect(readPendingLogout()).toBeNull();
+  });
+
+  it.each([
+    ['poškodený text', '{'],
+    ['iný tvar', JSON.stringify({ userId: '7', endpoint: null, at: NOW })],
+    ['vypršaný po siedmich dňoch', JSON.stringify({ userId: 7, endpoint: null, at: NOW - WEEK_MS - 1 })],
+  ])('neplatný záznam (%s) zahodí', (_popis, raw) => {
+    window.localStorage.setItem(PENDING_LOGOUT_KEY, raw);
+
+    expect(readPendingLogout()).toBeNull();
+    expect(window.localStorage.getItem(PENDING_LOGOUT_KEY)).toBeNull();
+  });
+
+  it('nedostupné úložisko nič nezhodí', () => {
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    expect(() => rememberPendingLogout(7)).not.toThrow();
+  });
+
+  it('z udalosti storage berie len zápis vlastného kľúča', () => {
+    const newValue = JSON.stringify({ userId: 7, endpoint: null, at: NOW });
+    const read = (init: StorageEventInit) => pendingLogoutFromStorageEvent(new StorageEvent('storage', init));
+
+    expect(read({ key: PENDING_LOGOUT_KEY, newValue })).toEqual({ userId: 7, endpoint: null, at: NOW });
+    expect(read({ key: 'iny', newValue })).toBeNull();
+    expect(read({ key: PENDING_LOGOUT_KEY, newValue: null })).toBeNull();
+  });
+});
+
+describe('dokončenie odhlásenia', () => {
+  it('bez záznamu nič neposiela', async () => {
+    await expect(settlePendingLogout()).resolves.toBe('none');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('pošle účet, adresu a vek rozhodnutia a po prijatí záznam zmaže', async () => {
+    const record = rememberPendingLogout(7);
+    setPendingLogoutEndpoint(record, ENDPOINT);
+    jest.mocked(Date.now).mockReturnValue(NOW + 90_000);
+
+    await expect(settlePendingLogout()).resolves.toBe('done');
+
+    expect(send).toHaveBeenCalledWith({ userId: 7, pushEndpoint: ENDPOINT, intentAgeMs: 90_000 });
+    expect(readPendingLogout()).toBeNull();
+  });
+
+  it('pri hodinách posunutých dozadu neposiela záporný vek', async () => {
+    rememberPendingLogout(7);
+    jest.mocked(Date.now).mockReturnValue(NOW - 5000);
+
+    await settlePendingLogout();
+
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ intentAgeMs: 0 }));
+  });
+
+  it('po neúspechu záznam ponechá', async () => {
+    rememberPendingLogout(7);
+    send.mockResolvedValue('failed');
+
+    await expect(settlePendingLogout()).resolves.toBe('failed');
+
+    expect(readPendingLogout()).not.toBeNull();
+  });
+
+  it('keď server ponechá novšiu reláciu, záznam zmaže', async () => {
+    rememberPendingLogout(7);
+    send.mockResolvedValue('session_kept');
+
+    await expect(settlePendingLogout()).resolves.toBe('session_kept');
+
+    expect(readPendingLogout()).toBeNull();
+  });
+
+  it('súbežné volania pošlú jednu požiadavku', async () => {
+    rememberPendingLogout(7);
+    const attempt = deferred<'done'>();
+    send.mockReturnValue(attempt.promise);
+
+    const first = settlePendingLogout();
+    const second = settlePendingLogout();
+    attempt.resolve('done');
+
+    await expect(Promise.all([first, second])).resolves.toEqual(['done', 'done']);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('prihlásenie po nedokončenom odhlásení', () => {
+  it('počká na pokus o odhlásenie a po úspešnom prihlásení záznam zahodí', async () => {
+    rememberPendingLogout(7);
+    const attempt = deferred<'failed'>();
+    send.mockReturnValue(attempt.promise);
+    const login = jest.fn().mockResolvedValue('prihlásený');
+
+    const result = withPendingLogoutSettled(login);
+    await flush();
+    expect(login).not.toHaveBeenCalled();
+
+    attempt.resolve('failed');
+    await expect(result).resolves.toBe('prihlásený');
+    expect(readPendingLogout()).toBeNull();
+  });
+
+  it('po neúspešnom prihlásení záznam ostane', async () => {
+    rememberPendingLogout(7);
+    send.mockResolvedValue('failed');
+
+    await expect(withPendingLogoutSettled(() => Promise.reject(new Error('zlé heslo')))).rejects.toThrow('zlé heslo');
+
+    expect(readPendingLogout()).not.toBeNull();
+  });
+
+  it('počas prihlásenia sa odhlásenie neposiela a neskorší zámer ostane', async () => {
+    const login = deferred<string>();
+    const result = withPendingLogoutSettled(() => login.promise);
+    await flush();
+
+    rememberPendingLogout(7);
+    await expect(settlePendingLogout()).resolves.toBe('none');
+    expect(send).not.toHaveBeenCalled();
+
+    login.resolve('prihlásený');
+    await result;
+    expect(readPendingLogout()).not.toBeNull();
+    await expect(settlePendingLogout()).resolves.toBe('done');
+  });
+});

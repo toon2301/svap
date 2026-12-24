@@ -266,12 +266,17 @@ async function unsubscribeExisting(onEndpoint?: (endpoint: string) => void): Pro
 /**
  * Pred odhlásením zruší miestny odber tohto zariadenia a vráti jeho endpoint, ktorý server vymaže. Od tejto chvíle sa
  * registrácia neposiela. Odhlásenie na prehliadač nečaká dlhšie než `LOGOUT_PUSH_TIMEOUT_MS`; ak adresu dovtedy
- * neprečíta, vráti zapamätanú adresu odhlasovaného účtu (server maže len jeho riadok).
+ * neprečíta, vráti zapamätanú adresu odhlasovaného účtu (server maže len jeho riadok). `onRemembered` ju dostane hneď,
+ * ešte pred prvým čakaním, aby sa dala zapísať k nedokončenému odhláseniu (nález 466).
  */
-export async function releaseDevicePushOnLogout(): Promise<string | null> {
+export async function releaseDevicePushOnLogout(onRemembered?: (endpoint: string) => void): Promise<string | null> {
   const userId = getCurrentAccountId();
   logoutInProgress = true;
   pendingRegistration = null;
+  const remembered = readDeviceEndpoint(userId);
+  if (remembered) {
+    onRemembered?.(remembered);
+  }
   let endpoint: string | null = null;
   releaseSettled = await settlesWithin(
     unsubscribeExisting((found) => {

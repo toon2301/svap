@@ -1170,7 +1170,8 @@
     "verifyRegisterAgain": "Registrovať sa znovu",
     "verifyBackHome": "Späť na hlavnú stránku",
     "verifyWaiting": "Prosím počkajte, overujem váš email...",
-    "redirecting": "Presmerovávam..."
+    "redirecting": "Presmerovávam...",
+    "logoutDeferred": "Odhlásenie sa na serveri dokončí po obnovení pripojenia."
   },
   "rightSidebar": {
     "settings": "Nastavenia",

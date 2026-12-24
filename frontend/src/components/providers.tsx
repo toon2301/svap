@@ -11,6 +11,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { useIsMobileState } from '@/hooks/useIsMobile';
 import { installAccountHeader } from '@/lib/accountHeader';
+import { PendingLogoutNotice } from '@/components/PendingLogoutNotice';
 
 // Zápisy nesú účet karty od prvej požiadavky (nález 480).
 installAccountHeader();
@@ -65,6 +66,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <LanguageProvider>
+          <PendingLogoutNotice />
           <ThemeProvider>
             <MotionConfig reducedMotion="user">
               {children}

@@ -1170,7 +1170,8 @@
     "verifyRegisterAgain": "Zarejestruj się ponownie",
     "verifyBackHome": "Wróć na stronę główną",
     "verifyWaiting": "Proszę czekać, weryfikuję Twój e-mail...",
-    "redirecting": "Przekierowuję..."
+    "redirecting": "Przekierowuję...",
+    "logoutDeferred": "Wylogowanie na serwerze zakończy się po przywróceniu połączenia."
   },
   "rightSidebar": {
     "settings": "Ustawienia",

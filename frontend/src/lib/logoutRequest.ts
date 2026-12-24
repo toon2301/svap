@@ -1,6 +1,7 @@
 /**
  * Požiadavka na odhlásenie. Posiela účet, ktorý sa chce odhlásiť, aby server neodhlásil iný účet, ktorý sa medzitým
  * prihlásil v tom istom prehliadači (nález 471). Chýbajúci CSRF token sa doplní a po zlyhaní sa skúsi ešte raz s novým.
+ * Odložené dokončenie (nález 466) posiela aj vek rozhodnutia a na odpoveď čaká kratšie.
  */
 
 import { api, endpoints } from '@/lib/api';
@@ -14,15 +15,24 @@ export type LogoutRequest = {
   userId: number | null;
   /** Adresa push odberu tohto zariadenia, ktorú má server vymazať (nález 459). */
   pushEndpoint: string | null;
+  /** Ako dávno používateľ o odhlásení rozhodol; len pri odloženom dokončení (nález 466). */
+  intentAgeMs?: number;
 };
 
+/** Najdlhšie čakanie na odpoveď odloženého dokončenia; prihlásenie naň čaká. */
+export const DEFERRED_LOGOUT_TIMEOUT_MS = 10_000;
+
 /** Pošle odhlásenie serveru. Nikdy nezlyhá, výsledok vráti ako hodnotu. */
-export async function sendLogoutRequest({ userId, pushEndpoint }: LogoutRequest): Promise<LogoutOutcome> {
+export async function sendLogoutRequest({ userId, pushEndpoint, intentAgeMs }: LogoutRequest): Promise<LogoutOutcome> {
   const body = {
     ...(userId === null ? {} : { expected_user_id: userId }),
     ...(pushEndpoint ? { push_endpoint: pushEndpoint } : {}),
+    ...(intentAgeMs === undefined ? {} : { intent_age_ms: Math.round(intentAgeMs) }),
   };
-  const post = () => api.post<{ session_kept?: boolean }>(endpoints.auth.logout, body);
+  const post = () =>
+    intentAgeMs === undefined
+      ? api.post<{ session_kept?: boolean }>(endpoints.auth.logout, body)
+      : api.post<{ session_kept?: boolean }>(endpoints.auth.logout, body, { timeout: DEFERRED_LOGOUT_TIMEOUT_MS });
   let response: Awaited<ReturnType<typeof post>>;
   try {
     if (!hasCsrfToken()) {

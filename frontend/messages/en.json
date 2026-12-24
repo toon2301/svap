@@ -1170,7 +1170,8 @@
     "verifyRegisterAgain": "Register again",
     "verifyBackHome": "Back to the home page",
     "verifyWaiting": "Please wait, verifying your email...",
-    "redirecting": "Redirecting..."
+    "redirecting": "Redirecting...",
+    "logoutDeferred": "Sign-out will finish on the server once you're back online."
   },
   "rightSidebar": {
     "settings": "Settings",

@@ -1170,7 +1170,8 @@
     "verifyRegisterAgain": "Regisztráció újra",
     "verifyBackHome": "Vissza a főoldalra",
     "verifyWaiting": "Kérjük, várjon, ellenőrizzük az e-mailjét...",
-    "redirecting": "Átirányítás..."
+    "redirecting": "Átirányítás...",
+    "logoutDeferred": "A kijelentkezés a kiszolgálón a kapcsolat helyreállása után fejeződik be."
   },
   "rightSidebar": {
     "settings": "Beállítások",

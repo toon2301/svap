@@ -84,6 +84,19 @@ afterEach(async () => {
 });
 
 describe('adresa odberu pri odhlásení, keď prehliadač neodpovie', () => {
+  it('zapamätanú adresu odovzdá hneď, ešte pred čakaním na prehliadač', async () => {
+    const getSubscription = setupBrowser();
+    await registerThisDevice(7);
+    getSubscription.mockReturnValue(new Promise(() => undefined));
+    const onRemembered = jest.fn();
+
+    const release = releaseDevicePushOnLogout(onRemembered);
+    expect(onRemembered).toHaveBeenCalledWith(ENDPOINT);
+
+    await jest.advanceTimersByTimeAsync(LOGOUT_PUSH_TIMEOUT_MS);
+    await expect(release).resolves.toBe(ENDPOINT);
+  });
+
   it('pošle adresu, ktorú účet zaregistroval', async () => {
     const getSubscription = setupBrowser();
     await registerThisDevice(7);

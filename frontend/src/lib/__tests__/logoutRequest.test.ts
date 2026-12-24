@@ -62,6 +62,15 @@ describe('požiadavka na odhlásenie', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
+  it('odložené dokončenie posiela vek rozhodnutia a čaká najviac 10 sekúnd', async () => {
+    await sendLogoutRequest({ userId: 7, pushEndpoint: null, intentAgeMs: 1500.6 });
+    expect(post).toHaveBeenCalledWith(
+      endpoints.auth.logout,
+      { expected_user_id: 7, intent_age_ms: 1501 },
+      { timeout: 10_000 },
+    );
+  });
+
   it('rozpozná ponechanú reláciu iného účtu', async () => {
     post.mockResolvedValue({ status: 200, data: { session_kept: true } } as never);
     await expect(sendLogoutRequest({ userId: 7, pushEndpoint: null })).resolves.toBe('session_kept');
