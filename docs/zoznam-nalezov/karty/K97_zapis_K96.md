@@ -1,0 +1,241 @@
+# K97 – zápis K96, mapovanie a návrh ďalšieho kola
+
+Vetva `K97` z `main` `71da48ce`. Kód aplikácie sa v tejto vetve nemení, kým majiteľ návrh neschváli.
+
+## 1. Zápis zlúčenia K96 (PR #380)
+
+`main` je na `71da48ce` (zlúčené 23. 12. 2026 o 22:08 UTC; podľa správy majiteľa z 24. 12. 2026 nasadené na Railway). Nálezy 459,
+464, 465, 467, 468, 470 a 472 sú označené ako zlúčené (`zapis.py zlucene --vetva K96 --pr '#380' --merge 71da48ce`).
+
+## 2. Ručný test kroku 43 (správa majiteľa, 24. 12. 2026)
+
+| Test | Výsledok |
+| --- | --- |
+| 1. Potvrdenie upozornení (459) | prešiel |
+| 2. Potvrdenie po vypnutí na inom zariadení (470) | **neprešiel** |
+| 3. Vypnutie zo staršej karty (472) | prešiel |
+| 4. Zrušenie upozornení po odhlásení (459) | prešiel |
+| 5. Automatická obnova po prihlásení (459) | prešiel |
+| 6. Striedanie účtov na spoločnom zariadení (459) | prešiel |
+| 7. Obnova hesla a upozornenia (459) | prešiel |
+| 8. Odhlásenie s vypršaným prístupovým tokenom (464) | prešiel |
+| 9. Prepínanie účtov medzi dvoma kartami (459) | prešiel |
+
+Spolu 8/9. Zapísané cez `rucny-test` (459, 464 a 472 prešli; 470 neprešiel). Podľa `POSTUP.md` § 8 sa dávka K96 neuzatvára,
+kým sa test 470 nezopakuje.
+
+**Test 2 podľa majiteľa (dvakrát rovnako):** na iPhone vypnuté Správy → na počítači po obnovení „Vypnuté“ → na počítači znova
+zapnuté → appka na iPhone úplne zatvorená a otvorená → v Nastaveniach „Zapnuté“, ale karta s tlačidlom „Potvrdiť upozornenia“
+sa neukázala → poslaná správa upozornila iPhone aj počítač. Pri opačnom smere počas testu 472 (vypnutie na počítači, zapnutie
+na iPhone) sa karta na počítači ukázala správne.
+
+## 3. Prečo test 2 neprešiel – mapovanie
+
+Karta sa neukáže práve vtedy, keď má zariadenie pre účet súhlas (`usePushPermissionPrompt`, `deviceActivated`, teda
+`hasPushDeviceConsent`), a so súhlasom sa zariadenie po otvorení samo zaregistruje. Súhlas udeľuje len zapnutie Správ
+(`usePushMessagesPreference.ts`, `enablePushMessages`) a ruší len vypnutie až po úspešnej odpovedi servera
+(`disablePushMessages`). Majiteľom opísaný stav teda znamená, že súhlas na iPhone buď ostal, alebo sa udelil znova.
+
+Overené v Chromiu (produkčný build `71da48ce`, lokálny daphne a SQLite, dotykové okno 390×844 ako „iPhone“, push služba
+nahradená simuláciou, povolenie udelené):
+
+| Pokus | Výsledok |
+| --- | --- |
+| Postup z manuálu s obyčajným ťukaním | karta sa po otvorení **ukáže**, server má len odber počítača – predpoklad manuálu je správny |
+| Po otvorení potiahnutie prstom začaté na nadpise | nič sa nezmení |
+| Potiahnutie začaté na riadku „Zapnuté“ | `POST` registrácie 201 a `PATCH` 200, súhlas udelený, karta zmizne, odber iPhonu vznikne – **presne pozorovaný stav** |
+| Potiahnutie začaté na riadku „Vypnuté“ | Správy sa vypnú celému účtu |
+| Vypnutie, ktorého odpoveď appka už nespracuje (simulované zahodenie odpovede) | voľba na serveri vypnutá, súhlas aj odber ostanú; po zapnutí inde sa iPhone obnoví bez karty |
+
+Príčina potiahnutia je nález 479 (riadok potvrdzuje už pri dotyku). Na snímke obrazovky je karta pod „Zapnuté“ vidieť bez
+posúvania, takže samotné posúvanie k nej nie je potrebné.
+
+**Ďalšie možnosti, neoverené na zariadení:**
+- appka bola po ťuknutí na „Vypnuté“ zastavená skôr, než spracovala odpoveď (úzke okno, riadok vyššie);
+- vypnutie prebehlo v Safari, nie v appke z plochy: nainštalovaná appka má vlastné úložisko, takže jej súhlas by ostal.
+
+**Skôr nie:** stará verzia appky (test 1 na tom istom iPhone ukázal kartu „Potvrdiť upozornenia“, ktorá existuje len v novom
+kóde, a testy 4 až 7 tiež prešli); zlyhaný zápis na server (počítač po obnovení ukázal „Vypnuté“).
+
+**Záver: príčina na iPhone majiteľa nie je potvrdená** a test 470 sa nezapisuje ako úspešný. Rozlíši to zopakovanie testu 2
+tak, že sa po otvorení appky na riadky volieb vôbec nesiaha (len sa pozerá), a informácia, či sa vypínalo v appke z plochy.
+
+## 4. Nové nálezy
+
+- **479** – potiahnutie prstom cez riadok voľby v Upozorneniach zmení nastavenie (`OptionRow.tsx`, `onPointerDown`).
+- **480** – po prihlásení iného účtu v druhej karte prvá karta ukazuje pôvodný účet, ale zapisuje do nového. Reprodukované:
+  karta 1 na Upozorneniach účtu A, v druhej odhlásenie A a prihlásenie B; „Vypnuté“ v karte 1 zmenilo voľbu účtu B.
+
+## 5. Mapovanie ostatných nálezov proti kódu `71da48ce`
+
+- **471** – `AuthContext.logout` čaká na zrušenie odberu push (najviac 2,5 s) a až potom posiela `POST`; `logout_view`
+  berie totožnosť z refresh cookie v čase požiadavky (`backend/accounts/views/auth.py`). Znova reprodukované na zlúčenom
+  `main` (Chromium): B sa prihlásil počas odhlasovania A, potom bol B odhlásený (401) a starý refresh token A obnovu
+  dostal (200). Príbuzný prípad: keď relácia A iba vyprší a prihlási sa B, odber A na tomto zariadení ostáva
+  (doručovanie nekontroluje relácie) – automatické zrušenie pri vypršaní majiteľ v R147 odložil k 463 (len čítanie kódu).
+- **475** – server dostane adresu odberu len od prehliadača (`remove_push_subscription_on_logout`); keď ten do 2,5 s
+  neodpovie, riadok ostane. Keď sa karta zatvorí skôr, neodíde ani samotné odhlásenie. Reprodukované na zlúčenom `main`
+  so skutočným serverom: bez zdržania sa riadok zariadenia pri odhlásení zmaže, so zdržaním čítania odberu o 5 s ostane aktívny.
+  Keď prehliadač odber neskôr zruší, push služba odpovie 410 a server riadok deaktivuje (`webpush_delivery.py`, riadok 342),
+  takže upozornenia chodia len vtedy, keď sa zrušenie v prehliadači neuskutoční (len čítanie kódu).
+- **466** – `logout` v `finally` vymaže stav bez ohľadu na výsledok; HttpOnly cookies vie zmazať len server. Znova
+  reprodukované na zlúčenom `main`: po kliknutí bez pripojenia je rozhranie na úvodnej stránke, po obnovení pripojenia
+  vráti server účet A a `/dashboard` sa otvorí. Sama aplikácia reláciu po novom otvorení obnoví len, kým platí prístupový
+  token (najviac 15 minút), lebo bez príznaku obnovy sa o obnovu nepokúsi (`lib/api.ts`, riadky 455 a 752; len čítanie
+  kódu). Refresh token však ostáva v cookie a na serveri platí 7 dní.
+- **469** – `login_view` overí heslo a token vytvorí bez zámku, obnova tokenu rovnako; obnova hesla mení heslo a potom pod
+  zámkom používateľa zneplatní živé tokeny. `TokenRefreshSerializer` v simplejwt 5.5.1 (prečítaný nainštalovaný balík)
+  `CHECK_REVOKE_TOKEN` pri obnove vôbec nekontroluje, takže samotné zapnutie tejto voľby by obnovu nepokrylo. Súbeh
+  overený na PostgreSQL 16 v K96.
+- **463** – nezmenený (tri miesta hrubého triedenia, R146 bez odpovede, `lib/api.ts` má 912 riadkov). Iná oblasť než
+  ostatné: falošné odhlásenie pri dočasnej chybe.
+- **473, 474, 476 až 478** – po nasadení; spoločné je, že viackrokové úkony s upozorneniami bežia v každej karte samostatne.
+- **458, 460, 462** (odložené) – Späť po zmazaní konverzácie (štyri miesta, dva súbory nad 500 riadkov), tabuľky tokenov sa
+  nečistia, rozpísaná registrácia ostáva v `localStorage`.
+
+## 6. Stav zoznamu a fronty (24. 12. 2026)
+
+Nálezy spolu 480. Otvorené: **HNEĎ 0, PRED NASADENÍM 43, PO NASADENÍ 139**. Hotových 263, z toho 4 čakajú na ručný test
+(424, 425, 427 z K84 a 470 z K96). Fronta: 479, 471, 475, 480 (K97); potom čakajú na majiteľa 358, 379, 176, 262 a 391.
+466 a 469 sú PRED NASADENÍM, do fronty K97 sa pridajú po schválení rozsahu.
+
+**Odložené mimo K97 (návrh ďalších kôl):**
+
+| Nález | Prečo nie teraz | Kedy |
+| --- | --- | --- |
+| 463 (stredný·L, PRED) | falošné odhlásenie pri dočasnej chybe; čaká na R146 a `lib/api.ts` (912 riadkov) potrebuje výnimku | K98, po odpovedi na R146 |
+| 458 (stredný·M, PRED) | Späť po zmazaní vedie na zmazanú adresu; iná oblasť, dva súbory nad 500 riadkov | samostatne alebo s 463 |
+| 473, 474, 476 až 478 (nízky·S, PO) | súbehy medzi kartami bez úniku údajov medzi účtami | po nasadení; riešiť až pri skutočných hláseniach |
+| 460 (stredný·S, PO) | tabuľky tokenov sa nečistia; prevádzková úloha | spolu s hostingom (R1) |
+| 462 (nízky·S, PO) | rozpísaná registrácia bez limitu | po nasadení |
+
+## 7. Posúdenie návrhov A a B (karta K96, časť 9.11)
+
+### 7.1 Návrh A – zapamätaná adresa odberu
+- **Rieši** hlavný dôsledok 475: server dostane adresu aj vtedy, keď prehliadač neodpovie. Koncový bod ju už prijíma a maže len
+  odber účtu z overeného tokenu.
+- **Nerieši:** kartu zatvorenú skôr, než odíde samotné odhlásenie (to pokryje až zapísaný zámer odhlásiť sa, časť 8.6), ani 471,
+  473 a 476 až 478.
+- **Bezpečnosť:** adresa je citlivá, push sa na ňu dá poslať len s naším VAPID kľúčom a skript na našej stránke ju už dnes
+  prečíta cez service worker. Ukladať spolu s ID účtu, nelogovať.
+- **iPhone a Safari, výpadky:** iba `localStorage`, žiadne nové API, offline bez vplyvu.
+- **Verdikt: urobiť** (S).
+
+### 7.2 Návrh B – jeden zámok pre prehliadač (Web Locks)
+- **Rieši** v jednom prehliadači 473, 476 až 478 a tú časť 475, kde iná karta začne registráciu skôr, než prehliadač odpovie.
+- **Nerieši:** 471 (server), 474 a poradie zmien z dvoch zariadení.
+- **Riziká:** zámky sú v Safari od iOS 15.4 a push od 16.4, takže podpora je. Neoverené je, či na iPhone `subscribe()` po
+  čakaní na zámok ešte prejde (platnosť ťuknutia) a či karta pozastavená na pozadí zámok nedrží. Zámok sa drží počas
+  sieťových volaní (limit API 30 s). jsdom ho nemá, testy z K96 by sa prepisovali a iPhone by potreboval celý ručný test znova.
+- **Verdikt: teraz nie.** Zvyšné problémy, ktoré rieši (všetky PO NASADENÍ), neprenášajú údaje medzi účtami. Ak ho majiteľ
+  chce, ako samostatné kolo.
+
+## 8. Navrhovaný rozsah K97
+
+Spoločná príčina vážnejších nálezov (466, 469, 471, 475, 480): o výsledku rozhoduje stav v okamihu spracovania (cookies,
+úložisko prehliadača), nie účet, pre ktorý používateľ úkon spustil. Návrh preto viaže účet (alebo stav hesla) priamo na úkon,
+namiesto ďalších časových poistiek. Poradie commitov: 469, 479, 471 server, 471 klient a 475, 480, 466.
+
+### 8.1 469 – prihlásenie alebo obnova tokenu počas obnovy hesla (vysoký · M, PRED)
+- **Príčina a dopad:** časť 5. Relácia vytvorená starým heslom alebo odcudzeným refresh tokenom prežije zmenu hesla (až
+  7 dní). Treba presné načasovanie.
+- **Riešenie:** refresh token ponesie odtlačok stavu hesla (HMAC cez `salted_hmac`); `SwaplyRefreshToken.verify()` ho porovná,
+  takže platí pre obnovu aj pre registráciu push (`views/push.py`). Pohľad obnovy (`token_refresh_cookie.py`) musí použiť
+  serializer s touto triedou a Google prihlásenie (`google_oauth_simple.py`, riadok 391) musí vydávať ten istý token.
+  Neskoro vydaný token nesie starý odtlačok, lebo prihlásenie pracuje s údajmi spred zmeny.
+- Tokeny bez odtlačku sa prijmú (nasadenie nikoho neodhlási) a dostanú ho pri prvej obnove.
+- **Riziká:** prístupový token platí ešte najviac 15 minút; povýšenie hašovania hesla v Django raz odhlási ostatné relácie
+  účtu; tokeny vydané pred nasadením chráni až prvá obnova (okno 7 dní).
+- **Prečo nie inak:** vstavané `CHECK_REVOKE_TOKEN` obnova v simplejwt 5.5.1 nekontroluje a `get_user` máme vlastný. Zámky by
+  potrebovali ID používateľa ešte pred serializerom a nepokryli by zmenu hesla v administrácii ani náhradnú cestu z 457.
+- **Rozsah:** iba backend, bez migrácie. **Testy:** obnova a registrácia push so starým odtlačkom neprejdú; token bez
+  odtlačku prejde a doplní sa; Google; súbeh z K96 na PostgreSQL.
+
+### 8.2 479 – potiahnutie cez riadok voľby mení nastavenie (stredný · S, PRED)
+- **Riešenie:** riadok voľby potvrdí len klik; `onPointerDown` sa odstráni (s ním aj zdvojený zápis). Vzhľad sa nemení.
+- **Riziká:** reakcia na dotyk o zlomok neskôr. Prvý test v `OptionRow.extra.test.tsx` dnes vyžaduje voľbu už pri stlačení;
+  nahradí ho test, že samotné stlačenie nevyberá a klik áno (zámerná zmena správania).
+- **Testy:** Jest, Chromium s potiahnutím (dnes reprodukované), ručne iPhone.
+
+### 8.3 471 – odhlásenie zasiahne iný účet (nízky · M, PRED)
+- **Server:** odhlásenie prijme nepovinné `expected_user_id`; ak refresh token patrí inému účtu, nič nezneplatní, cookies
+  nezmaže a `Clear-Site-Data` nepošle. Prihlásenie heslom aj cez Google zneplatní refresh token, ktorý prehliadač práve posiela
+  (predošlú reláciu), takže relácia A neostane visieť. Overenie e-mailu nie: je to odkaz (GET), cudzí by ním vedel používateľa
+  odhlásiť.
+- **Google:** v produkcii je refresh cookie `SameSite=Strict` (`views/auth_helpers.py`), takže pri návrate z Googlu neprejde.
+  Predošlá relácia sa preto zaznamená už pri začatí prihlásenia (do existujúceho stavu OAuth) a zneplatní sa až po úspešnom
+  návrate; zrušené prihlásenie nikoho neodhlási.
+- **Klient:** posiela očakávaný účet; pri nezhode nespustí druhé čistenie odberu (zrušilo by odber účtu B), obnoví zdieľaný
+  príznak obnovy relácie a stránku načíta znova.
+- **Zvyšné riziko:** ak požiadavka A odíde skôr, než príde odpoveď na prihlásenie B, cookies B sa aj tak zmažú a B sa prihlási
+  znova (relácia A je vtedy zneplatnená).
+- **Testy:** backend (nezhoda, zneplatnenie pri prihlásení, Google, overenie e-mailu), Jest, Chromium scenár 471 musí dopadnúť
+  opačne. Očakávanému telu odhlásenia pribudne pole v `AuthContext.test.tsx`, `AuthContext.pushLogout.test.tsx`,
+  `Dashboard.test.tsx` a `DashboardContent.renderShell.test.tsx`.
+
+### 8.4 475 – na zariadení ostane odber odhláseného účtu (nízky · S, PRED)
+- **Riešenie (návrh A):** po úspešnej registrácii zapamätať účet a adresu; ak prehliadač do 2,5 s neodpovie, odhlásenie pošle
+  zapamätanú adresu (len pre ten istý účet). Čerstvo prečítaná má prednosť.
+- **Zvyšné riziká:** bez `localStorage` ako dnes; kartu zatvorenú pred odoslaním požiadavky pokryje až 8.6 (variant A).
+- **Testy:** Jest (pomalý prehliadač, iný účet), Chromium so zdržaním 5 s: riadok odberu sa zmaže.
+
+### 8.5 480 – karta ukazuje pôvodný účet, ale zapisuje do nového (stredný · S, PRED)
+- **Riešenie:** účet sa zapíše do `localStorage` na jednom mieste (`applyResolvedUser`, len neprázdny). Karta pri udalostiach
+  `storage`, `visibilitychange` a `pageshow` porovná a pri dvoch rozdielnych účtoch stránku načíta znova; nie počas vlastného
+  odhlasovania. Prihlasovacie okno Google hlavnú kartu neobnoví, lebo tá vtedy účet nemá.
+- **Riziká:** rozpísaný text v starej karte sa stratí (karta ukazuje iný účet). Logika ide do nového hooku.
+- **Testy:** Jest, Chromium s dvoma kartami (dnes reprodukované), na iPhone dve karty v Safari.
+
+### 8.6 466 – odhlásenie bez pripojenia (stredný · M, PRED; rozhodnutie o správaní)
+- **Príčina a dopad:** časť 5. R148 ho zaradil do ďalšieho kola po K96.
+- **Variant A (odporúčam):** zámer odhlásiť sa zapísať do `localStorage` už pri kliknutí (účet a adresa odberu) a zmazať po
+  potvrdení servera. Kým existuje, aplikácia najprv dokončí odhlásenie (pri štarte a pri udalosti `online`) a až potom robí
+  čokoľvek iné; úspešné nové prihlásenie zámer zruší a `expected_user_id` zabráni odhlásiť iný účet (napr. po prihlásení
+  cez Google). Obrazovka sa správa ako dnes. Voliteľná krátka hláška, že odhlásenie sa dokončí po pripojení, je nový text
+  v šiestich jazykoch. Pokryje aj zatvorenie karty pri 475.
+- **Variant B:** ponechať používateľa prihláseného a ukázať chybu. Navonok poctivejšie, ale mení doterajšie otestované
+  správanie (`AuthContext.session.test.tsx`, riadok 170), treba vrátiť príznak obnovy a presunúť mazanie údajov a odber push
+  na zariadení je už v tej chvíli zrušený (opätovné zapnutie na iPhone bez ťuknutia neoverené).
+- **Riziká A:** nový stav spoločný pre karty; treba pokryť Google prihlásenie a poradie pri štarte. Prvá kontrola R136 tento
+  variant nevidela, preto pred implementáciou dostane cielenú kontrolu.
+
+**Veľkosť súborov:** `AuthContext.tsx` má 445 riadkov, nová logika ide do nových súborov, `lib/api.ts` sa nemení. Výnimka
+z pravidla 500 riadkov netreba.
+
+## 9. Kontrola návrhu podľa R136
+
+Nezávislý kontrolór bez histórie diskusie posúdil prvú verziu: podpísaná cookie zariadenia na serveri namiesto A, bez B,
+odhlásenie s očakávaným účtom, zámky pri 469. Pripomienky a ich overenie:
+
+| Pripomienka | Overenie v kóde a vyhodnotenie |
+| --- | --- |
+| Zapísaný rozsah K97 obsahuje A aj B | áno (karta K96, časť 9.11, a fronta); majiteľ ich dnes nepovažuje za schválené, preto R155 |
+| Pri nezhode účtov by klient aj tak zrušil odber účtu B a server by poslal `Clear-Site-Data` | potvrdené (`AuthContext.tsx` 402 až 409, `views/auth.py`); zapracované v 8.3 |
+| Prvý návrh 466 (nemazať stav pri chybe) nestačí | potvrdené (`invalidateSession` a test v `AuthContext.session.test.tsx`); nahradené v 8.6 |
+| 469 radšej odtlačok hesla v tokene než zámky | potvrdené (`serializers.py` simplejwt, `views/push.py`, Google); zapracované |
+| Podpísaná cookie zariadenia je zbytočná | súhlas, vypadla; ostáva návrh A |
+| Obnovovanie karty po zmene účtu potrebuje presné pravidlo | zapracované v 8.5 |
+| Pri overení e-mailu reláciu nezneplatňovať | potvrdené (GET); zapracované v 8.3 |
+| 479 je správne | — |
+
+Nezaradené z kontroly: pri prihlásení iného účtu zrušiť odber, ktorý patril predošlému (kryje vypršanie relácie). R147 túto
+oblasť odložil k 463, preto do K97 nejde.
+
+## 10. Dopad na E2E
+
+Žiadny známy. Prihlasovacie testy štartujú s prázdnym stavom (`auth-session.spec.ts`), takže zneplatnenie pri prihlásení
+nezasiahne uloženú reláciu ostatných testov; telo požiadavky na odhlásenie E2E nezachytáva (len čítanie kódu).
+
+## 11. Čo treba od majiteľa
+
+1. Rozhodnutie R155 (rozsah a návrhy A a B) a R156 (správanie pri 466).
+2. Test 2 kroku 43 (470) zopakovať tak, že sa po otvorení appky na riadky volieb nesiaha, a napísať, či sa vypínalo v appke
+   z plochy alebo v Safari.
+
+## 12. Kontrola po sebe (R103)
+
+- V prehliadači (Chromium, produkčný build `71da48ce`, lokálny server, push služba nahradená simuláciou): test 2 a 479, 480,
+  466, 471 a 475. 469 overil predchodca v K96 na PostgreSQL 16.
+- Len čítanie kódu: deaktivácia odberu po 410, okno 15 minút pri 466, dopad na E2E a podmienky riešení v časti 8.
+- Neoverené: skutočný iPhone a Safari, Railway, doručenie cez skutočnú push službu, správanie navrhovaných riešení (nič
+  z časti 8 nie je implementované).
