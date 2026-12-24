@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useRe
 import { useRouter } from 'next/navigation';
 import { api, endpoints, invalidateSession, isTransientAuthFailureError, setMayHaveRefreshCookie } from '@/lib/api';
 import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePhase2 } from '@/lib/mobileOnboardingSession';
+import { isShownAccountStale, trackShownAccount, watchShownAccount } from '@/lib/accountSwitch';
 import { setCurrentAccountId } from '@/lib/currentAccount';
 import { sendLogoutRequest } from '@/lib/logoutRequest';
 import { reloadPage } from '@/lib/reloadPage';
@@ -52,6 +53,7 @@ function syncAuthBootstrapSnapshot(user: User | null, initialized = true) {
 
 export function __resetAuthBootstrapSnapshotForTests() {
   syncAuthBootstrapSnapshot(null, false);
+  trackShownAccount(null);
 }
 
 interface AuthProviderProps {
@@ -88,7 +90,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // Modulové úložiská mimo Reactu si podľa toho overia, komu ich obsah patrí.
     // Tadiaľto ide KAŽDÁ zmena účtu, takže stačí jedno miesto.
     setCurrentAccountId(nextUser?.id ?? null);
+    // Iný účet bez odhlásenia: stránka začne od začiatku, jej zápisy dovtedy ostávajú pod pôvodným (nález 480).
+    if (trackShownAccount(nextUser?.id ?? null)) reloadPage();
   }, []);
+
+  // Zmena účtu v inej karte (nález 480).
+  useEffect(() => watchShownAccount(() => logoutInProgressRef.current), []);
 
   const refreshUser = useCallback(async (options?: { force?: boolean; verifyLogin?: boolean }) => {
     const mustVerifyLogin = Boolean(options?.verifyLogin);
@@ -355,6 +362,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = () => {
     if (logoutInProgressRef.current) return;
+    // Karta ukazuje iný účet než prehliadač: namiesto odhlásenia cudzieho účtu sa načíta znova (nález 480).
+    if (isShownAccountStale()) {
+      reloadPage();
+      return;
+    }
     logoutInProgressRef.current = true;
 
     // Deterministic: never allow refresh attempts after explicit logout

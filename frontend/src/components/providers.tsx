@@ -10,6 +10,10 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { useIsMobileState } from '@/hooks/useIsMobile';
+import { installAccountHeader } from '@/lib/accountHeader';
+
+// Zápisy nesú účet karty od prvej požiadavky (nález 480).
+installAccountHeader();
 
 type QueryErrorWithStatus = {
   response?: {
