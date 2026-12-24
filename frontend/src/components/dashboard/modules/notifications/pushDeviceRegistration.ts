@@ -7,7 +7,8 @@
  * (súhlas v `localStorage` podľa id účtu), a odhlásenie ho zruší. Registrácia po prihlásení, v Nastaveniach aj pri
  * zapnutí ide cez jednu funkciu, ktorá po zmene účtu ani počas odhlasovania nič neposiela. Zrušenie, ktoré presiahne
  * limit odhlásenia, beží ďalej, no po začatí ďalšej registrácie (aj v inej karte) odber už nezruší. Kým sa predošlé
- * zrušenie neskončí, ďalšia registrácia sa neodošle a ohlási chybu.
+ * zrušenie neskončí, ďalšia registrácia sa neodošle a ohlási chybu. Adresa zaregistrovaného odberu sa pamätá pri účte,
+ * aby ju odhlásenie vedelo poslať serveru, aj keď prehliadač na čítanie odberu neodpovie (nález 475).
  */
 
 import { api, endpoints, ensureSessionRefreshed } from '@/lib/api';
@@ -27,6 +28,8 @@ const CONSENT_KEY_PREFIX = 'svaplyPushDeviceConsentV1:';
 const DISABLE_STAMP_KEY_PREFIX = 'svaplyPushDisableStampV1:';
 /** Posledný začiatok registrácie v tomto prehliadači (spoločný pre karty), bez údajov o účte. */
 const REGISTRATION_STAMP_KEY = 'svaplyPushRegistrationStampV1';
+/** Adresa odberu, ktorý účet na tomto zariadení naposledy zaregistroval (nález 475). */
+const ENDPOINT_KEY_PREFIX = 'svaplyPushDeviceEndpointV1:';
 /** Najdlhšie čakanie odhlásenia na zrušenie miestneho odberu. */
 export const LOGOUT_PUSH_TIMEOUT_MS = 2500;
 /** Koľkokrát sa obnova po prihlásení skúsi (pri štarte a po obnovení pripojenia). */
@@ -136,6 +139,27 @@ function markRegistrationStart(): void {
   }
 }
 
+/** Po úspešnej registrácii si zapamätá adresu odberu účtu. */
+function rememberDeviceEndpoint(userId: number, endpoint: string): void {
+  try {
+    window.localStorage.setItem(`${ENDPOINT_KEY_PREFIX}${userId}`, endpoint);
+  } catch {
+    // Bez úložiska ostáva len adresa, ktorú pri odhlásení prečíta prehliadač.
+  }
+}
+
+/** Zapamätaná adresa odberu účtu, alebo `null`. */
+function readDeviceEndpoint(userId: number | null): string | null {
+  if (userId === null) {
+    return null;
+  }
+  try {
+    return window.localStorage.getItem(`${ENDPOINT_KEY_PREFIX}${userId}`);
+  } catch {
+    return null;
+  }
+}
+
 /** Server odmietol registráciu, lebo relácia sa nezhoduje (napr. práve rotovala refresh cookie). */
 function isSessionMismatch(error: unknown): boolean {
   const response = (error as { response?: { status?: number; data?: { error_code?: string } } } | null)?.response;
@@ -182,6 +206,7 @@ async function runRegistration(userId: number, requireConsent: boolean): Promise
     }
     await registerBrowserPushSubscription(subscription, userId);
   }
+  rememberDeviceEndpoint(userId, subscription.endpoint);
   return true;
 }
 
@@ -240,9 +265,11 @@ async function unsubscribeExisting(onEndpoint?: (endpoint: string) => void): Pro
 
 /**
  * Pred odhlásením zruší miestny odber tohto zariadenia a vráti jeho endpoint, ktorý server vymaže. Od tejto chvíle sa
- * registrácia neposiela. Odhlásenie na prehliadač nečaká dlhšie než `LOGOUT_PUSH_TIMEOUT_MS`.
+ * registrácia neposiela. Odhlásenie na prehliadač nečaká dlhšie než `LOGOUT_PUSH_TIMEOUT_MS`; ak adresu dovtedy
+ * neprečíta, vráti zapamätanú adresu odhlasovaného účtu (server maže len jeho riadok).
  */
 export async function releaseDevicePushOnLogout(): Promise<string | null> {
+  const userId = getCurrentAccountId();
   logoutInProgress = true;
   pendingRegistration = null;
   let endpoint: string | null = null;
@@ -252,7 +279,7 @@ export async function releaseDevicePushOnLogout(): Promise<string | null> {
     }),
     LOGOUT_PUSH_TIMEOUT_MS,
   );
-  return endpoint;
+  return endpoint ?? readDeviceEndpoint(userId);
 }
 
 /**
