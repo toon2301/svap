@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { api, endpoints, invalidateSession, isTransientAuthFailureError, setMayHaveRefreshCookie } from '@/lib/api';
 import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePhase2 } from '@/lib/mobileOnboardingSession';
 import { setCurrentAccountId } from '@/lib/currentAccount';
+import { sendLogoutRequest } from '@/lib/logoutRequest';
+import { reloadPage } from '@/lib/reloadPage';
 import { clearFeedReturn } from '@/components/dashboard/modules/feed/feedReturnState';
 import { clearAllRecentSearches } from '@/components/dashboard/modules/search/recentSearchStorage';
 import {
@@ -383,31 +385,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
     void (async () => {
       // Odber push tohto zariadenia sa zruší ešte pred odhlásením, server potom vymaže jeho riadok (nález 459).
       const pushEndpoint = await releaseDevicePushOnLogout();
-      const payload = pushEndpoint ? { push_endpoint: pushEndpoint } : {};
-      try {
-        if (!hasCsrfToken()) {
-          await fetchCsrfToken();
-        }
-        await api.post(endpoints.auth.logout, payload);
-      } catch {
-        try {
-          // Google/cookie-only sessions may not have a readable CSRF token loaded yet.
-          // Retry once after explicitly fetching a fresh token so backend cookies are
-          // actually cleared and a hard reload cannot resurrect the old session.
-          await fetchCsrfToken();
-          await api.post(endpoints.auth.logout, payload);
-        } catch {
-          // ignore - local logout state must still be applied
-        }
-      } finally {
-        clearAuthState();
-        applyResolvedUser(null);
-        setIsLoading(false);
-        // Účet je už vynulovaný, takže rozbehnutá registrácia nič nepošle ani po uvoľnení príznaku (nález 459).
-        await finishDevicePushLogout();
-        logoutInProgressRef.current = false;
-        router.replace('/');
+      // Zlyhanie požiadavky miestne odhlásenie nezastaví.
+      const outcome = await sendLogoutRequest({ userId: user?.id ?? null, pushEndpoint });
+      if (outcome === 'session_kept') {
+        // Cookies patria inému účtu, prihlásenému v inej karte: server ich nechal a táto karta ho načíta (nález 471).
+        // Druhé čistenie odberu sa nespustí, odber v prehliadači už môže patriť jemu.
+        setMayHaveRefreshCookie(true);
+        reloadPage();
+        return;
       }
+      clearAuthState();
+      applyResolvedUser(null);
+      setIsLoading(false);
+      // Účet je už vynulovaný, takže rozbehnutá registrácia nič nepošle ani po uvoľnení príznaku (nález 459).
+      await finishDevicePushLogout();
+      logoutInProgressRef.current = false;
+      router.replace('/');
     })();
   };
 
