@@ -271,4 +271,21 @@ DECISIONS_ZAZNAMY = [
                 'nálezy podľa navrhovaného zaradenia, do karty K96 zapísať spoločnú príčinu, reprodukcie a návrhy A a B pre ďalšieho '
                 'riešiteľa a aplikačný kód nemeniť; K97 bude riešiť kolega.',
          datum='23. 12. 2026'),
+    dict(id='R155', tema='K97: rozsah a riešenie upozornení medzi kartami (návrhy A a B)',
+         otazka='Ktorý rozsah K97? (A) 479, 471, 475 (zapamätaná adresa odberu, návrh A), 480, 469 a 466; zámok pre prehliadač (návrh '
+                'B) sa teraz nerobí a 473 a 476 až 478 ostanú PO NASADENÍ. (B) to isté bez 469 a 466, tie prejdú do K98. (C) podľa '
+                'zápisu K96 aj so zámkom (návrhy A a B), ktorý rieši aj 473 a 476 až 478. Schválením variantu A alebo C sa 469 '
+                'potvrdzuje ako PRED NASADENÍM.',
+         odporucanie='A: rieši prípady, keď sa úkon alebo údaje dostanú k inému účtu alebo relácia prežije odhlásenie či zmenu hesla. Zámok '
+                    'by prepísal nedávno ručne otestovaný kód kvôli problémom, ktoré medzi účtami nič neprenášajú. Podrobnosti v karte K97, '
+                    'časti 7 a 8.',
+         kedy='Pred implementáciou K97.'),
+    dict(id='R156', tema='466: čo má aplikácia urobiť, keď server pri odhlásení neodpovie',
+         otazka='(A) Obrazovka sa odhlási ako dnes a aplikácia si zapamätá nedokončené odhlásenie; dokončí ho pri najbližšom pripojení '
+                'skôr, než znova overí prihlásenie; voliteľne s krátkou hláškou (nový text v šiestich jazykoch). (B) Ponechať '
+                'používateľa prihláseného a ukázať chybu, že odhlásenie sa nepodarilo (mení doterajšie správanie; odber push na '
+                'zariadení je v tej chvíli už zrušený).',
+         odporucanie='A s krátkou hláškou: obrazovka sa správa ako dnes a relácia sa dodatočne ukončí. Podrobnosti v karte K97, časť 8.6; '
+                    'pred implementáciou cielená kontrola R136.',
+         kedy='Pred implementáciou nálezu 466.'),
 ]

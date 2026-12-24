@@ -6,11 +6,19 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='23. 12. 2026',
-    kod='`main` `0f22216d` (po PR #379: K95 (agent); zlúčený 23. 12. 2026 o 05:23 UTC; nasadený na Railway (všetkých päť '
-        'služieb na `0f22216d`, správa majiteľa 23. 12. 2026); panel vyhľadávania sa zatvára až pri `click`, nie pri '
-        '`mousedown` (OW-17); šípka späť v mobilnej konverzácii robí skutočný krok späť pre cestu zo zoznamu Správ (nález 14; '
-        'zvyšné 4 miesta rovnakého vzoru sú nález 458); po obnove hesla cez e-mail sa zneplatnia refresh tokeny účtu (nález '
+    datum='24. 12. 2026',
+    kod='`main` `71da48ce` (po PR #380: K96 (agent); zlúčený 23. 12. 2026 o 22:08 UTC; nasadený na Railway (správa majiteľa 24. '
+        '12. 2026); push upozornenia sa po odhlásení a obnove hesla zrušia a po prihlásení obnovia len so súhlasom zariadenia '
+        '(nález 459, po kontrole PR aj 470 a 472), odhlásenie funguje aj s vypršaným prístupovým tokenom (464), deaktivovaný '
+        'účet push nedostáva (465), obnova hesla zneplatní relácie a zmaže odbery pod zámkom používateľa (467), chyba '
+        'synchronizácie Nástenky nezruší uloženie účtu (468)): nálezy 459, 464, 465, 467, 468, 470 a 472 HOTOVÉ a zlúčené; '
+        'ručný test kroku 43 24. 12. 2026 8/9 (459, 464 a 472 prešli, 470 neprešiel: východiskový stav nevznikol, príčina na '
+        'iPhone nepotvrdená, pozri nález 479); pri mapovaní K97 zapísané nálezy 479 (potiahnutie prstom zmení nastavenie '
+        'upozornení) a 480 (karta po zmene účtu v inej karte zapisuje do nového účtu) – podrobnosti v denníku zmien a karte '
+        'K97; predtým `main` `0f22216d` (po PR #379: K95 (agent); zlúčený 23. 12. 2026 o 05:23 UTC; nasadený na Railway '
+        '(všetkých päť služieb na `0f22216d`, správa majiteľa 23. 12. 2026); panel vyhľadávania sa zatvára až pri `click`, nie '
+        'pri `mousedown` (OW-17); šípka späť v mobilnej konverzácii robí skutočný krok späť pre cestu zo zoznamu Správ (nález '
+        '14; zvyšné 4 miesta rovnakého vzoru sú nález 458); po obnove hesla cez e-mail sa zneplatnia refresh tokeny účtu (nález '
         '457, nezávislá kontrola R136, 2. použitie); README prepísaný na politiku S3 bucketu po prefixoch (nález 304); história '
         'hľadaní sa pri strate prihlásenia maže vo všetkých účtoch, nie len pri explicitnom odhlásení (nález 461, rozhodnutie '
         'R143, nezávislá kontrola R136, 3. použitie; cez 3 kolá kontroly PR aj poistka proti medzikartovému prepísaniu histórie '
@@ -128,6 +136,12 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('24. 12. 2026',
+      'Vetva K97 (z `main` `71da48ce`): (1) zápis zlúčenia K96 (PR #380) a výsledkov ručného testu kroku 43 (8/9; 470 '
+      'neprešiel, 459, 464 a 472 prešli). (2) Mapovanie 470: s obyčajným ťukaním sa karta v Chromiu ukáže; reprodukované dve '
+      'cesty k stavu bez karty: potiahnutie prstom cez riadok „Zapnuté“ (nález 479) a vypnutie, ktorého odpoveď appka už '
+      'nespracuje (úzke okno, bez čísla, v karte K97). Príčina na iPhone majiteľa nepotvrdená. (3) Nález 480 (karta po '
+      'prepnutí účtu) reprodukovaný. (4) Návrh K97 v karte K97 čaká na rozhodnutie majiteľa; kód aplikácie sa nemení.'),
     ('23. 12. 2026',
       'Vetva K96 (PR #380, nezlúčená): po poslednej kontrole Codexu a CodeRabbitu na `328e1649` majiteľ schválil možnosť 1 '
       '(R154): kód aplikácie sa už nemení. Zapísané nálezy 475 (PRED, oprava v K97 spolu s 471) a 476 až 478 (PO) a '

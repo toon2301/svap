@@ -125,6 +125,9 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
+    dict(n='479', davka='K97',
+         co='Voliť v Upozorneniach len pri kliknutí, nie pri dotyku; potom zopakovať test 2 kroku 43.',
+         preco='JASNÉ (ručný test 470 neprešiel a toto je jeho reprodukovateľná možná príčina; čaká na schválenie rozsahu K97).'),
     dict(n='471', davka='K97',
          co='Odhlásenie v jednej karte môže odhlásiť účet z druhej karty a pôvodnému účtu nechá reláciu a odber na serveri; opraviť '
             'obe časti.',
@@ -135,6 +138,9 @@ FRONTA = [
             'so zámkom pre prehliadač (návrh B, rieši aj 473 a 476 až 478).',
          preco='JASNÉ (PRED NASADENÍM a oprava v K97 spolu s 471 rozhodnutím majiteľa, R154; robí kolega; podklady v karte K96, časť '
                '9.11; pred implementáciou posúdiť R136).'),
+    dict(n='480', davka='K97',
+         co='Karty po zmene účtu zosynchronizovať (načítať znova), aby nekonali pod iným účtom.',
+         preco='JASNÉ (reprodukované v Chromiu; čaká na rozhodnutie o rozsahu K97).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '

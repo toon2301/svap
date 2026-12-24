@@ -217,4 +217,27 @@ NEW_ITEMS_ZAZNAMY = [
          note='JASNÉ. PO NASADENÍ rozhodnutím majiteľa (23. 12. 2026, R154): prakticky bez dopadu, lebo sa sám opraví. Rieši ho návrh '
               'B z karty K96 (časť 9.11). Odhad S.',
          dec='ROZHODNUTIE R154', src='recenzia PR #380, CodeRabbit (K96, 23. 12. 2026)'),
+    dict(n=479, bucket=P, imp=S_, eff=ES, pkg='Upozornenia a push',
+         kratko='Potiahnutie prstom cez riadok voľby v Upozorneniach zmení nastavenie (voľba sa potvrdí už pri dotyku)',
+         what='Riadky voľby v Nastaveniach → Upozornenia (`OptionRow.tsx`) potvrdia voľbu už pri stlačení (`onPointerDown`), nielen '
+              'pri kliknutí. Posúvanie stránky prstom začaté na riadku preto zmení nastavenie: na riadku „Zapnuté“ pri Správach '
+              'zaregistruje zariadenie a udelí mu súhlas s push, na riadku „Vypnuté“ vypne Správy celému účtu. Reprodukované v '
+              'Chromiu s dotykovým oknom 390×844 proti lokálnemu serveru, push služba nahradená simuláciou (24. 12. 2026); posun '
+              'začatý na nadpise nič nezmenil. Rovnaké riadky má mobilná aj počítačová verzia a ďalšie voľby na tej obrazovke.',
+         note='JASNÉ. Navrhnuté PRED NASADENÍM: nastavenie sa zmení bez úmyslu používateľa vrátane súhlasu s push na zariadení. '
+              'Súvisí s testom 2 kroku 43 (nález 470): takto sa mohol po vypnutí obnoviť súhlas, nepotvrdené. Návrh: voliť len pri '
+              'kliknutí a upraviť test `OptionRow.extra` („touch optimization“), ktorý dnešné správanie vyžaduje. Na skutočnom iPhone '
+              'neoverené. Odhad S.',
+         dec=None, src='mapovanie K97 po kroku 43 (agent, 24. 12. 2026)'),
+    dict(n=480, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Po prihlásení iného účtu v druhej karte prvá karta ukazuje pôvodný účet, ale zapisuje do nového',
+         what='Aplikácia neporovnáva prihlásený účet medzi kartami (`AuthContext` nemá poslucháča `storage` ani `visibilitychange`). '
+              'Keď sa v druhej karte používateľ odhlási a prihlási iný účet, prvá karta ďalej ukazuje údaje pôvodného účtu, no jej '
+              'požiadavky idú s cookies nového, takže zmena sa zapíše novému účtu. Reprodukované v Chromiu (24. 12. 2026): karta 1 na '
+              'Upozorneniach účtu A, v druhej odhlásenie A a prihlásenie B; klik na „Vypnuté“ v karte 1 zapísal voľbu účtu B, nie A.',
+         note='JASNÉ. Navrhnuté PRED NASADENÍM: údaje jedného účtu ostávajú na obrazovke a úkony sa vykonajú pod druhým, napríklad '
+              'pri striedaní osobného a firemného účtu v jednom prehliadači. Čo presne prepíše uloženie formulára profilu, neoverené. '
+              'Možné riešenie: zmena účtu sa zapíše do `localStorage` a ostatné karty sa pri udalosti `storage` a pri návrate do '
+              'popredia načítajú znova. Súvisí s nálezom 471. Odhad S.',
+         dec=None, src='mapovanie K97 (agent, 24. 12. 2026)'),
 ]
