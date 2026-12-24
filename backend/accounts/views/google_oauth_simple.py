@@ -27,11 +27,13 @@ from .google_oauth_helpers import (  # noqa: E402, F401
     _OAUTH_STATE_COOKIE_SALT,
     _OAUTH_STATE_TTL_SECONDS,
     _clear_oauth_state_cookie,
+    _end_previous_session,
     _frontend_callback_from_state_cache,
     _login_error_callback,
     _with_oauth_error,
     _normalize_frontend_callback,
     _oauth_trace,
+    _remember_previous_session,
     _set_oauth_state_cookie,
     _validated_frontend_callback_from_state_cookie,
 )
@@ -111,6 +113,7 @@ def google_login_view(request):
                 )
             except Exception:
                 pass
+        _remember_previous_session(oauth_state, request.COOKIES.get("refresh_token"))
 
         params = {
             "client_id": client_id,
@@ -387,6 +390,9 @@ def google_callback_view(request):
                     "Created new user via Google OAuth",
                     extra={"user_id": getattr(user, "id", None)},
                 )
+
+        # Prehliadač dostane nové cookies, preto relácia zaznamenaná pri začatí prihlásenia končí (nález 471).
+        _end_previous_session(oauth_state)
 
         # Generuj JWT tokeny
         refresh = SwaplyRefreshToken.for_user(user)
