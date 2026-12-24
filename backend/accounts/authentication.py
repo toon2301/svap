@@ -50,6 +50,7 @@ from .refresh_sessions import (
     end_session,
     session_is_revoked,
 )
+from .request_account import ensure_request_account
 
 logger = logging.getLogger(__name__)
 
@@ -88,6 +89,8 @@ class SwaplyJWTAuthentication(JWTAuthentication):
         validated_token = self.get_validated_token(cookie_token)
         t2 = time.perf_counter()
         user = self.get_user(validated_token)
+        # Zápis z karty s iným účtom sa neprijme (nález 480).
+        ensure_request_account(request, user)
         t3 = time.perf_counter()
 
         try:

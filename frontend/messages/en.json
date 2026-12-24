@@ -4941,6 +4941,7 @@
     "oauth_failed": "Google login could not be completed. Please try again.",
     "server_error": "An unexpected error occurred. Please try again later.",
     "request_failed": "An error occurred while processing the request",
+    "account_mismatch": "Your sign-in has changed in the meantime. The page will reload.",
     "rate_limited": "Too many attempts. Please try again later.",
     "contact_message_required": "Please enter a message.",
     "contact_message_too_long": "Your message can be at most 2000 characters.",

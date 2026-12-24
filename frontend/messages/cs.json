@@ -4941,6 +4941,7 @@
     "oauth_failed": "Přihlášení přes Google se nepodařilo dokončit. Zkuste to prosím znovu.",
     "server_error": "Došlo k neočekávané chybě. Zkuste to znovu později.",
     "request_failed": "Při zpracování požadavku došlo k chybě",
+    "account_mismatch": "Přihlášení se mezitím změnilo. Stránka se obnoví.",
     "rate_limited": "Příliš mnoho pokusů. Zkuste to znovu později.",
     "contact_message_required": "Zpráva je povinná.",
     "contact_message_too_long": "Zpráva může mít maximálně 2000 znaků.",

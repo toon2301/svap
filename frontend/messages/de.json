@@ -4941,6 +4941,7 @@
     "oauth_failed": "Die Google-Anmeldung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
     "server_error": "Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später erneut.",
     "request_failed": "Bei der Verarbeitung der Anfrage ist ein Fehler aufgetreten",
+    "account_mismatch": "Die Anmeldung hat sich inzwischen geändert. Die Seite wird neu geladen.",
     "rate_limited": "Zu viele Versuche. Bitte versuche es später erneut.",
     "contact_message_required": "Bitte gib eine Nachricht ein.",
     "contact_message_too_long": "Die Nachricht darf höchstens 2000 Zeichen lang sein.",

@@ -394,7 +394,7 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
         }
 
     def test_zdroje_oblasti_posielaju_kody_v_spravnom_tvare(self):
-        """Oblasti majú 47, 42, 22, 32 a 65 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
+        """Oblasti majú 47, 42, 22, 32 a 66 kódov a opakujú sa len štyri kódy oblasti 4 s oblasťou 2 a kód
         `invalid_data` všeobecnej obálky chýb (oblasť 5, časť 5J), ktorý má aj oblasť 2 a 4; kód tvoria malé písmená,
         číslice a podčiarkovníky."""
         self.assertEqual(len(self.kody_1), 47)
@@ -478,6 +478,8 @@ class KatalogyChybovychKodovTests(SimpleTestCase):
                 "contact_message_required",
                 "contact_message_too_long",
                 "contact_send_failed",
+                # Nález 480: zápis z karty, ktorá zobrazuje iný účet než prihlásený.
+                "account_mismatch",
             },
         )
         # Oblasť 5 sa s ostatnými prekrýva len v kóde `invalid_data` (text „Neplatné údaje“ je rovnaký).
