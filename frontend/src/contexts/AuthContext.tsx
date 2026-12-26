@@ -109,15 +109,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const refreshUser = useCallback(async (options?: { force?: boolean; verifyLogin?: boolean }) => {
     const mustVerifyLogin = Boolean(options?.verifyLogin);
     const force = Boolean(options?.force || mustVerifyLogin);
-    // Nedokončené odhlásenie má prednosť pred obnovením identity, aj keď oň žiada potomok, napríklad stránka overenia
-    // e-mailu (nález 466). Overenia práve prebiehajúceho prihlásenia (`verifyLogin`) sa netýka.
-    const pendingLogout = mustVerifyLogin ? null : settlePendingLogoutBeforeRestore();
-    if (pendingLogout && !(await pendingLogout)) return;
     // Explicit logout in progress => do not run /me requests.
     if (logoutInProgressRef.current) {
       if (mustVerifyLogin) throw new SessionVerificationError();
       return;
     }
+    // Nedokončené odhlásenie má prednosť pred obnovením identity, aj keď oň žiada potomok, napríklad stránka overenia
+    // e-mailu (nález 466). Overenia práve prebiehajúceho prihlásenia (`verifyLogin`) sa netýka.
+    const pendingLogout = mustVerifyLogin ? null : settlePendingLogoutBeforeRestore();
+    if (pendingLogout && (!(await pendingLogout) || logoutInProgressRef.current)) return;
 
     const requestId = ++refreshSeqRef.current;
     latestRequestIdRef.current = requestId;

@@ -367,3 +367,65 @@ describe('potomok žiada obnovenie počas dokončovania odhlásenia', () => {
     expect(get).toHaveBeenCalled();
   });
 });
+
+describe('obnovenie identity počas odhlasovania karty', () => {
+  /** Tlačidlo, ktorým si potomok vyžiada obnovenie identity. */
+  function RefreshButton() {
+    const { refreshUser } = useAuth();
+    return (
+      <button type="button" onClick={() => void refreshUser({ force: true })}>
+        Obnoviť
+      </button>
+    );
+  }
+
+  /** Vykreslí prihlásenú aplikáciu, ktorej zisťovanie adresy push odberu pri odhlásení ešte neskončilo. */
+  async function renderLoggedIn() {
+    release.mockImplementation(() => new Promise(() => undefined));
+    render(
+      <AuthProvider>
+        <Consumer />
+        <RefreshButton />
+      </AuthProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Prihlásený')).toBeInTheDocument());
+    get.mockClear();
+  }
+
+  /** Klikne na tlačidlo a nechá dobehnúť jeho obsluhu. */
+  async function click(name: string) {
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name }));
+    });
+  }
+
+  it('neposiela druhé odhlásenie bez adresy odberu ani auth/me', async () => {
+    await renderLoggedIn();
+
+    await click('Odhlásiť');
+    await click('Obnoviť');
+
+    expect(logoutCalls()).toHaveLength(0);
+    expect(get).not.toHaveBeenCalled();
+    expect(readPendingLogout()).toMatchObject({ userId: 7 });
+  });
+
+  it('neposiela auth/me, keď sa odhlásenie začne počas čakania na iné dokončenie', async () => {
+    await renderLoggedIn();
+    window.localStorage.setItem(PENDING_LOGOUT_KEY, storedIntent(8));
+    let finish: (value: unknown) => void = () => undefined;
+    post.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }) as never,
+    );
+
+    await click('Obnoviť');
+    await click('Odhlásiť');
+    await act(async () => finish({ status: 200, data: { session_kept: true } }));
+
+    expect(logoutCalls()).toHaveLength(1);
+    expect(get).not.toHaveBeenCalled();
+  });
+});
