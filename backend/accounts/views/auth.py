@@ -105,11 +105,6 @@ def login_view(request):
             # Resetuj počítadlo neúspešných pokusov po úspechu
             reset_login_failures(email)
 
-            # Prehliadač dostane nové cookies, preto doterajšia relácia v ňom končí (nález 471).
-            previous = read_presented_token(request.COOKIES.get("refresh_token"))
-            if previous is not None:
-                end_replaced_session(previous.payload)
-
             # Generovanie JWT tokenov s custom RefreshToken
             from ..authentication import SwaplyRefreshToken
 
@@ -166,6 +161,11 @@ def login_view(request):
                 _set_auth_cookies(resp, access=str(access_token), refresh=str(refresh))
             except Exception as e:
                 logger.error(f"Failed to set auth cookies: {e}")
+            else:
+                # Až keď má prehliadač nové cookies, končí jeho doterajšia relácia (nález 471); pri chybe skôr ostáva.
+                previous = read_presented_token(request.COOKIES.get("refresh_token"))
+                if previous is not None:
+                    end_replaced_session(previous.payload)
             _set_auth_session_headers(resp)
             return resp
         except Exception as e:

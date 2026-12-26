@@ -416,6 +416,36 @@ def test_chyba_pri_ukonceni_doterajsej_relacie_prihlasenie_nezastavi(
         _login(client, account_b)
 
 
+def _break_after_verification(point):
+    """Zlyhanie po overení údajov: pri vydaní tokenu alebo pri nastavení cookies."""
+    if point == "vydanie tokenu":
+        return patch.object(
+            SwaplyRefreshToken, "for_user", side_effect=RuntimeError("zlyhanie")
+        )
+    return patch(
+        "accounts.views.auth._set_auth_cookies", side_effect=RuntimeError("zlyhanie")
+    )
+
+
+@pytest.mark.parametrize("point", ["vydanie tokenu", "nastavenie cookies"])
+def test_prihlasenie_bez_novych_cookies_doterajsiu_relaciu_nechá(
+    account_a, account_b, point
+):
+    """Keď prehliadač nedostane nové cookies, jeho doterajšia relácia neskončí."""
+    client = APIClient(raise_request_exception=False)
+    refresh = _login(client, account_a)
+
+    with _break_after_verification(point):
+        response = client.post(
+            reverse("accounts:login"),
+            {"email": account_b.email, "password": PASSWORD},
+            format="json",
+        )
+
+    assert "refresh_token" not in response.cookies
+    assert _can_refresh(refresh)
+
+
 def _google_login(client, settings, *, mock_post, mock_get, email):
     """Celé Google prihlásenie so simulovanou odpoveďou Googlu; vráti odpoveď callbacku."""
     settings.GOOGLE_OAUTH2_CLIENT_ID = "id"
@@ -470,6 +500,26 @@ def test_zrusene_google_prihlasenie_doterajsiu_relaciu_nechá(
     response = client.get(f"{path}?error=access_denied&state={state}")
 
     assert "oauth=success" not in response["Location"]
+    assert _can_refresh(refresh_a)
+
+
+@pytest.mark.parametrize("point", ["vydanie tokenu", "nastavenie cookies"])
+@patch("accounts.views.google_oauth_simple.requests.get")
+@patch("accounts.views.google_oauth_simple.requests.post")
+def test_google_prihlasenie_bez_novych_cookies_doterajsiu_relaciu_nechá(
+    mock_post, mock_get, account_a, settings, point
+):
+    """Ani pri Google prihlásení doterajšia relácia neskončí, kým prehliadač nemá nové cookies."""
+    client = APIClient()
+    refresh_a = _login(client, account_a)
+    path, state = _google_login(
+        client, settings, mock_post=mock_post, mock_get=mock_get, email="g@example.com"
+    )
+
+    with _break_after_verification(point):
+        response = client.get(f"{path}?code=ok&state={state}")
+
+    assert "refresh_token" not in response.cookies
     assert _can_refresh(refresh_a)
 
 

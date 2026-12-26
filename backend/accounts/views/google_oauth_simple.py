@@ -391,9 +391,6 @@ def google_callback_view(request):
                     extra={"user_id": getattr(user, "id", None)},
                 )
 
-        # Prehliadač dostane nové cookies, preto relácia zaznamenaná pri začatí prihlásenia končí (nález 471).
-        _end_previous_session(oauth_state)
-
         # Generuj JWT tokeny
         refresh = SwaplyRefreshToken.for_user(user)
         access_token_jwt = refresh.access_token
@@ -433,6 +430,8 @@ def google_callback_view(request):
                 viewer_location_cache_warm_ok=1.0 if warm_viewer_ok else 0.0,
             )
             _set_auth_cookies(resp, access=str(access_token_jwt), refresh=str(refresh))
+            # Až keď má prehliadač nové cookies, končí relácia zaznamenaná pri začatí prihlásenia (nález 471).
+            _end_previous_session(oauth_state)
             state_kwargs = _auth_state_cookie_kwargs()
             resp.set_cookie("auth_state", "1", max_age=7 * 24 * 60 * 60, **state_kwargs)
             _clear_oauth_state_cookie(resp, request_path=request.path)
