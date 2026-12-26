@@ -388,3 +388,60 @@ docstringy a dva neoverené scenáre. Codex na tom istom commite nenašiel nič.
   nahradená.
 - Neoverené: iPhone a Safari, opravy 2 a A3 v prehliadači (len testy, zlyhanie databázy sa tam nevyvoláva).
 
+
+## 18. Revízia PR #381 – Codex a CodeRabbit, 2. kolo (26. 12. 2026)
+
+Obe kontroly prebehli na `dedc151b`: jedna riadková pripomienka Codexu, dve riadkové CodeRabbitu a štyri architektonické
+body v jeho súhrnnej recenzii. Všetkých sedem som overil proti kódu a reprodukoval dočasnými testami (potom zmazané).
+
+| # | Pripomienka | Verdikt | Riešenie |
+| --- | --- | --- | --- |
+| 1 | Odložené odhlásenie po pomalom prenose ukončí novšie prihlásenie toho istého účtu (Codex) | platná, nová v K97 | nezmenené, majiteľ prijal (R157); č. 484 |
+| 2 | Chyba databázy pri obnove tokenu vráti 401 a klient odhlási | platná, rovnako sa správa `main` | `f5f04ebb` |
+| 3 | `refreshUser` povolí obnovu tokenu skôr, než zistí, že medzitým začalo odhlásenie | platná, regresia opravy z 1. kola | `14952964` |
+| 4 | Po odloženom odhlásení môže na serveri ostať push odber | platná, medzera novej funkcie | č. 485, PRED (R157) |
+| 5 | Oneskorená požiadavka so zneplatneným tokenom zmaže nanovo zaregistrovaný odber | platná, teoretická | č. 486 |
+| 6 | Z dvoch zámerov odhlásenia sa posiela len najnovší | platná, teoretická | č. 487, PRED (R157) |
+| 7 | Nepodarené prihlásenie ukončí doterajšiu reláciu | platná, regresia K97 | `d3258395` |
+
+- **Nezávislá kontrola R136** (verdikt „upraviť“): identitu relácie pre bod 1 nezavádzať (po opätovnom prihlásení toho
+  istého účtu by mohla nechať používateľa prihláseného aj po odhlásení). Spoločný zámok nezavádzať, hoci by zavrel aj
+  súbeh pri bode 1 a okno s oneskorenou odpoveďou odhlásenia (R155). K bodu 2 doplnila, že zachytiť chybu nestačí:
+  endpoint musí prestať overovať prístupovú cookie, chytať aj `InterfaceError` a rotovať v jednej transakcii. Mimo
+  siedmich bodov našla č. 488 (overenie e-mailu).
+- **Rozhodnutie majiteľa (R157):** opraviť 2, 3 a 7; body 1, 4, 5, 6 a overenie e-mailu zapísať (č. 484 až 488). Na jeho
+  pokyn tým dávka prekračuje limit piatich nových nálezov.
+
+**Opravy**
+
+- **Bod 2** (`token_refresh_cookie.py`): endpoint neoveruje prístupovú cookie, rotácia je v `transaction.atomic()`,
+  `DatabaseError` a `InterfaceError` vrátia 503 bez zmeny cookies a bez započítania zlyhaného pokusu, do logu ide len
+  typ chyby. CSRF vynucuje middleware ďalej. Klient 503 už dnes berie ako prechodné zlyhanie, frontend sa nemenil. Test
+  zlyhaného zápisu do blacklistu teraz čaká 503 namiesto 401 (zmena správania podľa R157), ostatné tvrdenia ostali.
+- **Bod 3:** `settlePendingLogoutBeforeRestore` obnovu nezapína, len vráti, či server ponechal novšiu reláciu; zapne ju
+  `refreshUser` až po kontrole, že medzitým nezačalo odhlásenie.
+- **Bod 7:** prihlásenie heslom aj cez Google končí doterajšiu reláciu až po nastavení nových cookies.
+
+**Testy a skúšobné pokazenia:** výpadok pri dopyte, pri spojení aj po zneplatnení starého tokenu (503, po zotavení sa
+obnoví tým istým tokenom), šesť pokusov počas výpadku sa nezapočíta, CSRF platí, odhlásenie začaté počas čakania obnovu
+nepovolí, zlyhanie vydania tokenov alebo cookies reláciu neukončí (heslo aj Google). Testy zachytili všetkých 14
+pokazení (bod 2: 5, bod 3: 3, bod 7: 6).
+
+**Prehliadač** (Chromium, lokálny server so simulovanou poruchou databázy, syntetické účty)
+
+- Bod 2, počítač aj telefón: otvorená karta počas poruchy ostala na stránke (obnova 503), relácia sa neoznačila za
+  neplatnú a obnovovacia cookie ostala. Po novom načítaní počas poruchy aplikácia po troch pokusoch ukáže úvodnú stránku,
+  lebo identitu nevie overiť (pri chybe 5xx pri štarte sa tak správa aj `main`). Po obnovení databázy sa pri načítaní
+  prihlási sama.
+- Bod 7: prihlásenie v staršej karte zlyhalo (500); nová karta bez prístupového tokenu potom obnovila reláciu pôvodného
+  účtu.
+- Bod 3: štart s čakajúcim odhlásením staršej relácie – server reláciu ponechal, obnova prebehla, zámer zmizol.
+
+**Overenie po opravách** (nahrádza čísla z časti 17):
+
+- Backend SQLite 3 520 prešlo, 35 preskočených, pokrytie 87 %; PostgreSQL 16 3 553 prešlo, 2 preskočené.
+- Jest 904 sád, 15 619 testov; `tsc` aj produkčný build prešli; ESLint na zmenených súboroch frontendu hlási to isté čo
+  `main`; `ruff` čistý.
+- Zoznam: `build.py --check` prešiel, testy zoznamu 786 prešlo, 2 preskočené.
+- Neoverené: iPhone a Safari, Railway, skutočný výpadok databázy (len simulovaný), nepodarené prihlásenie cez Google v
+  prehliadači (len testy), E2E, Codex a CodeRabbit na nových commitoch.

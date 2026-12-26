@@ -76,7 +76,8 @@ NEW_ITEMS_ZAZNAMY = [
               'ako odhláseného, kým sa relácia pri ďalšej akcii neoverí znova, a história hľadaní sa zmaže (prípadne ju druhá karta '
               'na jednu požiadavku znova zapíše) – ide o lokálnu históriu hľadaní, nie o údaje na serveri. Pravdepodobnosť vyžaduje '
               'súbeh prechodného výpadku (5xx, sieť) presne s overovaním relácie na pozadí; mimo vynúteného testu v Chromiu to nebolo '
-              'pozorované.',
+              'pozorované. Od 26. 12. 2026 (revízia PR #381, R157) obnova tokenu pri chybe databázy vracia 503, neoveruje '
+              'prístupovú cookie a klient reláciu nezruší; z bodu (2) tak ostáva len overenie prístupového tokenu.',
          note='JASNÉ (diagnóza je overená čítaním kódu aj vynúteným testom v Chromiu; otvorený je rozsah a tvar opravy). Zaradenie '
               'PRED NASADENÍM: ide o ten istý druh chyby ako 454 až 456 (hrubé/predčasné vyhodnotenie stavu účtu pri prechodnom '
               'zlyhaní), v tom istom balíku, a dotýka sa základného toku „zostať prihlásený“, nie len histórie hľadaní. Dopad je '

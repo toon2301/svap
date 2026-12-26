@@ -138,6 +138,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('26. 12. 2026',
+      'Vetva K97: revízia PR #381, 2. kolo (Codex a CodeRabbit), rozhodnutie R157 (variant A). Opravené: chyba databázy pri '
+      'obnove tokenu vráti 503 a reláciu nezruší; po ponechanej relácii sa obnova tokenu povolí až po kontrole, že nezačalo '
+      'odhlásenie; nepodarené prihlásenie nezruší doterajšiu reláciu. Overené testami, 14 skúšobnými pokazeniami a v Chromiu '
+      'so simulovanou poruchou (karta K97, časť 18). Zapísané nálezy 484 až 488 (485 a 487 PRED NASADENÍM) a doplnený opis č. '
+      '463. Neoverené: iPhone, Safari, skutočný výpadok databázy, E2E; ďalšie kolo kontroly zatiaľ nebolo.'),
+    ('26. 12. 2026',
       'Vetva K97: revízia CodeRabbitu k PR #381 (1. kolo). Opravené a overené: vek zámeru odhlásenia sa počíta pri každom '
       'odoslaní; obnova tokenu nevydá nástupcu, keď sa starý nedá zneplatniť (závažná pripomienka); obnova identity čaká na '
       'nedokončené odhlásenie aj po overení e-mailu; každý zámer odhlásenia má vlastný kľúč; odložené odhlásenie sa zopakuje, '
