@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { invalidateSession, setMayHaveRefreshCookie } from '@/lib/api';
+import { invalidateSession } from '@/lib/api';
 import { pendingLogoutFromStorageEvent, readPendingLogout, settlePendingLogout } from '@/lib/pendingLogout';
 import { reloadPage } from '@/lib/reloadPage';
 
@@ -22,19 +22,13 @@ type Options = {
 /**
  * Pred obnovením identity (pri štarte aj na žiadosť potomka) dokončí čakajúce odhlásenie; `null`, keď nič nečaká
  * (obnovenie sa nezdrží). Výsledok `false` znamená ostať odhlásený a reláciu neoverovať, `true`, že server hlási
- * novšiu reláciu.
+ * novšiu reláciu. Obnovu tokenu povolí až volajúci, keď overí, že medzitým nezačalo ďalšie odhlásenie.
  */
 export function settlePendingLogoutBeforeRestore(): Promise<boolean> | null {
   if (!readPendingLogout()) {
     return null;
   }
-  return settlePendingLogout().then((result) => {
-    if (result !== 'session_kept') {
-      return false;
-    }
-    setMayHaveRefreshCookie(true);
-    return true;
-  });
+  return settlePendingLogout().then((result) => result === 'session_kept');
 }
 
 /** Sleduje čakajúce odhlásenie počas behu karty; pozri `lib/pendingLogout.ts`. */

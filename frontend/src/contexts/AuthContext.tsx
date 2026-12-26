@@ -117,7 +117,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // Nedokončené odhlásenie má prednosť pred obnovením identity, aj keď oň žiada potomok, napríklad stránka overenia
     // e-mailu (nález 466). Overenia práve prebiehajúceho prihlásenia (`verifyLogin`) sa netýka.
     const pendingLogout = mustVerifyLogin ? null : settlePendingLogoutBeforeRestore();
-    if (pendingLogout && (!(await pendingLogout) || logoutInProgressRef.current)) return;
+    if (pendingLogout) {
+      if (!(await pendingLogout) || logoutInProgressRef.current) return;
+      // Novšia relácia na serveri: bez povolenej obnovy by ju vypršaný prístupový token odhlásil.
+      setMayHaveRefreshCookie(true);
+    }
 
     const requestId = ++refreshSeqRef.current;
     latestRequestIdRef.current = requestId;

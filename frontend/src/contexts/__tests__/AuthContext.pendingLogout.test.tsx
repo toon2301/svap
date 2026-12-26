@@ -410,7 +410,7 @@ describe('obnovenie identity počas odhlasovania karty', () => {
     expect(readPendingLogout()).toMatchObject({ userId: 7 });
   });
 
-  it('neposiela auth/me, keď sa odhlásenie začne počas čakania na iné dokončenie', async () => {
+  it('neposiela auth/me ani nepovolí obnovu tokenu, keď sa odhlásenie začne počas čakania na iné dokončenie', async () => {
     await renderLoggedIn();
     window.localStorage.setItem(PENDING_LOGOUT_KEY, storedIntent(8));
     let finish: (value: unknown) => void = () => undefined;
@@ -423,9 +423,11 @@ describe('obnovenie identity počas odhlasovania karty', () => {
 
     await click('Obnoviť');
     await click('Odhlásiť');
+    jest.mocked(setMayHaveRefreshCookie).mockClear();
     await act(async () => finish({ status: 200, data: { session_kept: true } }));
 
     expect(logoutCalls()).toHaveLength(1);
     expect(get).not.toHaveBeenCalled();
+    expect(setMayHaveRefreshCookie).not.toHaveBeenCalledWith(true);
   });
 });
