@@ -5,6 +5,7 @@
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import type { AxiosRequestConfig } from 'axios';
 
 import { api, endpoints, invalidateSession, setMayHaveRefreshCookie } from '@/lib/api';
 import {
@@ -130,13 +131,15 @@ describe('štart aplikácie s nedokončeným odhlásením', () => {
 
     expect(screen.getByText('Neprihlásený')).toBeInTheDocument();
     expect(get).not.toHaveBeenCalled();
-    expect(logoutCalls()).toEqual([
-      [
-        endpoints.auth.logout,
-        { expected_user_id: 7, push_endpoint: ENDPOINT, intent_age_ms: expect.any(Number) },
-        { timeout: 10_000 },
-      ],
-    ]);
+    expect(logoutCalls()).toHaveLength(1);
+    const [url, body, config] = logoutCalls()[0] as unknown as [string, object, AxiosRequestConfig];
+    const [serialize] = config.transformRequest as Array<(data: unknown) => string>;
+    expect(url).toBe(endpoints.auth.logout);
+    expect(config.timeout).toBe(10_000);
+    // Vek rozhodnutia dopĺňa až odoslanie; zámer v úložisku je minútu starý.
+    const sentBody = JSON.parse(serialize(body)) as Record<string, unknown>;
+    expect(sentBody).toEqual({ expected_user_id: 7, push_endpoint: ENDPOINT, intent_age_ms: expect.any(Number) });
+    expect(sentBody.intent_age_ms).toBeGreaterThanOrEqual(60_000);
     expect(readPendingLogout()).toBeNull();
   });
 

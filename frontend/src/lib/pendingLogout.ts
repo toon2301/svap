@@ -118,11 +118,7 @@ export function settlePendingLogout(): Promise<PendingLogoutResult> {
   if (!record) {
     return Promise.resolve('none');
   }
-  settling = sendLogoutRequest({
-    userId: record.userId,
-    pushEndpoint: record.endpoint,
-    intentAgeMs: Math.max(0, Date.now() - record.at),
-  })
+  settling = sendLogoutRequest({ userId: record.userId, pushEndpoint: record.endpoint, intentAt: record.at })
     .then((outcome) => {
       if (outcome !== 'failed') {
         forgetPendingLogout(record);

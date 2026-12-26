@@ -15,24 +15,37 @@ export type LogoutRequest = {
   userId: number | null;
   /** Adresa push odberu tohto zariadenia, ktorú má server vymazať (nález 459). */
   pushEndpoint: string | null;
-  /** Ako dávno používateľ o odhlásení rozhodol; len pri odloženom dokončení (nález 466). */
-  intentAgeMs?: number;
+  /** Kedy používateľ o odhlásení rozhodol (`Date.now()`); len pri odloženom dokončení (nález 466). */
+  intentAt?: number;
 };
 
 /** Najdlhšie čakanie na odpoveď odloženého dokončenia; prihlásenie naň čaká. */
 export const DEFERRED_LOGOUT_TIMEOUT_MS = 10_000;
 
+/**
+ * Doplní do tela, ako dávno používateľ rozhodol. Počíta sa pri každom skutočnom odoslaní, teda aj po čakaní na CSRF
+ * token a pri opakovaní, keď axios posiela už raz pripravený text; inak by server mohol ukončiť novšiu reláciu.
+ */
+const withIntentAge = (intentAt: number) => (data: unknown) =>
+  JSON.stringify({
+    ...(typeof data === 'string' ? JSON.parse(data) : (data as object)),
+    intent_age_ms: Math.max(0, Math.round(Date.now() - intentAt)),
+  });
+
 /** Pošle odhlásenie serveru. Nikdy nezlyhá, výsledok vráti ako hodnotu. */
-export async function sendLogoutRequest({ userId, pushEndpoint, intentAgeMs }: LogoutRequest): Promise<LogoutOutcome> {
+export async function sendLogoutRequest({ userId, pushEndpoint, intentAt }: LogoutRequest): Promise<LogoutOutcome> {
   const body = {
     ...(userId === null ? {} : { expected_user_id: userId }),
     ...(pushEndpoint ? { push_endpoint: pushEndpoint } : {}),
-    ...(intentAgeMs === undefined ? {} : { intent_age_ms: Math.round(intentAgeMs) }),
   };
   const post = () =>
-    intentAgeMs === undefined
+    intentAt === undefined
       ? api.post<{ session_kept?: boolean }>(endpoints.auth.logout, body)
-      : api.post<{ session_kept?: boolean }>(endpoints.auth.logout, body, { timeout: DEFERRED_LOGOUT_TIMEOUT_MS });
+      : api.post<{ session_kept?: boolean }>(endpoints.auth.logout, body, {
+          timeout: DEFERRED_LOGOUT_TIMEOUT_MS,
+          headers: { 'Content-Type': 'application/json' },
+          transformRequest: [withIntentAge(intentAt)],
+        });
   let response: Awaited<ReturnType<typeof post>>;
   try {
     if (!hasCsrfToken()) {

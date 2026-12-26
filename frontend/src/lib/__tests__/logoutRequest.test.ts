@@ -1,5 +1,7 @@
 /** Požiadavka na odhlásenie: telo, CSRF token, opakovanie a výsledok (nálezy 459 a 471). */
 
+import type { AxiosRequestConfig } from 'axios';
+
 import { api, endpoints } from '@/lib/api';
 import { fetchCsrfToken, hasCsrfToken } from '@/utils/csrf';
 
@@ -63,12 +65,23 @@ describe('požiadavka na odhlásenie', () => {
   });
 
   it('odložené dokončenie posiela vek rozhodnutia a čaká najviac 10 sekúnd', async () => {
-    await sendLogoutRequest({ userId: 7, pushEndpoint: null, intentAgeMs: 1500.6 });
-    expect(post).toHaveBeenCalledWith(
-      endpoints.auth.logout,
-      { expected_user_id: 7, intent_age_ms: 1501 },
-      { timeout: 10_000 },
-    );
+    const now = jest.spyOn(Date, 'now').mockReturnValue(10_000);
+    await sendLogoutRequest({ userId: 7, pushEndpoint: null, intentAt: 8_499.4 });
+    const [url, body, config] = post.mock.calls[0] as unknown as [string, object, AxiosRequestConfig];
+    const [serialize] = config.transformRequest as Array<(data: unknown) => string>;
+    expect(url).toBe(endpoints.auth.logout);
+    expect(config.timeout).toBe(10_000);
+    expect(JSON.parse(serialize(body))).toEqual({ expected_user_id: 7, intent_age_ms: 1501 });
+    now.mockRestore();
+  });
+
+  it('rozhodnutie z budúcnosti (posunuté hodiny) pošle s nulovým vekom', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(10_000);
+    await sendLogoutRequest({ userId: null, pushEndpoint: null, intentAt: 70_000 });
+    const [, body, config] = post.mock.calls[0] as unknown as [string, object, AxiosRequestConfig];
+    const [serialize] = config.transformRequest as Array<(data: unknown) => string>;
+    expect(JSON.parse(serialize(body))).toEqual({ intent_age_ms: 0 });
+    now.mockRestore();
   });
 
   it('rozpozná ponechanú reláciu iného účtu', async () => {

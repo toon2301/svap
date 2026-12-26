@@ -102,24 +102,24 @@ describe('dokončenie odhlásenia', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('pošle účet, adresu a vek rozhodnutia a po prijatí záznam zmaže', async () => {
+  it('pošle účet, adresu a čas rozhodnutia a po prijatí záznam zmaže', async () => {
     const record = rememberPendingLogout(7);
     setPendingLogoutEndpoint(record, ENDPOINT);
     jest.mocked(Date.now).mockReturnValue(NOW + 90_000);
 
     await expect(settlePendingLogout()).resolves.toBe('done');
 
-    expect(send).toHaveBeenCalledWith({ userId: 7, pushEndpoint: ENDPOINT, intentAgeMs: 90_000 });
+    expect(send).toHaveBeenCalledWith({ userId: 7, pushEndpoint: ENDPOINT, intentAt: NOW });
     expect(readPendingLogout()).toBeNull();
   });
 
-  it('pri hodinách posunutých dozadu neposiela záporný vek', async () => {
+  it('pri hodinách posunutých dozadu dá požiadavke čas rozhodnutia a vek obmedzí ona', async () => {
     rememberPendingLogout(7);
     jest.mocked(Date.now).mockReturnValue(NOW - 5000);
 
     await settlePendingLogout();
 
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ intentAgeMs: 0 }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ intentAt: NOW }));
   });
 
   it('po neúspechu záznam ponechá', async () => {
