@@ -179,8 +179,9 @@ DOVOD_PRIHLASENIE_401 = Dovod(
 )
 DOVOD_OBNOVA_TOKENU = Dovod(
     "Obnovu prihlásenia (`/token/refresh/`) volá aplikácia na pozadí: pri stave 429 počká 60 sekúnd "
-    "(`refreshDisabledUntil`), pri 401 overí reláciu alebo odhlási; texty odpovedí (`Too many refresh attempts`, "
-    "`Invalid authentication credentials`) nikdy nezobrazí (`lib/api.ts`, časť 5J, K80).",
+    "(`refreshDisabledUntil`), pri 401 overí reláciu alebo odhlási, pri 503 ostane prihlásená a obnovu skúsi neskôr; "
+    "texty odpovedí (`Too many refresh attempts`, `Invalid authentication credentials`, "
+    "`Token refresh temporarily unavailable`) nikdy nezobrazí (`lib/api.ts`, časť 5J, K80).",
     (Dokaz("frontend/src/lib/api.ts", "refreshDisabledUntil = Date.now() + 60_000;"),),
 )
 DOVOD_CSRF = Dovod(
@@ -402,6 +403,7 @@ VYNIMKY = {
     "accounts/views/token_refresh_cookie.py": {
         "_enforce_refresh_rate_limits": (1, DOVOD_OBNOVA_TOKENU),
         "_invalid_credentials_response": (1, DOVOD_OBNOVA_TOKENU),
+        "_refresh_unavailable_response": (1, DOVOD_OBNOVA_TOKENU),
     },
     "accounts/views/user_blocks.py": {
         "user_block_detail_view": (2, DOVOD_BLOKOVANIE),

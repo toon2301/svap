@@ -2,7 +2,7 @@
 Token refresh endpoint, ktorý podporuje refresh token aj v HttpOnly cookie.
 """
 
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework import status
 from rest_framework.exceptions import AuthenticationFailed
@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from django.conf import settings
 from django.core.cache import cache
+from django.db import DatabaseError, InterfaceError, transaction
 from django.utils import timezone
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 import hashlib
@@ -36,6 +37,14 @@ def _invalid_credentials_response():
     return Response(
         {"detail": _GENERIC_INVALID_CREDENTIALS_DETAIL},
         status=status.HTTP_401_UNAUTHORIZED,
+    )
+
+
+def _refresh_unavailable_response():
+    """Výpadok databázy nie je neplatné prihlásenie: cookies ostanú a klient skúsi obnovu neskôr."""
+    return Response(
+        {"detail": "Token refresh temporarily unavailable"},
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
     )
 
 
@@ -177,11 +186,14 @@ def _count_failed_refresh_attempt(request, *, reason: str, token_fingerprint: st
 
 
 @api_view(["POST"])
+@authentication_classes([])
 @permission_classes([AllowAny])
 def token_refresh_cookie_view(request):
     """
     Vráti nový access token; pri ROTATE_REFRESH_TOKENS môže vydať aj nový refresh token.
     - Čistý cookie model: použi iba request.COOKIES["refresh_token"]
+    - Prístupovú cookie neoveruje: chyba databázy by sa pri tom zmenila na 401 a klient by sa odhlásil.
+    - Pri chybe databázy vráti 503; rotácia je jedna transakcia, takže doterajší token platí ďalej.
     """
     rl_resp = _enforce_refresh_rate_limits(request)
     if rl_resp is not None:
@@ -200,7 +212,9 @@ def token_refresh_cookie_view(request):
             return _invalid_credentials_response()
 
         serializer = CookieRefreshSerializer(data={"refresh": refresh_str})
-        serializer.is_valid(raise_exception=True)
+        # Zneplatnenie starého a zápis nástupcu spolu: pri chybe sa nezapíše nič.
+        with transaction.atomic():
+            serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
         access = data.get("access")
@@ -275,6 +289,10 @@ def token_refresh_cookie_view(request):
 
         _set_auth_session_headers(resp)
         return resp
+    except (DatabaseError, InterfaceError) as e:
+        # Nie je to zlyhaný pokus o prihlásenie: nezapočíta sa a cookies sa nemenia.
+        logger.error("Token refresh unavailable: %s", type(e).__name__)
+        return _refresh_unavailable_response()
     except Exception as e:
         token_fp = None
         try:
