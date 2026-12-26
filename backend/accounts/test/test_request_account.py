@@ -47,15 +47,18 @@ def _update_bio(client, account_header=None):
 
 @pytest.fixture
 def account_a(db):
+    """Účet, ktorý zobrazuje karta."""
     return _account("karta-a")
 
 
 @pytest.fixture
 def account_b(db):
+    """Účet prihlásený v prehliadači."""
     return _account("karta-b")
 
 
 def test_zapis_z_karty_s_inym_uctom_sa_neprijme(account_a, account_b):
+    """Zápis z karty s účtom A pri prihlásenom účte B skončí 409 a profil sa nezmení."""
     response = _update_bio(_signed_in(account_b), account_header=account_a.pk)
 
     assert response.status_code == 409
@@ -66,6 +69,7 @@ def test_zapis_z_karty_s_inym_uctom_sa_neprijme(account_a, account_b):
 
 @pytest.mark.parametrize("hlavicka", ["vlastny", None])
 def test_zapis_vlastneho_uctu_aj_bez_hlavicky_prejde(account_a, hlavicka):
+    """Zhodná alebo chýbajúca hlavička zápis neobmedzí."""
     response = _update_bio(
         _signed_in(account_a),
         account_header=account_a.pk if hlavicka == "vlastny" else None,
@@ -77,12 +81,14 @@ def test_zapis_vlastneho_uctu_aj_bez_hlavicky_prejde(account_a, hlavicka):
 
 
 def test_nezmyselna_hlavicka_zapis_odmietne(account_a):
+    """Nečitateľná hlavička sa berie ako nezhoda účtu."""
     response = _update_bio(_signed_in(account_a), account_header="niekto")
 
     assert response.status_code == 409
 
 
 def test_citanie_s_inym_uctom_v_hlavicke_prejde(account_a, account_b):
+    """Čítanie sa neobmedzuje; odpoveď patrí prihlásenému účtu."""
     response = _signed_in(account_b).get(
         reverse("accounts:me"), HTTP_X_SVAPLY_ACCOUNT=str(account_a.pk)
     )
@@ -92,5 +98,6 @@ def test_citanie_s_inym_uctom_v_hlavicke_prejde(account_a, account_b):
 
 
 def test_cors_povoli_hlavicku_uctu(settings):
+    """Prehliadač smie hlavičku účtu poslať aj z inej domény."""
     assert "x-svaply-account" in settings.CORS_ALLOW_HEADERS
     assert "x-csrftoken" in settings.CORS_ALLOW_HEADERS

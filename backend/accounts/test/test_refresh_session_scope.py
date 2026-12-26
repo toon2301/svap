@@ -49,11 +49,13 @@ def _account(name):
 
 @pytest.fixture
 def account_a(db):
+    """Prvý overený účet; jeho relácie sa v scenároch odhlasujú."""
     return _account("relacia-a")
 
 
 @pytest.fixture
 def account_b(db):
+    """Druhý overený účet v tom istom prehliadači."""
     return _account("relacia-b")
 
 
@@ -94,10 +96,12 @@ def _can_refresh(token):
 
 
 def _logout(client, body=None):
+    """Odhlásenie cez verejné API s voliteľným telom požiadavky."""
     return client.post(reverse("accounts:logout"), body or {}, format="json")
 
 
 def _claims(token):
+    """Obsah refresh tokenu bez overenia blacklistu."""
     return RefreshToken(str(token), verify=False).payload
 
 
@@ -107,6 +111,7 @@ def _cleared_cookies(response):
 
 
 def test_prihlasenie_oznaci_relaciu_len_v_refresh_tokene(account_a):
+    """Identita a začiatok relácie sú len v refresh tokene, nie v prístupovom."""
     client = APIClient()
     refresh = _login(client, account_a)
 
@@ -118,6 +123,7 @@ def test_prihlasenie_oznaci_relaciu_len_v_refresh_tokene(account_a):
 
 
 def test_rotacia_prenesie_identitu_aj_zaciatok_relacie(account_a):
+    """Obnovený token patrí tej istej relácii so začiatkom z prihlásenia."""
     first = _login(APIClient(), account_a)
 
     second = _rotate(first)
@@ -141,6 +147,7 @@ def test_odhlasenie_vymenenym_tokenom_ukonci_aj_nastupcu(account_a):
 
 
 def test_odhlasenie_neukonci_druhu_relaciu_toho_isteho_uctu(account_a):
+    """Odhlásenie na jednom zariadení nechá druhé zariadenie prihlásené."""
     phone = _login(APIClient(), account_a)
     desktop = _rotate(_login(APIClient(), account_a))
 
@@ -190,6 +197,7 @@ def test_starsi_token_bez_claimov_dostane_identitu_a_ukonci_sa_cela_relacia(acco
 
 
 def test_odhlasenie_z_karty_s_inym_uctom_nechá_reláciu_aj_cookies(account_a, account_b):
+    """Žiadosť o odhlásenie účtu A nesmie ukončiť reláciu účtu B."""
     client = APIClient()
     refresh_b = _login(client, account_b)
 
@@ -203,6 +211,7 @@ def test_odhlasenie_z_karty_s_inym_uctom_nechá_reláciu_aj_cookies(account_a, a
 
 
 def test_odhlasenie_so_spravnym_uctom_odhlasi_ako_doteraz(account_a):
+    """Zhodný účet sa odhlási so zmazaním cookies."""
     client = APIClient()
     refresh = _login(client, account_a)
 
@@ -229,6 +238,7 @@ def test_odlozene_odhlasenie_nechá_reláciu_ktorá_vznikla_po_ňom(account_a):
 
 
 def test_odlozene_odhlasenie_ukonci_reláciu_spred_kliknutia(account_a):
+    """Relácia, ktorá existovala pri kliknutí, sa po obnovení pripojenia ukončí."""
     client = APIClient()
     refresh = _login(client, account_a)
 
@@ -250,6 +260,7 @@ def test_odlozene_odhlasenie_ukonci_starsi_token_bez_zaciatku(account_a):
 
 
 def test_odlozene_odhlasenie_bez_pouzitelnej_cookie_nic_nezmaze(account_a):
+    """Bez čitateľného tokenu odložené odhlásenie cookies nemaže; mohli by patriť novšej relácii."""
     for client in (APIClient(), _with_refresh("neplatny-token")):
         response = _logout(
             client, {"expected_user_id": account_a.pk, "intent_age_ms": 1}
@@ -261,6 +272,7 @@ def test_odlozene_odhlasenie_bez_pouzitelnej_cookie_nic_nezmaze(account_a):
 
 
 def test_okamzite_odhlasenie_bez_cookie_maze_cookies_ako_doteraz(db):
+    """Okamžité odhlásenie bez cookie ostáva úspešné a cookies zmaže."""
     response = _logout(APIClient())
 
     assert {"access_token", "refresh_token"} <= _cleared_cookies(response)
@@ -273,6 +285,7 @@ def test_okamzite_odhlasenie_bez_cookie_maze_cookies_ako_doteraz(db):
     ids=["neplatné hodnoty", "telo nie je objekt"],
 )
 def test_neplatne_udaje_sa_ignoruju_a_odhlasi_sa_ako_doteraz(account_a, body):
+    """Nečitateľné voliteľné údaje odhlásenie nezablokujú."""
     client = APIClient()
     refresh = _login(client, account_a)
 
@@ -299,6 +312,7 @@ def test_chyba_zapisu_pri_odlozenom_odhlaseni_vrati_chybu_a_cookies_ostanu(accou
 
 
 def test_chyba_zapisu_pri_okamzitom_odhlaseni_cookies_aj_tak_zmaze(account_a):
+    """Výpadok zápisu nezabráni prehliadaču, aby sa odhlásil."""
     client = APIClient()
     _login(client, account_a)
 
@@ -363,6 +377,7 @@ def test_prihlasenie_ukonci_doterajsiu_relaciu_prehliadaca(account_a, account_b)
 
 
 def test_neuspesne_prihlasenie_doterajsiu_relaciu_nechá(account_a, account_b):
+    """Zlé heslo doterajšiu reláciu neukončí."""
     client = APIClient()
     refresh = _login(client, account_a)
 
@@ -379,6 +394,7 @@ def test_neuspesne_prihlasenie_doterajsiu_relaciu_nechá(account_a, account_b):
 def test_chyba_pri_ukonceni_doterajsej_relacie_prihlasenie_nezastavi(
     account_a, account_b
 ):
+    """Nové prihlásenie uspeje, aj keď sa doterajšiu reláciu nepodarí ukončiť."""
     client = APIClient()
     _login(client, account_a)
 
@@ -432,6 +448,7 @@ def test_google_prihlasenie_ukonci_relaciu_zo_zaciatku_aj_bez_cookie_pri_navrate
 def test_zrusene_google_prihlasenie_doterajsiu_relaciu_nechá(
     mock_post, mock_get, account_a, settings
 ):
+    """Zrušenie na strane Googlu doterajšiu reláciu neukončí."""
     client = APIClient()
     refresh_a = _login(client, account_a)
     path, state = _google_login(
