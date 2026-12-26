@@ -194,3 +194,71 @@ describe('prihlásenie po nedokončenom odhlásení', () => {
     await expect(settlePendingLogout()).resolves.toBe('done');
   });
 });
+
+describe('zámery z viacerých kariet', () => {
+  it('zápis z inej karty medzi čítaním a zmazaním sa nestratí', () => {
+    const first = rememberPendingLogout(7);
+    const read = Storage.prototype.getItem;
+    // Iná karta zapíše svoj zámer práve vtedy, keď táto číta ten svoj.
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementationOnce(function (this: Storage, key: string) {
+      const value = read.call(this, key);
+      jest.mocked(Date.now).mockReturnValue(NOW + 1);
+      rememberPendingLogout(8);
+      return value;
+    });
+
+    forgetPendingLogout(first);
+
+    expect(readPendingLogout()).toEqual({ userId: 8, endpoint: null, at: NOW + 1 });
+  });
+
+  it('adresu dostane len vlastný zámer a ostatné ostanú', () => {
+    const first = rememberPendingLogout(7);
+    jest.mocked(Date.now).mockReturnValue(NOW + 1);
+    const second = rememberPendingLogout(8);
+
+    setPendingLogoutEndpoint(first, ENDPOINT);
+    expect(readPendingLogout()).toEqual(second);
+
+    forgetPendingLogout(second);
+    expect(readPendingLogout()).toEqual({ ...first, endpoint: ENDPOINT });
+  });
+
+  it('dokončuje od najnovšieho a ďalší pokus vezme starší', async () => {
+    rememberPendingLogout(7);
+    jest.mocked(Date.now).mockReturnValue(NOW + 1);
+    rememberPendingLogout(8);
+
+    await settlePendingLogout();
+    await settlePendingLogout();
+
+    expect(send.mock.calls.map(([request]) => request.userId)).toEqual([8, 7]);
+    expect(readPendingLogout()).toBeNull();
+  });
+
+  it('prihlásenie zmaže všetky zámery spred neho a ponechá ten, ktorý vznikol počas neho', async () => {
+    rememberPendingLogout(7);
+    jest.mocked(Date.now).mockReturnValue(NOW + 1);
+    rememberPendingLogout(8);
+    send.mockResolvedValue('failed');
+    const login = deferred<string>();
+    const result = withPendingLogoutSettled(() => login.promise);
+    await flush();
+    jest.mocked(Date.now).mockReturnValue(NOW + 2);
+    const during = rememberPendingLogout(9);
+
+    login.resolve('prihlásený');
+    await result;
+
+    expect(readPendingLogout()).toEqual(during);
+    forgetPendingLogout(during);
+    expect(readPendingLogout()).toBeNull();
+  });
+
+  it('udalosť storage rozpozná aj kľúč s časom a účtom', () => {
+    const newValue = JSON.stringify({ userId: 7, endpoint: null, at: NOW });
+    const event = new StorageEvent('storage', { key: `${PENDING_LOGOUT_KEY}:${NOW}:7`, newValue });
+
+    expect(pendingLogoutFromStorageEvent(event)).toEqual({ userId: 7, endpoint: null, at: NOW });
+  });
+});

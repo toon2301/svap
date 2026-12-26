@@ -2,10 +2,12 @@
  * Odhlásenie, ktoré server ešte nepotvrdil (nález 466). Zámer sa zapíše pri kliknutí na „Odhlásiť sa“ a zmaže sa, keď ho
  * server prijme. Dovtedy ho aplikácia dokončí pri štarte, po obnovení pripojenia, pri návrate na kartu a pred ďalším
  * prihlásením. Dokončenie posiela, ako dávno používateľ rozhodol, aby server neukončil reláciu, ktorá vznikla neskôr.
+ * Každý zámer má vlastný kľúč: zápis a zmazanie jednej karty tak nezmaže zámer, ktorý medzitým zapísala iná.
  */
 
 import { sendLogoutRequest, type LogoutOutcome } from '@/lib/logoutRequest';
 
+/** Predpona kľúčov so zámermi; za ňou je čas rozhodnutia a účet. */
 export const PENDING_LOGOUT_KEY = 'svaplyPendingLogoutV1';
 /** Udalosť, po ktorej rozhranie povie, že odhlásenie sa na serveri dokončí neskôr. */
 export const LOGOUT_DEFERRED_EVENT = 'svaply:logout-deferred';
@@ -21,20 +23,27 @@ export type PendingLogout = {
   at: number;
 };
 
+type StoredIntent = { key: string; record: PendingLogout };
+
 /** `none`: niet čo dokončiť, alebo práve beží prihlásenie, ktoré by odpoveď mohla zasiahnuť. */
 export type PendingLogoutResult = LogoutOutcome | 'none';
 
 let settling: Promise<PendingLogoutResult> | null = null;
 let loginsInProgress = 0;
 
-/** Uloží alebo zmaže záznam; bez úložiska ostáva len okamžité odhlásenie. */
-function write(record: PendingLogout | null): void {
+/** Uloží záznam pod kľúč; bez úložiska ostáva len okamžité odhlásenie. */
+function write(key: string, record: PendingLogout): void {
   try {
-    if (record) {
-      window.localStorage.setItem(PENDING_LOGOUT_KEY, JSON.stringify(record));
-    } else {
-      window.localStorage.removeItem(PENDING_LOGOUT_KEY);
-    }
+    window.localStorage.setItem(key, JSON.stringify(record));
+  } catch {
+    // Úložisko nie je dostupné.
+  }
+}
+
+/** Zmaže kľúč so zámerom. */
+function remove(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
   } catch {
     // Úložisko nie je dostupné.
   }
@@ -54,23 +63,30 @@ function parse(raw: string): PendingLogout | null {
   }
 }
 
-/** Nedokončené odhlásenie, alebo `null`; neplatný či vypršaný záznam sa zmaže. */
-export function readPendingLogout(): PendingLogout | null {
-  let raw: string | null = null;
+/** Platné zámery od najnovšieho; neplatné a vypršané záznamy zmaže. */
+function storedIntents(): StoredIntent[] {
+  const intents: StoredIntent[] = [];
   try {
-    raw = window.localStorage.getItem(PENDING_LOGOUT_KEY);
+    const storage = window.localStorage;
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index));
+    for (const key of keys) {
+      if (!key?.startsWith(PENDING_LOGOUT_KEY)) continue;
+      const record = parse(storage.getItem(key) ?? '');
+      if (record && Date.now() - record.at <= MAX_AGE_MS) {
+        intents.push({ key, record });
+      } else {
+        remove(key);
+      }
+    }
   } catch {
-    return null;
+    // Úložisko nie je dostupné.
   }
-  if (raw === null) {
-    return null;
-  }
-  const record = parse(raw);
-  if (!record || Date.now() - record.at > MAX_AGE_MS) {
-    write(null);
-    return null;
-  }
-  return record;
+  return intents.sort((a, b) => b.record.at - a.record.at);
+}
+
+/** Najnovšie nedokončené odhlásenie, alebo `null`. */
+export function readPendingLogout(): PendingLogout | null {
+  return storedIntents()[0]?.record ?? null;
 }
 
 /**
@@ -78,7 +94,7 @@ export function readPendingLogout(): PendingLogout | null {
  * z úložiska medzitým zmazať, a karta toho istého účtu by ostala prihlásená.
  */
 export function pendingLogoutFromStorageEvent(event: StorageEvent): PendingLogout | null {
-  return event.key === PENDING_LOGOUT_KEY && event.newValue ? parse(event.newValue) : null;
+  return event.key?.startsWith(PENDING_LOGOUT_KEY) && event.newValue ? parse(event.newValue) : null;
 }
 
 /** Či ide o ten istý zámer odhlásiť sa. */
@@ -89,24 +105,22 @@ function isSame(a: PendingLogout, b: PendingLogout): boolean {
 /** Zapíše zámer odhlásiť sa a vráti záznam na neskoršie doplnenie a zmazanie. */
 export function rememberPendingLogout(userId: number | null): PendingLogout {
   const record: PendingLogout = { userId, endpoint: null, at: Date.now() };
-  write(record);
+  write(`${PENDING_LOGOUT_KEY}:${record.at}:${userId}`, record);
   return record;
 }
 
 /** Doplní adresu push odberu do toho istého záznamu. */
 export function setPendingLogoutEndpoint(record: PendingLogout, endpoint: string): void {
-  const stored = readPendingLogout();
-  if (stored && isSame(stored, record)) {
-    write({ ...stored, endpoint });
-  }
+  storedIntents()
+    .filter((intent) => isSame(intent.record, record))
+    .forEach((intent) => write(intent.key, { ...intent.record, endpoint }));
 }
 
-/** Zmaže záznam, ak je to stále ten istý zámer. */
+/** Zmaže záznamy toho istého zámeru; zámery z iných kliknutí ostanú. */
 export function forgetPendingLogout(record: PendingLogout): void {
-  const stored = readPendingLogout();
-  if (stored && isSame(stored, record)) {
-    write(null);
-  }
+  storedIntents()
+    .filter((intent) => isSame(intent.record, record))
+    .forEach((intent) => remove(intent.key));
 }
 
 /** Dokončí nedokončené odhlásenie; súbežné volania zdieľajú jeden pokus. */
@@ -132,18 +146,16 @@ export function settlePendingLogout(): Promise<PendingLogoutResult> {
 }
 
 /**
- * Spustí prihlásenie až po pokuse dokončiť predošlé odhlásenie a počas neho ďalší pokus nespustí. Po úspechu záznam
- * zmaže: predošlú reláciu toho istého prehliadača server pri prihlásení ukončí sám (nález 471).
+ * Spustí prihlásenie až po pokuse dokončiť predošlé odhlásenie a počas neho ďalší pokus nespustí. Po úspechu zmaže
+ * zámery spred prihlásenia: predošlú reláciu toho istého prehliadača server pri prihlásení ukončí sám (nález 471).
  */
 export async function withPendingLogoutSettled<T>(login: () => Promise<T>): Promise<T> {
   await settlePendingLogout();
-  const unfinished = readPendingLogout();
+  const unfinished = storedIntents();
   loginsInProgress += 1;
   try {
     const result = await login();
-    if (unfinished) {
-      forgetPendingLogout(unfinished);
-    }
+    unfinished.forEach((intent) => remove(intent.key));
     return result;
   } finally {
     loginsInProgress -= 1;
