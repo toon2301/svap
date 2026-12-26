@@ -179,4 +179,70 @@ NEW_ITEMS_ZAZNAMY = [
          note='JASNÉ (overené živou predbežnou kontrolou v K97). Dnes bez známeho dopadu; či produkcia volá API z inej domény, '
               'neoverené. Oprava: zlúčiť zoznamy do `CORS_ALLOW_HEADERS` po overení, ktoré hlavičky sú potrebné.',
          dec=None, src='overenie K97 v Chromiu a kontrola vlastnej zmeny (24. 12. 2026)'),
+    dict(n=484, bucket=A, imp=N, eff=EM, pkg='Profil a identita',
+         kratko='Odložené odhlásenie po pomalom prenose môže ukončiť novšie prihlásenie toho istého účtu.',
+         what='`backend/accounts/views/auth.py`, `_targets_other_session`: server odvodzuje čas kliknutia z času spracovania (`time() '
+              '- intent_age_ms`), takže prenos požiadavky posunie kliknutie neskôr. Reprodukované testom (26. 12. 2026): s 5 s '
+              'prenosu server ukončil reláciu, ktorá vznikla po kliknutí; bez oneskorenia ju nechal. PODMIENKY: prvý pokus o '
+              'odhlásenie zlyhal a zámer čaká, ten istý účet sa v inej karte prihlásil po kliknutí a pred odoslaním opakovania, a to '
+              'v čase kratšom než prenos opakovanej požiadavky; prihlásenie heslom čakajúci zámer po úspechu zmaže, takže opakovanie '
+              'ho musí prečítať ešte predtým. DÔSLEDOK: novšia relácia sa ukončí a používateľ sa musí prihlásiť znova; iný účet '
+              'chráni `expected_user_id`.',
+         note='JASNÉ (reprodukované na serveri; v prehliadači teoretické). Majiteľ túto úzku výnimku prijal (R157), oprava sa '
+              'neplánuje. Presnú záruku by dala identita relácie, no podľa kontroly R136 ju treba čítať pri kliknutí z úložiska, inak '
+              'by odhlásenie mohlo zlyhať opačným smerom (používateľ ostane prihlásený); spoločný zámok sa nezavádza (R155). Odhad: '
+              'nízky · M.',
+         dec='ROZHODNUTIE R157', src='kontrola PR #381 (Codex), overené 26. 12. 2026'),
+    dict(n=485, bucket=P, imp=S_, eff=EM, pkg='Upozornenia a push',
+         kratko='Push odber môže po odhlásení ostať na serveri, keď sa odložené odhlásenie nedostane k pôvodnej cookie.',
+         what='`backend/accounts/views/auth.py`, `logout_view`: odložená požiadavka bez platnej refresh cookie vráti 200 bez zmazania '
+              'odberu, rovnako `session_kept` pri cookie iného účtu, a klient zámer aj s adresou zahodí '
+              '(`frontend/src/lib/pendingLogout.ts`, `settlePendingLogout`). Reprodukované testom na serveri (26. 12. 2026): po takej '
+              'odpovedi riadok odberu ostal. PODMIENKY: (a) odhlásenie sa odložilo, lebo server neodpovedal; (b) prehliadač odber pri '
+              'kliknutí nezrušil (stránka sa zavrela skôr alebo zrušenie zlyhalo); (c) pri opakovaní už nie je pôvodná cookie: '
+              'vypršala (platí od poslednej obnovy, zámer 7 dní od kliknutia) alebo ju nahradilo prihlásenie iného účtu (napríklad '
+              'odkazom na overenie e-mailu), prípadne odhlásenie opakovane zlyháva a následné prihlásenie heslom zámer po úspechu '
+              'zmaže (`withPendingLogoutSettled`). DÔSLEDOK: upozornenia odhláseného účtu môžu na tomto zariadení chodiť ďalej, kým '
+              'push služba odber nezruší, adresu si nezaregistruje iný účet alebo ich používateľ nevypne.',
+         note='JASNÉ (server reprodukovaný, časť v prehliadači z čítania kódu). Zvyčajne to nenastane: prehliadač odber ruší už pri '
+              'kliknutí a server ho po odpovedi 404 alebo 410 vypne. Zaradenie PRED NASADENÍM určil majiteľ (R157). Súvisí s č. 463 '
+              '(životnosť odberu nie je viazaná na reláciu, R147) a č. 459. Návrh: riešiť spolu s č. 463 na serveri (odber viazať na '
+              'reláciu, ktorá ho zaregistrovala, a s jej koncom ho zmazať alebo prestať doručovať); mení model údajov, preto '
+              'samostatný návrh a kontrola R136. Odhad: stredný · M.',
+         dec='ROZHODNUTIE R157', src='kontrola PR #381 (CodeRabbit, súhrnná recenzia), overené 26. 12. 2026'),
+    dict(n=486, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
+         kratko='Oneskorená požiadavka so zneplatneným tokenom môže zmazať nanovo zaregistrovaný push odber toho istého účtu.',
+         what='`backend/accounts/authentication.py`, `PresentedRefreshToken` neoveruje blacklist a `backend/accounts/views/push.py`, '
+              '`remove_push_subscription_on_logout`, maže odber podľa účtu a adresy. Reprodukované testom (26. 12. 2026): po '
+              'odhlásení, novom prihlásení a novej registrácii tej istej adresy zmazala opakovaná požiadavka so starou cookie nový '
+              'riadok. PODMIENKY: požiadavka so starou cookie odíde pred novým prihlásením a server ju spracuje až po novej '
+              'registrácii odberu. DÔSLEDOK: upozornenia na zariadení prestanú chodiť, kým sa odber neobnoví (automaticky pri ďalšom '
+              'štarte aplikácie, ak je voľba zapnutá); nič sa neprezradí.',
+         note='JASNÉ (reprodukované na serveri; v prehliadači teoretické). Vynechanie blacklistu je zámer: reláciu treba ukončiť aj '
+              'tokenom, ktorý medzitým vymenila rotácia. Návrh: riešiť spolu s č. 463 (odber viazaný na reláciu). Odhad: nízky · M.',
+         dec='ROZHODNUTIE R157', src='kontrola PR #381 (CodeRabbit, súhrnná recenzia), overené 26. 12. 2026'),
+    dict(n=487, bucket=P, imp=S_, eff=ES, pkg='Upozornenia a push',
+         kratko='Pri dvoch zámeroch odhlásenia sa posiela len najnovší a adresa odberu zo staršieho sa na serveri nepoužije.',
+         what='`frontend/src/lib/pendingLogout.ts`, `settlePendingLogout` posiela len najnovší zámer; po úspechu server reláciu '
+              'ukončí a cookies zmaže, takže starší zámer s adresou odíde až bez cookie a server odber nezmaže (č. 485). '
+              'Reprodukované testom Jest (26. 12. 2026): odišla najprv požiadavka bez adresy, potom s adresou. PODMIENKY: dve '
+              'kliknutia na odhlásenie toho istého účtu v dvoch kartách takmer naraz (inak sa druhá karta po udalosti úložiska '
+              'odhlási sama), novší zámer bez adresy (zapamätaná adresa chýba, napríklad odber spred nasadenia alebo zmazané '
+              'úložisko, a prehliadač neodpovedal) a miestne zrušenie odberu zlyhalo. DÔSLEDOK: upozornenia odhláseného účtu môžu na '
+              'zariadení chodiť ďalej.',
+         note='JASNÉ (reprodukované; v prehliadači teoretické). Obe karty adresu zvyčajne dostanú zo zapamätanej hodnoty. Zaradenie '
+              'PRED NASADENÍM určil majiteľ (R157). Návrh: pri odoslaní vziať adresu z ktoréhokoľvek zámeru toho istého účtu a po '
+              'úspechu zmazať staršie, alebo riešiť s č. 463. Odhad: stredný · S.',
+         dec='ROZHODNUTIE R157', src='kontrola PR #381 (CodeRabbit, súhrnná recenzia), overené 26. 12. 2026'),
+    dict(n=488, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
+         kratko='Overenie e-mailu prihlási používateľa bez ukončenia doterajšej relácie prehliadača.',
+         what='`backend/accounts/views/auth_registration_views.py`, úspešné overenie e-mailu vydá nový refresh token a nastaví '
+              'cookies, ale na rozdiel od prihlásenia heslom a cez Google (č. 471) reláciu z doterajšej cookie neukončí. Zistené '
+              'kontrolou R136 a overené čítaním kódu (26. 12. 2026). DÔSLEDOK: refresh token doterajšej relácie, aj iného účtu, platí '
+              'na serveri do vypršania, hoci ho prehliadač už nemá; push odber predošlého účtu neruší žiadne prihlásenie bez '
+              'odhlásenia (patrí k č. 463).',
+         note='JASNÉ (čítanie kódu, bez testu). Rovnako sa na `main` správalo každé prihlásenie, preto PO NASADENÍ. Návrh: po '
+              'úspešnom nastavení nových cookies ukončiť reláciu z pôvodnej refresh cookie ako pri prihlásení heslom '
+              '(`end_replaced_session`), s testom. Odhad: nízky · S.',
+         dec='ROZHODNUTIE R157', src='kontrola R136 k 2. kolu PR #381'),
 ]
