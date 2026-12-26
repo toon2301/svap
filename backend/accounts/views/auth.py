@@ -206,6 +206,13 @@ def login_view(request):
 _LOGOUT_MESSAGE = "Odhlásenie bolo úspešné"
 
 
+def _logout_failed_response():
+    """Odhlásenie sa nepodarilo; klient si nedokončený zámer ponechá a odhlásenie zopakuje."""
+    return error_response(
+        "Chyba pri odhlasovaní", "logout_failed", status.HTTP_400_BAD_REQUEST
+    )
+
+
 def _logout_context(request) -> dict:
     """Voliteľné údaje z tela odhlásenia; nečitateľné alebo neplatné sa neberú a platí odhlásenie bez nich."""
     try:
@@ -270,7 +277,10 @@ def logout_view(request):
                     "Token blacklisting failed: %s", type(blacklist_error).__name__
                 )
                 # Pokračuj aj ak blacklisting zlyhá
-            remove_push_subscription_on_logout(request, token)
+            removed = remove_push_subscription_on_logout(request, token)
+            if deferred and not removed:
+                # Relácia je už ukončená; klient si záznam s adresou ponechá, inak by upozornenia chodili ďalej.
+                return _logout_failed_response()
 
         resp = Response({"message": _LOGOUT_MESSAGE}, status=status.HTTP_200_OK)
         try:
@@ -283,10 +293,9 @@ def logout_view(request):
         return resp
     except Exception as e:
         # Log error for debugging but don't expose details to client
-        logger.error(f"Logout error: {str(e)}")
-        return error_response(
-            "Chyba pri odhlasovaní", "logout_failed", status.HTTP_400_BAD_REQUEST
-        )
+        # Len typ chyby: text výnimky databázy môže niesť hodnoty z požiadavky.
+        logger.error("Logout error: %s", type(e).__name__)
+        return _logout_failed_response()
 
 
 @api_view(["GET"])

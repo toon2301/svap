@@ -311,6 +311,46 @@ def test_chyba_zapisu_pri_okamzitom_odhlaseni_cookies_aj_tak_zmaze(account_a):
     assert {"access_token", "refresh_token"} <= _cleared_cookies(response)
 
 
+def test_odlozene_odhlasenie_s_nezmazanym_push_odberom_sa_da_zopakovat(account_a):
+    """Bez zmazaného odberu by upozornenia chodili ďalej, preto si klient musí záznam s adresou ponechať."""
+    client = APIClient()
+    refresh = _login(client, account_a)
+    body = {"intent_age_ms": 0, "push_endpoint": "https://push.example.test/zariadenie"}
+
+    with patch(
+        "accounts.views.push.delete_web_push_subscriptions_for_user",
+        side_effect=DatabaseError("zlyhanie"),
+    ) as delete:
+        response = _logout(client, body)
+
+    delete.assert_called_once()
+    assert response.status_code == 400
+    assert response.data["error_code"] == "logout_failed"
+    assert _cleared_cookies(response) == set()
+    assert not _can_refresh(refresh)
+
+    retried = _logout(client, body)
+    assert retried.status_code == 200
+    assert {"access_token", "refresh_token"} <= _cleared_cookies(retried)
+
+
+def test_okamzite_odhlasenie_s_nezmazanym_push_odberom_odhlasi(account_a):
+    """Pri okamžitom odhlásení prehliadač odber zrušil sám, takže chyba servera odhlásenie nezastaví."""
+    client = APIClient()
+    _login(client, account_a)
+
+    with patch(
+        "accounts.views.push.delete_web_push_subscriptions_for_user",
+        side_effect=DatabaseError("zlyhanie"),
+    ):
+        response = _logout(
+            client, {"push_endpoint": "https://push.example.test/zariadenie"}
+        )
+
+    assert response.status_code == 200
+    assert {"access_token", "refresh_token"} <= _cleared_cookies(response)
+
+
 def test_prihlasenie_ukonci_doterajsiu_relaciu_prehliadaca(account_a, account_b):
     """Prehliadač s reláciou A sa prihlási ako B; relácia A sa už nedá obnoviť ani vymeneným tokenom."""
     client = APIClient()
