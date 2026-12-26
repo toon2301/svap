@@ -347,6 +347,8 @@ class SwaplyRefreshToken(RefreshToken):
     )
     _fingerprint_for_old_token = None
     _session_for_old_token = None
+    # Či chyba zápisu do databázového blacklistu zastaví volajúceho: pri obnove áno, pri odhlásení nie.
+    strict_blacklist = False
 
     @classmethod
     def for_user(cls, user):
@@ -386,10 +388,13 @@ class SwaplyRefreshToken(RefreshToken):
         return super().outstand()
 
     def blacklist(self):
+        """Zapíše token do databázového blacklistu a do cache; chybu databázy prepustí len `strict_blacklist`."""
         try:
             super().blacklist()
         except Exception as exc:
-            logger.warning("Base blacklist failed or unavailable: %s", exc)
+            if self.strict_blacklist:
+                raise
+            logger.warning("Base blacklist failed or unavailable: %s", type(exc).__name__)
 
         try:
             if self._is_redis_available():
@@ -423,6 +428,15 @@ class SwaplyRefreshToken(RefreshToken):
                 cache.set(blacklist_key, True, timeout=86400)
         except Exception as exc:
             logger.error("Fallback blacklisting failed: %s", exc)
+
+
+class RotatingRefreshToken(SwaplyRefreshToken):
+    """
+    Refresh token pri obnove prihlásenia. Ak sa starý token nepodarí zneplatniť v databáze, nástupca nevznikne;
+    inak by po výmene ostali platné oba.
+    """
+
+    strict_blacklist = True
 
 
 class PresentedRefreshToken(SwaplyRefreshToken):

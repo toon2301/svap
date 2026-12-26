@@ -16,7 +16,7 @@ import hashlib
 import logging
 from time import perf_counter
 
-from ..authentication import SwaplyRefreshToken
+from ..authentication import RotatingRefreshToken
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +24,12 @@ _GENERIC_INVALID_CREDENTIALS_DETAIL = "Invalid authentication credentials"
 
 
 class CookieRefreshSerializer(TokenRefreshSerializer):
-    """Obnova overuje aj vydáva náš token, ktorý nesie odtlačok hesla (nález 469)."""
+    """
+    Obnova overuje aj vydáva náš token, ktorý nesie odtlačok hesla (nález 469). Nástupcu vydá, len keď sa starý token
+    podarilo zneplatniť.
+    """
 
-    token_class = SwaplyRefreshToken
+    token_class = RotatingRefreshToken
 
 
 def _invalid_credentials_response():
