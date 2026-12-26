@@ -1170,7 +1170,8 @@
     "verifyRegisterAgain": "Regisztráció újra",
     "verifyBackHome": "Vissza a főoldalra",
     "verifyWaiting": "Kérjük, várjon, ellenőrizzük az e-mailjét...",
-    "redirecting": "Átirányítás..."
+    "redirecting": "Átirányítás...",
+    "logoutDeferred": "A kijelentkezés a kiszolgálón a kapcsolat helyreállása után fejeződik be."
   },
   "rightSidebar": {
     "settings": "Beállítások",
@@ -4941,6 +4942,7 @@
     "oauth_failed": "A Google-bejelentkezést nem sikerült befejezni. Próbáld újra.",
     "server_error": "Váratlan hiba történt. Próbáld újra később.",
     "request_failed": "Hiba történt a kérés feldolgozása közben",
+    "account_mismatch": "A bejelentkezés időközben megváltozott. Az oldal újratöltődik.",
     "rate_limited": "Túl sok próbálkozás. Próbáld újra később.",
     "contact_message_required": "Az üzenet megadása kötelező.",
     "contact_message_too_long": "Az üzenet legfeljebb 2000 karakter hosszú lehet.",

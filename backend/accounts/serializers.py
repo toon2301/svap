@@ -6,6 +6,7 @@ Keep importing from accounts.serializers for backwards compatibility.
 
 from .auth_serializers import (
     EmailVerificationSerializer,
+    LogoutContextSerializer,
     ResendVerificationSerializer,
     UserLoginSerializer,
     UserRegistrationSerializer,
@@ -22,6 +23,7 @@ from .skill_request_serializers import (
 
 __all__ = [
     "EmailVerificationSerializer",
+    "LogoutContextSerializer",
     "NotificationSerializer",
     "OfferedSkillSearchSerializer",
     "OfferedSkillSerializer",

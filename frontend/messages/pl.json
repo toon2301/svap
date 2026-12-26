@@ -1170,7 +1170,8 @@
     "verifyRegisterAgain": "Zarejestruj się ponownie",
     "verifyBackHome": "Wróć na stronę główną",
     "verifyWaiting": "Proszę czekać, weryfikuję Twój e-mail...",
-    "redirecting": "Przekierowuję..."
+    "redirecting": "Przekierowuję...",
+    "logoutDeferred": "Wylogowanie na serwerze zakończy się po przywróceniu połączenia."
   },
   "rightSidebar": {
     "settings": "Ustawienia",
@@ -4941,6 +4942,7 @@
     "oauth_failed": "Nie udało się dokończyć logowania przez Google. Spróbuj ponownie.",
     "server_error": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie później.",
     "request_failed": "Podczas przetwarzania żądania wystąpił błąd",
+    "account_mismatch": "Logowanie w międzyczasie się zmieniło. Strona zostanie odświeżona.",
     "rate_limited": "Zbyt wiele prób. Spróbuj ponownie później.",
     "contact_message_required": "Wiadomość jest wymagana.",
     "contact_message_too_long": "Wiadomość może mieć maksymalnie 2000 znaków.",

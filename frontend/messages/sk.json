@@ -1170,7 +1170,8 @@
     "verifyRegisterAgain": "Registrovať sa znovu",
     "verifyBackHome": "Späť na hlavnú stránku",
     "verifyWaiting": "Prosím počkajte, overujem váš email...",
-    "redirecting": "Presmerovávam..."
+    "redirecting": "Presmerovávam...",
+    "logoutDeferred": "Odhlásenie sa na serveri dokončí po obnovení pripojenia."
   },
   "rightSidebar": {
     "settings": "Nastavenia",
@@ -4941,6 +4942,7 @@
     "oauth_failed": "Google prihlásenie sa nepodarilo dokončiť. Skúste to prosím znova.",
     "server_error": "Došlo k neočakávanej chybe. Skúste to znovu neskôr.",
     "request_failed": "Došlo k chybe pri spracovaní požiadavky",
+    "account_mismatch": "Prihlásenie sa medzitým zmenilo. Stránka sa obnoví.",
     "rate_limited": "Príliš veľa pokusov. Skúste to znovu neskôr.",
     "contact_message_required": "Správa je povinná.",
     "contact_message_too_long": "Správa môže mať maximálne 2000 znakov.",

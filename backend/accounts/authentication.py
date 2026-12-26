@@ -15,10 +15,13 @@ import time
 from collections import OrderedDict
 from types import MethodType
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.utils.crypto import constant_time_compare, salted_hmac
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework_simplejwt.exceptions import InvalidToken
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
+from rest_framework_simplejwt.tokens import RefreshToken, Token
 
 # Cache/serialize/lazy-user helpery sú vyčlenené do authentication_helpers.
 # Re-export (noqa) zachováva spätnú kompatibilitu pre `from accounts.authentication
@@ -41,6 +44,13 @@ from .authentication_helpers import (  # noqa: F401
     warm_user_auth_cache,
     warm_user_auth_cache_with_timing,
 )
+from .refresh_sessions import (
+    SESSION_ID_CLAIM,
+    SESSION_START_CLAIM,
+    end_session,
+    session_is_revoked,
+)
+from .request_account import ensure_request_account
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +89,8 @@ class SwaplyJWTAuthentication(JWTAuthentication):
         validated_token = self.get_validated_token(cookie_token)
         t2 = time.perf_counter()
         user = self.get_user(validated_token)
+        # Zápis z karty s iným účtom sa neprijme (nález 480).
+        ensure_request_account(request, user)
         t3 = time.perf_counter()
 
         try:
@@ -293,16 +305,96 @@ class SwaplyJWTAuthentication(JWTAuthentication):
                 pass
 
 
+# Claim refresh tokenu s odtlačkom hesla, s ktorým relácia vznikla (nález 469).
+PASSWORD_CLAIM = "pwd"
+
+
+def _password_fingerprint(password_hash: str) -> str:
+    """HMAC z uloženého hashu hesla podpisovým kľúčom JWT; hash sa z neho nedá zistiť."""
+    return salted_hmac(
+        "accounts.refresh_token.password",
+        password_hash,
+        secret=jwt_settings.SIGNING_KEY,
+        algorithm="sha256",
+    ).hexdigest()
+
+
+def _current_password_fingerprint(user_id) -> str | None:
+    """Odtlačok aktuálneho hesla účtu z databázy; `None`, ak účet neexistuje."""
+    password_hash = (
+        get_user_model()
+        .objects.filter(**{jwt_settings.USER_ID_FIELD: user_id})
+        .values_list("password", flat=True)
+        .first()
+    )
+    return None if password_hash is None else _password_fingerprint(password_hash)
+
+
 class SwaplyRefreshToken(RefreshToken):
     """
     Custom RefreshToken with Redis/Django-cache blacklist fallback.
+
+    Nesie odtlačok hesla, s ktorým relácia vznikla (nález 469). Po zmene hesla ho obnova ani registrácia push neprijmú,
+    aj keď token vznikol súbežne so zmenou a blacklist ho nezachytil. Nesie aj identitu a začiatok relácie (nálezy 466
+    a 471), aby sa dala ukončiť celá. Prístupové tokeny tieto claimy nedostanú.
     """
 
+    no_copy_claims = (
+        *RefreshToken.no_copy_claims,
+        PASSWORD_CLAIM,
+        SESSION_ID_CLAIM,
+        SESSION_START_CLAIM,
+    )
+    _fingerprint_for_old_token = None
+    _session_for_old_token = None
+    # Či chyba zápisu do databázového blacklistu zastaví volajúceho: pri obnove áno, pri odhlásení nie.
+    strict_blacklist = False
+
+    @classmethod
+    def for_user(cls, user):
+        """Vydá token novej relácie s odtlačkom hesla z objektu `user`, teda toho, ktoré práve overilo prihlásenie."""
+        token = super().for_user(user)
+        token[PASSWORD_CLAIM] = _password_fingerprint(user.password)
+        token[SESSION_ID_CLAIM] = token[jwt_settings.JTI_CLAIM]
+        token[SESSION_START_CLAIM] = int(time.time() * 1000)
+        return token
+
+    def verify(self, *args, **kwargs):
+        """
+        Po kontrole zo SimpleJWT odmietne ukončenú reláciu a porovná odtlačok hesla s aktuálnym. Token spred nasadenia
+        claimy nemá: prijme sa a odtlačok aj identitu relácie dostane pri rotácii (`outstand`), aby nasadenie nikoho
+        neodhlásilo. Začiatok relácie sa nedopĺňa, inak by stará relácia vyzerala ako nová.
+        """
+        super().verify(*args, **kwargs)
+        user_id = self.payload.get(jwt_settings.USER_ID_CLAIM)
+        session_id = self.payload.get(SESSION_ID_CLAIM)
+        if session_id is None:
+            self._session_for_old_token = self.payload.get(jwt_settings.JTI_CLAIM)
+        elif session_is_revoked(user_id, session_id):
+            raise TokenError("Token is invalid")
+        current = _current_password_fingerprint(user_id)
+        claimed = self.payload.get(PASSWORD_CLAIM)
+        if claimed is None:
+            self._fingerprint_for_old_token = current
+        elif current is None or not constant_time_compare(str(claimed), current):
+            raise TokenError("Token is invalid")
+
+    def outstand(self):
+        """Pri rotácii doplní starému tokenu odtlačok hesla a identitu relácie prečítané pri overení."""
+        if PASSWORD_CLAIM not in self.payload and self._fingerprint_for_old_token:
+            self.payload[PASSWORD_CLAIM] = self._fingerprint_for_old_token
+        if SESSION_ID_CLAIM not in self.payload and self._session_for_old_token:
+            self.payload[SESSION_ID_CLAIM] = self._session_for_old_token
+        return super().outstand()
+
     def blacklist(self):
+        """Zapíše token do databázového blacklistu a do cache; chybu databázy prepustí len `strict_blacklist`."""
         try:
             super().blacklist()
         except Exception as exc:
-            logger.warning("Base blacklist failed or unavailable: %s", exc)
+            if self.strict_blacklist:
+                raise
+            logger.warning("Base blacklist failed or unavailable: %s", type(exc).__name__)
 
         try:
             if self._is_redis_available():
@@ -336,3 +428,43 @@ class SwaplyRefreshToken(RefreshToken):
                 cache.set(blacklist_key, True, timeout=86400)
         except Exception as exc:
             logger.error("Fallback blacklisting failed: %s", exc)
+
+
+class RotatingRefreshToken(SwaplyRefreshToken):
+    """
+    Refresh token pri obnove prihlásenia. Ak sa starý token nepodarí zneplatniť v databáze, nástupca nevznikne;
+    inak by po výmene ostali platné oba.
+    """
+
+    strict_blacklist = True
+
+
+class PresentedRefreshToken(SwaplyRefreshToken):
+    """
+    Refresh token z cookie prehliadača, ktorého relácia sa má ukončiť.
+
+    Overuje len podpis, platnosť a typ, nie blacklist ani odtlačok hesla: reláciu treba ukončiť aj vtedy, keď jej
+    token medzitým vymenila rotácia v inej karte.
+    """
+
+    def verify(self, *args, **kwargs):
+        """Len základné kontroly tokenu bez blacklistu, relácie a hesla."""
+        Token.verify(self)
+
+
+def read_presented_token(raw_token):
+    """Token z cookie na ukončenie relácie; `None`, ak chýba, je poškodený alebo vypršal."""
+    if not raw_token:
+        return None
+    try:
+        return PresentedRefreshToken(raw_token)
+    except TokenError:
+        return None
+
+
+def end_replaced_session(claims) -> None:
+    """Ukončí reláciu, ktorú prehliadač nahrádza novým prihlásením; zlyhanie nové prihlásenie nezastaví."""
+    try:
+        end_session(claims)
+    except Exception as exc:
+        logger.warning("Ending the replaced session failed: %s", type(exc).__name__)

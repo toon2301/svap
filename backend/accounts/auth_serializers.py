@@ -277,6 +277,13 @@ class UserLoginSerializer(serializers.Serializer):
         return attrs
 
 
+class LogoutContextSerializer(serializers.Serializer):
+    """Voliteľné údaje k odhláseniu: pre ktorý účet ho používateľ žiadal a ako dávno (nálezy 466 a 471)."""
+
+    expected_user_id = serializers.IntegerField(required=False, min_value=1)
+    intent_age_ms = serializers.IntegerField(required=False, min_value=0)
+
+
 class VerificationTokenField(serializers.UUIDField):
     """UUID verifikačného tokenu: nesprávny tvar dostane rovnaký text a kód ako neznámy token.
 

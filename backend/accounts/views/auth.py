@@ -13,10 +13,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.contrib.auth import get_user_model
 from django.db import connections
 import logging
-from time import perf_counter
+from time import perf_counter, time
 from django.conf import settings
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import ensure_csrf_cookie
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
 
 from swaply.rate_limiting import (
     login_rate_limit,
@@ -29,7 +30,10 @@ from swaply.audit_logger import (
 )
 
 from ..api_errors import error_response, validation_envelope_response
+from ..authentication import end_replaced_session, read_presented_token
+from ..refresh_sessions import SESSION_START_CLAIM, end_session
 from ..serializers import (
+    LogoutContextSerializer,
     UserLoginSerializer,
     UserProfileSerializer,
 )
@@ -157,6 +161,11 @@ def login_view(request):
                 _set_auth_cookies(resp, access=str(access_token), refresh=str(refresh))
             except Exception as e:
                 logger.error(f"Failed to set auth cookies: {e}")
+            else:
+                # Až keď má prehliadač nové cookies, končí jeho doterajšia relácia (nález 471); pri chybe skôr ostáva.
+                previous = read_presented_token(request.COOKIES.get("refresh_token"))
+                if previous is not None:
+                    end_replaced_session(previous.payload)
             _set_auth_session_headers(resp)
             return resp
         except Exception as e:
@@ -194,6 +203,41 @@ def login_view(request):
     )
 
 
+_LOGOUT_MESSAGE = "Odhlásenie bolo úspešné"
+
+
+def _logout_failed_response():
+    """Odhlásenie sa nepodarilo; klient si nedokončený zámer ponechá a odhlásenie zopakuje."""
+    return error_response(
+        "Chyba pri odhlasovaní", "logout_failed", status.HTTP_400_BAD_REQUEST
+    )
+
+
+def _logout_context(request) -> dict:
+    """Voliteľné údaje z tela odhlásenia; nečitateľné alebo neplatné sa neberú a platí odhlásenie bez nich."""
+    try:
+        serializer = LogoutContextSerializer(data=request.data)
+        return serializer.validated_data if serializer.is_valid() else {}
+    except Exception:
+        return {}
+
+
+def _targets_other_session(token, context) -> bool:
+    """
+    Cookie patrí inej relácii, než z ktorej používateľ o odhlásenie žiadal: inému účtu, alebo vznikla až po kliknutí
+    na „Odhlásiť sa“, ktoré sa na server dostalo neskôr (nálezy 466 a 471).
+    """
+    expected = context.get("expected_user_id")
+    owner = str(token.get(jwt_settings.USER_ID_CLAIM))
+    if expected is not None and owner != str(expected):
+        return True
+    age_ms = context.get("intent_age_ms")
+    started = token.get(SESSION_START_CLAIM)
+    if age_ms is None or started is None:
+        return False
+    return started > time() * 1000 - age_ms
+
+
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
@@ -202,30 +246,43 @@ def logout_view(request):
     Odhlásenie používateľa.
 
     Nevyžaduje prístupový token (nález 464): po jeho vypršaní by server odhlásenie odmietol a relácia by
-    ostala platná. Totožnosť sa berie len z refresh cookie, ktorá sa zneplatní; proti odhláseniu z cudzej
+    ostala platná. Totožnosť sa berie len z refresh cookie a celá jej relácia sa zneplatní; proti odhláseniu z cudzej
     stránky chráni CSRF (`EnforceCSRFMiddleware`). Bez cookie vráti 200 a cookies aj tak zmaže. Počet
     požiadaviek sa zámerne neobmedzuje: odmietnuté odhlásenie by nechalo cookies v prehliadači.
-    Voliteľné `push_endpoint` v tele zruší odber push tohto zariadenia (nález 459).
+
+    Voliteľné polia tela: `push_endpoint` zruší odber push tohto zariadenia (nález 459); `expected_user_id` a
+    `intent_age_ms` (odložené odhlásenie, ako dávno o ňom používateľ rozhodol) chránia reláciu, ktorej sa žiadosť
+    netýka, a tú vtedy nechá tak aj s cookies (`session_kept`, nálezy 466 a 471).
     """
     try:
-        refresh_token = request.COOKIES.get("refresh_token")
-        if refresh_token:
-            # Použi custom RefreshToken s Redis fallback
-            from ..authentication import SwaplyRefreshToken
-
-            token = None
+        context = _logout_context(request)
+        deferred = "intent_age_ms" in context
+        token = read_presented_token(request.COOKIES.get("refresh_token"))
+        if deferred and token is None:
+            # Nie je čo ukončiť a cookies sa nesmú zmazať: mohli by patriť relácii, ktorá vznikla medzitým.
+            return Response({"message": _LOGOUT_MESSAGE}, status=status.HTTP_200_OK)
+        if token is not None and _targets_other_session(token, context):
+            return Response(
+                {"message": _LOGOUT_MESSAGE, "session_kept": True},
+                status=status.HTTP_200_OK,
+            )
+        if token is not None:
             try:
-                token = SwaplyRefreshToken(refresh_token)
                 token.blacklist()
+                end_session(token.payload)
             except Exception as blacklist_error:
-                logger.warning(f"Token blacklisting failed: {blacklist_error}")
+                if deferred:
+                    raise  # Klient si záznam ponechá a odhlásenie zopakuje.
+                logger.warning(
+                    "Token blacklisting failed: %s", type(blacklist_error).__name__
+                )
                 # Pokračuj aj ak blacklisting zlyhá
-            if token is not None:
-                remove_push_subscription_on_logout(request, token)
+            removed = remove_push_subscription_on_logout(request, token)
+            if deferred and not removed:
+                # Relácia je už ukončená; klient si záznam s adresou ponechá, inak by upozornenia chodili ďalej.
+                return _logout_failed_response()
 
-        resp = Response(
-            {"message": "Odhlásenie bolo úspešné"}, status=status.HTTP_200_OK
-        )
+        resp = Response({"message": _LOGOUT_MESSAGE}, status=status.HTTP_200_OK)
         try:
             _clear_auth_cookies(resp)
         except Exception:
@@ -236,10 +293,9 @@ def logout_view(request):
         return resp
     except Exception as e:
         # Log error for debugging but don't expose details to client
-        logger.error(f"Logout error: {str(e)}")
-        return error_response(
-            "Chyba pri odhlasovaní", "logout_failed", status.HTTP_400_BAD_REQUEST
-        )
+        # Len typ chyby: text výnimky databázy môže niesť hodnoty z požiadavky.
+        logger.error("Logout error: %s", type(e).__name__)
+        return _logout_failed_response()
 
 
 @api_view(["GET"])
