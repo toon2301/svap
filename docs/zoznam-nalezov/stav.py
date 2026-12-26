@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='24. 12. 2026',
+    datum='26. 12. 2026',
     kod='`main` `71da48ce` (po PR #380: K96 (agent); zlúčený 23. 12. 2026 o 22:08 UTC; nasadený na Railway (správa majiteľa 24. '
         '12. 2026); push upozornenia sa po odhlásení a obnove hesla zrušia a po prihlásení obnovia len so súhlasom zariadenia '
         '(nález 459, po kontrole PR aj 470 a 472), odhlásenie funguje aj s vypršaným prístupovým tokenom (464), deaktivovaný '
@@ -137,6 +137,13 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('26. 12. 2026',
+      'Vetva K97: revízia CodeRabbitu k PR #381 (1. kolo). Opravené a overené: vek zámeru odhlásenia sa počíta pri každom '
+      'odoslaní; obnova tokenu nevydá nástupcu, keď sa starý nedá zneplatniť (závažná pripomienka); obnova identity čaká na '
+      'nedokončené odhlásenie aj po overení e-mailu; každý zámer odhlásenia má vlastný kľúč; odložené odhlásenie sa zopakuje, '
+      'keď sa nezmaže push odber; opravený krok 44 manuálu a doplnené popisy testov. Zvyšné pripomienky sú v karte K97, časť '
+      '17, riziká v časti 15. Nové číslované nálezy nepribudli. Neoverené: iPhone, Safari, E2E; ďalšie kolo kontroly zatiaľ '
+      'nebolo.'),
     ('24. 12. 2026',
       'Vetva K97: majiteľ schválil implementáciu (R155 A, R156 A). Opravené a zapísané ako hotové nálezy 479, 471, 475, 480, '
       '469 a 466, každý v samostatnom commite; čakajú na zlúčenie, 479, 480 a 466 aj na ručný test kroku 44. Pri overovaní '

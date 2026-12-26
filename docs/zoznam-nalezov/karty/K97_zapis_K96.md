@@ -328,9 +328,12 @@ rovnaké. Test beží len na PostgreSQL.
 | Riziko | Závažnosť |
 | --- | --- |
 | Obnova tokenu rozbehnutá počas odhlásenia alebo prihlásenia môže do prehliadača vrátiť staré cookies; prístupový token platí najviac 15 minút, obnovu značka relácie odmietne. Okno je dĺžka jednej požiadavky. | stredná |
+| Keď odložené odhlásenie nezmaže push odber, cookies ostanú do opakovania, aby ho vedelo zmazať: obnovovací token je už zneplatnený, prístupový platí najviac 15 minút. | nízka |
 | Riadok odberu predošlého účtu môže ostať, keď sa nový účet prihlási po neúspešnom odhlásení alebo bez odhlásenia (patrí k 463, R147). | stredná |
 | Odhlásenie, ktoré práve letí, keď sa v tom istom prehliadači prihlasuje nový účet (v inej karte), môže zmazať jeho nové cookies; používateľ sa prihlási znova. | nízka |
-| Automatické prihlásenie z overenia e-mailu neprechádza cez dokončenie odhlásenia; v úzkom súbehu s ním môže platiť to isté. | nízka |
+| Overenie e-mailu s automatickým prihlásením posiela token bez čakania na dokončenie odhlásenia. Ak sa stretne s práve letiacim odloženým odhlásením, to môže zmazať nové cookies alebo aplikácia ostane do obnovenia stránky odhlásená. | nízka |
+| Keď pri výpadku cache zlyhá aj zápis do databázy pri okamžitom odhlásení, starý refresh token ostane platný (správanie ako na `main`); prehliadač ho už nemá. | nízka |
+| Oneskorená udalosť `storage` (zmrazená karta) po novom prihlásení toho istého účtu môže kartu odhlásiť; po obnovení stránky je prihlásená. | nízka |
 | Ak sa po kliknutí posunú hodiny zariadenia dopredu o viac, než mala relácia, pôvodná relácia sa nechá. | nízka |
 | Po nasadení sa tokeny bez `sst` považujú za staršie než kliknutie; odtlačok hesla dostanú až pri prvej obnove. | nízka |
 | Keď prihlásenie prepočíta uložené heslo silnejším algoritmom (po aktualizácii Django), ostatné zariadenia účtu sa pri najbližšej obnove tokenu jednorazovo odhlásia. | nízka |
@@ -346,3 +349,42 @@ ukončenej relácie (jedno čítanie z cache na požiadavku), čo zatvorí prvé
 
 Skutočný iPhone a Safari (vrátane appky z plochy), Railway, doručenie cez skutočnú push službu, E2E (WebKit), CodeRabbit
 a Codex.
+
+## 17. Revízia PR #381 – CodeRabbit, 1. kolo (26. 12. 2026)
+
+CodeRabbit skontroloval `388aa06b`: päť riadkových pripomienok, v tele recenzie štyri architektonické body, chýbajúce
+docstringy a dva neoverené scenáre. Codex na tom istom commite nenašiel nič. Každú som overil proti kódu.
+
+| # | Pripomienka | Verdikt | Riešenie |
+| --- | --- | --- | --- |
+| 1 | Vek zámeru sa počíta pred čakaním na CSRF token a pri opakovaní sa neobnoví | platná | `5772a45d`: vek dopĺňa každé odoslanie |
+| 2 | Obnova vydá nástupcu, aj keď starý token nejde zneplatniť (závažná) | platná, regresia K97 | `fcfeecf7`: obnova chybu prepustí (401), odhlásenie sa nemení |
+| 3 | Krok 44: potiahnutie aj ťuknutie musí byť na nevybranom riadku | platná | manuál upravený (vybraný riadok nezapisuje) |
+| 4 | `refreshUser` mimo štartu (overenie e-mailu) obnoví identitu pri nedokončenom odhlásení | platná | `9c89cea4` a `bc3b29cd`: čakanie je v `refreshUser` |
+| 5 | Zdieľaný kľúč: zápis alebo mazanie jednej karty zmaže zámer inej | platná, úzke okno | `1af244e9`: kľúč pre každý zámer, bez spoločného zámku |
+| A1 | Okamžité odhlásenie vráti 200 aj po chybe databázy; značka relácie sa pri výpadku Redis nezapíše | správne, len pri dvoch výpadkoch | nezmenené (riziko v časti 15) |
+| A2 | Prihlásenie heslom chybu ukončenia doterajšej relácie len zaloguje; Google ukončí len reláciu zo začiatku | správne, nie regresia (`main` neukončoval nič) | nezmenené |
+| A3 | Odložené odhlásenie vráti 200, aj keď sa nezmaže push odber | platná | `ce8ec49c`: `logout_failed`, klient pokus zopakuje; do logu len typ chyby; test s riadkom odberu `256ba487` |
+| A4 | Starý server počas nasadenia nové polia ignoruje | len počas nasadenia a len odhlási | nezmenené |
+| D | Docstringy v dvoch testových súboroch | platná (pravidlo projektu) | `5b0a6108` |
+| N1 | Letiace odhlásenie v inej karte môže zmazať cookies nového prihlásenia | známe (časť 15) | nezmenené, vyžaduje spoločný zámok, ktorý majiteľ vylúčil |
+| N2 | Oneskorená udalosť `storage` po novom prihlásení odhlási kartu | úzke | nezmenené (riziko v časti 15) |
+
+- **Bez nezávislej kontroly R136:** všetky opravy sú malé a držia sa schváleného návrhu, žiadne nové správanie pre
+  používateľa okrem opakovania pokusu pri A3.
+- **Vlastná kontrola diffu:** prvá verzia opravy 4 dala čakanie pred kontrolu prebiehajúceho odhlásenia, takže potomok
+  mohol počas odhlasovania spustiť druhé odhlásenie bez adresy odberu. Opravené pred nahraním (`bc3b29cd`, 2 testy).
+- **Bod 2** vznikol v K97 prepnutím obnovy na vlastný token, ktorého `blacklist()` chybu databázy pohlcuje.
+- **Bod 5:** zámery sa dokončujú od najnovšieho; starší sa dokončí pri ďalšom podnete (server novšiu reláciu neukončí).
+
+**Overenie po opravách** (nahrádza čísla z časti 14):
+
+- Backend SQLite 3 511 prešlo, 35 preskočených, pokrytie 87 %; PostgreSQL 16 3 544 prešlo, 2 preskočené.
+- Jest 904 sád, 15 619 testov; `tsc` aj produkčný build prešli; ESLint hlási len to isté čo `main`.
+- Skúšobné pokazenia opráv 1, 2, 4, 5 a A3: testy zachytili všetkých 10.
+- Chromium s lokálnym serverom (počítač aj telefón): odhlásenie bez siete uloží zámer pod vlastným kľúčom; po obnovení
+  siete stránka overenia e-mailu nepošle `auth/me`, kým sa odhlásenie nedokončí; vek zámeru 22 s zodpovedá času od
+  kliknutia; server potom vracia 401. Bez zámeru stránka `auth/me` po overení pošle. Odpoveď overenia e-mailu bola
+  nahradená.
+- Neoverené: iPhone a Safari, opravy 2 a A3 v prehliadači (len testy, zlyhanie databázy sa tam nevyvoláva).
+
