@@ -3,6 +3,8 @@
  * sa dokončí dodatočne a novšiu reláciu nechá tak; karta toho istého účtu sa odhlási aj bez spojenia.
  */
 
+import { useEffect } from 'react';
+
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import type { AxiosRequestConfig } from 'axios';
@@ -309,5 +311,59 @@ describe('ostatné karty', () => {
 
     expect(screen.getByText('Prihlásený')).toBeInTheDocument();
     expect(logoutCalls()).toHaveLength(0);
+  });
+});
+
+describe('potomok žiada obnovenie počas dokončovania odhlásenia', () => {
+  /** Potomok, ktorý pri zobrazení žiada obnoviť identitu, ako stránka overenia e-mailu s už použitým odkazom. */
+  function RefreshingChild() {
+    const { refreshUser } = useAuth();
+    useEffect(() => {
+      void refreshUser({ force: true }).catch(() => undefined);
+    }, [refreshUser]);
+    return null;
+  }
+
+  /** Vykreslí aplikáciu s nedokončeným odhlásením a vráti dokončenie jeho požiadavky. */
+  async function renderWithWaitingLogout() {
+    window.localStorage.setItem(PENDING_LOGOUT_KEY, storedIntent(7));
+    let finish: (value: unknown) => void = () => undefined;
+    post.mockImplementation((url) =>
+      url === endpoints.auth.logout
+        ? (new Promise((resolve) => {
+            finish = resolve;
+          }) as never)
+        : (Promise.resolve({ status: 200, data: {} }) as never),
+    );
+    render(
+      <AuthProvider>
+        <Consumer />
+        <RefreshingChild />
+      </AuthProvider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return (value: unknown) => act(async () => finish(value));
+  }
+
+  it('identitu neobnoví, kým sa odhlásenie nedokončí, ani po ňom', async () => {
+    const finish = await renderWithWaitingLogout();
+    expect(get).not.toHaveBeenCalled();
+
+    await finish({ status: 200, data: {} });
+
+    await waitFor(() => expect(screen.getByText('Neprihlásený')).toBeInTheDocument());
+    expect(get).not.toHaveBeenCalled();
+    expect(logoutCalls()).toHaveLength(1);
+  });
+
+  it('keď server hlási novšiu reláciu, obnoví ju', async () => {
+    const finish = await renderWithWaitingLogout();
+
+    await finish({ status: 200, data: { session_kept: true } });
+
+    await waitFor(() => expect(screen.getByText('Prihlásený')).toBeInTheDocument());
+    expect(get).toHaveBeenCalled();
   });
 });

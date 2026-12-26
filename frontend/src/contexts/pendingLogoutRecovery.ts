@@ -20,10 +20,11 @@ type Options = {
 };
 
 /**
- * Pri štarte dokončí čakajúce odhlásenie; `null`, keď nič nečaká (štart sa nezdrží). Výsledok `false` znamená ostať
- * odhlásený a reláciu neoverovať, `true`, že server hlási novšiu reláciu.
+ * Pred obnovením identity (pri štarte aj na žiadosť potomka) dokončí čakajúce odhlásenie; `null`, keď nič nečaká
+ * (obnovenie sa nezdrží). Výsledok `false` znamená ostať odhlásený a reláciu neoverovať, `true`, že server hlási
+ * novšiu reláciu.
  */
-export function settlePendingLogoutAtStartup(): Promise<boolean> | null {
+export function settlePendingLogoutBeforeRestore(): Promise<boolean> | null {
   if (!readPendingLogout()) {
     return null;
   }

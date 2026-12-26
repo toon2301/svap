@@ -25,7 +25,7 @@ import { clearAuthState } from '@/utils/auth';
 import { fetchCsrfToken, hasCsrfToken } from '@/utils/csrf';
 import { logClientError } from '@/utils/clientLogging';
 import { SessionVerificationError } from '@/lib/authSessionVerification';
-import { settlePendingLogoutAtStartup, usePendingLogoutRecovery } from '@/contexts/pendingLogoutRecovery';
+import { settlePendingLogoutBeforeRestore, usePendingLogoutRecovery } from '@/contexts/pendingLogoutRecovery';
 import type { User } from '@/types';
 
 interface AuthContextType {
@@ -105,9 +105,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Zmena účtu v inej karte (nález 480).
   useEffect(() => watchShownAccount(() => logoutInProgressRef.current), []);
 
+  /** Načíta prihláseného používateľa zo servera; nedokončené odhlásenie má prednosť (okrem overenia prihlásenia). */
   const refreshUser = useCallback(async (options?: { force?: boolean; verifyLogin?: boolean }) => {
     const mustVerifyLogin = Boolean(options?.verifyLogin);
     const force = Boolean(options?.force || mustVerifyLogin);
+    // Nedokončené odhlásenie má prednosť pred obnovením identity, aj keď oň žiada potomok, napríklad stránka overenia
+    // e-mailu (nález 466). Overenia práve prebiehajúceho prihlásenia (`verifyLogin`) sa netýka.
+    const pendingLogout = mustVerifyLogin ? null : settlePendingLogoutBeforeRestore();
+    if (pendingLogout && !(await pendingLogout)) return;
     // Explicit logout in progress => do not run /me requests.
     if (logoutInProgressRef.current) {
       if (mustVerifyLogin) throw new SessionVerificationError();
@@ -305,12 +310,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         window.setTimeout(resolve, ms);
       });
 
+    /** Úvodné overenie prihlásenia po štarte; prechodnú chybu skúsi najviac trikrát. */
     const bootstrap = async () => {
       let attempt = 0;
       try {
-        // Najprv dokončiť odhlásenie, o ktorom server ešte nevie; potom sa relácia neoveruje (nález 466).
-        const pendingLogout = settlePendingLogoutAtStartup();
-        if (pendingLogout && !(await pendingLogout)) return;
         while (!cancelled) {
           try {
             await refreshUser();
