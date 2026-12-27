@@ -159,7 +159,8 @@ DONE_SINCE_ZAZNAMY = [
               'Zastavené prihlásenie cez Google pri chybe databázy (R159) ostáva podľa R160. OVERENIE: testy servera na SQLite aj '
               'PostgreSQL vrátane súbehu a doslovnej kópie starého zápisu, skúšobné pokazenia, Chromium; karta K98, časť 10. '
               'NEOVERENÉ: skutočný iPhone, Apple push, ostré nasadenie (web a worker musia bežať na tom istom commite). Dopad na E2E: '
-              'žiadny.'),
+              'žiadny. DOPLNENÉ po kontrole PR 382 (R161): obnova tokenu nepripojí späť odber odpojený zápisom starším kódom '
+              '(`4f3a1336`); zlyhaný presun vidno v Sentry (`1635e20e`). Zostávajúce medzery sú č. 490 a 491.'),
     dict(n=486, vetva='K98', pr=None, zlucene=False,
          text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: odhlásenie zmaže odbery len svojej relácie a odber '
               'zariadenia podľa adresy len vtedy, keď nepatrí inej žijúcej relácii (`delete_web_push_subscriptions_for_session`), '

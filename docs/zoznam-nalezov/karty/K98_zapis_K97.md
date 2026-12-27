@@ -375,7 +375,7 @@ nespúšťal) a moje overenie v kóde:
 | prihlásenie odkazom na overenie e-mailu | odbery doterajšej relácie sa zmažú, relácia sa neukončí (488 ostáva) |
 | obnova hesla | ako doteraz (všetky odbery účtu) |
 | relácia vypršala bez odhlásenia | najviac 30 dní od poslednej obnovy alebo registrácie |
-| deaktivovaný účet | nedoručí sa; po reaktivácii v admine sa obnoví, po hromadnom `update(is_active=False)` až po novom prihlásení |
+| deaktivovaný účet | nedoručí sa; po reaktivácii v admine sa obnoví; po hromadnom `update(is_active=False)` až po novom prihlásení, okrem odberu s už vypršaným tokenom (do 30 dní sa obnoví aj bez neho) |
 | riadok zapísaný starším kódom (počas nasadenia alebo po návrate) | nedoručí sa, kým ho nový kód znova nezaregistruje (ďalšie otvorenie appky) |
 
 ### 10.4 Nasadenie na Railway
@@ -395,6 +395,8 @@ nespúšťal) a moje overenie v kóde:
   refresh cookie: najviac 30 dní.
 - Spoločné zariadenie: relácia A vypršala a B sa prihlásil bez zapnutia upozornení: najviac 30 dní, alebo kým ich B
   nezapne či sa neodhlási.
+- Stratená odpoveď pri obnove prihlásenia (č. 491): appka ukáže prihlásenie, ale odber ostane naviazaný na nový token:
+  najviac 30 dní, alebo kým sa na zariadení niekto prihlási, kým tam stará cookie ešte je (7 dní).
 - Chyba databázy presne pri zneplatnení aj mazaní naraz, alebo pri mazaní po overení e-mailu (relácia sa tam neruší).
   Samotná chyba mazania doručovanie neobnoví, lebo token je zneplatnený.
 - Zmena hesla v admine tokeny nezneplatňuje: najviac 30 dní. Registrácia rozbehnutá so starou cookie presne počas
