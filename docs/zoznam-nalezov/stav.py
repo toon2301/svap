@@ -138,6 +138,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('27. 12. 2026',
+      'PR #381, 4. kolo kontroly (CodeRabbit; Codex nenašiel nič): pripomienka k README opravená, dve architektonické bez '
+      'zmeny kódu. Majiteľ schválil variant A (R159): zastavené prihlásenie cez Google dopísané k č. 485; spoločné riešenie '
+      'č. 485 a 463 ide na samostatné kolo s kontrolou R136 ako priorita pred verejným spustením (začiatok fronty prác a vlna '
+      '3; odpoveď zapísaná aj k R146). Rozsah K97 sa nerozširuje. Neoverené: opätovné prihlásenie po zavretí okna Google (len '
+      'čítanie kódu), iPhone, Safari, Railway.'),
+    ('27. 12. 2026',
       'Vetva K97: 3. kolo kontroly PR #381 (commit `69047f8f`). Obe architektonické pripomienky CodeRabbitu sú zapísané v '
       'karte K97, časť 19, bez zmeny aplikačného kódu (R158); chýbajúci popis funkcie v teste doplnil `1fc3e0b0`. Do '
       '`README.md` pribudol postup návratu backendu na verziu spred K97 (zastaviť → zneplatniť → spustiť), overený len v '
@@ -3400,9 +3406,11 @@ PORADIE = [
          polozky=['283', '284', '285', '287', '288', '289', '81', '92', '207', '319', '262', '353', '358', '74', 'OW-14', 'OW-05', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
     dict(vlna='3 – texty a súkromie',
          co='176 a 186 (R2: všetkých šesť jazykov pred štartom; APP-03 (záložky a tlačidlá vyhľadávania) je zatvorené v K95, opravené už v K66; 175 je hotová v K66; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
-            'a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93',
-         preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026).',
-         polozky=['176', '186', '347']),
+            'a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93; '
+            'priorita pred verejným spustením: 485 a 463 (upozornenia a odber push po odhlásení alebo vypršaní relácie; spoločné riešenie v samostatnom kole s kontrolou R136, R159)',
+         preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026). Upozornenia predchádzajúceho účtu na zariadení sú únik súkromia, '
+              'preto musia byť 485 a 463 vyriešené pred verejným spustením (R159).',
+         polozky=['176', '186', '347', '485', '463']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '
             '(diagnostiku 180 možno začať už teraz)',

@@ -98,7 +98,9 @@ NEW_ITEMS_ZAZNAMY = [
               'triediacej logiky v `api.ts` je citlivá na prihlasovacie špecifikácie – Codex posúdi pri zmene popisu vetvy. Odhad: '
               'stredný · L. Doplnenie (23. 12. 2026, R147): sem patrí aj odber push po vypršaní relácie – ostáva aktívny, takže '
               'iný účet na tom istom zariadení môže vidieť upozornenia predchádzajúceho; a okno, v ktorom obnova tokenu rozbehnutá '
-              'v inej karte po odhlásení cookies vráti (podľa kódu, neoverené testom).',
+              'v inej karte po odhlásení cookies vráti (podľa kódu, neoverené testom). ROZHODNUTÉ (27. 12. 2026, R146 a R159): rieši '
+              'sa spolu s č. 485 (odber viazaný na reláciu) v samostatnom kole s kontrolou R136; kvôli súkromiu patrí medzi '
+              'priority pred verejným spustením.',
          dec='ROZHODNUTIE R146', src='K95, kontrola R136 k náleze 461 a kontrola PR 379 (1. a 3. kolo); číslo pridelené pri plánovaní K96 podľa R145'),
     dict(n=473, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Vypnutie Správ, ktoré ešte čaká na odpoveď, zruší súhlas a odber aj po zapnutí v inej karte, ktorá ukazuje úspech',
@@ -204,12 +206,21 @@ NEW_ITEMS_ZAZNAMY = [
               'vypršala (platí od poslednej obnovy, zámer 7 dní od kliknutia) alebo ju nahradilo prihlásenie iného účtu (napríklad '
               'odkazom na overenie e-mailu), prípadne odhlásenie opakovane zlyháva a následné prihlásenie heslom zámer po úspechu '
               'zmaže (`withPendingLogoutSettled`). DÔSLEDOK: upozornenia odhláseného účtu môžu na tomto zariadení chodiť ďalej, kým '
-              'push služba odber nezruší, adresu si nezaregistruje iný účet alebo ich používateľ nevypne.',
+              'push služba odber nezruší, adresu si nezaregistruje iný účet alebo ich používateľ nevypne. DOPLNENÉ (27. 12. 2026, 4. '
+              'kolo kontroly PR #381, R159): tá istá stavba odloženého odhlásenia vie zastaviť prihlásenie cez Google (novinka K97). '
+              'Keď server pri opakovaní reláciu ukončí, ale mazanie odberu zlyhá v databáze, odpovie 400 `logout_failed` a cookies '
+              'nezmaže; `useGoogleLogin` vtedy okno zavrie a ukáže chybu prihlásenia cez Google. Ďalší klik, obnovenie pripojenia, '
+              'návrat na kartu alebo nové načítanie pokus zopakujú; po prvom úspechu sa Google odblokuje, najneskôr po 7 dňoch. '
+              'Jeden záznam čakajúceho odhlásenia nesie dve úlohy: ukončiť reláciu (to prihlásenie vie prevziať, č. 471) a zmazať '
+              'odber (potrebuje cookie odhláseného účtu). Samotné pustenie Google by nestačilo: po takej odpovedi starou prístupovou '
+              'cookie ešte prešlo `/api/auth/me/` (overené dočasným testom; platí najviac 15 minút), takže aplikácia by odhlásený '
+              'účet mohla prihlásiť späť (čítanie kódu).',
          note='JASNÉ (server reprodukovaný, časť v prehliadači z čítania kódu). Zvyčajne to nenastane: prehliadač odber ruší už pri '
               'kliknutí a server ho po odpovedi 404 alebo 410 vypne. Zaradenie PRED NASADENÍM určil majiteľ (R157). Súvisí s č. 463 '
               '(životnosť odberu nie je viazaná na reláciu, R147) a č. 459. Návrh: riešiť spolu s č. 463 na serveri (odber viazať na '
-              'reláciu, ktorá ho zaregistrovala, a s jej koncom ho zmazať alebo prestať doručovať); mení model údajov, preto '
-              'samostatný návrh a kontrola R136. Odhad: stredný · M.',
+              'reláciu, ktorá ho zaregistrovala, a s jej koncom ho zmazať alebo prestať doručovať); mení model údajov. Majiteľ (R159): '
+              'spoločné riešenie č. 485 a 463 v samostatnom kole s kontrolou R136, priorita pred verejným spustením; kolo má vyriešiť '
+              'aj zastavené prihlásenie cez Google. Odhad: stredný · M.',
          dec='ROZHODNUTIE R157', src='kontrola PR #381 (CodeRabbit, súhrnná recenzia), overené 26. 12. 2026'),
     dict(n=486, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
          kratko='Oneskorená požiadavka so zneplatneným tokenom môže zmazať nanovo zaregistrovaný push odber toho istého účtu.',

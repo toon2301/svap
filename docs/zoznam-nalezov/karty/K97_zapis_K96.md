@@ -517,8 +517,8 @@ nič. Majiteľ: dokumentáciu opraviť, ostatné zatiaľ iba analyzovať a predl
 
 | # | Pripomienka | Verdikt | Riešenie |
 | --- | --- | --- | --- |
-| 1 | Prihlásenie cez Google sa zastaví, keď pri odloženom odhlásení zlyhá len zmazanie push odberu | platná; nová v K97, úzke podmienky | bez zmeny, čaká na rozhodnutie |
-| 2 | Prihlásenie heslom po neúspešnom pokuse zahodí zámer aj s adresou odberu | platná; nie je regresia, je to č. 485 | bez zmeny, čaká na rozhodnutie |
+| 1 | Prihlásenie cez Google sa zastaví, keď pri odloženom odhlásení zlyhá len zmazanie push odberu | platná; nová v K97, úzke podmienky | bez zmeny kódu, dopísaná k č. 485 (R159) |
+| 2 | Prihlásenie heslom po neúspešnom pokuse zahodí zámer aj s adresou odberu | platná; nie je regresia, je to č. 485 | bez zmeny kódu, rieši sa v kole 485 + 463 (R159) |
 | 3 | Po reverte neplatí kontrola „nasadený commit je spred K97“ | platná | opravený krok 6 v `README.md` |
 
 ### 20.1 Spoločná príčina
@@ -554,3 +554,9 @@ kóde, drží ho test „počká na pokus o odhlásenie a po úspešnom prihlás
 
 Odporúčam K97 kvôli týmto dvom pripomienkam nemeniť, prvú dopísať k č. 485 a obe vyriešiť v kole 485 + 463.
 Dopad na E2E: žiadny, mení sa len dokumentácia.
+
+### 20.5 Rozhodnutie majiteľa (27. 12. 2026, R159)
+
+Schválený variant A: kód K97 bez zmeny, prvá pripomienka je dopísaná k č. 485. Spoločné riešenie č. 485 a 463 ide na
+samostatné kolo s kontrolou R136 a kvôli ochrane súkromia patrí medzi priority pred verejným spustením (obe sú v skupine
+PRED NASADENÍM, na začiatku fronty prác a vo vlne 3; odpoveď zapísaná aj k R146). Rozsah K97 sa už nerozširuje.

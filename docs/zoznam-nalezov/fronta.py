@@ -125,6 +125,14 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
+    dict(n='485', davka='push po odhlásení',
+         co='Push odber môže po odhlásení ostať na serveri a pri zlyhanom mazaní sa zastaví aj prihlásenie cez Google: viazať odber '
+            'na reláciu, ktorá ho zaregistrovala (spolu s č. 463).',
+         preco='NEJASNÉ (najprv samostatný návrh s kontrolou R136 a schválenie majiteľa, mení model údajov; pre ochranu súkromia '
+               'priorita pred verejným spustením, R159).'),
+    dict(n='463', davka='push po odhlásení',
+         co='Hrubé triedenie straty prihlásenia a push odber, ktorý ostáva aktívny po vypršaní relácie (rieši sa spolu s č. 485).',
+         preco='NEJASNÉ (spoločný návrh s č. 485 a kontrola R136; pre ochranu súkromia priorita pred verejným spustením, R146 a R159).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '

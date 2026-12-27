@@ -189,7 +189,10 @@ DECISIONS_ZAZNAMY = [
                 'hranicu, podobne ako 454 až 456 pri K94; (C) ponechať natrvalo a len zdokumentovať.',
          odporucanie='Agent odporúča medzi A a B podľa toho, koľko ďalších PRED NASADENÍM opráv má K96 (najmä 458) – ide o najzložitejší a '
                     'najrizikovejší kandidát tohto kola, preto rozhodnutie necháva na majiteľa.',
-         kedy='Od implementácie nálezu 463 (kým neodpovieš, kód sa nemení).'),
+         kedy='Od implementácie nálezu 463 (kým neodpovieš, kód sa nemení).',
+         odpoved='Majiteľ 27. 12. 2026 (pri č. 485, R159): spoločné riešenie č. 485 a 463 ide na samostatné kolo s kontrolou R136; kvôli '
+                'ochrane súkromia ich evidovať medzi prioritami pred verejným spustením.',
+         datum='27. 12. 2026'),
     dict(id='R147', tema='Nález 459: smer riešenia po kontrole R136, odklad pri vypršaní relácie',
          otazka='Schváliť smer riešenia 459 (zrušenie odberu pri odhlásení a obnove hesla, obnova po prihlásení) a čo s odberom, keď '
                 'relácia iba vyprší?',
@@ -320,5 +323,17 @@ DECISIONS_ZAZNAMY = [
                 'presný postup pri návrate na verziu spred K97 s príkazom, dôsledkami a kontrolou úspešnosti; preveriť bezpečné poradie '
                 'krokov, súbežné požiadavky a neevidované tokeny a zapísať hranice. Obe pripomienky do karty K97, pripraviť odpovede na '
                 'GitHub, nahrať do vetvy a počkať na CI. Ďalší rozsah nerozširovať.',
+         datum='27. 12. 2026'),
+    dict(id='R159', tema='PR #381, 4. kolo kontroly: kód K97 bez zmeny, zastavené prihlásenie cez Google dopísať k č. 485',
+         otazka='Dve architektonické pripomienky CodeRabbitu zo 4. kola kontroly PR #381: prihlásenie cez Google sa zastaví, keď pri '
+                'odloženom odhlásení zlyhá len mazanie push odberu; prihlásenie heslom po neúspešnom pokuse zahodí zámer aj s adresou '
+                'odberu (č. 485). Možnosti: A – kód K97 nemeniť, prvú dopísať k č. 485 a riešiť spolu s č. 463; B – v K97 neopakovať '
+                'odhlásenie, keď zlyhá len mazanie odberu.',
+         odporucanie='A. Prvý prípad vyžaduje zlyhanie databázy práve pri mazaní odberu, variant B by vrátil pripomienku z 1. kola a '
+                    'spoločnú príčinu rieši až viazanie odberu na reláciu na serveri.',
+         kedy='Po 4. kole kontroly PR #381, pred zápisom do dokumentácie.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje variant A; kód K97 bez zmeny, prvú pripomienku doplniť k č. 485. Spoločné riešenie č. '
+                '485 a 463 ide na samostatné kolo s kontrolou R136; kvôli ochrane súkromia ich evidovať medzi prioritami pred verejným '
+                'spustením. Dokumentáciu dokončiť, nahrať a počkať na CI; rozsah K97 sa už nerozširuje.',
          datum='27. 12. 2026'),
 ]
