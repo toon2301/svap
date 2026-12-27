@@ -144,6 +144,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('27. 12. 2026',
+      'K99, overenie pred implementáciou (kód aplikácie sa nemení): majiteľ predbežne súhlasil s rozsahom a variantom A '
+      '(R162) a žiadal preveriť tri scenáre; reprodukované na lokálnom serveri a doplnené o nezávislú kontrolu návrhu podľa '
+      'R136. Finálny návrh overuje účet a odtlačok hesla pri pripojení aj pred každým doručením (karta K99). Nové nálezy 493 '
+      '(PRED), 494 a 495 (PO), nález 455 presunutý do PO NASADENÍ. Čaká sa na odpoveď R163.'),
+    ('27. 12. 2026',
       'K99, mapovanie a návrh (kód aplikácie sa nemení): zapísaný nález 492 (spojenie WebSocket prežije obnovu hesla, overené '
       'dočasným testom), pripravený návrh dávky K99 (č. 492, 456, 454 a 458; karta K99), opravené tri zastarané vety vo '
       'vlnách. Čaká na rozhodnutie majiteľa o rozsahu a variante.'),

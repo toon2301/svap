@@ -257,4 +257,14 @@ NEW_ITEMS_ZAZNAMY = [
               'ožije, kým sa nezmení heslo. Oprava: zneplatniť tokeny pri prechode is_active na False aj v save() a v Google '
               'prihlásení odmietnuť neaktívny účet. Odhad S.',
          dec=None, src='vlastné overenie pri návrhu K99 (27. 12. 2026)'),
+    dict(n=495, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Po odhlásení ostane spojenie WebSocket s tokenom z tej relácie otvorené a ďalej prijíma udalosti',
+         what='Prístupový token nenesie identitu relácie a ani swaply/ws_auth.py, ani accounts/consumers.py ukončenú reláciu '
+              'neoverujú. Odhlásenie zneplatní obnovovací token, otvorené spojenie však ostane (limit daphne je 24 hodín) a nové sa '
+              'dá otvoriť, kým prístupový token nevyprší. Klient po opustení prihlásenej časti spojenie zatvorí; týka sa to kópie '
+              'tokenu alebo klienta, ktorý spojenie nezatvorí. Overené čítaním kódu 27. 12. 2026, neskúšané.',
+         note='JASNÉ. Nízke: treba skopírovaný token. Kontrola navrhnutá pre K99 to nerieši (overuje účet a heslo, nie reláciu). '
+              'Oprava: identita relácie v prístupovom tokene a session_is_revoked (accounts/refresh_sessions.py) v tej istej '
+              'kontrole. Odhad S.',
+         dec=None, src='nezávislá kontrola R136 pri návrhu K99 (27. 12. 2026)'),
 ]

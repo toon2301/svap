@@ -1,6 +1,6 @@
-# K99 – uzavretie K98 a návrh dávky (mapovanie, kód aplikácie sa nemení)
+# K99 – uzavretie K98 a finálny návrh dávky (mapovanie a overenie, kód aplikácie sa nemení)
 
-Vetva `K99` z `main` `dfbf86cc` (27. 12. 2026). Implementácia začne až po schválení majiteľom.
+Vetva `K99` z `main` `dfbf86cc` (27. 12. 2026). Implementácia začne až po schválení majiteľom (R163).
 
 ## 1. Uzavretie K98
 
@@ -10,94 +10,140 @@ Vetva `K99` z `main` `dfbf86cc` (27. 12. 2026). Implementácia začne až po sch
   nepotrebovali). Dávka K98 je uzavretá.
 - V poradí vĺn boli tri zastarané vety o K98 a náleze 349; opravené.
 
-## 2. Stav zoznamu (27. 12. 2026)
+## 2. Stav zoznamu (27. 12. 2026, po overení)
 
-- 492 nálezov: hotové 274, otvorené **HNEĎ 0, PRED NASADENÍM 37, PO NASADENÍ 146**.
+- 495 nálezov: otvorené **HNEĎ 0, PRED NASADENÍM 37, PO NASADENÍ 149**; hotové 271 a ďalšie 3 čakajú na ručný test.
 - Fronta má 5 položiek a všetky čakajú na majiteľa: 358, 379, 176, 262 a 391.
 - Ručný test čaká pri 424, 425, 427 (K84) a 319 (K20).
-- Rozhodnutia bez odpovede: R1, R3, R4, R5, R6, R7, R10, R11, R12, R140.
-- Nový nález z mapovania: **492** (spojenie WebSocket prežije obnovu hesla).
+- Rozhodnutia bez odpovede: R1, R3 až R7, R10 až R12, R140 a nové R163.
+- Nové v tejto dávke: **492 a 493** (PRED), **494 a 495** (PO). Nález 455 je presunutý do PO NASADENÍ (R162).
 
-## 3. Odporúčaný rozsah K99
+## 3. Rozsah K99
 
 | Č. | Čo vidí používateľ | Dôkaz | Zmena |
 | --- | --- | --- | --- |
-| 492 | Po obnove hesla dostáva cudzie, už pripojené zariadenie ďalej udalosti účtu | reprodukované testom | server |
-| 456 | Spojenie, ktoré sa otvára presne pri deaktivácii účtu, ostane bez časového limitu | čítanie kódu | server |
-| 454 (časť) | Deaktivovaný účet so starým záznamom v cache otvorí spojenie bez časového limitu | dôsledok reprodukovaný, samotný súbeh nie | server |
-| 458 | Po zmazaní konverzácie, skupiny alebo žiadosti vráti Späť na zmazanú konverzáciu | volania overené v kóde | frontend |
+| 492 | Po obnove hesla dostáva cudzie zariadenie ďalej udalosti účtu | reprodukované | server |
+| 493 (čaká na súhlas) | To isté po deaktivácii účtu v administrácii | reprodukované | server, rovnaký kód |
+| 456 | Spojenie, ktoré sa otvára presne pri deaktivácii, ostane živé | súbeh z čítania kódu; stratené odpojenie reprodukované | server |
+| 454 (časť WebSocket) | Deaktivovaný účet so starým záznamom v cache otvorí spojenie | následok reprodukovaný, samotný súbeh nie | server |
+| 458 | Po zmazaní konverzácie vráti Späť na zmazanú konverzáciu | volania overené v kóde | frontend |
 
-492, 456 a 454 majú jednu príčinu a jedno miesto opravy. 458 je malá nezávislá oprava v samostatnom commite.
+Prvé štyri majú jednu príčinu (spojenie sa overí len raz pri otvorení, z cache a bez kontroly hesla) a jedno miesto opravy.
+458 je malá nezávislá oprava v samostatnom commite.
 
-## 4. WebSocket po zmene stavu účtu (492, 456, 454)
+## 4. Tri otázky majiteľa
 
-**Príčina.** Účet sa overí len pri otvorení spojenia (`swaply/ws_auth.py`, `accounts/consumers.py`) a potom už nikdy.
-Odpojenie sa posiela iba pri deaktivácii, jednorazovo, takže práve sa pripájajúce spojenie ho môže minúť. Prístupový token
-nenesie odtlačok hesla (má ho len obnovovací, č. 469), takže server po obnove hesla starý token neodlíši.
+Skúška 27. 12. 2026: lokálny daphne 4.2.3, Redis, Chromium a syntetické účty, raz s dnešným kódom a raz s prototypom
+navrhnutej kontroly (jednorazové skripty, v repozitári nie sú). Životnosť tokenu bola pri skúške vypršania skrátená.
 
-**Skúška (27. 12. 2026, Channels, SQLite, dočasný test po behu zmazaný).** Po úspešnej obnove hesla pôvodné spojenie udalosť
-dostalo a so starým prístupovým tokenom sa otvorilo nové. Deaktivovaný účet so starým záznamom „aktívny“ v cache sa pripojil.
+### 4.1 Môže starší token bez odtlačku hesla po obnove hesla otvoriť spojenie funkčné aj po 15 minútach?
 
-**Dopad.** Bežného používateľa sa netýka. Týka sa účtu, ktorý bol deaktivovaný alebo zmazaný, a účtu, ktorému si majiteľ
-obnovil heslo preto, že sa k nemu dostal niekto cudzí. Udalosti nesú titulky a texty upozornení a pri novej správe jej
-odosielateľa a čas; text správy vtedy, keď ju niekto v konverzácii pripne.
+- **Dnes: áno.** Po obnove hesla (HTTP 200) starý token otvoril nové spojenie a to prijalo udalosť aj po vypršaní tokenu.
+  Ďalšie nové spojenie po vypršaní už server odmietol.
+- **Pôvodný variant A: tiež áno.** Overoval len pri pripojení. Veta o 15 minútach v pôvodnom návrhu pre otvorené spojenie neplatila.
+- **Finálny návrh (R163, bod 1 A): nie.** Spojenie bez odtlačku sa vôbec neprijme. Pri možnosti B sa otvorí a dostáva
+  udalosti len do vypršania tokenu.
+- Koho sa to týka: tokeny vydané pred nasadením (15 minút) a prvá obnova relácií spred K97, pri ktorej knižnica vydá
+  prístupový token skôr, než sa doplní odtlačok. Také relácie zaniknú do 3. 1. 2027.
 
-### Varianty
+### 4.2 Čo ak zlyhá vynútené odpojenie po obnove hesla alebo deaktivácii?
 
-- **A (odporúčam), len server, bez migrácie a bez zmeny relácií:**
-  1. Pri pripojení sa spojenie najprv pridá do skupiny účtu a potom sa jedným dopytom mimo cache overí, že účet je aktívny a
-     odtlačok hesla z tokenu sedí; inak sa zavrie kódom 4401. Poradie zatvára medzeru z č. 456: deaktiváciu pred kontrolou
-     uvidí kontrola, po nej už správa o odpojení spojenie nájde.
-  2. Prístupový token dostane odtlačok hesla. **Mení sa tým jedno tvrdenie testu z K97**
-     (`test_login_stamps_refresh_token_only` dnes overuje, že ho nemá). Je to zámerná zmena správania, nie zmäkčenie testu.
-  3. Po obnove hesla sa otvorené spojenia zavrú (`force_disconnect_user`, ako pri deaktivácii).
-- **B:** A a navyše zavrieť spojenie, keď vyprší token, ktorým vzniklo. Pokryje aj ukradnutý token po obyčajnom odhlásení,
-  ale frontend pri zavretí obnovuje prihlásenie, takže otvorená karta by si reláciu predlžovala donekonečna. Neodporúčam.
-- **C:** identita relácie v prístupovom tokene a priebežná kontrola na serveri. Pokryje aj odhlásenie, je najväčšia; pred
-  spustením ju netreba.
+- **Dnes:** `force_disconnect_user` zapíše iba varovanie a neopakuje. Po obnove hesla a pri `save()` v administrácii sa
+  nevolá vôbec. Reprodukované: spojenie ostalo otvorené a udalosti dostávalo ďalej.
+- **Finálny návrh:** bezpečnosť od odpojenia nezávisí. Ďalšia udalosť sa neodošle a spojenie sa zavrie (4401). Nečinné
+  spojenie môže ostať visieť najviac 24 hodín, ale nič nedostane. Pri chybe databázy sa nič neodošle a spojenie sa zavrie
+  (4503); klient sa o chvíľu pripojí znova.
 
-### Čo A nerieši
+### 4.3 Je správne zatvoriť celý nález 454?
 
-- Cez HTTP platí starý prístupový token po obnove hesla alebo deaktivácii ešte najviac 15 minút (známe, prijaté).
-- Kto má kópiu tokenu z relácie, ktorá sa len odhlásila (bez obnovy hesla), si otvorené spojenie udrží, kým sa nepretrhne.
-- Zmena hesla mimo aplikácie (Django admin) odmietne nové spojenia, otvorené nezavrie.
-- Prístupový token bez odtlačku sa prijme: vydaný pred nasadením a pri relácii spred K97 ešte raz pri prvej obnove
-  (knižnica ho vydá skôr, než odtlačok doplní). Po obnove hesla platí taký token najviac 15 minút, ako doteraz.
+**Nie.** Opraví sa len časť cez WebSocket. Cez HTTP ostáva: po deaktivácii so zastaranou cache prijme server prístupový
+token na **všetkých** prihlásených koncových bodoch vrátane zápisov, najviac 15 minút (obnova tokenu aj prihlásenie
+čítajú databázu; reprodukované: `/api/auth/me/` 200, obnova 401). Prihlásenie cez Google deaktivovanému účtu tokeny vydá,
+server ich však odmieta (nález 494). Návrh: po oprave nález nechať otvorený, text zúžiť na zvyšok cez HTTP, uviesť hotovú
+časť a preradiť do PO NASADENÍ (nízky). Nové číslo netreba.
 
-### Ostatné z tejto rodiny
+## 5. Finálny návrh pre WebSocket (server, bez migrácie)
 
-- **455** (`UserQuerySet.update()` s vypnutím aj zapnutím účtu v jednej transakcii): dnes ho nikto takto nevolá. Navrhujem
-  presunúť do PO NASADENÍ.
-- **454 po oprave:** ostane len okno cez HTTP do vypršania tokenu, rovnaké ako po obnove hesla. Navrhujem 454 potom zatvoriť
-  s touto poznámkou.
+1. **Jedna kontrola** v `swaply/ws_auth.py`: účet je aktívny (priamo z databázy, bez cache) a odtlačok hesla v tokene sedí
+   s aktuálnym heslom. Chybu databázy zachytí sama a zapíše len jej typ.
+2. **Pri pripojení** ju middleware použije namiesto `get_user`. Ostáva jeden dopyt. `get_user` pri prístupových tokenoch
+   blacklist nekontroluje, takže sa žiadna kontrola nestratí. Neúspech znamená odmietnutie pred prijatím.
+3. **Pred každým doručením** (`consumers.notify`): neúspech → neodoslať a zavrieť 4401; chyba databázy → neodoslať a zavrieť
+   4503; po zatvorení sa ďalšie udalosti ignorujú. Kód 1011 server nepovolí.
+4. **Prístupový token dostane odtlačok hesla** (`PASSWORD_CLAIM` von z `no_copy_claims`; identita a začiatok relácie ostávajú
+   len v obnovovacom tokene). Zámerne sa tým mení jedno tvrdenie testu z K97
+   (`test_login_stamps_refresh_token_only`) a docstringy, ktoré to opisujú. Nie je to zmäkčenie testu.
+5. **Po obnove hesla sa vynútené odpojenie nepridáva** (bolo vo variante A): kontrola pred doručením ho nahrádza. Pri
+   deaktivácii ostáva doterajšie.
+6. Frontend sa nemení.
 
-### Rozsah, riziká a testy
+Súbory: `ws_auth.py` (83 riadkov), `consumers.py` (55), `authentication.py` (484, riadok ubudne), nový testový súbor.
+Žiadna výnimka z limitu 500 riadkov.
 
-- Súbory: `consumers.py` (55 riadkov), `ws_auth.py` (83), `authentication.py` (484, riadok sa uberá),
-  `password_reset.py` (252), nový testový súbor. Žiadna výnimka z limitu 500 riadkov.
-- Riziko: chyba v kontrole pri pripojení by všetkým vypla živé upozornenia a počítadlá (HTTP by fungovalo ďalej, klient by
-  skúšal znova). Ak databáza pri pripojení neodpovie, spojenie sa odmietne a klient to skúsi znova. Vrátenie je obyčajný revert.
-- Testy: cez Channels platný token a starý token bez odtlačku sa prijmú; deaktivovaný so starou cache sa odmietne; po obnove
-  hesla sa otvorené spojenie zavrie a starý token neotvorí nové; odpojenie poslané počas pripájania spojenie zavrie. Skúšobné
-  pokazenie každej kontroly, celý backend na SQLite aj PostgreSQL 16, Chromium s dvoma kontextmi.
-- Ručný krok 46: na počítači prihlásený A, v anonymnom okne obnova hesla A, z účtu B správa pre A; v prvom okne nesmie
-  naskočiť živé upozornenie, po prihlásení novým heslom upozornenia fungujú.
-- Dopad na E2E: žiadny známy.
+### Riziká a zvyšky
 
-## 5. Späť po zmazaní konverzácie (458)
+- Po nasadení (možnosť 1 A) nebudú živé udalosti do najbližšej obnovy prihlásenia: najviac 15 minút, pri reláciách spred
+  K97 najviac 30 minút. Nikoho to neodhlási. Počítadlá a otvorená konverzácia sa medzitým obnovujú dopytovaním po 10 s,
+  zoznam konverzácií po 30 s.
+- Chyba v kontrole by živé udalosti vypla všetkým; dopytovanie by ostalo. Vrátenie je obyčajný revert (starý kód údaj
+  navyše v tokene ignoruje).
+- Ak by sa nasadil WebSocket a webová služba nie, tokeny by odtlačok nemali a živé udalosti by stáli do nasadenia webu.
+- Jeden dopyt na každé doručenie; databázové volania WebSocketu idú v procese jedným vláknom. Pri dnešnej prevádzke v
+  poriadku, preveriť pri záťažovom teste N14.
+- Starý prístupový token platí po obnove hesla cez HTTP ešte najviac 15 minút (známe, nemení sa).
+- Po obyčajnom odhlásení (bez zmeny hesla) ostane spojenie s tokenom z tej relácie otvorené: nález 495, mimo K99.
+
+## 6. Nezávislá kontrola (R136)
+
+Čistý kontrolór bez histórie diskusie, jedno kolo, len čítanie: 95 volaní nástrojov, asi 16 minút a 366 tisíc tokenov.
+Verdikt „implementovať s úpravami“, žiadna vysoká pripomienka. Pre vyhodnotenie skúšky R136: prínosom bola jedna vecná
+chyba návrhu (kód 1011) a dve zjednodušenia (jeden dopyt pri pripojení, prísnejší variant).
+
+| Pripomienka kontrolóra | Overenie | Rozhodnutie |
+| --- | --- | --- |
+| (stredná) zatvorenie kódom 1011 daphne neprejde | autobahn povolí len 1000 a 3000 až 4999; 4503 vyskúšané | prijaté |
+| pri pripojení nepridávať druhú kontrolu popri `get_user` | `get_user` blacklist prístupových tokenov preskakuje | prijaté |
+| kontrolu pri pripojení nechať v middleware, nie v konzumentovi | test z K94 nastavuje len `scope["user"]` | prijaté |
+| po 4401 a neúspešnej obnove sa klient nepripojí znova | potvrdené v kóde klienta | pri možnosti 1 A sa bežného používateľa netýka; neriešiť |
+| záťaž je vyššia než jeden dopyt | `CONN_HEALTH_CHECKS`, jedno vlákno | uvedené v rizikách |
+| token bez odtlačku rovno odmietať | vyskúšané prototypom | prijaté ako odporúčanie (R163, 1 A) |
+| nález 493 pokryje rovnaký kód | reprodukované | navrhnuté zaradiť (R163, bod 2) |
+| zvyšok odhlásenej relácie zapísať | čítanie kódu | nový nález 495 |
+| test, že ASGI aplikácia má WebSocket (pri chybe importu beží potichu len HTTP) | `swaply/asgi.py` | pridané do testov |
+
+Skúška prísnejšieho variantu po kontrole: platný token prijíma; token bez odtlačku a zastaraná cache sa neprijmú; po zmene
+hesla, stratenom odpojení a deaktivácii cez `save()` sa spojenie zavrie 4401 a udalosť nepríde; pri chybe databázy 4503;
+v logu servera bez výnimiek. Prvý beh bol neplatný pre zlý povolený origin, odhalil ho kontrolný prípad.
+
+## 7. Späť po zmazaní konverzácie (458)
 
 - **Príčina.** Štyri cesty po zmazaní idú na zoznam správ novým záznamom v histórii: `ConversationsList.tsx` r. 354 a 394,
   `ConversationDetail.tsx` r. 551, `useConversationActionsController.ts` r. 184. Ostatné volania majú režim uvedený.
 - **Oprava.** V `messagesRouting.ts` (78 riadkov) pri odchode z otvorenej konverzácie na zoznam predvolene nahradiť záznam
   (`replace`). Veľké súbory sa nemenia. Ostane jeden „prázdny“ krok Späť, rovnako ako inde.
-- **Testy.** Jest na históriu a existujúce testy správ, Chromium na počítači aj v mobilnom zobrazení, ručne na iPhone
-  (zmazať konverzáciu a ísť Späť). Dopad na E2E: žiadny známy (špecy som len čítal).
 
-## 6. Čo do K99 nedávam
+## 8. Testy a ručný krok 46
+
+- **Backend** (nový súbor, popisy po slovensky): pri pripojení odmietnuť token bez odtlačku, starý odtlačok, neaktívny účet
+  so starou cache a chybu databázy; platný prijať a doručiť; po pripojení zmena hesla, `save()` s deaktiváciou, stratené
+  odpojenie a chyba databázy; všetky cesty vydania tokenu dajú odtlačok; ASGI aplikácia má WebSocket. Testy s databázou a
+  konzumentom ako `transaction=True`. Skúšobné pokazenie každej podmienky, celý backend na SQLite aj PostgreSQL 16, ruff a black.
+- **Prehliadač:** Chromium so skutočným daphne a Redisom na hotovom kóde; pre 458 Jest a Chromium na počítači aj v mobilnom
+  zobrazení.
+- **Ručný krok 46** po nasadení, najskôr 30 minút po ňom alebo po novom prihlásení:
+  1. A prihlásený na počítači aj iPhone, B pošle správu: v otvorenej konverzácii sa objaví hneď (do 2 s).
+  2. Na počítači otvoriť vývojárske nástroje (Network → WS), v anonymnom okne obnoviť heslo A a z účtu B poslať správu:
+     v pôvodnom okne cez WebSocket nepríde, spojenie sa zavrie a nové pokusy server odmieta. Počítadlá sa ešte do 15 minút
+     môžu obnoviť dopytovaním cez HTTP, to je očakávané.
+  3. Zmazať konverzáciu a ísť Späť (iPhone): nesmie sa vrátiť zmazaná konverzácia.
+- **Dopad na E2E:** žiadny známy (špecy som len čítal).
+
+## 9. Čo do K99 nedávam
 
 | Č. | Prečo nie teraz |
 | --- | --- |
 | 489 (upozornenia vždy po slovensky) | **Kandidát na K100.** Iná príčina, mení service worker aj server a treba iPhone. Spôsob (A/B/C v náleze) sa rozhodne pred ním; odporúčam A. |
+| 494, 495 | nízke, PO NASADENÍ |
 | 358, 379, 176, 262, 391 | čakajú na majiteľa (fronta) |
 | 186, OW-14, 185, 81, 74, 347 | čakajú na rozhodnutia R7, R5, R11, R3, R4, R140; 74 a 261 sú navyše veľké |
 | 92, 207, 283 až 289, 294, RET-01 až 03 | treba overenie na iPhone |
@@ -106,11 +152,10 @@ odosielateľa a čas; text správy vtedy, keď ju niekto v konverzácii pripne.
 
 Bez kódu môžete popri tom vybaviť: ručné testy 424, 425, 427 a 319, overenie 358 a 266, dopyty k 379 a 347.
 
-## 7. Rozhodnutia pred implementáciou
+## 10. Rozhodnutia pred implementáciou (R163)
 
-1. **Rozsah:** 492, 456, 454 a 458 (odporúčam); alebo len WebSocket; alebo spolu aj 489.
-2. **WebSocket:** variant A (odporúčam), B alebo C.
-3. **S variantom A:** 455 presunúť do PO NASADENÍ a 454 po oprave zatvoriť s poznámkou o okne cez HTTP.
+1. **Token bez odtlačku:** A odmietnuť (odporúčam) alebo B prijať do vypršania.
+2. **Nález 493** zaradiť do K99 (odporúčam áno).
+3. **Nález 454** po oprave nechať otvorený, zúžiť na HTTP a preradiť do PO NASADENÍ (odporúčam áno).
 
-Po schválení: nezávislá kontrola návrhu podľa R136 (bezpečnosť), potom commity po nálezoch, kontrola po sebe (R103) a push do
-`K99`. PR otvára a kontroly spúšťa majiteľ.
+Po schválení: commity po nálezoch, kontrola po sebe (R103) a push do `K99`. PR otvára a kontroly spúšťa majiteľ.
