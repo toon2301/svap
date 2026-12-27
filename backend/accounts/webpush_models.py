@@ -7,6 +7,8 @@ from .services.webpush_crypto import decrypt_web_push_value
 
 
 class WebPushSubscription(models.Model):
+    """Odber push jedného prehliadača s reláciou, ktorá ho naposledy zaregistrovala (nálezy 485 a 463)."""
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

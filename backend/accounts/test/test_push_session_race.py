@@ -193,6 +193,7 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
         novy = {}
 
         def obnov():
+            """Obnoví token v druhom klientovi a zapamätá si `jti` nového."""
             response = obnovenie.post(reverse("token_refresh"), {}, format="json")
             novy["jti"] = RefreshToken(response.cookies["refresh_token"].value, verify=False)["jti"]
             return response
