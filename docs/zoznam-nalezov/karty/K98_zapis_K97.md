@@ -165,8 +165,8 @@ Všetky fungujú pre oboch striedajúcich sa riešiteľov: A až C sú na server
   Zostane jeden „prázdny“ krok Späť, rovnako ako inde.
 - **489 (nový, PRED, stredný · M):** texty upozornení sú vždy po slovensky; pred opravou treba vybrať spôsob (A/B/C v náleze).
 - **454 (PRED, stredný · M):** platí (spojenie WebSocket overí účet len pri otvorení); iná príčina, odporúčam samostatne.
-- **460 (PO, stredný · S):** v `railway.json` je služba `beat`, takže denná úloha `flushexpiredtokens` sa dá pridať; treba
-  potvrdiť, že `beat` na Railway beží (inak nebežia ani ostatné denné úlohy).
+- **460 (PO, stredný · S):** v `railway.json` je služba `beat` a majiteľ 27. 12. 2026 potvrdil, že na Railway je online;
+  denná úloha `flushexpiredtokens` sa teda dá pridať.
 - **462 (PO, nízky · S):** platí (koncept registrácie sa ukladá bez časového limitu); odporúčam limit 24 hodín, pred spustením
   nie je nutný.
 
@@ -192,27 +192,81 @@ odber podľa adresy aj bez cookie.
 - Mazanie odberu nesmie byť v jednej transakcii so zneplatnením relácie, inak by chyba push tabuľky vrátila späť odhlásenie.
   Prijaté.
 
-**Návrh S (odporúčam):**
+**Preverenie po otázkach majiteľa (27. 12. 2026).** Dve veci v pôvodnom návrhu neobstáli.
+
+- **Poistka pri zlyhanom mazaní nefunguje.** Značka zrušenej relácie (`refresh_sessions.py`) žije v cache 7 dní
+  (`REFRESH_TOKEN_LIFETIME`) a `IGNORE_EXCEPTIONS` je predvolene zapnuté. Dočasný test (po behu zmazaný): po 7 dňoch, po
+  vyčistení cache aj pri nedostupnom Redise vracia `session_is_revoked` „nezrušená“, pri nedostupnom Redise bez záznamu
+  v logu. Riadok, ktorého mazanie zlyhalo, by teda po 7 dňoch (pri výpadku hneď) doručoval až do limitu 30 dní. Či má Redis
+  na Railway trvalý disk, z repozitára nevidno. **Poistka je z návrhu vypustená.**
+- **Zmena 400 na 200 nie je bezpečná.** Po 200 by klient zahodil zámer aj s adresou odberu, teda jediné opakovanie.
+  Odložené odhlásenie ostáva 400, kým sa odber nezmaže, a test K97 sa nemení. Zastavené prihlásenie cez Google (R159) tým
+  ostáva ako dnes: okrem nedostupného servera ho spôsobí len to, že server nevie odber zmazať (prakticky chyba databázy);
+  heslom sa prihlásiť dá. Google sa zámerne neotvorí, kým staré odhlásenie neprejde (nález 466), preto túto zábranu
+  neobchádzam.
+
+Výslovný koniec relácie musí byť zapísaný v databáze, a to zmazaním riadka. Jedna transakcia so zneplatnením relácie sa
+nehodí (chyba mazania by vrátila aj zneplatnenie). Tabuľka ukončených relácií by zavrela aj zvyšok, ale pridáva model,
+čistenie a čítanie vo workeri pre prípad, ktorý potrebuje chybu databázy presne v tom okamihu (R122: neoplatí sa).
+Samotné odhlásenie ostáva platné aj bez cache (tokeny sú v databázovom blackliste); na značke stojí len token, ktorý
+vydala rotácia bežiaca presne počas odhlásenia (starší zvyšok K97, táto séria ho nemení).
+
+**Návrh S (upravený, odporúčam):**
 
 1. Nový nepovinný stĺpec `session_id` pri odbere (aditívna migrácia). Registrácia doň zapíše `sid` z overenej refresh cookie.
-2. Keď relácia skončí (odhlásenie, prihlásenie heslom alebo cez Google namiesto nej), server po jej zneplatnení zmaže jej
-   odbery pod zámkom používateľa. Overenie e-mailu zmaže odbery relácie z doterajšej cookie bez jej ukončenia (488).
-3. Doručovanie vynechá odbery zrušených relácií (poistka, keď mazanie zlyhá). Odložené odhlásenie preto pri chybe mazania
-   nemusí vracať 400 a prihlásenie cez Google sa nezastaví.
-4. Mazanie podľa adresy pri odhlásení sa obmedzí na tú istú reláciu a riadky bez `sid` (486). Mazanie podľa `sid` rieši pri
-   naviazaných odberoch aj 487.
-5. Vypršanie: obnova tokenu posunie `last_seen_at` odberom svojej relácie a doručovanie vynechá odbery staršie než limit, aj
-   tie bez `sid`.
+2. Druhá migrácia jednorazovo vypne (`is_active=False`) všetky doterajšie odbery, lebo žiadny `sid` nemá. Potvrdené
+   zariadenie sa pri ďalšom spustení appky zaregistruje samo.
+3. Keď relácia skončí (odhlásenie vrátane odloženého, prihlásenie heslom alebo cez Google namiesto nej), server ju najprv
+   zneplatní ako dnes a potom vo vlastnej transakcii pod zámkom používateľa zmaže jej odbery. Overenie e-mailu zmaže odbery
+   relácie z doterajšej cookie bez jej ukončenia (488).
+4. Odložené odhlásenie vracia 400, kým sa mazanie nepodarí. Okamžité odhlásenie sa nemení (200; prehliadač od K96 ruší
+   odber sám).
+5. Mazanie podľa adresy pri odhlásení sa obmedzí na tú istú reláciu a riadky bez `sid` (486). Mazanie podľa `sid` rieši
+   aj 487.
+6. Neaktivita: obnova tokenu posunie `last_seen_at` odberom svojej relácie (po rotácii; chyba pri tom obnovu nezhodí) a
+   doručovanie vynechá odbery staršie než limit.
 
-Klient sa kvôli push nemení, takže oprava platí aj pre už otvorené staré verzie appky.
+Klient sa kvôli push nemení.
 
-**Limit vypršania (rozhodnutie):**
+**Čo ostáva** (vždy len ak prehliadač odber nezrušil, a najviac do limitu):
+
+- odhlásenie, ktoré sa na server nedostane, kým platí cookie (bez spojenia a appka sa medzitým neotvorí);
+- chyba databázy presne pri mazaní, pri okamžitom odhlásení alebo pri prihlásení iného účtu;
+- spoločné zariadenie: relácia A vypršala a B sa prihlásil bez zapnutia upozornení (do limitu, alebo kým ich B zapne či sa
+  odhlási). Zavrel by to doplnok v klientovi (zrušiť odber, ak prihlásený účet na zariadení upozornenia nepotvrdil);
+  nenavrhujem ho, po vymazaní úložiska prehliadačom by vyžiadal nové potvrdenie.
+
+Okamžité odhlásenie pri chybe mazania zámerne neoznačujem za neúspešné: cookies by ostali v prehliadači a bez úložiska by
+sa po obnovení stránky prihlásil znova.
+
+**Limit neaktivity (rozhodnutie).** Výslovné konce rieši mazanie; limit ohraničuje neaktivitu a zvyškové prípady.
 
 | Limit | Čo znamená |
 | --- | --- |
-| 30 dní (odporúčam) | na opustenom zariadení upozornenia skončia do 30 dní; kto appku aspoň raz za mesiac otvorí a prípadne sa prihlási, o nič nepríde |
-| 7 dní (životnosť relácie, doslovne R147) | upozornenia len pre platné prihlásenie; kto appku týždeň neotvorí, o správach sa nedozvie |
-| bez limitu | mažú sa len výslovné konce relácie; po vypršaní chodí ďalej ako dnes |
+| 30 dní (odporúčam) | kto appku neotvorí, dostáva upozornenia ešte 30 dní; **nie je to zrušenie pri vypršaní z R147** (chodia až 23 dní po vypršaní prihlásenia) a zvyškové prípady trvajú až 30 dní |
+| 7 dní (životnosť relácie) | upozornenia len počas platného prihlásenia, ako zamýšľa R147; zvyškové prípady najviac 7 dní; kto appku týždeň neotvorí, o správach sa nedozvie (e-mail sa neposiela) |
+| bez limitu | neodporúčam: zvyškové prípady by trvali natrvalo |
+
+**Existujúce odbery po migrácii.** Bez jednorazového vypnutia by doručovali až do limitu od poslednej registrácie a mazanie
+podľa relácie by sa ich netýkalo. S vypnutím:
+
+| Situácia | Správanie |
+| --- | --- |
+| Odhlásenie | vypnutý riadok nedoručuje; po novej registrácii má `sid` a odhlásenie ho zmaže |
+| Prihlásenie iného účtu | starý riadok nedoručuje; ak nový účet upozornenia zapne, adresa sa prepíše naňho |
+| Obnova hesla | zmaže všetky riadky účtu ako dnes |
+| Dlho neotvorená appka | nedoručuje; po otvorení sa potvrdené zariadenie prihlási samo, zariadenie spred K96 bez potvrdenia až po potvrdení v Nastaveniach |
+| Návrat na staršiu verziu | stĺpec ostane a starý kód ho ignoruje; vypnuté riadky zapne len nová registrácia; mazanie sa správa ako pred zmenou; riadky registrované v tomto období po opätovnom nasadení do prvého otvorenia appky `sid` nemajú alebo nesú starý |
+
+Cena vypnutia: kým sa appka na zariadení neotvorí, upozornenia neprídu. Koľko takých zariadení je, z repozitára nevidno.
+
+**Poradie nasadenia na Railway.** Migrácie spúšťa len webová služba pri štarte (`start-common.sh`); `worker`, `beat` ani
+samostatná WebSocket služba ich nespúšťajú. Worker aj v novom kóde číta len doterajšie stĺpce (limit stojí na
+`last_seen_at`), takže nezáleží, ktorá služba sa nasadí skôr, a netreba ručné kroky. Nastavenie backendových služieb v
+Railway z repozitára nevidno (`railway.json` webovú službu neobsahuje).
+
+Kontrola R136 sa po úprave neopakovala: úprava ubrala poistku aj zmenu odpovede a vychádza z overenia v kóde. Nové sú
+jednorazové vypnutie a poradie nasadenia.
 
 **Nález 463 – vyhodnocovanie straty prihlásenia:**
 
@@ -226,33 +280,31 @@ Klient sa kvôli push nemení, takže oprava platí aj pre už otvorené staré 
 
 | Oprava | Príčina | Dopad dnes | Rozsah zmien | Riziká |
 | --- | --- | --- | --- | --- |
-| Návrh S: 485, 487, 486, 488 (časť o push) a vypršanie z 463 | odber patrí účtu, nie relácii, a klient je na zrušenie nespoľahlivý | upozornenia pôvodného účtu po odhlásení, vypršaní alebo prihlásení iného; pri chybe databázy zastavené prihlásenie cez Google | server: model a migrácia, registrácia, obnova tokenu, odhlásenie, prihlásenie, Google, overenie e-mailu, doručovanie (súbory do 500 riadkov) | pozri nižšie |
+| Návrh S: 485, 487, 486, 488 (časť o push) a neaktivita z 463 | odber patrí účtu, nie relácii, a klient je na zrušenie nespoľahlivý | upozornenia pôvodného účtu po odhlásení, vypršaní alebo prihlásení iného (zastavené prihlásenie cez Google, R159, ostáva) | server: model a migrácie, registrácia, obnova tokenu, odhlásenie, prihlásenie, Google, overenie e-mailu, doručovanie (súbory do 500 riadkov) | pozri 6.4 |
 | 463: strata prihlásenia | každé zlyhanie je odhlásenie, chyba databázy je 401, oneskorený zápis histórie | zbytočné odhlásenie a zmazaná história hľadaní | `api.ts`, `authentication.py`, `recentSearchStorage.ts`, `useSearchApi.tsx` | skutočná strata prihlásenia sa ukáže o 1 až 2 s neskôr |
 | č. 31: nestabilný test | pevné čakanie 60 ms | červené CI; s „Wait for CI“ by stálo aj nasadenie | len test (`waitFor`) | žiadne |
 
-**Riziká nasadenia návrhu S:** existujúce odbery dostanú `sid` až pri ďalšom otvorení appky; odbery spred K96 bez potvrdenia
-po limite prestanú, kým ich používateľ nepotvrdí; worker s novým kódom pred dobehnutím migrácie push nedoručí (správa v appke
-ostane); po rollbacku stĺpec ostane a starý kód ho ignoruje, riadky registrované počas rollbacku nesú starý `sid` do ďalšieho
-otvorenia appky.
+**Riziká nasadenia návrhu S:** časť 6.4 (existujúce odbery, návrat na staršiu verziu, Railway).
 
-**Poradie commitov:** model a migrácia; registrácia a obnova tokenu; konce relácie; doručovanie; 463 server; 463 klient; test 31.
+**Poradie commitov:** stĺpec a vypnutie doterajších odberov; registrácia a obnova tokenu; konce relácie; doručovanie;
+463 server; 463 klient; test 31.
 
 **Mimo rozsahu:** 458 (malá samostatná oprava), 489 (po výbere spôsobu), 454, 460, 462.
 
 **Automatické testy:**
 
-- Server: registrácia uloží a prepíše `sid`; odhlásenie (aj odložené bez adresy) zmaže odbery len svojej relácie; prihlásenie
-  heslom, Google a overenie e-mailu zmažú odbery predošlej relácie a iné zariadenia nechajú; doručovanie vynechá zrušenú
-  reláciu (aj po zlyhanom mazaní) a odber starší než limit; obnova posunie len svoju reláciu a chyba pri tom ju nezhodí; neskoré
-  staré odhlásenie nezmaže nový odber; súbeh registrácie s odhlásením na PostgreSQL; `get_user` pri chybe databázy vráti 503,
-  neaktívny účet ostáva 401.
-- Zmena očakávania: test K97 o odloženom odhlásení so zlyhaným mazaním čaká 400. Po zmene bude čakať 200 a navyše overí, že
-  sa na odber nedoručí. Ochrana sa presúva do doručovania, test sa nezmäkčuje.
+- Server: registrácia uloží a prepíše `sid`; migrácia vypne doterajšie odbery a nová registrácia ich zapne; odhlásenie (aj
+  odložené bez adresy) zmaže odbery len svojej relácie; po zlyhanom mazaní ostane relácia zneplatnená, odložené odhlásenie
+  vráti 400 a opakovanie odber zmaže (test K97 sa nemení); prihlásenie heslom, Google a overenie e-mailu zmažú odbery
+  predošlej relácie a iné zariadenia nechajú; doručovanie vynechá odber starší než limit; obnova posunie len svoju reláciu a
+  chyba pri tom ju nezhodí; neskoré staré odhlásenie nezmaže nový odber; súbeh registrácie s odhlásením na PostgreSQL;
+  `get_user` pri chybe databázy vráti 503, neaktívny účet ostáva 401.
 - Klient: 401 z obnovy a 503 alebo chyba siete z `/auth/me/` prihlásenie ani históriu nezmažú; prvé overenie 401 a druhé 200
   neodhlási; dve 401 odhlásia; oneskorená odpoveď hľadania ani obnova mien zmazanú históriu nevrátia.
 - Skúšobné pokazenia ako doteraz a v Chromiu dve karty s falošným serverom (skúška návrhu J).
 
-**Ručný test po nasadení (krok 45):** po odhlásení A sa správa pre A na PC neukáže, na iPhone áno; po prihlásení B namiesto A
+**Ručný test po nasadení (krok 45):** najprv appku na PC aj iPhone otvor, aby sa odber po vypnutí obnovil (zariadenie
+spred K96 potvrď v Nastaveniach); po odhlásení A sa správa pre A na PC neukáže, na iPhone áno; po prihlásení B namiesto A
 (postup z kroku 44) upozornenia A na PC neprídu; dve karty po zmazaní prístupovej cookie ostanú prihlásené; so zablokovanou
 `/api/auth/me/` v nástrojoch vývojára ostane história hľadaní. Vypršanie relácie sa ručne overiť nedá, pokryjú ho testy.
 
@@ -261,18 +313,20 @@ o 1 až 2 s neskôr; Codex ho má po nasadení spustiť, časové limity sa neme
 
 ## 8. Rozhodnutia pred implementáciou
 
-1. Schváliť návrh S a opravy 463 (odporúčam). Patrí k tomu nový stĺpec s migráciou a to, že odložené odhlásenie pri chybe
-   mazania odpovie 200 namiesto 400.
-2. Limit vypršania: 30 dní (odporúčam), 7 dní, alebo bez limitu.
+1. Schváliť upravený návrh S a opravy 463 (odporúčam). Patrí k tomu nový stĺpec, jednorazové vypnutie doterajších odberov
+   a to, že zastavené prihlásenie cez Google (R159) ostáva, keď server nevie odber zmazať.
+2. Limit neaktivity: 30 dní (odporúčam), alebo 7 dní (R147).
 3. Výnimka z 500 riadkov pre `frontend/src/lib/api.ts` (odporúčam). Bez nej falošné odhlásenie po prechodnej chybe ostane.
 
 Neblokujúce: ktoré návrhy z časti 5 zaviesť (A potrebuje kroky majiteľa v Railway a GitHube), či repozitár zneverejniť,
-potvrdenie skúšok R136 a `POSTUP.md`, spôsob pre 489, či na Railway beží služba `beat`.
+potvrdenie skúšok R136 a `POSTUP.md`, spôsob pre 489. Celery Beat je na Railway online (potvrdil majiteľ 27. 12. 2026).
 
 ## 9. Kontrola po sebe (R103)
 
-- **Testom:** obe cesty č. 485 (bez cookie a s cudzou) a 401 pri chybe databázy dočasným testom (po behu zmazaný); testy
-  zoznamu a `build.py --check`.
-- **Len čítaním kódu:** ostatné mapovanie, body kontrolóra, súbeh dvoch kariet, obsah upozornenia, to, že e-mail o správach nie je.
-- **Neoverené:** Railway (Wait for CI, `beat`, poradie nasadenia), správanie Apple push, iPhone a Safari.
+- **Testom:** obe cesty č. 485 (bez cookie a s cudzou) a 401 pri chybe databázy; značka zrušenej relácie po 7 dňoch, po
+  vyčistení cache a pri nedostupnom Redise (dočasné testy, po behu zmazané); testy zoznamu a `build.py --check`.
+- **Len čítaním kódu:** ostatné mapovanie, body kontrolóra, súbeh dvoch kariet, obsah upozornenia, to, že e-mail o správach
+  nie je, správanie klienta pri odhlásení a registrácii, ktorá služba spúšťa migrácie.
+- **Neoverené:** nastavenie Railway (Wait for CI, disk Redisu, poradie nasadenia v praxi), že push služba odber zrušený
+  prehliadačom naozaj odmietne (tak to určuje štandard), Apple push, iPhone a Safari. Beat potvrdil majiteľ.
 - Kód aplikácie sa nemenil a nič z návrhov procesu nie je zavedené.
