@@ -144,6 +144,10 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('27. 12. 2026',
+      'K99, mapovanie a návrh (kód aplikácie sa nemení): zapísaný nález 492 (spojenie WebSocket prežije obnovu hesla, overené '
+      'dočasným testom), pripravený návrh dávky K99 (č. 492, 456, 454 a 458; karta K99), opravené tri zastarané vety vo '
+      'vlnách. Čaká na rozhodnutie majiteľa o rozsahu a variante.'),
+    ('27. 12. 2026',
       'K98 zlúčená (PR #382, merge `dfbf86cc`, 27. 12. 2026 o 19:53 UTC) a podľa majiteľa nasadená na Railway; CI na `main` '
       'po zlúčení prešla. Ručný test kroku 45: 6/6 bez nových nálezov, zapísaný zvlášť pre 485 a 463 (31, 486 a 487 ručný '
       'test nepotrebovali). Dávka K98 je uzavretá. Nasleduje mapovanie a návrh K99 vo vetve K99, kód sa bez schválenia '
@@ -3420,7 +3424,7 @@ PORADIE = [
             'zlúčené vo vetve 165, PR #230; 246 v K12, PR #242; 296 v K13, PR #244; ostáva 245: overenie v logoch Railway; nový nález HNEĎ '
             '318 je zatvorený: push na iPhone nechodil pre nastavenie rollout 5 % v Railway, R33); ďalej 185, OW-07 (overené v K95: únik pri studenom načítaní potvrdený, rieši nález 461), '
             'overenie súkromia obrázkov správ (266), politika S3 bucketu v README (304 je hotová v K95; skutočný bucket overí majiteľ v 266) a balík „Spoľahlivosť CI a testov“ (TEST-…, 189, 209, 223, '
-            '225, 295; 31 je opravený v K98 a čaká na zlúčenie; 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS) je hotová v K65 '
+            '225, 295; 31 je opravený v K98 (PR #382); 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS) je hotová v K65 '
             '(PR #347), 212 je hotová vo vetve 157, 228 v K6, 194 a časť 204 v K12 (zvyšok 204 v K93), 244 v K14, 328 v PR #261)',
          preco='Veľké skoky verzií sú najlacnejšie teraz, kým je kódu najmenej, a hneď po nich treba spustiť celé testy.',
          polozky=['245', '185', '266', '189', '209', '223', '225', '295']),
@@ -3438,10 +3442,10 @@ PORADIE = [
          polozky=['283', '284', '285', '287', '288', '289', '81', '92', '207', '319', '262', '353', '358', '74', 'OW-14', 'OW-05', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
     dict(vlna='3 – texty a súkromie',
          co='176 a 186 (R2: všetkých šesť jazykov pred štartom; APP-03 (záložky a tlačidlá vyhľadávania) je zatvorené v K95, opravené už v K66; 175 je hotová v K66; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
-            'a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93; '
-            '485 a 463 (upozornenia a odber push po odhlásení alebo vypršaní relácie, priorita pred verejným spustením podľa R159) sú opravené v K98 a čakajú na zlúčenie',
+            'a zvyšok po náleze 349 (454 až 456: cache autentifikácie a spojenie WebSocket po deaktivácii účtu; 349 je hotová v K94); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93; '
+            '485 a 463 (upozornenia a odber push po odhlásení alebo vypršaní relácie, priorita pred verejným spustením podľa R159) sú opravené v K98 (PR #382)',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026). Upozornenia predchádzajúceho účtu na zariadení sú únik súkromia, '
-              'preto mali 485 a 463 prednosť (R159); po zlúčení K98 ich ešte overí ručný test (krok 45).',
+              'preto mali 485 a 463 prednosť (R159); ručný test kroku 45 prešiel 27. 12. 2026.',
          polozky=['176', '186', '347']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '

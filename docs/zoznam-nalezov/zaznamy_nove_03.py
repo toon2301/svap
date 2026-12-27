@@ -224,4 +224,18 @@ NEW_ITEMS_ZAZNAMY = [
               '`AuthContext.tsx` má 494 riadkov, logika patrí do nového súboru. Treba overiť na skutočnom iPhone. Dopad na E2E: '
               'žiadny známy. Súvisí s č. 463 a 490. Odhad: nízky · S.',
          dec='ROZHODNUTIE R161', src='kontrola návrhu podľa R136 a overenie agentom (K98, 27. 12. 2026)'),
+    dict(n=492, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Po obnove hesla ostáva otvorené spojenie WebSocket a ďalej dostáva udalosti účtu',
+         what='Obnova hesla cez e-mail zneplatní obnovovacie tokeny a zmaže push odbery (`accounts/views/password_reset.py`, '
+              '`_revoke_sessions_and_push`), už otvorené spojenie WebSocket však nezatvorí a spojenie overí účet len pri otvorení '
+              '(`accounts/consumers.py`, `swaply/ws_auth.py`). Overené dočasným testom cez Channels (K99, agent, 27. 12. 2026, '
+              'SQLite, po behu zmazaný): po úspešnej obnove hesla pôvodné spojenie udalosť dostalo a so starým prístupovým tokenom sa '
+              'otvorilo aj nové. DÔSLEDOK: kto mal reláciu pred obnovou hesla (cudzie zariadenie, ukradnutý token), dostáva v '
+              'otvorenom spojení ďalej udalosti účtu (titulky a texty upozornení, odosielateľa a čas novej správy, pri pripnutí správy aj jej text), kým '
+              'sa spojenie nepretrhne; nové spojenie so starým tokenom otvorí najviac 15 minút.',
+         note='JASNÉ. Rovnaká rodina ako č. 454 a 456 (spojenie sa overí len raz pri otvorení). Návrh v karte K99: pri pripojení po '
+              'pridaní do skupiny overiť v databáze, že účet je aktívny a heslo sa nezmenilo (prístupový token dostane odtlačok '
+              'hesla, ktorý dnes nesie len obnovovací, č. 469), a po obnove hesla spojenia zatvoriť (`force_disconnect_user`, ako pri '
+              'deaktivácii). Pred opravou rozhodnutie majiteľa o spôsobe a nezávislá kontrola R136. Odhad: stredný · S.',
+         dec=None, src='mapovanie K99 (agent, 27. 12. 2026)'),
 ]
