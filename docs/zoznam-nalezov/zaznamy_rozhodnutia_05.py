@@ -37,5 +37,11 @@ DECISIONS_ZAZNAMY = [
          odporucanie='1 A, 2 áno, 3 áno. Návrh prešiel nezávislou kontrolou R136. Oproti variantu A z R162: overenie aj pred každým '
                     'doručením, pri pripojení jeden dopyt namiesto doterajšieho get_user, pri chybe databázy kód 4503 a po obnove hesla sa '
                     'vynútené odpojenie nepridáva (kontrola pred doručením ho nahrádza).',
-         kedy='Pred implementáciou K99.'),
+         kedy='Pred implementáciou K99.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje finálny návrh K99 vrátane kontroly pred každým doručením udalosti, odmietnutia tokenov '
+                'bez odtlačku hesla (1 A), zaradenia nálezu 493 a opravy 458. Nález 454 sa zúži na zostávajúci problém cez HTTP, ale '
+                'ostáva PRED NASADENÍM (deaktivovaný účet môže zapisovať); jeho HTTP časť sa v K99 nerieši. Dopad kontroly na výkon '
+                'patrí do záťažového testu N14. Testovať aj výpadok databázy pri pripájaní aj doručovaní; nahrať K99 bez force a bez '
+                'otvorenia PR.',
+         datum='27. 12. 2026'),
 ]
