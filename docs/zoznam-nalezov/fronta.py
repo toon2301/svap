@@ -129,12 +129,10 @@ FRONTA = [
          co='Push odber môže po odhlásení ostať na serveri a pri zlyhanom mazaní sa zastaví aj prihlásenie cez Google: viazať odber '
             'na reláciu, ktorá ho zaregistrovala (spolu s č. 463).',
          preco='NEJASNÉ (najprv samostatný návrh s kontrolou R136 a schválenie majiteľa, mení model údajov; pre ochranu súkromia '
-               'priorita pred verejným spustením, R159).',
-         caka=('majiteľ', 'schválenie návrhu po R136 (karta K98, časti 6.4 až 8): viazanie odberu na reláciu a limit vypršania')),
+               'priorita pred verejným spustením, R159).'),
     dict(n='463', davka='push po odhlásení',
          co='Hrubé triedenie straty prihlásenia a push odber, ktorý ostáva aktívny po vypršaní relácie (rieši sa spolu s č. 485).',
-         preco='NEJASNÉ (spoločný návrh s č. 485 a kontrola R136; pre ochranu súkromia priorita pred verejným spustením, R146 a R159).',
-         caka=('majiteľ', 'schválenie návrhu po R136 (karta K98, časti 6.4 až 8) a výnimka z 500 riadkov pre api.ts')),
+         preco='NEJASNÉ (spoločný návrh s č. 485 a kontrola R136; pre ochranu súkromia priorita pred verejným spustením, R146 a R159).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '

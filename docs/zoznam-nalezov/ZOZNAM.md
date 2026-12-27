@@ -13,8 +13,8 @@ Posledná aktualizácia: **27. 12. 2026**. Stav kódu: `main` `2ce0032e` (po PR 
 - **Hneď** (časť 3): nič nie je otvorené.
 - **Pred nasadením** (časť 4): 40 nálezov, 15 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 145 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
-- **Poradie prác** (časť 2): v poradí 7 nálezov v dávkach push po odhlásení, K60, dopyt po K60, K32, K86, opätovné odoslanie verifikácie, z toho čaká 7; žiadna položka nie je voľná. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
-- **Rozhodnutia** (časť 6): čaká 10 z 159; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
+- **Poradie prác** (časť 2): v poradí 7 nálezov v dávkach push po odhlásení, K60, dopyt po K60, K32, K86, opätovné odoslanie verifikácie, z toho čaká 5; prvý voľný v poradí: č. 485. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
+- **Rozhodnutia** (časť 6): čaká 10 z 160; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
 ## Obsah
@@ -88,8 +88,8 @@ Poradie navrhol agent (malé, lokálne zmeny s nízkym rizikom, ktoré nemenia s
 
 | Poradie | Dávka | Č. | Skupina | Čo | Prečo v tejto dávke | Stav |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | push po odhlásení | 485 | PRED NASADENÍM | Push odber môže po odhlásení ostať na serveri a pri zlyhanom mazaní sa zastaví aj prihlásenie cez Google: viazať odber na reláciu, ktorá ho zaregistrovala (spolu s č. 463). | NEJASNÉ (najprv samostatný návrh s kontrolou R136 a schválenie majiteľa, mení model údajov; pre ochranu súkromia priorita pred verejným spustením, R159). | čaká na majiteľa: schválenie návrhu po R136 (karta K98, časti 6.4 až 8): viazanie odberu na reláciu a limit vypršania |
-| 2 | push po odhlásení | 463 | PRED NASADENÍM | Hrubé triedenie straty prihlásenia a push odber, ktorý ostáva aktívny po vypršaní relácie (rieši sa spolu s č. 485). | NEJASNÉ (spoločný návrh s č. 485 a kontrola R136; pre ochranu súkromia priorita pred verejným spustením, R146 a R159). | čaká na majiteľa: schválenie návrhu po R136 (karta K98, časti 6.4 až 8) a výnimka z 500 riadkov pre api.ts |
+| 1 | push po odhlásení | 485 | PRED NASADENÍM | Push odber môže po odhlásení ostať na serveri a pri zlyhanom mazaní sa zastaví aj prihlásenie cez Google: viazať odber na reláciu, ktorá ho zaregistrovala (spolu s č. 463). | NEJASNÉ (najprv samostatný návrh s kontrolou R136 a schválenie majiteľa, mení model údajov; pre ochranu súkromia priorita pred verejným spustením, R159). | nesleduje sa |
+| 2 | push po odhlásení | 463 | PRED NASADENÍM | Hrubé triedenie straty prihlásenia a push odber, ktorý ostáva aktívny po vypršaní relácie (rieši sa spolu s č. 485). | NEJASNÉ (spoločný návrh s č. 485 a kontrola R136; pre ochranu súkromia priorita pred verejným spustením, R146 a R159). | nesleduje sa |
 | 3 | K60 | 358 | PRED NASADENÍM | Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec. | NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno zdieľanie ponuky s textom na produkcii; kód sa nemení). | čaká na majiteľa: ručné overenie na produkcii: jedno zdieľanie ponuky s textom (na main sa nereprodukuje: kolega ani agent); kód sa nemení |
 | 4 | dopyt po K60 | 379 | PO NASADENÍ | Ponuka s fotkou zo starého nahrávania (schválená, ale bez `approved_key`) sa zdieľa bez náhľadu. | NEJASNÉ (najprv dopyt len na čítanie v prostredí s dátami: koľko fotiek ponúk je schválených s prázdnym `approved_key`; dopyt spúšťa majiteľ alebo agent; kód sa nemení, kým majiteľ nepovie). | čaká na majiteľa: dopyt len na čítanie v prostredí s dátami (spúšťa majiteľ alebo agent): koľko schválených fotiek ponúk má prázdny `approved_key`; kód sa nemení, kým majiteľ nepovie |
 | 5 | K32 | 176 | PRED NASADENÍM | Preklady: kód je hotový (K66 a K67: zvyšných 7 pevných textov a tlačidlo „Rozumiem“ sú preložené po schválení R88); ostáva kontrola prekladov rodenými hovorcami (cs, pl, en, de, hu), ktorú zabezpečuje majiteľ. | JASNÉ (R88 a R89 sú vybavené; kód a testy sú hotové a ručné testy majú kroky 12, 13 a 16 manuálu; ostáva len kontrola prekladov rodenými hovorcami podľa `karty/K66_preklady_katalog.md`; po nej sa nález zatvorí príkazom `hotove`). | čaká na majiteľa: kontrola prekladov rodenými hovorcami (`karty/K66_preklady_katalog.md`) |
@@ -670,6 +670,7 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | R157 | PR #381, 2. kolo kontroly: opraviť 2, 3 a 7, body 1, 4, 5 a 6 zaevidovať | Majiteľ 26. 12. 2026: schvaľuje variant A (body 2, 3 a 7 opraviť podľa návrhu po R136). Body 1, 4, 5 a 6 zaevidovať vrátane podmienok vzniku a dôsledkov; body 4 a 6 zaradiť medzi PRED NASADENÍM pre možné pretrvávanie upozornení po odhlásení. Pri bode 1 prijíma opísanú úzku výnimku týkajúcu sa novšieho prihlásenia toho istého účtu. Spoločný zámok zatiaľ nezavádzať. Nález o overení e-mailu zapísať samostatne. Ďalší rozsah bez schválenia nerozširovať. | 26. 12. 2026 |
 | R158 | PR #381, 3. kolo kontroly: obe pripomienky zapísať bez zmeny kódu, k návratu verzie postup v README | Majiteľ 27. 12. 2026: schvaľuje zapísanie oboch pripomienok bez ďalšej zmeny aplikačného kódu. Do README doplniť presný postup pri návrate na verziu spred K97 s príkazom, dôsledkami a kontrolou úspešnosti; preveriť bezpečné poradie krokov, súbežné požiadavky a neevidované tokeny a zapísať hranice. Obe pripomienky do karty K97, pripraviť odpovede na GitHub, nahrať do vetvy a počkať na CI. Ďalší rozsah nerozširovať. | 27. 12. 2026 |
 | R159 | PR #381, 4. kolo kontroly: kód K97 bez zmeny, zastavené prihlásenie cez Google dopísať k č. 485 | Majiteľ 27. 12. 2026: schvaľuje variant A; kód K97 bez zmeny, prvú pripomienku doplniť k č. 485. Spoločné riešenie č. 485 a 463 ide na samostatné kolo s kontrolou R136; kvôli ochrane súkromia ich evidovať medzi prioritami pred verejným spustením. Dokumentáciu dokončiť, nahrať a počkať na CI; rozsah K97 sa už nerozširuje. | 27. 12. 2026 |
+| R160 | K98: implementácia návrhu S pre č. 485 a 463 a oprava nestabilného testu (č. 31) | Majiteľ 27. 12. 2026: schvaľuje implementáciu podľa upraveného návrhu S (č. 485, 487, 486, príslušná časť 488 a č. 463), migráciu s jednorazovým vypnutím doterajších odberov, limit 30 dní neaktivity, ponechanie odpovede 400 pri neúspešnom odloženom odhlásení a správania prihlásenia cez Google, jednorazovú výnimku z limitu 500 riadkov pre api.ts s čo najmenším rastom a opravu testu č. 31. Pred implementáciou preveriť súbeh starej a novej verzie pri nasadení (starý server môže po migrácii znova zapnúť odber bez väzby na reláciu), aj návrat na staršiu verziu a opätovné nasadenie, a upravený návrh raz nechať posúdiť podľa R136; bez ďalšieho zásadného problému pokračovať bez ďalšieho schvaľovania. Ostatné procesné zmeny zatiaľ neimplementovať. | 27. 12. 2026 |
 
 ## 7. Hotové
 
@@ -1467,7 +1468,7 @@ Generátor pri zostavení overil:
 - nové nálezy majú súvislé čísla 173–489;
 - súčet skupín 266 + 0 + 3 + 15 + 20 + 0 + 40 + 145 = **489**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
-- úlohy N1–N16 a rozhodnutia R1–R159 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
+- úlohy N1–N16 a rozhodnutia R1–R160 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
 ## Príloha B: zdroje, zistenia a obmedzenia
 

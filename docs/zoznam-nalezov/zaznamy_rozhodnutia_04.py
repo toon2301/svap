@@ -336,4 +336,18 @@ DECISIONS_ZAZNAMY = [
                 '485 a 463 ide na samostatné kolo s kontrolou R136; kvôli ochrane súkromia ich evidovať medzi prioritami pred verejným '
                 'spustením. Dokumentáciu dokončiť, nahrať a počkať na CI; rozsah K97 sa už nerozširuje.',
          datum='27. 12. 2026'),
+    dict(id='R160', tema='K98: implementácia návrhu S pre č. 485 a 463 a oprava nestabilného testu (č. 31)',
+         otazka='Schváliť upravený návrh S (odber push viazaný na reláciu, migrácia s jednorazovým vypnutím doterajších odberov, limit '
+                '30 dní neaktivity, odpoveď 400 a prihlásenie cez Google bez zmeny, jednorazová výnimka z 500 riadkov pre api.ts) a '
+                'opravu nestabilného testu č. 31?',
+         odporucanie='Schváliť; limit 30 dní neaktivity.',
+         kedy='Pred implementáciou v K98.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje implementáciu podľa upraveného návrhu S (č. 485, 487, 486, príslušná časť 488 a č. '
+                '463), migráciu s jednorazovým vypnutím doterajších odberov, limit 30 dní neaktivity, ponechanie odpovede 400 pri '
+                'neúspešnom odloženom odhlásení a správania prihlásenia cez Google, jednorazovú výnimku z limitu 500 riadkov pre api.ts '
+                's čo najmenším rastom a opravu testu č. 31. Pred implementáciou preveriť súbeh starej a novej verzie pri nasadení '
+                '(starý server môže po migrácii znova zapnúť odber bez väzby na reláciu), aj návrat na staršiu verziu a opätovné '
+                'nasadenie, a upravený návrh raz nechať posúdiť podľa R136; bez ďalšieho zásadného problému pokračovať bez ďalšieho '
+                'schvaľovania. Ostatné procesné zmeny zatiaľ neimplementovať.',
+         datum='27. 12. 2026'),
 ]
