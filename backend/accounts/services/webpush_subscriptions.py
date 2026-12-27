@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
@@ -175,6 +177,10 @@ def delete_web_push_subscriptions_for_user(
     return deleted
 
 
+# Relácia sa musela registrovať alebo obnoviť aspoň raz za tento čas, inak push nechodí (nález 463).
+WEB_PUSH_MAX_INACTIVITY = timedelta(days=30)
+
+
 def get_active_web_push_subscriptions_for_users(
     *,
     user_ids,
@@ -183,18 +189,26 @@ def get_active_web_push_subscriptions_for_users(
     """
     Vráti aktívne odbery, na ktoré sa smie doručiť push.
 
-    Deaktivovaný účet push nedostane (nález 465): deaktivácia cez admin alebo `update()` odbery nemaže, takže
-    po opätovnej aktivácii sa doručovanie obnoví.
+    Odber musí byť naviazaný na nezneplatnený refresh token svojho vlastníka, a to väzbou z tej istej registrácie
+    alebo obnovy ako `last_seen_at` (nálezy 485 a 463), najviac pred `WEB_PUSH_MAX_INACTIVITY`. Po odhlásení či
+    obnove hesla token neplatí a riadok zapísaný starším kódom väzbu nezosúladí. Po `flushexpiredtokens` (dnes sa
+    nespúšťa) by vypadli aj odbery relácií starších než refresh token.
+
+    Deaktivovaný účet push nedostane (nález 465). Po deaktivácii cez admin sa po opätovnej aktivácii doručovanie
+    obnoví; hromadné `update(is_active=False)` zneplatní aj tokeny, takže až po novom prihlásení.
     """
     normalized_user_ids = _normalize_positive_ids(user_ids)
     if not normalized_user_ids:
         return WebPushSubscription.objects.none()
 
     queryset = WebPushSubscription.objects.filter(
+        Exists(_bound_session_token()),
         user_id__in=normalized_user_ids,
         is_active=True,
         user__is_active=True,
         user__profile__push_notifications=True,
+        last_seen_at__gte=timezone.now() - WEB_PUSH_MAX_INACTIVITY,
+        session_bound_at=F("last_seen_at"),
     ).only(
         "id",
         "user_id",
