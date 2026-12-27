@@ -61,7 +61,8 @@ describe('writeRecentSearchesIfPresent', () => {
     writeRecentSearchesIfPresent(7, historia('Nové Meno'));
     writeRecentSearchesIfPresent(8, historia('Nové Meno'));
 
-    expect(window.localStorage.length).toBe(0);
+    // Po zmazaní ostane len počítadlo zmazaní (nález 463), žiadna história.
+    expect(Object.keys(window.localStorage)).toEqual(['searchHistoryDeletions']);
   });
 
   it('zapisuje len do kľúča daného účtu: história iného účtu ostane bez zmeny a chýbajúci kľúč sa nevytvorí', () => {

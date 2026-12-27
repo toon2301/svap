@@ -16,7 +16,7 @@ import {
 } from '@/lib/pendingLogout';
 import { reloadPage } from '@/lib/reloadPage';
 import { clearFeedReturn } from '@/components/dashboard/modules/feed/feedReturnState';
-import { clearAllRecentSearches } from '@/components/dashboard/modules/search/recentSearchStorage';
+import { clearAllRecentSearches, removeRecentSearches } from '@/components/dashboard/modules/search/recentSearchStorage';
 import {
   finishDevicePushLogout,
   releaseDevicePushOnLogout,
@@ -419,9 +419,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     // Vymazať posledné vyhľadávania odhlasovaného účtu. História iných účtov v prehliadači sa tu
     // nemaže: tú zmaže až strata prihlásenia (nález 461), nie odhlásenie používateľom.
-    if (user?.id) {
-      localStorage.removeItem(`searchRecentResults_${user.id}`);
-    }
+    removeRecentSearches(user?.id);
 
     localStorage.removeItem('activeModule');
     sessionStorage.removeItem('forceHome');

@@ -21,16 +21,21 @@ NEW_ITEMS_ZAZNAMY = [
               'výskytov). Plánovač Celery (`swaply/celery.py:37-67`) čistí nahlásenia chýb, upozornenia a návštevy profilov, tokeny '
               'nie; `start-common.sh` spúšťa len `migrate`, `init_db` a `collectstatic`. Tabuľky teda rastú bez hranice: aktívny '
               'používateľ, ktorého prístupový token sa obnovuje každých 15 minút, pridá najviac približne 96 nových '
-              '`OutstandingToken` a 96 `BlacklistedToken` denne (odhad z nastavenia, nie meranie na produkcii).',
+              '`OutstandingToken` a 96 `BlacklistedToken` denne (odhad z nastavenia, nie meranie na produkcii). DOPLNENÉ (27. 12. 2026, '
+              'K98): push sa odteraz doručuje len na odber s nezneplatneným tokenom v `OutstandingToken` a najviac 30 dní od '
+              'poslednej obnovy, preto čistenie musí vypršané tokeny nechať aspoň 30 dní; `flushexpiredtokens` hneď po vypršaní by '
+              'limit neaktivity push potichu skrátil na 7 dní.',
          note='JASNÉ. Zaradenie PO NASADENÍ: pre používateľa nie je nič viditeľné a prvé mesiace tabuľky nezaťažia; čistenie sa dá '
-              'doplniť kedykoľvek, lebo maže len záznamy, ktoré už vypršali. Dopad je stredný, lebo rast je bez hranice (veľkosť '
-              'databázy a záloh, pomalšie dotazy v správe), prejaví sa však až po mesiacoch. Oprava je malá a bez vlastného kódu na '
-              'mazanie (R122): denná úloha Celery podľa vzoru `purge_old_bug_reports_task` v `swaply/celery.py` (volanie '
-              '`flushexpiredtokens`). Rozhodnutie majiteľa (R93): či sa čistenie pridá do plánovača Celery, ak na Railway beží '
-              '(nezistené v tomto nálezu), alebo sa spúšťa inak (napr. samostatná naplánovaná úloha). Testy: backend (úloha zmaže '
-              'vypršané záznamy aj ich `BlacklistedToken`, nevypršané ostanú a obnova platným tokenom po spustení funguje; skúšobné '
-              'pokazenie: zmazanie aj nevypršaných). Dopad na E2E: žiadny. Ručný test sa nevyžaduje (R130, bez viditeľnej zmeny). '
-              'Odhad: stredný · S.',
+              'doplniť kedykoľvek, ak maže len záznamy, ktoré už push nepotrebuje. Dopad je stredný, lebo rast je bez hranice '
+              '(veľkosť databázy a záloh, pomalšie dotazy v správe), prejaví sa však až po mesiacoch. Oprava je malá (R122): denná '
+              'úloha Celery podľa vzoru `purge_old_bug_reports_task` v `swaply/celery.py`, ktorá zmaže len `OutstandingToken` '
+              'vypršané pred viac ako `WEB_PUSH_MAX_INACTIVITY` (30 dní; `BlacklistedToken` sa zmaže kaskádou). Priame volanie '
+              '`flushexpiredtokens` nestačí: maže hneď po vypršaní a limit neaktivity push by skrátilo na 7 dní. Rozhodnutie '
+              'majiteľa (R93): či sa úloha pridá do plánovača Celery (Celery Beat na Railway beží, potvrdil majiteľ 27. 12. 2026) '
+              'alebo sa spúšťa inak. Testy: backend (úloha zmaže záznamy vypršané pred viac ako 30 dňami aj ich `BlacklistedToken`; '
+              'vypršané v posledných 30 dňoch a nevypršané ostanú, odber naviazaný na taký token sa doručí a obnova platným tokenom '
+              'po spustení funguje; skúšobné pokazenie: mazanie hneď po vypršaní). Dopad na E2E: žiadny. Ručný test sa nevyžaduje '
+              '(R130, bez viditeľnej zmeny). Odhad: stredný · S.',
          dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri revízii nálezu 457 (nezávislý kontrolór R136 upozornil na chýbajúce čistenie)'),
     dict(n=462, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Rozpísaný registračný formulár (meno, e-mail, firma, web; bez hesla) ostane v `localStorage` (`registration_draft`) a '
@@ -53,55 +58,6 @@ NEW_ITEMS_ZAZNAMY = [
               'čerstvý sa načíta, heslá sa neukladajú) a skúšobné pokazenie (vynechaný limit). Dopad na E2E: žiadny známy. Odhad: '
               'nízky · S.',
          dec=None, src='mapovanie nálezu 461 (K95, agent, 22. 12. 2026), iné údaje v úložisku prehliadača'),
-    dict(n=463, bucket=P, imp=S_, eff=EL, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Hrubé triedenie straty prihlásenia (zdieľaný príznak, 401 pri každej výnimke, aj zlyhanie /auth/me/) môže pri výpadku '
-                'odhlásiť naoko; druhá karta môže históriu hľadaní po vymazaní znova zapísať',
-         what='Zistené pri kontrole R136 k mapovaniu nálezu 461 a pri 3. kole kontroly PR 379 (K95, 22. 12. 2026), číslo pridelené '
-              'pri plánovaní K96 podľa rozhodnutia R145 (spája dva súvisiace zápisy z `poznamky.md`). Tri miesta hrubého triedenia: '
-              '(1) príznak možnej obnovy `REFRESH_HINT_STORAGE_KEY` je v `localStorage`, ktorý zdieľajú všetky karty '
-              '(`frontend/src/lib/api.ts` riadky 212 až 223 a 322 až 327) – falošné zneplatnenie v jednej karte ho zhodí a pri ďalšom '
-              'studenom štarte v ktorejkoľvek karte sa platné cookies berú ako anonymné; (2) server mení akúkoľvek výnimku pri obnove '
-              'tokenu aj pri overení prístupového tokenu na 401 (`backend/accounts/views/token_refresh_cookie.py` riadky 268 až 302 a '
-              '`backend/accounts/authentication.py` riadky 224 až 226), teda aj chybu databázy; (3) `probeSessionAfterRefresh401` '
-              '(`frontend/src/lib/api.ts`) berie akékoľvek zlyhanie `/auth/me/` po neúspešnej obnove za stratu prihlásenia – v '
-              'Chromiu zachytené (scenár probe-503, K95): obnova 401 a `/auth/me/` 503 odhlásili používateľa naoko '
-              '(`applyResolvedUser(null)`) a zmazali históriu hľadaní všetkých účtov. Kontrola PR 379 (CodeRabbit, 1. kolo, '
-              'architektonický nález) to isté pozorovala na rozhraní medzi `api.ts` a `AuthContext`. K tomu samostatné, no súvisiace '
-              'okno (R145, 3. kolo kontroly PR 379, CodeRabbit, Minor): zápis nového hľadania do histórie (`saveResultsToHistory`, '
-              '`frontend/src/components/dashboard/modules/search/hooks/useSearchApi.tsx` riadky 102 až 120, volaný na riadku 184) '
-              'môže po vymazaní histórie druhou kartou (ktorákoľvek z príčin 1 až 3, alebo skutočná strata prihlásenia) kľúč znova '
-              'vytvoriť, ak odpoveď servera na požiadavku prijatú pred stratou prihlásenia príde až po vymazaní; druhá karta zmenu '
-              'úložiska nezistí (jediný poslucháč udalosti `storage` v aplikácii je diagnostický, `feedKeyboardDiagnostics.ts`). '
-              'Dôsledok oboch javov dnes (po opravách nálezu 461 a R144): používateľ aj pri nepotvrdenej strate prihlásenia vidí seba '
-              'ako odhláseného, kým sa relácia pri ďalšej akcii neoverí znova, a história hľadaní sa zmaže (prípadne ju druhá karta '
-              'na jednu požiadavku znova zapíše) – ide o lokálnu históriu hľadaní, nie o údaje na serveri. Pravdepodobnosť vyžaduje '
-              'súbeh prechodného výpadku (5xx, sieť) presne s overovaním relácie na pozadí; mimo vynúteného testu v Chromiu to nebolo '
-              'pozorované. Od 26. 12. 2026 (revízia PR #381, R157) obnova tokenu pri chybe databázy vracia 503, neoveruje '
-              'prístupovú cookie a klient reláciu nezruší; z bodu (2) tak ostáva len overenie prístupového tokenu.',
-         note='JASNÉ (diagnóza je overená čítaním kódu aj vynúteným testom v Chromiu; otvorený je rozsah a tvar opravy). Zaradenie '
-              'PRED NASADENÍM: ide o ten istý druh chyby ako 454 až 456 (hrubé/predčasné vyhodnotenie stavu účtu pri prechodnom '
-              'zlyhaní), v tom istom balíku, a dotýka sa základného toku „zostať prihlásený“, nie len histórie hľadaní. Dopad je '
-              'stredný, nie vysoký: spúšťa ho len súbeh dvoch zriedkavých udalostí (prechodný výpadok a práve prebiehajúce overenie '
-              'relácie) a používateľ sa pri ďalšej akcii opäť uvidí prihlásený, žiadne údaje na serveri sa nestrácajú ani neunikajú. '
-              'Rozhodnutie majiteľa (R93, otázka R146): (A) navrhnúť a opraviť v K96 – odlíšiť potvrdenú stratu prihlásenia od '
-              'zlyhanej kontroly (napríklad: za stratu brať len vtedy, keď obnova aj `/auth/me/` vrátia 401, nie iný stavový kód ani '
-              'sieťovú chybu) a zatvoriť okno R145 jedným zdieľaným signálom (poslucháč udalosti `storage` namiesto nezávislých kópií '
-              'tej istej logiky na 3 miestach); vzhľadom na dotknuté súbory (`api.ts` má 912 riadkov, výnimka z limitu 500 už platí; '
-              '`AuthContext.tsx`, `useSearchApi.tsx`) a riziko zásahu do prihlásenia odporúčam pred implementáciou nezávislú kontrolu '
-              'R136; (B) nechať zapísané ako zdokumentovanú hranicu a posunúť na samostatné, neskoršie kolo (rovnako ako boli pri K94 '
-              'odložené 454 až 456), kým sa neobjaví dôkaz skutočného dopadu mimo vynúteného testu (napríklad z produkčných logov '
-              'Railway); (C) ponechať natrvalo a len zdokumentovať. Odporúčanie: medzi A a B podľa toho, koľko ďalších PRED NASADENÍM '
-              'opráv má K96 už aj tak (458) – zložitosť (L) je vyššia než pri ostatných kandidátoch K96, preto cenu a prínos necháva '
-              'agent na zváženie majiteľovi. Testy pri variante A: Jest (`api.ts`, `AuthContext.tsx`, `useSearchApi.tsx`) so '
-              'simulovaným 503 aj sieťovou chybou pri obnove aj pri `/auth/me/`, skúšobné pokazenie (vrátenie k pôvodnému stavu) a '
-              'kontrola v Chromiu s dvoma kartami (scenár probe-503 aj zápis po vymazaní). Dopad na E2E: žiadny známy, no zmena '
-              'triediacej logiky v `api.ts` je citlivá na prihlasovacie špecifikácie – Codex posúdi pri zmene popisu vetvy. Odhad: '
-              'stredný · L. Doplnenie (23. 12. 2026, R147): sem patrí aj odber push po vypršaní relácie – ostáva aktívny, takže '
-              'iný účet na tom istom zariadení môže vidieť upozornenia predchádzajúceho; a okno, v ktorom obnova tokenu rozbehnutá '
-              'v inej karte po odhlásení cookies vráti (podľa kódu, neoverené testom). ROZHODNUTÉ (27. 12. 2026, R146 a R159): rieši '
-              'sa spolu s č. 485 (odber viazaný na reláciu) v samostatnom kole s kontrolou R136; kvôli súkromiu patrí medzi '
-              'priority pred verejným spustením.',
-         dec='ROZHODNUTIE R146', src='K95, kontrola R136 k náleze 461 a kontrola PR 379 (1. a 3. kolo); číslo pridelené pri plánovaní K96 podľa R145'),
     dict(n=473, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Vypnutie Správ, ktoré ešte čaká na odpoveď, zruší súhlas a odber aj po zapnutí v inej karte, ktorá ukazuje úspech',
          what='`disablePushMessages` po odpovedi na zápis `false` zruší súhlas zariadenia a odber v prehliadači bez ohľadu na to, čo '
@@ -196,65 +152,76 @@ NEW_ITEMS_ZAZNAMY = [
               'by odhlásenie mohlo zlyhať opačným smerom (používateľ ostane prihlásený); spoločný zámok sa nezavádza (R155). Odhad: '
               'nízky · M.',
          dec='ROZHODNUTIE R157', src='kontrola PR #381 (Codex), overené 26. 12. 2026'),
-    dict(n=485, bucket=P, imp=S_, eff=EM, pkg='Upozornenia a push',
-         kratko='Push odber môže po odhlásení ostať na serveri, keď sa odložené odhlásenie nedostane k pôvodnej cookie.',
-         what='`backend/accounts/views/auth.py`, `logout_view`: odložená požiadavka bez platnej refresh cookie vráti 200 bez zmazania '
-              'odberu, rovnako `session_kept` pri cookie iného účtu, a klient zámer aj s adresou zahodí '
-              '(`frontend/src/lib/pendingLogout.ts`, `settlePendingLogout`). Reprodukované testom na serveri (26. 12. 2026): po takej '
-              'odpovedi riadok odberu ostal. PODMIENKY: (a) odhlásenie sa odložilo, lebo server neodpovedal; (b) prehliadač odber pri '
-              'kliknutí nezrušil (stránka sa zavrela skôr alebo zrušenie zlyhalo); (c) pri opakovaní už nie je pôvodná cookie: '
-              'vypršala (platí od poslednej obnovy, zámer 7 dní od kliknutia) alebo ju nahradilo prihlásenie iného účtu (napríklad '
-              'odkazom na overenie e-mailu), prípadne odhlásenie opakovane zlyháva a následné prihlásenie heslom zámer po úspechu '
-              'zmaže (`withPendingLogoutSettled`). DÔSLEDOK: upozornenia odhláseného účtu môžu na tomto zariadení chodiť ďalej, kým '
-              'push služba odber nezruší, adresu si nezaregistruje iný účet alebo ich používateľ nevypne. DOPLNENÉ (27. 12. 2026, 4. '
-              'kolo kontroly PR #381, R159): tá istá stavba odloženého odhlásenia vie zastaviť prihlásenie cez Google (novinka K97). '
-              'Keď server pri opakovaní reláciu ukončí, ale mazanie odberu zlyhá v databáze, odpovie 400 `logout_failed` a cookies '
-              'nezmaže; `useGoogleLogin` vtedy okno zavrie a ukáže chybu prihlásenia cez Google. Ďalší klik, obnovenie pripojenia, '
-              'návrat na kartu alebo nové načítanie pokus zopakujú; po prvom úspechu sa Google odblokuje, najneskôr po 7 dňoch. '
-              'Jeden záznam čakajúceho odhlásenia nesie dve úlohy: ukončiť reláciu (to prihlásenie vie prevziať, č. 471) a zmazať '
-              'odber (potrebuje cookie odhláseného účtu). Samotné pustenie Google by nestačilo: po takej odpovedi starou prístupovou '
-              'cookie ešte prešlo `/api/auth/me/` (overené dočasným testom; platí najviac 15 minút), takže aplikácia by odhlásený '
-              'účet mohla prihlásiť späť (čítanie kódu).',
-         note='JASNÉ (server reprodukovaný, časť v prehliadači z čítania kódu). Zvyčajne to nenastane: prehliadač odber ruší už pri '
-              'kliknutí a server ho po odpovedi 404 alebo 410 vypne. Zaradenie PRED NASADENÍM určil majiteľ (R157). Súvisí s č. 463 '
-              '(životnosť odberu nie je viazaná na reláciu, R147) a č. 459. Návrh: riešiť spolu s č. 463 na serveri (odber viazať na '
-              'reláciu, ktorá ho zaregistrovala, a s jej koncom ho zmazať alebo prestať doručovať); mení model údajov. Majiteľ (R159): '
-              'spoločné riešenie č. 485 a 463 v samostatnom kole s kontrolou R136, priorita pred verejným spustením; kolo má vyriešiť '
-              'aj zastavené prihlásenie cez Google. Odhad: stredný · M.',
-         dec='ROZHODNUTIE R157', src='kontrola PR #381 (CodeRabbit, súhrnná recenzia), overené 26. 12. 2026'),
-    dict(n=486, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
-         kratko='Oneskorená požiadavka so zneplatneným tokenom môže zmazať nanovo zaregistrovaný push odber toho istého účtu.',
-         what='`backend/accounts/authentication.py`, `PresentedRefreshToken` neoveruje blacklist a `backend/accounts/views/push.py`, '
-              '`remove_push_subscription_on_logout`, maže odber podľa účtu a adresy. Reprodukované testom (26. 12. 2026): po '
-              'odhlásení, novom prihlásení a novej registrácii tej istej adresy zmazala opakovaná požiadavka so starou cookie nový '
-              'riadok. PODMIENKY: požiadavka so starou cookie odíde pred novým prihlásením a server ju spracuje až po novej '
-              'registrácii odberu. DÔSLEDOK: upozornenia na zariadení prestanú chodiť, kým sa odber neobnoví (automaticky pri ďalšom '
-              'štarte aplikácie, ak je voľba zapnutá); nič sa neprezradí.',
-         note='JASNÉ (reprodukované na serveri; v prehliadači teoretické). Vynechanie blacklistu je zámer: reláciu treba ukončiť aj '
-              'tokenom, ktorý medzitým vymenila rotácia. Návrh: riešiť spolu s č. 463 (odber viazaný na reláciu). Odhad: nízky · M.',
-         dec='ROZHODNUTIE R157', src='kontrola PR #381 (CodeRabbit, súhrnná recenzia), overené 26. 12. 2026'),
-    dict(n=487, bucket=P, imp=S_, eff=ES, pkg='Upozornenia a push',
-         kratko='Pri dvoch zámeroch odhlásenia sa posiela len najnovší a adresa odberu zo staršieho sa na serveri nepoužije.',
-         what='`frontend/src/lib/pendingLogout.ts`, `settlePendingLogout` posiela len najnovší zámer; po úspechu server reláciu '
-              'ukončí a cookies zmaže, takže starší zámer s adresou odíde až bez cookie a server odber nezmaže (č. 485). '
-              'Reprodukované testom Jest (26. 12. 2026): odišla najprv požiadavka bez adresy, potom s adresou. PODMIENKY: dve '
-              'kliknutia na odhlásenie toho istého účtu v dvoch kartách takmer naraz (inak sa druhá karta po udalosti úložiska '
-              'odhlási sama), novší zámer bez adresy (zapamätaná adresa chýba, napríklad odber spred nasadenia alebo zmazané '
-              'úložisko, a prehliadač neodpovedal) a miestne zrušenie odberu zlyhalo. DÔSLEDOK: upozornenia odhláseného účtu môžu na '
-              'zariadení chodiť ďalej.',
-         note='JASNÉ (reprodukované; v prehliadači teoretické). Obe karty adresu zvyčajne dostanú zo zapamätanej hodnoty. Zaradenie '
-              'PRED NASADENÍM určil majiteľ (R157). Návrh: pri odoslaní vziať adresu z ktoréhokoľvek zámeru toho istého účtu a po '
-              'úspechu zmazať staršie, alebo riešiť s č. 463. Odhad: stredný · S.',
-         dec='ROZHODNUTIE R157', src='kontrola PR #381 (CodeRabbit, súhrnná recenzia), overené 26. 12. 2026'),
     dict(n=488, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='Overenie e-mailu prihlási používateľa bez ukončenia doterajšej relácie prehliadača.',
          what='`backend/accounts/views/auth_registration_views.py`, úspešné overenie e-mailu vydá nový refresh token a nastaví '
               'cookies, ale na rozdiel od prihlásenia heslom a cez Google (č. 471) reláciu z doterajšej cookie neukončí. Zistené '
               'kontrolou R136 a overené čítaním kódu (26. 12. 2026). DÔSLEDOK: refresh token doterajšej relácie, aj iného účtu, platí '
               'na serveri do vypršania, hoci ho prehliadač už nemá; push odber predošlého účtu neruší žiadne prihlásenie bez '
-              'odhlásenia (patrí k č. 463).',
+              'odhlásenia (patrí k č. 463). DOPLNENÉ (27. 12. 2026, K98, commit `bfcac178`): overenie e-mailu odteraz zmaže push '
+              'odbery doterajšej relácie z cookie; jej refresh token však stále neukončí, ostáva teda len táto časť.',
          note='JASNÉ (čítanie kódu, bez testu). Rovnako sa na `main` správalo každé prihlásenie, preto PO NASADENÍ. Návrh: po '
               'úspešnom nastavení nových cookies ukončiť reláciu z pôvodnej refresh cookie ako pri prihlásení heslom '
               '(`end_replaced_session`), s testom. Odhad: nízky · S.',
          dec='ROZHODNUTIE R157', src='kontrola R136 k 2. kolu PR #381'),
+    dict(n=489, bucket=P, imp=S_, eff=EM, pkg='Upozornenia a push',
+         kratko='Upozornenia na správy chodia vždy po slovensky a bez diakritiky, aj pre používateľa s iným jazykom aplikácie.',
+         what='Server posiela v každom upozornení pevný nadpis „Nova sprava“ a text „Mas novu spravu v aplikacii Svaply.“ '
+              '(`backend/accounts/services/webpush_delivery.py` riadky 27 a 28); `frontend/public/sw.js` má rovnako pevné náhradné '
+              'texty „Spravy“ a „Mas novu spravu.“ (riadky 9 a 10) a tlačidlá „Otvorit“ a „Zavriet“ (riadky 147 a 152). Jazyk '
+              'používateľa server pri účte ani pri odbere neukladá (hľadané v `backend/accounts`), aplikácia pritom podporuje šesť '
+              'jazykov. DÔSLEDOK: anglicky, česky, nemecky, maďarsky alebo poľsky hovoriaci používateľ dostane upozornenie po '
+              'slovensky; slovenský používateľ text bez diakritiky.',
+         note='JASNÉ (čítanie kódu; na skutočnom zariadení neoverené). Zaradenie PRED NASADENÍM: preklady pre spúšťacie jazyky. '
+              'Vzniklo pri mapovaní K98. Návrh na rozhodnutie pred opravou: (A) server pošle len typ upozornenia a service worker '
+              'použije jazyk, ktorý mu uloží aplikácia (bez migrácie); (B) server uloží jazyk k odberu pri registrácii a pošle '
+              'preklad (migrácia); (C) len opraviť diakritiku. Na iPhone treba overiť v nainštalovanej PWA. Odhad: stredný · M.',
+         dec=None, src='mapovanie K98 (27. 12. 2026)'),
+    dict(n=490, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
+         kratko='Upozornenie príde medzi rotáciou tokenu a presunom väzby odberu a stratí sa; po zlyhanom presune zariadenie nedostáva '
+                'žiadne',
+         what='Pripomienky CodeRabbitu k PR 382 (27. 12. 2026), overené dočasnými testami (K98, agent). Obnova prihlásenia zneplatní '
+              'starý refresh token a vydá nový v jednej transakcii (`token_refresh_cookie_view`, '
+              '`backend/accounts/views/token_refresh_cookie.py`); väzbu odberu na nový token presunie až potom samostatná transakcia '
+              '(`_move_push_subscriptions` volá `refresh_web_push_session`). Doručovanie vyžaduje väzbu s nezneplatneným tokenom, '
+              'preto: (1) upozornenie vyhodnotené v tomto okne sa zariadeniu nedoručí a neskôr sa neopakuje (SQLite aj PostgreSQL: '
+              'worker s vlastným spojením videl 0 odberov; dĺžku okna som nemeral); (2) keď presun zlyhá (skúšobne '
+              '`OperationalError`), obnova vráti 200, ale zariadenie nedostane žiadne upozornenie, kým neprejde ďalšia obnova alebo '
+              'nová registrácia po spustení appky. Nikdy sa nedoručí viac, než je dovolené, ide len o dostupnosť. Kým je väzba '
+              'zastaraná, oneskorené odhlásenie staršej relácie s tou istou adresou môže riadok aj zmazať '
+              '(`delete_web_push_subscriptions_for_session`, z čítania kódu). Od K98 zlyhaný presun zapíše chybu s typom výnimky, '
+              'takže ho vidno v Sentry.',
+         note='JASNÉ. Rozhodnutie R161 (variant A): v K98 sa doručovanie kvôli tomuto nemení. Zaradenie PO NASADENÍ, dopad nízky '
+              '(krátke okno alebo chyba databázy, len dostupnosť). Zamietnutý variant B (presun v transakcii rotácie, návrh '
+              'CodeRabbitu): v skúške na PostgreSQL pri zámku používateľa až v presune vzniklo zablokovanie s obnovou hesla, ktorá '
+              'chybu prehltla a token nástupcu nezneplatnila; so zámkom pred rotáciou zablokovanie nevzniklo, no mení sa cesta obnovy '
+              'prihlásenia a zlyhaný presun to nerieši. Možné budúce riešenie (variant C): doručovať, kým má relácia odberu '
+              '(`session_id`) ešte nejaký nezneplatnený token (`_belongs_to_session`, `backend/accounts/refresh_sessions.py`), '
+              'namiesto väzby na konkrétny `jti`. Odstráni medzeru aj zlyhaný presun bez časových heuristík, ale mení schválené '
+              'pravidlo K98, časť filtra by bežala v Pythone a súbeh s odhlásením by musela strážiť `session_is_revoked`; tento '
+              'filter zatiaľ nie je implementovaný ani vyskúšaný. Testy pri oprave: doručenie v okne aj po zlyhanom presune; po '
+              'odhlásení a obnove hesla sa nedoručí. Dopad na E2E: žiadny. Odhad: nízky · M.',
+         dec='ROZHODNUTIE R161', src='recenzia CodeRabbitu k PR 382 a overenie agentom (K98, 27. 12. 2026)'),
+    dict(n=491, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Po strate prihlásenia pri obnove chodia zariadeniu ďalej upozornenia pôvodného účtu, aj na zdieľanom zariadení',
+         what='Overené testom (K98, agent, 27. 12. 2026, SQLite) a čítaním kódu. Ak sa odpoveď úspešnej obnovy nedostane do '
+              'prehliadača (reprodukované v Chromiu zatvorením karty bez service workera; výpadok siete po zápise na serveri je len '
+              'úvaha), prehliadač si nechá starý, už zneplatnený token: ďalšia obnova vráti 401 a appka ukáže prihlásenie. Odber je '
+              'však na serveri naviazaný na nový token, ktorý nik nezneplatnil, a appka pri strate relácie odber v prehliadači neruší '
+              '(obsluha `auth:session-invalid` v `AuthContext.tsx`; rušenie beží len pri odhlásení, `releaseDevicePushOnLogout`). '
+              'Upozornenia pôvodného účtu tak na zariadení chodia ďalej, najviac 30 dní od poslednej obnovy. ZDIEĽANÉ ZARIADENIE '
+              '(serverový test): prihlásenie, aj iného účtu, kým je stará cookie v prehliadači (najviac 7 dní), reláciu ukončí a push '
+              'skončí; po vypršaní cookie ho prihlásenie iného účtu neukončí a chodí ďalej, kým ten účet na zariadení upozornenia '
+              'nezapne. Upozornenie je všeobecné („Nova sprava“, „Mas novu spravu v aplikacii Svaply.“), bez textu správy a mena; ku '
+              'konverzácii server pustí len účastníka (čítanie kódu).',
+         note='JASNÉ. Posúdenie závažnosti: nízka. Prezradí len to, že pôvodný účet dostal správu (bez obsahu a mena), a musí sa '
+              'stretnúť stratená odpoveď, zdieľané zariadenie a buď žiadne prihlásenie, alebo prihlásenie až po 7 dňoch bez zapnutia '
+              'upozornení. Pred K98 chodili upozornenia v tomto prípade bez časového limitu. Zaradenie PO NASADENÍ; ak majiteľ '
+              'považuje už samotné upozornenie na zdieľanom zariadení za neprijateľné, presunúť medzi PRED NASADENÍM. Príbuzný prípad '
+              'vypršanej relácie (appka neotvorená viac ako 7 dní) je zvyškové riziko nálezu 463. Možné riešenie (neimplementované): '
+              'pri potvrdenej strate relácie zrušiť odber priamo v prehliadači (`unsubscribe()`, bez volania servera); po novom '
+              'prihlásení ho `PushDeviceSync` podľa súhlasu obnoví. Pokryje aj vypršanú reláciu, len čo sa appka na zariadení otvorí. '
+              '`AuthContext.tsx` má 494 riadkov, logika patrí do nového súboru. Treba overiť na skutočnom iPhone. Dopad na E2E: '
+              'žiadny známy. Súvisí s č. 463 a 490. Odhad: nízky · S.',
+         dec='ROZHODNUTIE R161', src='kontrola návrhu podľa R136 a overenie agentom (K98, 27. 12. 2026)'),
 ]

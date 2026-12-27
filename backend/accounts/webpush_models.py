@@ -7,6 +7,8 @@ from .services.webpush_crypto import decrypt_web_push_value
 
 
 class WebPushSubscription(models.Model):
+    """Odber push jedného prehliadača s reláciou, ktorá ho naposledy zaregistrovala (nálezy 485 a 463)."""
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -30,6 +32,17 @@ class WebPushSubscription(models.Model):
     )
     is_active = models.BooleanField(_("Aktívna subscription"), default=True)
     last_seen_at = models.DateTimeField(_("Naposledy videné"), default=timezone.now)
+    # Väzba na reláciu, ktorá odber zaregistrovala (nález 485). Zapisuje ju len registrácia a obnova tokenu spolu
+    # s `last_seen_at`, takže zápis bez nej (starší kód pri súbehu nasadenia či návrate) odber od relácie odpojí.
+    session_id = models.CharField(
+        _("Relácia"), max_length=255, null=True, blank=True, editable=False
+    )
+    session_jti = models.CharField(
+        _("Aktuálny token relácie"), max_length=255, null=True, blank=True, editable=False
+    )
+    session_bound_at = models.DateTimeField(
+        _("Naviazané na reláciu"), null=True, blank=True, editable=False
+    )
     last_success_at = models.DateTimeField(
         _("Naposledy úspešne odoslané"),
         null=True,

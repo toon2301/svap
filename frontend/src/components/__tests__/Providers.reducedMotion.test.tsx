@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { motion } from 'framer-motion';
 import '@testing-library/jest-dom';
 
@@ -83,17 +83,18 @@ function AnimatedBox() {
   );
 }
 
-/** Nechá ubehnúť niekoľko snímok animácie. Musí byť v samostatnom `act`: v tom istom ako `render` by React odložil efekty, ktoré animáciu spúšťajú. */
-async function letFramesRun() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  });
+/**
+ * Počká, kým animácia prvku urobí prvú snímku. Pevný čas čakania nestačí: keď je stroj zaťažený, môže uplynúť
+ * skôr, než sa snímka spustí (nález 31).
+ */
+async function waitForFirstFrame(element: HTMLElement) {
+  await waitFor(() => expect(framesRan(element)).toBe(true));
 }
 
-/** Vykreslí obsah (efekty sa dobehnú v `render`) a nechá ubehnúť snímky, aby bolo vidieť, či animácia beží alebo je hotová. */
-async function renderAndLetFramesRun(ui: React.ReactElement) {
+/** Vykreslí obsah s testovacím prvkom a počká na prvú snímku jeho animácie. */
+async function renderAndWaitForFrame(ui: React.ReactElement) {
   const view = render(ui);
-  await letFramesRun();
+  await waitForFirstFrame(view.getByTestId('box'));
   return view;
 }
 
@@ -123,7 +124,7 @@ describe('Providers – znížený pohyb (systémové „Znížiť pohyb“)', (
   it('bez Providers framer-motion „Znížiť pohyb“ ignoruje a posun animuje (predpoklad ostatných testov)', async () => {
     setReducedMotion(true);
 
-    const { getByTestId } = await renderAndLetFramesRun(<AnimatedBox />);
+    const { getByTestId } = await renderAndWaitForFrame(<AnimatedBox />);
 
     const box = getByTestId('box');
     expect(framesRan(box)).toBe(true);
@@ -133,7 +134,7 @@ describe('Providers – znížený pohyb (systémové „Znížiť pohyb“)', (
   it('so zapnutým „Znížiť pohyb“ sa posun vykoná okamžite, priehľadnosť sa animuje ďalej', async () => {
     setReducedMotion(true);
 
-    const { getByTestId } = await renderAndLetFramesRun(
+    const { getByTestId } = await renderAndWaitForFrame(
       <Providers>
         <AnimatedBox />
       </Providers>,
@@ -147,7 +148,7 @@ describe('Providers – znížený pohyb (systémové „Znížiť pohyb“)', (
   it('s vypnutým „Znížiť pohyb“ sa posun animuje', async () => {
     setReducedMotion(false);
 
-    const { getByTestId } = await renderAndLetFramesRun(
+    const { getByTestId } = await renderAndWaitForFrame(
       <Providers>
         <AnimatedBox />
       </Providers>,
@@ -160,7 +161,7 @@ describe('Providers – znížený pohyb (systémové „Znížiť pohyb“)', (
 
   it('zmena nastavenia za behu sa prejaví na komponentoch zobrazených po nej', async () => {
     setReducedMotion(false);
-    const { rerender, getByTestId } = await renderAndLetFramesRun(<Providers>{null}</Providers>);
+    const { rerender, getByTestId } = render(<Providers>{null}</Providers>);
 
     setReducedMotion(true);
     rerender(
@@ -168,9 +169,9 @@ describe('Providers – znížený pohyb (systémové „Znížiť pohyb“)', (
         <AnimatedBox />
       </Providers>,
     );
-    await letFramesRun();
 
     const box = getByTestId('box');
+    await waitForFirstFrame(box);
     expect(framesRan(box)).toBe(true);
     expect(translateX(box)).toBe(100);
   });

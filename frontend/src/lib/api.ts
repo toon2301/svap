@@ -2,6 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from 'axios';
 import { fetchCsrfToken, getCsrfToken } from '@/utils/csrf';
 import { buildApiUrl, getConfiguredApiUrl } from '@/lib/apiUrl';
 import { installFormDataFileMaterializer } from '@/lib/materializeUploadFiles';
+import { probeSession } from '@/lib/sessionProbe';
 
 type TraceMeta = Record<string, unknown>;
 type RefreshResult = 'refreshed' | 'invalid_session' | 'transient_failure';
@@ -349,23 +350,6 @@ export function isTransientAuthFailureError(error: unknown): boolean {
   return (error as AuthTaggedError | undefined)?.__svaplyAuthFailure === 'transient_refresh_failure';
 }
 
-async function probeSessionAfterRefresh401(): Promise<boolean> {
-  if (typeof window === 'undefined') return false;
-
-  try {
-    await new Promise((resolve) => window.setTimeout(resolve, 250));
-    const response = await axios.get(buildApiUrl('/auth/me/'), {
-      withCredentials: true,
-      headers: { Accept: 'application/json' },
-    });
-    syncAccessExpiryHintFromHeaders(response?.headers);
-    setMayHaveRefreshCookie(true);
-    return response.status === 200;
-  } catch {
-    return false;
-  }
-}
-
 export async function ensureSessionRefreshed(): Promise<RefreshResult> {
   if (sessionInvalid) {
     oauthTrace('refresh_skipped', { reason: 'session_invalid' });
@@ -420,15 +404,18 @@ export async function ensureSessionRefreshed(): Promise<RefreshResult> {
         return 'transient_failure';
       }
       if (status === 401) {
-        const recovered = await probeSessionAfterRefresh401();
-        if (recovered) {
+        const probe = await probeSession(buildApiUrl('/auth/me/'));
+        if (probe.state === 'alive') {
+          syncAccessExpiryHintFromHeaders(probe.headers);
+          setMayHaveRefreshCookie(true);
           refreshDisabledUntil = null;
           sessionInvalid = false;
           redirectedAfterInvalidation = false;
           oauthTrace('refresh_recovered_after_401');
           return 'refreshed';
         }
-        return 'invalid_session';
+        // Bez potvrdenej straty sa nikto neodhlasuje a lokálne údaje ostávajú (nález 463).
+        return probe.state === 'lost' ? 'invalid_session' : 'transient_failure';
       }
       return 'transient_failure';
     } finally {

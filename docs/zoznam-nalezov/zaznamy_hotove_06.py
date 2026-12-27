@@ -93,45 +93,92 @@ DONE_SINCE_ZAZNAMY = [
               'samostatný nález 473. NEOVERENÉ: Railway a skutočný iPhone. Dopad na E2E: žiadny známy.'
               ' ZLÚČENÉ (PR #380, 23. 12. 2026 o 22:08 UTC, merge `71da48ce`).'
               ' RUČNÝ TEST MAJITEĽA (24. 12. 2026): prešiel. Krok 43: 459 v testoch 1, 4 až 7 a 9, 464 v teste 8, 472 v teste 3.'),
-    dict(n=479, vetva='K97', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=479, vetva='K97', pr='#381', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K97; commit `887649bc`; schválil majiteľ 24. 12. 2026, R155 A). PRÍČINA: `OptionRow.tsx` vyberal už pri '
               'stlačení (`onPointerDown`), takže potiahnutie cez riadok zmenilo nastavenie. OPRAVA: voľbu potvrdí len klik; vzhľad sa '
               'nemení. OVERENIE: test, že stlačenie nevyberá a klik áno (nahradil test, ktorý vyžadoval výber pri stlačení); zámerné '
               'pokazenie zachytené; Chromium v mobilnom zobrazení: potiahnutie cez riadok nič nezapíše, ťuknutie zapíše. NEOVERENÉ: '
-              'skutočný iPhone (krok 44). Dopad na E2E: žiadny známy.'),
-    dict(n=471, vetva='K97', pr=None, zlucene=False,
+              'skutočný iPhone (krok 44). Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'
+              ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 44, 5/5 povinných bodov: 479 na iPhone, 480 na PC, 466 na PC aj v režime lietadlo na iPhone (po obnovení siete odhlásený aj po minúte, push neprišiel, opätovné prihlásenie prešlo), prihlásenie účtu B po odloženom odhlásení (466, 471) prešlo aj po F5. Nepovinná hláška pri nedostupnom serveri nevykonaná, nové nálezy žiadne.'),
+    dict(n=471, vetva='K97', pr='#381', zlucene=True,
          text='HOTOVÉ (K97; commity `3eb7565c` server a `9b8d0426` klient; R155 A). PRÍČINA: odhlásenie bralo totožnosť z cookie v '
               'čase spracovania, nie pre účet, pre ktorý používateľ kliklo. OPRAVA: klient posiela odhlasovaný účet; cudziu alebo '
               'novšiu reláciu server nechá aj s cookies (`session_kept`), vlastnú ukončí celú (všetky tokeny prihlásenia); '
               'prihlásenie heslom aj cez Google ukončí doterajšiu reláciu prehliadača. OVERENIE: nové testy backendu a Jest, 21 '
               'zámerných pokazení zachytených, Chromium: účet prihlásený počas odhlasovania iného ostal prihlásený a starý token '
               'dostal 401. Zvyškové riziko: odhlásenie, ktoré práve letí počas prihlásenia iného účtu, môže zmazať jeho cookies. '
-              'Dopad na E2E: žiadny známy.'),
-    dict(n=475, vetva='K97', pr=None, zlucene=False,
+              'Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'),
+    dict(n=475, vetva='K97', pr='#381', zlucene=True,
          text='HOTOVÉ (K97; commit `162df9ca`; R155 A, návrh A). PRÍČINA: adresu push odberu dodával pri odhlásení len prehliadač, '
               'ktorý do 2,5 s nemusel odpovedať. OPRAVA: po registrácii sa pre účet zapamätá adresa, odhlásenie ju pošle; čerstvo '
               'prečítaná má prednosť, cudzieho účtu sa nepošle. OVERENIE: 5 nových Jest testov, 5 pokazení zachytených, Chromium so '
-              'zdržaním prehliadača 5 s: riadok odberu sa zmaže. Zvyšok: bez `localStorage` ako doteraz. Dopad na E2E: žiadny známy.'),
-    dict(n=480, vetva='K97', pr=None, zlucene=False, rucny_test='caka',
+              'zdržaním prehliadača 5 s: riadok odberu sa zmaže. Zvyšok: bez `localStorage` ako doteraz. Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'),
+    dict(n=480, vetva='K97', pr='#381', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K97; commity `61220854` server a `1cdcf1e9` klient; R155 A). PRÍČINA: karty neporovnávali prihlásený účet, '
               'zápisy zo starej karty išli pod novým. OPRAVA: karta si pamätá účet stránky a zápisy ho nesú v hlavičke; pri zmene '
               'účtu (iná karta, návrat na kartu, odpoveď `/me`) sa stránka načíta znova; odhlásenie zo starej karty neodhlási druhý '
               'účet; server zápis s iným účtom odmietne 409 `account_mismatch` (platí pre všetky prihlásené zápisy). OVERENIE: testy '
               'servera a Jest, 24 pokazení zachytených, Chromium s dvoma kartami. Zvyšok: rozpísaný text v starej karte sa stratí. '
-              'NEOVERENÉ: dve karty v Safari na iPhone. Dopad na E2E: žiadny známy.'),
-    dict(n=469, vetva='K97', pr=None, zlucene=False,
+              'NEOVERENÉ: dve karty v Safari na iPhone. Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'
+              ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 44, 5/5 povinných bodov: 479 na iPhone, 480 na PC, 466 na PC aj v režime lietadlo na iPhone (po obnovení siete odhlásený aj po minúte, push neprišiel, opätovné prihlásenie prešlo), prihlásenie účtu B po odloženom odhlásení (466, 471) prešlo aj po F5. Nepovinná hláška pri nedostupnom serveri nevykonaná, nové nálezy žiadne.'),
+    dict(n=469, vetva='K97', pr='#381', zlucene=True,
          text='HOTOVÉ (K97; commit `e540e4f3`; R155 A, zaradenie PRED potvrdil majiteľ). PRÍČINA: prihlásenie alebo obnova tokenu '
               'súbežná s obnovou hesla vydali token až po zneplatnení. OPRAVA: refresh token nesie HMAC odtlačok hesla, ktorý overuje '
               'obnova aj registrácia push; tokeny spred nasadenia ho dostanú pri prvej obnove. OVERENIE: 8 nových testov, 7 pokazení '
               'zachytených, súbeh na PostgreSQL 16 (na `main` obnova po zmene hesla 200, s opravou 401). Zvyšok: prístupový token '
-              'platí ešte najviac 15 minút. Dopad na E2E: žiadny známy.'),
-    dict(n=466, vetva='K97', pr=None, zlucene=False, rucny_test='caka',
+              'platí ešte najviac 15 minút. Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'),
+    dict(n=466, vetva='K97', pr='#381', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K97; commit `2fd553a1`; R155 A a R156 A). PRÍČINA: HttpOnly cookies vie zmazať len server, po zlyhanej '
               'požiadavke sa vymazal len stav v karte a relácia sa dala obnoviť. OPRAVA: zámer odhlásiť sa sa zapíše pri kliknutí a '
               'dokončí pri štarte, po obnovení pripojenia, pri návrate na kartu a pred prihlásením; pôvodná relácia sa neobnoví, '
               'oneskorené odhlásenie nezasiahne novší účet, karta toho istého účtu sa odhlási hneď; hláška o odloženom odhlásení v '
               'šiestich jazykoch. OVERENIE: nové testy, 41 pokazení zachytených, dve kontroly podľa R136, Chromium. Zvyšné riziká v '
-              'karte K97, časť 15. NEOVERENÉ: skutočný iPhone a Safari. Dopad na E2E: žiadny známy.'),
+              'karte K97, časť 15. NEOVERENÉ: skutočný iPhone a Safari. Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'
+              ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 44, 5/5 povinných bodov: 479 na iPhone, 480 na PC, 466 na PC aj v režime lietadlo na iPhone (po obnovení siete odhlásený aj po minúte, push neprišiel, opätovné prihlásenie prešlo), prihlásenie účtu B po odloženom odhlásení (466, 471) prešlo aj po F5. Nepovinná hláška pri nedostupnom serveri nevykonaná, nové nálezy žiadne.'),
+    dict(n=31, vetva='K98', pr=None, zlucene=False,
+         text='HOTOVÉ (K98, čaká na zlúčenie; commit `c1d93e85`). HLÁSENIE: CI na `main` 2ce0032e zlyhalo v '
+              '`Providers.reducedMotion.test.tsx` (K91 aj K98). PRÍČINA (dokázaná): test čakal pevných 60 ms na prvú snímku '
+              '5-sekundovej animácie; keď bola slučka udalostí hneď po naplánovaní čakania zaneprázdnená aspoň 50 ms, snímka sa '
+              'nestihla a zlyhali všetky štyri testy súboru. OPRAVA (len test, rozhodnutie R160): čaká sa na podmienku, že snímka '
+              'naozaj bežala (`waitFor`); tvrdenia sa nemenili, žiadny časový limit sa nezvýšil (pôvodne navrhnuté `asyncUtilTimeout` '
+              'a `jest.setTimeout` sa nepoužili). OVERENIE: 4 z 4; pri umelom zaneprázdnení 100 aj 500 ms 4 z 4; po odstránení '
+              '`reducedMotion="user"` z `providers.tsx` dva testy zlyhajú. Dopad na E2E: žiadny.'),
+    dict(n=485, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K98, čaká na zlúčenie; commity `ce91015b`, `352bc821`, `2bd28b97`, `bfcac178`, `cdfa4e03`; rozhodnutie R160). '
+              'OPRAVA (návrh S po dvoch kontrolách R136): odber je naviazaný na reláciu, ktorá ho zaregistrovala (stĺpce '
+              '`session_id`, `session_jti`, `session_bound_at`, migrácia 0128); doručí sa len na väzbu s nezneplatneným tokenom '
+              'vlastníka z poslednej registrácie alebo obnovy, najviac 30 dní starú; odhlásenie, prihlásenie heslom a cez Google aj '
+              'overenie e-mailu mažú odbery ukončenej alebo nahradenej relácie aj bez adresy od prehliadača; migrácia 0129 doterajšie '
+              'odbery jednorazovo vypla. Keď odložené odhlásenie nemá platnú cookie, odber prestane chodiť najneskôr po 30 dňoch. '
+              'Zastavené prihlásenie cez Google pri chybe databázy (R159) ostáva podľa R160. OVERENIE: testy servera na SQLite aj '
+              'PostgreSQL vrátane súbehu a doslovnej kópie starého zápisu, skúšobné pokazenia, Chromium; karta K98, časť 10. '
+              'NEOVERENÉ: skutočný iPhone, Apple push, ostré nasadenie (web a worker musia bežať na tom istom commite). Dopad na E2E: '
+              'žiadny. DOPLNENÉ po kontrole PR 382 (R161): obnova tokenu nepripojí späť odber odpojený zápisom starším kódom '
+              '(`4f3a1336`); zlyhaný presun vidno v Sentry (`1635e20e`). Zostávajúce medzery sú č. 490 a 491.'),
+    dict(n=486, vetva='K98', pr=None, zlucene=False,
+         text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: odhlásenie zmaže odbery len svojej relácie a odber '
+              'zariadenia podľa adresy len vtedy, keď nepatrí inej žijúcej relácii (`delete_web_push_subscriptions_for_session`), '
+              'takže oneskorená požiadavka so starou cookie novú registráciu nezmaže. OVERENIE: regresný test '
+              '`test_oneskorene_stare_odhlasenie_novy_odber_nezmaze` a skúšobné pokazenie bez podmienky žijúcej relácie. Dopad na '
+              'E2E: žiadny.'),
+    dict(n=487, vetva='K98', pr=None, zlucene=False,
+         text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: server pri odhlásení maže odbery podľa relácie overeného '
+              'tokenu aj bez adresy od prehliadača, takže zámer bez adresy odber zmaže; klient sa nemenil. OVERENIE: testy odhlásenia '
+              'bez adresy a s neplatným telom. Dopad na E2E: žiadny.'),
+    dict(n=463, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K98, čaká na zlúčenie; commity `cbcdcf7a`, `c2addd14`, `9f35b3ba`; rozhodnutie R160, jednorazová výnimka pre '
+              '`api.ts`, ktorý sa skrátil z 912 na 899 riadkov). OPRAVA: za stratu prihlásenia sa považujú až dve odpovede 401 z '
+              '`/auth/me/` po neúspešnej obnove (`lib/sessionProbe.ts`), iná chyba neodhlási; chyba databázy pri overení prístupového '
+              'tokenu vracia 503; zmazanú históriu hľadaní dobiehajúci zápis neobnoví (počítadlo zmazaní). Odber push po vypršaní '
+              'relácie (R147) prestane chodiť po 30 dňoch neaktivity. OVERENIE: Jest a testy servera, 7 skúšobných pokazení '
+              'zachytených, Chromium (na `main` pri nedostupnom overení odhlásenie a zmazaná história, po oprave nie). NEOVERENÉ: '
+              'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

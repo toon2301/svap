@@ -16,9 +16,12 @@ from cryptography.fernet import Fernet
 from django.core.cache import cache
 from django.db import connection, connections
 from django.test import TransactionTestCase, override_settings
+from django.urls import reverse
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from accounts import account_deletion
 from accounts.models import WebPushSubscription
+from accounts.services import webpush_subscriptions
 from accounts.views import password_reset as password_reset_views
 from accounts.views import push as push_views
 
@@ -75,20 +78,26 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
         """Vyčistí cache."""
         cache.clear()
 
-    def _spusti_pocas_registracie(self, akcia):
+    def _spusti_pocas_registracie(self, akcia, *, najprv_cakaj_na=None):
         """
         Zastaví registráciu po kontrole relácie (pred zápisom), spustí `akcia` v druhom vlákne a registráciu
         pustí, až keď `akcia` skončí alebo vyprší čakanie. Vráti výsledky oboch.
+
+        `najprv_cakaj_na` je udalosť, ktorú musí `akcia` ohlásiť ešte pred meraním tohto čakania; ak ju
+        neohlási, test zlyhá, aby neprešiel bez toho, že sa operácie stretli.
         """
         skontrolovana = threading.Event()
         akcia_hotova = threading.Event()
         registracia_hotova = threading.Event()
         results = {}
+        stretli_sa = []
         original = push_views.upsert_web_push_subscription
 
         def pozastaveny_zapis(**kwargs):
             """Zápis odberu až po tom, čo druhé vlákno dostalo šancu predbehnúť ho."""
             skontrolovana.set()
+            if najprv_cakaj_na is not None:
+                stretli_sa.append(najprv_cakaj_na.wait(START_TIMEOUT_SECONDS))
             akcia_hotova.wait(HANDOVER_TIMEOUT_SECONDS)
             return original(**kwargs)
 
@@ -114,6 +123,10 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
             druhe.start()
             registracia.join()
             druhe.join()
+        if najprv_cakaj_na is not None:
+            self.assertEqual(
+                stretli_sa, [True], "Druhá operácia sa s registráciou nestretla."
+            )
         return results
 
     def _spusti_pocas_obnovy(self, akcia, *, pred_zneplatnenim):
@@ -184,6 +197,36 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
         # Buď počká na zámok a je odmietnutá (403), alebo sa zapíše skôr a obnova ju zmaže (201).
         self.assertIn(results["akcia"], (201, 403))
         self.assertFalse(WebPushSubscription.objects.exists())
+
+    def test_obnova_tokenu_pocas_registracie_vazbu_presunie(self):
+        """Obnova počká na zámok registrácie a presunie odber na nový token, nie na ten z registrácie (485)."""
+        obnovenie = _kopia(self.client_zariadenia)
+        novy = {}
+
+        def obnov():
+            """Obnoví token v druhom klientovi a zapamätá si `jti` nového."""
+            response = obnovenie.post(reverse("token_refresh"), {}, format="json")
+            novy["jti"] = RefreshToken(
+                response.cookies["refresh_token"].value, verify=False
+            )["jti"]
+            return response
+
+        pri_zamku = threading.Event()
+        zamkni = webpush_subscriptions.lock_user_for_web_push
+
+        def zamkni_s_ohlasenim(user_id):
+            """Ohlási, že presun väzby došiel k zámku používateľa, a až potom oň požiada."""
+            pri_zamku.set()
+            zamkni(user_id)
+
+        # Registrácia má vlastný odkaz na zámok vo `views/push.py`, ohlasuje sa len presun väzby.
+        with mock.patch.object(
+            webpush_subscriptions, "lock_user_for_web_push", zamkni_s_ohlasenim
+        ):
+            results = self._spusti_pocas_registracie(obnov, najprv_cakaj_na=pri_zamku)
+
+        self.assertEqual(results, {"registracia": 201, "akcia": 200})
+        self.assertEqual(WebPushSubscription.objects.get().session_jti, novy["jti"])
 
     def test_odhlasenie_pocas_registracie_odber_nezanecha(self):
         """Odhlásenie počká na zámok a zmaže aj odber, ktorý sa práve ukladal."""

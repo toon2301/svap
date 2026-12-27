@@ -15,6 +15,7 @@ import {
   invalidateSearchResultsForUser, setCachedSearchResults,
 } from './searchResultsCache';
 import { useSearchRequestGuard } from './useSearchRequestGuard';
+import { recentSearchDeletions } from '../recentSearchStorage';
 
 export interface SearchApiProps {
   handleSearch: (event?: FormEvent) => Promise<void>;
@@ -99,8 +100,10 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
     ((showSkills && filteredSkills.length > 0) || (showUsers && results.users.length > 0));
   const invalidateCache = useCallback(() => clearSearchResultsCache(), []);
 
-  const saveResultsToHistory = useCallback((skills: SearchSkill[], users: SearchUserResult[]) => {
+  const saveResultsToHistory = useCallback((skills: SearchSkill[], users: SearchUserResult[], deletions: string) => {
     if (typeof window === 'undefined' || (skills.length === 0 && users.length === 0) || !user?.id) return;
+    // Počas čakania na server sa história mohla zmazať (odhlásenie, strata prihlásenia, aj v inej karte): neobnoví sa.
+    if (recentSearchDeletions() !== deletions) return;
     try {
       const storageKey = `searchRecentResults_${user.id}`;
       const stored = localStorage.getItem(storageKey);
@@ -168,6 +171,7 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
         };
         if (country && country.trim() !== '') params.country = country;
         if (catalogNames.length > 0) params.catalog_names = JSON.stringify(catalogNames);
+        const deletions = recentSearchDeletions();
         const response = await api.get(endpoints.dashboard.search, {
           params, signal: request.controller.signal,
         });
@@ -181,7 +185,7 @@ export function useSearchApi({ searchState, user, isActive = true }: UseSearchAp
           httpStatus: diagnosticHttpStatus(response.status), offersCount: skills.length,
           usersCount: users.length, validCollections: Array.isArray(data.skills) && Array.isArray(data.users) });
         setResults(next);
-        saveResultsToHistory(skills, users);
+        saveResultsToHistory(skills, users, deletions);
         didComplete = true;
       } catch (error: unknown) {
         if (!mayCommit()) return;

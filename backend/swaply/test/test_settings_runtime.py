@@ -215,6 +215,31 @@ def test_sentry_transaction_sanitizer_removes_sensitive_request_data(monkeypatch
     assert sanitized["spans"][3]["data"]["redis.command"] == "GET"
 
 
+def test_sentry_chybova_udalost_nenesie_tokeny_z_hlaviciek(monkeypatch):
+    """Platí aj pre udalosť zo zlyhaného presunu väzby push; ostatné údaje ostávajú na ladenie."""
+    mod = load_settings_with_env(
+        monkeypatch,
+        {"DEBUG": "True", "SECRET_KEY": "dev-secret", "SENTRY_DSN": None},
+    )
+    event = {
+        "level": "error",
+        "request": {
+            "url": "https://api.example.com/api/token/refresh/",
+            "headers": {
+                "Authorization": "Bearer secret",
+                "Cookie": "refresh_token=secret",
+                "X-Csrftoken": "secret",
+                "User-Agent": "pytest",
+            },
+        },
+    }
+
+    sanitized = mod._sentry_before_send(event, {})
+
+    assert sanitized["request"]["headers"] == {"User-Agent": "pytest"}
+    assert sanitized["request"]["url"] == "https://api.example.com/api/token/refresh/"
+
+
 def test_prod_csrf_and_redis_enforced(monkeypatch):
     mod = load_settings_with_env(
         monkeypatch,
