@@ -23,6 +23,7 @@ from accounts.services.settings import (
 )
 from accounts.services.webpush_crypto import get_web_push_vapid_public_key
 from accounts.services.webpush_subscriptions import (
+    delete_web_push_subscriptions_for_session,
     delete_web_push_subscriptions_for_user,
     lock_user_for_web_push,
     upsert_web_push_subscription,
@@ -156,24 +157,31 @@ def push_subscription_current_view(request):
     )
 
 
+def _logout_push_endpoint(request):
+    """Platná adresa odberu z tela odhlásenia; `None`, ak ju telo nemá alebo sa nedá prečítať."""
+    try:
+        serializer = WebPushSubscriptionDeleteSerializer(
+            data={"endpoint": request.data.get("push_endpoint")}
+        )
+        return serializer.validated_data["endpoint"] if serializer.is_valid() else None
+    except Exception:
+        return None
+
+
 def remove_push_subscription_on_logout(request, refresh_token) -> bool:
     """
-    Zruší odber push zariadenia, z ktorého sa používateľ odhlasuje (nález 459).
+    Zruší odbery push odhlasovanej relácie aj odber tohto zariadenia (nálezy 459, 485 až 487).
 
-    Zariadenie pošle v tele svoj `push_endpoint`; zmaže sa len odber účtu z overeného refresh tokenu. Volá sa po
-    zneplatnení tokenu a chybu nevyhodí. `False` znamená, že sa odber zmazať nepodarilo; volajúci rozhodne, či sa
-    odhlásenie má zopakovať.
+    Odbery viazané na reláciu overeného refresh tokenu sa zmažú aj bez adresy od prehliadača. S `push_endpoint`
+    sa zmaže aj odber zariadenia, ktorý nepatrí inej živej relácii. Volá sa po zneplatnení tokenu a chybu
+    nevyhodí. `False` znamená, že sa odbery zmazať nepodarilo; volajúci rozhodne, či sa odhlásenie má zopakovať.
     """
     try:
-        endpoint = request.data.get("push_endpoint")
-        if not endpoint:
-            return True
-        serializer = WebPushSubscriptionDeleteSerializer(data={"endpoint": endpoint})
-        if serializer.is_valid():
-            delete_web_push_subscriptions_for_user(
-                user_id=int(refresh_token[jwt_settings.USER_ID_CLAIM]),
-                endpoint=serializer.validated_data["endpoint"],
-            )
+        delete_web_push_subscriptions_for_session(
+            user_id=int(refresh_token[jwt_settings.USER_ID_CLAIM]),
+            session_id=session_id_of(refresh_token.payload),
+            endpoint=_logout_push_endpoint(request),
+        )
     except Exception as exc:
         # Stačí typ chyby: endpoint je tajná adresa zariadenia a do logu nepatrí.
         logger.warning(
@@ -181,6 +189,20 @@ def remove_push_subscription_on_logout(request, refresh_token) -> bool:
         )
         return False
     return True
+
+
+def remove_push_subscriptions_of_replaced_session(claims) -> None:
+    """Zmaže odbery relácie, ktorú v prehliadači nahrádza prihlásenie alebo overenie e-mailu (nálezy 485, 488)."""
+    try:
+        delete_web_push_subscriptions_for_session(
+            user_id=int(claims[jwt_settings.USER_ID_CLAIM]),
+            session_id=session_id_of(claims),
+        )
+    except Exception as exc:
+        logger.warning(
+            "Push subscription removal for replaced session failed: %s",
+            type(exc).__name__,
+        )
 
 
 @api_view(["GET", "PATCH"])

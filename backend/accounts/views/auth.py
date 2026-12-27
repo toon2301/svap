@@ -37,7 +37,10 @@ from ..serializers import (
     UserLoginSerializer,
     UserProfileSerializer,
 )
-from .push import remove_push_subscription_on_logout
+from .push import (
+    remove_push_subscription_on_logout,
+    remove_push_subscriptions_of_replaced_session,
+)
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -166,6 +169,7 @@ def login_view(request):
                 previous = read_presented_token(request.COOKIES.get("refresh_token"))
                 if previous is not None:
                     end_replaced_session(previous.payload)
+                    remove_push_subscriptions_of_replaced_session(previous.payload)
             _set_auth_session_headers(resp)
             return resp
         except Exception as e:

@@ -223,11 +223,11 @@ class OdhlasenieZrusiOdberZariadeniaTests(_DvaUctyMixin, APITestCase):
     """Odhlásenie zruší odber zariadenia, z ktorého prišlo."""
 
     def setUp(self):
-        """Peter má odber na telefóne aj počítači, Jana na svojom telefóne."""
+        """Peter má odber na telefóne aj počítači (dve relácie), Jana na svojom telefóne."""
         super().setUp()
         self.petrov = _prihlaseny(self.peter)
         _registruj(self.petrov, self.peter, "telefon")
-        _registruj(self.petrov, self.peter, "pocitac")
+        _registruj(_prihlaseny(self.peter), self.peter, "pocitac")
         _registruj(_prihlaseny(self.jana), self.jana, "janin-telefon")
 
     def _assert_odhlaseny(self, response, stary):
@@ -252,13 +252,14 @@ class OdhlasenieZrusiOdberZariadeniaTests(_DvaUctyMixin, APITestCase):
         _odhlas(self.petrov, {"push_endpoint": _endpoint("janin-telefon")})
 
         self.assertEqual(_odbery(self.jana), [_endpoint("janin-telefon")])
-        self.assertEqual(len(_odbery(self.peter)), 2)
+        self.assertEqual(_odbery(self.peter), [_endpoint("pocitac")])
 
-    def test_bez_endpointu_odbery_ostanu(self):
-        """Zariadenie bez odberu posiela prázdne telo."""
+    def test_bez_endpointu_zmizne_len_odber_odhlasovanej_relacie(self):
+        """Odber odhlasovanej relácie zmizne aj bez adresy od prehliadača (č. 485); ostatné ostanú."""
         _odhlas(self.petrov)
 
-        self.assertEqual(len(_odbery(self.peter)), 2)
+        self.assertEqual(_odbery(self.peter), [_endpoint("pocitac")])
+        self.assertEqual(_odbery(self.jana), [_endpoint("janin-telefon")])
 
     def test_neplatne_telo_odhlasenie_nezablokuje(self):
         """Zlý tvar tela sa preskočí, relácia sa zruší."""
@@ -281,11 +282,12 @@ class OdhlasenieZrusiOdberZariadeniaTests(_DvaUctyMixin, APITestCase):
         stary = _kopia(self.petrov)
 
         with patch(
-            "accounts.views.push.delete_web_push_subscriptions_for_user",
+            "accounts.views.push.delete_web_push_subscriptions_for_session",
             side_effect=RuntimeError("databáza"),
-        ):
+        ) as mazanie:
             response = _odhlas(self.petrov, {"push_endpoint": _endpoint("telefon")})
 
+        mazanie.assert_called_once()
         self._assert_odhlaseny(response, stary)
         self.assertEqual(len(_odbery(self.peter)), 2)
 

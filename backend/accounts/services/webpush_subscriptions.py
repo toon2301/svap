@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
 from accounts.refresh_sessions import session_is_revoked
 from accounts.webpush_models import WebPushSubscription
@@ -100,6 +102,36 @@ def lock_user_for_web_push(user_id: int) -> None:
         .filter(pk=user_id)
         .values_list("pk", flat=True)
     )
+
+
+def _bound_session_token():
+    """Nezneplatnený token, na ktorý je odber naviazaný, vydaný jeho vlastníkovi (poddotaz nad odberom)."""
+    return OutstandingToken.objects.filter(
+        jti=OuterRef("session_jti"),
+        user_id=OuterRef("user_id"),
+        blacklistedtoken__isnull=True,
+    )
+
+
+def delete_web_push_subscriptions_for_session(
+    *, user_id: int, session_id: str, endpoint: str | None = None
+) -> int:
+    """
+    Zmaže odbery ukončenej relácie a vráti ich počet (nálezy 485 až 488).
+
+    S `endpoint` zmaže aj odber tohto zariadenia, ak nepatrí inej živej relácii (starší riadok bez väzby alebo po
+    skončenej relácii). Odber novšej relácie na tom istom zariadení oneskorené odhlásenie nezasiahne (486).
+    """
+    with transaction.atomic():
+        lock_user_for_web_push(user_id)
+        criteria = Q(session_id=session_id)
+        if endpoint is not None:
+            live = _bound_session_token().filter(expires_at__gt=timezone.now())
+            criteria |= Q(endpoint_hash=hash_web_push_endpoint(endpoint)) & ~Exists(live)
+        deleted, _ = WebPushSubscription.objects.filter(
+            criteria, user_id=user_id
+        ).delete()
+    return deleted
 
 
 def refresh_web_push_session(*, user_id: int, session_id: str, session_jti: str) -> None:

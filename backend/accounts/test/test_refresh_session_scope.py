@@ -346,7 +346,7 @@ def test_odlozene_odhlasenie_s_nezmazanym_push_odberom_sa_da_zopakovat(
     body = {"intent_age_ms": 0, "push_endpoint": endpoint}
 
     with patch(
-        "accounts.views.push.delete_web_push_subscriptions_for_user",
+        "accounts.views.push.delete_web_push_subscriptions_for_session",
         side_effect=DatabaseError("zlyhanie"),
     ) as delete:
         response = _logout(client, body)
@@ -371,13 +371,14 @@ def test_okamzite_odhlasenie_s_nezmazanym_push_odberom_odhlasi(account_a):
     _login(client, account_a)
 
     with patch(
-        "accounts.views.push.delete_web_push_subscriptions_for_user",
+        "accounts.views.push.delete_web_push_subscriptions_for_session",
         side_effect=DatabaseError("zlyhanie"),
-    ):
+    ) as delete:
         response = _logout(
             client, {"push_endpoint": "https://push.example.test/zariadenie"}
         )
 
+    delete.assert_called_once()
     assert response.status_code == 200
     assert {"access_token", "refresh_token"} <= _cleared_cookies(response)
 

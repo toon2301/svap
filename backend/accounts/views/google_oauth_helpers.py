@@ -17,6 +17,7 @@ from rest_framework_simplejwt.settings import api_settings as jwt_settings
 
 from ..authentication import end_replaced_session, read_presented_token
 from ..refresh_sessions import SESSION_ID_CLAIM, session_id_of
+from .push import remove_push_subscriptions_of_replaced_session
 
 logger = logging.getLogger(__name__)
 
@@ -210,3 +211,4 @@ def _end_previous_session(oauth_state: str) -> None:
         return
     if claims:
         end_replaced_session(claims)
+        remove_push_subscriptions_of_replaced_session(claims)

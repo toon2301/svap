@@ -33,6 +33,7 @@ from swaply.rate_limiting import (
 )
 
 from ..api_errors import error_response, validation_envelope_response
+from ..authentication import read_presented_token
 from ..serializers import (
     EmailVerificationSerializer,
     ResendVerificationSerializer,
@@ -40,6 +41,7 @@ from ..serializers import (
     UserRegistrationSerializer,
 )
 from .auth_helpers import _record_auth_view_timing, _set_auth_cookies
+from .push import remove_push_subscriptions_of_replaced_session
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -320,6 +322,11 @@ def verify_email_view(request):
                     )
                 except Exception:
                     pass
+                else:
+                    # Nové cookies nahrádzajú doterajšiu reláciu: jej odbery push sa zmažú, reláciu neukončuje (488).
+                    previous = read_presented_token(request.COOKIES.get("refresh_token"))
+                    if previous is not None:
+                        remove_push_subscriptions_of_replaced_session(previous.payload)
                 return resp
             else:
                 # Log neúspešnú verifikáciu
