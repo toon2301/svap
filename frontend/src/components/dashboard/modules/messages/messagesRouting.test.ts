@@ -120,3 +120,72 @@ describe('navigateMessagesUrl a pôvod z profilu', () => {
     expect(navigateMessagesUrl(9, { mode: 'replace' })).toBe('/dashboard/messages?conversationId=9');
   });
 });
+
+describe('navigateMessagesUrl pri odchode z konverzácie na zoznam (nález 458)', () => {
+  const zoznam = '/dashboard/messages';
+  const adresa = () => window.location.pathname + window.location.search;
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const nachystaj = (url: string) => {
+    window.history.replaceState(null, '', url);
+    return {
+      replaceState: jest.spyOn(window.history, 'replaceState'),
+      pushState: jest.spyOn(window.history, 'pushState'),
+    };
+  };
+
+  it.each([
+    ['otvorenej konverzácie', `${zoznam}?conversationId=9`],
+    ['rozpísanej konverzácie', `${zoznam}?targetUserId=42`],
+  ])('z %s nahradí jej záznam zoznamom', (_popis, url) => {
+    const { replaceState, pushState } = nachystaj(url);
+
+    navigateMessagesUrl();
+
+    expect(replaceState).toHaveBeenCalledWith(null, '', zoznam);
+    expect(pushState).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['zo samotného zoznamu', zoznam],
+    ['z inej časti dashboardu', '/dashboard/profile'],
+  ])('%s pridá nový záznam ako doteraz', (_popis, url) => {
+    const { pushState } = nachystaj(url);
+
+    navigateMessagesUrl();
+
+    expect(pushState).toHaveBeenCalledWith(null, '', zoznam);
+  });
+
+  it('uvedený režim push rešpektuje aj pri odchode z konverzácie', () => {
+    const { pushState } = nachystaj(`${zoznam}?conversationId=9`);
+
+    navigateMessagesUrl(null, { mode: 'push' });
+
+    expect(pushState).toHaveBeenCalledWith(null, '', zoznam);
+  });
+
+  it('prechod z konverzácie do inej konverzácie ostáva novým záznamom', () => {
+    const { pushState } = nachystaj(`${zoznam}?conversationId=9`);
+
+    navigateMessagesUrl(12);
+
+    expect(pushState).toHaveBeenCalledWith(null, '', `${zoznam}?conversationId=12`);
+  });
+
+  it('Späť po odchode z konverzácie sa do nej nevráti', async () => {
+    window.history.pushState(null, '', zoznam);
+    navigateMessagesUrl(9);
+    navigateMessagesUrl();
+
+    await new Promise<void>((resolve) => {
+      window.addEventListener('popstate', () => resolve(), { once: true });
+      window.history.back();
+    });
+
+    expect(adresa()).toBe(zoznam);
+  });
+});
