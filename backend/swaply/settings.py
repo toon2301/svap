@@ -77,6 +77,7 @@ def _normalize_sentry_path(value: str) -> str:
 
 
 def _sanitize_sentry_request(request):
+    """V transakcii Sentry znormalizuje cestu a odstráni dáta, cookies a citlivé hlavičky."""
     if not isinstance(request, dict):
         return
 
