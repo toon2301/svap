@@ -17,7 +17,9 @@ from types import MethodType
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.db import DatabaseError, InterfaceError
 from django.utils.crypto import constant_time_compare, salted_hmac
+from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.settings import api_settings as jwt_settings
@@ -53,6 +55,14 @@ from .refresh_sessions import (
 from .request_account import ensure_request_account
 
 logger = logging.getLogger(__name__)
+
+
+class AuthenticationUnavailable(APIException):
+    """Prihlásenie sa pre výpadok databázy teraz nedá overiť; nie je to neplatné prihlásenie (nález 463)."""
+
+    status_code = 503
+    default_detail = "Overenie prihlásenia je dočasne nedostupné. Skúste to znova."
+    default_code = "authentication_unavailable"
 
 
 class SwaplyJWTAuthentication(JWTAuthentication):
@@ -233,6 +243,10 @@ class SwaplyJWTAuthentication(JWTAuthentication):
 
             return user
 
+        except (DatabaseError, InterfaceError) as exc:
+            # Výpadok nesmie vyzerať ako strata prihlásenia: 503 klienta neodhlási (nález 463).
+            logger.error("JWT authentication unavailable: %s", type(exc).__name__)
+            raise AuthenticationUnavailable() from exc
         except Exception as exc:
             logger.error("JWT authentication error: %s", exc)
             raise InvalidToken("Token is invalid")
