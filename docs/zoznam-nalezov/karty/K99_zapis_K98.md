@@ -61,7 +61,8 @@ odosielateľa a čas; text správy vtedy, keď ju niekto v konverzácii pripne.
 - Cez HTTP platí starý prístupový token po obnove hesla alebo deaktivácii ešte najviac 15 minút (známe, prijaté).
 - Kto má kópiu tokenu z relácie, ktorá sa len odhlásila (bez obnovy hesla), si otvorené spojenie udrží, kým sa nepretrhne.
 - Zmena hesla mimo aplikácie (Django admin) odmietne nové spojenia, otvorené nezavrie.
-- Prístupový token bez odtlačku (vydaný pred nasadením) sa prijme; takých po nasadení rýchlo ubúda (platia 15 minút).
+- Prístupový token bez odtlačku sa prijme: vydaný pred nasadením a pri relácii spred K97 ešte raz pri prvej obnove
+  (knižnica ho vydá skôr, než odtlačok doplní). Po obnove hesla platí taký token najviac 15 minút, ako doteraz.
 
 ### Ostatné z tejto rodiny
 
