@@ -3442,7 +3442,7 @@ PORADIE = [
          polozky=['283', '284', '285', '287', '288', '289', '81', '92', '207', '319', '262', '353', '358', '74', 'OW-14', 'OW-05', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
     dict(vlna='3 – texty a súkromie',
          co='176 a 186 (R2: všetkých šesť jazykov pred štartom; APP-03 (záložky a tlačidlá vyhľadávania) je zatvorené v K95, opravené už v K66; 175 je hotová v K66; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
-            'a zvyšok po náleze 349 (454 až 456: cache autentifikácie a spojenie WebSocket po deaktivácii účtu; 349 je hotová v K94); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93; '
+            'a zvyšok po náleze 349 (454, 456 a 493: cache autentifikácie a spojenie WebSocket po deaktivácii účtu; 455 je od 27. 12. 2026 po nasadení (R162); 349 je hotová v K94); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93; '
             '485 a 463 (upozornenia a odber push po odhlásení alebo vypršaní relácie, priorita pred verejným spustením podľa R159) sú opravené v K98 (PR #382)',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026). Upozornenia predchádzajúceho účtu na zariadení sú únik súkromia, '
               'preto mali 485 a 463 prednosť (R159); ručný test kroku 45 prešiel 27. 12. 2026.',

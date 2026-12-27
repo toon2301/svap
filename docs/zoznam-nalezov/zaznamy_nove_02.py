@@ -232,7 +232,7 @@ NEW_ITEMS_ZAZNAMY = [
               'okno ohraničiť (žiadna zmena/B/C) ostáva otvorená otázka na vyriešenie AŽ spolu s týmto nálezom, majiteľ ju teraz '
               'nerozhoduje.',
          dec=None, src='CodeRabbit+Codex, PR #378 (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
-    dict(n=455, bucket=P, imp=N, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
+    dict(n=455, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
          kratko='UserQuerySet.update(): deaktivácia a reaktivácia toho istého pk v jednej transakcii môže vyvolať zbytočné WS odpojenie',
          what='accounts/models/user.py, UserQuerySet.update(): každé volanie s kľúčom is_active okamžite (v rámci '
               'transaction.atomic()) zavolá schedule_deactivation_side_effects(pk, disconnect=...) pre skutočný stav PO SVOJOM '
@@ -256,7 +256,7 @@ NEW_ITEMS_ZAZNAMY = [
               'kontajnovaná, ale nie triviálna zmena v bezpečnostne citlivej časti. Majiteľ rozhodol zapísať ako nový nález bez '
               'opravy teraz (žiadny dnešný prínos, 0 volajúcich). DOPLNOK 22.12.2026 (3. kolo): CodeRabbit nahlásil rovnaký koreň aj '
               'pre blacklist_user_tokens (Trivial, pozri `what`) – doplnené do tohto nálezu (agentovo rozhodnutie, R93 Samostatnosť: '
-              'nemení schválené správanie, len dopĺňa opis už rozhodnutého nálezu), bez novej otázky majiteľovi.',
+              'nemení schválené správanie, len dopĺňa opis už rozhodnutého nálezu), bez novej otázky majiteľovi. Preradené do PO NASADENÍ 27. 12. 2026 so súhlasom majiteľa (R162): dnes ho nič nevolá.',
          dec=None, src='CodeRabbit, PR #378, 2. a 3. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
     dict(n=456, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='WS force-disconnect (349) nezasiahne zariadenie, ktoré sa pripája presne v okne medzi schválením a vstupom do skupiny',

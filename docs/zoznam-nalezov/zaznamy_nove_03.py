@@ -238,4 +238,23 @@ NEW_ITEMS_ZAZNAMY = [
               'hesla, ktorý dnes nesie len obnovovací, č. 469), a po obnove hesla spojenia zatvoriť (`force_disconnect_user`, ako pri '
               'deaktivácii). Pred opravou rozhodnutie majiteľa o spôsobe a nezávislá kontrola R136. Odhad: stredný · S.',
          dec=None, src='mapovanie K99 (agent, 27. 12. 2026)'),
+    dict(n=493, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Deaktivácia účtu v administrácii neodpojí otvorené spojenie WebSocket, účet ďalej dostáva udalosti',
+         what='accounts/admin/users.py umožňuje zmeniť is_active a uloženie ide cez User.save(). post_save (accounts/signals.py) iba '
+              'zmaže cache; force_disconnect_user volajú len UserQuerySet.update() (nález 349) a account_deletion. Overené 27. 12. '
+              '2026 lokálne (skutočný daphne, Redis, Chromium, syntetický účet): po save() s is_active=False ostalo spojenie otvorené '
+              'a dostalo ďalšiu udalosť.',
+         note='JASNÉ. Rovnaký koreň ako 492 a 456: spojenie sa overí iba pri otvorení (limit daphne je 24 hodín). Kontrola pred '
+              'doručením udalosti navrhnutá pre K99 to pokryje bez ďalšieho kódu; zaradenie čaká na majiteľa. Odhad S.',
+         dec=None, src='vlastné overenie pri návrhu K99 (27. 12. 2026)'),
+    dict(n=494, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Tokeny deaktivovaného účtu po opätovnej aktivácii znova platia (administrácia aj Google prihlásenie)',
+         what='Deaktivácia cez User.save() (administrácia) nezneplatní obnovovacie tokeny: blacklist_user_tokens volajú len '
+              'UserQuerySet.update() a account_deletion. Prihlásenie cez Google (accounts/views/google_oauth_simple.py, existujúci '
+              'účet) nekontroluje is_active, vydá tokeny a hlási úspech. Počas deaktivácie ich server odmieta (/api/auth/me/ 401, '
+              'obnova 401), po opätovnej aktivácii platia (lokálne overené 27. 12. 2026: obnova 200 v oboch prípadoch).',
+         note='JASNÉ. Nízke: počas deaktivácie nedávajú prístup. Prejaví sa, ak sa zablokovaný účet neskôr obnoví: stará relácia '
+              'ožije, kým sa nezmení heslo. Oprava: zneplatniť tokeny pri prechode is_active na False aj v save() a v Google '
+              'prihlásení odmietnuť neaktívny účet. Odhad S.',
+         dec=None, src='vlastné overenie pri návrhu K99 (27. 12. 2026)'),
 ]

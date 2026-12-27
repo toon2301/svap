@@ -17,4 +17,15 @@ DECISIONS_ZAZNAMY = [
                 'zariadení a zapísať samostatne s posúdením závažnosti, zatiaľ neimplementovať. Ostatné schválené opravy implementovať, '
                 'dôkladne otestovať a nahrať do vetvy K98 bez force, bez zbytočného rozširovania rozsahu.',
          datum='27. 12. 2026'),
+    dict(id='R162', tema='K99: rozsah a variant A pre overovanie WebSocket spojenia',
+         otazka='Schváliť pre K99 nálezy 492, 456, 454 a 458 s variantom A (overenie pri pripojení z databázy, odtlačok hesla v '
+                'prístupovom tokene, zatvorenie spojení po obnove hesla), presun nálezu 455 do PO NASADENÍ a zatvorenie nálezu 454 po '
+                'oprave?',
+         odporucanie='Variant A; variant B by držal reláciu otvorenej karty nažive donekonečna a variant C je najväčší.',
+         kedy='Pred implementáciou K99.',
+         odpoved='Majiteľ 27. 12. 2026: predbežne súhlasí s rozsahom K99 a variantom A, súhlasí s opravou 458 a s presunom 455 do PO '
+                'NASADENÍ. Pred implementáciou preveriť: starší prístupový token bez odtlačku hesla po obnove hesla, zlyhanie '
+                'vynúteného odpojenia a či zatvoriť celý nález 454; potom nezávislá kontrola podľa R136 a finálny návrh. Implementáciu '
+                'zatiaľ nezačínať.',
+         datum='27. 12. 2026'),
 ]
