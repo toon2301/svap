@@ -13,6 +13,10 @@ import urllib.parse
 from django.conf import settings
 from django.core import signing
 from django.core.cache import cache
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
+
+from ..authentication import end_replaced_session, read_presented_token
+from ..refresh_sessions import SESSION_ID_CLAIM, session_id_of
 
 logger = logging.getLogger(__name__)
 
@@ -168,3 +172,41 @@ def _validated_frontend_callback_from_state_cookie(
         raise ValueError("state_mismatch")
 
     return frontend_callback
+
+
+def _previous_session_key(oauth_state: str) -> str:
+    """Kľúč cache s reláciou, ktorá bola v prehliadači pri začatí prihlásenia."""
+    return f"oauth_previous_session:{oauth_state}"
+
+
+def _remember_previous_session(oauth_state: str, raw_refresh_token) -> None:
+    """
+    Zaznamená doterajšiu reláciu prehliadača už pri začatí prihlásenia: pri návrate z Googlu jej refresh cookie
+    (`SameSite=Strict`) nepríde (nález 471). Zlyhanie cache prihlásenie nezastaví.
+    """
+    previous = read_presented_token(raw_refresh_token)
+    if previous is None:
+        return
+    claims = {
+        jwt_settings.USER_ID_CLAIM: previous.get(jwt_settings.USER_ID_CLAIM),
+        SESSION_ID_CLAIM: session_id_of(previous.payload),
+    }
+    try:
+        cache.set(
+            _previous_session_key(oauth_state), claims, timeout=_OAUTH_STATE_TTL_SECONDS
+        )
+    except Exception as exc:
+        logger.warning("Previous session not recorded: %s", type(exc).__name__)
+
+
+def _end_previous_session(oauth_state: str) -> None:
+    """Po úspešnom prihlásení ukončí reláciu zaznamenanú pri jeho začatí; zrušené prihlásenie nikoho neodhlási."""
+    key = _previous_session_key(oauth_state)
+    try:
+        claims = cache.get(key)
+        cache.delete(key)
+    except Exception as exc:
+        logger.warning("Previous session not loaded: %s", type(exc).__name__)
+        return
+    if claims:
+        end_replaced_session(claims)

@@ -161,8 +161,12 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
         """Relácia prihlásená po zneplatnení tokenov sa zaregistruje až po zmazaní, takže odber ostane (467)."""
         _registruj(self.client_zariadenia, self.user, "telefon")
 
+        # Prihlásenie číta účet z databázy, kde je nové heslo už potvrdené; starý objekt by dal odtlačok
+        # pôvodného hesla (nález 469).
         results = self._spusti_pocas_obnovy(
-            lambda: _registruj(_prihlaseny(self.user), self.user, "tablet"),
+            lambda: _registruj(
+                _prihlaseny(User.objects.get(pk=self.user.pk)), self.user, "tablet"
+            ),
             pred_zneplatnenim=False,
         )
 

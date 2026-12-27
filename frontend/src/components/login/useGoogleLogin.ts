@@ -9,6 +9,7 @@ import { SessionVerificationError } from '@/lib/authSessionVerification';
 import { getCurrentAccountId } from '@/lib/currentAccount';
 import { googleOAuthPopupErrorText } from '@/lib/googleOAuthErrors';
 import { clearMobileOnboardingPostponedForSession, clearMobileOnboardingResumePhase2 } from '@/lib/mobileOnboardingSession';
+import { readPendingLogout, settlePendingLogout } from '@/lib/pendingLogout';
 import { fetchCsrfToken } from '@/utils/csrf';
 
 type ActiveAttempt = { cancel: (closePopup?: boolean) => void; unmount: () => void };
@@ -75,6 +76,8 @@ export function useGoogleLogin(callbacks: Callbacks) {
     let cancelled = false;
     let completing = false;
     let probing = false;
+    /** Okno čaká, kým sa dokončí odhlásenie, o ktorom server ešte nevie (nález 466). */
+    let holding = false;
     let poll: ReturnType<typeof setInterval> | null = null;
     let delayTimer: ReturnType<typeof setTimeout> | null = null;
     let resolveDelay: ((continueAttempt: boolean) => void) | null = null;
@@ -185,7 +188,8 @@ export function useGoogleLogin(callbacks: Callbacks) {
 
     /** Probe cookies without assigning identity; retry only anonymous results within this attempt. */
     async function recover() {
-      if (!current() || completing || probing || document.visibilityState === 'hidden') return;
+      // Počas čakania na odhlásenie by /me ešte mohlo overiť pôvodnú reláciu (nález 466).
+      if (!current() || completing || probing || holding || document.visibilityState === 'hidden') return;
       probing = true;
       setLoading(true);
       try {
@@ -250,6 +254,40 @@ export function useGoogleLogin(callbacks: Callbacks) {
       }
     }
 
+    /** Sleduje zatvorenie okna; po ňom overí, či prihlásenie prebehlo. */
+    function watchPopup() {
+      if (!current() || completing) return;
+      poll = setInterval(() => {
+        let disconnected: boolean;
+        try { disconnected = popup!.closed; } catch { disconnected = true; }
+        if (disconnected) {
+          if (poll !== null) clearInterval(poll);
+          poll = null;
+          trace('login_google_popup_closed_detected');
+          void recover();
+        }
+      }, 1000);
+    }
+
+    /**
+     * Google sa otvorí až po dokončení predošlého odhlásenia, inak by stará relácia po návrate prihlásila pôvodný
+     * účet (nález 466). Prázdne okno sa otvorilo hneď v kliknutí, adresa sa doň doplní teraz.
+     */
+    async function navigateAfterPendingLogout(url: string) {
+      const outcome = await settlePendingLogout();
+      holding = false;
+      if (!current()) return;
+      if (outcome === 'failed') {
+        try { popup?.close(); } catch { /* COOP can sever access to this owned popup. */ }
+        fail(latestTranslate.current('auth.googleLoginFailed'));
+        return;
+      }
+      try {
+        popup!.location.replace(new URL(url, window.location.origin).toString());
+      } catch { /* Okno medzitým zatvoril používateľ; rozpozná to sledovanie. */ }
+      watchPopup();
+    }
+
     window.addEventListener('message', onMessage);
     window.addEventListener('focus', onReturn);
     document.addEventListener('visibilitychange', onReturn);
@@ -258,8 +296,10 @@ export function useGoogleLogin(callbacks: Callbacks) {
       const baseApi = (api.defaults.baseURL as string) || (backendOrigin
         ? `${backendOrigin}/api` : (process.env.NEXT_PUBLIC_API_URL || '/api'));
       const callbackUrl = `${window.location.origin}/auth/callback`;
+      const url = `${baseApi}/oauth/google/login/?callback=${encodeURIComponent(callbackUrl)}`;
+      holding = readPendingLogout() !== null;
       popup = window.open(
-        `${baseApi}/oauth/google/login/?callback=${encodeURIComponent(callbackUrl)}`,
+        holding ? 'about:blank' : url,
         'google-login',
         'width=500,height=600,scrollbars=yes,resizable=yes',
       );
@@ -267,18 +307,8 @@ export function useGoogleLogin(callbacks: Callbacks) {
         fail(t('auth.googleLoginFailed'));
         return;
       }
-      if (current() && !completing) {
-        poll = setInterval(() => {
-          let disconnected: boolean;
-          try { disconnected = popup!.closed; } catch { disconnected = true; }
-          if (disconnected) {
-            if (poll !== null) clearInterval(poll);
-            poll = null;
-            trace('login_google_popup_closed_detected');
-            void recover();
-          }
-        }, 1000);
-      }
+      if (holding) void navigateAfterPendingLogout(url);
+      else watchPopup();
     } catch {
       fail(t('auth.googleLoginFailed'));
     }

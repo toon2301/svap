@@ -21,19 +21,16 @@ export function optionRowPadding(dense?: boolean): string {
 }
 
 /**
- * Jeden riadok voľby (kruh a text), napr. „Vypnuté“ alebo „Zapnuté“. Výber sa potvrdí už pri stlačení
- * (`onPointerDown`), nielen pri kliknutí; ktorú hodnotu riadok znamená, určuje rodič v `onSelect`. `dense` zmenší
- * odsadenie (desktop) a `rightDot` pridá bodku vpravo pri vybranej voľbe (mobilné „Zapnuté“).
+ * Jeden riadok voľby (kruh a text), napr. „Vypnuté“ alebo „Zapnuté“. Voľba sa potvrdí len kliknutím (ťuknutím):
+ * potiahnutie prsta cez riadok pri posúvaní obrazovky ju nesmie zmeniť (nález 479). Ktorú hodnotu riadok znamená,
+ * určuje rodič v `onSelect`. `dense` zmenší odsadenie (desktop) a `rightDot` pridá bodku vpravo pri vybranej voľbe
+ * (mobilné „Zapnuté“).
  */
 export default function OptionRow({ label, selected, disabled, onSelect, dense, rightDot }: OptionRowProps) {
   return (
     <button
       type="button"
       onClick={() => onSelect(true)}
-      onPointerDown={(e) => {
-        e.preventDefault();
-        onSelect(true);
-      }}
       disabled={disabled}
       className={`w-full flex ${rightDot ? 'items-center justify-between' : 'items-center'} ${optionRowPadding(dense)} rounded ${
         dense ? '' : 'rounded-xl'

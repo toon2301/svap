@@ -1,3 +1,5 @@
+from corsheaders.defaults import default_headers
+
 from .env import os, sys, env_bool
 from .security import DEBUG
 
@@ -37,6 +39,10 @@ CORS_ALLOWED_HEADERS = [
     "x-mobile-app",  # Pridané pre mobile detekciu
     "x-device-type",  # Pridané pre mobile detekciu
 ]
+
+# django-cors-headers číta toto nastavenie (zoznam vyššie s názvom CORS_ALLOWED_HEADERS nepoužíva). Pridáva sa
+# hlavička s účtom karty (nález 480), aby prešla aj pri priamom volaní API z inej domény.
+CORS_ALLOW_HEADERS = (*default_headers, "x-svaply-account")
 
 CORS_ALLOW_METHODS = [
     "DELETE",

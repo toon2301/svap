@@ -99,8 +99,8 @@ describe('AuthContext: odhlásenie a push odber zariadenia', () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/'));
     expect(jest.mocked(api.post).mock.calls).toEqual([
-      [endpoints.auth.logout, { push_endpoint: ENDPOINT }],
-      [endpoints.auth.logout, { push_endpoint: ENDPOINT }],
+      [endpoints.auth.logout, { expected_user_id: 1, push_endpoint: ENDPOINT }],
+      [endpoints.auth.logout, { expected_user_id: 1, push_endpoint: ENDPOINT }],
     ]);
     expect(subscription.unsubscribe.mock.invocationCallOrder[0]).toBeLessThan(
       jest.mocked(api.post).mock.invocationCallOrder[0],
@@ -109,14 +109,14 @@ describe('AuthContext: odhlásenie a push odber zariadenia', () => {
     expect(serviceWorker.register).not.toHaveBeenCalled();
   });
 
-  it('bez odberu pošle prázdne telo', async () => {
+  it('bez odberu pošle len odhlasovaný účet', async () => {
     setupBrowser(registrationWith(jest.fn().mockResolvedValue(null)));
     await renderLoggedIn();
 
     fireEvent.click(screen.getByRole('button'));
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/'));
-    expect(api.post).toHaveBeenCalledWith(endpoints.auth.logout, {});
+    expect(api.post).toHaveBeenCalledWith(endpoints.auth.logout, { expected_user_id: 1 });
   });
 
   it('zruší aj odber, ktorý vznikol až po prvom zrušení', async () => {
@@ -147,7 +147,7 @@ describe('AuthContext: odhlásenie a push odber zariadenia', () => {
     await act(async () => {
       await jest.advanceTimersByTimeAsync(1);
     });
-    expect(api.post).toHaveBeenCalledWith(endpoints.auth.logout, {});
+    expect(api.post).toHaveBeenCalledWith(endpoints.auth.logout, { expected_user_id: 1 });
     expect(replaceMock).toHaveBeenCalledWith('/');
     // Na zaseknutý prehliadač sa po odpovedi servera znova nečaká.
     expect(serviceWorker.getRegistration).toHaveBeenCalledTimes(1);

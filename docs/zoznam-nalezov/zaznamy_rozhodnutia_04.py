@@ -189,7 +189,10 @@ DECISIONS_ZAZNAMY = [
                 'hranicu, podobne ako 454 až 456 pri K94; (C) ponechať natrvalo a len zdokumentovať.',
          odporucanie='Agent odporúča medzi A a B podľa toho, koľko ďalších PRED NASADENÍM opráv má K96 (najmä 458) – ide o najzložitejší a '
                     'najrizikovejší kandidát tohto kola, preto rozhodnutie necháva na majiteľa.',
-         kedy='Od implementácie nálezu 463 (kým neodpovieš, kód sa nemení).'),
+         kedy='Od implementácie nálezu 463 (kým neodpovieš, kód sa nemení).',
+         odpoved='Majiteľ 27. 12. 2026 (pri č. 485, R159): spoločné riešenie č. 485 a 463 ide na samostatné kolo s kontrolou R136; kvôli '
+                'ochrane súkromia ich evidovať medzi prioritami pred verejným spustením.',
+         datum='27. 12. 2026'),
     dict(id='R147', tema='Nález 459: smer riešenia po kontrole R136, odklad pri vypršaní relácie',
          otazka='Schváliť smer riešenia 459 (zrušenie odberu pri odhlásení a obnove hesla, obnova po prihlásení) a čo s odberom, keď '
                 'relácia iba vyprší?',
@@ -271,4 +274,66 @@ DECISIONS_ZAZNAMY = [
                 'nálezy podľa navrhovaného zaradenia, do karty K96 zapísať spoločnú príčinu, reprodukcie a návrhy A a B pre ďalšieho '
                 'riešiteľa a aplikačný kód nemeniť; K97 bude riešiť kolega.',
          datum='23. 12. 2026'),
+    dict(id='R155', tema='K97: rozsah a riešenie upozornení medzi kartami (návrhy A a B)',
+         otazka='Ktorý rozsah K97? (A) 479, 471, 475 (zapamätaná adresa odberu, návrh A), 480, 469 a 466; zámok pre prehliadač (návrh '
+                'B) sa teraz nerobí a 473 a 476 až 478 ostanú PO NASADENÍ. (B) to isté bez 469 a 466, tie prejdú do K98. (C) podľa '
+                'zápisu K96 aj so zámkom (návrhy A a B), ktorý rieši aj 473 a 476 až 478. Schválením variantu A alebo C sa 469 '
+                'potvrdzuje ako PRED NASADENÍM.',
+         odporucanie='A: rieši prípady, keď sa úkon alebo údaje dostanú k inému účtu alebo relácia prežije odhlásenie či zmenu hesla. Zámok '
+                    'by prepísal nedávno ručne otestovaný kód kvôli problémom, ktoré medzi účtami nič neprenášajú. Podrobnosti v karte K97, '
+                    'časti 7 a 8.',
+         kedy='Pred implementáciou K97.',
+         odpoved='Majiteľ 24. 12. 2026: variant A. Implementovať 479, 471, 475, 480, 469 a 466 bez spoločného zámku pre karty; 469 '
+                'potvrdzuje ako PRED NASADENÍM. Každá oprava samostatným logickým commitom. Pri 480 preveriť ochranu pred zápisom do '
+                'nesprávneho účtu aj na serveri.',
+         datum='24. 12. 2026'),
+    dict(id='R156', tema='466: čo má aplikácia urobiť, keď server pri odhlásení neodpovie',
+         otazka='(A) Obrazovka sa odhlási ako dnes a aplikácia si zapamätá nedokončené odhlásenie; dokončí ho pri najbližšom pripojení '
+                'skôr, než znova overí prihlásenie; voliteľne s krátkou hláškou (nový text v šiestich jazykoch). (B) Ponechať '
+                'používateľa prihláseného a ukázať chybu, že odhlásenie sa nepodarilo (mení doterajšie správanie; odber push na '
+                'zariadení je v tej chvíli už zrušený).',
+         odporucanie='A s krátkou hláškou: obrazovka sa správa ako dnes a relácia sa dodatočne ukončí. Podrobnosti v karte K97, časť 8.6; '
+                    'pred implementáciou cielená kontrola R136.',
+         kedy='Pred implementáciou nálezu 466.',
+         odpoved='Majiteľ 24. 12. 2026: variant A. Pôvodná relácia sa po obnovení internetu nesmie sama obnoviť a oneskorené odhlásenie '
+                'nesmie zasiahnuť novo prihlásený účet. Pred implementáciou plánovaná nezávislá kontrola R136.',
+         datum='24. 12. 2026'),
+    dict(id='R157', tema='PR #381, 2. kolo kontroly: opraviť 2, 3 a 7, body 1, 4, 5 a 6 zaevidovať',
+         otazka='Ktoré zo siedmich pripomienok z 2. kola kontroly PR #381 opraviť v K97? Možnosti: A – opraviť 2 (chyba databázy pri '
+                'obnove vracia 401), 3 (obnova sa zapne pred druhou kontrolou odhlásenia) a 7 (stará relácia končí pred vydaním novej), '
+                'body 1, 4, 5 a 6 zapísať ako zvyškové riziká; B – opraviť len 3 a 7 a bod 2 zapísať ako samostatný nález; C – A a '
+                'navyše identita relácie pre bod 1.',
+         odporucanie='A. Návrh skontrolovaný podľa R136: identita relácie by pri bode 1 vytvorila horšie zlyhanie (karta by si mohla pamätať '
+                    'starú identitu a používateľ by ostal prihlásený) a spoločný zámok sa podľa pomeru prínosu a rizika nezavádza (R155).',
+         kedy='Pred opravami z 2. kola kontroly PR #381.',
+         odpoved='Majiteľ 26. 12. 2026: schvaľuje variant A (body 2, 3 a 7 opraviť podľa návrhu po R136). Body 1, 4, 5 a 6 zaevidovať '
+                'vrátane podmienok vzniku a dôsledkov; body 4 a 6 zaradiť medzi PRED NASADENÍM pre možné pretrvávanie upozornení po '
+                'odhlásení. Pri bode 1 prijíma opísanú úzku výnimku týkajúcu sa novšieho prihlásenia toho istého účtu. Spoločný zámok '
+                'zatiaľ nezavádzať. Nález o overení e-mailu zapísať samostatne. Ďalší rozsah bez schválenia nerozširovať.',
+         datum='26. 12. 2026'),
+    dict(id='R158', tema='PR #381, 3. kolo kontroly: obe pripomienky zapísať bez zmeny kódu, k návratu verzie postup v README',
+         otazka='Ako naložiť s dvoma pripomienkami CodeRabbitu z 3. kola kontroly PR #381: po návrate backendu na staršiu verziu môže '
+                'znova platiť token, ktorý K97 odmieta len vlastnou kontrolou; pri výpadku spojenia počas prihlásenia klient nemá starú '
+                'ani novú reláciu? Možnosti: A – aplikačný kód nemeniť, k prvej zapísať postup pri návrate verzie a druhé správanie '
+                'prijať; B – po návrate meniť podpisový kľúč; C – doplniť zneplatnenie v kóde.',
+         odporucanie='A. Po návrate ochrana klesne na úroveň spred K97 a zneužitie je podľa odhadu veľmi nepravdepodobné; pri výpadku '
+                    'spojenia stačí prihlásiť sa znova a oprava by pridala nový stav.',
+         kedy='Po 3. kole kontroly PR #381, pred zápisom do dokumentácie.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje zapísanie oboch pripomienok bez ďalšej zmeny aplikačného kódu. Do README doplniť '
+                'presný postup pri návrate na verziu spred K97 s príkazom, dôsledkami a kontrolou úspešnosti; preveriť bezpečné poradie '
+                'krokov, súbežné požiadavky a neevidované tokeny a zapísať hranice. Obe pripomienky do karty K97, pripraviť odpovede na '
+                'GitHub, nahrať do vetvy a počkať na CI. Ďalší rozsah nerozširovať.',
+         datum='27. 12. 2026'),
+    dict(id='R159', tema='PR #381, 4. kolo kontroly: kód K97 bez zmeny, zastavené prihlásenie cez Google dopísať k č. 485',
+         otazka='Dve architektonické pripomienky CodeRabbitu zo 4. kola kontroly PR #381: prihlásenie cez Google sa zastaví, keď pri '
+                'odloženom odhlásení zlyhá len mazanie push odberu; prihlásenie heslom po neúspešnom pokuse zahodí zámer aj s adresou '
+                'odberu (č. 485). Možnosti: A – kód K97 nemeniť, prvú dopísať k č. 485 a riešiť spolu s č. 463; B – v K97 neopakovať '
+                'odhlásenie, keď zlyhá len mazanie odberu.',
+         odporucanie='A. Prvý prípad vyžaduje zlyhanie databázy práve pri mazaní odberu, variant B by vrátil pripomienku z 1. kola a '
+                    'spoločnú príčinu rieši až viazanie odberu na reláciu na serveri.',
+         kedy='Po 4. kole kontroly PR #381, pred zápisom do dokumentácie.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje variant A; kód K97 bez zmeny, prvú pripomienku doplniť k č. 485. Spoločné riešenie č. '
+                '485 a 463 ide na samostatné kolo s kontrolou R136; kvôli ochrane súkromia ich evidovať medzi prioritami pred verejným '
+                'spustením. Dokumentáciu dokončiť, nahrať a počkať na CI; rozsah K97 sa už nerozširuje.',
+         datum='27. 12. 2026'),
 ]

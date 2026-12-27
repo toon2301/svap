@@ -149,17 +149,18 @@ def push_subscription_current_view(request):
     )
 
 
-def remove_push_subscription_on_logout(request, refresh_token) -> None:
+def remove_push_subscription_on_logout(request, refresh_token) -> bool:
     """
     Zruší odber push zariadenia, z ktorého sa používateľ odhlasuje (nález 459).
 
     Zariadenie pošle v tele svoj `push_endpoint`; zmaže sa len odber účtu z overeného refresh tokenu. Volá sa po
-    zneplatnení tokenu a žiadna chyba odhlásenie nezablokuje.
+    zneplatnení tokenu a chybu nevyhodí. `False` znamená, že sa odber zmazať nepodarilo; volajúci rozhodne, či sa
+    odhlásenie má zopakovať.
     """
     try:
         endpoint = request.data.get("push_endpoint")
         if not endpoint:
-            return
+            return True
         serializer = WebPushSubscriptionDeleteSerializer(data={"endpoint": endpoint})
         if serializer.is_valid():
             delete_web_push_subscriptions_for_user(
@@ -171,6 +172,8 @@ def remove_push_subscription_on_logout(request, refresh_token) -> None:
         logger.warning(
             "Push subscription removal on logout failed: %s", type(exc).__name__
         )
+        return False
+    return True
 
 
 @api_view(["GET", "PATCH"])

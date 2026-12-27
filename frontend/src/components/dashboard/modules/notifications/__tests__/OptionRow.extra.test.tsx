@@ -3,11 +3,15 @@ import '@testing-library/jest-dom';
 import OptionRow from '../OptionRow';
 
 describe('OptionRow extra', () => {
-  it('invokes onSelect on pointer down (touch optimization path)', () => {
+  it('samotné stlačenie (začiatok posúvania prstom) voľbu nevyberie, klik ju vyberie raz (nález 479)', () => {
     const onSelect = jest.fn();
     render(<OptionRow label="Zapnuté" selected={false} onSelect={onSelect} />);
     const btn = screen.getByRole('button', { name: 'Zapnuté' });
     fireEvent.pointerDown(btn);
+    fireEvent.touchStart(btn);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(btn);
+    expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith(true);
   });
 

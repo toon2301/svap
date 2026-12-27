@@ -125,16 +125,14 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='471', davka='K97',
-         co='Odhlásenie v jednej karte môže odhlásiť účet z druhej karty a pôvodnému účtu nechá reláciu a odber na serveri; opraviť '
-            'obe časti.',
-         preco='JASNÉ (PRED NASADENÍM a oprava v K97 rozhodnutím majiteľa, R152; robí kolega, R154; možné riešenie je v texte nálezu a '
-               'v karte K96, časť 9.11; pred implementáciou posúdiť R136).'),
-    dict(n='475', davka='K97',
-         co='Po odhlásení môže na zariadení ostať odber odhláseného účtu: pri odhlásení posielať zapamätanú adresu (návrh A), spolu '
-            'so zámkom pre prehliadač (návrh B, rieši aj 473 a 476 až 478).',
-         preco='JASNÉ (PRED NASADENÍM a oprava v K97 spolu s 471 rozhodnutím majiteľa, R154; robí kolega; podklady v karte K96, časť '
-               '9.11; pred implementáciou posúdiť R136).'),
+    dict(n='485', davka='push po odhlásení',
+         co='Push odber môže po odhlásení ostať na serveri a pri zlyhanom mazaní sa zastaví aj prihlásenie cez Google: viazať odber '
+            'na reláciu, ktorá ho zaregistrovala (spolu s č. 463).',
+         preco='NEJASNÉ (najprv samostatný návrh s kontrolou R136 a schválenie majiteľa, mení model údajov; pre ochranu súkromia '
+               'priorita pred verejným spustením, R159).'),
+    dict(n='463', davka='push po odhlásení',
+         co='Hrubé triedenie straty prihlásenia a push odber, ktorý ostáva aktívny po vypršaní relácie (rieši sa spolu s č. 485).',
+         preco='NEJASNÉ (spoločný návrh s č. 485 a kontrola R136; pre ochranu súkromia priorita pred verejným spustením, R146 a R159).'),
     dict(n='358', davka='K60',
          co='Zdieľaná ponuka alebo portfólio: sprievodný text, ktorý zdieľajúci napísal, sa nad náhľadom nezobrazuje vôbec.',
          preco='NEJASNÉ (na `main` `2384db22` sa nereprodukuje: kolega ani agent; čaká na ručné overenie majiteľom, jedno '

@@ -13,6 +13,7 @@ from rest_framework.views import exception_handler
 from django.middleware.csrf import CsrfViewMiddleware
 from django.http import HttpResponseForbidden
 
+from accounts.request_account import AccountMismatch
 from swaply.sentry_reporting import (
     capture_reportable_exception,
     log_handled_api_exception,
@@ -257,6 +258,18 @@ def custom_exception_handler(exc, context):
 
         if response.status_code == 400 and isinstance(response.data, dict):
             extra["validation_errors"] = response.data
+
+        if isinstance(exc, AccountMismatch):
+            # Karta s iným účtom sa podľa kódu načíta znova (nález 480).
+            return Response(
+                {
+                    "error": "Prihlásenie sa medzitým zmenilo. Stránka sa obnoví.",
+                    "error_code": "account_mismatch",
+                    "message": "Prihlásenie sa medzitým zmenilo. Stránka sa obnoví.",
+                    **extra,
+                },
+                status=response.status_code,
+            )
 
         if response.status_code == 400:
             return Response(

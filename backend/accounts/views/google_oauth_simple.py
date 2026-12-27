@@ -8,7 +8,6 @@ from django.shortcuts import redirect
 from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import AllowAny
-from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import get_user_model
 import logging
 import urllib.parse
@@ -18,6 +17,8 @@ from django.core.cache import cache
 from django.core import signing
 from time import perf_counter
 
+from ..authentication import SwaplyRefreshToken
+
 User = get_user_model()
 logger = logging.getLogger(__name__)
 
@@ -26,11 +27,13 @@ from .google_oauth_helpers import (  # noqa: E402, F401
     _OAUTH_STATE_COOKIE_SALT,
     _OAUTH_STATE_TTL_SECONDS,
     _clear_oauth_state_cookie,
+    _end_previous_session,
     _frontend_callback_from_state_cache,
     _login_error_callback,
     _with_oauth_error,
     _normalize_frontend_callback,
     _oauth_trace,
+    _remember_previous_session,
     _set_oauth_state_cookie,
     _validated_frontend_callback_from_state_cookie,
 )
@@ -110,6 +113,7 @@ def google_login_view(request):
                 )
             except Exception:
                 pass
+        _remember_previous_session(oauth_state, request.COOKIES.get("refresh_token"))
 
         params = {
             "client_id": client_id,
@@ -388,7 +392,7 @@ def google_callback_view(request):
                 )
 
         # Generuj JWT tokeny
-        refresh = RefreshToken.for_user(user)
+        refresh = SwaplyRefreshToken.for_user(user)
         access_token_jwt = refresh.access_token
 
         # Cookie-only: tokeny NESMÚ byť v URL (ani pri cross-origin).
@@ -426,6 +430,8 @@ def google_callback_view(request):
                 viewer_location_cache_warm_ok=1.0 if warm_viewer_ok else 0.0,
             )
             _set_auth_cookies(resp, access=str(access_token_jwt), refresh=str(refresh))
+            # Až keď má prehliadač nové cookies, končí relácia zaznamenaná pri začatí prihlásenia (nález 471).
+            _end_previous_session(oauth_state)
             state_kwargs = _auth_state_cookie_kwargs()
             resp.set_cookie("auth_state", "1", max_age=7 * 24 * 60 * 60, **state_kwargs)
             _clear_oauth_state_cookie(resp, request_path=request.path)
