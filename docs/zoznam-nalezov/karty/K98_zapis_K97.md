@@ -78,12 +78,19 @@ ukončenia; platí len pre tokeny spred K97 pri súčasnej chybe databázy, pret
 sa nemažú) a 1 nenález. **Zhoda s približne 13 skutočnými problémami, ktoré neskôr našli Codex a CodeRabbit a ktoré v tomto
 stave už boli: 0.**
 
+**Druhá skúška** (rovnaký stav; zadanie žiadalo pri každom viackrokovom toku päť otázok o udalostiach: iná karta alebo
+požiadavka zmení stav, krok zlyhá, odpoveď sa stratí, dobehne po limite, stránka sa zavrie): 13 min, asi 2,48 USD. Našla jednu
+vec – adresa push odberu sa stratí, keď sa po nedokončenom odhlásení prihlási iný účet (patrí k č. 485) – ktorú už karta K97
+(časť 15) uvádzala ako zvyškové riziko. **Zhoda s ostatnými externými nálezmi: žiadna.** Obmedzenia: po jednom behu na jednej
+zmene, otázky vychádzajú z K96 a K97 a skúška videla aj dokumentáciu K97, ktorú autor napísal pred externými kontrolami.
+
 ## 5. Zlepšenie vývojového procesu (návrhy, nič z nich nie je zavedené)
 
 **Čo sa stalo v K96 a K97.** Väčšina pripomienok boli súbehy (druhá karta, neskoré dokončenie, stratená odpoveď, zatvorená
 stránka) a tiché čiastočné zlyhania; niekoľko opráv prinieslo novú chybu (475, 476 a 478 v K96, dve v K97). Z približne 15
-vecných bodov K97 ich asi 9 vzniklo pri implementácii (poradie a chyby) a 6 v návrhu. Skúšky v časti 4 ukazujú, že samotný
-dodatočný „review agent“ veľa z toho nenájde.
+vecných bodov K97 ich asi 9 vzniklo pri implementácii (poradie a chyby) a 6 v návrhu. Skúšky v časti 4 ukazujú, že dodatočná
+kontrola agentom nad hotovým diffom tieto veci takmer nenájde, ani s otázkami o udalostiach. Zachytiť ich skôr môže skôr
+test tokov (J) a otázky už pri návrhu (D); ani jedno zatiaľ nie je overené.
 
 ### 5.1 Odporúčam zaviesť
 
@@ -92,24 +99,25 @@ dodatočný „review agent“ veľa z toho nenájde.
 | A | Railway „Wait for CI“ a ochrana `main` s povinnými `checks` a `backend-postgres`. K97 sa nasadilo pri červenom CI, `main` je nechránený. | CI beží na PR | pokazený `main` sa nedostane do prevádzky | ~10 min majiteľ / žiadna | nestabilný test zablokuje nasadenie, preto najprv opraviť č. 31 |
 | B | CI kontrola docstringov zmenených Python funkcií (skript nad diffom). V K97 pri prvej externej kontrole chýbalo 24, K92 to isté. | pravidlo v `svaply.mdc`; CodeRabbit ich hlási až pri PR | menej kôl kontroly | malý skript a krok CI / takmer žiadna | falošné hlásenia pri vnorených funkciách; začať len novými a zmenenými |
 | C | CI beží `build.py --check`, pri zmene zoznamu aj jeho testy (234 s). Dnes ich nič nevynúti. | POSTUP ich vyžaduje | zoznam sa nerozíde s dátami | krok CI / žiadna | pomalšie CI len pri zmene zoznamu |
-| D | „Tabuľka udalostí“ pri návrhu viackrokových stavových tokov (iná karta alebo účet zmení stav; krok zlyhá; odpoveď sa stratí; dobehne po limite; stránka sa zavrie) a ako vstup do R136. | POSTUP časť 12; R136 | súbehy sa hľadajú pred implementáciou, nie po externej kontrole | pár riadkov v POSTUP a `svaply.mdc` / minúty na návrh | dlhšie návrhy; uvádzať len dosiahnuteľné scenáre |
 | E | Po zlúčení skontrolovať CI na merge commite (riadok v POSTUP, uzavretie dávky). | — | červený `main` sa nezistí náhodou | 1 riadok / ~1 min | — |
 | F | `zapis.py zmena --kod` nesmie prepísať históriu hlavičky (stalo sa mi v tejto dávke, opravil som ručne). | skript | hlavička sa nestratí | malá zmena a test / žiadna | — |
 | G | Krátky blok „Odovzdanie“ na začiatku karty (stav, otvorené rozhodnutia, ďalší krok, čo nerobiť). | karty (K97 má 20 častí) | rýchlejší štart druhého riešiteľa | niekoľko riadkov na dávku | ďalší text na údržbu |
 
-Všetky fungujú pre oboch striedajúcich sa riešiteľov: A až C sú na serveri, D až G v spoločných súboroch.
+Všetky fungujú pre oboch striedajúcich sa riešiteľov: A až C sú na serveri, E až G v spoločných súboroch.
 
 ### 5.2 Odporúčam najprv skúšobne overiť
 
 | | Návrh | Prečo len skúšobne |
 | --- | --- | --- |
-| H | `/code-review` nad hotovým diffom pred pushom pri zložitosti L, prihlásení a súbehoch | prvá skúška nenašla nič z toho, čo neskôr našli externé kontroly; rozhodnúť po druhej skúške |
+| D | „Tabuľka udalostí“ pri návrhu viackrokových tokov (päť otázok z druhej skúšky) a ako vstup do R136. Cena: minúty na návrh, pár riadkov v `POSTUP.md` a `svaply.mdc`. | ako kontrola nad hotovým diffom nepomohla; či pomôže autorovi pri návrhu, sa dá zistiť len na ďalších dávkach (počet externých nálezov, ktoré tabuľka mala zachytiť) |
 | I | Lint v CI len na zmenené súbory (ESLint bez nových chýb, `ruff check`) | ESLint má dnes 269 chýb; na celom projekte by blokoval všetko |
 | J | Stály testovací prístroj „dve karty a falošný server“ pre prihlásenie, push a odhlásenie | v K96 takáto sonda chyby zopakovala 6/6, potom sa zmazala; vyskúšať pri oprave 485 a 463 |
 
 ### 5.3 Neodporúčam alebo už máme vyriešené
 
 - **Plugin Claude Code Setup:** jednorazová analýza, nič na trvalé ponechanie (časť 3).
+- **Dodatočný „review agent“ (`/code-review`) ako povinný krok pred pushom:** v dvoch skúškach 0 a 1 zhoda (tá jedna už bola
+  zapísaná) za 6 až 13 min a 1,7 až 2,5 USD. Na vyžiadanie sa použiť môže.
 - **MCP servery** (Sentry, context7 a iné): údaje u tretích strán, sieť prostredia ich nepustí, lokálna dokumentácia stačí.
 - **Hooky na formátovanie, typy a chránené súbory, git pre-commit:** to isté spoľahlivejšie urobí CI; porušenia sa neukazujú.
 - **Vlastné definície subagentov** na bezpečnosť, výkon a vzhľad: duplikujú `/security-review`, `/code-review` a R136.
