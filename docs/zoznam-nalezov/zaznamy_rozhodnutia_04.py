@@ -308,4 +308,17 @@ DECISIONS_ZAZNAMY = [
                 'odhlásení. Pri bode 1 prijíma opísanú úzku výnimku týkajúcu sa novšieho prihlásenia toho istého účtu. Spoločný zámok '
                 'zatiaľ nezavádzať. Nález o overení e-mailu zapísať samostatne. Ďalší rozsah bez schválenia nerozširovať.',
          datum='26. 12. 2026'),
+    dict(id='R158', tema='PR #381, 3. kolo kontroly: obe pripomienky zapísať bez zmeny kódu, k návratu verzie postup v README',
+         otazka='Ako naložiť s dvoma pripomienkami CodeRabbitu z 3. kola kontroly PR #381: po návrate backendu na staršiu verziu môže '
+                'znova platiť token, ktorý K97 odmieta len vlastnou kontrolou; pri výpadku spojenia počas prihlásenia klient nemá starú '
+                'ani novú reláciu? Možnosti: A – aplikačný kód nemeniť, k prvej zapísať postup pri návrate verzie a druhé správanie '
+                'prijať; B – po návrate meniť podpisový kľúč; C – doplniť zneplatnenie v kóde.',
+         odporucanie='A. Po návrate ochrana klesne na úroveň spred K97 a zneužitie je podľa odhadu veľmi nepravdepodobné; pri výpadku '
+                    'spojenia stačí prihlásiť sa znova a oprava by pridala nový stav.',
+         kedy='Po 3. kole kontroly PR #381, pred zápisom do dokumentácie.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje zapísanie oboch pripomienok bez ďalšej zmeny aplikačného kódu. Do README doplniť '
+                'presný postup pri návrate na verziu spred K97 s príkazom, dôsledkami a kontrolou úspešnosti; preveriť bezpečné poradie '
+                'krokov, súbežné požiadavky a neevidované tokeny a zapísať hranice. Obe pripomienky do karty K97, pripraviť odpovede na '
+                'GitHub, nahrať do vetvy a počkať na CI. Ďalší rozsah nerozširovať.',
+         datum='27. 12. 2026'),
 ]

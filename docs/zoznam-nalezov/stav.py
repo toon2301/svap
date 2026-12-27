@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='26. 12. 2026',
+    datum='27. 12. 2026',
     kod='`main` `71da48ce` (po PR #380: K96 (agent); zlúčený 23. 12. 2026 o 22:08 UTC; nasadený na Railway (správa majiteľa 24. '
         '12. 2026); push upozornenia sa po odhlásení a obnove hesla zrušia a po prihlásení obnovia len so súhlasom zariadenia '
         '(nález 459, po kontrole PR aj 470 a 472), odhlásenie funguje aj s vypršaným prístupovým tokenom (464), deaktivovaný '
@@ -137,6 +137,11 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('27. 12. 2026',
+      'Vetva K97: 3. kolo kontroly PR #381 (commit `69047f8f`). Obe architektonické pripomienky CodeRabbitu sú zapísané v '
+      'karte K97, časť 19, bez zmeny aplikačného kódu (R158); chýbajúci popis funkcie v teste doplnil `1fc3e0b0`. Do '
+      '`README.md` pribudol postup návratu backendu na verziu spred K97 (zastaviť → zneplatniť → spustiť), overený len v '
+      'simulácii na PostgreSQL 16 a posúdený nezávislou kontrolou R136. Na Railway neoverené.'),
     ('26. 12. 2026',
       'Vetva K97: revízia PR #381, 2. kolo (Codex a CodeRabbit), rozhodnutie R157 (variant A). Opravené: chyba databázy pri '
       'obnove tokenu vráti 503 a reláciu nezruší; po ponechanej relácii sa obnova tokenu povolí až po kontrole, že nezačalo '

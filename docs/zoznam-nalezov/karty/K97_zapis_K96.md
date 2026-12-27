@@ -445,3 +445,67 @@ pokazení (bod 2: 5, bod 3: 3, bod 7: 6).
 - Zoznam: `build.py --check` prešiel, testy zoznamu 786 prešlo, 2 preskočené.
 - Neoverené: iPhone a Safari, Railway, skutočný výpadok databázy (len simulovaný), nepodarené prihlásenie cez Google v
   prehliadači (len testy), E2E, Codex a CodeRabbit na nových commitoch.
+
+## 19. Revízia PR #381 – CodeRabbit, 3. kolo (27. 12. 2026)
+
+Kontrola na `69047f8f`: súhrnná recenzia s dvoma architektonickými pripomienkami a jednou doplnkovou. Codex nenašiel nič.
+Majiteľ rozhodol (R158): obe architektonické pripomienky zapísať, aplikačný kód nemeniť, k prvej doplniť postup.
+
+| # | Pripomienka | Verdikt | Riešenie |
+| --- | --- | --- | --- |
+| 1 | Po návrate na staršiu verziu backendu môže znova platiť token z ukončenej relácie (závažná) | platná; stratí sa nová ochrana, pod úroveň `main` neklesne | bez zmeny kódu; postup v `README.md` |
+| 2 | Pri výpadku spojenia počas prihlásenia klient nemá starú ani novú reláciu (menšia) | platná; oprava by bola neprimeraná | prijaté, bez zmeny |
+| 3 | Pomocná funkcia `fail` v teste nemá popis (docstring) | platná | `1fc3e0b0` |
+
+### 19.1 Návrat verzie
+
+- Dočasná simulácia (tokeny z kódu K97, potom kód `main` nad tou istou databázou). K97 odmietol a `main` po návrate
+  odmietol bežné odhlásenie, ale **prijal** nástupcu z obnovy súbežnej s ukončením relácie, token spred zmeny hesla, ktorý
+  unikol zápisu do blacklistu, a token relácie, ktorej ukončenie zlyhalo na zápise do databázy. Posledné dva prípady sú
+  širšie než pripomienka.
+- Porovnanie s `main`: keď obnova dobehne tesne pred odhlásením, na `main` nástupca po odhlásení funguje aj bez návratu.
+  K97 ho zapíše do databázového blacklistu, takže ostane neplatný aj po návrate.
+- Pravdepodobnosť zneužitia je podľa odhadu veľmi nízka (súbeh alebo chyba databázy, návrat do 7 dní, token u niekoho
+  iného a jeho použitie). Dopad: prístup k tomu účtu.
+
+### 19.2 Poradie krokov – overenie (PostgreSQL 16, kód `main`, príkazy vybrané priamo z README)
+
+- Príkaz až po spustení starej verzie: starý token sa pred ním obnovil (200), nová obnova po príkaze 401, ale získaný
+  prístupový token na `/api/auth/me/` ostal 200. Okno teda ostáva.
+- Príkaz súčasne s obnovou: nástupca po príkaze 200. Príkaz preto nesmie bežať popri požiadavkách.
+- Zastaviť → zneplatniť → spustiť: zneplatnené 3, kontrola 0, staré obnovovacie tokeny 401, prístupové ešte 200 (platia do
+  vypršania), nové prihlásenie 200. SQL variant: `INSERT 0 3`, počet 0, obnova 401.
+- Neevidovaný token (zmazaný záznam): príkaz ho nezachytil (obnova 200); s novým `JWT_SIGNING_KEY` 401 aj prístupový.
+- Evidencia: knižnica zapíše token pri prihlásení (`for_user`) aj pri obnove (`outstand`) skôr, než ho odpoveď odovzdá;
+  obnova v K97 je jedna transakcia (`token_refresh_cookie.py`).
+
+### 19.3 Nezávislá kontrola postupu (R136)
+
+Kontrolór bez histórie diskusie posúdil postup v `README.md`. Podľa jeho správy poradie zastaviť → zneplatniť → spustiť,
+oba príkazy aj SQL potvrdila aj jeho vlastná simulácia. Kontrola trvala asi 10 minút (približne 260 tisíc tokenov).
+Osem pripomienok, všetky zapracované:
+
+| Pripomienka | Overenie a zapracovanie |
+| --- | --- |
+| Vysoká: rozbehnuté alebo na CI čakajúce nasadenie nabehne aj po zastavení | `deploy.yml` predpokladá „Wait for CI“; doplnené do kroku 1 |
+| Stredná: `0` nedokazuje, že služby stoja, chýbal postup pri inom čísle | doplnené do krokov 2 a 4 (príkaz sa smie opakovať, `0` druhé spustenie) |
+| Stredná: Rollback vráti aj starý kľúč alebo pripojenie na databázu | `jwt.py` (záloha na `SECRET_KEY`); doplnené do kroku 5 |
+| Stredná: cesta cez revert bola neúplná | doplnené: PR vopred, kontrola nasadenia služieb, strata návodu |
+| Stredná: prístup sa dal zistiť až v núdzi | doplnené „Pripravte si vopred“ a upozornenie na verejné TCP proxy databázy |
+| Nízka: nový kľúč rovnaký vo všetkých službách, účinný až po nasadení | doplnené do hraníc |
+| Nízka: prístupové tokeny a WebSocket | `consumers.py` overuje len pri pripojení (nález 454); doplnené 15 minút do hraníc |
+| Nízka: „podľa dokumentácie“ tvrdilo viac, než bolo overené | údaje o Railway sú označené ako výsledky vyhľadávania |
+
+### 19.4 Prihlásenie pri výpadku spojenia
+
+Nastane len vtedy, keď prehliadač už má reláciu a spojenie vypadne medzi spracovaním prihlásenia a doručením odpovede.
+Treba sa prihlásiť znova; údaje sa nestratia a nikto nezíska prístup navyše. Oprava (odložené ukončenie alebo potvrdenie od
+prehliadača) by pridala nový stav. Ukončenie doterajšej relácie pri prihlásení je zámer (nález 471). Overené čítaním kódu,
+nie v prehliadači.
+
+### 19.5 Neoverené a dopad na E2E
+
+- Na Railway nič neskúšané. Ovládanie (Rollback vracia aj premenné, Abort, čas dobehnutia, `railway ssh`,
+  `railway connect`) je len z výsledkov vyhľadávania, stránky dokumentácie sa z relácie nedali otvoriť. Skutočné názvy
+  služieb a prístup do nich si majiteľ overí vopred.
+- Dopad na E2E: žiadny, mení sa len dokumentácia.
