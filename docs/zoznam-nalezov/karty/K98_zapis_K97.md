@@ -1,7 +1,7 @@
-# K98 – uzavretie K97, plugin Claude Code Setup, zlepšenia procesu a mapovanie 485 a 463
+# K98 – uzavretie K97, plugin Claude Code Setup, zlepšenia procesu a č. 485 a 463
 
-Vetva `K98` z `main` `2ce0032e` (27. 12. 2026). V tejto dávke sa **kód aplikácie nemení**: zápis, skúšky, mapovanie a návrhy na
-schválenie.
+Vetva `K98` z `main` `2ce0032e` (27. 12. 2026). Časti 1 až 9 sú zápis, skúšky, mapovanie a návrhy spred schválenia. Po
+schválení majiteľom (R160) sa v tej istej vetve implementovali č. 485 až 487, časť č. 488, č. 463 a č. 31 – **časť 10**.
 
 ## 1. Uzavretie K97
 
@@ -260,13 +260,12 @@ podľa relácie by sa ich netýkalo. S vypnutím:
 
 Cena vypnutia: kým sa appka na zariadení neotvorí, upozornenia neprídu. Koľko takých zariadení je, z repozitára nevidno.
 
-**Poradie nasadenia na Railway.** Migrácie spúšťa len webová služba pri štarte (`start-common.sh`); `worker`, `beat` ani
-samostatná WebSocket služba ich nespúšťajú. Worker aj v novom kóde číta len doterajšie stĺpce (limit stojí na
-`last_seen_at`), takže nezáleží, ktorá služba sa nasadí skôr, a netreba ručné kroky. Nastavenie backendových služieb v
-Railway z repozitára nevidno (`railway.json` webovú službu neobsahuje).
+**Poradie nasadenia na Railway** (opravené pri implementácii, časť 10.4). Migrácie spúšťa len webová služba pri štarte
+(`start-common.sh`). Pôvodný záver, že na poradí služieb nezáleží, neplatí: finálny návrh má nové stĺpce, ktoré číta
+worker, takže worker musí bežať na rovnakom commite ako web. Nastavenie backendových služieb v Railway z repozitára
+nevidno (`railway.json` webovú službu neobsahuje).
 
-Kontrola R136 sa po úprave neopakovala: úprava ubrala poistku aj zmenu odpovede a vychádza z overenia v kóde. Nové sú
-jednorazové vypnutie a poradie nasadenia.
+Kontrola R136 sa po tejto úprave neopakovala; po schválení ju majiteľ vyžiadal znova (časť 10.1).
 
 **Nález 463 – vyhodnocovanie straty prihlásenia:**
 
@@ -318,6 +317,9 @@ o 1 až 2 s neskôr; Codex ho má po nasadení spustiť, časové limity sa neme
 2. Limit neaktivity: 30 dní (odporúčam), alebo 7 dní (R147).
 3. Výnimka z 500 riadkov pre `frontend/src/lib/api.ts` (odporúčam). Bez nej falošné odhlásenie po prechodnej chybe ostane.
 
+**Rozhodnuté 27. 12. 2026 (R160):** návrh S a opravy 463 schválené, limit 30 dní, odpoveď 400 a prihlásenie cez Google bez
+zmeny, výnimka pre `api.ts` schválená s čo najmenším rastom; zaradené aj č. 31.
+
 Neblokujúce: ktoré návrhy z časti 5 zaviesť (A potrebuje kroky majiteľa v Railway a GitHube), či repozitár zneverejniť,
 potvrdenie skúšok R136 a `POSTUP.md`, spôsob pre 489. Celery Beat je na Railway online (potvrdil majiteľ 27. 12. 2026).
 
@@ -329,4 +331,107 @@ potvrdenie skúšok R136 a `POSTUP.md`, spôsob pre 489. Celery Beat je na Railw
   nie je, správanie klienta pri odhlásení a registrácii, ktorá služba spúšťa migrácie.
 - **Neoverené:** nastavenie Railway (Wait for CI, disk Redisu, poradie nasadenia v praxi), že push služba odber zrušený
   prehliadačom naozaj odmietne (tak to určuje štandard), Apple push, iPhone a Safari. Beat potvrdil majiteľ.
-- Kód aplikácie sa nemenil a nič z návrhov procesu nie je zavedené.
+- V analytickej časti sa kód aplikácie nemenil; kontrola po implementácii je v časti 10.7. Nič z návrhov procesu (časť 5) nie
+  je zavedené.
+
+## 10. Implementácia (27. 12. 2026, po schválení – R160)
+
+### 10.1 Preverenie súbehu verzií a druhá kontrola (R136)
+
+Majiteľ pred implementáciou vyžiadal preverenie súbehu starej a novej verzie pri nasadení, návratu na staršiu verziu
+a opätovného nasadenia a jednu kontrolu R136 upraveného návrhu. Kontrolór (nový čistý subagent, kód nemenil ani
+nespúšťal) a moje overenie v kóde:
+
+- **Zásadné, potvrdené:** starý zápis registrácie (`update_or_create` bez nových stĺpcov) riadok po vypnutí alebo po
+  návrate verzie znova zapne a väzbu ponechá, aj na reláciu iného účtu. Riešenie: tretí stĺpec `session_bound_at`, ktorý
+  zapisuje len nový kód spolu s `last_seen_at` (doručuje sa len pri zhode), a kontrola, že token väzby patrí vlastníkovi
+  riadku.
+- Prijaté: obnova preskočí medzitým zrušenú reláciu; presun väzby beží vo vlastnej transakcii a jeho chyba obnovu
+  nezhodí; mazanie podľa relácie nezávisí od adresy z prehliadača; po nasadení overiť, že worker beží na tom istom commite
+  ako web.
+- Prijaté ako známe hranice: časť 10.5.
+
+### 10.2 Commity
+
+| Commit | Obsah |
+| --- | --- |
+| `c1d93e85` | č. 31: test čaká na snímku animácie, nie pevných 60 ms (len test) |
+| `cbcdcf7a` | č. 463: strata prihlásenia len po dvoch 401 z `/auth/me/` (`lib/sessionProbe.ts`; `api.ts` z 912 na 899 riadkov) |
+| `c2addd14` | č. 463: dobiehajúci zápis neobnoví zmazanú históriu hľadaní |
+| `9f35b3ba` | č. 463: chyba databázy pri overení tokenu je 503, nie 401 |
+| `ce91015b` | stĺpce `session_id`, `session_jti`, `session_bound_at` (migrácia 0128) a jednorazové vypnutie odberov (0129) |
+| `352bc821` | registrácia zapíše väzbu na reláciu z overenej refresh cookie |
+| `2bd28b97` | obnova tokenu presunie väzbu na nový token a posunie limit neaktivity |
+| `bfcac178` | odhlásenie, prihlásenie heslom a cez Google a overenie e-mailu mažú odbery ukončenej (nahradenej) relácie |
+| `cdfa4e03` | push sa doručí len na odber žijúcej relácie s väzbou z poslednej registrácie alebo obnovy, najviac 30 dní |
+| `61f2daab` | docstringy (kód sa nemení) |
+
+### 10.3 Kedy push po K98 príde
+
+| Situácia | Správanie |
+| --- | --- |
+| odhlásenie, aj odložené s platnou cookie a bez adresy od prehliadača | odbery relácie sa zmažú; s adresou aj odber zariadenia, ktorý nepatrí inej živej relácii (486) |
+| prihlásenie heslom alebo cez Google namiesto doterajšej relácie | jej odbery sa zmažú, iné zariadenia ostanú |
+| prihlásenie odkazom na overenie e-mailu | odbery doterajšej relácie sa zmažú, relácia sa neukončí (488 ostáva) |
+| obnova hesla | ako doteraz (všetky odbery účtu) |
+| relácia vypršala bez odhlásenia | najviac 30 dní od poslednej obnovy alebo registrácie |
+| deaktivovaný účet | nedoručí sa; po reaktivácii v admine sa obnoví, po hromadnom `update(is_active=False)` až po novom prihlásení |
+| riadok zapísaný starším kódom (počas nasadenia alebo po návrate) | nedoručí sa, kým ho nový kód znova nezaregistruje (ďalšie otvorenie appky) |
+
+### 10.4 Nasadenie na Railway
+
+- Migrácie 0128 a 0129 spustí web pri štarte. Doterajšie odbery sa tým vypnú; potvrdené zariadenie sa zaregistruje samo
+  pri ďalšom otvorení appky, zariadenie spred K96 bez potvrdenia až po „Potvrdiť upozornenia“.
+- **Worker musí bežať na rovnakom commite ako web.** Všetky ochrany doručovania (väzba, zneplatnenie, 30 dní) spúšťa
+  worker; starý worker by bez chyby doručoval po starom. Nový worker pred migráciou stratí len push úlohy z tohto okna.
+- Beat push neposiela, jeho poradie nerozhoduje.
+- Návrat na staršiu verziu: vrátiť web aj worker spolu (sám starý web by väzbu neposúval a upozornenia by po prvej obnove
+  prestali). Migrácie ostanú, starý kód nové stĺpce nečíta. Po opätovnom nasadení sa na riadky zapísané starým kódom
+  nedoručuje, kým sa appka na zariadení neotvorí.
+
+### 10.5 Zvyškové riziká (upozornenie pôvodného účtu; len ak prehliadač odber sám nezrušil)
+
+- Odhlásenie sa na server nedostane (bez spojenia a appka sa neotvorí) alebo odložené odhlásenie už nemá platnú
+  refresh cookie: najviac 30 dní.
+- Spoločné zariadenie: relácia A vypršala a B sa prihlásil bez zapnutia upozornení: najviac 30 dní, alebo kým ich B
+  nezapne či sa neodhlási.
+- Chyba databázy presne pri zneplatnení aj mazaní naraz, alebo pri mazaní po overení e-mailu (relácia sa tam neruší).
+  Samotná chyba mazania doručovanie neobnoví, lebo token je zneplatnený.
+- Zmena hesla v admine tokeny nezneplatňuje: najviac 30 dní. Registrácia rozbehnutá so starou cookie presne počas
+  overenia e-mailu môže riadok vytvoriť znova.
+- `flushexpiredtokens` dnes nič nespúšťa. Ak sa pridá (č. 460), musí vypršané tokeny nechávať aspoň 30 dní, inak sa limit
+  potichu skráti na 7.
+- Strata prihlásenia sa po novom prejaví o 1 až 2 s neskôr (č. 463).
+
+### 10.6 Testy
+
+- Backend: celá sada na SQLite 3553 prešlo, 36 preskočených; na PostgreSQL 16 3587 prešlo, 2 preskočené (CI beží na 17).
+  `ruff check` má 3 chyby ako `main`, na zmenených súboroch žiadnu; `makemigrations --check` bez zmien.
+- Frontend: Jest 907 sád a 15 636 testov; `tsc` bez chýb; ESLint 269 chýb a 414 upozornení ako `main`; kontroly prekladov
+  prešli; `next build` prešiel.
+- Nové testy: migrácia (`test_push_session_binding_migration.py`), väzba pri registrácii, obnove a koncoch relácie,
+  doručovanie s doslovnou kópiou starého zápisu, súbeh na PostgreSQL, 503 pri chybe databázy, strata prihlásenia
+  (`api.sessionLoss.test.ts`) a zmazaná história. Testy K96 upravené: telefón a počítač sú teraz dve relácie a bez adresy
+  od prehliadača zmizne odber odhlasovanej relácie (schválená zmena č. 485).
+- Skúšobné pokazenia: bez zneplatnenia, vlastníka, zhody času, limitu, zámku, kontroly zrušenej relácie, mazania pri
+  hesle, Google a overení e-mailu, bez podmienky inej živej relácie a 7 pokazení č. 463 – každé zachytil test.
+
+### 10.7 Kontrola po sebe (R103)
+
+- **Testom so zapojením ako v produkcii:** odhlásenie, prihlásenia, overenie e-mailu a obnova cez skutočné views
+  s cookies; súbehy registrácie s odhlásením a obnovou na PostgreSQL; migrácia cez `MigrationExecutor`.
+- **V prehliadači** (Chromium, skutočný server so SQLite, napodobnený PushManager, bez push služby): registrácia na PC
+  a telefóne, obnova presunie väzbu, odhlásenie nechá telefón, jednorazové vypnutie a samočinná registrácia, prihlásenie
+  B namiesto A v druhej karte, nedostupné `/auth/me/` (na `main` odhlásenie a zmazaná história, po K98 prihlásenie aj
+  história ostali), dve karty po zmazaní prístupovej cookie 15/15 na `main` aj po K98.
+- **Pozorované, staršie správanie:** ak sa karta zatvorí presne počas obnovy tokenu a požiadavku neobsluhuje service
+  worker, nový token sa stratí a ďalšie otvorenie odhlási (rotácia bez tolerancie). So service workerom sa to nestalo.
+  Zapísané v `poznamky.md`.
+- **Len čítaním kódu:** nastavenie služieb na Railway, správanie push služby po zrušení odberu.
+- **Neoverené:** skutočný iPhone, Safari, Apple push, ostré nasadenie (poradie web a worker).
+
+### 10.8 Po nasadení a E2E
+
+Ručný test je krok 45 v `sablony/dymovy_test.md`. **Dopad na E2E:** nový test netreba. `auth-session.spec.ts` (zmazané
+cookies a nové načítanie) uvidí prihlasovaciu stránku o 1 až 2 s neskôr; Codex ho má po nasadení spustiť, časové limity
+sa nemenia.

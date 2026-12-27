@@ -149,6 +149,35 @@ DONE_SINCE_ZAZNAMY = [
               'naozaj bežala (`waitFor`); tvrdenia sa nemenili, žiadny časový limit sa nezvýšil (pôvodne navrhnuté `asyncUtilTimeout` '
               'a `jest.setTimeout` sa nepoužili). OVERENIE: 4 z 4; pri umelom zaneprázdnení 100 aj 500 ms 4 z 4; po odstránení '
               '`reducedMotion="user"` z `providers.tsx` dva testy zlyhajú. Dopad na E2E: žiadny.'),
+    dict(n=485, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K98, čaká na zlúčenie; commity `ce91015b`, `352bc821`, `2bd28b97`, `bfcac178`, `cdfa4e03`; rozhodnutie R160). '
+              'OPRAVA (návrh S po dvoch kontrolách R136): odber je naviazaný na reláciu, ktorá ho zaregistrovala (stĺpce '
+              '`session_id`, `session_jti`, `session_bound_at`, migrácia 0128); doručí sa len na väzbu s nezneplatneným tokenom '
+              'vlastníka z poslednej registrácie alebo obnovy, najviac 30 dní starú; odhlásenie, prihlásenie heslom a cez Google aj '
+              'overenie e-mailu mažú odbery ukončenej alebo nahradenej relácie aj bez adresy od prehliadača; migrácia 0129 doterajšie '
+              'odbery jednorazovo vypla. Keď odložené odhlásenie nemá platnú cookie, odber prestane chodiť najneskôr po 30 dňoch. '
+              'Zastavené prihlásenie cez Google pri chybe databázy (R159) ostáva podľa R160. OVERENIE: testy servera na SQLite aj '
+              'PostgreSQL vrátane súbehu a doslovnej kópie starého zápisu, skúšobné pokazenia, Chromium; karta K98, časť 10. '
+              'NEOVERENÉ: skutočný iPhone, Apple push, ostré nasadenie (web a worker musia bežať na tom istom commite). Dopad na E2E: '
+              'žiadny.'),
+    dict(n=486, vetva='K98', pr=None, zlucene=False,
+         text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: odhlásenie zmaže odbery len svojej relácie a odber '
+              'zariadenia podľa adresy len vtedy, keď nepatrí inej žijúcej relácii (`delete_web_push_subscriptions_for_session`), '
+              'takže oneskorená požiadavka so starou cookie novú registráciu nezmaže. OVERENIE: regresný test '
+              '`test_oneskorene_stare_odhlasenie_novy_odber_nezmaze` a skúšobné pokazenie bez podmienky žijúcej relácie. Dopad na '
+              'E2E: žiadny.'),
+    dict(n=487, vetva='K98', pr=None, zlucene=False,
+         text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: server pri odhlásení maže odbery podľa relácie overeného '
+              'tokenu aj bez adresy od prehliadača, takže zámer bez adresy odber zmaže; klient sa nemenil. OVERENIE: testy odhlásenia '
+              'bez adresy a s neplatným telom. Dopad na E2E: žiadny.'),
+    dict(n=463, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K98, čaká na zlúčenie; commity `cbcdcf7a`, `c2addd14`, `9f35b3ba`; rozhodnutie R160, jednorazová výnimka pre '
+              '`api.ts`, ktorý sa skrátil z 912 na 899 riadkov). OPRAVA: za stratu prihlásenia sa považujú až dve odpovede 401 z '
+              '`/auth/me/` po neúspešnej obnove (`lib/sessionProbe.ts`), iná chyba neodhlási; chyba databázy pri overení prístupového '
+              'tokenu vracia 503; zmazanú históriu hľadaní dobiehajúci zápis neobnoví (počítadlo zmazaní). Odber push po vypršaní '
+              'relácie (R147) prestane chodiť po 30 dňoch neaktivity. OVERENIE: Jest a testy servera, 7 skúšobných pokazení '
+              'zachytených, Chromium (na `main` pri nedostupnom overení odhlásenie a zmazaná história, po oprave nie). NEOVERENÉ: '
+              'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

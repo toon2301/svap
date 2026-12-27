@@ -140,6 +140,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('27. 12. 2026',
+      'K98, implementácia po schválení (R160): odber push je viazaný na reláciu, ktorá ho zaregistrovala, a doručuje sa '
+      'najviac 30 dní od poslednej obnovy (č. 485, 486, 487; migrácia jednorazovo vypne doterajšie odbery); stratu '
+      'prihlásenia klient potvrdí až dvoma 401 a chyba databázy vracia 503 (č. 463); č. 31 opravený. Č. 488 a 460 doplnené, '
+      'ručný test je krok 45. Čaká na zlúčenie a nasadenie web aj worker z toho istého commitu (karta K98, časť 10).'),
+    ('27. 12. 2026',
       'K98, preverenie návrhu pre č. 485 a 463 po otázkach majiteľa (kód aplikácie sa nemení): poistka cez značku zrušenej '
       'relácie z pôvodného návrhu nefunguje (7 dní, pri nedostupnom Redise ticho „nezrušená“; overené dočasným testom), preto '
       'je vypustená a odpoveď odloženého odhlásenia ostáva 400. Doplnené jednorazové vypnutie doterajších odberov bez väzby '
@@ -3428,7 +3433,7 @@ PORADIE = [
             'priorita pred verejným spustením: 485 a 463 (upozornenia a odber push po odhlásení alebo vypršaní relácie; spoločné riešenie v samostatnom kole s kontrolou R136, R159)',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026). Upozornenia predchádzajúceho účtu na zariadení sú únik súkromia, '
               'preto musia byť 485 a 463 vyriešené pred verejným spustením (R159).',
-         polozky=['176', '186', '347', '485', '463']),
+         polozky=['176', '186', '347']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '
             '(diagnostiku 180 možno začať už teraz)',
