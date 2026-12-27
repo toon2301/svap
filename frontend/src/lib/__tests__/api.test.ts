@@ -286,7 +286,8 @@ describe('lib/api axios instance', () => {
       key === 'csrftoken' ? 'csrf123' : undefined,
     );
     const postSpy = jest.spyOn(axios as any, 'post').mockRejectedValueOnce({ response: { status: 401 } });
-    const getSpy = jest.spyOn(axios as any, 'get').mockRejectedValueOnce({ response: { status: 401 } });
+    // Strata prihlásenia sa potvrdzuje dvoma odpoveďami 401 z /auth/me/ (nález 463).
+    const getSpy = jest.spyOn(axios as any, 'get').mockRejectedValue({ response: { status: 401 } });
     const dispatchSpy = jest.spyOn(window, 'dispatchEvent');
     const rejected = (api as any).interceptors.response.handlers[0].rejected;
     const failure = () => rejected({
@@ -298,7 +299,7 @@ describe('lib/api axios instance', () => {
       await expect(failure()).rejects.toMatchObject({ __svaplyAuthFailure: 'invalid_session' });
       await expect(failure()).rejects.toMatchObject({ response: { status: 401 } });
       expect(postSpy).toHaveBeenCalledTimes(1);
-      expect(getSpy).toHaveBeenCalledTimes(1);
+      expect(getSpy).toHaveBeenCalledTimes(2);
       expect(dispatchSpy.mock.calls.filter(([event]) => event.type === 'auth:session-invalid')).toHaveLength(1);
     } finally {
       postSpy.mockRestore();
