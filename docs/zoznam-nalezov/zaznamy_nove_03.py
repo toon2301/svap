@@ -26,14 +26,16 @@ NEW_ITEMS_ZAZNAMY = [
               'poslednej obnovy, preto čistenie musí vypršané tokeny nechať aspoň 30 dní; `flushexpiredtokens` hneď po vypršaní by '
               'limit neaktivity push potichu skrátil na 7 dní.',
          note='JASNÉ. Zaradenie PO NASADENÍ: pre používateľa nie je nič viditeľné a prvé mesiace tabuľky nezaťažia; čistenie sa dá '
-              'doplniť kedykoľvek, lebo maže len záznamy, ktoré už vypršali. Dopad je stredný, lebo rast je bez hranice (veľkosť '
-              'databázy a záloh, pomalšie dotazy v správe), prejaví sa však až po mesiacoch. Oprava je malá a bez vlastného kódu na '
-              'mazanie (R122): denná úloha Celery podľa vzoru `purge_old_bug_reports_task` v `swaply/celery.py` (volanie '
-              '`flushexpiredtokens`). Rozhodnutie majiteľa (R93): či sa čistenie pridá do plánovača Celery, ak na Railway beží '
-              '(nezistené v tomto nálezu), alebo sa spúšťa inak (napr. samostatná naplánovaná úloha). Testy: backend (úloha zmaže '
-              'vypršané záznamy aj ich `BlacklistedToken`, nevypršané ostanú a obnova platným tokenom po spustení funguje; skúšobné '
-              'pokazenie: zmazanie aj nevypršaných). Dopad na E2E: žiadny. Ručný test sa nevyžaduje (R130, bez viditeľnej zmeny). '
-              'Odhad: stredný · S.',
+              'doplniť kedykoľvek, ak maže len záznamy, ktoré už push nepotrebuje. Dopad je stredný, lebo rast je bez hranice '
+              '(veľkosť databázy a záloh, pomalšie dotazy v správe), prejaví sa však až po mesiacoch. Oprava je malá (R122): denná '
+              'úloha Celery podľa vzoru `purge_old_bug_reports_task` v `swaply/celery.py`, ktorá zmaže len `OutstandingToken` '
+              'vypršané pred viac ako `WEB_PUSH_MAX_INACTIVITY` (30 dní; `BlacklistedToken` sa zmaže kaskádou). Priame volanie '
+              '`flushexpiredtokens` nestačí: maže hneď po vypršaní a limit neaktivity push by skrátilo na 7 dní. Rozhodnutie '
+              'majiteľa (R93): či sa úloha pridá do plánovača Celery (Celery Beat na Railway beží, potvrdil majiteľ 27. 12. 2026) '
+              'alebo sa spúšťa inak. Testy: backend (úloha zmaže záznamy vypršané pred viac ako 30 dňami aj ich `BlacklistedToken`; '
+              'vypršané v posledných 30 dňoch a nevypršané ostanú, odber naviazaný na taký token sa doručí a obnova platným tokenom '
+              'po spustení funguje; skúšobné pokazenie: mazanie hneď po vypršaní). Dopad na E2E: žiadny. Ručný test sa nevyžaduje '
+              '(R130, bez viditeľnej zmeny). Odhad: stredný · S.',
          dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri revízii nálezu 457 (nezávislý kontrolór R136 upozornil na chýbajúce čistenie)'),
     dict(n=462, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Rozpísaný registračný formulár (meno, e-mail, firma, web; bez hesla) ostane v `localStorage` (`registration_draft`) a '
