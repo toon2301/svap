@@ -141,7 +141,7 @@ dávku, chyby zachytené dymovým testom, počet kôl správ; údaje z K15: samo
 `message_push_delivery_summary`, bez ID). Najprv sa overuje nastavenie, až potom kód: pri 318 (push na iPhone po K14) ukázal log
 `skipped_reason=rollout_5`, teda postupné zapínanie na 5 % v Railway, nie chybu kódu. Agent podľa vstupov namapuje príčinu (výnimka z mapovania kolegom, R64), kolega opraví v samostatnej vetve s jedným nálezom mimo striedania a po
 oprave sa zopakuje dymový test. Ak je rozbitý základný tok a oprava nie je do pár hodín, majiteľ vráti predchádzajúce nasadenie v Railway; postup sa
-overí vopred, nie v zhone.
+overí vopred, nie v zhone. Pri návrate backendu na verziu spred K97 samotné vrátenie nestačí: platí postup v časti „Návrat backendu na verziu spred K97“ na konci tohto súboru.
 
 **Nové nálezy (filter):** číslo dostane nález, ktorý má (a) dôkaz (reprodukciu, test, meranie alebo `súbor:riadok`) a (b) dopad na používateľa alebo
 riziko pre údaje a produkciu. Najviac 5 nových očíslovaných nálezov na dávku; viac len pri HNEĎ. Ostatné (štýl, hypotéza bez dôkazu, pripomienka bota
@@ -153,3 +153,66 @@ typu nitpick) ide do `poznamky.md` bez čísla, alebo sa opraví v tej istej vet
 Týždenný audit závislostí beží sám (pondelok).
 
 **Dymová sada v Playwrighte** (5 až 8 špecov, asi 5 minút, proti Railway) je v oblasti Codexa. Codex ju zaviedol v PR #251 (zlúčené 10. 11. 2026): sedem existujúcich špecov (`smoke`, `auth-session`, `messages-peer-profile`, `mobile-settings-navigation`, `dashboard-history-navigation`, `html-cache-control`, `sharing-from-feed`; 51 variantov) so značkou `@smoke` na krátkych scenároch a bez zmeny asercií, tolerancií, timeoutov a retry. Jedno meranie celého procesu: 2 min 36 s, 40 prešlo, 1 padlo a 10 projektových SKIP; nový pád `auth-session` po F5 pri vyčistených cookies vo WebKite mobile (3 opakovania prešli, príčina neurčená). Druhé meranie po K16 (10. 11. 2026): 2 min 44 s, 40 prešlo, 1 padlo (`messages-peer-profile` vo webkit-mobile pri priamom otvorení konverzácie; v celom behu aj v troch opakovaniach prešiel) a 10 projektových SKIP, `auth-session` 9 z 9. Spúšťa sa z priečinka `frontend`: `npm run test:e2e:docker -- --grep '@smoke' --workers=1 --retries=0`, až po nasadení a v okne bez zlučovania. Kým sa neosvedčí (niekoľko behov bez nového pádu), nie je podmienkou zlúčenia dávky. Ôsmy špec s fotkou patrí do 295. Okrem dymu platí ručný dymový test. Odosielanie správ sa do dymu nedáva (zmazaná správa ostáva v databáze ako prázdny záznam) a push sa v Playwrighte otestovať nedá, takže ostávajú na ručnom teste.
+
+## Návrat backendu na verziu spred K97
+
+Platí pre každé vrátenie backendu na nasadenie bez zlúčenia toon2301/svap#381. Príkazy a poradie sú overené len v simulácii (PostgreSQL 16, kód z `main`), na Railway ich nikto neskúšal. Údaje o ovládaní Railway sú len z výsledkov vyhľadávania (stránky jeho dokumentácie sa nepodarilo otvoriť), pred použitím ich skontrolujte.
+
+**Prečo:** K97 odmietne niektoré obnovovacie tokeny vlastnou kontrolou (relácia ukončená počas obnovy, zmenené heslo, chyba zápisu do databázy), ale do databázového zoznamu zneplatnených ich nezapíše. Staršia verzia by ich po návrate znova prijala.
+
+**Poradie je povinné: zastaviť → zneplatniť → spustiť.**
+
+- Príkaz až po spustení starej verzie nechá okno: token sa dá dovtedy obnoviť a získaný prístupový token sa už zneplatniť nedá.
+- Príkaz počas behu K97 nestačí: súbežná obnova vytvorí token, ktorý príkaz nezachytí.
+
+**Pripravte si vopred, nie až v núdzi:**
+
+- Railway CLI: `railway login`, `railway link` a prístup cez `railway ssh` (pri prvom použití registruje SSH kľúč).
+- Príkaz z kroku 4 len číta a vypíše počet. Vyskúšajte ho na produkcii vopred: overí prístup, názov služby, priečinok aj premenné. Na bežiacej aplikácii je výsledok zvyčajne nenulový.
+- Záložná cesta do databázy (`railway connect`) potrebuje `psql` na vašom počítači a podľa vyhľadávania aj verejné TCP proxy databázy. To ju sprístupní z internetu; ak ho zapnete len kvôli postupu, potom ho vypnite.
+
+1. Počas postupu nič nezlučujte do `main` a v Railway nič nenasadzujte (ani po zmene premenných, ani cez „Redeploy“). Pred krokom 2 skontrolujte v každej službe, že žiadne nasadenie nie je rozbehnuté ani nečaká na CI, a také zrušte (Abort), inak by službu po zastavení znova spustilo. Výnimkou je nasadenie s novým kľúčom (časť Hranice), to nechajte vo všetkých službách dobehnúť.
+2. Zastavte každú službu s backendovým API, teda `backend-http` aj `backend-ws` (WebSocket služba obsluhuje aj HTTP) a prípadnú pôvodnú spoločnú službu: pri aktívnom nasadení ⋮ → **Remove**. Počkajte na stav Removed (ak má služba nastavený čas dobehnutia, ešte aspoň toľko) a overte, že na ich adresách aplikácia neodpovedá.
+3. Zneplatnite tokeny v službe `worker` (`railway ssh -s worker`, priečinok s `manage.py`). Príkaz vypíše počet zneplatnených:
+
+   ```bash
+   python manage.py shell -v 0 -c "from django.utils import timezone; from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken as B, OutstandingToken as O; print(len(B.objects.bulk_create([B(token=t) for t in O.objects.filter(expires_at__gt=timezone.now(), blacklistedtoken__isnull=True).only('id')], batch_size=1000, ignore_conflicts=True)))"
+   ```
+
+4. Skontrolujte výsledok. Musí vypísať `0`:
+
+   ```bash
+   python manage.py shell -v 0 -c "from django.utils import timezone; from rest_framework_simplejwt.token_blacklist.models import OutstandingToken as O; print(O.objects.filter(expires_at__gt=timezone.now(), blacklistedtoken__isnull=True).count())"
+   ```
+
+   Iné číslo znamená, že krok 3 neprebehol celý alebo niektorá služba ešte vydáva tokeny: zastavte ju a kroky 3 a 4 zopakujte (príkaz sa smie spustiť opakovane). Samotná `0` nedokazuje, že služby stoja, to overte v Railway. Kontrolu zopakujte tesne pred krokom 5.
+
+   Ak sa do shellu služby nedostanete, urobte kroky 3 a 4 priamo v databáze (`railway connect` na službu Postgres). Posledný dopyt musí vrátiť `0`:
+
+   ```sql
+   INSERT INTO token_blacklist_blacklistedtoken (token_id, blacklisted_at)
+   SELECT o.id, now() FROM token_blacklist_outstandingtoken o
+   WHERE o.expires_at > now()
+     AND NOT EXISTS (SELECT 1 FROM token_blacklist_blacklistedtoken b WHERE b.token_id = o.id);
+
+   SELECT count(*) FROM token_blacklist_outstandingtoken o
+   WHERE o.expires_at > now()
+     AND NOT EXISTS (SELECT 1 FROM token_blacklist_blacklistedtoken b WHERE b.token_id = o.id);
+   ```
+
+5. Spustite starú verziu všetkých služieb vrátane `worker`, `beat` a frontendu, aby klient a server zodpovedali:
+   - **Rollback** v každej službe na nasadenie spred K97: rýchle, ale obnoví aj vtedajšie premenné a ide to len obmedzený čas (kým Railway drží obraz). Nepoužite ho, ak sa od toho nasadenia menil `JWT_SIGNING_KEY`, `SECRET_KEY` alebo pripojenie na databázu. `main` sa nezmení, takže ďalšie zlúčenie nasadí K97 znova.
+   - Alebo **revert** zlúčenia K97 v `main`: trvá dlhšie, premenné ostanú aktuálne. PR pripravte pred krokom 2 (nech prejde CI) a zlúčte ho až teraz. Overte, že sa nasadila každá zastavená služba; ak nie, nasaďte v nej posledný commit z `main`, nie „Redeploy“ nasadenia K97. Revert odstráni aj tento návod, preto si ho vopred uložte.
+6. Overte: nasadený commit je spred K97; v prehliadači prihlásenom pred postupom žiada aplikácia prihlásenie (najneskôr 15 minút po zastavení, s novým kľúčom hneď); nové prihlásenie funguje.
+
+**Dôsledky**
+
+- Od kroku 2 po krok 5 je aplikácia nedostupná.
+- Všetci sa musia znova prihlásiť.
+- Push odbery ostávajú. Upozornenia chodia aj na zariadenia takto odhlásených, kým sa používateľ znova neprihlási a sám sa neodhlási alebo ich nevypne.
+
+**Hranice**
+
+- Už vydané prístupové tokeny sa proti zoznamu neoverujú a platia do vypršania (najviac 15 minút), rovnako ako po bežnom odhlásení. Dá sa s nimi otvoriť aj WebSocket, ktorý server po vypršaní sám neukončí (nález 454). Ak starú verziu spustíte najskôr 15 minút po zastavení, žiadny skôr vydaný prístupový token už neplatí.
+- Príkaz zneplatní len tokeny zapísané v databáze. Aplikácia zapíše každý obnovovací token skôr, než ho odovzdá prehliadaču; chýbať môže, ak sa za posledných 7 dní (životnosť tokenu) obnovovala databáza zo zálohy alebo sa mazali záznamy tokenov. Vtedy ešte pred krokom 2 nastavte vo všetkých backendových službách tú istú novú náhodnú `JWT_SIGNING_KEY` (aspoň 64 znakov) a nasaďte ju; až keď je nasadená, K97 odmietne všetky skôr vydané tokeny vrátane prístupových. V kroku 5 potom použite revert, nie Rollback, ktorý by vrátil starý kľúč. `SECRET_KEY` nemeňte.
+- Návrat zruší aj ostatné ochrany K97 (nálezy 466, 469, 471, 475 a 480); správanie je potom ako pred K97.
