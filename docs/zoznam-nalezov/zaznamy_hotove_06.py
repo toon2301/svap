@@ -141,15 +141,16 @@ DONE_SINCE_ZAZNAMY = [
               'karte K97, časť 15. NEOVERENÉ: skutočný iPhone a Safari. Dopad na E2E: žiadny známy.'
               ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'
               ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 44, 5/5 povinných bodov: 479 na iPhone, 480 na PC, 466 na PC aj v režime lietadlo na iPhone (po obnovení siete odhlásený aj po minúte, push neprišiel, opätovné prihlásenie prešlo), prihlásenie účtu B po odloženom odhlásení (466, 471) prešlo aj po F5. Nepovinná hláška pri nedostupnom serveri nevykonaná, nové nálezy žiadne.'),
-    dict(n=31, vetva='K98', pr=None, zlucene=False,
+    dict(n=31, vetva='K98', pr='#382', zlucene=True,
          text='HOTOVÉ (K98, čaká na zlúčenie; commit `c1d93e85`). HLÁSENIE: CI na `main` 2ce0032e zlyhalo v '
               '`Providers.reducedMotion.test.tsx` (K91 aj K98). PRÍČINA (dokázaná): test čakal pevných 60 ms na prvú snímku '
               '5-sekundovej animácie; keď bola slučka udalostí hneď po naplánovaní čakania zaneprázdnená aspoň 50 ms, snímka sa '
               'nestihla a zlyhali všetky štyri testy súboru. OPRAVA (len test, rozhodnutie R160): čaká sa na podmienku, že snímka '
               'naozaj bežala (`waitFor`); tvrdenia sa nemenili, žiadny časový limit sa nezvýšil (pôvodne navrhnuté `asyncUtilTimeout` '
               'a `jest.setTimeout` sa nepoužili). OVERENIE: 4 z 4; pri umelom zaneprázdnení 100 aj 500 ms 4 z 4; po odstránení '
-              '`reducedMotion="user"` z `providers.tsx` dva testy zlyhajú. Dopad na E2E: žiadny.'),
-    dict(n=485, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+              '`reducedMotion="user"` z `providers.tsx` dva testy zlyhajú. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'),
+    dict(n=485, vetva='K98', pr='#382', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K98, čaká na zlúčenie; commity `ce91015b`, `352bc821`, `2bd28b97`, `bfcac178`, `cdfa4e03`; rozhodnutie R160). '
               'OPRAVA (návrh S po dvoch kontrolách R136): odber je naviazaný na reláciu, ktorá ho zaregistrovala (stĺpce '
               '`session_id`, `session_jti`, `session_bound_at`, migrácia 0128); doručí sa len na väzbu s nezneplatneným tokenom '
@@ -160,25 +161,31 @@ DONE_SINCE_ZAZNAMY = [
               'PostgreSQL vrátane súbehu a doslovnej kópie starého zápisu, skúšobné pokazenia, Chromium; karta K98, časť 10. '
               'NEOVERENÉ: skutočný iPhone, Apple push, ostré nasadenie (web a worker musia bežať na tom istom commite). Dopad na E2E: '
               'žiadny. DOPLNENÉ po kontrole PR 382 (R161): obnova tokenu nepripojí späť odber odpojený zápisom starším kódom '
-              '(`4f3a1336`); zlyhaný presun vidno v Sentry (`1635e20e`). Zostávajúce medzery sú č. 490 a 491.'),
-    dict(n=486, vetva='K98', pr=None, zlucene=False,
+              '(`4f3a1336`); zlyhaný presun vidno v Sentry (`1635e20e`). Zostávajúce medzery sú č. 490 a 491.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'
+              ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 45: nasadenie webu a workera, obnova upozornení po jednorazovom vypnutí (PC aj iPhone), odhlásenie na jednom zariadení a zmena účtu bez odhlásenia prešli (celý krok 6/6, bez nových nálezov).'),
+    dict(n=486, vetva='K98', pr='#382', zlucene=True,
          text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: odhlásenie zmaže odbery len svojej relácie a odber '
               'zariadenia podľa adresy len vtedy, keď nepatrí inej žijúcej relácii (`delete_web_push_subscriptions_for_session`), '
               'takže oneskorená požiadavka so starou cookie novú registráciu nezmaže. OVERENIE: regresný test '
               '`test_oneskorene_stare_odhlasenie_novy_odber_nezmaze` a skúšobné pokazenie bez podmienky žijúcej relácie. Dopad na '
-              'E2E: žiadny.'),
-    dict(n=487, vetva='K98', pr=None, zlucene=False,
+              'E2E: žiadny.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'),
+    dict(n=487, vetva='K98', pr='#382', zlucene=True,
          text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: server pri odhlásení maže odbery podľa relácie overeného '
               'tokenu aj bez adresy od prehliadača, takže zámer bez adresy odber zmaže; klient sa nemenil. OVERENIE: testy odhlásenia '
-              'bez adresy a s neplatným telom. Dopad na E2E: žiadny.'),
-    dict(n=463, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+              'bez adresy a s neplatným telom. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'),
+    dict(n=463, vetva='K98', pr='#382', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K98, čaká na zlúčenie; commity `cbcdcf7a`, `c2addd14`, `9f35b3ba`; rozhodnutie R160, jednorazová výnimka pre '
               '`api.ts`, ktorý sa skrátil z 912 na 899 riadkov). OPRAVA: za stratu prihlásenia sa považujú až dve odpovede 401 z '
               '`/auth/me/` po neúspešnej obnove (`lib/sessionProbe.ts`), iná chyba neodhlási; chyba databázy pri overení prístupového '
               'tokenu vracia 503; zmazanú históriu hľadaní dobiehajúci zápis neobnoví (počítadlo zmazaní). Odber push po vypršaní '
               'relácie (R147) prestane chodiť po 30 dňoch neaktivity. OVERENIE: Jest a testy servera, 7 skúšobných pokazení '
               'zachytených, Chromium (na `main` pri nedostupnom overení odhlásenie a zmazaná história, po oprave nie). NEOVERENÉ: '
-              'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'),
+              'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'
+              ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 45: nedostupné overenie prihlásenia so zachovanou históriou vyhľadávania a dve karty po zmazaní prístupovej cookie prešli (celý krok 6/6, bez nových nálezov).'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
