@@ -133,7 +133,8 @@ describe('useRecentSearches – obnova mien v histórii z vyrovnávacej pamäte 
     hook.rerender({ viewer: { ...ME } });
 
     expect(localStorage.getItem(HISTORY_KEY)).toBeNull();
-    expect(localStorage.length).toBe(0);
+    // Ostane len počítadlo zmazaní (nález 463), žiadna história.
+    expect(Object.keys(localStorage)).toEqual(['searchHistoryDeletions']);
     expect(memoryName(hook)).toBe('Nové Meno');
   });
 });
@@ -152,7 +153,8 @@ describe('useRecentSearches – obnova mien na pozadí po kliku na históriu', (
     await respond(call('/profile/5/'), FRESH_PROFILE);
 
     expect(localStorage.getItem(HISTORY_KEY)).toBeNull();
-    expect(localStorage.length).toBe(0);
+    // Ostane len počítadlo zmazaní (nález 463), žiadna história.
+    expect(Object.keys(localStorage)).toEqual(['searchHistoryDeletions']);
     expect(hook.result.current.state.results?.users[0]?.display_name).toBe('Nové Meno');
     expect(memoryName(hook)).toBe('Nové Meno');
   });
@@ -177,5 +179,19 @@ describe('useSearchApi × useRecentSearches – nové hľadanie po zmazaní hist
     expect(stored).toHaveLength(1);
     expect(stored?.[0].skills.map((item) => item.id)).toEqual([33]);
     expect(stored?.[0].users).toEqual([]);
+  });
+
+  it('po zmazaní v inej karte sa starý zoznam z pamäte nezapíše ani cez novú históriu (nález 463)', () => {
+    seedHistory();
+    const hook = harness();
+    otherTabLosesLogin();
+    const noveHladanie = JSON.stringify([{ users: [], skills: [{ id: 1, user_id: 8 }] }]);
+    localStorage.setItem(HISTORY_KEY, noveHladanie);
+
+    setUserProfileToCache(5, FRESH_PROFILE as unknown as User);
+    hook.rerender({ viewer: { ...ME } });
+
+    expect(localStorage.getItem(HISTORY_KEY)).toBe(noveHladanie);
+    expect(memoryName(hook)).toBe('Nové Meno');
   });
 });

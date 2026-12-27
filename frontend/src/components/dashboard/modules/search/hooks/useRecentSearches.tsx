@@ -6,7 +6,7 @@ import { getProfileDisplayName } from '@/lib/profileDisplayName';
 import { type User } from '@/types';
 import { type SearchResults, type SearchSkill } from '../types';
 import { getUserProfileFromCache } from '../../profile/profileUserCache';
-import { writeRecentSearchesIfPresent } from '../recentSearchStorage';
+import { recentSearchDeletions, writeRecentSearchesIfPresent } from '../recentSearchStorage';
 import { type SearchStateProps } from './useSearchState';
 
 export interface RecentSearchesProps {
@@ -36,6 +36,8 @@ export function useRecentSearches({ user, searchState }: UseRecentSearchesParams
 
   // Controller posledného kliku na históriu; slúži len na zrušenie kliku pri odmontovaní hooku.
   const clickControllerRef = useRef<AbortController | null>(null);
+  // Stav počítadla zmazaní pri načítaní zoznamu do pamäte; po zmazaní sa z pamäte už nezapisuje (nález 463).
+  const loadedDeletionsRef = useRef('');
 
   // Odmontovanie ruší rozbehnutý klik: po ňom sa už nič nezapíše do stavu ani do histórie.
   useEffect(() => () => {
@@ -52,6 +54,7 @@ export function useRecentSearches({ user, searchState }: UseRecentSearchesParams
     try {
       // Použiť kľúč per používateľ
       const storageKey = `searchRecentResults_${user.id}`;
+      loadedDeletionsRef.current = recentSearchDeletions();
       const stored = localStorage.getItem(storageKey);
       if (stored) {
         const searches = JSON.parse(stored) as SearchResults[];
@@ -148,8 +151,8 @@ export function useRecentSearches({ user, searchState }: UseRecentSearchesParams
       });
 
       if (hasChanges) {
-        // Zapísať len ak história v úložisku ešte existuje: iná karta ju mohla zmazať (nález 461, R144).
-        writeRecentSearchesIfPresent(user.id, newSearches);
+        // Zapísať len ak históriu medzitým nezmazala iná karta ani strata prihlásenia (nálezy 461 a 463).
+        writeRecentSearchesIfPresent(user.id, newSearches, loadedDeletionsRef.current);
         return newSearches;
       }
       return prev;
@@ -280,8 +283,8 @@ export function useRecentSearches({ user, searchState }: UseRecentSearchesParams
                    });
                    return { ...search, users: searchUsers };
                  });
-                 // Zapísať len ak história v úložisku ešte existuje: iná karta ju mohla zmazať (nález 461, R144).
-                 writeRecentSearchesIfPresent(user.id, newSearches);
+                 // Zapísať len ak históriu medzitým nezmazala iná karta ani strata prihlásenia (nálezy 461 a 463).
+                 writeRecentSearchesIfPresent(user.id, newSearches, loadedDeletionsRef.current);
                  return newSearches;
                });
              }

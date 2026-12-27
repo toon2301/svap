@@ -3,9 +3,44 @@
 import type { SearchResults } from './types';
 
 const RECENT_SEARCH_KEY_BASE = 'searchRecentResults';
+/** Počítadlo zmazaní histórie; je v úložisku, aby ho videli všetky karty. Nezačína sa ako kľúče histórie. */
+const DELETIONS_KEY = 'searchHistoryDeletions';
 
 function recentSearchStorageKey(viewerUserId: number): string {
   return `${RECENT_SEARCH_KEY_BASE}_${viewerUserId}`;
+}
+
+/**
+ * Aktuálny stav počítadla zmazaní histórie. Zápis, ktorý dobieha po požiadavke na server alebo z pamäte karty, si ho
+ * zapamätá vopred a zapíše len vtedy, keď sa medzitým nezmenil; inak by obnovil históriu, ktorú medzitým zmazalo
+ * odhlásenie alebo strata prihlásenia, aj v inej karte (nález 463).
+ */
+export function recentSearchDeletions(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(DELETIONS_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function countRecentSearchDeletion(): void {
+  try {
+    window.localStorage.setItem(DELETIONS_KEY, String((Number(recentSearchDeletions()) || 0) + 1));
+  } catch {
+    // Bez úložiska nie je čo obnoviť.
+  }
+}
+
+/** Zmaže históriu hľadaní odhlasovaného účtu pri výslovnom odhlásení. */
+export function removeRecentSearches(viewerUserId: number | null | undefined): void {
+  if (typeof window === 'undefined' || !viewerUserId) return;
+  countRecentSearchDeletion();
+  try {
+    window.localStorage.removeItem(recentSearchStorageKey(viewerUserId));
+  } catch {
+    // Úložisko môže byť nedostupné (napr. obmedzenia súkromia v prehliadači).
+  }
 }
 
 /**
@@ -20,6 +55,7 @@ function recentSearchStorageKey(viewerUserId: number): string {
  */
 export function clearAllRecentSearches(): void {
   if (typeof window === 'undefined') return;
+  countRecentSearchDeletion();
 
   try {
     const storage = window.localStorage;
@@ -49,9 +85,10 @@ export function clearAllRecentSearches(): void {
  *
  * Používajú ju zápisy, ktoré berú celý zoznam z pamäte karty (obnova mien v histórii). Ak kľúč medzitým
  * zmazala iná karta alebo strata prihlásenia (`clearAllRecentSearches`), zastaraný zoznam z tejto karty
- * ho nesmie vytvoriť znova, inak by história zostala v prehliadači aj po strate prihlásenia. Zápis sa
- * vtedy vynechá a pamäť karty sa nemení. Nové hľadanie ju nepoužíva: ním kľúč vzniká a základ berie
- * z úložiska, nie z pamäte karty.
+ * ho nesmie vytvoriť znova, inak by história zostala v prehliadači aj po strate prihlásenia. S parametrom
+ * `deletionsAtRead` (stav počítadla pri načítaní zoznamu) sa nezapíše ani vtedy, keď po zmazaní už vznikla nová
+ * história. Zápis sa vtedy vynechá a pamäť karty sa nemení. Nové hľadanie ju nepoužíva: ním kľúč vzniká a základ
+ * berie z úložiska, nie z pamäte karty.
  *
  * Kontrola a zápis nie sú atomické voči iným kartám: poistka uzatvára reálne okno (odpoveď servera alebo
  * obnova mien o sekundy až minúty po zmazaní), nie súbeh v rámci jednej milisekundy. Nikdy nevyhodí
@@ -60,10 +97,12 @@ export function clearAllRecentSearches(): void {
 export function writeRecentSearchesIfPresent(
   viewerUserId: number,
   searches: SearchResults[],
+  deletionsAtRead?: string,
 ): void {
   if (typeof window === 'undefined' || !Number.isInteger(viewerUserId) || viewerUserId <= 0) {
     return;
   }
+  if (deletionsAtRead !== undefined && recentSearchDeletions() !== deletionsAtRead) return;
 
   try {
     const storageKey = recentSearchStorageKey(viewerUserId);

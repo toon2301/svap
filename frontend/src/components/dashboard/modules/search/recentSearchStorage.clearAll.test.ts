@@ -27,7 +27,8 @@ describe('clearAllRecentSearches', () => {
     clearAllRecentSearches();
 
     expect(kluceHistorie()).toEqual([]);
-    expect(window.localStorage.length).toBe(0);
+    // Po zmazaní ostane len počítadlo zmazaní (nález 463), žiadna história.
+    expect(Object.keys(window.localStorage)).toEqual(['searchHistoryDeletions']);
   });
 
   it('nechá nesúvisiace kľúče a kľúče s podobným názvom', () => {
@@ -45,6 +46,7 @@ describe('clearAllRecentSearches', () => {
       'activeModule',
       'appLocale',
       'mojSearchRecentResults_3',
+      'searchHistoryDeletions',
       'searchRecentResultsExtra',
       'svaply:seen-badge:search:3',
     ]);
@@ -62,7 +64,8 @@ describe('clearAllRecentSearches', () => {
 
   it('nevyhodí výnimku a nič nezmaže, keď je úložisko prázdne', () => {
     expect(() => clearAllRecentSearches()).not.toThrow();
-    expect(window.localStorage.length).toBe(0);
+    // Po zmazaní ostane len počítadlo zmazaní (nález 463), žiadna história.
+    expect(Object.keys(window.localStorage)).toEqual(['searchHistoryDeletions']);
   });
 
   it('jeden neodstrániteľný kľúč nezastaví mazanie ostatných', () => {
