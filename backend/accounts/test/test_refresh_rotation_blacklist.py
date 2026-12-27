@@ -65,6 +65,7 @@ def _outage(kind):
     error = InterfaceError if kind == "spojenie" else OperationalError
 
     def fail(execute, sql, params, many, context):
+        """Namiesto vykonania SQL príkazu vyhodí zvolenú chybu databázy."""
         raise error("zlyhanie")
 
     return connection.execute_wrapper(fail)
