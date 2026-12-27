@@ -16,6 +16,7 @@ from accounts.push_serializers import (
     WebPushSubscriptionCreateSerializer,
     WebPushSubscriptionDeleteSerializer,
 )
+from accounts.refresh_sessions import session_id_of
 from accounts.services.settings import (
     get_notification_preferences,
     update_notification_preferences,
@@ -51,20 +52,23 @@ def push_vapid_public_key_view(request):
     return Response({"public_key": public_key}, status=status.HTTP_200_OK)
 
 
-def _matches_live_session(request, expected_user_id: int) -> bool:
+def _live_session_token(request, expected_user_id: int):
     """
-    Platí, len keď požiadavka patrí účtu, pre ktorý frontend registruje, a jeho relácia nie je zrušená.
+    Overený refresh token relácie, ktorá odber registruje; `None`, ak nepatrí účtu, pre ktorý frontend registruje,
+    alebo je relácia zrušená.
 
     `expected_user_id` zabráni, aby stará karta po prepnutí účtu priradila zariadenie inému účtu. Refresh cookie
     sa overuje preto, že prístupový token po odhlásení alebo obnove hesla ešte chvíľu platí (nález 459).
     """
     if expected_user_id != request.user.pk:
-        return False
+        return None
     try:
         token = SwaplyRefreshToken(request.COOKIES.get("refresh_token") or "")
     except TokenError:
-        return False
-    return str(token.get(jwt_settings.USER_ID_CLAIM)) == str(request.user.pk)
+        return None
+    if str(token.get(jwt_settings.USER_ID_CLAIM)) != str(request.user.pk):
+        return None
+    return token
 
 
 @api_view(["POST"])
@@ -85,9 +89,10 @@ def push_subscriptions_view(request):
         with transaction.atomic():
             # Zámok drží od kontroly relácie po zápis, aby medzi ne nevošlo odhlásenie ani obnova hesla (459).
             lock_user_for_web_push(request.user.pk)
-            if not _matches_live_session(
+            token = _live_session_token(
                 request, serializer.validated_data["expected_user_id"]
-            ):
+            )
+            if token is None:
                 return error_response(
                     "Prihlásenie sa medzitým zmenilo. Skúste to znova.",
                     "push_session_mismatch",
@@ -100,6 +105,8 @@ def push_subscriptions_view(request):
                 auth=payload["keys"]["auth"],
                 user_agent=request.META.get("HTTP_USER_AGENT", ""),
                 device_label=serializer.validated_data.get("device_label", ""),
+                session_id=session_id_of(token.payload),
+                session_jti=token[jwt_settings.JTI_CLAIM],
             )
     except ValueError as exc:
         return Response(

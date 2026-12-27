@@ -16,6 +16,7 @@ from accounts.account_deletion import anonymize_user
 from accounts.models import WebPushSubscription
 from accounts.services.webpush_delivery import deliver_message_push
 from accounts.services.webpush_subscriptions import upsert_web_push_subscription
+from accounts.test.push_binding_helpers import nova_relacia
 from messaging.models import Conversation, ConversationParticipant, Message
 
 User = get_user_model()
@@ -35,6 +36,7 @@ def _odber(user, zariadenie):
         endpoint=f"https://push.example.test/subscriptions/{zariadenie}",
         p256dh="p256dh-test-key",
         auth="auth-test-key",
+        **nova_relacia(user),
     )
 
 
@@ -94,6 +96,7 @@ class PushPodlaStavuUctuTests(TestCase):
 
     def test_deaktivacia_ulozenim_zastavi_push_a_aktivacia_ho_obnovi(self):
         """Admin odškrtne „aktívny": odbery ostanú, ale nič sa nedoručí."""
+        self.assertEqual(self._dorucene(), 2)
         self.recipient.is_active = False
         self.recipient.save(update_fields=["is_active"])
 
@@ -106,6 +109,7 @@ class PushPodlaStavuUctuTests(TestCase):
 
     def test_hromadna_deaktivacia_cez_update_zastavi_push(self):
         """`update()` neposiela signály, výber príjemcov to musí zachytiť sám."""
+        self.assertEqual(self._dorucene(), 2)
         User.objects.filter(pk=self.recipient.pk).update(is_active=False)
 
         self.assertEqual(self._dorucene(), 0)

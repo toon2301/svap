@@ -19,6 +19,7 @@ from accounts.services.webpush_delivery import (
 )
 from messaging.services.presence import store_message_presence
 from accounts.services.webpush_subscriptions import upsert_web_push_subscription
+from accounts.test.push_binding_helpers import nova_relacia
 from messaging.models import Conversation, ConversationParticipant, Message
 
 try:
@@ -76,6 +77,7 @@ class WebPushDeliveryTests(TestCase):
             auth="auth-test-key",
             user_agent="pytest-agent",
             device_label="Chrome desktop",
+            **nova_relacia(self.recipient),
         )
 
     def tearDown(self):
@@ -175,6 +177,7 @@ class WebPushDeliveryTests(TestCase):
             endpoint="https://push.example.test/subscriptions/device-2",
             p256dh="p256dh-test-key",
             auth="auth-test-key",
+            **nova_relacia(self.recipient),
         )
 
         def send_and_delete_first(**kwargs):

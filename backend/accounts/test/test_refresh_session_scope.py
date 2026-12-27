@@ -333,11 +333,16 @@ def test_odlozene_odhlasenie_s_nezmazanym_push_odberom_sa_da_zopakovat(
     """Bez zmazaného odberu by upozornenia chodili ďalej, preto si klient musí záznam s adresou ponechať."""
     settings.WEB_PUSH_SUBSCRIPTION_ENCRYPTION_KEY = Fernet.generate_key().decode()
     endpoint = "https://push.example.test/zariadenie"
-    upsert_web_push_subscription(
-        user=account_a, endpoint=endpoint, p256dh="p256dh-test", auth="auth-test"
-    )
     client = APIClient()
     refresh = _login(client, account_a)
+    upsert_web_push_subscription(
+        user=account_a,
+        endpoint=endpoint,
+        p256dh="p256dh-test",
+        auth="auth-test",
+        session_id=_claims(refresh)[SESSION_ID_CLAIM],
+        session_jti=_claims(refresh)["jti"],
+    )
     body = {"intent_age_ms": 0, "push_endpoint": endpoint}
 
     with patch(

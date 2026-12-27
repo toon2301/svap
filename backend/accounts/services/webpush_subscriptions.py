@@ -35,7 +35,14 @@ def upsert_web_push_subscription(
     auth: str,
     user_agent: str = "",
     device_label: str = "",
+    session_id: str,
+    session_jti: str,
 ):
+    """
+    Uloží odber zariadenia a naviaže ho na reláciu `session_id` s aktuálnym refresh tokenom `session_jti`.
+
+    Väzba sa zapisuje s rovnakým časom ako `last_seen_at`; bez tejto zhody sa na odber nedoručuje (nález 485).
+    """
     get_or_create_user_profile(user)
     normalized_endpoint = normalize_web_push_endpoint(endpoint)
     normalized_p256dh = normalize_web_push_key(p256dh, field_name="p256dh")
@@ -52,6 +59,9 @@ def upsert_web_push_subscription(
         "device_label": (device_label or "").strip()[:120],
         "is_active": True,
         "last_seen_at": now,
+        "session_id": session_id,
+        "session_jti": session_jti,
+        "session_bound_at": now,
         "failure_count": 0,
         "last_failure_at": None,
     }
