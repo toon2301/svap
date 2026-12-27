@@ -8,6 +8,8 @@ from rest_framework import status
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
+from rest_framework_simplejwt.tokens import RefreshToken
 from django.conf import settings
 from django.core.cache import cache
 from django.db import DatabaseError, InterfaceError, transaction
@@ -18,6 +20,8 @@ import logging
 from time import perf_counter
 
 from ..authentication import RotatingRefreshToken
+from ..refresh_sessions import session_id_of
+from ..services.webpush_subscriptions import refresh_web_push_session
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +50,19 @@ def _refresh_unavailable_response():
         {"detail": "Token refresh temporarily unavailable"},
         status=status.HTTP_503_SERVICE_UNAVAILABLE,
     )
+
+
+def _move_push_subscriptions(new_refresh: str) -> None:
+    """Odbery push relácie prejdú na nový token; ich chyba obnovu prihlásenia nezastaví."""
+    try:
+        claims = RefreshToken(new_refresh, verify=False).payload
+        refresh_web_push_session(
+            user_id=int(claims[jwt_settings.USER_ID_CLAIM]),
+            session_id=session_id_of(claims),
+            session_jti=claims[jwt_settings.JTI_CLAIM],
+        )
+    except Exception as exc:
+        logger.warning("Push subscription refresh failed: %s", type(exc).__name__)
 
 
 def _rl_key(*, ip: str, action: str) -> str:
@@ -219,6 +236,9 @@ def token_refresh_cookie_view(request):
 
         access = data.get("access")
         new_refresh_str = data.get("refresh")
+        if new_refresh_str:
+            # Až po rotácii a vo vlastnej transakcii: v tej istej by sa zámok zacyklil s obnovou hesla.
+            _move_push_subscriptions(str(new_refresh_str))
 
         try:
             from django.contrib.auth import get_user_model

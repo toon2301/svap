@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from accounts.refresh_sessions import session_is_revoked
 from accounts.webpush_models import WebPushSubscription
 
 from .settings import get_or_create_user_profile
@@ -99,6 +100,27 @@ def lock_user_for_web_push(user_id: int) -> None:
         .filter(pk=user_id)
         .values_list("pk", flat=True)
     )
+
+
+def refresh_web_push_session(*, user_id: int, session_id: str, session_jti: str) -> None:
+    """
+    Po obnove tokenu naviaže odbery relácie na nový token a posunie im limit neaktivity (nálezy 463 a 485).
+
+    Pod zámkom používateľa nepredbehne rozbehnutú registráciu a medzitým ukončenej relácii nepomôže.
+    """
+    with transaction.atomic():
+        lock_user_for_web_push(user_id)
+        if session_is_revoked(user_id, session_id):
+            return
+        now = timezone.now()
+        WebPushSubscription.objects.filter(
+            user_id=user_id, session_id=session_id
+        ).update(
+            session_jti=session_jti,
+            session_bound_at=now,
+            last_seen_at=now,
+            updated_at=now,
+        )
 
 
 def delete_web_push_subscriptions_for_user(

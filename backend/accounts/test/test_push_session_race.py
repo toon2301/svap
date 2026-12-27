@@ -16,6 +16,8 @@ from cryptography.fernet import Fernet
 from django.core.cache import cache
 from django.db import connection, connections
 from django.test import TransactionTestCase, override_settings
+from django.urls import reverse
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from accounts import account_deletion
 from accounts.models import WebPushSubscription
@@ -184,6 +186,21 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
         # Buď počká na zámok a je odmietnutá (403), alebo sa zapíše skôr a obnova ju zmaže (201).
         self.assertIn(results["akcia"], (201, 403))
         self.assertFalse(WebPushSubscription.objects.exists())
+
+    def test_obnova_tokenu_pocas_registracie_vazbu_presunie(self):
+        """Obnova počká na zámok registrácie a presunie odber na nový token, nie na ten z registrácie (485)."""
+        obnovenie = _kopia(self.client_zariadenia)
+        novy = {}
+
+        def obnov():
+            response = obnovenie.post(reverse("token_refresh"), {}, format="json")
+            novy["jti"] = RefreshToken(response.cookies["refresh_token"].value, verify=False)["jti"]
+            return response
+
+        results = self._spusti_pocas_registracie(obnov)
+
+        self.assertEqual(results, {"registracia": 201, "akcia": 200})
+        self.assertEqual(WebPushSubscription.objects.get().session_jti, novy["jti"])
 
     def test_odhlasenie_pocas_registracie_odber_nezanecha(self):
         """Odhlásenie počká na zámok a zmaže aj odber, ktorý sa práve ukladal."""
