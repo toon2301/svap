@@ -62,7 +62,9 @@ def _move_push_subscriptions(new_refresh: str) -> None:
             session_jti=claims[jwt_settings.JTI_CLAIM],
         )
     except Exception as exc:
-        logger.warning("Push subscription refresh failed: %s", type(exc).__name__)
+        # ERROR, lebo z varovania Sentry udalosť nevytvorí a zariadenie by bez stopy ostalo bez upozornení.
+        # Len typ chyby: text výnimky môže niesť hodnoty z databázy.
+        logger.error("Push subscription refresh failed: %s", type(exc).__name__)
 
 
 def _rl_key(*, ip: str, action: str) -> str:

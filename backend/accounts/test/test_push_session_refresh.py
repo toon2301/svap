@@ -79,7 +79,9 @@ class ObnovaPresunieOdberyRelacieTests(_DvaUctyMixin, APITestCase):
         _obnov(self.telefon)
 
         pocitac = self._odber("pocitac")
-        self.assertEqual((pocitac.session_jti, pocitac.last_seen_at), (povodny, stary_cas))
+        self.assertEqual(
+            (pocitac.session_jti, pocitac.last_seen_at), (povodny, stary_cas)
+        )
 
     def test_chyba_pri_odberoch_obnovu_nezhodi(self):
         """Nová cookie platí, aj keď sa odbery nepodarilo presunúť."""
@@ -93,7 +95,24 @@ class ObnovaPresunieOdberyRelacieTests(_DvaUctyMixin, APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(_obnov(self.telefon).status_code, 200)
         # Ďalšia obnova väzbu dobehne: presúva sa podľa relácie, nie podľa starého tokenu.
-        self.assertEqual(self._odber("telefon").session_jti, _claims(self.telefon)["jti"])
+        self.assertEqual(
+            self._odber("telefon").session_jti, _claims(self.telefon)["jti"]
+        )
+
+    def test_zlyhany_presun_hlasi_chybu_len_s_jej_typom(self):
+        """ERROR vytvorí udalosť v Sentry; neobsahuje text výnimky ani jej zásobník."""
+        pohlad = "accounts.views.token_refresh_cookie"
+        chyba = OperationalError("tajna-hodnota@example.com")
+
+        with self.assertLogs(pohlad, level="ERROR") as zaznamy:
+            with patch(f"{pohlad}.refresh_web_push_session", side_effect=chyba):
+                self.assertEqual(_obnov(self.telefon).status_code, 200)
+
+        self.assertEqual(
+            zaznamy.output,
+            [f"ERROR:{pohlad}:Push subscription refresh failed: OperationalError"],
+        )
+        self.assertIsNone(zaznamy.records[0].exc_info)
 
     def test_ukoncenej_relacii_sa_vazba_nepresunie(self):
         """Obnova bežiaca súbežne s odhlásením nesmie odber vrátiť do hry."""
