@@ -437,3 +437,43 @@ nespúšťal) a moje overenie v kóde:
 Ručný test je krok 45 v `sablony/dymovy_test.md`. **Dopad na E2E:** nový test netreba. `auth-session.spec.ts` (zmazané
 cookies a nové načítanie) uvidí prihlasovaciu stránku o 1 až 2 s neskôr; Codex ho má po nasadení spustiť, časové limity
 sa nemenia.
+
+## 11. Kontrola PR 382 a opravy (27. 12. 2026, po schválení – R161)
+
+Codex nič nenašiel. CodeRabbit mal šesť pripomienok v riadkoch a dve v súhrne; všetky som overil proti kódu.
+
+| Pripomienka | Verdikt a riešenie |
+| --- | --- |
+| obnova tokenu znova pripojí odpojený odber | platná funkčná chyba, potvrdená testom; presúvajú sa len riadky s neporušenou väzbou (`4f3a1336`) |
+| medzera medzi rotáciou a presunom väzby, zlyhaný presun | platná, týka sa len dostupnosti; podľa R161 sa doručovanie nemení (č. 490), zlyhaný presun vytvorí udalosť v Sentry (`1635e20e`) |
+| krok 45 neoveril push A pred prihlásením B a výsledok zapisoval obom nálezom naraz | platné (`1c7117ba`) |
+| texty vĺn v `stav.py` uvádzali opravené nálezy ako otvorené | platné (`3f401044`) |
+| návrh č. 460 by mazal tokeny, ktoré push potrebuje | platné (`4bfdaa9f`) |
+| migrácia 0128 nemá docstring triedy | platné (`828a52cf`) |
+| test súbehu obnovy sa spoliehal na čas | platné, potvrdené skúškou: bez zámku a so zdržaním 2 s prešiel; teraz overí, že sa operácie stretli (`cdd680df`) |
+| kontrola pred zlúčením: názov PR „K98“ nehovorí, čo mení | názov mení majiteľ |
+
+Navyše pri overení (v recenzii nebolo):
+
+- Chybová udalosť v Sentry niesla token CSRF. Citlivé hlavičky sa po novom odstraňujú zo všetkých chybových udalostí,
+  nie len z transakcií (`c86428d6`).
+- Opravené boli aj docstring doručovania po deaktivácii (`828a52cf`) a chýbajúci docstring v `settings.py` (`d60686b4`).
+- Stratená odpoveď pri obnove prihlásenia: č. 491 (súkromie na zdieľanom zariadení, neimplementované).
+- Staršie testy súbehu a parametre adresy v chybách Sentry: `poznamky.md`.
+
+### 11.1 Testy
+
+- Backend: celá sada na SQLite 3556 prešlo, 36 preskočených; na PostgreSQL 16 3590 prešlo, 2 preskočené (CI beží
+  na 17). `ruff check` má 3 chyby ako `main`, na zmenených súboroch žiadnu; `makemigrations --check` bez zmien.
+- Testy skriptov zoznamu: 781 prešlo, 2 preskočené; `build.py --check` v poriadku. Frontend sa v tomto kole nemenil.
+- Skúšobné pokazenia: bez novej podmienky presunu, `error` zmenené na `warning`, chybová udalosť bez filtra hlavičiek,
+  bez zámku (aj so zdržaním 2 s) a prázdny zámok – každé zachytil test. So zámkom a zdržaním 2 s test prešiel.
+
+### 11.2 Kontrola po sebe (R103)
+
+- **Testom so zapojením ako v produkcii:** obnova cez skutočný view s cookies; skutočná udalosť Sentry zo zlyhaného
+  presunu cez `WSGIHandler` na PostgreSQL (bez tokenov, `jti`, `sid`, e-mailu, adresy odberu, textu výnimky a IP);
+  stratená odpoveď a zdieľané zariadenie; súbeh na PostgreSQL.
+- **Len čítaním kódu:** prístup ku konverzácii len pre účastníka, správanie `AuthContext` pri strate relácie.
+- **Neoverené:** prehliadač a skutočný iPhone (frontend sa nemenil), upozornenia v produkčnej Sentry, dĺžka okna medzi
+  rotáciou a presunom väzby.
