@@ -257,4 +257,17 @@ NEW_ITEMS_ZAZNAMY = [
               'úspešnom nastavení nových cookies ukončiť reláciu z pôvodnej refresh cookie ako pri prihlásení heslom '
               '(`end_replaced_session`), s testom. Odhad: nízky · S.',
          dec='ROZHODNUTIE R157', src='kontrola R136 k 2. kolu PR #381'),
+    dict(n=489, bucket=P, imp=S_, eff=EM, pkg='Upozornenia a push',
+         kratko='Upozornenia na správy chodia vždy po slovensky a bez diakritiky, aj pre používateľa s iným jazykom aplikácie.',
+         what='Server posiela v každom upozornení pevný nadpis „Nova sprava“ a text „Mas novu spravu v aplikacii Svaply.“ '
+              '(`backend/accounts/services/webpush_delivery.py` riadky 27 a 28); `frontend/public/sw.js` má rovnako pevné náhradné '
+              'texty „Spravy“ a „Mas novu spravu.“ (riadky 9 a 10) a tlačidlá „Otvorit“ a „Zavriet“ (riadky 147 a 152). Jazyk '
+              'používateľa server pri účte ani pri odbere neukladá (hľadané v `backend/accounts`), aplikácia pritom podporuje šesť '
+              'jazykov. DÔSLEDOK: anglicky, česky, nemecky, maďarsky alebo poľsky hovoriaci používateľ dostane upozornenie po '
+              'slovensky; slovenský používateľ text bez diakritiky.',
+         note='JASNÉ (čítanie kódu; na skutočnom zariadení neoverené). Zaradenie PRED NASADENÍM: preklady pre spúšťacie jazyky. '
+              'Vzniklo pri mapovaní K98. Návrh na rozhodnutie pred opravou: (A) server pošle len typ upozornenia a service worker '
+              'použije jazyk, ktorý mu uloží aplikácia (bez migrácie); (B) server uloží jazyk k odberu pri registrácii a pošle '
+              'preklad (migrácia); (C) len opraviť diakritiku. Na iPhone treba overiť v nainštalovanej PWA. Odhad: stredný · M.',
+         dec=None, src='mapovanie K98 (27. 12. 2026)'),
 ]
