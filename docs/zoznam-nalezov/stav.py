@@ -3410,8 +3410,8 @@ PORADIE = [
             'Next 16 s Reactom 19 vo vetve 159) a balík „Produkčná odolnosť aplikácie“ (179, 234, 33, 9, 52 vo vetve 161; 214, 236 a 232 '
             'zlúčené vo vetve 165, PR #230; 246 v K12, PR #242; 296 v K13, PR #244; ostáva 245: overenie v logoch Railway; nový nález HNEĎ '
             '318 je zatvorený: push na iPhone nechodil pre nastavenie rollout 5 % v Railway, R33); ďalej 185, OW-07 (overené v K95: únik pri studenom načítaní potvrdený, rieši nález 461), '
-            'overenie súkromia obrázkov správ (266), politika S3 bucketu v README (304 je hotová v K95; skutočný bucket overí majiteľ v 266) a balík „Spoľahlivosť CI a testov“ (31, TEST-…, 189, 209, 223, '
-            '225, 295; 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS) je hotová v K65 '
+            'overenie súkromia obrázkov správ (266), politika S3 bucketu v README (304 je hotová v K95; skutočný bucket overí majiteľ v 266) a balík „Spoľahlivosť CI a testov“ (TEST-…, 189, 209, 223, '
+            '225, 295; 31 je opravený v K98 a čaká na zlúčenie; 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS) je hotová v K65 '
             '(PR #347), 212 je hotová vo vetve 157, 228 v K6, 194 a časť 204 v K12 (zvyšok 204 v K93), 244 v K14, 328 v PR #261)',
          preco='Veľké skoky verzií sú najlacnejšie teraz, kým je kódu najmenej, a hneď po nich treba spustiť celé testy.',
          polozky=['245', '185', '266', '189', '209', '223', '225', '295']),
@@ -3430,9 +3430,9 @@ PORADIE = [
     dict(vlna='3 – texty a súkromie',
          co='176 a 186 (R2: všetkých šesť jazykov pred štartom; APP-03 (záložky a tlačidlá vyhľadávania) je zatvorené v K95, opravené už v K66; 175 je hotová v K66; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
             'a 349 (deaktivovaný účet a cache autentifikácie; najprv rozhodnúť dôležitosť); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93; '
-            'priorita pred verejným spustením: 485 a 463 (upozornenia a odber push po odhlásení alebo vypršaní relácie; spoločné riešenie v samostatnom kole s kontrolou R136, R159)',
+            '485 a 463 (upozornenia a odber push po odhlásení alebo vypršaní relácie, priorita pred verejným spustením podľa R159) sú opravené v K98 a čakajú na zlúčenie',
          preco='Všetkých šesť jazykov (sk, cs, hu, de, pl, en) musí byť pri štarte hotových (R2, 13. 11. 2026). Upozornenia predchádzajúceho účtu na zariadení sú únik súkromia, '
-              'preto musia byť 485 a 463 vyriešené pred verejným spustením (R159).',
+              'preto mali 485 a 463 prednosť (R159); po zlúčení K98 ich ešte overí ručný test (krok 45).',
          polozky=['176', '186', '347']),
     dict(vlna='4 – keď bude aplikácia hotová',
          co='Príprava ostrého nasadenia N1–N15 (hosting, doména, právne dokumenty, server, zálohy, monitoring, smoke test), OW-06 a 180 '
