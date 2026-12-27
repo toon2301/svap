@@ -87,8 +87,12 @@ def _sanitize_sentry_request(request):
     request.pop("query_string", None)
     request.pop("cookies", None)
     request.pop("data", None)
+    _remove_sensitive_sentry_headers(request)
 
-    headers = request.get("headers")
+
+def _remove_sensitive_sentry_headers(request):
+    """Z hlavičiek požiadavky v udalosti odstráni prihlasovacie údaje a CSRF token."""
+    headers = request.get("headers") if isinstance(request, dict) else None
     if isinstance(headers, dict):
         for key in list(headers.keys()):
             if str(key).lower() in _SENSITIVE_SENTRY_HEADERS:
@@ -273,8 +277,10 @@ def _is_safesearch_validation_event(event) -> bool:
 
 
 def _sentry_before_send(event, hint):
+    """Chybové udalosti: bez šumu z odmietnutých obrázkov a bez citlivých hlavičiek požiadavky."""
     if _is_safesearch_validation_event(event):
         return None
+    _remove_sensitive_sentry_headers(event.get("request"))
     return event
 
 
