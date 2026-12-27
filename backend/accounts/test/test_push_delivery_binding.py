@@ -117,6 +117,19 @@ class DorucovanieLenNaZivuRelaciuTests(_DvaUctyMixin, APITestCase):
 
         self.assertEqual(self._dorucene(), [JANIN, PETROV])
 
+    def test_obnova_tokenu_odpojeny_riadok_nepripoji(self):
+        """Obnova tej istej relácie zápis bez väzby neoživí; doručuje sa až po registrácii (nález 485)."""
+        _stary_zapis(self.peter, "telefon")
+
+        obnova = self.telefon.post(reverse("token_refresh"), {}, format="json")
+
+        self.assertEqual(obnova.status_code, 200)
+        self.assertEqual(self._dorucene(), [JANIN])
+
+        _registruj(self.telefon, self.peter, "telefon")
+
+        self.assertEqual(self._dorucene(), [JANIN, PETROV])
+
     def test_riadok_zapisany_starym_kodom_sa_nedorucuje(self):
         """Nové zariadenie registrované starým kódom nemá väzbu vôbec."""
         _stary_zapis(self.peter, "pocitac")

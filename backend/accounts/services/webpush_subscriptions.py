@@ -140,7 +140,9 @@ def refresh_web_push_session(*, user_id: int, session_id: str, session_jti: str)
     """
     Po obnove tokenu naviaže odbery relácie na nový token a posunie im limit neaktivity (nálezy 463 a 485).
 
-    Pod zámkom používateľa nepredbehne rozbehnutú registráciu a medzitým ukončenej relácii nepomôže.
+    Presúva len riadky s neporušenou väzbou: riadok zapísaný starším kódom (`session_bound_at` sa nezhoduje
+    s `last_seen_at`) sa doručí až po novej registrácii. Pod zámkom používateľa nepredbehne rozbehnutú
+    registráciu a medzitým ukončenej relácii nepomôže.
     """
     with transaction.atomic():
         lock_user_for_web_push(user_id)
@@ -148,7 +150,9 @@ def refresh_web_push_session(*, user_id: int, session_id: str, session_jti: str)
             return
         now = timezone.now()
         WebPushSubscription.objects.filter(
-            user_id=user_id, session_id=session_id
+            user_id=user_id,
+            session_id=session_id,
+            session_bound_at=F("last_seen_at"),
         ).update(
             session_jti=session_jti,
             session_bound_at=now,

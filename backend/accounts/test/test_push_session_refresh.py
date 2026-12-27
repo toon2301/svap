@@ -92,6 +92,8 @@ class ObnovaPresunieOdberyRelacieTests(_DvaUctyMixin, APITestCase):
         presun.assert_called_once()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(_obnov(self.telefon).status_code, 200)
+        # Ďalšia obnova väzbu dobehne: presúva sa podľa relácie, nie podľa starého tokenu.
+        self.assertEqual(self._odber("telefon").session_jti, _claims(self.telefon)["jti"])
 
     def test_ukoncenej_relacii_sa_vazba_nepresunie(self):
         """Obnova bežiaca súbežne s odhlásením nesmie odber vrátiť do hry."""
