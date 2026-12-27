@@ -1,0 +1,20 @@
+# -*- coding: utf-8 -*-
+"""Rozhodnutia zapísané skriptom `zapis.py rozhodnutie` (formát drží skript; ručne ich neupravuj bez dôvodu).
+
+Rovnaký tvar ako `rozhodnutia_k46.py`. Číslo `R<n>` pridelí skript ako ďalšie voľné.
+"""
+
+DECISIONS_ZAZNAMY = [
+    dict(id='R161', tema='K98: opravy po kontrole PR 382 a medzera pri obnove tokenu',
+         otazka='Má sa v K98 opraviť obnova tokenu, ktorá pripojí odpojený odber push, spolu s testom súbehu, docstringami a '
+                'dokumentáciou? Ako naložiť s medzerou medzi rotáciou tokenu a presunom väzby: (A) doručovanie nemeniť a zapísať nález, '
+                '(B) presun v transakcii rotácie (návrh CodeRabbitu), (C) neskôr doručovať podľa toho, či má relácia ešte živý token?',
+         odporucanie='Opraviť v K98; pri medzere variant A a variant C zapísať ako možné budúce riešenie.',
+         kedy='Pred pokračovaním v K98 po kontrole PR 382.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje navrhované opravy v K98 a pri medzere počas obnovy tokenu variant A. Medzeru zapísať '
+                'ako samostatný nález PO NASADENÍ vrátane variantu C ako možného budúceho riešenia; zlyhaný presun má byť vidno v '
+                'Sentry bez citlivých údajov. Stratenú odpoveď pri obnove (push až 30 dní) preveriť z pohľadu súkromia na zdieľanom '
+                'zariadení a zapísať samostatne s posúdením závažnosti, zatiaľ neimplementovať. Ostatné schválené opravy implementovať, '
+                'dôkladne otestovať a nahrať do vetvy K98 bez force, bez zbytočného rozširovania rozsahu.',
+         datum='27. 12. 2026'),
+]

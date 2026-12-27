@@ -175,4 +175,51 @@ NEW_ITEMS_ZAZNAMY = [
               'použije jazyk, ktorý mu uloží aplikácia (bez migrácie); (B) server uloží jazyk k odberu pri registrácii a pošle '
               'preklad (migrácia); (C) len opraviť diakritiku. Na iPhone treba overiť v nainštalovanej PWA. Odhad: stredný · M.',
          dec=None, src='mapovanie K98 (27. 12. 2026)'),
+    dict(n=490, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
+         kratko='Upozornenie príde medzi rotáciou tokenu a presunom väzby odberu a stratí sa; po zlyhanom presune zariadenie nedostáva '
+                'žiadne',
+         what='Pripomienky CodeRabbitu k PR 382 (27. 12. 2026), overené dočasnými testami (K98, agent). Obnova prihlásenia zneplatní '
+              'starý refresh token a vydá nový v jednej transakcii (`token_refresh_cookie_view`, '
+              '`backend/accounts/views/token_refresh_cookie.py`); väzbu odberu na nový token presunie až potom samostatná transakcia '
+              '(`_move_push_subscriptions` volá `refresh_web_push_session`). Doručovanie vyžaduje väzbu s nezneplatneným tokenom, '
+              'preto: (1) upozornenie vyhodnotené v tomto okne sa zariadeniu nedoručí a neskôr sa neopakuje (SQLite aj PostgreSQL: '
+              'worker s vlastným spojením videl 0 odberov; dĺžku okna som nemeral); (2) keď presun zlyhá (skúšobne '
+              '`OperationalError`), obnova vráti 200, ale zariadenie nedostane žiadne upozornenie, kým neprejde ďalšia obnova alebo '
+              'nová registrácia po spustení appky. Nikdy sa nedoručí viac, než je dovolené, ide len o dostupnosť. Kým je väzba '
+              'zastaraná, oneskorené odhlásenie staršej relácie s tou istou adresou môže riadok aj zmazať '
+              '(`delete_web_push_subscriptions_for_session`, z čítania kódu). Od K98 zlyhaný presun zapíše chybu s typom výnimky, '
+              'takže ho vidno v Sentry.',
+         note='JASNÉ. Rozhodnutie R161 (variant A): v K98 sa doručovanie kvôli tomuto nemení. Zaradenie PO NASADENÍ, dopad nízky '
+              '(krátke okno alebo chyba databázy, len dostupnosť). Zamietnutý variant B (presun v transakcii rotácie, návrh '
+              'CodeRabbitu): v skúške na PostgreSQL pri zámku používateľa až v presune vzniklo zablokovanie s obnovou hesla, ktorá '
+              'chybu prehltla a token nástupcu nezneplatnila; so zámkom pred rotáciou zablokovanie nevzniklo, no mení sa cesta obnovy '
+              'prihlásenia a zlyhaný presun to nerieši. Možné budúce riešenie (variant C): doručovať, kým má relácia odberu '
+              '(`session_id`) ešte nejaký nezneplatnený token (`_belongs_to_session`, `backend/accounts/refresh_sessions.py`), '
+              'namiesto väzby na konkrétny `jti`. Odstráni medzeru aj zlyhaný presun bez časových heuristík, ale mení schválené '
+              'pravidlo K98, časť filtra by bežala v Pythone a súbeh s odhlásením by musela strážiť `session_is_revoked`; tento '
+              'filter zatiaľ nie je implementovaný ani vyskúšaný. Testy pri oprave: doručenie v okne aj po zlyhanom presune; po '
+              'odhlásení a obnove hesla sa nedoručí. Dopad na E2E: žiadny. Odhad: nízky · M.',
+         dec='ROZHODNUTIE R161', src='recenzia CodeRabbitu k PR 382 a overenie agentom (K98, 27. 12. 2026)'),
+    dict(n=491, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Po strate prihlásenia pri obnove chodia zariadeniu ďalej upozornenia pôvodného účtu, aj na zdieľanom zariadení',
+         what='Overené testom (K98, agent, 27. 12. 2026, SQLite) a čítaním kódu. Ak sa odpoveď úspešnej obnovy nedostane do '
+              'prehliadača (reprodukované v Chromiu zatvorením karty bez service workera; výpadok siete po zápise na serveri je len '
+              'úvaha), prehliadač si nechá starý, už zneplatnený token: ďalšia obnova vráti 401 a appka ukáže prihlásenie. Odber je '
+              'však na serveri naviazaný na nový token, ktorý nik nezneplatnil, a appka pri strate relácie odber v prehliadači neruší '
+              '(obsluha `auth:session-invalid` v `AuthContext.tsx`; rušenie beží len pri odhlásení, `releaseDevicePushOnLogout`). '
+              'Upozornenia pôvodného účtu tak na zariadení chodia ďalej, najviac 30 dní od poslednej obnovy. ZDIEĽANÉ ZARIADENIE '
+              '(serverový test): prihlásenie, aj iného účtu, kým je stará cookie v prehliadači (najviac 7 dní), reláciu ukončí a push '
+              'skončí; po vypršaní cookie ho prihlásenie iného účtu neukončí a chodí ďalej, kým ten účet na zariadení upozornenia '
+              'nezapne. Upozornenie je všeobecné („Nova sprava“, „Mas novu spravu v aplikacii Svaply.“), bez textu správy a mena; ku '
+              'konverzácii server pustí len účastníka (čítanie kódu).',
+         note='JASNÉ. Posúdenie závažnosti: nízka. Prezradí len to, že pôvodný účet dostal správu (bez obsahu a mena), a musí sa '
+              'stretnúť stratená odpoveď, zdieľané zariadenie a buď žiadne prihlásenie, alebo prihlásenie až po 7 dňoch bez zapnutia '
+              'upozornení. Pred K98 chodili upozornenia v tomto prípade bez časového limitu. Zaradenie PO NASADENÍ; ak majiteľ '
+              'považuje už samotné upozornenie na zdieľanom zariadení za neprijateľné, presunúť medzi PRED NASADENÍM. Príbuzný prípad '
+              'vypršanej relácie (appka neotvorená viac ako 7 dní) je zvyškové riziko nálezu 463. Možné riešenie (neimplementované): '
+              'pri potvrdenej strate relácie zrušiť odber priamo v prehliadači (`unsubscribe()`, bez volania servera); po novom '
+              'prihlásení ho `PushDeviceSync` podľa súhlasu obnoví. Pokryje aj vypršanú reláciu, len čo sa appka na zariadení otvorí. '
+              '`AuthContext.tsx` má 494 riadkov, logika patrí do nového súboru. Treba overiť na skutočnom iPhone. Dopad na E2E: '
+              'žiadny známy. Súvisí s č. 463 a 490. Odhad: nízky · S.',
+         dec='ROZHODNUTIE R161', src='kontrola návrhu podľa R136 a overenie agentom (K98, 27. 12. 2026)'),
 ]
