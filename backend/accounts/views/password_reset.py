@@ -151,8 +151,9 @@ def password_reset_confirm_view(request, uidb64, token):
     odbery push (nález 459), takže sa ostatné zariadenia prihlásia novým heslom.
     Upratovanie je best-effort: jeho výpadok obnovu hesla neblokuje (heslo je už
     zmenené a odkaz spotrebovaný).
-    Prístupový token platí do vypršania, najviac 15 minút; otvorené spojenie
-    WebSocket ostáva mimo tejto záruky (nálezy 454 až 456).
+    Prístupový token platí cez HTTP do vypršania, najviac 15 minút. Otvorené
+    spojenie WebSocket po zmene hesla nedostane žiadnu udalosť a nové sa so
+    starým tokenom neotvorí (nálezy 492 a 456).
     """
     new_password = request.data.get("password")
 

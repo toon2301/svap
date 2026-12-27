@@ -1,7 +1,8 @@
 """
-WebSocket po zmene hesla a deaktivácii účtu (nálezy 492 a časť 454 pre WebSocket).
+WebSocket po zmene hesla a deaktivácii účtu (nálezy 492, 456, 493 a časť 454 pre WebSocket).
 
-Účet a odtlačok hesla sa overujú priamo v databáze. Testy idú cez skutočný middleware, consumer
+Účet a odtlačok hesla sa overujú priamo v databáze pri pripojení aj pred každou udalosťou, takže ochrana nezávisí od
+vynúteného odpojenia, ktoré sa môže stratiť alebo sa vôbec neposiela. Testy idú cez skutočný middleware, consumer
 a kanálovú vrstvu v pamäti; dopyty servera bežia v inom vlákne, preto potrebujú `transaction=True`.
 """
 
@@ -28,6 +29,7 @@ from accounts.authentication import (
     SwaplyRefreshToken,
     warm_user_auth_cache,
 )
+from accounts.consumers import NotificationConsumer
 from accounts.models import EmailVerification
 from swaply.routing import websocket_urlpatterns
 from swaply.ws_auth import JwtAuthMiddleware
@@ -78,6 +80,13 @@ def _zmen_heslo(user):
 def _deaktivuj_bez_signalov(user):
     """Deaktivácia priamym zápisom: žiadne vynútené odpojenie, ako keď sa stratí (nález 456)."""
     User.objects.filter(pk=user.pk).update(is_active=False)
+
+
+def _deaktivuj_ako_administracia(user):
+    """Deaktivácia cez `save()`, ktorá vynútené odpojenie neposiela (nález 493)."""
+    stored = User.objects.get(pk=user.pk)
+    stored.is_active = False
+    stored.save()
 
 
 def _vypadok_databazy():
@@ -181,6 +190,82 @@ def test_vypadok_databazy_pri_pripojeni_spojenie_odmietne(ucet, caplog):
     assert DB_ERROR_TEXT not in caplog.text
     # Po obnovení databázy sa ten istý token pripojí.
     assert _sa_pripoji(token) is True
+
+
+# --------------------------------------------------------------------------- #
+# Doručovanie
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize(
+    "zmena",
+    [_zmen_heslo, _deaktivuj_bez_signalov, _deaktivuj_ako_administracia],
+    ids=["zmena-hesla", "strateny-force-logout", "deaktivacia-v-administracii"],
+)
+def test_po_zmene_udalost_nedoruci_a_spojenie_zavrie(ucet, zmena):
+    vystup = _po_zmene(ucet, _access(ucet), zmena)
+
+    assert vystup == {"type": "websocket.close", "code": 4401}
+
+
+def test_vypadok_databazy_pri_dorucovani_nic_neposle_a_zavrie(ucet, caplog):
+    """Keď sa účet nedá overiť, udalosť sa nedoručí a klient sa pripojí znova."""
+    token = _access(ucet)
+
+    async def scenar():
+        spojenie = _spojenie(token)
+        pripojene, _ = await spojenie.connect()
+        assert pripojene
+        with _vypadok_databazy():
+            await _posli_udalost(ucet.pk, 1)
+            prvy = await spojenie.receive_output(timeout=1)
+        # Databáza je späť, ale zatvorené spojenie už nič nedoručí.
+        await _posli_udalost(ucet.pk, 2)
+        assert await spojenie.receive_nothing(timeout=0.3)
+        await spojenie.disconnect()
+        return prvy
+
+    vystup = async_to_sync(scenar)()
+
+    assert vystup == {"type": "websocket.close", "code": 4503}
+    assert "WS delivery check unavailable: OperationalError" in caplog.text
+    assert DB_ERROR_TEXT not in caplog.text
+
+
+def test_po_vynutenom_odpojeni_uz_nic_nedoruci(ucet):
+    """Udalosť, ktorá príde po `force_logout`, sa zahodí aj vtedy, keď by účet kontrolou prešiel."""
+    token = _access(ucet)
+
+    async def scenar():
+        spojenie = _spojenie(token)
+        pripojene, _ = await spojenie.connect()
+        assert pripojene
+        await get_channel_layer().group_send(
+            f"user_{ucet.pk}", {"type": "force_logout"}
+        )
+        prvy = await spojenie.receive_output(timeout=1)
+        await _posli_udalost(ucet.pk)
+        assert await spojenie.receive_nothing(timeout=0.3)
+        await spojenie.disconnect()
+        return prvy
+
+    assert async_to_sync(scenar)() == {"type": "websocket.close", "code": 4401}
+
+
+def test_spojenie_bez_udajov_z_tokenu_nic_nedoruci(ucet):
+    """Ak by consumer dostal účet inou cestou než cez middleware, radšej nedoručí nič."""
+
+    async def scenar():
+        spojenie = WebsocketCommunicator(
+            NotificationConsumer.as_asgi(), "/ws/notifications/"
+        )
+        spojenie.scope["user"] = ucet
+        pripojene, _ = await spojenie.connect()
+        assert pripojene
+        await _posli_udalost(ucet.pk)
+        vystup = await spojenie.receive_output(timeout=1)
+        await spojenie.disconnect()
+        return vystup
+
+    assert async_to_sync(scenar)() == {"type": "websocket.close", "code": 4401}
 
 
 # --------------------------------------------------------------------------- #
