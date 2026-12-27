@@ -199,7 +199,8 @@ def get_active_web_push_subscriptions_for_users(
     nespúšťa) by vypadli aj odbery relácií starších než refresh token.
 
     Deaktivovaný účet push nedostane (nález 465). Po deaktivácii cez admin sa po opätovnej aktivácii doručovanie
-    obnoví; hromadné `update(is_active=False)` zneplatní aj tokeny, takže až po novom prihlásení.
+    obnoví. Hromadné `update(is_active=False)` zneplatní aj ešte platné tokeny, po ňom teda až po novom prihlásení;
+    odber naviazaný na už vypršaný token sa po aktivácii doručuje ďalej (najviac `WEB_PUSH_MAX_INACTIVITY`).
     """
     normalized_user_ids = _normalize_positive_ids(user_ids)
     if not normalized_user_ids:

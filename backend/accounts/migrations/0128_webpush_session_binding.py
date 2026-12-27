@@ -4,6 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Stĺpce väzby odberu push na reláciu (nálezy 485 a 463); doterajšie odbery vypne až migrácia 0129."""
 
     dependencies = [
         ("accounts", "0127_alter_user_managers"),
