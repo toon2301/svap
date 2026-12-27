@@ -188,7 +188,7 @@ NEW_ITEMS_ZAZNAMY = [
               'Súvisí: 193 (testy BMP a TIFF), krok 41 manuálu (opisuje toto správanie).',
          dec=None, src='Agent, kontrola PR #377 (2. kolo, 21. 12. 2026): čítanie `usePortfolioImageUploadQueue.ts`, `PortfolioImageUploadItem.tsx` a `portfolio/image_views.py`.'),
     dict(n=454, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Zastaraná auth cache po deaktivácii môže krátko obnoviť prístup (TOCTOU)',
+         kratko='Po deaktivácii účtu môže zastaraná auth cache krátko prijať prístupový token cez HTTP vrátane zápisov (TOCTOU)',
          what='accounts/authentication_helpers.py (invalidate_user_auth_cache, warm_user_auth_cache) a accounts/authentication.py '
               '(cache-miss vetva, riadky ~153-192): invalidácia cache pri deaktivácii (transaction.on_commit) a jej opätovné '
               'naplnenie pri cache-miss inej, súbežnej požiadavky sú dve nezávislé operácie bez verzovania/zámku (CWE-367, TOCTOU). '
@@ -197,15 +197,11 @@ NEW_ITEMS_ZAZNAMY = [
               '\'aktívna\' až do TTL (predvolene 24h). Naviac schedule_deactivation_side_effects registruje cache invalidáciu a '
               'force_logout ako dve samostatné on_commit hooky (K94, nález 349) – samostatný callback zabezpečí POKUS o odoslanie '
               'force_logout aj keby cache invalidácia zlyhala (nie zaručené odoslanie: group_send môže zlyhať, ak chýba channel '
-              'layer alebo sa odoslanie nepodarí – realtime.py); poradie pokusov nie je potvrdenie výsledku. Dôsledok: zariadenie '
-              's ešte platným '
-              '(nezablacklistovaným) access tokenom môže v okne po 4401 úspešne zavolať /auth/me/ alebo otvoriť nové WS pripojenie '
-              'proti zastaranej cache. Cez HTTP (napr. /auth/me/) je toto okno ohraničené životnosťou access tokenu (15 min, nie 24h '
-              'TTL cache) – autentifikácia sa tam overuje pri KAŽDOM requeste. Cez WS NIE JE ohraničené vôbec: '
-              'NotificationConsumer.connect() overí auth len raz pri nadviazaní spojenia (consumers.py), potom sa už nekontroluje – '
-              'nové spojenie nadviazané proti zastaranej cache beží ďalej, kým sa nezatvorí z iného dôvodu (klient, výpadok siete, '
-              'reštart servera, explicitný force_logout), nie len 15 minút. (Opravené tvrdenie – pôvodne uvedené ≤15 min aj pre WS, '
-              'CodeRabbit upozornil pri 2. kole kontroly PR #378, 22.12.2026.)',
+              'layer alebo sa odoslanie nepodarí – realtime.py); poradie pokusov nie je potvrdenie výsledku. Dôsledok (ostáva po K99): zariadenie s ešte platným (nezablacklistovaným) prístupovým tokenom môže proti '
+              'zastaranej cache volať cez HTTP všetky prihlásené koncové body VRÁTANE ZÁPISOV (napr. /auth/me/ vráti 200), kým '
+              'token nevyprší, najviac 15 minút (nie 24 h TTL cache); obnova tokenu aj prihlásenie čítajú databázu. ČASŤ CEZ '
+              'WEBSOCKET JE OPRAVENÁ v K99 (R163, commity d37af4e3 a 562c978d): pri pripojení aj pred každým doručením sa účet '
+              'overí priamo v databáze, bez auth cache.',
          note='DOPLNOK 22.12.2026 (5. kolo kontroly PR #378, CodeRabbit, Minor architecture finding): rovnaký mechanizmus aj v '
               'anonymize_user (account_deletion.py) – jeho jediný .save() na User (_scrub_user_pii) spustí post_save signál '
               '(invalidate_auth_cache_after_user_save, PRED commitom, accounts/signals.py) a schedule_deactivation_side_effects '
@@ -230,8 +226,10 @@ NEW_ITEMS_ZAZNAMY = [
               'zdieľanej cache vrstvy). Majiteľ rozhodol zapísať ako nový nález a 349 uzavrieť s touto poznámkou namiesto opravy '
               'teraz. DOPLNOK 22.12.2026 (2. kolo kontroly PR #378): opravené tvrdenie o dĺžke okna pre WS (pozri `what`) – ako presne '
               'okno ohraničiť (žiadna zmena/B/C) ostáva otvorená otázka na vyriešenie AŽ spolu s týmto nálezom, majiteľ ju teraz '
-              'nerozhoduje.',
-         dec=None, src='CodeRabbit+Codex, PR #378 (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
+              'nerozhoduje. DOPLNOK 27.12.2026 (K99, R163): nález je zúžený na HTTP a podľa rozhodnutia majiteľa OSTÁVA medzi PRED '
+              'NASADENÍM, lebo deaktivovaný účet môže v tom okne robiť zápisy; časť cez HTTP sa v K99 neriešila. Pôvodný popis '
+              'cez WebSocket (spojenie nadviazané proti zastaranej cache bežalo bez časového obmedzenia) platil do K99.',
+         dec=None, src='CodeRabbit+Codex, PR #378 (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii; zúženie R163 (K99)'),
     dict(n=455, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
          kratko='UserQuerySet.update(): deaktivácia a reaktivácia toho istého pk v jednej transakcii môže vyvolať zbytočné WS odpojenie',
          what='accounts/models/user.py, UserQuerySet.update(): každé volanie s kľúčom is_active okamžite (v rámci '
@@ -258,56 +256,4 @@ NEW_ITEMS_ZAZNAMY = [
               'pre blacklist_user_tokens (Trivial, pozri `what`) – doplnené do tohto nálezu (agentovo rozhodnutie, R93 Samostatnosť: '
               'nemení schválené správanie, len dopĺňa opis už rozhodnutého nálezu), bez novej otázky majiteľovi. Preradené do PO NASADENÍ 27. 12. 2026 so súhlasom majiteľa (R162): dnes ho nič nevolá.',
          dec=None, src='CodeRabbit, PR #378, 2. a 3. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
-    dict(n=456, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='WS force-disconnect (349) nezasiahne zariadenie, ktoré sa pripája presne v okne medzi schválením a vstupom do skupiny',
-         what='Overené v kóde (swaply/ws_auth.py + accounts/consumers.py): JwtAuthMiddleware rozhodne o autorizácii cez '
-              'database_sync_to_async(self._auth.get_user)(validated) – reálne prepnutie kontextu (await) – a výsledok zapíše do '
-              'scope[\'user\']. Konzument NotificationConsumer.connect() tento scope[\'user\'] prečíta a AŽ POTOM zavolá await '
-              'self.channel_layer.group_add(group_name, channel_name) a await self.accept(). Medzi rozhodnutím middlewaru a '
-              'dokončením group_add existuje nenulové okno (minimálne jeden ďalší await bod). force_disconnect_user() (realtime.py) '
-              'robí JEDNORAZOVÝ channel_layer.group_send() do skupiny user_<id> – zasiahne len kanály, ktoré sú v tej chvíli UŽ '
-              'členmi skupiny. Ak sa deaktivácia toho istého používateľa (a teda force_disconnect_user) spustí presne v tomto okne, '
-              'broadcast prejde skôr, než pripájané zariadenie stihne group_add – spojenie ho jednoducho nezachytí, no napriek tomu '
-              'dokončí handshake (group_add + accept()) a zostane živé. Keďže connect() je jediné miesto, kde sa auth kontroluje '
-              '(žiadna periodická revalidácia, žiadny receive()-time re-check – rovnako ako pri 454/455), takéto spojenie potom beží '
-              'ĎALEJ BEZ ČASOVÉHO OBMEDZENIA, kým sa nezatvorí z iného dôvodu. Nezávisí od zastaranej auth cache (454 je o tom, že '
-              'SAMOTNÉ rozhodnutie middlewaru môže byť zastarané) ani od zlyhania odoslania (349 je o tom, že group_send môže zlyhať '
-              'úplne) – ide o TRETÍ, nezávislý mechanizmus: aj dokonale čerstvé a správne rozhodnutie middlewaru môže prísť tesne '
-              'PRED deaktiváciou, a jednorazový broadcast narodeniu/vstupu do skupiny nestihne.',
-         note='Objavené pri 3. kole kontroly CodeRabbitu na PR #378 (K94, 22.12.2026), hodnotené ako Major/security, \'inferred\'. '
-              'Overené osobne čítaním ws_auth.py a consumers.py (nie len prevzaté od CodeRabbitu) – mechanizmus je reálny. Predložené '
-              'majiteľovi s možnosťami A) zdokumentovať a riešiť spolu s 454/455 (rovnaký postoj ako pri 454 – Difficult vyvolať, '
-              'rovnaký typ kompromisu už vedome prijatý pri variante D), B) rýchla záplata – priamy DB SELECT is_active tesne pred '
-              'group_add()/accept() v connect() (zužuje okno na minimum, nerieši koncepčne), C) ponechať bez odporúčania. Majiteľ '
-              'zvolil A: zapísať ako nový nález bez opravy teraz, rozhodnúť spolu s 454/455 neskôr (prípadná spoločná oprava, napr. '
-              'systematická periodická revalidácia, by mohla pokryť všetky tri naraz).',
-         dec=None, src='CodeRabbit, PR #378, 3. kolo (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii'),
-    dict(n=458, bucket=P, imp=S_, eff=EM, pkg='Navigácia a Späť',
-         kratko='Zmazanie konverzácie, odchod zo skupiny či jej zmazanie a zmazanie žiadosti o správu pridajú zoznam Správ ako nový '
-                'záznam histórie: Späť vráti na adresu zmazanej konverzácie',
-         what='Zistené pri oprave nálezu 14 (K95, agent, 22. 12. 2026), potvrdené čítaním kódu; v prehliadači nereprodukované. Nález '
-              '14 opravil len šípku späť v mobilnej konverzácii (`useDashboardBackHandlers.ts`), ktorá teraz záznam konverzácie '
-              'nahrádza (`replace`). `navigateMessagesUrl` (`messagesRouting.ts:66`) má predvolený režim `push`. Štyri ďalšie miesta '
-              'ho volajú bez režimu, takže adresa zoznamu Správ sa pridá nad adresu práve zmazanej konverzácie a Späť v prehliadači '
-              'vráti na jej adresu: (1) `useConversationActionsController.ts:184` po zmazaní konverzácie z jej ponuky, (2) '
-              '`ConversationDetail.tsx:551` po opustení alebo zmazaní skupiny (`GroupSettingsModal.tsx:111` aj `:128` volajú '
-              '`onDeleted`), (3) `ConversationsList.tsx:354` po zmazaní žiadosti o správu a (4) `ConversationsList.tsx:394` po '
-              'zmazaní konverzácie zo zoznamu (oba len vtedy, keď je zmazaná konverzácia práve otvorená). Správne (`replace`) sú už '
-              '`ConversationsList.tsx:299`, `ConversationDetail.tsx:54` a `DraftConversationDetail.tsx:89` a `:270`. Čo sa po takom '
-              'Späť zobrazí (chyba, prázdna obrazovka alebo znova otvorená konverzácia), som nezisťoval. Súbory '
-              '`ConversationDetail.tsx` (556 riadkov) a `ConversationsList.tsx` (864 riadkov) sú nad limitom 500 riadkov; '
-              '`useConversationActionsController.ts` má 457 riadkov.',
-         note='JASNÉ. Zaradenie PRED NASADENÍM: je to ten istý typ chyby ako nález 14 (Späť v prehliadači neurobí krok späť), na '
-              'mobile, kde sa Späť používa najčastejšie. Rozhodnutie majiteľa (R93, agent sa opýta pred opravou; kód sa dovtedy '
-              'nemení). Možnosti: (A) len zapísať a rozhodnúť pri plánovaní ďalšieho kola (odporúčam: pri zriedkavej akcii (zmazanie) '
-              'ide o zbytočný krok Späť, no čo sa na adrese zmazanej konverzácie zobrazí, som neoveril, a oprava všetkých miest '
-              'znamená dve výnimky z limitu 500 riadkov); (B) opraviť len `useConversationActionsController.ts:184` (súbor pod '
-              'limitom, `replace` v jednom riadku a test); (C) opraviť všetky štyri vrátane dvoch výnimiek z limitu 500 riadkov '
-              '(`ConversationDetail.tsx`, `ConversationsList.tsx`; zmena je jeden riadok v každom, počet riadkov by sa nezvýšil) a '
-              'rozhodnúť, ako sa má Späť správať pri konverzácii otvorenej z profilu (nález 160, `carryMessagesProfileOrigin`). Testy '
-              'pre B a C: Jest s históriou jsdom ako pri nálezoch 14 (dĺžka histórie sa nezmení, Späť nevráti na zmazanú '
-              'konverzáciu), skúšobné pokazenie (`push` namiesto `replace`) a kontrola v Chromiu na mobilnej šírke (zmazať '
-              'konverzáciu, potom Späť). Dopad na E2E: žiadny známy, špecifikácie v `frontend/e2e` zmazanie konverzácie, skupiny ani '
-              'žiadosti nepokrývajú (hľadané `hideConversation`, `leaveGroup`, `deleteGroup`, `messageRequest`). Odhad: stredný · M.',
-         dec=None, src='mapovanie K95 (agent, 22. 12. 2026), pri oprave nálezu 14'),
 ]

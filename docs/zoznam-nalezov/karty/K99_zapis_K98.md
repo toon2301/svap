@@ -1,6 +1,7 @@
-# K99 – uzavretie K98 a finálny návrh dávky (mapovanie a overenie, kód aplikácie sa nemení)
+# K99 – uzavretie K98, návrh a implementácia (nálezy 492, 456, 493 a 458)
 
-Vetva `K99` z `main` `dfbf86cc` (27. 12. 2026). Implementácia začne až po schválení majiteľom (R163).
+Vetva `K99` z `main` `dfbf86cc` (27. 12. 2026). Majiteľ návrh schválil (R163); výsledok implementácie je v časti 11.
+Časti 1 až 9 opisujú stav pred implementáciou.
 
 ## 1. Uzavretie K98
 
@@ -60,7 +61,8 @@ navrhnutej kontroly (jednorazové skripty, v repozitári nie sú). Životnosť t
 token na **všetkých** prihlásených koncových bodoch vrátane zápisov, najviac 15 minút (obnova tokenu aj prihlásenie
 čítajú databázu; reprodukované: `/api/auth/me/` 200, obnova 401). Prihlásenie cez Google deaktivovanému účtu tokeny vydá,
 server ich však odmieta (nález 494). Návrh: po oprave nález nechať otvorený, text zúžiť na zvyšok cez HTTP, uviesť hotovú
-časť a preradiť do PO NASADENÍ (nízky). Nové číslo netreba.
+časť a preradiť do PO NASADENÍ (nízky). Nové číslo netreba. **Majiteľ rozhodol inak v bode preradenia: nález ostáva
+PRED NASADENÍM** (časť 10).
 
 ## 5. Finálny návrh pre WebSocket (server, bez migrácie)
 
@@ -158,4 +160,59 @@ Bez kódu môžete popri tom vybaviť: ručné testy 424, 425, 427 a 319, overen
 2. **Nález 493** zaradiť do K99 (odporúčam áno).
 3. **Nález 454** po oprave nechať otvorený, zúžiť na HTTP a preradiť do PO NASADENÍ (odporúčam áno).
 
-Po schválení: commity po nálezoch, kontrola po sebe (R103) a push do `K99`. PR otvára a kontroly spúšťa majiteľ.
+**Odpoveď majiteľa (27. 12. 2026):** 1 A, 2 áno, 3 zúžiť, ale **ponechať medzi PRED NASADENÍM**, lebo deaktivovaný účet
+môže robiť zápisy; HTTP časť 454 sa v tejto dávke nerieši. Dopad kontroly na výkon sa preverí v záťažovom teste N14.
+
+## 11. Výsledok implementácie (27. 12. 2026)
+
+| Commit | Obsah |
+| --- | --- |
+| `d37af4e3` | 492: pri pripojení sa účet a heslo overia priamo v databáze; prístupový token nesie odtlačok hesla |
+| `562c978d` | 456, 493, 492: rovnaká kontrola pred každým doručením; zatvorenie 4401, pri chybe databázy 4503 |
+| `1af2081f` | 458: pri odchode z konverzácie na zoznam sa záznam histórie nahradí |
+
+Bez migrácie, nových premenných a zmeny frontendu pre WebSocket. Žiadny produkčný súbor neprekročil 500 riadkov
+(`ws_auth.py` 130, `consumers.py` 86, `authentication.py` 484, `messagesRouting.ts` 87). Oproti návrhu jediný rozdiel: chybu
+databázy kontrola nezachytáva sama, zachytí ju middleware a konzument; do logu ide v oboch prípadoch len typ chyby.
+
+### Testy
+
+- Backend: SQLite **3 573 prešlo, 36 preskočených**; PostgreSQL 16 **3 607 prešlo, 2 preskočené**; `manage.py check` bez
+  chýb; ruff bez nálezov. Nový súbor `accounts/test/test_ws_session_check.py` (17 prípadov).
+- Frontend: Jest **907 sád, 15 643 testov**, všetko prešlo; `tsc`, ESLint zmenených súborov a produkčný build prešli.
+- Skúšobné pokazenia: 13 na serveri a 4 vo frontende, všetky zachytené.
+- Zámerne zmenené tvrdenie testu z K97: prístupový token teraz odtlačok hesla nesie (`test_login_stamps_refresh_and_access_token`).
+
+### Prehliadač (Chromium, skutočná aplikácia s daphne, Redisom a PostgreSQL 16, syntetické účty)
+
+| Scenár | Výsledok |
+| --- | --- |
+| platné spojenie | udalosť doručená |
+| obnova hesla cez skutočný koncový bod | pôvodné spojenie nedostalo nič, zavreté 4401; ďalšie pokusy server odmietol; obnova tokenu 401 |
+| deaktivácia cez `save()` | zavreté 4401, nič nedoručené |
+| zastavený PostgreSQL | nič nedoručené, zavreté 4503; pripojenia odmietnuté; po spustení sa spojenie samo obnovilo (13 s) a udalosť prišla |
+| záznamy WebSocketu v logu pri výpadku | len typ chyby (`OperationalError`), žiadna adresa ani meno databázy |
+| 458, počítač aj mobilné okno | po zmazaní konverzácie prvý Späť ostal na zozname správ, druhý odišiel na `/dashboard` |
+
+**Pozorované správanie klienta (existujúce, nemenené):** po 4401 a neúspešnej obnove tokenu skúša spojenie znova, keď sa
+obnovia počty neprečítaných (4 pokusy za prvých 15 s, potom asi jeden za 30 s). Server každý pokus odmietne. Správanie po
+vypršaní prístupového tokenu som neoveroval.
+
+### Kontrola bezpečnosti a zvyškové riziká
+
+| Riziko | Závažnosť | Stav a ďalší krok |
+| --- | --- | --- |
+| HTTP prijme prístupový token po obnove hesla a pri zastaranej cache aj po deaktivácii, najviac 15 minút, vrátane zápisov | stredná | 454 ostáva PRED; verzovanie cache alebo overenie účtu v databáze pri zápisoch |
+| po odhlásení ostane spojenie s kópiou tokenu | nízka | 495, PO NASADENÍ |
+| po opätovnej aktivácii účtu platia staré tokeny | nízka | 494, PO NASADENÍ |
+| nečinné spojenie ostane otvorené do limitu daphne (nič nedostáva) | nízka | netreba |
+| jeden dopyt na doručenie, databázové volania WebSocketu v jednom vlákne | nízka pri dnešnej prevádzke | záťažový test N14 |
+| udalosti počas výpadku databázy sa nedoručia | nízka | klient po opätovnom pripojení obnoví konverzácie a počty |
+
+### Neoverené
+
+- Railway, iPhone a Safari, E2E.
+- Súbeh z nálezu 456 (spojenie presne počas deaktivácie) sám; overený je len následok strateného odpojenia.
+- Výkon pri záťaži.
+- Ručný krok 46 po nasadení (492 a 458).
+

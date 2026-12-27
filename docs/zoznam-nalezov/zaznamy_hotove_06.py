@@ -186,6 +186,42 @@ DONE_SINCE_ZAZNAMY = [
               'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'
               ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'
               ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 45: nedostupné overenie prihlásenia so zachovanou históriou vyhľadávania a dve karty po zmazaní prístupovej cookie prešli (celý krok 6/6, bez nových nálezov).'),
+    dict(n=492, vetva='K99', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K99, čaká na zlúčenie; commity `d37af4e3` a `562c978d`). HLÁSENIE: po obnove hesla cez e-mail ostávalo '
+              'otvorené spojenie WebSocket (aj na cudzom zariadení) a ďalej dostávalo udalosti účtu; so starým prístupovým tokenom sa '
+              'dalo otvoriť aj nové a to fungovalo aj po vypršaní tokenu (agent, mapovanie K99). PRÍČINA: `accounts/consumers.py` a '
+              '`swaply/ws_auth.py` overovali účet len pri otvorení spojenia, z auth cache a bez hesla; prístupový token odtlačok '
+              'hesla neniesol (`no_copy_claims`). OPRAVA (R163): jedna kontrola `ws_session_user` (účet je aktívny priamo v databáze '
+              'a odtlačok hesla sedí) pri pripojení aj pred každým doručením; token bez odtlačku sa neprijme; pri neúspechu sa '
+              'udalosť neodošle a spojenie sa zavrie 4401, pri chybe databázy 4503 (do logu ide len typ chyby); prístupový token '
+              'dostáva odtlačok hesla, čím sa zámerne zmenilo jedno tvrdenie testu z K97. OVERENIE: '
+              '`accounts/test/test_ws_session_check.py` (17 prípadov cez skutočný `JwtAuthMiddleware` a konzumenta), 13 skúšobných '
+              'pokazení zachytených; celý backend na SQLite 3 573 prešlo a 36 preskočených, na PostgreSQL 16 3 607 prešlo a 2 '
+              'preskočené; v Chromiu proti skutočnému daphne, Redisu a PostgreSQL po obnove hesla cez skutočný koncový bod pôvodné '
+              'spojenie udalosť nedostalo, zavrelo sa 4401 a ďalšie pokusy server odmietol; pri zastavenom PostgreSQL nič neprišlo a '
+              'po spustení sa spojenie obnovilo samo. Dopad na E2E: žiadny.'),
+    dict(n=456, vetva='K99', pr=None, zlucene=False,
+         text='HOTOVÉ (K99, čaká na zlúčenie; commit `562c978d`). HLÁSENIE: spojenie WebSocket otvárané presne pri deaktivácii '
+              'nezachytilo vynútené odpojenie a ostalo živé bez časového obmedzenia (CodeRabbit, PR #378). PRÍČINA: účet sa overil '
+              'len pred vstupom do skupiny a `force_disconnect_user` je jednorazový `group_send`. OPRAVA: účet sa overí pred každým '
+              'doručením udalosti, takže stratené ani predbehnuté odpojenie nevadí (R163). OVERENIE: test strateného odpojenia '
+              '(deaktivácia bez `force_logout`) → udalosť nepríde a spojenie sa zavrie 4401; samotný súbeh sa nereprodukoval. Nečinné '
+              'spojenie môže ostať otvorené do limitu daphne, ale nič nedostane. Dopad na E2E: žiadny.'),
+    dict(n=493, vetva='K99', pr=None, zlucene=False,
+         text='HOTOVÉ (K99, čaká na zlúčenie; commit `562c978d`). HLÁSENIE: deaktivácia účtu v administrácii neodpojila otvorené '
+              'spojenie WebSocket a účet ďalej dostával udalosti (agent, overené v Chromiu pri návrhu K99). PRÍČINA: `post_save` iba '
+              'maže cache; `force_disconnect_user` volajú len `update()` a mazanie účtu. OPRAVA: kontrola účtu pred každým doručením '
+              '(R163); vynútené odpojenie pri `save()` sa nepridalo. OVERENIE: test so `save()` → 4401 a nič nepríde; v Chromiu proti '
+              'skutočnému daphne, Redisu a PostgreSQL po deaktivácii cez `save()` prvá ďalšia udalosť neprišla a spojenie sa zavrelo '
+              '4401. Dopad na E2E: žiadny.'),
+    dict(n=458, vetva='K99', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K99, čaká na zlúčenie; commit `1af2081f`). HLÁSENIE: po zmazaní konverzácie (aj po odchode zo skupiny, jej '
+              'zmazaní a po zmazaní žiadosti o správu) krok Späť vrátil na adresu zmazanej konverzácie (agent pri náleze 14, K95). '
+              'PRÍČINA: `navigateMessagesUrl` mal predvolený režim `push` a štyri cesty po zmazaní ho volali bez režimu. OPRAVA: pri '
+              'odchode z otvorenej konverzácie na zoznam sa záznam predvolene nahradí (`messagesRouting.ts`); veľké súbory sa '
+              'nemenili. OVERENIE: nové testy v `messagesRouting.test.ts`, 4 skúšobné pokazenia zachytené; v Chromiu proti skutočnej '
+              'aplikácii na počítači aj v mobilnom zobrazení po zmazaní konverzácie prvý Späť ostal na zozname správ a druhý odišiel '
+              'na `/dashboard`. Zostáva jeden „prázdny“ krok Späť, ako bolo v schválenom návrhu. Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
