@@ -140,6 +140,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('27. 12. 2026',
+      'K98, mapovanie a návrhy (kód aplikácie sa nemení): zapísaný nález 489 (upozornenia sú vždy po slovensky); posúdený a '
+      'vyskúšaný plugin Claude Code Setup (neodporúča sa); návrhy na zlepšenie procesu, nič nezavedené; po nezávislej '
+      'kontrole R136 návrh pre č. 485 a 463 – viazať odber push na reláciu, ktorá ho zaregistrovala. Obe položky fronty '
+      'čakajú na schválenie majiteľa (karta K98).'),
+    ('27. 12. 2026',
       'Vetva K98 (z `main` `2ce0032e`): K97 uzavreté – zapísané zlúčenie (PR #381) a ručný test kroku 44 (5/5 povinných '
       'bodov; 466, 479 a 480 prešli, 471 overený prihlásením druhého účtu po odloženom odhlásení; nové nálezy z testu '
       'žiadne). CI na `main` po zlúčení skončilo červené na nestabilnom teste z nálezu 31 (príčina dokázaná, doplnená k č. '
