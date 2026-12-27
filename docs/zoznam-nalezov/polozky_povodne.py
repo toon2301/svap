@@ -131,22 +131,6 @@ ORIG_OPEN = {
          'Testovací účet drží 20+ vlastných príspevkov. Na novom serveri nebudú testovacie účty; riešené cez N4 (staging).', None),
     19: (A, N, ES, 'Nástroje a testy', 'Dva E2E testy majú vlastné kópie `recordMainInstance`.', None),
     20: (A, N, ES, 'Nástroje a testy', 'E2E S6 / S7 sa nikdy nespustili (treba `E2E_PEER_SLUG` a súhlas používateľa).', None),
-    31: (P, S_, ES, 'Spoľahlivosť CI a testov',
-         'Nestabilné Jest testy (časové limity). Ak nasadenie čaká na zelené CI, náhodné zlyhanie zablokuje '
-         'vydanie. Návrh: `asyncUtilTimeout` + `jest.setTimeout`, len testové súbory. Doplnené 17. 12. 2026 (K91, kontrola '
-         'PR #375): v CI raz zlyhal `Providers.reducedMotion.test.tsx` („bez Providers framer-motion „Znížiť pohyb“ '
-         'ignoruje a posun animuje“, riadok 129: `framesRan` čaká priehľadnosť medzi 0 a 1) na commite `5b6439a4`; v tom '
-         'istom behu prešlo ostatných 15 327 testov (870 z 871 súborov) a ten istý test prešiel na predchádzajúcom commite '
-         'tej istej vetvy (`47185a93`) aj na `main`. Test po vykreslení čaká pevných 60 ms na snímky 5-sekundovej animácie, '
-         'takže závisí od rýchlosti behu. PRÍČINU SOM NEDOKÁZAL: lokálne prešiel 6 zo 6 pri samostatnom behu, 10 z 10 pri '
-         'zaťažení všetkých jadier a 4 zo 4 pri umelom zastavení slučky udalostí o 30, 50, 70 a 120 ms vnútri čakania, a od '
-         'zmenených súborov K91 nezávisí (`jest --findRelatedTests` ho medzi 79 súvisiacimi testami nemá). Test sa nemenil, '
-         'nič sa nezvyšovalo ani nepreskakovalo. Opakovaný beh CI na ďalších dvoch commitoch vetvy (`7ac79978` a `751701e2`, len zápisy v '
-         'zozname a znenie manuálu) prešiel celý a zlyhanie sa nezopakovalo (dva behy nie sú dôkaz príčiny). Pri rozhodovaní o tomto nálezu treba zvážiť aj tento test (čaká pevný čas '
-         'namiesto podmienky). Doplnené 27. 12. 2026 (K98): po zlúčení K97 zlyhalo CI na `main` `2ce0032e` na tom istom teste (15 618 z 15 619 testov prešlo; strom je rovnaký ako hlava '
-         'PR #381, ktorej CI prešlo). PRÍČINA DOKÁZANÁ: ak je slučka udalostí zaneprázdnená aspoň 50 ms hneď po naplánovaní 60 ms čakania (pred prvou snímkou animácie), '
-         'priehľadnosť ostane 0 a zlyhajú všetky štyri testy súboru rovnako ako v CI (dočasná kópia testu, 50, 70 a 100 ms: 4/4; 30 ms: nič; zdržanie od 30. ms: nič, preto skorší '
-         'pokus pád nevyvolal). Navrhovaná oprava len testu: namiesto pevných 60 ms čakať na podmienku, že snímka naozaj bežala (`waitFor`), tvrdenia ostanú rovnaké.', None),
     32: (A, N, ES, 'Nástroje a testy',
          'Cudzie súbory v repozitári. Rozšírené 26. 10. 2026: v koreni sú navyše commitnuté `cd`, `git`, `main`, '
          '`out)`, `.mp4`, `frontend-build.zip`, dva prázdne WinRAR zipy, `Dockerfile.backup`, `test-autosave.html`, '

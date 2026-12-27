@@ -141,6 +141,14 @@ DONE_SINCE_ZAZNAMY = [
               'karte K97, časť 15. NEOVERENÉ: skutočný iPhone a Safari. Dopad na E2E: žiadny známy.'
               ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'
               ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 44, 5/5 povinných bodov: 479 na iPhone, 480 na PC, 466 na PC aj v režime lietadlo na iPhone (po obnovení siete odhlásený aj po minúte, push neprišiel, opätovné prihlásenie prešlo), prihlásenie účtu B po odloženom odhlásení (466, 471) prešlo aj po F5. Nepovinná hláška pri nedostupnom serveri nevykonaná, nové nálezy žiadne.'),
+    dict(n=31, vetva='K98', pr=None, zlucene=False,
+         text='HOTOVÉ (K98, čaká na zlúčenie; commit `c1d93e85`). HLÁSENIE: CI na `main` 2ce0032e zlyhalo v '
+              '`Providers.reducedMotion.test.tsx` (K91 aj K98). PRÍČINA (dokázaná): test čakal pevných 60 ms na prvú snímku '
+              '5-sekundovej animácie; keď bola slučka udalostí hneď po naplánovaní čakania zaneprázdnená aspoň 50 ms, snímka sa '
+              'nestihla a zlyhali všetky štyri testy súboru. OPRAVA (len test, rozhodnutie R160): čaká sa na podmienku, že snímka '
+              'naozaj bežala (`waitFor`); tvrdenia sa nemenili, žiadny časový limit sa nezvýšil (pôvodne navrhnuté `asyncUtilTimeout` '
+              'a `jest.setTimeout` sa nepoužili). OVERENIE: 4 z 4; pri umelom zaneprázdnení 100 aj 500 ms 4 z 4; po odstránení '
+              '`reducedMotion="user"` z `providers.tsx` dva testy zlyhajú. Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
