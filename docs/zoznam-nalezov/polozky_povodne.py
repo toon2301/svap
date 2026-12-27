@@ -143,7 +143,10 @@ ORIG_OPEN = {
          'zmenených súborov K91 nezávisí (`jest --findRelatedTests` ho medzi 79 súvisiacimi testami nemá). Test sa nemenil, '
          'nič sa nezvyšovalo ani nepreskakovalo. Opakovaný beh CI na ďalších dvoch commitoch vetvy (`7ac79978` a `751701e2`, len zápisy v '
          'zozname a znenie manuálu) prešiel celý a zlyhanie sa nezopakovalo (dva behy nie sú dôkaz príčiny). Pri rozhodovaní o tomto nálezu treba zvážiť aj tento test (čaká pevný čas '
-         'namiesto podmienky).', None),
+         'namiesto podmienky). Doplnené 27. 12. 2026 (K98): po zlúčení K97 zlyhalo CI na `main` `2ce0032e` na tom istom teste (15 618 z 15 619 testov prešlo; strom je rovnaký ako hlava '
+         'PR #381, ktorej CI prešlo). PRÍČINA DOKÁZANÁ: ak je slučka udalostí zaneprázdnená aspoň 50 ms hneď po naplánovaní 60 ms čakania (pred prvou snímkou animácie), '
+         'priehľadnosť ostane 0 a zlyhajú všetky štyri testy súboru rovnako ako v CI (dočasná kópia testu, 50, 70 a 100 ms: 4/4; 30 ms: nič; zdržanie od 30. ms: nič, preto skorší '
+         'pokus pád nevyvolal). Navrhovaná oprava len testu: namiesto pevných 60 ms čakať na podmienku, že snímka naozaj bežala (`waitFor`), tvrdenia ostanú rovnaké.', None),
     32: (A, N, ES, 'Nástroje a testy',
          'Cudzie súbory v repozitári. Rozšírené 26. 10. 2026: v koreni sú navyše commitnuté `cd`, `git`, `main`, '
          '`out)`, `.mp4`, `frontend-build.zip`, dva prázdne WinRAR zipy, `Dockerfile.backup`, `test-autosave.html`, '

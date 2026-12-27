@@ -7,25 +7,27 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
     datum='27. 12. 2026',
-    kod='`main` `71da48ce` (po PR #380: K96 (agent); zlúčený 23. 12. 2026 o 22:08 UTC; nasadený na Railway (správa majiteľa 24. '
-        '12. 2026); push upozornenia sa po odhlásení a obnove hesla zrušia a po prihlásení obnovia len so súhlasom zariadenia '
-        '(nález 459, po kontrole PR aj 470 a 472), odhlásenie funguje aj s vypršaným prístupovým tokenom (464), deaktivovaný '
-        'účet push nedostáva (465), obnova hesla zneplatní relácie a zmaže odbery pod zámkom používateľa (467), chyba '
-        'synchronizácie Nástenky nezruší uloženie účtu (468)): nálezy 459, 464, 465, 467, 468, 470 a 472 HOTOVÉ a zlúčené; '
-        'ručný test kroku 43 24. 12. 2026 9/9 (test 470 po zopakovaní bez dotyku riadkov volieb prešiel; prvý neúspešný pokus '
-        'pravdepodobne, no nepotvrdene, spôsobil nález 479), dávka K96 uzavretá; pri mapovaní K97 zapísané nálezy 479 '
-        '(potiahnutie prstom zmení nastavenie upozornení) a 480 (karta po zmene účtu v inej karte zapisuje do nového účtu) – '
-        'podrobnosti v denníku zmien a karte K97; predtým `main` `0f22216d` (po PR #379: K95 (agent); zlúčený 23. 12. 2026 o '
-        '05:23 UTC; nasadený na Railway (všetkých päť služieb na `0f22216d`, správa majiteľa 23. 12. 2026); panel vyhľadávania '
-        'sa zatvára až pri `click`, nie pri `mousedown` (OW-17); šípka späť v mobilnej konverzácii robí skutočný krok späť pre '
-        'cestu zo zoznamu Správ (nález 14; zvyšné 4 miesta rovnakého vzoru sú nález 458); po obnove hesla cez e-mail sa '
-        'zneplatnia refresh tokeny účtu (nález 457, nezávislá kontrola R136, 2. použitie); README prepísaný na politiku S3 '
-        'bucketu po prefixoch (nález 304); história hľadaní sa pri strate prihlásenia maže vo všetkých účtoch, nie len pri '
-        'explicitnom odhlásení (nález 461, rozhodnutie R143, nezávislá kontrola R136, 3. použitie; cez 3 kolá kontroly PR aj '
-        'poistka proti medzikartovému prepísaniu histórie po jej vymazaní, R144); zatvorenie APP-03 (zastarané texty bez '
-        'diakritiky vo vyhľadávaní, overené skenom, už opravené v K66); zapísané nové nálezy 458 (Späť po zmazaní '
-        'konverzácie/skupiny/žiadosti vráti na adresu zmazanej konverzácie), 459 (push odbery prežijú odhlásenie aj obnovu '
-        'hesla), 460 (tabuľky tokenov simplejwt sa nikdy nečistia) a 462 (rozpísaný registračný formulár ostáva v '
+    kod='`main` `2ce0032e` (po PR #381: K97 (agent); zlúčený 27. 12. 2026 o 08:34 UTC; nasadený na Railway (správa majiteľa 27. '
+        '12. 2026); nálezy 466, 469, 471, 475, 479 a 480 HOTOVÉ a zlúčené, ručný test kroku 44 prešiel 27. 12. 2026 (5/5 '
+        'povinných bodov), dávka K97 uzavretá); predtým `main` `71da48ce` (po PR #380: K96 (agent); zlúčený 23. 12. 2026 o '
+        '22:08 UTC; nasadený na Railway (správa majiteľa 24. 12. 2026); push upozornenia sa po odhlásení a obnove hesla zrušia '
+        'a po prihlásení obnovia len so súhlasom zariadenia (nález 459, po kontrole PR aj 470 a 472), odhlásenie funguje aj s '
+        'vypršaným prístupovým tokenom (464), deaktivovaný účet push nedostáva (465), obnova hesla zneplatní relácie a zmaže '
+        'odbery pod zámkom používateľa (467), chyba synchronizácie Nástenky nezruší uloženie účtu (468)): nálezy 459, 464, 465, '
+        '467, 468, 470 a 472 HOTOVÉ a zlúčené; ručný test kroku 43 24. 12. 2026 9/9 (test 470 po zopakovaní bez dotyku riadkov '
+        'volieb prešiel; prvý neúspešný pokus pravdepodobne, no nepotvrdene, spôsobil nález 479), dávka K96 uzavretá; pri '
+        'mapovaní K97 zapísané nálezy 479 (potiahnutie prstom zmení nastavenie upozornení) a 480 (karta po zmene účtu v inej '
+        'karte zapisuje do nového účtu) – podrobnosti v denníku zmien a karte K97; predtým `main` `0f22216d` (po PR #379: K95 '
+        '(agent); zlúčený 23. 12. 2026 o 05:23 UTC; nasadený na Railway (všetkých päť služieb na `0f22216d`, správa majiteľa '
+        '23. 12. 2026); panel vyhľadávania sa zatvára až pri `click`, nie pri `mousedown` (OW-17); šípka späť v mobilnej '
+        'konverzácii robí skutočný krok späť pre cestu zo zoznamu Správ (nález 14; zvyšné 4 miesta rovnakého vzoru sú nález '
+        '458); po obnove hesla cez e-mail sa zneplatnia refresh tokeny účtu (nález 457, nezávislá kontrola R136, 2. použitie); '
+        'README prepísaný na politiku S3 bucketu po prefixoch (nález 304); história hľadaní sa pri strate prihlásenia maže vo '
+        'všetkých účtoch, nie len pri explicitnom odhlásení (nález 461, rozhodnutie R143, nezávislá kontrola R136, 3. použitie; '
+        'cez 3 kolá kontroly PR aj poistka proti medzikartovému prepísaniu histórie po jej vymazaní, R144); zatvorenie APP-03 '
+        '(zastarané texty bez diakritiky vo vyhľadávaní, overené skenom, už opravené v K66); zapísané nové nálezy 458 (Späť po '
+        'zmazaní konverzácie/skupiny/žiadosti vráti na adresu zmazanej konverzácie), 459 (push odbery prežijú odhlásenie aj '
+        'obnovu hesla), 460 (tabuľky tokenov simplejwt sa nikdy nečistia) a 462 (rozpísaný registračný formulár ostáva v '
         '`localStorage` bez limitu), všetky bez opravy podľa rozhodnutia majiteľa (R93); rozhodnutia R142 (rozsah K95), R143 '
         '(461, variant A), R144 (poistka proti prepísaniu histórie, variant A) a R145 (zvyšné okno pri zápise nového hľadania, '
         'variant B, rieši sa pri plánovaní K96 spolu s nálezom 463); podrobnosti v denníku zmien a karte K95): nálezy 14, 457, '
@@ -137,6 +139,11 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('27. 12. 2026',
+      'Vetva K98 (z `main` `2ce0032e`): K97 uzavreté – zapísané zlúčenie (PR #381) a ručný test kroku 44 (5/5 povinných '
+      'bodov; 466, 479 a 480 prešli, 471 overený prihlásením druhého účtu po odloženom odhlásení; nové nálezy z testu '
+      'žiadne). CI na `main` po zlúčení skončilo červené na nestabilnom teste z nálezu 31 (príčina dokázaná, doplnená k č. '
+      '31); nasadenie aj tak prebehlo. Kód aplikácie sa nemení.'),
     ('27. 12. 2026',
       'PR #381, 4. kolo kontroly (CodeRabbit; Codex nenašiel nič): pripomienka k README opravená, dve architektonické bez '
       'zmeny kódu. Majiteľ schválil variant A (R159): zastavené prihlásenie cez Google dopísané k č. 485; spoločné riešenie '
