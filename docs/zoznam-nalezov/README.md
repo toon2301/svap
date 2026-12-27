@@ -203,7 +203,7 @@ Platí pre každé vrátenie backendu na nasadenie bez zlúčenia toon2301/svap#
 5. Spustite starú verziu všetkých služieb vrátane `worker`, `beat` a frontendu, aby klient a server zodpovedali:
    - **Rollback** v každej službe na nasadenie spred K97: rýchle, ale obnoví aj vtedajšie premenné a ide to len obmedzený čas (kým Railway drží obraz). Nepoužite ho, ak sa od toho nasadenia menil `JWT_SIGNING_KEY`, `SECRET_KEY` alebo pripojenie na databázu. `main` sa nezmení, takže ďalšie zlúčenie nasadí K97 znova.
    - Alebo **revert** zlúčenia K97 v `main`: trvá dlhšie, premenné ostanú aktuálne. PR pripravte pred krokom 2 (nech prejde CI) a zlúčte ho až teraz. Overte, že sa nasadila každá zastavená služba; ak nie, nasaďte v nej posledný commit z `main`, nie „Redeploy“ nasadenia K97. Revert odstráni aj tento návod, preto si ho vopred uložte.
-6. Overte: nasadený commit je spred K97; v prehliadači prihlásenom pred postupom žiada aplikácia prihlásenie (najneskôr 15 minút po zastavení, s novým kľúčom hneď); nové prihlásenie funguje.
+6. Overte, čo beží: po **Rollback** má každá služba nasadený commit spred K97, po **revert** commit z `main`, ktorý revert obsahuje (je novší než K97). Potom overte, že v prehliadači prihlásenom pred postupom žiada aplikácia prihlásenie (najneskôr 15 minút po zastavení, s novým kľúčom hneď) a že nové prihlásenie funguje.
 
 **Dôsledky**
 

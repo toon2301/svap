@@ -509,3 +509,48 @@ nie v prehliadači.
   `railway connect`) je len z výsledkov vyhľadávania, stránky dokumentácie sa z relácie nedali otvoriť. Skutočné názvy
   služieb a prístup do nich si majiteľ overí vopred.
 - Dopad na E2E: žiadny, mení sa len dokumentácia.
+
+## 20. Revízia PR #381 – CodeRabbit, 4. kolo (27. 12. 2026)
+
+Kontrola na `0bf8d073`: súhrnná recenzia s dvoma architektonickými pripomienkami a jedna riadková k README. Codex nenašiel
+nič. Majiteľ: dokumentáciu opraviť, ostatné zatiaľ iba analyzovať a predložiť odporúčanie.
+
+| # | Pripomienka | Verdikt | Riešenie |
+| --- | --- | --- | --- |
+| 1 | Prihlásenie cez Google sa zastaví, keď pri odloženom odhlásení zlyhá len zmazanie push odberu | platná; nová v K97, úzke podmienky | bez zmeny, čaká na rozhodnutie |
+| 2 | Prihlásenie heslom po neúspešnom pokuse zahodí zámer aj s adresou odberu | platná; nie je regresia, je to č. 485 | bez zmeny, čaká na rozhodnutie |
+| 3 | Po reverte neplatí kontrola „nasadený commit je spred K97“ | platná | opravený krok 6 v `README.md` |
+
+### 20.1 Spoločná príčina
+
+Jeden zámer a jedna odpoveď servera nesú dve úlohy. Ukončenie relácie musí prebehnúť pred ďalším prihlásením a prihlásenie
+ho vie prevziať (č. 471). Zmazanie push odberu potrebuje obnovovaciu cookie odhláseného účtu a adresu zariadenia a
+prihlásenie ho neprevezme. Google prihlásenie preto čaká na obe úlohy, prihlásenie heslom po úspechu obe zahodí (zámer v
+kóde, drží ho test „počká na pokus o odhlásenie a po úspešnom prihlásení záznam zahodí“).
+
+### 20.2 Podmienky a dopad
+
+- **Pripomienka 1:** odhlásenie sa odložilo, pri opakovaní sa relácia ukončí, ale mazanie odberu zlyhá na databáze (inak
+  nezlyhá: neplatná adresa sa preskočí a hash nepotrebuje kľúč). Google ukáže chybu prihlásenia; ďalší klik aj návrat na
+  kartu to skúsia znova. Po prvom úspechu sa odblokuje, najneskôr po 7 dňoch. Údaje sa nestratia a nikto nezíska prístup
+  navyše.
+- **Pripomienka 2:** odhlásenie sa odložilo, posledný pokus o dokončenie zlyhal (databáza, časový limit), prehliadač odber
+  pri kliknutí nezrušil a heslom sa úspešne prihlásil iný účet, ktorý na zariadení nemá zapnuté vlastné upozornenia.
+  Upozornenia odhláseného účtu potom chodia ďalej. Na `main` sa neúspešné odhlásenie neopakovalo vôbec, K97 teda okno
+  zmenšil.
+
+### 20.3 Prečo nie jednoduchá spoločná oprava v klientovi
+
+- Pustiť Google prihlásenie pri chybe odberu nestačí: server vtedy cookies nezmaže a prístupová cookie ešte overí
+  odhlásený účet (dočasný test 27. 12. 2026: po odpovedi 400 obnova 401, `/api/auth/me/` 200; test zmazaný). Po zavretí
+  okna Googlu by ho `recover()` v `useGoogleLogin.ts` prihlásil znova (čítanie kódu).
+- Ponechanie zámeru po prihlásení heslom nepomôže: s novou cookie server reláciu nechá (`session_kept`) a odber nezmaže.
+- Zrušenie opakovania pri chybe odberu (stav pred `ce8ec49c`) odstráni pripomienku 1, ale vráti pripomienku z 1. kola:
+  odhlásenie hlási úspech a odber ostal.
+- Spoločné riešenie je na serveri: odber viazať na reláciu, ktorá ho zaregistrovala, a s jej koncom ho zmazať alebo naň
+  nedoručovať (plán č. 485 a 463). Mení model údajov, preto samostatné kolo, R136 a schválenie majiteľa.
+
+### 20.4 Odporúčanie a dopad na E2E
+
+Odporúčam K97 kvôli týmto dvom pripomienkam nemeniť, prvú dopísať k č. 485 a obe vyriešiť v kole 485 + 463.
+Dopad na E2E: žiadny, mení sa len dokumentácia.
