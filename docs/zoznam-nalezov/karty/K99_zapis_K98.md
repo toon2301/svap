@@ -216,3 +216,42 @@ vypršaní prístupového tokenu som neoveroval.
 - Výkon pri záťaži.
 - Ručný krok 46 po nasadení (492 a 458).
 
+## 12. Kontrola PR #383, prvé kolo (28. 12. 2026, commit `c4f34acf`)
+
+CodeRabbit nemá riadkové vlákna, len súhrnnú recenziu a kontrolu názvu PR. Codex nenašiel nič. CI prešla.
+
+| Pripomienka | Stav |
+| --- | --- |
+| Chýbajúce docstringy (Minor) | doplnené v `4a5a5f51`: 17 v testoch, 8 v `consumers.py` a `ws_auth.py`; spresnený aj popis v `password_reset.py` |
+| Udalosť overená tesne pred zápisom zmeny sa ešte doručí (architektonická, Trivial) | platná; kód nezmenený, čaká na rozhodnutie majiteľa (12.1) |
+| Názov PR „K99“ nič nehovorí | na majiteľovi |
+| Poznámka k poradiu nasadenia pri oddelených službách | bez zmeny: ak WebSocket beží na novom kóde a web na starom, živé udalosti neprídu, kým sa nenasadí aj web |
+
+### 12.1 Udalosť počas zmeny hesla alebo deaktivácie
+
+**Mechanizmus.** Kontrola je jeden dopyt a odoslanie nasleduje o zlomok milisekundy. Zápis, ktorý padne medzi ne, už rozbehnuté
+odoslanie nezastaví.
+
+**Hranice.** Najviac jedna udalosť na spojenie (spojenie ich spracúva po jednej). Vždy vznikla pred zápisom. Udalosť
+vzniknutá po zápise sa nedoručí, lebo jej kontrola beží až po nej.
+
+**Reprodukcia** (dočasný test, necommitovaný; PostgreSQL 16, kanálová vrstva v pamäti):
+
+- riadená, so spojením pozastaveným po kontrole: rozrobená udalosť odišla po zápise, ďalšie nie, zavreté 4401;
+- prirodzený súbeh, udalosti bez prestávky a 300 zmien hesla: po zápise odišlo 51 rozrobených udalostí, najviac jedna na
+  spojenie, žiadna vzniknutá po zápise, najneskôr 1,2 ms po ňom; okno dopyt → odoslanie medián 0,55 ms, najviac 2,9 ms.
+
+Pri bežnej prevádzke je to zriedkavé: zápis by musel padnúť presne do okna dlhého najviac niekoľko milisekúnd (odhad,
+na Railway nemerané).
+
+**Dopad: nízky.** Obsah vznikol, kým relácia platila. Po obnove hesla navyše ten istý token platí cez HTTP ešte najviac
+15 minút (454), čo je oveľa širší prístup.
+
+| Možnosť | Čo to znamená | Cena a riziko |
+| --- | --- | --- |
+| **A (odporúčam)** | ponechať a mať hranicu zapísanú | žiadna |
+| B | zámok riadku účtu (`FOR SHARE`) počas kontroly aj odoslania; zmena hesla počká na doručenie | transakcia na každé doručenie (lokálne medián 0,47 ms namiesto 0,17 ms jedného dopytu, na Railway dve cesty do databázy navyše), odoslanie v transakcii v jedinom databázovom vlákne procesu, čaká každý zápis do riadku účtu, len PostgreSQL; zložitosť stredná až vysoká, zásah do prihlasovania, najprv kontrola R136 |
+| C | kontrola bližšie k odoslaniu alebo druhá kontrola po ňom | okno sa len zmenší, odoslané sa vrátiť nedá |
+
+Pri B by zariadenie dostalo tie isté údaje, len o milisekundu skôr. Bezpečnostný prínos preto nevidím.
+

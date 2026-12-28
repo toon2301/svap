@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='27. 12. 2026',
+    datum='28. 12. 2026',
     kod='`main` `dfbf86cc` (po PR #382: K98 (agent); zlúčený 27. 12. 2026 o 19:53 UTC; nasadený na Railway (správa majiteľa 27. '
         '12. 2026); odber push je naviazaný na reláciu, ktorá ho zaregistrovala, a po jej konci sa naň nedoručuje (č. 485 až '
         '487, rozhodnutie R160), stratu prihlásenia potvrdia až dve odpovede 401 a chyba databázy pri overení tokenu je 503 (č. '
@@ -143,6 +143,10 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('28. 12. 2026',
+      'K99, kontrola PR #383: doplnené docstringy (CodeRabbit), Codex bez nálezov. Preverené doručenie udalosti overenej '
+      'tesne pred zápisom zmeny hesla alebo deaktivácie: najviac jedna na spojenie, vzniknutá pred zápisom; udalosti '
+      'vzniknuté po ňom sa nedoručia. Kód sa nemení, čaká sa na rozhodnutie majiteľa (karta K99, časť 12).'),
     ('27. 12. 2026',
       'K99, implementácia podľa R163 (vetva `K99` z `main` `dfbf86cc`): hotové 492, 456 a 493 (server: účet a odtlačok hesla '
       'sa overujú priamo v databáze pri pripojení WebSocket aj pred každým doručením; prístupový token nesie odtlačok hesla; '
