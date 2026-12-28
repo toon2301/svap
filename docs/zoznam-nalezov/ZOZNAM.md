@@ -14,7 +14,7 @@ Posledná aktualizácia: **28. 12. 2026**. Stav kódu: `main` `4d8f1295` (po PR 
 - **Pred nasadením** (časť 4): 34 nálezov, 15 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 149 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
 - **Poradie prác** (časť 2): v poradí 5 nálezov v dávkach K60, dopyt po K60, K32, K86, opätovné odoslanie verifikácie, z toho čaká 5; žiadna položka nie je voľná. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
-- **Rozhodnutia** (časť 6): čaká 10 z 163; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
+- **Rozhodnutia** (časť 6): čaká 10 z 164; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
 ## Obsah
@@ -665,6 +665,7 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | R161 | K98: opravy po kontrole PR 382 a medzera pri obnove tokenu | Majiteľ 27. 12. 2026: schvaľuje navrhované opravy v K98 a pri medzere počas obnovy tokenu variant A. Medzeru zapísať ako samostatný nález PO NASADENÍ vrátane variantu C ako možného budúceho riešenia; zlyhaný presun má byť vidno v Sentry bez citlivých údajov. Stratenú odpoveď pri obnove (push až 30 dní) preveriť z pohľadu súkromia na zdieľanom zariadení a zapísať samostatne s posúdením závažnosti, zatiaľ neimplementovať. Ostatné schválené opravy implementovať, dôkladne otestovať a nahrať do vetvy K98 bez force, bez zbytočného rozširovania rozsahu. | 27. 12. 2026 |
 | R162 | K99: rozsah a variant A pre overovanie WebSocket spojenia | Majiteľ 27. 12. 2026: predbežne súhlasí s rozsahom K99 a variantom A, súhlasí s opravou 458 a s presunom 455 do PO NASADENÍ. Pred implementáciou preveriť: starší prístupový token bez odtlačku hesla po obnove hesla, zlyhanie vynúteného odpojenia a či zatvoriť celý nález 454; potom nezávislá kontrola podľa R136 a finálny návrh. Implementáciu zatiaľ nezačínať. | 27. 12. 2026 |
 | R163 | K99: finálny návrh kontroly spojenia WebSocket a rozsah | Majiteľ 27. 12. 2026: schvaľuje finálny návrh K99 vrátane kontroly pred každým doručením udalosti, odmietnutia tokenov bez odtlačku hesla (1 A), zaradenia nálezu 493 a opravy 458. Nález 454 sa zúži na zostávajúci problém cez HTTP, ale ostáva PRED NASADENÍM (deaktivovaný účet môže zapisovať); jeho HTTP časť sa v K99 nerieši. Dopad kontroly na výkon patrí do záťažového testu N14. Testovať aj výpadok databázy pri pripájaní aj doručovaní; nahrať K99 bez force a bez otvorenia PR. | 27. 12. 2026 |
+| R164 | K100: rozsah, variant opravy 454, nález 489 a okno z K99 | Majiteľ 28. 12. 2026: schvaľuje K100 v rozsahu 496 a 454 variantom A, nález 489 presúva do K101 a okno z K99 ponecháva bez zmeny. Pri 454 doplniť porovnanie skutočného času odozvy pred opravou a po nej na PostgreSQL, najmä pri často používaných požiadavkách. Pri Pillow overiť dostupnosť opravenej verzie 13.1.0 (GHSA-rr9w-vmjp-9cg9); kým nie je na PyPI, výnimka len pre tento nález s termínom opätovného preverenia a podmienkou odstránenia. Dôkladne testovať vrátane regresií prihlásenia; vetvu nahrať bez force a bez PR. | 28. 12. 2026 |
 
 ## 7. Hotové
 
@@ -1480,7 +1481,7 @@ Generátor pri zostavení overil:
 - nové nálezy majú súvislé čísla 173–496;
 - súčet skupín 275 + 0 + 3 + 15 + 20 + 0 + 34 + 149 = **496**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
-- úlohy N1–N16 a rozhodnutia R1–R163 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
+- úlohy N1–N16 a rozhodnutia R1–R164 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
 ## Príloha B: zdroje, zistenia a obmedzenia
 
