@@ -12,12 +12,15 @@ from django.urls import reverse
 from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APITestCase
 from rest_framework import status
-from rest_framework_simplejwt.tokens import RefreshToken
 from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 from unittest.mock import patch
 
-from accounts.authentication import _redis_user_cache_key, _serialize_user_for_cache
+from accounts.authentication import (
+    SwaplyRefreshToken,
+    _redis_user_cache_key,
+    _serialize_user_for_cache,
+)
 from accounts.viewer_location_cache import _viewer_location_cache_key
 from accounts.models import (
     Notification,
@@ -146,7 +149,7 @@ class TestAuthViews(APITestCase):
         url = reverse("accounts:me")
 
         # Vytvor JWT token
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
@@ -186,7 +189,7 @@ class TestAuthViews(APITestCase):
         )
 
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
@@ -196,7 +199,7 @@ class TestAuthViews(APITestCase):
 
     def test_me_view_avoids_duplicate_user_fetch(self):
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         cache.clear()
 
@@ -210,73 +213,43 @@ class TestAuthViews(APITestCase):
             f"Expected auth user lookup plus completed count, got {len(ctx.captured_queries)} queries",
         )
 
-    def test_me_view_uses_single_post_auth_query_when_auth_cache_is_warm(self):
+    def test_me_view_returns_401_for_deleted_user(self):
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
-        self.client.cookies["access_token"] = str(refresh.access_token)
-        cache.clear()
-        cache.set(
-            _redis_user_cache_key(self.user.id),
-            _serialize_user_for_cache(self.user),
-            timeout=300,
-        )
-
-        with CaptureQueriesContext(connection) as ctx:
-            response = self.client.get(url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["completed_cooperations_count"], 0)
-        self.assertEqual(
-            len(ctx.captured_queries),
-            1,
-            f"Expected a single annotated /me query on warm auth cache, got {len(ctx.captured_queries)} queries",
-        )
-
-    def test_me_view_returns_401_for_deleted_user_with_warm_auth_cache(self):
-        url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
-        user_id = self.user.id
-        cached_payload = _serialize_user_for_cache(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.user.delete()
-        cache.set(_redis_user_cache_key(user_id), cached_payload, timeout=300)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertEqual(
-            response.data["detail"],
-            "Authentication credentials were not provided.",
-        )
-        self.assertIsNone(cache.get(_redis_user_cache_key(user_id)))
+
+    def test_me_zmaze_cookies_ked_ucet_zmizne_po_overeni(self):
+        """Účet zmazaný medzi overením a čítaním v `/me`: 401 a auth cookies preč."""
+        refresh = SwaplyRefreshToken.for_user(self.user)
+        self.client.cookies["access_token"] = str(refresh.access_token)
+
+        with patch(
+            "accounts.views.auth._me_user_queryset", return_value=User.objects.none()
+        ):
+            response = self.client.get(reverse("accounts:me"))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         for cookie_name in ("access_token", "refresh_token", "auth_state"):
-            self.assertIn(cookie_name, response.cookies)
             self.assertEqual(response.cookies[cookie_name].value, "")
             self.assertEqual(response.cookies[cookie_name]["max-age"], 0)
 
     def test_me_view_exposes_server_timing_breakdown(self):
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
-        cache.clear()
-        cache.set(
-            _redis_user_cache_key(self.user.id),
-            _serialize_user_for_cache(self.user),
-            timeout=300,
-        )
 
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         server_timing = response.headers.get("Server-Timing", "")
-        self.assertIn("auth_user_cache_get", server_timing)
-        self.assertIn("auth_user_cache_hit", server_timing)
-        self.assertIn("auth_user_cache_miss", server_timing)
         self.assertIn("auth_user_db_connect", server_timing)
         self.assertIn("auth_user_db_query", server_timing)
         self.assertIn("auth_user_db_get", server_timing)
-        self.assertIn("auth_user_cache_set", server_timing)
-        self.assertIn("auth_user_cache_set_skipped", server_timing)
         self.assertIn("me_db_connect", server_timing)
         self.assertIn("me_db_query", server_timing)
         self.assertIn("me_db_get", server_timing)
@@ -329,7 +302,7 @@ class TestAuthViews(APITestCase):
         )
 
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
@@ -360,7 +333,7 @@ class TestAuthViews(APITestCase):
         url = reverse("accounts:logout")
 
         # Vytvor JWT token
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         self.client.cookies["refresh_token"] = str(refresh)
 
@@ -379,7 +352,7 @@ class TestProfileViews(APITestCase):
         self.user.save()
 
         # Vytvor JWT token
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
     def test_update_profile_success(self):

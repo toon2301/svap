@@ -5,7 +5,8 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 from rest_framework import status
 from unittest.mock import patch
-from rest_framework_simplejwt.tokens import RefreshToken
+
+from accounts.authentication import SwaplyRefreshToken
 
 
 User = get_user_model()
@@ -44,7 +45,7 @@ class TestAuthEndpoints(APITestCase):
             is_verified=True,
         )
         # cookie-only: otestuj me endpoint so server-side auth
-        refresh = RefreshToken.for_user(user)
+        refresh = SwaplyRefreshToken.for_user(user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         url = reverse("accounts:me")
         r = self.client.get(url)
@@ -58,7 +59,7 @@ class TestAuthEndpoints(APITestCase):
             password="StrongPass123",
             is_verified=True,
         )
-        refresh = RefreshToken.for_user(user)
+        refresh = SwaplyRefreshToken.for_user(user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         self.client.cookies["refresh_token"] = str(refresh)
         url = reverse("accounts:logout")

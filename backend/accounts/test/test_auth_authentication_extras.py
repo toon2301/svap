@@ -2,8 +2,6 @@ import pytest
 import accounts.authentication as auth_module
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 from unittest.mock import patch
 from rest_framework_simplejwt.exceptions import InvalidToken
 from accounts.authentication import (
@@ -12,14 +10,18 @@ from accounts.authentication import (
     _redis_user_cache_key,
     _should_skip_auth_user_cache_set,
     _serialize_user_for_cache,
-    materialize_auth_user,
+    password_fingerprint,
     warm_user_auth_cache_with_timing,
 )
 from accounts.authentication import RefreshToken as _BaseRefreshToken
 from accounts.authentication import SwaplyRefreshToken
-from accounts.models import OfferedSkill
 
 User = get_user_model()
+
+
+def _claims(user, **claims):
+    """Údaje platného prístupového tokenu účtu; `claims` doplnia napr. `jti` a typ."""
+    return {"user_id": user.id, "pwd": password_fingerprint(user.password), **claims}
 
 
 @pytest.mark.django_db
@@ -39,7 +41,7 @@ class TestJWTAuthExtras:
             password="StrongPass123",
             is_active=False,
         )
-        token = {"user_id": user.id, "jti": "x1"}
+        token = _claims(user, jti="x1")
         auth = SwaplyJWTAuthentication()
         # Zabezpeč, že nevyhodí blacklist pred overením usera
         with patch.object(
@@ -56,7 +58,7 @@ class TestJWTAuthExtras:
             password="StrongPass123",
             is_active=True,
         )
-        token = {"user_id": user.id, "jti": "bl123"}
+        token = _claims(user, jti="bl123")
         auth = SwaplyJWTAuthentication()
         # Simuluj fallback (žiadny Redis) a blacklisted v cache
         with patch.object(
@@ -73,7 +75,7 @@ class TestJWTAuthExtras:
             password="StrongPass123",
             is_active=True,
         )
-        token = {"user_id": user.id, "jti": "ok123"}
+        token = _claims(user, jti="ok123")
         auth = SwaplyJWTAuthentication()
         with patch.object(
             SwaplyJWTAuthentication, "_is_redis_available", return_value=True
@@ -97,11 +99,7 @@ class TestJWTAuthExtras:
             side_effect=AssertionError("access tokens should skip blacklist lookup"),
         ):
             got = auth.get_user(
-                validated_token={
-                    "user_id": user.id,
-                    "jti": "access-jti",
-                    "token_type": "access",
-                }
+                validated_token=_claims(user, jti="access-jti", token_type="access")
             )
 
         assert got.id == user.id
@@ -120,11 +118,7 @@ class TestJWTAuthExtras:
         ):
             with pytest.raises(InvalidToken):
                 auth.get_user(
-                    validated_token={
-                        "user_id": user.id,
-                        "jti": "refresh-jti",
-                        "token_type": "refresh",
-                    }
+                    validated_token=_claims(user, jti="refresh-jti", token_type="refresh")
                 )
 
     def test_should_skip_auth_user_cache_set_when_cache_get_is_too_slow(self, monkeypatch):
@@ -137,56 +131,6 @@ class TestJWTAuthExtras:
         assert _should_skip_auth_user_cache_set(250.0) is True
         assert _should_skip_auth_user_cache_set(500.0) is True
         assert _should_skip_auth_user_cache_set(249.9) is False
-
-    def test_get_user_skips_cache_set_after_slow_cache_get(self):
-        user = User.objects.create_user(
-            username="skipset",
-            email="skipset@example.com",
-            password="StrongPass123",
-            is_active=True,
-        )
-        auth = SwaplyJWTAuthentication()
-
-        with patch.object(
-            SwaplyJWTAuthentication, "_is_token_blacklisted", return_value=False
-        ):
-            with patch("accounts.authentication.cache.get", return_value=None):
-                with patch(
-                    "accounts.authentication._should_skip_auth_user_cache_set",
-                    return_value=True,
-                ):
-                    with patch("accounts.authentication.cache.set") as mock_set:
-                        got = auth.get_user(
-                            validated_token={"user_id": user.id, "jti": "skipset-jti"}
-                        )
-
-        assert got.id == user.id
-        mock_set.assert_not_called()
-
-    def test_get_user_still_warms_cache_when_cache_get_is_healthy(self):
-        user = User.objects.create_user(
-            username="warmset",
-            email="warmset@example.com",
-            password="StrongPass123",
-            is_active=True,
-        )
-        auth = SwaplyJWTAuthentication()
-
-        with patch.object(
-            SwaplyJWTAuthentication, "_is_token_blacklisted", return_value=False
-        ):
-            with patch("accounts.authentication.cache.get", return_value=None):
-                with patch(
-                    "accounts.authentication._should_skip_auth_user_cache_set",
-                    return_value=False,
-                ):
-                    with patch("accounts.authentication.cache.set") as mock_set:
-                        got = auth.get_user(
-                            validated_token={"user_id": user.id, "jti": "warmset-jti"}
-                        )
-
-        assert got.id == user.id
-        mock_set.assert_called_once()
 
     def test_warm_user_auth_cache_with_timing_reports_success_and_duration(self):
         user = User.objects.create_user(
@@ -230,7 +174,7 @@ class TestJWTAuthExtras:
             password="StrongPass123",
             is_active=True,
         )
-        token = {"user_id": user.id, "jti": "exc1"}
+        token = _claims(user, jti="exc1")
         auth = SwaplyJWTAuthentication()
         with patch.object(
             SwaplyJWTAuthentication, "_is_redis_available", return_value=True
@@ -298,7 +242,7 @@ class TestJWTAuthExtras:
             password="StrongPass123",
             is_active=True,
         )
-        token = {"user_id": user.id, "jti": "badjti"}
+        token = _claims(user, jti="badjti")
         auth = SwaplyJWTAuthentication()
         with patch.object(
             SwaplyJWTAuthentication, "_is_redis_available", return_value=True
@@ -306,107 +250,3 @@ class TestJWTAuthExtras:
             with patch("django.core.cache.cache.get", return_value=True):
                 with pytest.raises(InvalidToken):
                     auth.get_user(validated_token=token)
-
-    def test_cached_auth_hit_skips_user_db_until_deferred_profile_field_is_used(self):
-        cache.clear()
-        user = User.objects.create_user(
-            username="lazyuser",
-            email="lazy@example.com",
-            password="StrongPass123",
-            first_name="Lazy",
-            bio="Loaded lazily",
-            is_active=True,
-        )
-        cache.set(
-            _redis_user_cache_key(user.id),
-            _serialize_user_for_cache(user),
-            timeout=300,
-        )
-
-        auth = SwaplyJWTAuthentication()
-        with patch.object(
-            SwaplyJWTAuthentication, "_is_token_blacklisted", return_value=False
-        ):
-            with CaptureQueriesContext(connection) as ctx:
-                got = auth.get_user(validated_token={"user_id": user.id, "jti": "lz1"})
-                assert got.id == user.id
-                assert got.is_active is True
-                assert got.is_staff is False
-
-            assert len(ctx.captured_queries) == 0
-            assert isinstance(got, User)
-            assert getattr(got, "_swaply_auth_lazy", False) is True
-
-            with CaptureQueriesContext(connection) as ctx:
-                assert got.email == user.email
-                assert got.first_name == "Lazy"
-
-            assert len(ctx.captured_queries) == 1
-            assert getattr(got, "_swaply_auth_fully_loaded", False) is True
-
-            with CaptureQueriesContext(connection) as ctx:
-                assert got.bio == "Loaded lazily"
-
-            assert len(ctx.captured_queries) == 0
-
-    def test_materialize_auth_user_loads_full_model_once(self):
-        cache.clear()
-        user = User.objects.create_user(
-            username="materialize",
-            email="materialize@example.com",
-            password="StrongPass123",
-            first_name="Mat",
-            last_name="User",
-            bio="Needs full load",
-        )
-        cache.set(
-            _redis_user_cache_key(user.id),
-            _serialize_user_for_cache(user),
-            timeout=300,
-        )
-        auth = SwaplyJWTAuthentication()
-
-        with patch.object(
-            SwaplyJWTAuthentication, "_is_token_blacklisted", return_value=False
-        ):
-            lazy_user = auth.get_user(validated_token={"user_id": user.id, "jti": "lz2"})
-
-        with CaptureQueriesContext(connection) as ctx:
-            hydrated = materialize_auth_user(lazy_user)
-            assert hydrated.email == user.email
-            assert hydrated.bio == "Needs full load"
-
-        assert len(ctx.captured_queries) == 1
-
-        with CaptureQueriesContext(connection) as ctx:
-            assert materialize_auth_user(hydrated).first_name == "Mat"
-
-        assert len(ctx.captured_queries) == 0
-
-    def test_lazy_auth_user_remains_compatible_with_user_fk_filters(self):
-        cache.clear()
-        user = User.objects.create_user(
-            username="ormuser",
-            email="orm@example.com",
-            password="StrongPass123",
-            is_active=True,
-        )
-        OfferedSkill.objects.create(
-            user=user,
-            category="Dev",
-            subcategory="Backend",
-            description="Python",
-        )
-        cache.set(
-            _redis_user_cache_key(user.id),
-            _serialize_user_for_cache(user),
-            timeout=300,
-        )
-        auth = SwaplyJWTAuthentication()
-
-        with patch.object(
-            SwaplyJWTAuthentication, "_is_token_blacklisted", return_value=False
-        ):
-            lazy_user = auth.get_user(validated_token={"user_id": user.id, "jti": "lz3"})
-
-        assert OfferedSkill.objects.filter(user=lazy_user).count() == 1

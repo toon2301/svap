@@ -209,12 +209,14 @@ class RegistraciaOdberuVyzadujeZivuRelaciuTests(_DvaUctyMixin, APITestCase):
         self.assertEqual(_odbery(self.peter), [])
 
     def test_oneskorena_registracia_po_obnove_hesla_neulozi_odber(self):
-        """Obnova hesla zruší odbery a stará relácia ich znova nezaloží."""
+        """Obnova hesla zruší odbery a starú reláciu server už vôbec neoverí (nález 454)."""
         client = _prihlaseny(self.peter)
         _registruj(client, self.peter, "telefon")
         self.assertEqual(_obnov_heslo(self.peter).status_code, 200)
 
-        self._assert_odmietnute(_registruj(client, self.peter, "telefon"))
+        response = _registruj(client, self.peter, "telefon")
+
+        self.assertEqual(response.status_code, 401)
         self.assertEqual(_odbery(self.peter), [])
 
 

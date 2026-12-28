@@ -10,11 +10,14 @@ from django.core.cache import cache
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework import status
-from rest_framework_simplejwt.tokens import RefreshToken
 from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 
-from accounts.authentication import _redis_user_cache_key, _serialize_user_for_cache
+from accounts.authentication import (
+    SwaplyRefreshToken,
+    _redis_user_cache_key,
+    _serialize_user_for_cache,
+)
 from accounts.models import UserType
 from accounts.viewer_location_cache import _viewer_location_cache_key
 
@@ -156,7 +159,7 @@ class TestAPIIntegration(APITestCase):
     def test_profile_update_flow(self):
         """Test aktualizácie profilu"""
         # Prihlásenie
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         # Aktualizácia profilu

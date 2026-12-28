@@ -3,14 +3,13 @@ from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.db import DatabaseError, InterfaceError
-from django.utils.crypto import constant_time_compare
 from rest_framework_simplejwt.settings import api_settings as jwt_settings
 import logging
 
 from accounts.authentication import (
     PASSWORD_CLAIM,
     SwaplyJWTAuthentication,
-    password_fingerprint,
+    account_accepts_claim,
 )
 
 # Údaje z overeného tokenu v scope, podľa ktorých consumer pred každou udalosťou znova overí účet.
@@ -29,13 +28,11 @@ def ws_session_user(user_id, claimed):
         return None
     user = (
         get_user_model()
-        .objects.filter(**{jwt_settings.USER_ID_FIELD: user_id}, is_active=True)
+        .objects.filter(**{jwt_settings.USER_ID_FIELD: user_id})
         .only("password", "is_active")
         .first()
     )
-    if user is None or not constant_time_compare(
-        str(claimed), password_fingerprint(user.password)
-    ):
+    if user is None or not account_accepts_claim(user, claimed):
         return None
     return user
 

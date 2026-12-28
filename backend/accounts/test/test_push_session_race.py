@@ -194,8 +194,9 @@ class RegistraciaASubeznaZrusenieRelacieTests(TransactionTestCase):
         )
 
         self.assertEqual(results["obnova"], 200)
-        # Buď počká na zámok a je odmietnutá (403), alebo sa zapíše skôr a obnova ju zmaže (201).
-        self.assertIn(results["akcia"], (201, 403))
+        # Nové heslo je už uložené, takže starý prístupový token neprejde ani overením (401, nález 454).
+        # Zámok pri obnove počas rozbehnutej registrácie overuje `test_obnova_hesla_pocas_registracie_odber_nezanecha`.
+        self.assertEqual(results["akcia"], 401)
         self.assertFalse(WebPushSubscription.objects.exists())
 
     def test_obnova_tokenu_pocas_registracie_vazbu_presunie(self):

@@ -3,11 +3,12 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 from rest_framework import status
-from rest_framework_simplejwt.tokens import RefreshToken
 from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from django.contrib.auth.tokens import default_token_generator
 from unittest.mock import patch
+
+from accounts.authentication import SwaplyRefreshToken
 
 from accounts.views.password_reset import PASSWORD_RESET_REQUEST_MESSAGE
 
@@ -64,7 +65,7 @@ class TestPasswordResetAPI(APITestCase):
     @patch(MAIL_TASK)
     def test_password_reset_request_ignores_stale_inactive_cookie(self, mock_task):
         """Stará cookie deaktivovaného účtu nesmie zablokovať verejný reset endpoint."""
-        access_token = RefreshToken.for_user(self.user).access_token
+        access_token = SwaplyRefreshToken.for_user(self.user).access_token
         self.user.is_active = False
         self.user.save(update_fields=["is_active"])
         self.client.cookies["access_token"] = str(access_token)
@@ -186,7 +187,7 @@ class TestPasswordResetAPI(APITestCase):
             password="StrongPass123",
             is_verified=True,
         )
-        stale_access_token = RefreshToken.for_user(stale_user).access_token
+        stale_access_token = SwaplyRefreshToken.for_user(stale_user).access_token
         stale_user.is_active = False
         stale_user.save(update_fields=["is_active"])
         self.client.cookies["access_token"] = str(stale_access_token)

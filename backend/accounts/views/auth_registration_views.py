@@ -33,7 +33,7 @@ from swaply.rate_limiting import (
 )
 
 from ..api_errors import error_response, validation_envelope_response
-from ..authentication import read_presented_token
+from ..authentication import SwaplyOptionalJWTAuthentication, read_presented_token
 from ..serializers import (
     EmailVerificationSerializer,
     ResendVerificationSerializer,
@@ -206,6 +206,8 @@ def register_view(request):
 
 
 @api_view(["GET", "POST"])
+# Verejný odkaz z e-mailu: zastaraná prístupová cookie ho nesmie zablokovať.
+@authentication_classes([SwaplyOptionalJWTAuthentication])
 @permission_classes([AllowAny])
 @email_verification_rate_limit
 def verify_email_view(request):
@@ -360,6 +362,8 @@ def verify_email_view(request):
 
 
 @api_view(["POST"])
+# Volá ho aj prihlasovací formulár: zastaraná prístupová cookie ho nesmie zablokovať.
+@authentication_classes([SwaplyOptionalJWTAuthentication])
 @permission_classes([AllowAny])
 @resend_verification_rate_limit
 def resend_verification_view(request):

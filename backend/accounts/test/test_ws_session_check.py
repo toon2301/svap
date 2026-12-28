@@ -359,11 +359,10 @@ def test_token_z_obnovy_prihlasenia_sa_pripoji(ucet):
     _over_token_z_odpovede(client, response, ucet)
 
 
-def test_relacia_spred_nasadenia_sa_pripoji_po_druhej_obnove(ucet):
-    """Obnovovací token spred nálezu 469 odtlačok nemá; dostane ho pri rotácii a prístupový token o obnovu neskôr."""
+def test_relacia_spred_nasadenia_sa_pripoji_po_prvej_obnove(ucet):
+    """Obnovovací token spred nálezu 469 odtlačok nemá; prístupový token ho dostane hneď pri prvej obnove."""
     client = APIClient()
     client.cookies["refresh_token"] = str(RefreshToken.for_user(ucet))
-    assert client.post(reverse("token_refresh"), {}, format="json").status_code == 200
 
     response = client.post(reverse("token_refresh"), {}, format="json")
 
