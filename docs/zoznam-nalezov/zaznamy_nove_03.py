@@ -244,4 +244,18 @@ NEW_ITEMS_ZAZNAMY = [
               'Oprava: identita relácie v prístupovom tokene a session_is_revoked (accounts/refresh_sessions.py) v tej istej '
               'kontrole. Odhad S.',
          dec=None, src='nezávislá kontrola R136 pri návrhu K99 (27. 12. 2026)'),
+    dict(n=496, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Týždenný audit závislostí na `main` padá od 14. 12. (Django, axios, Pillow).',
+         what='Workflow `Dependency audit` na `main` padol 14. 12., 21. 12. aj 28. 12. 2026 (30. 11. a 7. 12. prešiel; posledný beh '
+              'https://github.com/toon2301/svap/actions/runs/52315512584, commit `4d8f1295`). Nové záznamy: Django 5.2.18 '
+              '(`backend/requirements.txt`, `backend/constraints.txt`) má 11 CVE, všetky opravuje 5.2.20 (vydaná 2. 12. 2026); axios '
+              '1.20.0 (`frontend/package-lock.json`) má 1 vysoký záznam (GHSA-6746-99mh-37fc) a 1 stredný (GHSA-26pv-57r2-4g6r), oba '
+              'opravuje 1.22.0; Pillow 13.0.0 má CVE-2026-137940 a PyPI opravenú verziu neuvádza.',
+         note='JASNÉ (audit v CI; dosiahnuteľnosť len čítaním kódu, 28. 12. 2026). Zneužiteľnosť v aplikácii sa nepreukázala: '
+              'GeoDjango, `truncatechars_html`, cache middleware ani `ImageMath` sa nepoužívajú a k SQL záznamu (`range`/`in` s '
+              'aliasom alebo kľúčom transformácie s `%`) sa nenašlo miesto, kde by alias alebo kľúč určoval používateľ; dva záznamy '
+              'sa týkajú zoznamov v administrácii pre personál. PRED NASADENÍM: červená kontrola skrýva ďalšie nové záznamy a '
+              'aktualizácia je malá. Návrh: Django 5.2.20 a axios 1.22.0 (nie 1.23.0 vydanú 22. 12.), pre Pillow výnimka v '
+              '`.github/dependency-audit-exceptions.json` s dôvodom a podmienkou odstránenia. Odhad: malý · S.',
+         dec=None, src='týždenný audit závislostí v CI na `main`, zistené pri uzavieraní K99 (28. 12. 2026)'),
 ]
