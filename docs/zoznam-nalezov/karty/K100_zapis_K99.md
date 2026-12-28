@@ -49,8 +49,8 @@ karte K99; samotný súbeh nie, ten je z čítania kódu.
 
 | | Čo sa zmení | Čo zatvorí | Cena |
 | --- | --- | --- | --- |
-| **A (odporúčam)** | `get_user` číta účet z databázy pri každej požiadavke a overí `is_active` aj odtlačok hesla (jedno pravidlo s WebSocketom); auth cache účtu a „lenivý“ používateľ sa zmažú | súbeh po deaktivácii (čítanie aj zápisy) aj starý token po obnove hesla | pri časti koncových bodov 1 dopyt navyše; prepis asi 15 testov, ktoré overujú samotnú cache |
-| **B** | cache ostáva; navyše databázová kontrola len pri zapisujúcich metódach | zápisy po deaktivácii aj po obnove hesla | čítanie ostáva možné do 15 minút; dve pravidlá ostávajú |
+| **A (odporúčam)** | `get_user` číta účet z databázy pri každej požiadavke a overí `is_active` aj odtlačok hesla (jedno pravidlo s WebSocketom); auth cache účtu a „lenivý“ používateľ sa zmažú | súbeh po deaktivácii (čítanie aj zápisy) aj starý token po obnove hesla | na väčšine koncových bodov 1 dopyt navyše; prepis testov viazaných na cache |
+| **B** | cache ostáva; navyše databázová kontrola len pri zapisujúcich metódach | zápisy po deaktivácii aj po obnove hesla | čítanie ostáva možné do 15 minút (aj GET, ktorý zapisuje návštevu profilu); dve pravidlá ostávajú |
 | **C** | verzia alebo náhrobný záznam v cache | len súbeh po deaktivácii | heslo sa nerieši; najviac nového kódu |
 
 **Zmiernenie bez kódu:** premenná `AUTH_USER_REDIS_CACHE_TTL_SECONDS=0` na Railway vypne auth cache hneď, a tým aj súbeh po
@@ -59,42 +59,78 @@ opatrenie, lebo nastavenie nie je v repozitári.
 
 ### Meranie ceny variantu A
 
-Počet dopytov pri prihlásení cez cookie a zahriatej cache (SQLite, jednorazové meranie; čas sa nemeral):
+Počet dopytov pri prihlásení cez cookie (SQLite, jednorazové meranie; čas sa nemeral). „Po zmene“ je nasimulované vypnutou
+cache (`AUTH_USER_REDIS_CACHE_TTL_SECONDS=0`), teda s načítaním účtu pri každej požiadavke:
 
-- účet sa z databázy načíta už dnes, variant A nič nepridá: `me`, `dashboard/home`, `feed/posts`, `dashboard/profile`;
-- variant A pridá 1 dopyt podľa primárneho kľúča (namiesto čítania z Redisu): notifikácie (zoznam a počet), správy (súhrn
-  neprečítaných a zoznam konverzácií), obľúbené, zoznam kariet, žiadosti.
+| Koncový bod | Dnes | Po zmene |
+| --- | --- | --- |
+| `dashboard/home`, `feed/posts` | 11, 2 | 11, 2 |
+| `auth/me` | 1 | 2 |
+| `dashboard/profile` | 2 | 3 (po odstránení `refresh_from_db()` späť 2, z čítania kódu) |
+| obľúbené, zoznam notifikácií, obe cesty správ | 1 | 2 |
+| počet neprečítaných notifikácií, zoznam kariet, žiadosti | 0 | 1 |
 
-### Rozsah variantu A
+Dopyt navyše je vyhľadanie jedného riadka podľa primárneho kľúča namiesto čítania z Redisu.
 
-- `accounts/authentication.py`: `get_user` číta účet z databázy, overí `is_active` a odtlačok hesla spoločnou funkciou s
-  `swaply/ws_auth.py`; starému obnovovaciemu tokenu sa odtlačok doplní už vo `verify()`, aby ho mal aj prvý vydaný prístupový
-  token a nikoho to neodhlásilo.
-- `accounts/authentication_helpers.py`: zmazať auth cache účtu a lenivého používateľa (približne polovica súboru).
+### Rozsah variantu A (dva commity: najprv oprava, potom zmazanie nepoužívaného)
+
+- `accounts/authentication.py`: `get_user` číta účet cez `User.objects.get` a overí `is_active` aj odtlačok hesla jedným
+  pravidlom s `swaply/ws_auth.py`. Starému obnovovaciemu tokenu sa odtlačok doplní už vo `verify()`, aby ho mal aj prvý vydaný
+  prístupový token; `_fingerprint_for_old_token` a jeho vetva v `outstand()` sa zmažú. Očakávané odmietnutie nezapíše ERROR
+  (dnes každé vytvorí udalosť v Sentry), odpoveď sa nemení.
+- `accounts/authentication_helpers.py`: zmazať auth cache účtu a lenivého používateľa (približne polovica súboru); odpojenie
+  WebSocketu pri deaktivácii ostáva.
+- `accounts/viewer_location_cache.py`: po zmene nemá komu slúžiť (číta sa len pre lenivého používateľa), zmazať.
 - `views/auth.py`, `token_refresh_cookie.py`, `google_oauth_simple.py`, `auth_registration_views.py`, `onboarding.py`,
-  `profile.py`, `signals.py`: odstrániť zahrievanie a invalidáciu tejto cache.
-- Testy: tie, čo overujú samotnú cache, nahradiť testami správania (po zmene profilu vracia `/me` čerstvé údaje, deaktivovaný
-  účet dostane 401, po obnove hesla starý token nič nezapíše ani neprečíta, výpadok databázy je 503 ako v č. 463).
+  `profile.py`, `signals.py`: odstrániť zahrievanie a invalidáciu; `dashboard_views/profile.py`: `refresh_from_db()` je
+  zbytočné (overiť pri implementácii s testami, ktoré používajú `force_authenticate`).
+- Komentáre v `password_reset.py`, `authentication_helpers.py`, `views/push.py` a premenné v `env_example.txt`.
 - Bez migrácie, bez zmeny frontendu a vzhľadu. Náročnosť: **M** (kód malý, väčšina práce sú testy).
+
+### Čo sa po zmene bude správať inak
+
+- Po obnove hesla sa iné zariadenia odhlásia hneď, nie až po 15 minútach (zámer).
+- Registrácia push so starou reláciou po obnove hesla dostane 401 už pri overení (dnes 403). Nový prístupový a starý
+  obnovovací token dostane naďalej 403.
+- `/me` zmazaného účtu už nevymaže cookies (dnes to robí pri zahriatej cache). Ostanú neplatné do vypršania; klient po
+  neúspešnej obnove reláciu zahodí (čítanie `api.ts` a `AuthContext.tsx`). Vlastné zmazanie účtu cookies maže samo.
+  Navrhujem prijať.
 
 ### Riziká
 
 - Chyba v overení by postihla všetkých prihlásených (401). Zníženie: celé sady na SQLite aj PostgreSQL, skúšobné pokazenia,
   prehliadač so skutočným backendom, ručný test a možnosť návratu nasadenia (bez migrácie).
 - Mierne vyššia záťaž databázy pri častých dopytoch (počty neprečítaných).
-- Po obnove hesla sa iné zariadenia odhlásia hneď, nie až po 15 minútach (zámer).
+- Po nasadení môže starý prístupový token bez odtlačku (prvá obnova relácie spred K97) dostať jedno 401; klient sa obnoví sám.
+- Hranica opravy: požiadavka, ktorá prešla overením pred deaktiváciou alebo zmenou hesla (napríklad dlhé nahrávanie),
+  sa dokončí.
 
 ### Plán testov
 
-1. Regresie: deaktivácia (cez `save()` aj `update()`) → 401 na čítanie aj zápis; obnova hesla → starý token 401, nový funguje;
-   obnova prihlásenia so starším refresh tokenom → nikto sa neodhlási; chyba databázy → 503.
-2. Celý backend na SQLite a PostgreSQL 16, skúšobné pokazenia oboch kontrol.
-3. Prehliadač (Chromium, skutočná aplikácia): prihlásenie v dvoch oknách, obnova hesla v jednom → druhé sa odhlási.
-4. Ručne (majiteľ): prihlásenie, obnova hesla na počítači → iPhone sa odhlási; deaktivácia testovacieho účtu v administrácii.
+1. Regresie: deaktivácia (cez `save()` aj `update()`) → 401 na čítanie aj zápis a dáta nezmenené; po obnove hesla starý token
+   401 a nový funguje; prístupový token bez odtlačku 401; starý obnovovací token → jedna obnova → `/me` 200; chyba databázy → 503.
+2. Negatívne testy s platným odtlačkom, aby neprešli z nesprávneho dôvodu. Testy samotnej cache prepísať na správanie
+   (s vypnutou cache ich dnes v ôsmich prihlasovacích súboroch padá 15 zo 128), upraviť testy, ktoré po obnove hesla čakajú 403.
+3. Celý backend na SQLite a PostgreSQL 16, skúšobné pokazenia oboch kontrol.
+4. Prehliadač (Chromium, skutočná aplikácia): prihlásenie v dvoch oknách, obnova hesla v jednom → druhé sa odhlási.
+5. Ručne (majiteľ): prihlásenie, obnova hesla na počítači → iPhone sa odhlási; deaktivácia testovacieho účtu v administrácii.
 
 ### Nezávislá kontrola (R136)
 
-_Doplní sa po skončení kontroly._
+Jedno kolo, 28. 12. 2026: čistý agent bez histórie rozhovoru. Verdikt: **variant A s úpravami**; B neodporúča (čítanie
+ostáva otvorené a kód sa skomplikuje), C nerieši heslo, jednoduchšie rovnako bezpečné riešenie nenašiel. Vstavanú kontrolu
+SimpleJWT (`CHECK_REVOKE_TOKEN`) použiť netreba: má iný odtlačok, takže by odhlásila všetkých.
+
+Pripomienky som overil proti kódu a zapracoval vyššie:
+
+| Pripomienka | Ako overené | Výsledok |
+| --- | --- | --- |
+| dopyt navyše dostanú aj `/me` a `dashboard/profile` | nové meranie | platí; moje prvé meranie bolo nesprávne |
+| po A stratí zmysel aj cache polohy | čítanie kódu | platí, v rozsahu |
+| zmena správania (push 401, cookies zmazaného účtu, testy) | čítanie kódu a testov | platí, v časti „Čo sa bude správať inak“ |
+| očakávané odmietnutie vytvára udalosti v Sentry | čítanie kódu | platí, tichá vetva v rozsahu |
+| `_fingerprint_for_old_token` bude zbytočný, `User.objects.get` ponechať | čítanie kódu a testov | platí, v rozsahu |
+
 
 ## 4. Nález 496: týždenný audit závislostí padá
 
