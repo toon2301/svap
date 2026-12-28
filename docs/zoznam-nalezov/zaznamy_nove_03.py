@@ -224,4 +224,24 @@ NEW_ITEMS_ZAZNAMY = [
               '`AuthContext.tsx` má 494 riadkov, logika patrí do nového súboru. Treba overiť na skutočnom iPhone. Dopad na E2E: '
               'žiadny známy. Súvisí s č. 463 a 490. Odhad: nízky · S.',
          dec='ROZHODNUTIE R161', src='kontrola návrhu podľa R136 a overenie agentom (K98, 27. 12. 2026)'),
+    dict(n=494, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Tokeny deaktivovaného účtu po opätovnej aktivácii znova platia (administrácia aj Google prihlásenie)',
+         what='Deaktivácia cez User.save() (administrácia) nezneplatní obnovovacie tokeny: blacklist_user_tokens volajú len '
+              'UserQuerySet.update() a account_deletion. Prihlásenie cez Google (accounts/views/google_oauth_simple.py, existujúci '
+              'účet) nekontroluje is_active, vydá tokeny a hlási úspech. Počas deaktivácie ich server odmieta (/api/auth/me/ 401, '
+              'obnova 401), po opätovnej aktivácii platia (lokálne overené 27. 12. 2026: obnova 200 v oboch prípadoch).',
+         note='JASNÉ. Nízke: počas deaktivácie nedávajú prístup. Prejaví sa, ak sa zablokovaný účet neskôr obnoví: stará relácia '
+              'ožije, kým sa nezmení heslo. Oprava: zneplatniť tokeny pri prechode is_active na False aj v save() a v Google '
+              'prihlásení odmietnuť neaktívny účet. Odhad S.',
+         dec=None, src='vlastné overenie pri návrhu K99 (27. 12. 2026)'),
+    dict(n=495, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
+         kratko='Po odhlásení ostane spojenie WebSocket s tokenom z tej relácie otvorené a ďalej prijíma udalosti',
+         what='Prístupový token nenesie identitu relácie a ani swaply/ws_auth.py, ani accounts/consumers.py ukončenú reláciu '
+              'neoverujú. Odhlásenie zneplatní obnovovací token, otvorené spojenie však ostane (limit daphne je 24 hodín) a nové sa '
+              'dá otvoriť, kým prístupový token nevyprší. Klient po opustení prihlásenej časti spojenie zatvorí; týka sa to kópie '
+              'tokenu alebo klienta, ktorý spojenie nezatvorí. Overené čítaním kódu 27. 12. 2026, neskúšané.',
+         note='JASNÉ. Nízke: treba skopírovaný token. Kontrola navrhnutá pre K99 to nerieši (overuje účet a heslo, nie reláciu). '
+              'Oprava: identita relácie v prístupovom tokene a session_is_revoked (accounts/refresh_sessions.py) v tej istej '
+              'kontrole. Odhad S.',
+         dec=None, src='nezávislá kontrola R136 pri návrhu K99 (27. 12. 2026)'),
 ]

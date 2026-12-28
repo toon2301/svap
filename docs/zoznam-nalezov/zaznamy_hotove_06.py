@@ -141,15 +141,16 @@ DONE_SINCE_ZAZNAMY = [
               'karte K97, časť 15. NEOVERENÉ: skutočný iPhone a Safari. Dopad na E2E: žiadny známy.'
               ' ZLÚČENÉ (PR #381, 27. 12. 2026 o 08:34 UTC, merge `2ce0032e`).'
               ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 44, 5/5 povinných bodov: 479 na iPhone, 480 na PC, 466 na PC aj v režime lietadlo na iPhone (po obnovení siete odhlásený aj po minúte, push neprišiel, opätovné prihlásenie prešlo), prihlásenie účtu B po odloženom odhlásení (466, 471) prešlo aj po F5. Nepovinná hláška pri nedostupnom serveri nevykonaná, nové nálezy žiadne.'),
-    dict(n=31, vetva='K98', pr=None, zlucene=False,
+    dict(n=31, vetva='K98', pr='#382', zlucene=True,
          text='HOTOVÉ (K98, čaká na zlúčenie; commit `c1d93e85`). HLÁSENIE: CI na `main` 2ce0032e zlyhalo v '
               '`Providers.reducedMotion.test.tsx` (K91 aj K98). PRÍČINA (dokázaná): test čakal pevných 60 ms na prvú snímku '
               '5-sekundovej animácie; keď bola slučka udalostí hneď po naplánovaní čakania zaneprázdnená aspoň 50 ms, snímka sa '
               'nestihla a zlyhali všetky štyri testy súboru. OPRAVA (len test, rozhodnutie R160): čaká sa na podmienku, že snímka '
               'naozaj bežala (`waitFor`); tvrdenia sa nemenili, žiadny časový limit sa nezvýšil (pôvodne navrhnuté `asyncUtilTimeout` '
               'a `jest.setTimeout` sa nepoužili). OVERENIE: 4 z 4; pri umelom zaneprázdnení 100 aj 500 ms 4 z 4; po odstránení '
-              '`reducedMotion="user"` z `providers.tsx` dva testy zlyhajú. Dopad na E2E: žiadny.'),
-    dict(n=485, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+              '`reducedMotion="user"` z `providers.tsx` dva testy zlyhajú. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'),
+    dict(n=485, vetva='K98', pr='#382', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K98, čaká na zlúčenie; commity `ce91015b`, `352bc821`, `2bd28b97`, `bfcac178`, `cdfa4e03`; rozhodnutie R160). '
               'OPRAVA (návrh S po dvoch kontrolách R136): odber je naviazaný na reláciu, ktorá ho zaregistrovala (stĺpce '
               '`session_id`, `session_jti`, `session_bound_at`, migrácia 0128); doručí sa len na väzbu s nezneplatneným tokenom '
@@ -160,25 +161,67 @@ DONE_SINCE_ZAZNAMY = [
               'PostgreSQL vrátane súbehu a doslovnej kópie starého zápisu, skúšobné pokazenia, Chromium; karta K98, časť 10. '
               'NEOVERENÉ: skutočný iPhone, Apple push, ostré nasadenie (web a worker musia bežať na tom istom commite). Dopad na E2E: '
               'žiadny. DOPLNENÉ po kontrole PR 382 (R161): obnova tokenu nepripojí späť odber odpojený zápisom starším kódom '
-              '(`4f3a1336`); zlyhaný presun vidno v Sentry (`1635e20e`). Zostávajúce medzery sú č. 490 a 491.'),
-    dict(n=486, vetva='K98', pr=None, zlucene=False,
+              '(`4f3a1336`); zlyhaný presun vidno v Sentry (`1635e20e`). Zostávajúce medzery sú č. 490 a 491.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'
+              ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 45: nasadenie webu a workera, obnova upozornení po jednorazovom vypnutí (PC aj iPhone), odhlásenie na jednom zariadení a zmena účtu bez odhlásenia prešli (celý krok 6/6, bez nových nálezov).'),
+    dict(n=486, vetva='K98', pr='#382', zlucene=True,
          text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: odhlásenie zmaže odbery len svojej relácie a odber '
               'zariadenia podľa adresy len vtedy, keď nepatrí inej žijúcej relácii (`delete_web_push_subscriptions_for_session`), '
               'takže oneskorená požiadavka so starou cookie novú registráciu nezmaže. OVERENIE: regresný test '
               '`test_oneskorene_stare_odhlasenie_novy_odber_nezmaze` a skúšobné pokazenie bez podmienky žijúcej relácie. Dopad na '
-              'E2E: žiadny.'),
-    dict(n=487, vetva='K98', pr=None, zlucene=False,
+              'E2E: žiadny.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'),
+    dict(n=487, vetva='K98', pr='#382', zlucene=True,
          text='HOTOVÉ (K98, čaká na zlúčenie; commit `bfcac178`). OPRAVA: server pri odhlásení maže odbery podľa relácie overeného '
               'tokenu aj bez adresy od prehliadača, takže zámer bez adresy odber zmaže; klient sa nemenil. OVERENIE: testy odhlásenia '
-              'bez adresy a s neplatným telom. Dopad na E2E: žiadny.'),
-    dict(n=463, vetva='K98', pr=None, zlucene=False, rucny_test='caka',
+              'bez adresy a s neplatným telom. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'),
+    dict(n=463, vetva='K98', pr='#382', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K98, čaká na zlúčenie; commity `cbcdcf7a`, `c2addd14`, `9f35b3ba`; rozhodnutie R160, jednorazová výnimka pre '
               '`api.ts`, ktorý sa skrátil z 912 na 899 riadkov). OPRAVA: za stratu prihlásenia sa považujú až dve odpovede 401 z '
               '`/auth/me/` po neúspešnej obnove (`lib/sessionProbe.ts`), iná chyba neodhlási; chyba databázy pri overení prístupového '
               'tokenu vracia 503; zmazanú históriu hľadaní dobiehajúci zápis neobnoví (počítadlo zmazaní). Odber push po vypršaní '
               'relácie (R147) prestane chodiť po 30 dňoch neaktivity. OVERENIE: Jest a testy servera, 7 skúšobných pokazení '
               'zachytených, Chromium (na `main` pri nedostupnom overení odhlásenie a zmazaná história, po oprave nie). NEOVERENÉ: '
-              'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'),
+              'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'
+              ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'
+              ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 45: nedostupné overenie prihlásenia so zachovanou históriou vyhľadávania a dve karty po zmazaní prístupovej cookie prešli (celý krok 6/6, bez nových nálezov).'),
+    dict(n=492, vetva='K99', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K99, čaká na zlúčenie; commity `d37af4e3` a `562c978d`). HLÁSENIE: po obnove hesla cez e-mail ostávalo '
+              'otvorené spojenie WebSocket (aj na cudzom zariadení) a ďalej dostávalo udalosti účtu; so starým prístupovým tokenom sa '
+              'dalo otvoriť aj nové a to fungovalo aj po vypršaní tokenu (agent, mapovanie K99). PRÍČINA: `accounts/consumers.py` a '
+              '`swaply/ws_auth.py` overovali účet len pri otvorení spojenia, z auth cache a bez hesla; prístupový token odtlačok '
+              'hesla neniesol (`no_copy_claims`). OPRAVA (R163): jedna kontrola `ws_session_user` (účet je aktívny priamo v databáze '
+              'a odtlačok hesla sedí) pri pripojení aj pred každým doručením; token bez odtlačku sa neprijme; pri neúspechu sa '
+              'udalosť neodošle a spojenie sa zavrie 4401, pri chybe databázy 4503 (do logu ide len typ chyby); prístupový token '
+              'dostáva odtlačok hesla, čím sa zámerne zmenilo jedno tvrdenie testu z K97. OVERENIE: '
+              '`accounts/test/test_ws_session_check.py` (17 prípadov cez skutočný `JwtAuthMiddleware` a konzumenta), 13 skúšobných '
+              'pokazení zachytených; celý backend na SQLite 3 573 prešlo a 36 preskočených, na PostgreSQL 16 3 607 prešlo a 2 '
+              'preskočené; v Chromiu proti skutočnému daphne, Redisu a PostgreSQL po obnove hesla cez skutočný koncový bod pôvodné '
+              'spojenie udalosť nedostalo, zavrelo sa 4401 a ďalšie pokusy server odmietol; pri zastavenom PostgreSQL nič neprišlo a '
+              'po spustení sa spojenie obnovilo samo. Dopad na E2E: žiadny.'),
+    dict(n=456, vetva='K99', pr=None, zlucene=False,
+         text='HOTOVÉ (K99, čaká na zlúčenie; commit `562c978d`). HLÁSENIE: spojenie WebSocket otvárané presne pri deaktivácii '
+              'nezachytilo vynútené odpojenie a ostalo živé bez časového obmedzenia (CodeRabbit, PR #378). PRÍČINA: účet sa overil '
+              'len pred vstupom do skupiny a `force_disconnect_user` je jednorazový `group_send`. OPRAVA: účet sa overí pred každým '
+              'doručením udalosti, takže stratené ani predbehnuté odpojenie nevadí (R163). OVERENIE: test strateného odpojenia '
+              '(deaktivácia bez `force_logout`) → udalosť nepríde a spojenie sa zavrie 4401; samotný súbeh sa nereprodukoval. Nečinné '
+              'spojenie môže ostať otvorené do limitu daphne, ale nič nedostane. Dopad na E2E: žiadny.'),
+    dict(n=493, vetva='K99', pr=None, zlucene=False,
+         text='HOTOVÉ (K99, čaká na zlúčenie; commit `562c978d`). HLÁSENIE: deaktivácia účtu v administrácii neodpojila otvorené '
+              'spojenie WebSocket a účet ďalej dostával udalosti (agent, overené v Chromiu pri návrhu K99). PRÍČINA: `post_save` iba '
+              'maže cache; `force_disconnect_user` volajú len `update()` a mazanie účtu. OPRAVA: kontrola účtu pred každým doručením '
+              '(R163); vynútené odpojenie pri `save()` sa nepridalo. OVERENIE: test so `save()` → 4401 a nič nepríde; v Chromiu proti '
+              'skutočnému daphne, Redisu a PostgreSQL po deaktivácii cez `save()` prvá ďalšia udalosť neprišla a spojenie sa zavrelo '
+              '4401. Dopad na E2E: žiadny.'),
+    dict(n=458, vetva='K99', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K99, čaká na zlúčenie; commit `1af2081f`). HLÁSENIE: po zmazaní konverzácie (aj po odchode zo skupiny, jej '
+              'zmazaní a po zmazaní žiadosti o správu) krok Späť vrátil na adresu zmazanej konverzácie (agent pri náleze 14, K95). '
+              'PRÍČINA: `navigateMessagesUrl` mal predvolený režim `push` a štyri cesty po zmazaní ho volali bez režimu. OPRAVA: pri '
+              'odchode z otvorenej konverzácie na zoznam sa záznam predvolene nahradí (`messagesRouting.ts`); veľké súbory sa '
+              'nemenili. OVERENIE: nové testy v `messagesRouting.test.ts`, 4 skúšobné pokazenia zachytené; v Chromiu proti skutočnej '
+              'aplikácii na počítači aj v mobilnom zobrazení po zmazaní konverzácie prvý Späť ostal na zozname správ a druhý odišiel '
+              'na `/dashboard`. Zostáva jeden „prázdny“ krok Späť, ako bolo v schválenom návrhu. Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

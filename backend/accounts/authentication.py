@@ -319,11 +319,11 @@ class SwaplyJWTAuthentication(JWTAuthentication):
                 pass
 
 
-# Claim refresh tokenu s odtlačkom hesla, s ktorým relácia vznikla (nález 469).
+# Claim s odtlačkom hesla, s ktorým relácia vznikla (nález 469); nesie ho aj prístupový token (nález 492).
 PASSWORD_CLAIM = "pwd"
 
 
-def _password_fingerprint(password_hash: str) -> str:
+def password_fingerprint(password_hash: str) -> str:
     """HMAC z uloženého hashu hesla podpisovým kľúčom JWT; hash sa z neho nedá zistiť."""
     return salted_hmac(
         "accounts.refresh_token.password",
@@ -341,7 +341,7 @@ def _current_password_fingerprint(user_id) -> str | None:
         .values_list("password", flat=True)
         .first()
     )
-    return None if password_hash is None else _password_fingerprint(password_hash)
+    return None if password_hash is None else password_fingerprint(password_hash)
 
 
 class SwaplyRefreshToken(RefreshToken):
@@ -350,12 +350,12 @@ class SwaplyRefreshToken(RefreshToken):
 
     Nesie odtlačok hesla, s ktorým relácia vznikla (nález 469). Po zmene hesla ho obnova ani registrácia push neprijmú,
     aj keď token vznikol súbežne so zmenou a blacklist ho nezachytil. Nesie aj identitu a začiatok relácie (nálezy 466
-    a 471), aby sa dala ukončiť celá. Prístupové tokeny tieto claimy nedostanú.
+    a 471), aby sa dala ukončiť celá. Prístupový token z nich dostane len odtlačok hesla, podľa ktorého WebSocket
+    overuje, že sa heslo od prihlásenia nezmenilo (nálezy 492 a 456).
     """
 
     no_copy_claims = (
         *RefreshToken.no_copy_claims,
-        PASSWORD_CLAIM,
         SESSION_ID_CLAIM,
         SESSION_START_CLAIM,
     )
@@ -368,7 +368,7 @@ class SwaplyRefreshToken(RefreshToken):
     def for_user(cls, user):
         """Vydá token novej relácie s odtlačkom hesla z objektu `user`, teda toho, ktoré práve overilo prihlásenie."""
         token = super().for_user(user)
-        token[PASSWORD_CLAIM] = _password_fingerprint(user.password)
+        token[PASSWORD_CLAIM] = password_fingerprint(user.password)
         token[SESSION_ID_CLAIM] = token[jwt_settings.JTI_CLAIM]
         token[SESSION_START_CLAIM] = int(time.time() * 1000)
         return token

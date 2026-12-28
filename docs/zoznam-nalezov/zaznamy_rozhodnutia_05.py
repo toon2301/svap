@@ -17,4 +17,31 @@ DECISIONS_ZAZNAMY = [
                 'zariadení a zapísať samostatne s posúdením závažnosti, zatiaľ neimplementovať. Ostatné schválené opravy implementovať, '
                 'dôkladne otestovať a nahrať do vetvy K98 bez force, bez zbytočného rozširovania rozsahu.',
          datum='27. 12. 2026'),
+    dict(id='R162', tema='K99: rozsah a variant A pre overovanie WebSocket spojenia',
+         otazka='Schváliť pre K99 nálezy 492, 456, 454 a 458 s variantom A (overenie pri pripojení z databázy, odtlačok hesla v '
+                'prístupovom tokene, zatvorenie spojení po obnove hesla), presun nálezu 455 do PO NASADENÍ a zatvorenie nálezu 454 po '
+                'oprave?',
+         odporucanie='Variant A; variant B by držal reláciu otvorenej karty nažive donekonečna a variant C je najväčší.',
+         kedy='Pred implementáciou K99.',
+         odpoved='Majiteľ 27. 12. 2026: predbežne súhlasí s rozsahom K99 a variantom A, súhlasí s opravou 458 a s presunom 455 do PO '
+                'NASADENÍ. Pred implementáciou preveriť: starší prístupový token bez odtlačku hesla po obnove hesla, zlyhanie '
+                'vynúteného odpojenia a či zatvoriť celý nález 454; potom nezávislá kontrola podľa R136 a finálny návrh. Implementáciu '
+                'zatiaľ nezačínať.',
+         datum='27. 12. 2026'),
+    dict(id='R163', tema='K99: finálny návrh kontroly spojenia WebSocket a rozsah',
+         otazka='(1) Token bez odtlačku hesla: A = spojenie s ním odmietnuť; po nasadení budú živé udalosti najviac 15 minút (pri '
+                'reláciách spred K97 najviac 30 minút) nahradené dopytovaním, nikoho to neodhlási. B = prijať ho do vypršania '
+                'platnosti; bez tejto medzery, ale po obnove hesla taký token ešte do 15 minút dostáva udalosti a kód má o vetvu viac. '
+                '(2) Zaradiť do K99 aj nález 493 (deaktivácia v administrácii; pokryje ho tá istá kontrola)? (3) Nález 454 po oprave '
+                'neuzavrieť, zúžiť na zvyšok cez HTTP a preradiť do PO NASADENÍ?',
+         odporucanie='1 A, 2 áno, 3 áno. Návrh prešiel nezávislou kontrolou R136. Oproti variantu A z R162: overenie aj pred každým '
+                    'doručením, pri pripojení jeden dopyt namiesto doterajšieho get_user, pri chybe databázy kód 4503 a po obnove hesla sa '
+                    'vynútené odpojenie nepridáva (kontrola pred doručením ho nahrádza).',
+         kedy='Pred implementáciou K99.',
+         odpoved='Majiteľ 27. 12. 2026: schvaľuje finálny návrh K99 vrátane kontroly pred každým doručením udalosti, odmietnutia tokenov '
+                'bez odtlačku hesla (1 A), zaradenia nálezu 493 a opravy 458. Nález 454 sa zúži na zostávajúci problém cez HTTP, ale '
+                'ostáva PRED NASADENÍM (deaktivovaný účet môže zapisovať); jeho HTTP časť sa v K99 nerieši. Dopad kontroly na výkon '
+                'patrí do záťažového testu N14. Testovať aj výpadok databázy pri pripájaní aj doručovaní; nahrať K99 bez force a bez '
+                'otvorenia PR.',
+         datum='27. 12. 2026'),
 ]

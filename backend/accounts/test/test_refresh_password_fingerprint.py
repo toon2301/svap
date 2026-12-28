@@ -2,7 +2,8 @@
 
 Prihlásenie alebo obnova tokenu, ktoré bežia súbežne so zmenou hesla, môžu vydať token až po tom, čo obnova hesla
 zneplatnila živé tokeny. Taký token blacklist nezachytí. Odtlačok hesla ho aj tak odmietne pri obnove aj pri
-registrácii push. Prístupový (access) token odtlačok nenesie a platí ešte najviac 15 minút.
+registrácii push. Prístupový (access) token odtlačok nesie kvôli WebSocketu (nález 492); cez HTTP sa neporovnáva,
+takže tam platí ešte najviac 15 minút.
 
 Zmenu hesla tu robí priamy zápis bez zneplatnenia tokenov, čo je presne stav po takom súbehu.
 """
@@ -64,8 +65,8 @@ def _claims(token):
     return RefreshToken(str(token), verify=False).payload
 
 
-def test_login_stamps_refresh_token_only(account):
-    """Prihlásenie dá odtlačok refresh tokenu, prístupový token ho nedostane."""
+def test_login_stamps_refresh_and_access_token(account):
+    """Prihlásenie dá rovnaký odtlačok refresh aj prístupovému tokenu."""
     client = APIClient()
     response = client.post(
         reverse("accounts:login"),
@@ -74,9 +75,9 @@ def test_login_stamps_refresh_token_only(account):
     )
     assert response.status_code == 200
 
-    assert PASSWORD_CLAIM in _claims(client.cookies["refresh_token"].value)
+    refresh = _claims(client.cookies["refresh_token"].value)
     access = AccessToken(client.cookies["access_token"].value)
-    assert PASSWORD_CLAIM not in access.payload
+    assert access.payload[PASSWORD_CLAIM] == refresh[PASSWORD_CLAIM]
 
 
 @patch("accounts.views.google_oauth_simple.requests.get")

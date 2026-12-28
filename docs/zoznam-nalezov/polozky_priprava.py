@@ -60,7 +60,8 @@ NTASKS = [
          note='Nadväzuje na 183 / 185.'),
     dict(n='N14', bucket=P, eff=EM,
          what='Záťažový a smoke test na novom serveri: WebSocket, nahrávanie obrázkov, e-mail, push, registrácia, prihlásenie cez Google.',
-         note='Pred pozvaním prvých používateľov.'),
+         note='Pred pozvaním prvých používateľov. Overiť aj dopad kontroly pred doručením udalosti cez WebSocket (K99, R163: '
+              'jeden dopyt na doručenie, databázové volania WebSocketu idú v procese jedným vláknom).'),
     dict(n='N15', bucket=P, eff=ES,
          what='Čo s Railway po štarte: ostane na testy / staging, alebo sa vypne (sú tam len testovacie dáta, pravdepodobne sa nič neprenáša).',
          note='Rozhodne sa spolu s N4; až po N14.'),

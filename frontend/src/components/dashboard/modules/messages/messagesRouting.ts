@@ -50,6 +50,14 @@ export function isShowingMessages(): boolean {
 }
 
 /**
+ * Odchod z otvorenej (aj rozpísanej) konverzácie na zoznam. Jej záznam sa vtedy nahradí, aby sa na zmazanú
+ * konverzáciu nedalo vrátiť krokom Späť (nález 458).
+ */
+function isLeavingConversationForList(url: string): boolean {
+  return url === buildMessagesUrl() && isShowingMessages() && !isShowingMessagesList();
+}
+
+/**
  * Stav histórie pre záznam, ktorý `navigateMessagesUrl` zapisuje.
  *
  * Zoznam (bez konverzácie) značku pôvodu nenesie. Nahradenie záznamu konverzácie
@@ -70,7 +78,8 @@ export function navigateMessagesUrl(
   const url = buildMessagesUrl(conversationId, options);
 
   if (typeof window !== 'undefined') {
-    const isReplace = options?.mode === 'replace';
+    // Bez uvedeného režimu pribudne nový záznam, okrem odchodu z konverzácie na zoznam.
+    const isReplace = options?.mode ? options.mode === 'replace' : isLeavingConversationForList(url);
     window.history[isReplace ? 'replaceState' : 'pushState'](historyStateFor(url, isReplace), '', url);
   }
 
