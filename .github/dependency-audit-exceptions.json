@@ -5,6 +5,13 @@
       "package": "pytest 8.3.2",
       "reason": "Len testovacia závislosť (lokálny útok cez /tmp/pytest-of-<používateľ>); oprava je až v pytest 9.0.3 a prechod na ňu je samostatná úloha.",
       "remove_when": "zatvorí nález 183 (pytest 9)"
+    },
+    {
+      "id": "GHSA-rr9w-vmjp-9cg9",
+      "package": "Pillow 13.0.0",
+      "reason": "CVE-2026-137940: delenie alebo modulo INT32_MIN hodnotou -1 v ImageMath zhodí proces;ImageMath nepoužíva aplikácia ani iná nainštalovaná knižnica. Opravená verzia 13.1.0 z oznámenia 28. 12. 2026 nebola na PyPI (nález 496).",
+      "remove_when": "Pillow 13.1.0 alebo novší vyjde na PyPI: povýšiť a výnimku zmazať",
+      "review_by": "2027-01-11"
     }
   ],
   "npm": []

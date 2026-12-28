@@ -1,7 +1,7 @@
 # Zámok verzií všetkých balíkov vrátane tranzitívnych (nález 244). Nasledujúci riadok ho načíta pri každej inštalácii
 # (Dockerfile, CI, Railway); cesta sa berie od tohto súboru. Postup obnovy je v hlavičke constraints.txt.
 -c constraints.txt
-Django==5.2.18
+Django==5.2.20
 djangorestframework==3.18.3
 django-cors-headers==4.3.1
 psycopg2-binary==2.9.7

@@ -1,10 +1,11 @@
 """Porovná výsledok `pip-audit` a `npm audit` so zoznamom známych výnimiek (nález 194).
 
 Týždenný workflow `dependency-audit.yml` spustí oba audity, ich JSON výstupy odovzdá tomuto skriptu spolu so zoznamom
-výnimiek (`.github/dependency-audit-exceptions.json`: ID záznamu, dôvod a podmienka odstránenia). Skript vypíše zhrnutie
-(aj do `$GITHUB_STEP_SUMMARY`) a skončí kódom 1, keď sa objavil záznam, ktorý vo výnimkách nie je, a kódom 2, keď
-niektorý vstup chýba alebo je poškodený: vtedy sa audit nevykonal, čo nie je čistý výsledok. Výnimka, ktorú audit už
-nehlási, sa len vypíše na odstránenie. Skript používa len štandardnú knižnicu.
+výnimiek (`.github/dependency-audit-exceptions.json`: ID záznamu, dôvod, podmienka odstránenia a voliteľne termín
+preverenia `review_by`). Skript vypíše zhrnutie (aj do `$GITHUB_STEP_SUMMARY`) a skončí kódom 1, keď sa objavil záznam,
+ktorý vo výnimkách nie je alebo ktorého výnimke uplynul termín preverenia, a kódom 2, keď niektorý vstup chýba alebo je
+poškodený: vtedy sa audit nevykonal, čo nie je čistý výsledok. Výnimka, ktorú audit už nehlási, sa len vypíše na
+odstránenie. Skript používa len štandardnú knižnicu.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import json
 import os
 import sys
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 EXIT_OK = 0
@@ -107,6 +109,12 @@ def npm_findings(report: dict) -> list[Finding]:
     return list(merged.values())
 
 
+def is_expired(entry: dict, today: date) -> bool:
+    """Výnimka s termínom `review_by` sa od tohto dňa neuplatní, aby na ňu týždenný audit sám upozornil."""
+    review_by = entry.get("review_by")
+    return review_by is not None and date.fromisoformat(review_by) <= today
+
+
 def load_exceptions(path: str) -> dict[str, dict[str, dict]]:
     """Načíta a skontroluje zoznam výnimiek: pre každý ekosystém ID → záznam s dôvodom a podmienkou odstránenia."""
     data = load_json(path, "výnimky")
@@ -131,6 +139,13 @@ def load_exceptions(path: str) -> dict[str, dict[str, dict]]:
                     raise AuditInputError(
                         f"výnimky: záznam v `{ecosystem}` nemá neprázdne pole `{field}`: {entry}."
                     )
+            if "review_by" in entry:
+                try:
+                    date.fromisoformat(entry["review_by"])
+                except (TypeError, ValueError) as exc:
+                    raise AuditInputError(
+                        f"výnimky: záznam v `{ecosystem}` má v `review_by` iný tvar než `RRRR-MM-DD`: {entry}."
+                    ) from exc
             if entry["id"] in by_id:
                 raise AuditInputError(
                     f"výnimky: ID `{entry['id']}` sa v `{ecosystem}` opakuje."
@@ -145,16 +160,20 @@ def split_findings(
     exceptions: dict[str, dict],
     *,
     min_severity: str | None = None,
+    today: date | None = None,
 ) -> tuple[list[Finding], list[Finding], list[str]]:
-    """Rozdelí záznamy jedného ekosystému na hlásené (od danej závažnosti), z nich nové (bez výnimky) a zastarané výnimky.
+    """Rozdelí záznamy jedného ekosystému na hlásené (od danej závažnosti), z nich nové a zastarané výnimky.
 
-    Zastaraná je výnimka, ktorej ID sa už v žiadnom zázname (ani pod prahom závažnosti) nevyskytuje.
+    Nový je záznam bez platnej výnimky; výnimka po termíne preverenia platná nie je. Zastaraná je výnimka, ktorej ID sa
+    už v žiadnom zázname (ani pod prahom závažnosti) nevyskytuje.
     """
     minimum = SEVERITY_RANK[min_severity] if min_severity else 0
     reportable = [
         finding for finding in findings if severity_rank(finding.severity) >= minimum
     ]
-    new = [finding for finding in reportable if not (finding.ids & set(exceptions))]
+    today = today or date.today()
+    active = {key for key, entry in exceptions.items() if not is_expired(entry, today)}
+    new = [finding for finding in reportable if not (finding.ids & active)]
     seen = set().union(*(finding.ids for finding in findings)) if findings else set()
     stale = sorted(
         exception_id for exception_id in exceptions if exception_id not in seen
@@ -167,8 +186,9 @@ def render_summary(
     new: list[Finding],
     stale: list[tuple[str, str, str]],
     npm_level: str,
+    expired: list[tuple[str, str, str]] | None = None,
 ) -> str:
-    """Zhrnutie v Markdown: počty záznamov, nové záznamy a výnimky, ktoré už audit nehlási."""
+    """Zhrnutie v Markdown: počty záznamov, nové záznamy, výnimky po termíne a výnimky, ktoré už audit nehlási."""
     labels = {"pip": "pip-audit", "npm": f"npm audit (prah {npm_level})"}
     lines = ["## Audit závislostí", ""]
     for ecosystem in ECOSYSTEMS:
@@ -180,6 +200,12 @@ def render_summary(
     lines += [f"- **{f.ecosystem}** `{f.key}`: {f.description}" for f in new] or [
         "žiadne"
     ]
+    if expired:
+        lines += ["", "### Výnimky po termíne preverenia (neuplatnili sa)"]
+        lines += [
+            f"- **{eco}** `{exception_id}`: preveriť ({remove_when})"
+            for eco, exception_id, remove_when in expired
+        ]
     lines += ["", "### Výnimky, ktoré už audit nehlási"]
     lines += [
         f"- **{eco}** `{exception_id}`: odstráň výnimku ({remove_when})"
@@ -213,14 +239,21 @@ def main(argv: list[str] | None = None) -> int:
 
     new_findings: list[Finding] = []
     stale: list[tuple[str, str, str]] = []
+    expired: list[tuple[str, str, str]] = []
     counts: dict[str, tuple[int, int]] = {}
+    today = date.today()
     for ecosystem in ECOSYSTEMS:
         level = args.npm_level if ecosystem == "npm" else None
         reportable, new, stale_ids = split_findings(
-            found[ecosystem], exceptions[ecosystem], min_severity=level
+            found[ecosystem], exceptions[ecosystem], min_severity=level, today=today
         )
         counts[ecosystem] = (len(reportable), len(new))
         new_findings += new
+        expired += [
+            (ecosystem, exception_id, entry["remove_when"])
+            for exception_id, entry in exceptions[ecosystem].items()
+            if is_expired(entry, today)
+        ]
         stale += [
             (
                 ecosystem,
@@ -230,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
             for exception_id in stale_ids
         ]
 
-    summary = render_summary(counts, new_findings, stale, args.npm_level)
+    summary = render_summary(counts, new_findings, stale, args.npm_level, expired)
     print(summary, end="")
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:

@@ -31,7 +31,7 @@
     "@tanstack/react-query-devtools": "^5.89.0",
     "@tsparticles/react": "^3.0.0",
     "@tsparticles/slim": "^3.9.1",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "cssom": "^0.5.0",
     "framer-motion": "^12.43.0",
     "js-cookie": "^3.0.8",
