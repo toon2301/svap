@@ -187,52 +187,6 @@ NEW_ITEMS_ZAZNAMY = [
               '(ako pri novej položke); C mení vzhľad zoznamu (R49) a vyžaduje schválenie majiteľa. Je to len zápis, neopravuje sa. '
               'Súvisí: 193 (testy BMP a TIFF), krok 41 manuálu (opisuje toto správanie).',
          dec=None, src='Agent, kontrola PR #377 (2. kolo, 21. 12. 2026): čítanie `usePortfolioImageUploadQueue.ts`, `PortfolioImageUploadItem.tsx` a `portfolio/image_views.py`.'),
-    dict(n=454, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Po deaktivácii účtu môže zastaraná auth cache krátko prijať prístupový token cez HTTP vrátane zápisov (TOCTOU)',
-         what='accounts/authentication_helpers.py (invalidate_user_auth_cache, warm_user_auth_cache) a accounts/authentication.py '
-              '(cache-miss vetva, riadky ~153-192): invalidácia cache pri deaktivácii (transaction.on_commit) a jej opätovné '
-              'naplnenie pri cache-miss inej, súbežnej požiadavky sú dve nezávislé operácie bez verzovania/zámku (CWE-367, TOCTOU). '
-              'Ak súbežný request prečíta z DB ešte nepotvrdený starý stav (is_active=True, legálne pod READ COMMITTED pred commitom '
-              'deaktivujúcej transakcie) a jeho cache.set() prebehne AŽ PO cache.delete() z on_commit hooku, cache ostane nesprávne '
-              '\'aktívna\' až do TTL (predvolene 24h). Naviac schedule_deactivation_side_effects registruje cache invalidáciu a '
-              'force_logout ako dve samostatné on_commit hooky (K94, nález 349) – samostatný callback zabezpečí POKUS o odoslanie '
-              'force_logout aj keby cache invalidácia zlyhala (nie zaručené odoslanie: group_send môže zlyhať, ak chýba channel '
-              'layer alebo sa odoslanie nepodarí – realtime.py); poradie pokusov nie je potvrdenie výsledku. Dôsledok (ostáva po K99): zariadenie s ešte platným (nezablacklistovaným) prístupovým tokenom môže proti '
-              'zastaranej cache volať cez HTTP všetky prihlásené koncové body VRÁTANE ZÁPISOV (napr. /auth/me/ vráti 200), kým '
-              'token nevyprší, najviac 15 minút (nie 24 h TTL cache); obnova tokenu aj prihlásenie čítajú databázu. ČASŤ CEZ '
-              'WEBSOCKET JE OPRAVENÁ v K99 (R163, commity d37af4e3 a 562c978d): pri pripojení aj pred každým doručením sa účet '
-              'overí priamo v databáze, bez auth cache.',
-         note='DOPLNOK 22.12.2026 (5. kolo kontroly PR #378, CodeRabbit, Minor architecture finding): rovnaký mechanizmus aj v '
-              'anonymize_user (account_deletion.py) – jeho jediný .save() na User (_scrub_user_pii) spustí post_save signál '
-              '(invalidate_auth_cache_after_user_save, PRED commitom, accounts/signals.py) a schedule_deactivation_side_effects '
-              'naplánuje DRUHÚ invalidáciu AŽ PO commite (on_commit). Táto druhá (po-commitová) invalidácia je presne mitigácia '
-              'proti tomuto TOCTOU – ak ale HTTP proces skončí PO commite a PRED spustením on_commit callbacku (Django callbacky sú '
-              'len in-process pamäť, reštart ich nezopakuje), druhý pokus sa stratí a zostáva len prvá (pred-commitová) invalidácia, '
-              'ktorá samotný race nerieši. Nejde o nový, nezávislý mechanizmus – len presnejší popis toho, prečo mitigácia pridaná v '
-              'K94 tento TOCTOU úplne neuzatvára (zhodné s už zdokumentovaným \'Difficult\' v `what`). Bez zmeny kódu – rovnaká '
-              'dispozícia ako doteraz (A, zdokumentované, rieši sa spolu s 455/456), agentovo rozhodnutie (R93 Samostatnosť: rovnaká '
-              'už rozhodnutá kategória nálezu, iná ilustrácia). '
-              'Objavené pri kontrole CodeRabbitu (Major, Reachability: External, Exploitability: Difficult) a 2 \'Architecture '
-              'Findings\' + Codex na PR #378 (K94, 22. 12. 2026). Tento vzor cache (delete+lazy-refill bez verzovania) existoval už '
-              'PRED K94 na viacerých miestach (rovnaký mechanizmus rieši accounts/services/user_blocks.py) – K94 ho nespôsobil ani '
-              'nezhoršil, len naň prvýkrát stavia silnejšiu garanciu (\'deaktivovaný účet sa nemôže znova pripojiť\'), ktorú tento vzor '
-              'cache 100%-ne nezaručí pri nepriaznivom časovaní. Súvisí s nálezom 453 (rovnaká rodina: zastaraná auth cache po '
-              'deaktivácii), ktorý rieši iný, priamy mechanizmus (poradie invalidácie v transakcii) a je už opravený. Nález 349 (K94) '
-              'sa touto poznámkou uzatvára ako hotový – jadro (blacklist, cache invalidácia, odpojenie existujúcich WS spojení) '
-              'funguje správne, toto je samostatná zvyšková medzera. Možnosti opravy pri budúcom riešení: A) nechať zdokumentované '
-              'ako ohraničené riziko (zvolené teraz pre uzavretie 349), B) rýchla záplata – invalidácia zapíše krátkodobý \'is_active: '
-              'False\' záznam namiesto cache.delete() (zužuje okno, neodstraňuje race systematicky), C) verzia/generácia v cache '
-              'zázname, aby starší zápis nikdy neprepísal novší (systematicky odstraňuje celú triedu tohto TOCTOU race, zásah do '
-              'zdieľanej cache vrstvy). Majiteľ rozhodol zapísať ako nový nález a 349 uzavrieť s touto poznámkou namiesto opravy '
-              'teraz. DOPLNOK 22.12.2026 (2. kolo kontroly PR #378): opravené tvrdenie o dĺžke okna pre WS (pozri `what`) – ako presne '
-              'okno ohraničiť (žiadna zmena/B/C) ostáva otvorená otázka na vyriešenie AŽ spolu s týmto nálezom, majiteľ ju teraz '
-              'nerozhoduje. DOPLNOK 27.12.2026 (K99, R163): nález je zúžený na HTTP a podľa rozhodnutia majiteľa OSTÁVA medzi PRED '
-              'NASADENÍM, lebo deaktivovaný účet môže v tom okne robiť zápisy; časť cez HTTP sa v K99 neriešila. Pôvodný popis '
-              'cez WebSocket (spojenie nadviazané proti zastaranej cache bežalo bez časového obmedzenia) platil do K99. DOPLNOK '
-              '28.12.2026 (mapovanie K100, reprodukované testom cez skutočné pohľady): súvisiaca medzera bez súbehu je, že HTTP overenie nekontroluje heslo, '
-              'takže po obnove hesla starý prístupový token cez HTTP ďalej číta aj zapisuje (`GET /api/auth/me/` 200, zmena profilu uložená, obnova 401) do vypršania (najviac 15 minút), hoci '
-              'ho WebSocket už odmietne. Návrh spoločnej opravy je v karte `karty/K100_zapis_K99.md`.',
-         dec=None, src='CodeRabbit+Codex, PR #378 (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii; zúženie R163 (K99)'),
     dict(n=455, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
          kratko='UserQuerySet.update(): deaktivácia a reaktivácia toho istého pk v jednej transakcii môže vyvolať zbytočné WS odpojenie',
          what='accounts/models/user.py, UserQuerySet.update(): každé volanie s kľúčom is_active okamžite (v rámci '

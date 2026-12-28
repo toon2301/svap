@@ -228,6 +228,22 @@ DONE_SINCE_ZAZNAMY = [
               'na `/dashboard`. Zostáva jeden „prázdny“ krok Späť, ako bolo v schválenom návrhu. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #383, 28. 12. 2026 o 07:54 UTC, merge `4d8f1295`).'
               ' RUČNÝ TEST MAJITEĽA (28. 12. 2026): prešiel. Krok 46, 3/3 povinné body: správy prichádzajú hneď na počítači aj iPhone; po obnove hesla pôvodné spojenie WebSocket neprijalo novú udalosť, čas spojenia sa zastavil a nové nevzniklo (podľa pozorovaní); po prihlásení novým heslom správy fungovali; Späť po zmazaní konverzácie na iPhone. Bez nových nálezov.'),
+    dict(n=454, vetva='K100', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K100, čaká na zlúčenie; commity `75236005` a `83385633`; R164). PRÍČINA: `accounts/authentication.py` pri '
+              'zásahu do auth cache nečítala databázu a heslo cez HTTP nekontrolovala, takže po obnove hesla (vždy) a po deaktivácii '
+              '(pri súbehu) starý prístupový token až 15 minút čítal aj zapisoval. OPRAVA: `get_user` číta účet z databázy pri každej '
+              'požiadavke a uplatní rovnaké pravidlo ako WebSocket (aktívny účet a rovnaký odtlačok hesla); auth cache účtu, lenivý '
+              'používateľ a cache polohy sú zmazané; verejné overenie a opätovné odoslanie e-mailu berú neplatnú cookie ako '
+              'neprihlásený stav. OVERENIE: nové testy `accounts/test/test_auth_database_check.py` (na starom kóde padlo 7 z 10 '
+              'behov, ktoré sa tam dajú spustiť), skúšobné pokazenia, celý backend na SQLite a PostgreSQL 16, prehliadač so skutočným backendom (na starom kóde '
+              'sa po obnove hesla zariadenie neodhlásilo ani po 15 s, s opravou do 2,4 s). Ručný test: krok 47. Dopad na E2E: žiadny.'),
+    dict(n=496, vetva='K100', pr=None, zlucene=False,
+         text='HOTOVÉ (K100, čaká na zlúčenie; commity `ad5dee58` a `3c1c66d1`). PRÍČINA: nové bezpečnostné záznamy pre Django '
+              '5.2.18, axios 1.20.0 a Pillow 13.0.0. OPRAVA: Django 5.2.20 a axios 1.22.0; Pillow 13.1.0 z oznámenia '
+              'GHSA-rr9w-vmjp-9cg9 ešte nie je na PyPI (28. 12. 2026), preto výnimka len pre tento záznam s preverením najneskôr 11. '
+              '1. 2027. OVERENIE: lokálne tie isté kroky auditu ako v CI (porovnanie so zoznamom výnimiek skončilo v poriadku), celé '
+              'sady a zostavenie frontendu; samotný workflow beží len podľa plánu alebo ručne, na GitHube neoverený. Dopad na E2E: '
+              'žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

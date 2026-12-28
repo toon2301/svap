@@ -244,18 +244,31 @@ NEW_ITEMS_ZAZNAMY = [
               'Oprava: identita relácie v prístupovom tokene a session_is_revoked (accounts/refresh_sessions.py) v tej istej '
               'kontrole. Odhad S.',
          dec=None, src='nezávislá kontrola R136 pri návrhu K99 (27. 12. 2026)'),
-    dict(n=496, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Týždenný audit závislostí na `main` padá od 14. 12. (Django, axios, Pillow).',
-         what='Workflow `Dependency audit` na `main` padol 14. 12., 21. 12. aj 28. 12. 2026 (30. 11. a 7. 12. prešiel; posledný beh '
-              'https://github.com/toon2301/svap/actions/runs/52315512584, commit `4d8f1295`). Nové záznamy: Django 5.2.18 '
-              '(`backend/requirements.txt`, `backend/constraints.txt`) má 11 CVE, všetky opravuje 5.2.20 (vydaná 2. 12. 2026); axios '
-              '1.20.0 (`frontend/package-lock.json`) má 1 vysoký záznam (GHSA-6746-99mh-37fc) a 1 stredný (GHSA-26pv-57r2-4g6r), oba '
-              'opravuje 1.22.0; Pillow 13.0.0 má CVE-2026-137940 a PyPI opravenú verziu neuvádza.',
-         note='JASNÉ (audit v CI; dosiahnuteľnosť len čítaním kódu, 28. 12. 2026). Zneužiteľnosť v aplikácii sa nepreukázala: '
-              'GeoDjango, `truncatechars_html`, cache middleware ani `ImageMath` sa nepoužívajú a k SQL záznamu (`range`/`in` s '
-              'aliasom alebo kľúčom transformácie s `%`) sa nenašlo miesto, kde by alias alebo kľúč určoval používateľ; dva záznamy '
-              'sa týkajú zoznamov v administrácii pre personál. PRED NASADENÍM: červená kontrola skrýva ďalšie nové záznamy a '
-              'aktualizácia je malá. Návrh: Django 5.2.20 a axios 1.22.0 (nie 1.23.0 vydanú 22. 12.), pre Pillow výnimka v '
-              '`.github/dependency-audit-exceptions.json` s dôvodom a podmienkou odstránenia. Odhad: malý · S.',
-         dec=None, src='týždenný audit závislostí v CI na `main`, zistené pri uzavieraní K99 (28. 12. 2026)'),
+    dict(n=497, bucket=P, imp=S_, eff=ES, pkg='Produkčná odolnosť aplikácie',
+         kratko='Pod daphne sa spojenia s databázou nepoužívajú znova a hromadia sa (CONN_MAX_AGE=300)',
+         what='`swaply/settings_production.py` drží spojenie s databázou 300 s (`DB_CONN_MAX_AGE`) aj v režime daphne '
+              '(`APP_SERVER_MODE=all`, predvolený v `start.sh`). Pod ASGI beží každá požiadavka v novom vlákne, takže spojenie sa '
+              'nepoužije znova a zostane otvorené, kým ho neuprace Python. Meranie K100 (PostgreSQL 16, `max_connections=100`, 16 '
+              'súbežných klientov, 15 s): špička 71 až 72 spojení pred opravou 454 a 81 až 86 po nej, po záťaži zostalo 27 až 44 '
+              'otvorených spojení. S `DB_CONN_MAX_AGE=0` bola špička 11 až 15, po záťaži 0 a časy odozvy rovnaké (striedavé meranie, '
+              'rozdiely do 0,7 ms). Django 5.2 v dokumentácii uvádza, že pod ASGI sa majú trvalé spojenia vypnúť. Po vyčerpaní limitu '
+              'spojení končia prihlásené požiadavky kódom 503.',
+         note='PRED NASADENÍM: spoľahlivosť produkcie pri špičke; kód sa meniť nemusí. Postup: overiť na Railway premennú '
+              '`APP_SERVER_MODE` backendu; ak HTTP obsluhuje daphne (`all`), nastaviť tejto službe `DB_CONN_MAX_AGE=0`. Pri `http` '
+              '(gunicorn) hodnotu 300 ponechať, tam sa spojenia používajú znova. Oprava 454 potrebu spojení mierne zvyšuje: '
+              'požiadavky, ktoré sa predtým obsluhovali z Redisu bez databázy (počet upozornení, moje karty, žiadosti), si teraz '
+              'otvoria spojenie. Súvisí s 454 a N8.',
+         dec=None, src='meranie K100 (28. 12. 2026)'),
+    dict(n=498, bucket=P, imp=N, eff=ES, pkg='Profil a identita',
+         kratko='Po overení e-mailu stránka nepresmeruje a vyzýva na prihlásenie, hoci používateľ už prihlásený je',
+         what='`backend/accounts/views/auth_registration_views.py` (`verify_email_view`, odpoveď úspechu okolo riadka 281) nastaví '
+              'prihlasovacie cookies, ale v tele neposiela `tokens`. `frontend/src/app/verify-email/page.tsx:59` presmeruje na '
+              'Nástenku len pri `response.data.tokens`, takže ukáže „Email bol úspešne overený! Teraz sa môžete prihlásiť“ s '
+              'tlačidlom „Prihlásiť sa“ a sám nepresmeruje. Overené v prehliadači (K100, čistý prehliadač): po 8 s cesta '
+              '`/verify-email`, účet overený, cookie prístupu nastavená, „Prihlásiť sa“ vedie na `/dashboard`. Je tak aj na `main` '
+              'pred K100.',
+         note='JASNÉ: zbytočný krok a zavádzajúci text pre každého, kto sa registruje e-mailom; dáta ani bezpečnosť neohrozuje. '
+              'Návrh: stránka presmeruje pri `response.data.verified` s cookie reláciou (rozlíšiť odpoveď `already_verified`, ktorá '
+              'cookies nenastavuje) a upraví sa text. Zmena správania a textu – pred opravou rozhodne majiteľ. · S',
+         dec=None, src='kontrola v prehliadači pri K100 (28. 12. 2026)'),
 ]

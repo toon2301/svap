@@ -148,6 +148,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('28. 12. 2026',
+      'Vetva K100, implementácia podľa R164: 454 (HTTP overuje účet z databázy pri každej požiadavke, auth cache a cache '
+      'polohy zmazané; bez migrácie) a 496 (Django 5.2.20, axios 1.22.0, výnimka pre Pillow do 11. 1. 2027) sú HOTOVÉ a '
+      'čakajú na zlúčenie; ručný test 454 je krok 47. Nové nálezy 497 (spojenia s databázou pod daphne) a 498 (po overení '
+      'e-mailu stránka nepresmeruje). 489 ide na K101.'),
+    ('28. 12. 2026',
       'Vetva K100 (z `main` `4d8f1295`), uzavretie K99: PR #383 zlúčený 28. 12. 2026 o 07:54 UTC a podľa správy majiteľa '
       'nasadený na Railway; `checks` aj `backend-postgres` na `main` prešli. Ručný krok 46 prešiel 3/3 (č. 492 a 458; č. 456 '
       'a 493 ručný test nepotrebovali), bez nových nálezov, dávka K99 je uzavretá. Otvorená ostáva otázka z karty K99, časť '
