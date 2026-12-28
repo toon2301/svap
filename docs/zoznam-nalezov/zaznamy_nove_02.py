@@ -228,7 +228,10 @@ NEW_ITEMS_ZAZNAMY = [
               'okno ohraničiť (žiadna zmena/B/C) ostáva otvorená otázka na vyriešenie AŽ spolu s týmto nálezom, majiteľ ju teraz '
               'nerozhoduje. DOPLNOK 27.12.2026 (K99, R163): nález je zúžený na HTTP a podľa rozhodnutia majiteľa OSTÁVA medzi PRED '
               'NASADENÍM, lebo deaktivovaný účet môže v tom okne robiť zápisy; časť cez HTTP sa v K99 neriešila. Pôvodný popis '
-              'cez WebSocket (spojenie nadviazané proti zastaranej cache bežalo bez časového obmedzenia) platil do K99.',
+              'cez WebSocket (spojenie nadviazané proti zastaranej cache bežalo bez časového obmedzenia) platil do K99. DOPLNOK '
+              '28.12.2026 (mapovanie K100, reprodukované testom cez skutočné pohľady): súvisiaca medzera bez súbehu je, že HTTP overenie nekontroluje heslo, '
+              'takže po obnove hesla starý prístupový token cez HTTP ďalej číta aj zapisuje (`GET /api/auth/me/` 200, zmena profilu uložená, obnova 401) do vypršania (najviac 15 minút), hoci '
+              'ho WebSocket už odmietne. Návrh spoločnej opravy je v karte `karty/K100_zapis_K99.md`.',
          dec=None, src='CodeRabbit+Codex, PR #378 (22.12.2026); rozhodnutie majiteľa v tej istej konverzácii; zúženie R163 (K99)'),
     dict(n=455, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
          kratko='UserQuerySet.update(): deaktivácia a reaktivácia toho istého pk v jednej transakcii môže vyvolať zbytočné WS odpojenie',
