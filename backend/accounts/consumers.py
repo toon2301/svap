@@ -11,10 +11,20 @@ logger = logging.getLogger(__name__)
 
 
 class NotificationConsumer(AsyncWebsocketConsumer):
+    """
+    Spojenie WebSocket jedného prihláseného zariadenia; doručuje mu udalosti skupiny `user_<id>` jeho účtu.
+
+    Pred každou udalosťou sa účet a heslo overia znova. Ak kontrola už vidí zmenené heslo alebo deaktivovaný
+    účet, udalosť sa nedoručí a spojenie sa zavrie. Udalosť, ktorej kontrola prebehla tesne pred zápisom zmeny,
+    sa ešte môže doručiť.
+    """
+
     # Po zatvorení spojenia serverom sa ďalšie udalosti z kanála zahadzujú.
     _closing = False
 
     async def connect(self):
+        """Prijme len prihlásené spojenie a zaradí ho do skupiny účtu; ostatné zavrie kódom 4401."""
+
         # Channels `scope` je dict, nie objekt – user je uložený pod kľúčom 'user'
         user = self.scope.get("user")
         if (
@@ -40,6 +50,7 @@ class NotificationConsumer(AsyncWebsocketConsumer):
         await self.accept()
 
     async def disconnect(self, close_code):
+        """Vyradí spojenie zo skupiny účtu; chybu pri tom ignoruje, spojenie sa aj tak končí."""
         try:
             if hasattr(self, "group_name"):
                 await self.channel_layer.group_discard(
@@ -49,8 +60,12 @@ class NotificationConsumer(AsyncWebsocketConsumer):
             return
 
     async def notify(self, event):
-        # Účet a heslo sa overia pred každým doručením (nálezy 492, 456 a 493). Vynútené odpojenie sa môže
-        # stratiť a po obnove hesla ani po deaktivácii v administrácii sa neposiela, ochrana od neho nezávisí.
+        """
+        Doručí udalosť zo skupiny účtu, ak ju spojenie ešte smie dostať; inak spojenie zavrie.
+
+        Účet a heslo sa overia pred každým doručením (nálezy 492, 456 a 493). Vynútené odpojenie sa môže stratiť a po
+        obnove hesla ani po deaktivácii v administrácii sa neposiela, ochrana od neho nezávisí.
+        """
         if self._closing:
             return
         close_code = await self._delivery_close_code()
@@ -74,6 +89,11 @@ class NotificationConsumer(AsyncWebsocketConsumer):
         return None if account is not None else 4401
 
     async def _close_from_server(self, code):
+        """
+        Zavrie spojenie kódom `code`.
+
+        Najprv ho označí ako zatvorené, aby udalosti, ktoré z kanála ešte prídu, už nič neoverovali ani neposielali.
+        """
         self._closing = True
         await self.close(code=code)
 

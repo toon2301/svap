@@ -98,11 +98,13 @@ def _vypadok_databazy():
 
 
 def _spojenie(token):
+    """Skúšobné spojenie s middleware a consumerom; token ide v prístupovej cookie ako z prehliadača."""
     headers = [(b"cookie", f"access_token={token}".encode())]
     return WebsocketCommunicator(APP, "/ws/notifications/", headers=headers)
 
 
 async def _posli_udalost(user_id, n=1):
+    """Pošle skúšobnú udalosť s číslom `n` do skupiny účtu, rovnako ako `notify_user`."""
     await get_channel_layer().group_send(
         f"user_{user_id}",
         {"type": "notify", "event": {"type": "skuska", "n": n}},
@@ -110,7 +112,10 @@ async def _posli_udalost(user_id, n=1):
 
 
 def _sa_pripoji(token):
+    """Či server spojenie s daným tokenom prijme."""
+
     async def scenar():
+        """Skúsi sa pripojiť a hneď sa odpojí; vráti, či server spojenie prijal."""
         spojenie = _spojenie(token)
         pripojene, _ = await spojenie.connect()
         await spojenie.disconnect()
@@ -126,6 +131,7 @@ def _po_zmene(user, token, zmena):
     """
 
     async def scenar():
+        """Pripojenie, zmena účtu a udalosti po nej; vráti prvú odpoveď servera."""
         spojenie = _spojenie(token)
         pripojene, _ = await spojenie.connect()
         assert pripojene
@@ -142,6 +148,7 @@ def _po_zmene(user, token, zmena):
 
 
 def _udalost(vystup):
+    """Obsah doručenej udalosti; test zlyhá, ak server namiesto správy poslal niečo iné."""
     assert vystup["type"] == "websocket.send"
     return json.loads(vystup["text"])
 
@@ -150,6 +157,7 @@ def _udalost(vystup):
 # Pripojenie
 # --------------------------------------------------------------------------- #
 def test_prihlaseny_ucet_sa_pripoji_a_dostane_udalost(ucet):
+    """Platné prihlásenie bez zmeny účtu: spojenie sa prijme a udalosť sa doručí."""
     vystup = _po_zmene(ucet, _access(ucet), lambda user: None)
 
     assert _udalost(vystup) == {"type": "skuska", "n": 1}
@@ -164,6 +172,7 @@ def test_token_bez_odtlacku_hesla_sa_nepripoji(ucet):
 
 
 def test_token_vydany_pred_zmenou_hesla_sa_nepripoji(ucet):
+    """Po zmene hesla starý prístupový token neotvorí nové spojenie, hoci ešte nevypršal (nález 492)."""
     token = _access(ucet)
     _zmen_heslo(ucet)
 
@@ -180,6 +189,7 @@ def test_deaktivovany_ucet_sa_nepripoji_ani_so_zastaranou_cache(ucet):
 
 
 def test_vypadok_databazy_pri_pripojeni_spojenie_odmietne(ucet, caplog):
+    """Keď sa účet nedá overiť, spojenie sa neprijme a do logu ide len typ chyby; po obnovení sa token pripojí."""
     token = _access(ucet)
     caplog.set_level(logging.INFO, logger="swaply.ws_auth")
 
@@ -201,6 +211,7 @@ def test_vypadok_databazy_pri_pripojeni_spojenie_odmietne(ucet, caplog):
     ids=["zmena-hesla", "strateny-force-logout", "deaktivacia-v-administracii"],
 )
 def test_po_zmene_udalost_nedoruci_a_spojenie_zavrie(ucet, zmena):
+    """Po zmene hesla alebo deaktivácii sa ďalšia udalosť nedoručí a spojenie sa zavrie 4401 (492, 456, 493)."""
     vystup = _po_zmene(ucet, _access(ucet), zmena)
 
     assert vystup == {"type": "websocket.close", "code": 4401}
@@ -211,6 +222,7 @@ def test_vypadok_databazy_pri_dorucovani_nic_neposle_a_zavrie(ucet, caplog):
     token = _access(ucet)
 
     async def scenar():
+        """Prvá udalosť príde počas výpadku databázy, druhá po jeho skončení."""
         spojenie = _spojenie(token)
         pripojene, _ = await spojenie.connect()
         assert pripojene
@@ -235,6 +247,7 @@ def test_po_vynutenom_odpojeni_uz_nic_nedoruci(ucet):
     token = _access(ucet)
 
     async def scenar():
+        """Vynútené odpojenie a po ňom ešte jedna udalosť."""
         spojenie = _spojenie(token)
         pripojene, _ = await spojenie.connect()
         assert pripojene
@@ -254,6 +267,7 @@ def test_spojenie_bez_udajov_z_tokenu_nic_nedoruci(ucet):
     """Ak by consumer dostal účet inou cestou než cez middleware, radšej nedoručí nič."""
 
     async def scenar():
+        """Consumer bez middleware, s účtom vloženým rovno do `scope`."""
         spojenie = WebsocketCommunicator(
             NotificationConsumer.as_asgi(), "/ws/notifications/"
         )
@@ -280,6 +294,7 @@ def _over_token_z_odpovede(client, response, user):
 
 
 def test_token_z_prihlasenia_sa_pripoji(ucet):
+    """Token z prihlásenia e-mailom a heslom nesie odtlačok hesla a spojenie funguje."""
     client = APIClient()
     response = client.post(
         reverse("accounts:login"),
@@ -292,6 +307,7 @@ def test_token_z_prihlasenia_sa_pripoji(ucet):
 
 
 def test_token_z_overenia_emailu_sa_pripoji():
+    """Token vydaný po overení e-mailu nesie odtlačok hesla a spojenie funguje."""
     user = User.objects.create_user(
         username="ws-novy", email="ws-novy@example.com", password=PASSWORD
     )
@@ -309,6 +325,7 @@ def test_token_z_overenia_emailu_sa_pripoji():
 @patch("accounts.views.google_oauth_simple.requests.get")
 @patch("accounts.views.google_oauth_simple.requests.post")
 def test_token_z_google_prihlasenia_sa_pripoji(mock_post, mock_get, ucet, settings):
+    """Token z prihlásenia cez Google nesie odtlačok hesla a spojenie funguje (odpovede Google sú nahradené)."""
     settings.GOOGLE_OAUTH2_CLIENT_ID = "id"
     settings.GOOGLE_OAUTH2_SECRET = "secret"
     settings.FRONTEND_CALLBACK_URL = "http://localhost:3000/auth/callback"
@@ -332,6 +349,7 @@ def test_token_z_google_prihlasenia_sa_pripoji(mock_post, mock_get, ucet, settin
 
 
 def test_token_z_obnovy_prihlasenia_sa_pripoji(ucet):
+    """Token z obnovy prihlásenia nesie odtlačok hesla a spojenie funguje."""
     client = APIClient()
     client.cookies["refresh_token"] = str(SwaplyRefreshToken.for_user(ucet))
 

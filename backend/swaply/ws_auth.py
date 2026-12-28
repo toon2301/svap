@@ -41,6 +41,7 @@ def ws_session_user(user_id, claimed):
 
 
 def _get_cookie(headers, name: str) -> str | None:
+    """Hodnota cookie `name` z hlavičiek ASGI spojenia; `None`, ak chýba alebo sa hlavička nedá prečítať."""
     try:
         cookie_header = None
         for k, v in headers:
@@ -70,11 +71,19 @@ class JwtAuthMiddleware(BaseMiddleware):
     """
 
     def __init__(self, inner):
+        """Pripraví overovanie prístupového tokenu; `inner` je aplikácia, ktorá dostane doplnený `scope`."""
         super().__init__(inner)
         self._auth = SwaplyJWTAuthentication()
         self._logger = logging.getLogger(__name__)
 
     async def __call__(self, scope, receive, send):
+        """
+        Overí prístupovú cookie a účet z nej ešte pred prijatím spojenia.
+
+        Platné prihlásenie nastaví `scope["user"]` a uloží ID účtu a odtlačok hesla (`WS_CLAIMS_KEY`), podľa ktorých
+        consumer účet overuje pred každou udalosťou. Inak ostane anonymný používateľ a dôvod je v `ws_auth_error`,
+        pri chybe databázy len jej typ. Spojenie zatvára až consumer.
+        """
         scope = dict(scope)
         user = AnonymousUser()
         auth_error = None
