@@ -9,8 +9,6 @@ from PIL import Image
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from accounts.authentication import _USER_CACHE, _redis_user_cache_key
-
 User = get_user_model()
 
 
@@ -26,11 +24,11 @@ def generate_image_file(
 
 
 @pytest.fixture(autouse=True)
-def isolated_auth_cache(settings, tmp_path):
+def izolovana_cache_a_media(settings, tmp_path):
     settings.CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-            "LOCATION": "auth-profile-cache-consistency",
+            "LOCATION": "auth-profile-consistency",
         }
     }
     media_root = tmp_path / "media"
@@ -41,10 +39,8 @@ def isolated_auth_cache(settings, tmp_path):
     settings.SAFESEARCH_SKIP_IN_TESTS = True
     settings.SAFESEARCH_ENABLED = True
     cache.clear()
-    _USER_CACHE.clear()
     yield
     cache.clear()
-    _USER_CACHE.clear()
 
 
 @pytest.fixture
@@ -83,49 +79,9 @@ def login(api_client: APIClient, user):
 
 
 @pytest.mark.django_db
-def test_auth_cache_payload_is_minimal_and_contains_no_profile_pii(api_client, user):
-    login_response = login(api_client, user)
-    assert login_response.status_code == status.HTTP_200_OK
-
-    me_response = api_client.get(reverse("accounts:me"))
-    assert me_response.status_code == status.HTTP_200_OK
-
-    payload = cache.get(_redis_user_cache_key(user.id))
-    assert payload == {
-        "id": user.id,
-        "is_active": True,
-        "is_staff": False,
-        "is_superuser": False,
-    }
-    for forbidden_key in (
-        "email",
-        "username",
-        "first_name",
-        "last_name",
-        "bio",
-        "location",
-        "website",
-        "additional_websites",
-        "linkedin",
-        "facebook",
-        "instagram",
-        "youtube",
-        "company_name",
-        "slug",
-        "user_type",
-        "is_public",
-        "is_verified",
-    ):
-        assert forbidden_key not in payload
-
-
-@pytest.mark.django_db
-def test_profile_patch_invalidates_auth_cache_and_me_returns_fresh_profile_after_worker_switch(
-    api_client, user
-):
+def test_me_po_uprave_profilu_vrati_cerstve_udaje(api_client, user):
     assert login(api_client, user).status_code == status.HTTP_200_OK
     assert api_client.get(reverse("accounts:me")).status_code == status.HTTP_200_OK
-    assert cache.get(_redis_user_cache_key(user.id)) is not None
 
     patch_payload = {
         "first_name": "Alicia",
@@ -172,12 +128,6 @@ def test_profile_patch_invalidates_auth_cache_and_me_returns_fresh_profile_after
     assert user.company_name == "Alicia Studio"
     assert user.user_type == "company"
     assert user.is_public is False
-
-    # Explicit invalidation after profile update should clear auth cache.
-    assert cache.get(_redis_user_cache_key(user.id)) is None
-
-    # Simulate another worker/process by clearing any local process cache.
-    _USER_CACHE.clear()
 
     me_response = api_client.get(reverse("accounts:me"))
     assert me_response.status_code == status.HTTP_200_OK
@@ -232,7 +182,6 @@ def test_logout_login_response_and_me_remain_consistent_after_profile_update(
     assert login_response.data["user"]["website"] == "https://stable.example.com"
     assert login_response.data["user"]["is_public"] is False
 
-    _USER_CACHE.clear()
     me_response = api_client.get(reverse("accounts:me"))
     assert me_response.status_code == status.HTTP_200_OK
     assert me_response.data["first_name"] == "ReLogin"
@@ -255,45 +204,22 @@ def test_avatar_update_stays_consistent_in_me_after_cache_boundary(api_client, u
     assert patch_response.status_code == status.HTTP_200_OK
     avatar_url = patch_response.data["user"]["avatar_url"]
     assert avatar_url
-    assert cache.get(_redis_user_cache_key(user.id)) is None
 
-    _USER_CACHE.clear()
     me_response = api_client.get(reverse("accounts:me"))
     assert me_response.status_code == status.HTTP_200_OK
     assert me_response.data["avatar_url"] == avatar_url
 
 
 @pytest.mark.django_db
-def test_user_post_save_signal_invalidates_auth_cache_and_me_reads_fresh_db_state(
-    api_client, user
-):
+def test_me_po_ulozeni_uctu_cita_databazu(api_client, user):
     assert login(api_client, user).status_code == status.HTTP_200_OK
     assert api_client.get(reverse("accounts:me")).status_code == status.HTTP_200_OK
-    assert cache.get(_redis_user_cache_key(user.id)) is not None
 
     user.first_name = "Signal"
     user.bio = "Signal fresh bio"
     user.save()
 
-    assert cache.get(_redis_user_cache_key(user.id)) is None
-
-    _USER_CACHE.clear()
     me_response = api_client.get(reverse("accounts:me"))
     assert me_response.status_code == status.HTTP_200_OK
     assert me_response.data["first_name"] == "Signal"
     assert me_response.data["bio"] == "Signal fresh bio"
-
-
-@pytest.mark.django_db
-def test_user_post_delete_signal_invalidates_auth_cache(user):
-    user_id = user.id
-    cache.set(
-        _redis_user_cache_key(user_id),
-        {"id": user_id, "is_active": True, "is_staff": False, "is_superuser": False},
-        timeout=300,
-    )
-    assert cache.get(_redis_user_cache_key(user_id)) is not None
-
-    user.delete()
-
-    assert cache.get(_redis_user_cache_key(user_id)) is None

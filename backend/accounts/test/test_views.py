@@ -16,12 +16,7 @@ from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 from unittest.mock import patch
 
-from accounts.authentication import (
-    SwaplyRefreshToken,
-    _redis_user_cache_key,
-    _serialize_user_for_cache,
-)
-from accounts.viewer_location_cache import _viewer_location_cache_key
+from accounts.authentication import SwaplyRefreshToken
 from accounts.models import (
     Notification,
     NotificationType,
@@ -108,32 +103,6 @@ class TestAuthViews(APITestCase):
         self.assertIn("refresh_token", response.cookies)
         self.assertIn("X-Svaply-Access-Expires-At", response.headers)
         self.assertIn("X-Svaply-Access-Expires-In", response.headers)
-
-    def test_login_view_warms_auth_cache(self):
-        self.user.is_verified = True
-        self.user.location = "Bratislava"
-        self.user.district = "Bratislava I"
-        self.user.save()
-        url = reverse("accounts:login")
-        data = {"email": self.user.email, "password": "testpass123"}
-        cache.clear()
-
-        response = self.client.post(url, data, format="json")
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(
-            cache.get(_redis_user_cache_key(self.user.id)),
-            _serialize_user_for_cache(self.user),
-        )
-        self.assertEqual(
-            cache.get(_viewer_location_cache_key(self.user.id)),
-            {"location": "Bratislava", "district": "Bratislava I"},
-        )
-        server_timing = response.headers.get("Server-Timing", "")
-        self.assertIn("auth_user_cache_warm", server_timing)
-        self.assertIn("auth_user_cache_warm_ok", server_timing)
-        self.assertIn("auth_user_cache_warm_verify", server_timing)
-        self.assertIn("auth_user_cache_warm_verify_ok", server_timing)
 
     def test_login_view_invalid_credentials(self):
         """Test prihlásenia s neplatnými údajmi"""

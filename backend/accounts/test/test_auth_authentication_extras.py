@@ -1,17 +1,11 @@
 import pytest
 import accounts.authentication as auth_module
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
 from unittest.mock import patch
 from rest_framework_simplejwt.exceptions import InvalidToken
 from accounts.authentication import (
     SwaplyJWTAuthentication,
-    _USER_REDIS_TTL_SECONDS,
-    _redis_user_cache_key,
-    _should_skip_auth_user_cache_set,
-    _serialize_user_for_cache,
     password_fingerprint,
-    warm_user_auth_cache_with_timing,
 )
 from accounts.authentication import RefreshToken as _BaseRefreshToken
 from accounts.authentication import SwaplyRefreshToken
@@ -26,9 +20,6 @@ def _claims(user, **claims):
 
 @pytest.mark.django_db
 class TestJWTAuthExtras:
-    def test_default_auth_user_redis_ttl_is_one_day(self):
-        assert _USER_REDIS_TTL_SECONDS == 86400
-
     def test_get_user_missing_user_id_raises(self):
         auth = SwaplyJWTAuthentication()
         with pytest.raises(InvalidToken):
@@ -120,48 +111,6 @@ class TestJWTAuthExtras:
                 auth.get_user(
                     validated_token=_claims(user, jti="refresh-jti", token_type="refresh")
                 )
-
-    def test_should_skip_auth_user_cache_set_when_cache_get_is_too_slow(self, monkeypatch):
-        # _should_skip_auth_user_cache_set bol vyčlenený do authentication_helpers
-        # a číta konštantu zo svojho modulu – patchujeme ju tam.
-        monkeypatch.setattr(
-            "accounts.authentication_helpers._AUTH_USER_CACHE_SLOW_GET_SKIP_SET_MS",
-            250.0,
-        )
-        assert _should_skip_auth_user_cache_set(250.0) is True
-        assert _should_skip_auth_user_cache_set(500.0) is True
-        assert _should_skip_auth_user_cache_set(249.9) is False
-
-    def test_warm_user_auth_cache_with_timing_reports_success_and_duration(self):
-        user = User.objects.create_user(
-            username="warmtimed",
-            email="warmtimed@example.com",
-            password="StrongPass123",
-            is_active=True,
-        )
-
-        result = warm_user_auth_cache_with_timing(user)
-
-        assert result["ok"] is True
-        assert result["duration_ms"] >= 0.0
-        assert result["verify_ms"] >= 0.0
-        assert result["verify_ok"] is True
-        assert cache.get(_redis_user_cache_key(user.id)) == _serialize_user_for_cache(user)
-
-    def test_warm_user_auth_cache_with_timing_reports_verify_failure(self):
-        user = User.objects.create_user(
-            username="warmverifyfail",
-            email="warmverifyfail@example.com",
-            password="StrongPass123",
-            is_active=True,
-        )
-
-        with patch("accounts.authentication.cache.get", return_value=None):
-            result = warm_user_auth_cache_with_timing(user)
-
-        assert result["ok"] is True
-        assert result["verify_ok"] is False
-        assert result["verify_ms"] >= 0.0
 
     def test_is_token_blacklisted_no_jti_returns_false(self):
         auth = SwaplyJWTAuthentication()

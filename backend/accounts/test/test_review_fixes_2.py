@@ -9,7 +9,7 @@ from django.http import HttpResponse
 from rest_framework.test import APIClient
 
 from accounts.account_deletion import anonymize_user
-from accounts.authentication_helpers import _env_float, _env_int
+from accounts.authentication_helpers import _env_int
 from accounts.models import Notification, NotificationType, OfferedSkill
 from accounts.views.auth_helpers import (
     _access_token_lifetime_seconds,
@@ -66,10 +66,6 @@ class TestEnvParsing:
         assert _env_int("X_REVIEW_TTL", 99) == 123
         monkeypatch.delenv("X_REVIEW_TTL", raising=False)
         assert _env_int("X_REVIEW_TTL", 99) == 99
-
-    def test_env_float_invalid_falls_back(self, monkeypatch):
-        monkeypatch.setenv("X_REVIEW_MS", "notfloat")
-        assert _env_float("X_REVIEW_MS", 2.5) == 2.5
 
 
 # ── BOD 14 – access cookie lifetime = JWT konfigurácia ────────────────────────

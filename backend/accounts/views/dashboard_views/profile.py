@@ -17,7 +17,6 @@ from .dashboard_stats import profile_likes_count
 @api_rate_limit
 def dashboard_profile_view(request):
     """Dashboard profile detail and updates."""
-    request.user.refresh_from_db()
     user = request.user
 
     if request.method == "GET":

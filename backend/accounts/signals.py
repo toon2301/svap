@@ -15,7 +15,6 @@ from .models import (
     Review,
     SkillRequest,
 )
-from .authentication import invalidate_user_auth_cache
 from .search_projection import (
     sync_dashboard_skill_search_projection,
     sync_dashboard_skill_search_projections_for_user,
@@ -85,17 +84,9 @@ def _sync_dashboard_search_projection_for_skill_safely(skill_id):
 
 
 @receiver(post_save, sender=User)
-def invalidate_auth_cache_after_user_save(sender, instance, **kwargs):
-    """
-    Safety net for any User save.
-
-    Explicit invalidation in write views remains the primary path when the next
-    request must observe fresh state immediately.
-    """
-
-    invalidate_user_auth_cache(getattr(instance, "pk", None))
+def invalidate_user_caches_after_save(sender, instance, **kwargs):
+    """Po každom uložení účtu zahodí odvodené cache a prípadne obnoví projekciu vyhľadávania."""
     _invalidate_dashboard_user_skills_cache_for_user(getattr(instance, "pk", None))
-    _invalidate_viewer_location_snapshot_cache_for_user(getattr(instance, "pk", None))
     _invalidate_dashboard_recommendations_cache_for_user(getattr(instance, "pk", None))
     # Projekciu re-syncujeme len ak save mohol zmeniť niektoré z denormalizovaných
     # User polí – inak (napr. update_fields=["last_login"] pri každom prihlásení)
@@ -105,10 +96,9 @@ def invalidate_auth_cache_after_user_save(sender, instance, **kwargs):
 
 
 @receiver(post_delete, sender=User)
-def invalidate_auth_cache_after_user_delete(sender, instance, **kwargs):
-    invalidate_user_auth_cache(getattr(instance, "pk", None))
+def invalidate_user_caches_after_delete(sender, instance, **kwargs):
+    """Po zmazaní účtu zahodí odvodené cache."""
     _invalidate_dashboard_user_skills_cache_for_user(getattr(instance, "pk", None))
-    _invalidate_viewer_location_snapshot_cache_for_user(getattr(instance, "pk", None))
     _invalidate_dashboard_recommendations_cache_for_user(getattr(instance, "pk", None))
 
 
@@ -132,17 +122,6 @@ def _invalidate_dashboard_user_skills_cache_for_user(user_id):
         )
 
         invalidate_dashboard_user_skills_cache(user_id)
-    except Exception:
-        pass
-
-
-def _invalidate_viewer_location_snapshot_cache_for_user(user_id):
-    if not user_id:
-        return
-    try:
-        from .viewer_location_cache import invalidate_viewer_location_snapshot_cache
-
-        invalidate_viewer_location_snapshot_cache(user_id)
     except Exception:
         pass
 

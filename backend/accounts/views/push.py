@@ -59,7 +59,7 @@ def _live_session_token(request, expected_user_id: int):
     alebo je relácia zrušená.
 
     `expected_user_id` zabráni, aby stará karta po prepnutí účtu priradila zariadenie inému účtu. Refresh cookie
-    sa overuje preto, že prístupový token po odhlásení alebo obnove hesla ešte chvíľu platí (nález 459).
+    sa overuje preto, že kópia prístupového tokenu po odhlásení ešte chvíľu platí (nález 459).
     """
     if expected_user_id != request.user.pk:
         return None

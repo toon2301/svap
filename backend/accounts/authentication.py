@@ -8,11 +8,7 @@ Vlastné overovanie JWT pre Swaply.
 """
 
 import logging
-import os
-import threading
 import time
-from collections import OrderedDict
-from types import MethodType
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -24,27 +20,7 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken, Token
 
-# Cache/serialize/lazy-user helpery sú vyčlenené do authentication_helpers.
-# Re-export (noqa) zachováva spätnú kompatibilitu pre `from accounts.authentication
-# import <helper>` v ostatnom kóde.
-from .authentication_helpers import (  # noqa: F401
-    _AUTH_LAZY_USER_ENABLED,
-    _USER_CACHE,
-    _USER_REDIS_TTL_SECONDS,
-    _bl_cache_get,
-    _bl_cache_set,
-    _build_lazy_auth_user,
-    _parse_cached_auth_state,
-    _redis_user_cache_key,
-    _serialize_user_for_cache,
-    _should_skip_auth_user_cache_set,
-    _user_cache_get,
-    _user_cache_set,
-    invalidate_user_auth_cache,
-    materialize_auth_user,
-    warm_user_auth_cache,
-    warm_user_auth_cache_with_timing,
-)
+from .authentication_helpers import _bl_cache_get, _bl_cache_set
 from .refresh_sessions import (
     SESSION_ID_CLAIM,
     SESSION_START_CLAIM,

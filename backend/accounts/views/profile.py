@@ -19,7 +19,6 @@ from swaply.empty_upload import (
 )
 
 from ..api_errors import map_drf_image_errors, validation_envelope_response
-from ..authentication import invalidate_user_auth_cache
 from ..serializers import UserProfileSerializer
 
 User = get_user_model()
@@ -110,8 +109,6 @@ def update_profile_view(request):
             log_profile_update(updated_user, changes, ip_address, user_agent)
 
         # Vráť aktualizované údaje s plnou URL avatara
-        invalidate_user_auth_cache(updated_user.id)
-
         response_serializer = UserProfileSerializer(
             updated_user, context={"request": request}
         )

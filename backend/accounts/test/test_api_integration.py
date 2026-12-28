@@ -13,13 +13,8 @@ from rest_framework import status
 from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 
-from accounts.authentication import (
-    SwaplyRefreshToken,
-    _redis_user_cache_key,
-    _serialize_user_for_cache,
-)
+from accounts.authentication import SwaplyRefreshToken
 from accounts.models import UserType
-from accounts.viewer_location_cache import _viewer_location_cache_key
 
 User = get_user_model()
 
@@ -115,27 +110,6 @@ class TestAPIIntegration(APITestCase):
         self.assertIn("access_token", refresh_response.cookies)
         self.assertIn("X-Svaply-Access-Expires-At", refresh_response.headers)
         self.assertIn("X-Svaply-Access-Expires-In", refresh_response.headers)
-
-    def test_token_refresh_warms_auth_cache(self):
-        login_url = f"{self.base_url}/auth/login/"
-        login_data = {"email": self.user.email, "password": "testpass123"}
-
-        login_response = self.client.post(login_url, login_data, format="json")
-        self.assertEqual(login_response.status_code, status.HTTP_200_OK)
-
-        cache.clear()
-        refresh_url = "/api/token/refresh/"
-        refresh_response = self.client.post(refresh_url, {}, format="json")
-
-        self.assertEqual(refresh_response.status_code, status.HTTP_200_OK)
-        self.assertEqual(
-            cache.get(_redis_user_cache_key(self.user.id)),
-            _serialize_user_for_cache(self.user),
-        )
-        self.assertEqual(
-            cache.get(_viewer_location_cache_key(self.user.id)),
-            {"location": "Bratislava", "district": "Bratislava I"},
-        )
 
     def test_logout_flow(self):
         """Test odhlasovacieho toku"""

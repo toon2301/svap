@@ -130,28 +130,6 @@ def login_view(request):
             finally:
                 request.user = _prev_user
 
-            try:
-                from ..authentication import warm_user_auth_cache_with_timing
-                from ..viewer_location_cache import warm_viewer_location_snapshot_cache
-
-                warm_auth = warm_user_auth_cache_with_timing(user)
-                t_viewer0 = perf_counter()
-                warm_viewer_ok = warm_viewer_location_snapshot_cache(user)
-                warm_viewer_ms = (perf_counter() - t_viewer0) * 1000.0
-                _record_auth_view_timing(
-                    request,
-                    auth_user_cache_warm=float(warm_auth["duration_ms"]),
-                    auth_user_cache_warm_ok=1.0 if warm_auth["ok"] else 0.0,
-                    auth_user_cache_warm_verify=float(warm_auth["verify_ms"]),
-                    auth_user_cache_warm_verify_ok=1.0
-                    if warm_auth["verify_ok"]
-                    else 0.0,
-                    viewer_location_cache_warm=warm_viewer_ms,
-                    viewer_location_cache_warm_ok=1.0 if warm_viewer_ok else 0.0,
-                )
-            except Exception:
-                pass
-
             resp = Response(
                 {
                     "message": "Prihlásenie bolo úspešné",
@@ -322,9 +300,6 @@ def me_view(request):
     try:
         user = _me_user_queryset().get(pk=user.pk)
     except User.DoesNotExist:
-        from ..authentication import invalidate_user_auth_cache
-
-        invalidate_user_auth_cache(getattr(user, "pk", None))
         resp = Response(
             {"detail": "Authentication credentials were not provided."},
             status=status.HTTP_401_UNAUTHORIZED,

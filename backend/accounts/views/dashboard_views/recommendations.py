@@ -16,9 +16,12 @@ from swaply.rate_limiting import api_rate_limit
 
 from ...models import DashboardSkillSearchProjection, OfferedSkill
 from ...search_visibility import searchable_projection_filters
-from ...viewer_location_cache import get_viewer_location_snapshot
 from .search import SMART_KEYWORD_INDEX, _serialize_search_skills_page
-from .utils import _build_accent_insensitive_pattern, _sanitize_search_term
+from .utils import (
+    _build_accent_insensitive_pattern,
+    _sanitize_search_term,
+    viewer_location_of,
+)
 
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 20
@@ -393,7 +396,7 @@ def dashboard_recommendations_view(request):
             selected_skill_ids = cached_value
 
     if selected_skill_ids is None:
-        viewer_location = get_viewer_location_snapshot(request.user)
+        viewer_location = viewer_location_of(request.user)
         viewer_skills = list(
             OfferedSkill.objects.filter(user=request.user, is_hidden=False)
             .only(
