@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 def _push_unavailable_response() -> Response:
+    """Odpoveď 503, keď push upozornenia nie sú správne nastavené."""
     return Response(
         {"error": "Push notifikácie momentálne nie sú dostupné."},
         status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -44,6 +45,7 @@ def _push_unavailable_response() -> Response:
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def push_vapid_public_key_view(request):
+    """Verejný VAPID kľúč na odber push; pri chybnom nastavení vráti 503."""
     try:
         public_key = get_web_push_vapid_public_key()
     except ImproperlyConfigured:

@@ -31,6 +31,8 @@ User = get_user_model()
 
 
 class DashboardViewsTestCase(TestCase):
+    """Pohľady Nástenky: prehľad, hľadanie, ponuky, obľúbené, profil a nastavenia."""
+
     def setUp(self):
         self.client = APIClient()
         cache.clear()

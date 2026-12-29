@@ -54,6 +54,11 @@ def _desktop_card_flip_hint_payload(user):
 
 
 def _update_onboarding_state(request, serializer_class, status_field, step_field):
+    """Uloží stav a krok sprievodcu pod zámkom riadka účtu a vráti ich v odpovedi.
+
+    Dokončeného alebo preskočeného sprievodcu nedovolí zmeniť (400); zmazaný účet
+    dostane 401.
+    """
     serializer = serializer_class(data=request.data)
     serializer.is_valid(raise_exception=True)
 
@@ -105,6 +110,11 @@ def _update_onboarding_state(request, serializer_class, status_field, step_field
 
 
 def _update_card_flip_hint(request, serializer_class, own_field, foreign_field):
+    """Pod zámkom riadka účtu označí nápovedu otočenia karty za videnú.
+
+    Podľa `context` ide o vlastnú alebo cudziu kartu. Vracia účet, pri zmazanom účte
+    hotovú odpoveď 401.
+    """
     serializer = serializer_class(data=request.data)
     serializer.is_valid(raise_exception=True)
 

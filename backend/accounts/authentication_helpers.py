@@ -34,6 +34,10 @@ _BLACKLIST_CACHE: "OrderedDict[str, tuple[float, bool]]" = OrderedDict()
 
 
 def _bl_cache_get(jti: str) -> bool | None:
+    """Výsledok kontroly blacklistu pre `jti` z pamäte procesu.
+
+    `None`, ak tam nie je, vypršal alebo je táto cache vypnutá.
+    """
     if _BLACKLIST_CACHE_TTL_SECONDS <= 0 or _BLACKLIST_CACHE_MAX <= 0:
         return None
     now = time.time()
@@ -57,6 +61,7 @@ def _bl_cache_get(jti: str) -> bool | None:
 
 
 def _bl_cache_set(jti: str, val: bool) -> None:
+    """Uloží výsledok kontroly pre `jti`; nad kapacitou zahodí najdlhšie nepoužité."""
     if _BLACKLIST_CACHE_TTL_SECONDS <= 0 or _BLACKLIST_CACHE_MAX <= 0:
         return
     now = time.time()

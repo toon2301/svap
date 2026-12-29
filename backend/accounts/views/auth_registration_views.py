@@ -119,6 +119,7 @@ def register_view(request):
             import threading
 
             def _send_email_async(verification, request):
+                """Pošle overovací e-mail; chyba registráciu nezruší, len sa zapíše."""
                 try:
                     verification.send_verification_email(request)
                 except Exception as email_error:

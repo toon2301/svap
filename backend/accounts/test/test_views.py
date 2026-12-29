@@ -142,6 +142,7 @@ class TestAuthViews(APITestCase):
         self.assertIn("X-Svaply-Access-Expires-In", response.headers)
 
     def test_me_view_includes_unread_skill_request_count(self):
+        """`/me` ráta len neprečítané upozornenia o žiadostiach o zručnosť."""
         Notification.objects.create(
             user=self.user,
             type=NotificationType.SKILL_REQUEST,
@@ -167,6 +168,7 @@ class TestAuthViews(APITestCase):
         self.assertEqual(response.data["unread_skill_request_count"], 1)
 
     def test_me_view_avoids_duplicate_user_fetch(self):
+        """`/me` urobí práve dva dotazy: účet pri overení a údaje s počtami."""
         url = reverse("accounts:me")
         refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
@@ -183,6 +185,7 @@ class TestAuthViews(APITestCase):
         )
 
     def test_me_view_returns_401_for_deleted_user(self):
+        """Token zmazaného účtu `/me` odmietne so stavom 401."""
         url = reverse("accounts:me")
         refresh = SwaplyRefreshToken.for_user(self.user)
         self.user.delete()
@@ -208,6 +211,7 @@ class TestAuthViews(APITestCase):
             self.assertEqual(response.cookies[cookie_name]["max-age"], 0)
 
     def test_me_view_exposes_server_timing_breakdown(self):
+        """`Server-Timing` pri `/me` rozpisuje časy overenia, dotazu a serializácie."""
         url = reverse("accounts:me")
         refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
@@ -231,6 +235,7 @@ class TestAuthViews(APITestCase):
         self.assertIn("me_total", server_timing)
 
     def test_me_view_completed_cooperations_count_is_correct(self):
+        """`/me` ráta dokončené odoslané aj prijaté žiadosti, čakajúce nie."""
         sender_peer = UserFactory()
         receiver_peer = UserFactory()
         offer_for_peer = OfferedSkill.objects.create(
@@ -316,6 +321,7 @@ class TestProfileViews(APITestCase):
     """Testy pre profil views"""
 
     def setUp(self):
+        """Účet s heslom, prihlásený prístupovou cookie."""
         self.user = UserFactory()
         self.user.set_password("testpass123")
         self.user.save()

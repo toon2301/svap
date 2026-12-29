@@ -269,6 +269,7 @@ class User(AbstractUser):
         verbose_name_plural = _("Používatelia")
 
     def __str__(self):
+        """Meno na zobrazenie: meno osoby alebo názov firmy, inak `username`."""
         if self.user_type == UserType.INDIVIDUAL:
             name = f"{self.first_name} {self.last_name}".strip()
             return name if name else self.username
@@ -493,9 +494,11 @@ class UserProfile(models.Model):
         verbose_name_plural = _("Profily používateľov")
 
     def __str__(self):
+        """Textový popis profilu so zobrazovaným menom účtu."""
         return f"Profil {self.user.display_name}"
 
     def save(self, *args, **kwargs):
+        """Pred uložením zašifruje `mfa_secret`, ak je nastavený šifrovací kľúč."""
         # Pri zápise uložíme mfa_secret zašifrovaný (ak je kľúč nastavený)
         if self.mfa_secret:
             self.mfa_secret = encrypt_mfa_secret(decrypt_mfa_secret(self.mfa_secret))

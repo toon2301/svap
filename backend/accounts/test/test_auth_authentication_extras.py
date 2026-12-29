@@ -20,12 +20,16 @@ def _claims(user, **claims):
 
 @pytest.mark.django_db
 class TestJWTAuthExtras:
+    """Hraničné prípady overenia tokenu: účet, blacklist a výpadok cache."""
+
     def test_get_user_missing_user_id_raises(self):
+        """Token bez `user_id` `get_user` odmietne."""
         auth = SwaplyJWTAuthentication()
         with pytest.raises(InvalidToken):
             auth.get_user(validated_token={})
 
     def test_get_user_inactive_user_raises(self):
+        """Token deaktivovaného účtu `get_user` odmietne."""
         user = User.objects.create_user(
             username="inactive",
             email="inactive@example.com",
@@ -43,6 +47,7 @@ class TestJWTAuthExtras:
                     auth.get_user(validated_token=token)
 
     def test_fallback_blacklisted_token_raises(self):
+        """Token, ktorý cache blacklistu hlási ako zrušený, sa odmietne (bez Redisu)."""
         user = User.objects.create_user(
             username="bluser",
             email="bl@example.com",
@@ -60,6 +65,7 @@ class TestJWTAuthExtras:
                     auth.get_user(validated_token=token)
 
     def test_redis_available_not_blacklisted_returns_user(self):
+        """Bez záznamu v cache blacklistu `get_user` vráti účet z tokenu."""
         user = User.objects.create_user(
             username="okuser",
             email="ok@example.com",
@@ -76,6 +82,7 @@ class TestJWTAuthExtras:
                 assert got.id == user.id
 
     def test_get_user_skips_blacklist_lookup_for_access_tokens(self):
+        """Pri prístupovom tokene sa blacklist nečíta a `get_user` vráti účet."""
         user = User.objects.create_user(
             username="accessskip",
             email="accessskip@example.com",
@@ -96,6 +103,7 @@ class TestJWTAuthExtras:
         assert got.id == user.id
 
     def test_get_user_still_checks_blacklist_for_refresh_tokens(self):
+        """Obnovovací token na blackliste `get_user` odmietne; kontrolu nepreskočí."""
         user = User.objects.create_user(
             username="refreshcheck",
             email="refreshcheck@example.com",
@@ -113,10 +121,12 @@ class TestJWTAuthExtras:
                 )
 
     def test_is_token_blacklisted_no_jti_returns_false(self):
+        """Token bez `jti` sa považuje za zrušený: kontrola vráti `True`."""
         auth = SwaplyJWTAuthentication()
         assert auth._is_token_blacklisted({"user_id": 1}) is True
 
     def test_redis_blacklist_check_exception_path_returns_user(self):
+        """Keď cache zlyhá, blacklist sa overí v databáze a token mimo neho prejde."""
         user = User.objects.create_user(
             username="rerr",
             email="rerr@example.com",
@@ -133,6 +143,7 @@ class TestJWTAuthExtras:
                 assert got.id == user.id
 
     def test_refresh_blacklist_logs_base_failure_and_uses_fallback(self, caplog):
+        """Chyba blacklistu SimpleJWT sa zaloguje a zápis do cache aj tak prebehne."""
         user = User.objects.create_user(
             username="rb",
             email="rb@example.com",
@@ -157,11 +168,13 @@ class TestJWTAuthExtras:
                     mock_set.assert_called_once()
 
     def test_is_token_blacklisted_fallback_not_blacklisted(self):
+        """Náhradná kontrola v databáze vráti pre neznáme `jti` `False`."""
         auth = SwaplyJWTAuthentication()
         with patch("django.core.cache.cache.get", return_value=None):
             assert auth._is_token_blacklisted_fallback({"jti": "nope"}) is False
 
     def test_refresh_blacklist_logs_error_on_cache_failure(self):
+        """Chyba zápisu do cache pri zrušení tokenu nevyhodí výnimku."""
         user = User.objects.create_user(
             username="rb2",
             email="rb2@example.com",
@@ -177,6 +190,7 @@ class TestJWTAuthExtras:
                 refresh.blacklist()
 
     def test_is_token_blacklisted_fallback_exception_returns_false(self):
+        """Keď databázová kontrola zlyhá, token sa považuje za zrušený (`True`)."""
         auth = SwaplyJWTAuthentication()
         with patch(
             "rest_framework_simplejwt.token_blacklist.models.BlacklistedToken.objects.filter",
@@ -185,6 +199,7 @@ class TestJWTAuthExtras:
             assert auth._is_token_blacklisted_fallback({"jti": "x"}) is True
 
     def test_redis_available_blacklisted_raises(self):
+        """Token, ktorý cache blacklistu hlási ako zrušený, sa odmietne (s Redisom)."""
         user = User.objects.create_user(
             username="rb3",
             email="rb3@example.com",

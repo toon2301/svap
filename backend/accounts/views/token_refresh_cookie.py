@@ -37,6 +37,7 @@ class CookieRefreshSerializer(TokenRefreshSerializer):
 
 
 def _invalid_credentials_response():
+    """Jednotná odpoveď 401, z ktorej sa nedá zistiť dôvod odmietnutia."""
     return Response(
         {"detail": _GENERIC_INVALID_CREDENTIALS_DETAIL},
         status=status.HTTP_401_UNAUTHORIZED,
@@ -67,6 +68,7 @@ def _move_push_subscriptions(new_refresh: str) -> None:
 
 
 def _rl_key(*, ip: str, action: str) -> str:
+    """Kľúč počítadla limitu v cache pre akciu a IP adresu klienta."""
     # Hash len na skrátenie key; neslúži na kryptografickú bezpečnosť.
     ident = f"ip:{ip}"
     digest = hashlib.md5(ident.encode(), usedforsecurity=False).hexdigest()
@@ -122,6 +124,7 @@ def _rate_limit_fail_closed(*, ip: str, action: str, max_attempts: int, window_s
 
 
 def _get_client_ip(request) -> str:
+    """IP klienta pre limit (`get_client_ip`, záloha `REMOTE_ADDR`, inak `unknown`)."""
     try:
         from swaply.rate_limiting import get_client_ip
 
@@ -169,6 +172,11 @@ def _enforce_refresh_rate_limits(request):
 
 
 def _count_failed_refresh_attempt(request, *, reason: str, token_fingerprint: str | None):
+    """Započíta neúspešnú obnovu do limitu na IP a zapíše bezpečnostnú udalosť.
+
+    Po prekročení (aj keď limiter zlyhá) vráti jednotnú 401, inak `None`. Pri vypnutých
+    limitoch nerobí nič.
+    """
     if not getattr(settings, "RATE_LIMITING_ENABLED", True) or getattr(
         settings, "RATE_LIMIT_DISABLED", False
     ):

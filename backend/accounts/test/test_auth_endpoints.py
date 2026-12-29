@@ -14,6 +14,8 @@ User = get_user_model()
 
 @pytest.mark.django_db
 class TestAuthEndpoints(APITestCase):
+    """Registrácia, `/me`, odhlásenie a obnova tokenu cez API."""
+
     def test_register_get_info(self):
         url = reverse("accounts:register")
         r = self.client.get(url)
@@ -38,6 +40,7 @@ class TestAuthEndpoints(APITestCase):
         assert r.data["email_sent"] is True
 
     def test_me(self):
+        """`/me` s platnou prístupovou cookie vráti 200 a údaje účtu s e-mailom."""
         user = User.objects.create_user(
             username="meu",
             email="me@example.com",
@@ -53,6 +56,7 @@ class TestAuthEndpoints(APITestCase):
         assert "email" in r.data
 
     def test_logout_with_refresh(self):
+        """Odhlásenie s oboma cookies vráti 200 a obnova tokenu po ňom neprejde."""
         user = User.objects.create_user(
             username="lou",
             email="lou@example.com",

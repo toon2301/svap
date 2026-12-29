@@ -15,6 +15,7 @@ User = get_user_model()
 def generate_image_file(
     fmt: str = "JPEG", name: str = "avatar.jpg", size=(32, 32), color=(255, 0, 0)
 ) -> SimpleUploadedFile:
+    """Malý obrázok v pamäti na nahratie avatara (predvolene červený JPEG 32×32)."""
     buffer = BytesIO()
     image = Image.new("RGB", size, color)
     image.save(buffer, fmt)
@@ -25,6 +26,7 @@ def generate_image_file(
 
 @pytest.fixture(autouse=True)
 def izolovana_cache_a_media(settings, tmp_path):
+    """Pamäťová cache a dočasný `MEDIA_ROOT`; cache sa čistí pred testom aj po ňom."""
     settings.CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -45,11 +47,13 @@ def izolovana_cache_a_media(settings, tmp_path):
 
 @pytest.fixture
 def api_client():
+    """Klient API bez prihlásenia."""
     return APIClient()
 
 
 @pytest.fixture
 def user():
+    """Overený osobný účet so starými údajmi profilu, ktoré testy menia."""
     return User.objects.create_user(
         username="alice",
         email="alice@example.com",
@@ -71,6 +75,7 @@ def user():
 
 
 def login(api_client: APIClient, user):
+    """Prihlási účet cez API prihlásenia; cookies ostanú v klientovi."""
     return api_client.post(
         reverse("accounts:login"),
         {"email": user.email, "password": "StrongPass123"},
@@ -80,6 +85,7 @@ def login(api_client: APIClient, user):
 
 @pytest.mark.django_db
 def test_me_po_uprave_profilu_vrati_cerstve_udaje(api_client, user):
+    """Po úprave profilu vrátia nové údaje odpoveď na úpravu, databáza aj `/me`."""
     assert login(api_client, user).status_code == status.HTTP_200_OK
     assert api_client.get(reverse("accounts:me")).status_code == status.HTTP_200_OK
 
@@ -153,6 +159,7 @@ def test_me_po_uprave_profilu_vrati_cerstve_udaje(api_client, user):
 def test_logout_login_response_and_me_remain_consistent_after_profile_update(
     api_client, user
 ):
+    """Po odhlásení a novom prihlásení ukazujú prihlásenie aj `/me` upravený profil."""
     assert login(api_client, user).status_code == status.HTTP_200_OK
     assert api_client.get(reverse("accounts:me")).status_code == status.HTTP_200_OK
 
@@ -193,7 +200,8 @@ def test_logout_login_response_and_me_remain_consistent_after_profile_update(
 
 
 @pytest.mark.django_db
-def test_avatar_update_stays_consistent_in_me_after_cache_boundary(api_client, user):
+def test_me_po_zmene_avatara_vrati_rovnaku_adresu(api_client, user):
+    """Po nahratí avatara vráti `/me` tú istú adresu ako odpoveď na úpravu profilu."""
     assert login(api_client, user).status_code == status.HTTP_200_OK
     assert api_client.get(reverse("accounts:me")).status_code == status.HTTP_200_OK
 
@@ -212,6 +220,7 @@ def test_avatar_update_stays_consistent_in_me_after_cache_boundary(api_client, u
 
 @pytest.mark.django_db
 def test_me_po_ulozeni_uctu_cita_databazu(api_client, user):
+    """Zmenu uloženú mimo API vráti už ďalšie `/me`, lebo účet sa číta z databázy."""
     assert login(api_client, user).status_code == status.HTTP_200_OK
     assert api_client.get(reverse("accounts:me")).status_code == status.HTTP_200_OK
 

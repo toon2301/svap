@@ -381,6 +381,12 @@ def _ranked_recommendations_queryset(*, base_qs, viewer_location, personalizatio
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def dashboard_recommendations_view(request):
+    """Odporúčané ponuky iných používateľov podľa ponúk a polohy prihláseného.
+
+    Vlastné, skryté a blokované sa do výberu nedostanú. Do cache sa pre účet a limit
+    krátko ukladá len výber ID (predvolene 120 s); karty sa serializujú pri každej
+    požiadavke a výpadok cache ju nezastaví.
+    """
     limit = _parse_limit(request.GET.get("limit"))
     cache_key = _recommendations_cache_key(viewer_user_id=request.user.pk, limit=limit)
 

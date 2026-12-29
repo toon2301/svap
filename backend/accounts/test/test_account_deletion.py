@@ -32,6 +32,8 @@ def _make_user(**kwargs):
 
 @pytest.mark.django_db
 class TestAnonymizeUser(APITestCase):
+    """`anonymize_user`: odstránenie osobných údajov, tokeny, avatar a odpojenie WS."""
+
     def test_pii_scrubbed_and_deactivated(self):
         user = _make_user()
         OfferedSkill.objects.create(user=user, category="IT", subcategory="Web")
