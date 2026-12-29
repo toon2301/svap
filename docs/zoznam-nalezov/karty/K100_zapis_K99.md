@@ -1,7 +1,9 @@
-# K100 – uzavretie K99 a návrh ďalšieho kola (454, 496, 489)
+# K100 – uzavretie K99, návrh a implementácia (454, 496)
 
-Vetva `K100` z `main` `4d8f1295`. V tomto kroku je iba zápis, mapovanie a návrh. **Kód aplikácie sa nemenil a implementácia
-sa nezačala.** Čaká na schválenie majiteľa (otázky v časti 7).
+Vetva `K100` z `main` `4d8f1295`, PR [#384](https://github.com/toon2301/svap/pull/384). **Schválený rozsah (496 a 454
+variantom A, rozhodnutie R164) je implementovaný; aktuálny stav opisuje časť 8.**
+
+Časti 1 až 7 sú historický návrh z 28. 12. 2026 spred implementácie; merania, stavy a otázky v nich zachytávajú vtedajší stav.
 
 ## 1. Uzavretie K99
 
@@ -173,6 +175,8 @@ TEST-03 a ďalšie) alebo sú to úlohy majiteľa bez kódu (č. 266, 358, 379, 
 
 ## 7. Otázky pre majiteľa
 
+Zodpovedané rozhodnutím R164: 1 – variant A; 2 – 496 a 454, 489 ide do K101; 3 – bez zmeny (A).
+
 1. **454:** variant A (odporúčam), B, alebo zatiaľ len premenná `AUTH_USER_REDIS_CACHE_TTL_SECONDS=0` na Railway?
 2. **Rozsah K100:** 496 a 454 (odporúčam), alebo k nim aj 489?
 3. **K99, časť 12.1** (udalosť tesne počas zmeny hesla, okno do 2,9 ms): ponechať bez zmeny (A, odporúčam), zámok riadku pri
@@ -212,11 +216,11 @@ Majiteľ schválil 496 a 454 variantom A, presun 489 na K101 a ponechanie okna z
 
 ### Zmazané a prepísané testy
 
-Z testov zmizlo 25 testovacích funkcií a pribudlo 23. Zmazané overovali auth cache, lenivého používateľa, cache polohy,
-zahrievanie a `_env_float`, alebo sú nahradené verziou pre správanie bez cache (napríklad
-`test_relacia_spred_nasadenia_…` očakáva pripojenie už po prvej obnove). Hlavný nový súbor je
-`accounts/test/test_auth_database_check.py` (7 testov, 11 behov). Celý beh na SQLite je o 6 behov kratší (3614 → 3608 vrátane
-preskočených).
+Testovacích funkcií v backende je 2985 (na `main` 2993): 30 názvov zmizlo a 22 pribudlo, premenovania sú v oboch počtoch.
+Zmazané overovali auth cache, lenivého používateľa, cache polohy, zahrievanie a `_env_float`, alebo sú nahradené verziou pre
+správanie bez cache (napríklad `test_relacia_spred_nasadenia_…` očakáva pripojenie už po prvej obnove). Hlavný nový súbor je
+`accounts/test/test_auth_database_check.py` (7 testov, 11 behov). Celá sada backendu má 3608 behov vrátane preskočených
+(na `main` 3609).
 
 ### Čas odozvy na PostgreSQL pred opravou a po nej
 
@@ -277,6 +281,16 @@ Neoverené: skutočný iPhone, prihlásenie cez Google, režim servera na Railwa
 6. **Vlastný diff:** prejdený; v kóde, testoch ani dokumentoch nie sú tokeny, heslá ani osobné údaje.
 7. **Označenie overenia:** v tabuľke „Overenie“.
 
+### Pripomienky CodeRabbitu na PR #384 (29. 12. 2026)
+
+- Docstringy doplnené všetkým 31 upraveným funkciám a triedam (CodeRabbit ich menoval 25) a 18 starším v šiestich súboroch,
+  kde sa tým dosiahlo aspoň 80 %. Staršie funkcie v `signals.py`, `recommendations.py`, `onboarding.py` a štyroch testovacích
+  súboroch ostali bez docstringu: bol by to veľký diff mimo K100.
+- Test `test_avatar_update_…_after_cache_boundary` je premenovaný na `test_me_po_zmene_avatara_vrati_rovnaku_adresu`
+  (hranica cache už neexistuje).
+- Úvod karty a počty testov zodpovedajú implementácii.
+- Správanie sa nemenilo: v 13 upravených súboroch je strom kódu bez docstringov zhodný s `fe847d20` (okrem premenovania).
+
 ### Nahlásené mimo rozsahu
 
 - Nález 497 (spojenia s databázou pod daphne).
@@ -284,3 +298,5 @@ Neoverené: skutočný iPhone, prihlásenie cez Google, režim servera na Railwa
   pri kontrole v prehliadači).
 - `accounts/test/test_authentication_fallback.py`, `test_authentication_with_blacklisted_token_redis_available` nič
   neoveruje (`assert False` zachytí vlastný `except Exception`); je to staré správanie, zapísané v `poznamky.md`.
+- V `test_auth_authentication_extras.py` sa dva staršie testy volajú `…_returns_false`, hoci overujú `True`, a záplata
+  `_is_redis_available` na triede prihlásenia nič neovplyvňuje (aplikácia tú metódu nevolá).
