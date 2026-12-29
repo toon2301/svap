@@ -1,23 +1,18 @@
 """
-Custom JWT authentication for Swaply.
+Vlastné overovanie JWT pre Swaply.
 
-- Uses Redis/Django cache for blacklist checks.
-- Keeps only minimal auth metadata in cross-process cache.
-- Returns a real User model instance on every request.
-- On auth-cache hit it may return a deferred/lazy User that materializes the
-  full DB row only when non-auth profile fields are actually accessed.
+- Blacklist tokenov sa overuje cez Redis/Django cache.
+- Účet sa pri každej požiadavke číta z databázy a prístupový token platí, len
+  kým je účet aktívny a má to isté heslo ako pri vydaní tokenu (nález 454),
+  rovnako ako pri WebSockete.
 """
 
 import logging
-import os
-import threading
 import time
-from collections import OrderedDict
-from types import MethodType
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.db import DatabaseError, InterfaceError
+from django.db import DatabaseError, InterfaceError, connections
 from django.utils.crypto import constant_time_compare, salted_hmac
 from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.authentication import JWTAuthentication
@@ -25,27 +20,7 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken, Token
 
-# Cache/serialize/lazy-user helpery sú vyčlenené do authentication_helpers.
-# Re-export (noqa) zachováva spätnú kompatibilitu pre `from accounts.authentication
-# import <helper>` v ostatnom kóde.
-from .authentication_helpers import (  # noqa: F401
-    _AUTH_LAZY_USER_ENABLED,
-    _USER_CACHE,
-    _USER_REDIS_TTL_SECONDS,
-    _bl_cache_get,
-    _bl_cache_set,
-    _build_lazy_auth_user,
-    _parse_cached_auth_state,
-    _redis_user_cache_key,
-    _serialize_user_for_cache,
-    _should_skip_auth_user_cache_set,
-    _user_cache_get,
-    _user_cache_set,
-    invalidate_user_auth_cache,
-    materialize_auth_user,
-    warm_user_auth_cache,
-    warm_user_auth_cache_with_timing,
-)
+from .authentication_helpers import _bl_cache_get, _bl_cache_set
 from .refresh_sessions import (
     SESSION_ID_CLAIM,
     SESSION_START_CLAIM,
@@ -67,7 +42,7 @@ class AuthenticationUnavailable(APIException):
 
 class SwaplyJWTAuthentication(JWTAuthentication):
     """
-    Custom JWT authentication with Redis/Django-cache blacklist fallback.
+    Prihlásenie z cookie `access_token`; blacklist sa overuje cez cache so záložnou kontrolou v databáze.
     """
 
     def __init__(self, *args, **kwargs):
@@ -118,15 +93,14 @@ class SwaplyJWTAuthentication(JWTAuthentication):
 
     def get_user(self, validated_token):
         """
-        Return a real User model instance.
+        Vráti účet z databázy, ktorému prístupový token stále patrí (`account_accepts_claim`).
 
-        On auth-cache hit we may return a lazy/deferred User instance that only
-        carries minimal auth fields immediately and materializes the full row on
-        first access to non-auth fields. This keeps permissions and ORM
-        compatibility while avoiding an unconditional DB fetch on every
-        protected request.
+        Číta sa pri každej požiadavke bez vyrovnávacej pamäte, aby deaktivácia a zmena hesla platili hneď aj vtedy, keď
+        zmena obišla signály alebo sa nedala premietnuť do Redisu (nález 454). Očakávané odmietnutie sa neloguje ako
+        chyba; výpadok databázy končí 503, nie odhlásením (nález 463).
         """
 
+        User = get_user_model()
         try:
             user_id = validated_token.get("user_id")
             if user_id is None:
@@ -141,84 +115,26 @@ class SwaplyJWTAuthentication(JWTAuthentication):
                 raise InvalidToken("Token is blacklisted")
             t_bl1 = time.perf_counter()
 
-            from django.contrib.auth import get_user_model
-            from django.db import connections
-
-            User = get_user_model()
             conn = connections["default"]
             try:
                 conn_was_none = conn.connection is None
             except Exception:
                 conn_was_none = False
 
-            cached_state = None
-            cache_get_ms = 0.0
-            cache_hit = False
-            if _USER_REDIS_TTL_SECONDS > 0:
-                t_cache0 = time.perf_counter()
-                try:
-                    cached_state = _parse_cached_auth_state(
-                        cache.get(_redis_user_cache_key(int(user_id)))
-                    )
-                    cache_hit = cached_state is not None
-                except Exception:
-                    cached_state = None
-                    cache_hit = False
-                finally:
-                    cache_get_ms = (time.perf_counter() - t_cache0) * 1000.0
+            t_db_connect0 = time.perf_counter()
+            try:
+                conn.ensure_connection()
+            except Exception:
+                pass
+            db_connect_ms = (time.perf_counter() - t_db_connect0) * 1000.0
 
-            db_connect_ms = 0.0
-            db_query_ms = 0.0
-            db_get_ms = 0.0
-            cache_set_ms = 0.0
-            cache_set_skipped = False
-            if cached_state is not None and _AUTH_LAZY_USER_ENABLED:
-                if not cached_state["is_active"]:
-                    invalidate_user_auth_cache(int(user_id))
-                    raise InvalidToken("User is inactive")
-                user = _build_lazy_auth_user(User, cached_state)
-            else:
-                t_db_connect0 = time.perf_counter()
-                try:
-                    conn.ensure_connection()
-                except Exception:
-                    pass
-                db_connect_ms = (time.perf_counter() - t_db_connect0) * 1000.0
+            t_db_query0 = time.perf_counter()
+            user = User.objects.get(**{self.user_id_field: user_id})
+            db_query_ms = (time.perf_counter() - t_db_query0) * 1000.0
+            db_get_ms = db_connect_ms + db_query_ms
 
-                t_db_query0 = time.perf_counter()
-                user = User.objects.get(**{self.user_id_field: user_id})
-                db_query_ms = (time.perf_counter() - t_db_query0) * 1000.0
-                db_get_ms = db_connect_ms + db_query_ms
-
-                if not user.is_active:
-                    invalidate_user_auth_cache(int(user_id))
-                    raise InvalidToken("User is inactive")
-
-                if _USER_REDIS_TTL_SECONDS > 0 and not _should_skip_auth_user_cache_set(
-                    cache_get_ms
-                ):
-                    t_cache_set0 = time.perf_counter()
-                    try:
-                        fresh_payload = _serialize_user_for_cache(user)
-                        if cached_state != fresh_payload:
-                            cache.set(
-                                _redis_user_cache_key(int(user_id)),
-                                fresh_payload,
-                                timeout=_USER_REDIS_TTL_SECONDS,
-                            )
-                    except Exception:
-                        pass
-                    finally:
-                        cache_set_ms = (
-                            time.perf_counter() - t_cache_set0
-                        ) * 1000.0
-                elif _USER_REDIS_TTL_SECONDS > 0:
-                    cache_set_skipped = True
-                    logger.debug(
-                        "Skipping auth user cache set after slow cache get for user_id=%s (%.1f ms)",
-                        user_id,
-                        cache_get_ms,
-                    )
+            if not account_accepts_claim(user, validated_token.get(PASSWORD_CLAIM)):
+                raise InvalidToken("Token is invalid")
 
             try:
                 base_req = getattr(self, "_timing_request", None)
@@ -227,14 +143,9 @@ class SwaplyJWTAuthentication(JWTAuthentication):
                     if not isinstance(st, dict):
                         st = {}
                     st["auth_blacklist"] = (t_bl1 - t_bl0) * 1000.0
-                    st["auth_user_cache_get"] = cache_get_ms
-                    st["auth_user_cache_hit"] = 1.0 if cache_hit else 0.0
-                    st["auth_user_cache_miss"] = 0.0 if cache_hit else 1.0
                     st["auth_user_db_connect"] = db_connect_ms
                     st["auth_user_db_query"] = db_query_ms
                     st["auth_user_db_get"] = db_get_ms
-                    st["auth_user_cache_set"] = cache_set_ms
-                    st["auth_user_cache_set_skipped"] = 1.0 if cache_set_skipped else 0.0
                     st["auth_user_db"] = db_get_ms
                     st["db_conn_new"] = 0.1 if conn_was_none else 0.0
                     base_req._server_timing = st
@@ -243,6 +154,9 @@ class SwaplyJWTAuthentication(JWTAuthentication):
 
             return user
 
+        except (InvalidToken, User.DoesNotExist):
+            # Zmazaný alebo deaktivovaný účet, zmenené heslo či token bez odtlačku nie sú chyba servera (Sentry).
+            raise InvalidToken("Token is invalid")
         except (DatabaseError, InterfaceError) as exc:
             # Výpadok nesmie vyzerať ako strata prihlásenia: 503 klienta neodhlási (nález 463).
             logger.error("JWT authentication unavailable: %s", type(exc).__name__)
@@ -260,7 +174,7 @@ class SwaplyJWTAuthentication(JWTAuthentication):
         return str(token.get("token_type") or "").lower() != "access"
 
     def _is_redis_available(self):
-        """Compatibility helper used by existing tests and diagnostics."""
+        """Pomocná kontrola dostupnosti cache pre testy a diagnostiku."""
         try:
             cache.get("test_key")
             return True
@@ -319,6 +233,20 @@ class SwaplyJWTAuthentication(JWTAuthentication):
                 pass
 
 
+class SwaplyOptionalJWTAuthentication(SwaplyJWTAuthentication):
+    """
+    Pre verejné cesty z e-mailu (overenie adresy a opätovné poslanie): neplatná prístupová cookie požiadavku
+    neodmietne, beží ako neprihlásená. Platná relácia ostáva prihlásená, aby sa limity počítali na účet.
+    """
+
+    def authenticate(self, request):
+        """Ako prihlásenie z cookie, no pri neplatnom tokene vráti `None`, teda neprihláseného."""
+        try:
+            return super().authenticate(request)
+        except InvalidToken:
+            return None
+
+
 # Claim s odtlačkom hesla, s ktorým relácia vznikla (nález 469); nesie ho aj prístupový token (nález 492).
 PASSWORD_CLAIM = "pwd"
 
@@ -331,6 +259,18 @@ def password_fingerprint(password_hash: str) -> str:
         secret=jwt_settings.SIGNING_KEY,
         algorithm="sha256",
     ).hexdigest()
+
+
+def account_accepts_claim(user, claimed) -> bool:
+    """
+    Či prístupový token stále patrí účtu: účet je aktívny a má to isté heslo ako pri vydaní tokenu. Token bez odtlačku
+    hesla sa neprijme. Rovnaké pravidlo platí pre HTTP aj WebSocket (nálezy 454 a 492).
+    """
+    return bool(
+        user.is_active
+        and claimed is not None
+        and constant_time_compare(str(claimed), password_fingerprint(user.password))
+    )
 
 
 def _current_password_fingerprint(user_id) -> str | None:
@@ -350,8 +290,8 @@ class SwaplyRefreshToken(RefreshToken):
 
     Nesie odtlačok hesla, s ktorým relácia vznikla (nález 469). Po zmene hesla ho obnova ani registrácia push neprijmú,
     aj keď token vznikol súbežne so zmenou a blacklist ho nezachytil. Nesie aj identitu a začiatok relácie (nálezy 466
-    a 471), aby sa dala ukončiť celá. Prístupový token z nich dostane len odtlačok hesla, podľa ktorého WebSocket
-    overuje, že sa heslo od prihlásenia nezmenilo (nálezy 492 a 456).
+    a 471), aby sa dala ukončiť celá. Prístupový token z nich dostane len odtlačok hesla, podľa ktorého HTTP aj
+    WebSocket overujú, že sa heslo od prihlásenia nezmenilo (nálezy 454, 492 a 456).
     """
 
     no_copy_claims = (
@@ -359,7 +299,6 @@ class SwaplyRefreshToken(RefreshToken):
         SESSION_ID_CLAIM,
         SESSION_START_CLAIM,
     )
-    _fingerprint_for_old_token = None
     _session_for_old_token = None
     # Či chyba zápisu do databázového blacklistu zastaví volajúceho: pri obnove áno, pri odhlásení nie.
     strict_blacklist = False
@@ -376,8 +315,9 @@ class SwaplyRefreshToken(RefreshToken):
     def verify(self, *args, **kwargs):
         """
         Po kontrole zo SimpleJWT odmietne ukončenú reláciu a porovná odtlačok hesla s aktuálnym. Token spred nasadenia
-        claimy nemá: prijme sa a odtlačok aj identitu relácie dostane pri rotácii (`outstand`), aby nasadenie nikoho
-        neodhlásilo. Začiatok relácie sa nedopĺňa, inak by stará relácia vyzerala ako nová.
+        claimy nemá: prijme sa, aby nasadenie nikoho neodhlásilo. Odtlačok dostane hneď, aby ho niesol už prístupový
+        token z tejto obnovy (HTTP bez neho požiadavku odmietne), identitu relácie pri rotácii (`outstand`). Začiatok
+        relácie sa nedopĺňa, inak by stará relácia vyzerala ako nová.
         """
         super().verify(*args, **kwargs)
         user_id = self.payload.get(jwt_settings.USER_ID_CLAIM)
@@ -389,14 +329,13 @@ class SwaplyRefreshToken(RefreshToken):
         current = _current_password_fingerprint(user_id)
         claimed = self.payload.get(PASSWORD_CLAIM)
         if claimed is None:
-            self._fingerprint_for_old_token = current
+            if current is not None:
+                self.payload[PASSWORD_CLAIM] = current
         elif current is None or not constant_time_compare(str(claimed), current):
             raise TokenError("Token is invalid")
 
     def outstand(self):
-        """Pri rotácii doplní starému tokenu odtlačok hesla a identitu relácie prečítané pri overení."""
-        if PASSWORD_CLAIM not in self.payload and self._fingerprint_for_old_token:
-            self.payload[PASSWORD_CLAIM] = self._fingerprint_for_old_token
+        """Pri rotácii doplní starému tokenu identitu relácie prečítanú pri overení."""
         if SESSION_ID_CLAIM not in self.payload and self._session_for_old_token:
             self.payload[SESSION_ID_CLAIM] = self._session_for_old_token
         return super().outstand()

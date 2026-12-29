@@ -5,7 +5,6 @@ Testy pre email verifikáciu
 import pytest
 from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework import status
@@ -13,9 +12,7 @@ from unittest.mock import patch, MagicMock
 from datetime import timedelta
 from django.utils import timezone
 
-from accounts.authentication import _redis_user_cache_key, _serialize_user_for_cache
 from accounts.models import EmailVerification, UserType
-from accounts.viewer_location_cache import _viewer_location_cache_key
 
 User = get_user_model()
 
@@ -158,26 +155,6 @@ class TestEmailVerificationAPI(APITestCase):
         # Skontroluj, že token je označený ako použitý
         self.verification.refresh_from_db()
         self.assertTrue(self.verification.is_used)
-
-    def test_verify_email_success_warms_auth_cache(self):
-        url = reverse("accounts:verify_email")
-        data = {"token": str(self.verification.token)}
-        self.user.location = "Bratislava"
-        self.user.district = "Bratislava I"
-        self.user.save(update_fields=["location", "district"])
-        cache.clear()
-
-        response = self.client.post(url, data, format="json")
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(
-            cache.get(_redis_user_cache_key(self.user.id)),
-            _serialize_user_for_cache(self.user),
-        )
-        self.assertEqual(
-            cache.get(_viewer_location_cache_key(self.user.id)),
-            {"location": "Bratislava", "district": "Bratislava I"},
-        )
 
     def test_verify_email_invalid_token(self):
         """Test overenia s neplatným tokenom"""

@@ -17,7 +17,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.db import transaction
 
-from .authentication_helpers import blacklist_user_tokens, schedule_deactivation_side_effects
+from .authentication_helpers import blacklist_user_tokens, schedule_ws_disconnect
 from .webpush_models import WebPushSubscription
 
 logger = logging.getLogger("swaply")
@@ -334,7 +334,7 @@ def anonymize_user(user) -> None:
     # Odbery push sú údaje o zariadeniach účtu, pri zmazaní sa nezachovajú (nález 465). Riadok používateľa je už
     # zamknutý vyššie, takže súbežná registrácia počká na commit; pri chybe sa zmazanie vráti s anonymizáciou.
     WebPushSubscription.objects.filter(user_id=locked.pk).delete()
-    # Nález 453 (cache) + K94 WS odpojenie – obe bežia až po commite.
-    schedule_deactivation_side_effects(locked.pk, disconnect=True)
+    # Odpojenie WebSocketu beží až po commite (nález 349).
+    schedule_ws_disconnect(locked.pk)
 
     logger.info("Account anonymized (GDPR erasure) for user_id=%s", locked.pk)

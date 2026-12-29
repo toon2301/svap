@@ -12,13 +12,11 @@ from django.urls import reverse
 from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APITestCase
 from rest_framework import status
-from rest_framework_simplejwt.tokens import RefreshToken
 from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 from unittest.mock import patch
 
-from accounts.authentication import _redis_user_cache_key, _serialize_user_for_cache
-from accounts.viewer_location_cache import _viewer_location_cache_key
+from accounts.authentication import SwaplyRefreshToken
 from accounts.models import (
     Notification,
     NotificationType,
@@ -106,32 +104,6 @@ class TestAuthViews(APITestCase):
         self.assertIn("X-Svaply-Access-Expires-At", response.headers)
         self.assertIn("X-Svaply-Access-Expires-In", response.headers)
 
-    def test_login_view_warms_auth_cache(self):
-        self.user.is_verified = True
-        self.user.location = "Bratislava"
-        self.user.district = "Bratislava I"
-        self.user.save()
-        url = reverse("accounts:login")
-        data = {"email": self.user.email, "password": "testpass123"}
-        cache.clear()
-
-        response = self.client.post(url, data, format="json")
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(
-            cache.get(_redis_user_cache_key(self.user.id)),
-            _serialize_user_for_cache(self.user),
-        )
-        self.assertEqual(
-            cache.get(_viewer_location_cache_key(self.user.id)),
-            {"location": "Bratislava", "district": "Bratislava I"},
-        )
-        server_timing = response.headers.get("Server-Timing", "")
-        self.assertIn("auth_user_cache_warm", server_timing)
-        self.assertIn("auth_user_cache_warm_ok", server_timing)
-        self.assertIn("auth_user_cache_warm_verify", server_timing)
-        self.assertIn("auth_user_cache_warm_verify_ok", server_timing)
-
     def test_login_view_invalid_credentials(self):
         """Test prihlásenia s neplatnými údajmi"""
         url = reverse("accounts:login")
@@ -146,7 +118,7 @@ class TestAuthViews(APITestCase):
         url = reverse("accounts:me")
 
         # Vytvor JWT token
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
@@ -170,6 +142,7 @@ class TestAuthViews(APITestCase):
         self.assertIn("X-Svaply-Access-Expires-In", response.headers)
 
     def test_me_view_includes_unread_skill_request_count(self):
+        """`/me` ráta len neprečítané upozornenia o žiadostiach o zručnosť."""
         Notification.objects.create(
             user=self.user,
             type=NotificationType.SKILL_REQUEST,
@@ -186,7 +159,7 @@ class TestAuthViews(APITestCase):
         )
 
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
@@ -195,8 +168,9 @@ class TestAuthViews(APITestCase):
         self.assertEqual(response.data["unread_skill_request_count"], 1)
 
     def test_me_view_avoids_duplicate_user_fetch(self):
+        """`/me` urobí práve dva dotazy: účet pri overení a údaje s počtami."""
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         cache.clear()
 
@@ -210,73 +184,45 @@ class TestAuthViews(APITestCase):
             f"Expected auth user lookup plus completed count, got {len(ctx.captured_queries)} queries",
         )
 
-    def test_me_view_uses_single_post_auth_query_when_auth_cache_is_warm(self):
+    def test_me_view_returns_401_for_deleted_user(self):
+        """Token zmazaného účtu `/me` odmietne so stavom 401."""
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
-        self.client.cookies["access_token"] = str(refresh.access_token)
-        cache.clear()
-        cache.set(
-            _redis_user_cache_key(self.user.id),
-            _serialize_user_for_cache(self.user),
-            timeout=300,
-        )
-
-        with CaptureQueriesContext(connection) as ctx:
-            response = self.client.get(url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["completed_cooperations_count"], 0)
-        self.assertEqual(
-            len(ctx.captured_queries),
-            1,
-            f"Expected a single annotated /me query on warm auth cache, got {len(ctx.captured_queries)} queries",
-        )
-
-    def test_me_view_returns_401_for_deleted_user_with_warm_auth_cache(self):
-        url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
-        user_id = self.user.id
-        cached_payload = _serialize_user_for_cache(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.user.delete()
-        cache.set(_redis_user_cache_key(user_id), cached_payload, timeout=300)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertEqual(
-            response.data["detail"],
-            "Authentication credentials were not provided.",
-        )
-        self.assertIsNone(cache.get(_redis_user_cache_key(user_id)))
+
+    def test_me_zmaze_cookies_ked_ucet_zmizne_po_overeni(self):
+        """Účet zmazaný medzi overením a čítaním v `/me`: 401 a auth cookies preč."""
+        refresh = SwaplyRefreshToken.for_user(self.user)
+        self.client.cookies["access_token"] = str(refresh.access_token)
+
+        with patch(
+            "accounts.views.auth._me_user_queryset", return_value=User.objects.none()
+        ):
+            response = self.client.get(reverse("accounts:me"))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         for cookie_name in ("access_token", "refresh_token", "auth_state"):
-            self.assertIn(cookie_name, response.cookies)
             self.assertEqual(response.cookies[cookie_name].value, "")
             self.assertEqual(response.cookies[cookie_name]["max-age"], 0)
 
     def test_me_view_exposes_server_timing_breakdown(self):
+        """`Server-Timing` pri `/me` rozpisuje časy overenia, dotazu a serializácie."""
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
-        cache.clear()
-        cache.set(
-            _redis_user_cache_key(self.user.id),
-            _serialize_user_for_cache(self.user),
-            timeout=300,
-        )
 
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         server_timing = response.headers.get("Server-Timing", "")
-        self.assertIn("auth_user_cache_get", server_timing)
-        self.assertIn("auth_user_cache_hit", server_timing)
-        self.assertIn("auth_user_cache_miss", server_timing)
         self.assertIn("auth_user_db_connect", server_timing)
         self.assertIn("auth_user_db_query", server_timing)
         self.assertIn("auth_user_db_get", server_timing)
-        self.assertIn("auth_user_cache_set", server_timing)
-        self.assertIn("auth_user_cache_set_skipped", server_timing)
         self.assertIn("me_db_connect", server_timing)
         self.assertIn("me_db_query", server_timing)
         self.assertIn("me_db_get", server_timing)
@@ -289,6 +235,7 @@ class TestAuthViews(APITestCase):
         self.assertIn("me_total", server_timing)
 
     def test_me_view_completed_cooperations_count_is_correct(self):
+        """`/me` ráta dokončené odoslané aj prijaté žiadosti, čakajúce nie."""
         sender_peer = UserFactory()
         receiver_peer = UserFactory()
         offer_for_peer = OfferedSkill.objects.create(
@@ -329,7 +276,7 @@ class TestAuthViews(APITestCase):
         )
 
         url = reverse("accounts:me")
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
         response = self.client.get(url)
@@ -360,7 +307,7 @@ class TestAuthViews(APITestCase):
         url = reverse("accounts:logout")
 
         # Vytvor JWT token
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         self.client.cookies["refresh_token"] = str(refresh)
 
@@ -374,12 +321,13 @@ class TestProfileViews(APITestCase):
     """Testy pre profil views"""
 
     def setUp(self):
+        """Účet s heslom, prihlásený prístupovou cookie."""
         self.user = UserFactory()
         self.user.set_password("testpass123")
         self.user.save()
 
         # Vytvor JWT token
-        refresh = RefreshToken.for_user(self.user)
+        refresh = SwaplyRefreshToken.for_user(self.user)
         self.client.cookies["access_token"] = str(refresh.access_token)
 
     def test_update_profile_success(self):

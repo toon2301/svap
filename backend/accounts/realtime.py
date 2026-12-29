@@ -47,7 +47,7 @@ def force_disconnect_user(user_id: int) -> None:
     Rovnaký kód 4401 ako bežný auth-reject: frontend už pri ňom skúsi
     obnoviť access token, a keďže refresh token je v tomto bode už
     zablacklistovaný (volá sa až po blacklist_user_tokens –
-    schedule_deactivation_side_effects v authentication_helpers.py), obnova
+    schedule_ws_disconnect v authentication_helpers.py), obnova
     zlyhá a frontend sa podľa vlastnej logiky znova nepripojí – žiadna zmena
     na frontende nie je potrebná.
 

@@ -17,7 +17,6 @@ from django.utils import timezone
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 import hashlib
 import logging
-from time import perf_counter
 
 from ..authentication import RotatingRefreshToken
 from ..refresh_sessions import session_id_of
@@ -38,6 +37,7 @@ class CookieRefreshSerializer(TokenRefreshSerializer):
 
 
 def _invalid_credentials_response():
+    """Jednotná odpoveď 401, z ktorej sa nedá zistiť dôvod odmietnutia."""
     return Response(
         {"detail": _GENERIC_INVALID_CREDENTIALS_DETAIL},
         status=status.HTTP_401_UNAUTHORIZED,
@@ -68,6 +68,7 @@ def _move_push_subscriptions(new_refresh: str) -> None:
 
 
 def _rl_key(*, ip: str, action: str) -> str:
+    """Kľúč počítadla limitu v cache pre akciu a IP adresu klienta."""
     # Hash len na skrátenie key; neslúži na kryptografickú bezpečnosť.
     ident = f"ip:{ip}"
     digest = hashlib.md5(ident.encode(), usedforsecurity=False).hexdigest()
@@ -123,6 +124,7 @@ def _rate_limit_fail_closed(*, ip: str, action: str, max_attempts: int, window_s
 
 
 def _get_client_ip(request) -> str:
+    """IP klienta pre limit (`get_client_ip`, záloha `REMOTE_ADDR`, inak `unknown`)."""
     try:
         from swaply.rate_limiting import get_client_ip
 
@@ -170,6 +172,11 @@ def _enforce_refresh_rate_limits(request):
 
 
 def _count_failed_refresh_attempt(request, *, reason: str, token_fingerprint: str | None):
+    """Započíta neúspešnú obnovu do limitu na IP a zapíše bezpečnostnú udalosť.
+
+    Po prekročení (aj keď limiter zlyhá) vráti jednotnú 401, inak `None`. Pri vypnutých
+    limitoch nerobí nič.
+    """
     if not getattr(settings, "RATE_LIMITING_ENABLED", True) or getattr(
         settings, "RATE_LIMIT_DISABLED", False
     ):
@@ -241,46 +248,6 @@ def token_refresh_cookie_view(request):
         if new_refresh_str:
             # Až po rotácii a vo vlastnej transakcii: v tej istej by sa zámok zacyklil s obnovou hesla.
             _move_push_subscriptions(str(new_refresh_str))
-
-        try:
-            from django.contrib.auth import get_user_model
-            from rest_framework_simplejwt.tokens import AccessToken
-
-            from .auth import _record_auth_view_timing
-            from ..authentication import warm_user_auth_cache_with_timing
-            from ..viewer_location_cache import warm_viewer_location_snapshot_cache
-
-            access_token = AccessToken(str(access))
-            user_id = int(access_token.get("user_id") or 0)
-            if user_id > 0:
-                user_model = get_user_model()
-                cache_user = (
-                    user_model.objects.only(
-                        "id",
-                        "is_active",
-                        "is_staff",
-                        "is_superuser",
-                        "location",
-                        "district",
-                    ).get(pk=user_id)
-                )
-                warm_auth = warm_user_auth_cache_with_timing(cache_user)
-                t_viewer0 = perf_counter()
-                warm_viewer_ok = warm_viewer_location_snapshot_cache(cache_user)
-                warm_viewer_ms = (perf_counter() - t_viewer0) * 1000.0
-                _record_auth_view_timing(
-                    request,
-                    auth_user_cache_warm=float(warm_auth["duration_ms"]),
-                    auth_user_cache_warm_ok=1.0 if warm_auth["ok"] else 0.0,
-                    auth_user_cache_warm_verify=float(warm_auth["verify_ms"]),
-                    auth_user_cache_warm_verify_ok=1.0
-                    if warm_auth["verify_ok"]
-                    else 0.0,
-                    viewer_location_cache_warm=warm_viewer_ms,
-                    viewer_location_cache_warm_ok=1.0 if warm_viewer_ok else 0.0,
-                )
-        except Exception:
-            pass
 
         resp = Response({"status": "ok"}, status=status.HTTP_200_OK)
 

@@ -27,7 +27,6 @@ from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 from accounts.authentication import (
     PASSWORD_CLAIM,
     SwaplyRefreshToken,
-    warm_user_auth_cache,
 )
 from accounts.consumers import NotificationConsumer
 from accounts.models import EmailVerification
@@ -179,10 +178,9 @@ def test_token_vydany_pred_zmenou_hesla_sa_nepripoji(ucet):
     assert _sa_pripoji(token) is False
 
 
-def test_deaktivovany_ucet_sa_nepripoji_ani_so_zastaranou_cache(ucet):
-    """Vyrovnávacia pamäť prihlásenia ešte hovorí „aktívny“; rozhoduje databáza."""
+def test_deaktivovany_ucet_sa_nepripoji(ucet):
+    """Deaktivácia mimo aplikácie (bez signálov) platí hneď, lebo rozhoduje databáza."""
     token = _access(ucet)
-    assert warm_user_auth_cache(ucet) is True
     _deaktivuj_bez_signalov(ucet)
 
     assert _sa_pripoji(token) is False
@@ -359,11 +357,10 @@ def test_token_z_obnovy_prihlasenia_sa_pripoji(ucet):
     _over_token_z_odpovede(client, response, ucet)
 
 
-def test_relacia_spred_nasadenia_sa_pripoji_po_druhej_obnove(ucet):
-    """Obnovovací token spred nálezu 469 odtlačok nemá; dostane ho pri rotácii a prístupový token o obnovu neskôr."""
+def test_relacia_spred_nasadenia_sa_pripoji_po_prvej_obnove(ucet):
+    """Obnovovací token spred nálezu 469 odtlačok nemá; prístupový token ho dostane hneď pri prvej obnove."""
     client = APIClient()
     client.cookies["refresh_token"] = str(RefreshToken.for_user(ucet))
-    assert client.post(reverse("token_refresh"), {}, format="json").status_code == 200
 
     response = client.post(reverse("token_refresh"), {}, format="json")
 

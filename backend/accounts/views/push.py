@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 def _push_unavailable_response() -> Response:
+    """Odpoveď 503, keď push upozornenia nie sú správne nastavené."""
     return Response(
         {"error": "Push notifikácie momentálne nie sú dostupné."},
         status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -44,6 +45,7 @@ def _push_unavailable_response() -> Response:
 @permission_classes([IsAuthenticated])
 @api_rate_limit
 def push_vapid_public_key_view(request):
+    """Verejný VAPID kľúč na odber push; pri chybnom nastavení vráti 503."""
     try:
         public_key = get_web_push_vapid_public_key()
     except ImproperlyConfigured:
@@ -59,7 +61,7 @@ def _live_session_token(request, expected_user_id: int):
     alebo je relácia zrušená.
 
     `expected_user_id` zabráni, aby stará karta po prepnutí účtu priradila zariadenie inému účtu. Refresh cookie
-    sa overuje preto, že prístupový token po odhlásení alebo obnove hesla ešte chvíľu platí (nález 459).
+    sa overuje preto, že kópia prístupového tokenu po odhlásení ešte chvíľu platí (nález 459).
     """
     if expected_user_id != request.user.pk:
         return None

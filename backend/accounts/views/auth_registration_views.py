@@ -7,7 +7,6 @@ zachováva `from .auth import register_view` v views/__init__.
 """
 
 import logging
-from time import perf_counter
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -33,14 +32,14 @@ from swaply.rate_limiting import (
 )
 
 from ..api_errors import error_response, validation_envelope_response
-from ..authentication import read_presented_token
+from ..authentication import SwaplyOptionalJWTAuthentication, read_presented_token
 from ..serializers import (
     EmailVerificationSerializer,
     ResendVerificationSerializer,
     UserProfileSerializer,
     UserRegistrationSerializer,
 )
-from .auth_helpers import _record_auth_view_timing, _set_auth_cookies
+from .auth_helpers import _set_auth_cookies
 from .push import remove_push_subscriptions_of_replaced_session
 
 User = get_user_model()
@@ -120,6 +119,7 @@ def register_view(request):
             import threading
 
             def _send_email_async(verification, request):
+                """Pošle overovací e-mail; chyba registráciu nezruší, len sa zapíše."""
                 try:
                     verification.send_verification_email(request)
                 except Exception as email_error:
@@ -206,6 +206,8 @@ def register_view(request):
 
 
 @api_view(["GET", "POST"])
+# Verejný odkaz z e-mailu: zastaraná prístupová cookie ho nesmie zablokovať.
+@authentication_classes([SwaplyOptionalJWTAuthentication])
 @permission_classes([AllowAny])
 @email_verification_rate_limit
 def verify_email_view(request):
@@ -277,32 +279,6 @@ def verify_email_view(request):
 
                 refresh = SwaplyRefreshToken.for_user(verification.user)
 
-                try:
-                    from ..authentication import warm_user_auth_cache_with_timing
-                    from ..viewer_location_cache import (
-                        warm_viewer_location_snapshot_cache,
-                    )
-
-                    warm_auth = warm_user_auth_cache_with_timing(verification.user)
-                    t_viewer0 = perf_counter()
-                    warm_viewer_ok = warm_viewer_location_snapshot_cache(
-                        verification.user
-                    )
-                    warm_viewer_ms = (perf_counter() - t_viewer0) * 1000.0
-                    _record_auth_view_timing(
-                        request,
-                        auth_user_cache_warm=float(warm_auth["duration_ms"]),
-                        auth_user_cache_warm_ok=1.0 if warm_auth["ok"] else 0.0,
-                        auth_user_cache_warm_verify=float(warm_auth["verify_ms"]),
-                        auth_user_cache_warm_verify_ok=1.0
-                        if warm_auth["verify_ok"]
-                        else 0.0,
-                        viewer_location_cache_warm=warm_viewer_ms,
-                        viewer_location_cache_warm_ok=1.0 if warm_viewer_ok else 0.0,
-                    )
-                except Exception:
-                    pass
-
                 resp = Response(
                     {
                         "message": "Email bol úspešne overený",
@@ -360,6 +336,8 @@ def verify_email_view(request):
 
 
 @api_view(["POST"])
+# Volá ho aj prihlasovací formulár: zastaraná prístupová cookie ho nesmie zablokovať.
+@authentication_classes([SwaplyOptionalJWTAuthentication])
 @permission_classes([AllowAny])
 @resend_verification_rate_limit
 def resend_verification_view(request):

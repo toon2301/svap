@@ -44,4 +44,18 @@ DECISIONS_ZAZNAMY = [
                 'patrí do záťažového testu N14. Testovať aj výpadok databázy pri pripájaní aj doručovaní; nahrať K99 bez force a bez '
                 'otvorenia PR.',
          datum='27. 12. 2026'),
+    dict(id='R164', tema='K100: rozsah, variant opravy 454, nález 489 a okno z K99',
+         otazka='(1) Nález 454: A = `get_user` číta účet z databázy pri každej požiadavke a overí aktívnosť aj odtlačok hesla, auth '
+                'cache sa zmaže; B = databázová kontrola len pri zapisujúcich metódach. (2) Rozsah K100: 496 a 454, alebo aj 489? (3) '
+                'Okno z K99 (udalosť tesne počas zmeny hesla, do 2,9 ms): ponechať, zámok riadku pri každom doručení, alebo tesnejšia '
+                'kontrola?',
+         odporucanie='1 A, 2 iba 496 a 454 (489 do K101), 3 ponechať bez zmeny. Návrh prešiel nezávislou kontrolou R136 (karta '
+                    'K100_zapis_K99.md).',
+         kedy='Pred implementáciou K100.',
+         odpoved='Majiteľ 28. 12. 2026: schvaľuje K100 v rozsahu 496 a 454 variantom A, nález 489 presúva do K101 a okno z K99 ponecháva '
+                'bez zmeny. Pri 454 doplniť porovnanie skutočného času odozvy pred opravou a po nej na PostgreSQL, najmä pri často '
+                'používaných požiadavkách. Pri Pillow overiť dostupnosť opravenej verzie 13.1.0 (GHSA-rr9w-vmjp-9cg9); kým nie je na '
+                'PyPI, výnimka len pre tento nález s termínom opätovného preverenia a podmienkou odstránenia. Dôkladne testovať vrátane '
+                'regresií prihlásenia; vetvu nahrať bez force a bez PR.',
+         datum='28. 12. 2026'),
 ]

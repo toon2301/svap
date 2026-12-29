@@ -13,10 +13,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from swaply.validators import validate_image_file
-from ..authentication_helpers import (
-    blacklist_user_tokens,
-    schedule_deactivation_side_effects,
-)
+from ..authentication_helpers import blacklist_user_tokens, schedule_ws_disconnect
 from ..avatar_images import avatar_upload_to
 from ..name_normalization import get_canonical_display_name
 from .enums import (
@@ -30,14 +27,14 @@ from .mfa import decrypt_mfa_secret, encrypt_mfa_secret
 
 
 class UserQuerySet(models.QuerySet):
-    """QuerySet pre User s bezpečnostnou poistkou pri hromadnej (de)aktivácii.
+    """QuerySet pre User s bezpečnostnou poistkou pri hromadnej deaktivácii.
 
-    ``User.save()`` má post_save signál (invalidácia auth cache), ale
-    hromadný ``QuerySet.update()`` signály nevyvolá – bez tohto by zostala
-    auth cache aj refresh tokeny deaktivovaného účtu platné až do vypršania
-    TTL a aktívne WS spojenia by sa neodpojili (nález 349). Jediná dnešná
-    produkčná cesta deaktivácie (``anonymize_user``) ide cez ``.save()`` a
-    rieši si to sama, toto je poistka pre akékoľvek budúce hromadné
+    Hromadný ``QuerySet.update()`` nevyvolá signály ani prepísaný ``save()`` –
+    bez tohto by ostali platné refresh tokeny deaktivovaného účtu a jeho WS
+    spojenia by sa neodpojili (nález 349). Prístupový token HTTP aj WS odmietne
+    pri čítaní účtu z databázy (nálezy 454 a 492). Jediná dnešná produkčná
+    cesta deaktivácie (``anonymize_user``) ide cez ``.save()`` a rieši si to
+    sama, toto je poistka pre akékoľvek budúce hromadné
     ``.update(is_active=...)``.
 
     Nedá sa zachytiť priamy SQL (napr. cez ``RawSQL``/DB klienta mimo ORM) –
@@ -47,9 +44,10 @@ class UserQuerySet(models.QuerySet):
     def update(self, **kwargs):
         """Ako ``QuerySet.update()``, ale pri kľúči ``is_active`` navyše
         zamkne dotknuté riadky (``select_for_update`` v ``transaction.atomic``)
-        a po zápise spustí ``blacklist_user_tokens``/
-        ``schedule_deactivation_side_effects`` podľa SKUTOČNÉHO výsledného
-        stavu v DB – nie podľa tvaru ``kwargs`` (pozri komentáre nižšie)."""
+        a účtom, ktoré po zápise ostali neaktívne, zneplatní refresh tokeny
+        (``blacklist_user_tokens``) a naplánuje odpojenie WS
+        (``schedule_ws_disconnect``) – podľa SKUTOČNÉHO výsledného stavu v DB,
+        nie podľa tvaru ``kwargs`` (pozri komentáre nižšie)."""
 
         if "is_active" not in kwargs:
             return super().update(**kwargs)
@@ -123,12 +121,9 @@ class UserQuerySet(models.QuerySet):
             # kwargs["is_active"] môže byť výraz (Value/Case/F – napr. z
             # bulk_update()), nie doslovný bool, takže sa po UPDATE číta
             # SKUTOČNÝ výsledný stav z DB (nález CodeRabbit/Codex na PR #378).
-            # Cache sa plánuje pre každý dotknutý riadok (aj reaktivovaný),
-            # blacklist a odpojenie WS len pre tie, čo skončili neaktívne.
-            for pk, is_active in affected.values_list("pk", "is_active"):
-                if not is_active:
-                    blacklist_user_tokens(pk)
-                schedule_deactivation_side_effects(pk, disconnect=not is_active)
+            for pk in affected.filter(is_active=False).values_list("pk", flat=True):
+                blacklist_user_tokens(pk)
+                schedule_ws_disconnect(pk)
 
         # Štandardné QuerySet.update() na konci čistí _result_cache na `self` –
         # tu sa ale zapisuje cez `affected`, nie `self`, takže by prípadný už
@@ -274,6 +269,7 @@ class User(AbstractUser):
         verbose_name_plural = _("Používatelia")
 
     def __str__(self):
+        """Meno na zobrazenie: meno osoby alebo názov firmy, inak `username`."""
         if self.user_type == UserType.INDIVIDUAL:
             name = f"{self.first_name} {self.last_name}".strip()
             return name if name else self.username
@@ -498,9 +494,11 @@ class UserProfile(models.Model):
         verbose_name_plural = _("Profily používateľov")
 
     def __str__(self):
+        """Textový popis profilu so zobrazovaným menom účtu."""
         return f"Profil {self.user.display_name}"
 
     def save(self, *args, **kwargs):
+        """Pred uložením zašifruje `mfa_secret`, ak je nastavený šifrovací kľúč."""
         # Pri zápise uložíme mfa_secret zašifrovaný (ak je kľúč nastavený)
         if self.mfa_secret:
             self.mfa_secret = encrypt_mfa_secret(decrypt_mfa_secret(self.mfa_secret))

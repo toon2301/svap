@@ -19,7 +19,6 @@ from ...district_registry import get_offer_district_entry
 from ...models import OfferedSkill
 from ...search_visibility import searchable_user_q
 from ...serializers import OfferedSkillSerializer
-from ...viewer_location_cache import get_viewer_location_snapshot
 from ..search_api_errors import invalid_search_parameter_response
 from ..search_query_builders import (
     SMART_KEYWORD_INDEX,  # noqa: F401 - znovu exportované pre `recommendations.py`
@@ -36,6 +35,7 @@ from .utils import (
     _build_accent_insensitive_pattern,
     _sanitize_search_term,
     accent_insensitive_contains_q,
+    viewer_location_of,
 )
 
 User = get_user_model()
@@ -234,7 +234,7 @@ def dashboard_search_view(request):
     viewer_location_ms = 0.0
     if only_my_location:
         t_viewer_loc0 = perf_counter()
-        viewer_location = get_viewer_location_snapshot(request.user)
+        viewer_location = viewer_location_of(request.user)
         viewer_location_ms = (perf_counter() - t_viewer_loc0) * 1000.0
     user_loc_q, skill_loc_q = _build_only_my_location_filters(viewer_location)
     projection_skill_loc_q = _build_projection_only_my_location_filters(

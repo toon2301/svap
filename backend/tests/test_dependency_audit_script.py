@@ -8,6 +8,7 @@ výnimiek a workflow nerozišli.
 import importlib.util
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -216,6 +217,36 @@ def test_a_new_finding_fails_and_is_listed(run):
     assert "**pip** `PYSEC-2026-1845`: pytest 8.3.2" in out
 
 
+@pytest.mark.parametrize(
+    ("termin", "kod"),
+    [("2999-12-31", audit.EXIT_OK), ("2000-01-01", audit.EXIT_NEW_FINDINGS)],
+    ids=["pred termínom", "po termíne"],
+)
+def test_vynimka_s_terminom_preverenia_plati_len_do_terminu(run, termin, kod):
+    """Do termínu `review_by` výnimka platí; potom sa záznam znova hlási a zhrnutie povie prečo."""
+    exceptions = exceptions_file(pip=["PYSEC-2026-1845"])
+    exceptions["pip"][0]["review_by"] = termin
+
+    code, out, _ = run(
+        pip_report(("pytest", "8.3.2", [PYTEST_VULN])), npm_report(), exceptions
+    )
+
+    assert code == kod
+    assert ("po termíne preverenia" in out) is (kod == audit.EXIT_NEW_FINDINGS)
+
+
+def test_vynimka_sa_neuplatni_uz_v_den_terminu():
+    """Deň `review_by` je prvý deň bez výnimky; deň predtým ešte platí."""
+    findings = audit.pip_findings(pip_report(("pytest", "8.3.2", [PYTEST_VULN])))
+    exceptions = {"PYSEC-2026-1845": {"review_by": "2027-01-11"}}
+
+    _, pred, _ = audit.split_findings(findings, exceptions, today=date(2027, 1, 10))
+    _, v_den, _ = audit.split_findings(findings, exceptions, today=date(2027, 1, 11))
+
+    assert pred == []
+    assert [finding.key for finding in v_den] == ["PYSEC-2026-1845"]
+
+
 def test_npm_records_below_the_level_are_not_reported(run):
     """Pri prahu `high` sa záznam so závažnosťou `moderate` nehlási, pri prahu `moderate` áno."""
     code_high, out_high, _ = run(
@@ -371,6 +402,8 @@ def test_a_report_without_results_is_an_error(run, pip, npm):
         {"pip": {"id": "X"}},
         {"pip": ["PYSEC-2026-1845"]},
         {"cargo": []},
+        {"pip": [{"id": "X", "reason": "a", "remove_when": "b", "review_by": "11.1."}]},
+        {"pip": [{"id": "X", "reason": "a", "remove_when": "b", "review_by": 2027}]},
     ],
     ids=[
         "chýba podmienka",
@@ -379,6 +412,8 @@ def test_a_report_without_results_is_an_error(run, pip, npm):
         "nie je zoznam",
         "záznam nie je objekt",
         "neznámy ekosystém",
+        "termín v inom tvare",
+        "termín nie je text",
     ],
 )
 def test_an_invalid_exceptions_file_is_an_error(run, exceptions):

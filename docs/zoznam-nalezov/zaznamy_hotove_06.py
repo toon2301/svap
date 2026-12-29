@@ -186,7 +186,7 @@ DONE_SINCE_ZAZNAMY = [
               'skutočný iPhone a Safari. Dopad na E2E: `auth-session.spec.ts` uvidí prihlasovaciu stránku o 1 až 2 s neskôr.'
               ' ZLÚČENÉ (PR #382, 27. 12. 2026 o 19:53 UTC, merge `dfbf86cc`).'
               ' RUČNÝ TEST MAJITEĽA (27. 12. 2026): prešiel. krok 45: nedostupné overenie prihlásenia so zachovanou históriou vyhľadávania a dve karty po zmazaní prístupovej cookie prešli (celý krok 6/6, bez nových nálezov).'),
-    dict(n=492, vetva='K99', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=492, vetva='K99', pr='#383', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K99, čaká na zlúčenie; commity `d37af4e3` a `562c978d`). HLÁSENIE: po obnove hesla cez e-mail ostávalo '
               'otvorené spojenie WebSocket (aj na cudzom zariadení) a ďalej dostávalo udalosti účtu; so starým prístupovým tokenom sa '
               'dalo otvoriť aj nové a to fungovalo aj po vypršaní tokenu (agent, mapovanie K99). PRÍČINA: `accounts/consumers.py` a '
@@ -199,29 +199,51 @@ DONE_SINCE_ZAZNAMY = [
               'pokazení zachytených; celý backend na SQLite 3 573 prešlo a 36 preskočených, na PostgreSQL 16 3 607 prešlo a 2 '
               'preskočené; v Chromiu proti skutočnému daphne, Redisu a PostgreSQL po obnove hesla cez skutočný koncový bod pôvodné '
               'spojenie udalosť nedostalo, zavrelo sa 4401 a ďalšie pokusy server odmietol; pri zastavenom PostgreSQL nič neprišlo a '
-              'po spustení sa spojenie obnovilo samo. Dopad na E2E: žiadny.'),
-    dict(n=456, vetva='K99', pr=None, zlucene=False,
+              'po spustení sa spojenie obnovilo samo. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #383, 28. 12. 2026 o 07:54 UTC, merge `4d8f1295`).'
+              ' RUČNÝ TEST MAJITEĽA (28. 12. 2026): prešiel. Krok 46, 3/3 povinné body: správy prichádzajú hneď na počítači aj iPhone; po obnove hesla pôvodné spojenie WebSocket neprijalo novú udalosť, čas spojenia sa zastavil a nové nevzniklo (podľa pozorovaní); po prihlásení novým heslom správy fungovali; Späť po zmazaní konverzácie na iPhone. Bez nových nálezov.'),
+    dict(n=456, vetva='K99', pr='#383', zlucene=True,
          text='HOTOVÉ (K99, čaká na zlúčenie; commit `562c978d`). HLÁSENIE: spojenie WebSocket otvárané presne pri deaktivácii '
               'nezachytilo vynútené odpojenie a ostalo živé bez časového obmedzenia (CodeRabbit, PR #378). PRÍČINA: účet sa overil '
               'len pred vstupom do skupiny a `force_disconnect_user` je jednorazový `group_send`. OPRAVA: účet sa overí pred každým '
               'doručením udalosti, takže stratené ani predbehnuté odpojenie nevadí (R163). OVERENIE: test strateného odpojenia '
               '(deaktivácia bez `force_logout`) → udalosť nepríde a spojenie sa zavrie 4401; samotný súbeh sa nereprodukoval. Nečinné '
-              'spojenie môže ostať otvorené do limitu daphne, ale nič nedostane. Dopad na E2E: žiadny.'),
-    dict(n=493, vetva='K99', pr=None, zlucene=False,
+              'spojenie môže ostať otvorené do limitu daphne, ale nič nedostane. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #383, 28. 12. 2026 o 07:54 UTC, merge `4d8f1295`).'),
+    dict(n=493, vetva='K99', pr='#383', zlucene=True,
          text='HOTOVÉ (K99, čaká na zlúčenie; commit `562c978d`). HLÁSENIE: deaktivácia účtu v administrácii neodpojila otvorené '
               'spojenie WebSocket a účet ďalej dostával udalosti (agent, overené v Chromiu pri návrhu K99). PRÍČINA: `post_save` iba '
               'maže cache; `force_disconnect_user` volajú len `update()` a mazanie účtu. OPRAVA: kontrola účtu pred každým doručením '
               '(R163); vynútené odpojenie pri `save()` sa nepridalo. OVERENIE: test so `save()` → 4401 a nič nepríde; v Chromiu proti '
               'skutočnému daphne, Redisu a PostgreSQL po deaktivácii cez `save()` prvá ďalšia udalosť neprišla a spojenie sa zavrelo '
-              '4401. Dopad na E2E: žiadny.'),
-    dict(n=458, vetva='K99', pr=None, zlucene=False, rucny_test='caka',
+              '4401. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #383, 28. 12. 2026 o 07:54 UTC, merge `4d8f1295`).'),
+    dict(n=458, vetva='K99', pr='#383', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K99, čaká na zlúčenie; commit `1af2081f`). HLÁSENIE: po zmazaní konverzácie (aj po odchode zo skupiny, jej '
               'zmazaní a po zmazaní žiadosti o správu) krok Späť vrátil na adresu zmazanej konverzácie (agent pri náleze 14, K95). '
               'PRÍČINA: `navigateMessagesUrl` mal predvolený režim `push` a štyri cesty po zmazaní ho volali bez režimu. OPRAVA: pri '
               'odchode z otvorenej konverzácie na zoznam sa záznam predvolene nahradí (`messagesRouting.ts`); veľké súbory sa '
               'nemenili. OVERENIE: nové testy v `messagesRouting.test.ts`, 4 skúšobné pokazenia zachytené; v Chromiu proti skutočnej '
               'aplikácii na počítači aj v mobilnom zobrazení po zmazaní konverzácie prvý Späť ostal na zozname správ a druhý odišiel '
-              'na `/dashboard`. Zostáva jeden „prázdny“ krok Späť, ako bolo v schválenom návrhu. Dopad na E2E: žiadny.'),
+              'na `/dashboard`. Zostáva jeden „prázdny“ krok Späť, ako bolo v schválenom návrhu. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #383, 28. 12. 2026 o 07:54 UTC, merge `4d8f1295`).'
+              ' RUČNÝ TEST MAJITEĽA (28. 12. 2026): prešiel. Krok 46, 3/3 povinné body: správy prichádzajú hneď na počítači aj iPhone; po obnove hesla pôvodné spojenie WebSocket neprijalo novú udalosť, čas spojenia sa zastavil a nové nevzniklo (podľa pozorovaní); po prihlásení novým heslom správy fungovali; Späť po zmazaní konverzácie na iPhone. Bez nových nálezov.'),
+    dict(n=454, vetva='K100', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K100, čaká na zlúčenie; commity `75236005` a `83385633`; R164). PRÍČINA: `accounts/authentication.py` pri '
+              'zásahu do auth cache nečítala databázu a heslo cez HTTP nekontrolovala, takže po obnove hesla (vždy) a po deaktivácii '
+              '(pri súbehu) starý prístupový token až 15 minút čítal aj zapisoval. OPRAVA: `get_user` číta účet z databázy pri každej '
+              'požiadavke a uplatní rovnaké pravidlo ako WebSocket (aktívny účet a rovnaký odtlačok hesla); auth cache účtu, lenivý '
+              'používateľ a cache polohy sú zmazané; verejné overenie a opätovné odoslanie e-mailu berú neplatnú cookie ako '
+              'neprihlásený stav. OVERENIE: nové testy `accounts/test/test_auth_database_check.py` (na starom kóde padlo 7 z 10 '
+              'behov, ktoré sa tam dajú spustiť), skúšobné pokazenia, celý backend na SQLite a PostgreSQL 16, prehliadač so skutočným backendom (na starom kóde '
+              'sa po obnove hesla zariadenie neodhlásilo ani po 15 s, s opravou do 2,4 s). Ručný test: krok 47. Dopad na E2E: žiadny.'),
+    dict(n=496, vetva='K100', pr=None, zlucene=False,
+         text='HOTOVÉ (K100, čaká na zlúčenie; commity `ad5dee58` a `3c1c66d1`). PRÍČINA: nové bezpečnostné záznamy pre Django '
+              '5.2.18, axios 1.20.0 a Pillow 13.0.0. OPRAVA: Django 5.2.20 a axios 1.22.0; Pillow 13.1.0 z oznámenia '
+              'GHSA-rr9w-vmjp-9cg9 ešte nie je na PyPI (28. 12. 2026), preto výnimka len pre tento záznam s preverením najneskôr 11. '
+              '1. 2027. OVERENIE: lokálne tie isté kroky auditu ako v CI (porovnanie so zoznamom výnimiek skončilo v poriadku), celé '
+              'sady a zostavenie frontendu; samotný workflow beží len podľa plánu alebo ručne, na GitHube neoverený. Dopad na E2E: '
+              'žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

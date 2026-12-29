@@ -5,7 +5,8 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 from rest_framework import status
 from unittest.mock import patch
-from rest_framework_simplejwt.tokens import RefreshToken
+
+from accounts.authentication import SwaplyRefreshToken
 
 
 User = get_user_model()
@@ -13,6 +14,8 @@ User = get_user_model()
 
 @pytest.mark.django_db
 class TestAuthEndpoints(APITestCase):
+    """Registrácia, `/me`, odhlásenie a obnova tokenu cez API."""
+
     def test_register_get_info(self):
         url = reverse("accounts:register")
         r = self.client.get(url)
@@ -37,6 +40,7 @@ class TestAuthEndpoints(APITestCase):
         assert r.data["email_sent"] is True
 
     def test_me(self):
+        """`/me` s platnou prístupovou cookie vráti 200 a údaje účtu s e-mailom."""
         user = User.objects.create_user(
             username="meu",
             email="me@example.com",
@@ -44,7 +48,7 @@ class TestAuthEndpoints(APITestCase):
             is_verified=True,
         )
         # cookie-only: otestuj me endpoint so server-side auth
-        refresh = RefreshToken.for_user(user)
+        refresh = SwaplyRefreshToken.for_user(user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         url = reverse("accounts:me")
         r = self.client.get(url)
@@ -52,13 +56,14 @@ class TestAuthEndpoints(APITestCase):
         assert "email" in r.data
 
     def test_logout_with_refresh(self):
+        """Odhlásenie s oboma cookies vráti 200 a obnova tokenu po ňom neprejde."""
         user = User.objects.create_user(
             username="lou",
             email="lou@example.com",
             password="StrongPass123",
             is_verified=True,
         )
-        refresh = RefreshToken.for_user(user)
+        refresh = SwaplyRefreshToken.for_user(user)
         self.client.cookies["access_token"] = str(refresh.access_token)
         self.client.cookies["refresh_token"] = str(refresh)
         url = reverse("accounts:logout")

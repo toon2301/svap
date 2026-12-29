@@ -7,6 +7,13 @@ from django.db.models import Q, Value
 from accounts.search_lookups import UnaccentLowerValue
 
 
+def viewer_location_of(user) -> tuple[str, str]:
+    """Mesto a okres diváka bez okrajových medzier; neprihlásený nemá polohu."""
+    location = getattr(user, "location", None) or ""
+    district = getattr(user, "district", None) or ""
+    return location.strip(), district.strip()
+
+
 def _remove_diacritics(value: str) -> str:
     """Odstráni diakritiku z reťazca pre účely vyhľadávania."""
     normalized = unicodedata.normalize("NFD", value)

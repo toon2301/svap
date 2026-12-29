@@ -20,6 +20,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from accounts.authentication import PASSWORD_CLAIM, SwaplyRefreshToken
+from accounts.models import WebPushSubscription
 
 User = get_user_model()
 
@@ -172,7 +173,10 @@ def test_token_of_deleted_account_is_rejected(account):
 
 
 def test_push_registration_rejects_session_after_password_change(account, settings):
-    """Registrácia push po zmene hesla odber neuloží, hoci prístupový token ešte platí."""
+    """
+    Po zmene hesla odber neuloží ani stará relácia (401, nález 454), ani nová prístupová cookie so starou obnovovacou
+    (403, nález 469).
+    """
     from cryptography.fernet import Fernet
 
     settings.WEB_PUSH_SUBSCRIPTION_ENCRYPTION_KEY = Fernet.generate_key().decode(
@@ -183,18 +187,22 @@ def test_push_registration_rejects_session_after_password_change(account, settin
     client.cookies["access_token"] = str(refresh.access_token)
     client.cookies["refresh_token"] = str(refresh)
     _change_password(account)
-
-    response = client.post(
-        reverse("accounts:push_subscriptions"),
-        {
-            "subscription": {
-                "endpoint": "https://push.example.test/subscriptions/pwd-claim",
-                "keys": {"p256dh": "p256dh-test-key", "auth": "auth-test-key"},
-            },
-            "expected_user_id": account.pk,
+    data = {
+        "subscription": {
+            "endpoint": "https://push.example.test/subscriptions/pwd-claim",
+            "keys": {"p256dh": "p256dh-test-key", "auth": "auth-test-key"},
         },
-        format="json",
-    )
+        "expected_user_id": account.pk,
+    }
+    url = reverse("accounts:push_subscriptions")
 
-    assert response.status_code == 403
-    assert response.data["error_code"] == "push_session_mismatch"
+    stara = client.post(url, data, format="json")
+    client.cookies["access_token"] = str(
+        SwaplyRefreshToken.for_user(User.objects.get(pk=account.pk)).access_token
+    )
+    zmiesana = client.post(url, data, format="json")
+
+    assert stara.status_code == 401
+    assert zmiesana.status_code == 403
+    assert zmiesana.data["error_code"] == "push_session_mismatch"
+    assert not WebPushSubscription.objects.filter(user=account).exists()
