@@ -223,7 +223,7 @@ CodeRabbit nemá riadkové vlákna, len súhrnnú recenziu a kontrolu názvu PR.
 | Pripomienka | Stav |
 | --- | --- |
 | Chýbajúce docstringy (Minor) | doplnené v `4a5a5f51`: 17 v testoch, 8 v `consumers.py` a `ws_auth.py`; spresnený aj popis v `password_reset.py` |
-| Udalosť overená tesne pred zápisom zmeny sa ešte doručí (architektonická, Trivial) | platná; kód nezmenený, čaká na rozhodnutie majiteľa (12.1) |
+| Udalosť overená tesne pred zápisom zmeny sa ešte doručí (architektonická, Trivial) | platná; kód nezmenený, majiteľ rozhodol ponechať (variant A, R164; 12.1) |
 | Názov PR „K99“ nič nehovorí | na majiteľovi |
 | Poznámka k poradiu nasadenia pri oddelených službách | bez zmeny: ak WebSocket beží na novom kóde a web na starom, živé udalosti neprídu, kým sa nenasadí aj web |
 
