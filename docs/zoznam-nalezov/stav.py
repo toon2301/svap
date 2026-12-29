@@ -152,6 +152,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('29. 12. 2026',
+      'Vetva K101 (z `main` `cab2198f`): zapísané zlúčenie K100 (PR #384) a krok 47 (3/3). Návrh K101 v karte '
+      '`karty/K101_zapis_K100.md`: 489 (texty push upozornení zo šiestich katalógov cez service worker), 497 (pod daphne '
+      'zavrieť spojenia po HTTP požiadavke; meraním zistené, že WebSocket služba obsluhuje aj HTTP API a dávka požiadaviek '
+      'vyčerpá spojenia databázy), 498 (presmerovanie po overení e-mailu) a ručný test 319. Aplikačný kód sa nemenil, čaká sa '
+      'na schválenie majiteľa. Bez nových nálezov; nález 497 doplnený.'),
+    ('29. 12. 2026',
       'K101, štart: K100 (PR #384, merge `cab2198f`) zapísaná ako zlúčená, CI po zlúčení prešla. Ručný test kroku 47 prešiel '
       '3/3 (č. 454), nepovinné testy deaktivácie a registrácie sa nevykonali; dávka K100 je uzavretá. Majiteľ overil na '
       'Railway, že služba Backend-http beží pod Gunicornom (dôležité pre č. 497).'),

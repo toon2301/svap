@@ -257,7 +257,12 @@ NEW_ITEMS_ZAZNAMY = [
               '`APP_SERVER_MODE` backendu; ak HTTP obsluhuje daphne (`all`), nastaviť tejto službe `DB_CONN_MAX_AGE=0`. Pri `http` '
               '(gunicorn) hodnotu 300 ponechať, tam sa spojenia používajú znova. Oprava 454 potrebu spojení mierne zvyšuje: '
               'požiadavky, ktoré sa predtým obsluhovali z Redisu bez databázy (počet upozornení, moje karty, žiadosti), si teraz '
-              'otvoria spojenie. Súvisí s 454 a N8.',
+              'otvoria spojenie. Súvisí s 454 a N8. DOPLNOK 29. 12. 2026 (mapovanie K101): majiteľ overil, že Backend-http používa '
+              'Gunicorn, takže bežná prevádzka chybou netrpí. WebSocket služba však pod daphne obsluhuje aj celé HTTP API '
+              '(`swaply/asgi.py`), takže dávka HTTP požiadaviek na jej adresu vie vyčerpať spojenia spoločnej databázy '
+              '(lokálne meranie: 400 požiadaviek, 16 súbežne, 13 až 16 odpovedí 503). Premennú `DB_CONN_MAX_AGE=0` na tejto '
+              'službe neodporúčam: od K99 by každé doručenie cez WebSocket otvorilo nové spojenie (500 z 500). Návrh: karta '
+              'K101, časť 4.',
          dec=None, src='meranie K100 (28. 12. 2026)'),
     dict(n=498, bucket=P, imp=N, eff=ES, pkg='Profil a identita',
          kratko='Po overení e-mailu stránka nepresmeruje a vyzýva na prihlásenie, hoci používateľ už prihlásený je',
