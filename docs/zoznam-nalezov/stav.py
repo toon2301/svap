@@ -3567,7 +3567,9 @@ DECISIONS = [
          otazka='Čo s nefunkčným tlačidlom Otváracie hodiny pri firemnej ponuke vo výsledkoch?',
          odporucanie='Doplniť popover (API údaje posiela, vzor je v profile). Ak by to bolo príliš veľké, dočasne tlačidlo skryť, aby tam nebolo '
                      'mŕtve.',
-         kedy='Pred prácou na OW-14.'),
+         kedy='Pred prácou na OW-14.',
+         odpoved='Majiteľ 30. 12. 2026 (R167): variant A – otvoriť existujúce okno otváracích hodín (nahrádza odporúčanie s bublinou).',
+         datum='30. 12. 2026'),
     dict(id='R6', tema='Mobilné výsledky Sledovaní v iOS PWA (OW-05)',
          otazka='Majú byť hotové pred štartom?',
          odporucanie='Až po štarte, ak Sledovania nie sú hlavná funkcia pri štarte. Je to rozšírenie (plán mobilných výsledkov), nie oprava. '
@@ -3603,7 +3605,10 @@ DECISIONS = [
          otazka='Čo so zastaranou správou `SECURITY_AUDIT_REPORT.md` z roku 2024?',
          odporucanie='Archivovať mimo repozitára (alebo prepísať podľa dnešného stavu) a overiť, či je repozitár verejný: interné audity a poznámky '
                      'o rizikách tam nepatria.',
-         kedy='Pred prácou na 185.'),
+         kedy='Pred prácou na 185.',
+         odpoved='Majiteľ 30. 12. 2026 (R167): preveriť starú správu, preniesť všetky stále platné a neevidované riziká do zoznamu a '
+                'následne ju odstrániť.',
+         datum='30. 12. 2026'),
     dict(id='R12', tema='Dvojfázové overenie – 2FA (235)',
          otazka='Dokončiť 2FA (zapnutie, QR kód, záložné kódy, zadanie kódu pri prihlásení) pred štartom, alebo až po ňom?',
          odporucanie='Až po nasadení. Cez aplikáciu si ho dnes nemôže zapnúť nikto (zapnúť sa dá len ručne v databáze), takže jeho chýbanie bežným používateľom '
