@@ -21,7 +21,12 @@ export type PushNotificationTexts = {
 // Zápisy idú za sebou, aby pri rýchlej zmene jazyka neostal v cache starší text.
 let pendingWrite: Promise<void> = Promise.resolve();
 
+/**
+ * Uloží preložené texty pre `public/sw.js`. Vo vývoji nerobí nič: `ServiceWorker.tsx` tam ruší service worker, maže
+ * všetky cache `svaply-*` a po mazaní obnoví stránku, takže zápis spôsoboval opakované obnovovanie.
+ */
 export function savePushNotificationTexts(texts: PushNotificationTexts): Promise<void> {
+  if (process.env.NODE_ENV === 'development') return Promise.resolve();
   pendingWrite = pendingWrite.then(async () => {
     try {
       // Cache API nie je na nezabezpečenom pôvode ani vo všetkých súkromných režimoch.

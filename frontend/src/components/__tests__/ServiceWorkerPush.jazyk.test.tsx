@@ -8,6 +8,7 @@ import React from 'react';
 import fs from 'fs';
 import path from 'path';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { cleanupDevelopmentServiceWorkers } from '@/components/ServiceWorker';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { PUSH_TEXTS_CACHE, PUSH_TEXTS_URL, savePushNotificationTexts } from '@/lib/pushNotificationTexts';
 
@@ -247,5 +248,44 @@ describe('push upozornenie v jazyku aplikácie', () => {
     await worker.spusti('activate');
 
     expect([...caches.sklady.keys()]).toEqual([PUSH_TEXTS_CACHE]);
+  });
+
+  it('vo vývoji sa texty neukladajú, takže vývojové upratovanie stránku neobnoví', async () => {
+    const prostredie = jest.replaceProperty(process.env, 'NODE_ENV', 'development');
+    try {
+      window.localStorage.setItem('appLocale', 'en');
+      window.sessionStorage.clear();
+      render(<LanguageProvider>{null}</LanguageProvider>);
+      await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+
+      const reload = jest.fn();
+      await cleanupDevelopmentServiceWorkers({
+        serviceWorker: { getRegistrations: async () => [], controller: null },
+        cacheStorage: caches,
+        sessionStorage: window.sessionStorage,
+        reload,
+      });
+
+      expect(ulozene()).toBeUndefined();
+      expect(reload).not.toHaveBeenCalled();
+    } finally {
+      prostredie.restore();
+    }
+  });
+
+  it('v produkcii sa texty ukladajú a worker ich použije', async () => {
+    const prostredie = jest.replaceProperty(process.env, 'NODE_ENV', 'production');
+    try {
+      window.localStorage.setItem('appLocale', 'en');
+      render(<LanguageProvider>{null}</LanguageProvider>);
+      await waitFor(() => expect(ulozene()).toContain('New message'));
+
+      const worker = nacitajWorker(caches);
+      await worker.posliPush();
+
+      expect(worker.zobrazene().nadpis).toBe('New message');
+    } finally {
+      prostredie.restore();
+    }
   });
 });
