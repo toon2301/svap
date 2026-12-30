@@ -419,56 +419,12 @@ NEW_ITEMS_NASTENKA = [
          note='Súvisí s 271: v stave „profil + otvorený pravý panel“ sa skrýva spodný panel. Treba overiť na mobile priamy vstup na adresy '
               'sekcií Nastavení (nová karta, odkaz): či sa spodný panel a Späť správajú rovnako ako po vstupe zo zoznamu.',
          dec=None, src='K7 (kolega)'),
-    dict(n=283, bucket=P, imp=N, eff=EM, pkg='Plynulosť prechodov (mobil)',
-         kratko='prázdny stav ponúk v profile bliká jednu snímku pri každom pripojení',
-         what='Kolega pri K8 a K9: prázdny stav ponúk v profile bliká jednu snímku pri každom pripojení komponentu. Príčina: počiatočné '
-              '`isLoading=false` v `profile/ProfileOffersMobileSection.tsx` (945 riadkov) a `profile/ProfileOffersSection.tsx` (1 108 '
-              'riadkov).',
-         note='Zvyšok po 276. Oba súbory sú nad 500 riadkov (TECH-06, TECH-07), takže zmena vyžaduje jednorazovú výnimku od majiteľa '
-              'alebo delenie súborov. Odhad kolegu: nízky · M. Vzhľadová vec, preto PRED NASADENÍM (rozhodnutie majiteľa 6. 11. 2026).',
-         dec=None, src='K8 a K9 (kolega)'),
-    dict(n=284, bucket=P, imp=N, eff=EM, pkg='Plynulosť prechodov (mobil)',
-         kratko='kostra Správ nemá záložky ani vyhľadávanie, rozloženie po načítaní skočí',
-         what='Kolega pri K8: kostra obrazovky Správ nemá záložky ani vyhľadávanie, takže rozloženie po načítaní zoznamu skočí. Týka sa '
-              '`messages/ConversationsList.tsx` (864 riadkov).',
-         note='Zvyšok po 276. Súbor je nad 500 riadkov (nový súbor alebo výnimka od majiteľa). Návrh: kostra s rovnakými záložkami a '
-              'poľom vyhľadávania ako hotový zoznam. Odhad kolegu: nízky · M.',
-         dec=None, src='K8 (kolega)'),
     dict(n=285, bucket=P, imp=N, eff=EM, pkg='Plynulosť prechodov (mobil)',
          kratko='po „Zatvoriť“ zoznamu Nastavení sa profil vykreslí dvakrát',
          what='Kolega pri K9: po „Zatvoriť“ zoznamu Nastavení sa profil vykreslí dvakrát. Krok späť najprv nastaví modul `user-profile` a '
               'efekt v `hooks/useDashboardUserProfile.tsx` (490 riadkov, okolo riadka 158) ho prepne na `profile`.',
          note='Zvyšok po 276. Súbor má 490 riadkov, takže už niekoľko pridaných riadkov ho dostane nad limit 500. Odhad kolegu: nízky · M.',
          dec=None, src='K9 (kolega)'),
-    dict(n=287, bucket=P, imp=N, eff=ES, pkg='Plynulosť prechodov (mobil)',
-         kratko='vstupný fade z 0 pri každom otvorení modulu (Obľúbené zmerané ~270 ms)',
-         what='Kolega pri K8: moduly sa pri každom otvorení vyfadujú z priehľadnosti 0. Pri Obľúbených je to zmerané (~270 ms), pri '
-              'Štatistikách (`StatisticsModule.tsx`, 296 riadkov) a detaile príspevku len z kódu. Zoznam príspevkov Nástenky to po K8 nemá '
-              '(`initial={false}`).',
-         note='ROZHODNUTÉ R28 (13. 11. 2026): zjednotiť po overení na iPhone: najprv pokus na jednom module (Obľúbené) a ručné overenie '
-              'majiteľom, potom jeden pomocník pre vstup modulu. Pri zapnutom „Znížiť pohyb“ (134) sa posun a mierka vykonajú '
-              'okamžite a ďalej sa animuje len priehľadnosť, takže práve vstupný fade z 0 môže byť to, čo majiteľ na iPhone vidí ako preblik '
-              '(hypotéza, neoverené). Odhad kolegu: nízky · S.',
-         dec='ROZHODNUTIE R28', src='K8 (kolega)'),
-    dict(n=288, bucket=P, imp=N, eff=ES, pkg='Plynulosť prechodov (mobil)',
-         kratko='`FeedPostCard.tsx` má vlastnú vstupnú animáciu navyše k obalu zoznamu',
-         what='Kolega pri K8: `feed/FeedPostCard.tsx` (1 033 riadkov) má vlastnú vstupnú animáciu navyše k obalu zoznamu. K8 ju neutralizuje '
-              'zvonka (nad kartami); čisté riešenie je jeden riadok priamo v karte.',
-         note='Čisté riešenie vyžaduje jednorazovú výnimku z pravidla 500 riadkov (TECH-01…11) alebo delenie súboru. Odhad kolegu: nízky · '
-              'S. Súvisí s 287 a s redizajnom Nástenky (261, R23); podľa R28 a R23 nasleduje až po delení súboru (nález 333), ktoré '
-              'nesmie meniť správanie ani vzhľad: oprava animácie ide samostatne (vlastný commit a ručný test) po dokončení a overení '
-              'delenia, už nad menším súborom, nie ako výnimka z pravidla.',
-         dec=None, src='K8 (kolega)'),
-    dict(n=289, bucket=P, imp=N, eff=ES, pkg='Plynulosť prechodov (mobil)',
-         kratko='„Znížiť pohyb“ a zoznam Nastavení: tmavé pozadie sa ďalej vyfaduje a nová obrazovka sa rozjasňuje',
-         what='Kolega pri K9 (nahrávka majiteľa z iPhonu): pri zapnutom „Znížiť pohyb“ (nález 134) sa panel zoznamu Nastavení prestrihne, no '
-              'tmavé pozadie za ním (`Sidebar.tsx`, 472 riadkov) sa ďalej vyfaduje cez novú obrazovku: nová obrazovka sa asi 0,2 s ukáže na '
-              '65 až 80 % jasu a rozjasní. Navyše 0,2 až 0,3 s po zatvorení príde jednosnímkový záblesk (celá stránka na asi 50 % jasu; v '
-              'nahrávke dvakrát). Príčina záblesku je hypotéza (koniec výstupnej animácie pozadia), v Chromiu sa nereprodukovala; majiteľ '
-              'povedal zatiaľ nechať.',
-         note='Doplnok k 134 (K5). Návrh kolegu: bez animácie pozadia pri `useReducedMotion()`; záblesk riešiť až po overení príčiny. '
-              'Odhad kolegu: nízky · S. Súvisí s 287 (priehľadnosť sa pri „Znížiť pohyb“ animuje ďalej).',
-         dec=None, src='K9 (kolega a nahrávka majiteľa)'),
     dict(n=290, bucket=A, imp=N, eff=ES, pkg='Profil a identita',
          kratko='text „Profil používateľa sa nepodarilo načítať.“ pri súkromnom profile pôsobí ako chyba',
          what='Kolega pri K8: pri súkromnom profile (zámerne sa neprezrádza, že je profil súkromný; nález 275, R25) sa zobrazí text „Profil '

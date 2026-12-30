@@ -161,8 +161,4 @@ FRONTA = [
                'majiteľa o zámere, R93: opýtať sa, keď príde rad; PO, nízky dopad, S).',
          caka=('majiteľ', 'rozhodnutie: ako sa má správať opätovné odoslanie verifikácie pri neexistujúcom emaile (možnosti A, B a C v texte '
                    'nálezu)')),
-    dict(n='287', davka='K102',
-         co='Vrátiť pôvodnú vstupnú animáciu Obľúbených a ponechať animácie v ostatných moduloch (R166); „Znížiť pohyb“ rieši '
-            'globálne nastavenie aplikácie.',
-         preco='JASNÉ (rozhodnutie majiteľa R166 z 30. 12. 2026 po ručnom teste kroku 48; implementácia až po schválení návrhu K102).'),
 ]

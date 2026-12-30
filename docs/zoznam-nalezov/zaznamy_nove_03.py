@@ -259,7 +259,8 @@ NEW_ITEMS_ZAZNAMY = [
               '(`settings_production.py:375`, logger `audit`, INFO, konzola). Overené sondou s vymyslenými údajmi pri `DEBUG=False`.',
          note='JASNÉ. Zistené pri overovaní starej bezpečnostnej správy (nález 185, K102); v nej toto riziko nie je. Odporúčané '
               'riešenie: logovať len názvy zmenených polí (druhý záznam `profile_update` to už robí), hodnoty do logu nedávať; test '
-              'nad zachyteným logom. Pravidlo projektu zakazuje osobné údaje v logoch. Odhad S.',
+              'nad zachyteným logom. Pri oprave odstrániť aj predponu overovacieho tokenu (8 znakov), ktorú pri neúspešnom '
+              'overení loguje `swaply/audit_logger.py:302`. Pravidlo projektu zakazuje osobné údaje a tokeny v logoch. Odhad S.',
          dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
     dict(n=501, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Súbežné nahratie fotiek môže prekročiť limit 6 fotiek na ponuku.',
@@ -279,4 +280,15 @@ NEW_ITEMS_ZAZNAMY = [
               'Riešenie: jeden spoločný pomocník s `AuditLog.log_data_change` (len model, ID a akcia, bez obsahu a osobných údajov) '
               'volaný po uložení transakcie. Súvisí s nálezom o hodnotách profilu v logu. Odhad M.',
          dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
+    dict(n=503, bucket=P, imp=N, eff=ES, pkg='Zdieľanie a obrázky',
+         kratko='spodné okná nahlásení, recenzií a ukončenia výmeny môžu mať na iPhone Safari hlavičku pod lištou',
+         what='`max-h-[90vh]` bez `dvh` majú `shared/ReportPhotoModal.tsx:171`, `profile/ReportUserModal.tsx:134`, '
+              '`reviews/ReportReviewModal.tsx:130`, `reviews/AddReviewModalMobile.tsx:172`, `reviews/OwnerResponseModal.tsx:116`, '
+              '`requests/TerminateExchangeModal.tsx:62` a `feed/FeedPostReportModal.tsx:99` (všetko v `dashboard/modules`). Na iPhone '
+              'Safari `vh` počíta aj s plochou pod lištami, takže pri vysokom obsahu môže byť horný okraj okna s nadpisom a „✕“ pod '
+              'lištou. Rovnaká príčina ako pri 92 (opravený a potvrdený na iPhone). Overené len čítaním kódu.',
+         note='JASNÉ. Riešenie: doplniť `supports-[height:100dvh]:max-h-[90dvh]` ako v oknách zdieľania a test ako '
+              '`shareSheets.viewportHeight.test.tsx`; vzhľad sa inak nemení. Na zariadení neoverené, ktoré z okien je dosť vysoké, '
+              'aby sa to prejavilo. · S',
+         dec=None, src='hľadanie rovnakého vzoru po náleze 36 (K102)'),
 ]

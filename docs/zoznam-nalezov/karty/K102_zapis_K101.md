@@ -1,8 +1,8 @@
 # K102 – uzavretie K101 a návrh K102 (287, 288, 289, 284, 36, OW-14)
 
-Stav k 30. 12. 2026. Aplikačný kód sa nemenil, toto je len návrh. Príčiny sú overené čítaním kódu na `main`
-`e0e23bde`, pri 284 aj náhľadom v Chromiu (dočasná kópia frontendu mimo repozitára, vymyslené dáta, po náhľade
-zmazaná).
+Stav k 30. 12. 2026. Časti 1 až 10 sú návrh (príčiny overené čítaním kódu na `main` `e0e23bde`, pri 284 aj náhľadom
+v Chromiu s vymyslenými dátami). Majiteľ ho schválil (R167); realizácia je v časti 12, overenie starej bezpečnostnej
+správy v časti 13 a kontrola po sebe v časti 14.
 
 ## 1. Uzavretie K101
 
@@ -13,7 +13,7 @@ zmazaná).
   návrhy.
 - Podrobnosti sú v karte K101, časť 11.
 
-## 2. Stav zoznamu
+## 2. Stav zoznamu pred implementáciou
 
 499 nálezov: HNEĎ 0, **PRED NASADENÍM 28**, PO 149; hotové 284 (+3 čaká na ručný test z K84: 424, 425, 427).
 
@@ -157,7 +157,129 @@ Jadro, 185 ani 283 ju nepotrebujú: malé zmeny podľa overených vzorov, bez z�
 - **Dopad na E2E:** žiadny očakávaný. 287 vracia stav, na ktorom špecifikácie bežali pred K101,
   `feed-landed-post` ostáva a na kostru Správ ani na otváracie hodiny špecifikácie nesiahajú.
 
-## 10. Na schválenie
+## 10. Na schválenie (schválené 30. 12. 2026, R167)
 
 1. **Jadro:** 287, 288, 289 (variant A), 284 (variant A), 36 a OW-14 (variant A).
 2. **Prídavky:** pridať 185 (variant A alebo B) a 283 (s výnimkou)?
+
+## 11. OW-06 – postup overenia na Railway (nič nemeň, len pozri)
+
+**Čo sa overuje.** Povolené adresy frontendu berie produkcia z `CORS_ALLOWED_ORIGINS`. Ak chýba, použije záložné
+`https://svaply.com` a `https://www.svaply.com` a pri štarte vypíše varovanie (`swaply/settings_production.py:279-290`).
+Z tých istých adries sa odvodzuje aj `CSRF_TRUSTED_ORIGINS` (ak nie je nastavené) a povolené pôvody WebSocketu
+(`swaply/ws_origins.py`). Varovanie samo ešte chybu nedokazuje.
+
+**Kroky** (hodnoty premenných sú len adresy, nie tajomstvá; ostatné premenné neotváraj a nič neukladaj):
+
+1. Railway → služby backendu (`backend-http` aj `backend-ws`, prípadne jedna spoločná) → **Variables**. Zapíš si, či
+   existujú `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` a `FRONTEND_ORIGIN`. Ak je medzi nimi
+   `DJANGO_SETTINGS_MODULE`, musí byť `swaply.settings_production`.
+   - Správne: `CORS_ALLOWED_ORIGINS` je na **oboch** službách a obsahuje presne adresy, na ktorých používatelia appku
+     otvárajú, v tvare `https://doména` bez lomky na konci a bez medzier. `CSRF_TRUSTED_ORIGINS` buď chýba, alebo má
+     rovnaké adresy, tiež bez medzier. Žiadny `localhost`, cudzia doména ani `*`.
+2. Railway → každá služba → posledné nasadenie → **Deploy Logs**:
+   - hľadaj `CORS_ALLOWED_ORIGINS nie je nastavené`. Nič = dobre. Nájdené = táto služba beží na záložných doménach;
+   - na službe s WebSocketom hľadaj `WebSocket allowed origins`. Je to skutočný zoznam, ktorý platí: musí v ňom byť
+     adresa frontendu a nič neznáme (vlastná adresa backendu tam môže byť z `BACKEND_WS_ORIGIN`).
+3. Z počítača (len čítanie, nič sa nezmení; vo Windows PowerShell píš `curl.exe`):
+
+   ```
+   curl -si -X OPTIONS "https://<backend-http>/api/auth/me/" -H "Origin: https://<frontend>" -H "Access-Control-Request-Method: GET"
+   ```
+
+   - s adresou frontendu musia prísť hlavičky `access-control-allow-origin: https://<frontend>` a
+     `access-control-allow-credentials: true`;
+   - s `-H "Origin: https://example.com"` hlavička `access-control-allow-origin` prísť **nesmie**.
+4. Výsledok mi napíš jednou vetou pre každý krok (prešlo / neprešlo a čo), bez hodnôt iných premenných.
+
+**Riziká, ak sa bude niečo meniť** (nie teraz):
+
+- Zlá hodnota zastaví prihlásenie, registráciu a každé ukladanie (403) a upozornenia v reálnom čase. Pred zmenou si
+  starú hodnotu odlož a po nasadení zopakuj kroky 2 a 3.
+- Zmena premennej znamená nové nasadenie služby. Nie počas behu Playwrightu.
+- Každá adresa navyše môže posielať požiadavky s prihlásením používateľa (`CORS_ALLOW_CREDENTIALS`), preto len vlastné
+  domény.
+- **Samotné `FRONTEND_ORIGIN` nestačí.** Bez `CORS_ALLOWED_ORIGINS` ho produkčné nastavenia z CORS aj CSRF zahodia,
+  takže ukladanie z tej adresy dostane 403, hoci WebSocket prejde (appka by vyzerala napoly funkčná).
+- Medzera za čiarkou v `CSRF_TRUSTED_ORIGINS` (`a, b`) spôsobí, že druhá adresa sa neuzná; lomka na konci adresy v
+  `CORS_ALLOWED_ORIGINS` rovnako.
+
+**Ako je to overené:** produkčné nastavenia spustené s čistým prostredím a vymyslenými hodnotami (varovanie, zahodenie
+`FRONTEND_ORIGIN`, medzera, lomka a odpoveď na `OPTIONS` pre povolenú aj cudziu adresu). Skutočné hodnoty na Railway
+nevidím, preto kroky 1 až 3 robíš ty. Keďže E2E testy proti Railway sa prihlasujú a zapisujú, pre súčasnú adresu
+nastavenie pravdepodobne funguje (úsudok, nie overenie); overenie ukáže, či je nastavené výslovne a neobsahuje nič
+navyše.
+
+## 12. Realizácia (30. 12. 2026, R167)
+
+Schválené a urobené: 287, 288, 289 (variant A), 284 (variant A), 36, OW-14 (variant A), 283 (jednorazová výnimka z
+limitu 500 riadkov) a 185. Pri OW-06 len postup (časť 11), 499 bez kódu. Sedem číslovaných nálezov je v zozname hotových
+(čakajú na zlúčenie, okrem 185 aj na krok 49); OW-14 ostáva v registri, kým neprejde krok 49. Backend, API ani databáza
+sa nemenili.
+
+| Nález | Commit | Čo sa zmenilo | Nové testy | Skúšobné pokazenia (test padol) |
+| --- | --- | --- | --- | --- |
+| 287 | `4f7a0169` | vstup modulu a kariet Obľúbených späť | `FavoritesModule.vstup.test.tsx` | vypnutý vstup modulu; test s „never“ |
+| 288 | `9eb95cc5` | obal karty vo `FeedList.tsx` je `div` | +2 vo `FeedList.entrance.test.tsx` | pôvodný súbor; bez `initial={false}` |
+| 289 | `44524a29` | nový `MobileSidebarDrawer.tsx` | `MobileSidebarDrawer.test.tsx` | nastavenie ignorované; vždy tmavé pozadie; vždy len prelínanie |
+| 284 | `654a0271` | zástupky hlavičky v kostre Správ | `ConversationsListSkeleton.test.tsx` | tlačidlo aj v bočnom paneli; premenovaná značka; obrátená podmienka |
+| 36 | `30f82277` | `dvh` pri fotkách a novom príspevku, 15 duplicitných `max-lg:`, ESLint | `fullscreen.viewportHeight.test.tsx` | odstránené `dvh` na každom z troch miest |
+| OW-14 | `0d2be0c0` | `ProfileOfferCardWithHours.tsx` vo vyhľadávaní a Sledovaniach | `ProfileOfferCardWithHours.test.tsx` | bez obsluhy; otvorí sa aj bez zapnutého dňa; prázdna obsluha v hľadaní a v Sledovaniach |
+| 283 | `1b4289f9` | obe sekcie ponúk začínajú v stave „načítava sa“ | `ProfileOffers.prveVykreslenie.test.tsx` | pred opravou padal |
+| 185 | `29dae671`, `be97b14c` | nálezy 500 až 502, správa zmazaná | bez testov (len dokumenty) | – |
+
+**Kontroly:** celé Jest 916 sád a 15 692 testov prešlo; `tsc --noEmit` bez chýb; ESLint na 32 zmenených súboroch frontendu
+má rovnaké počty ako na `main` (len staré hlásenia); `npm run build` prešiel.
+
+**Chromium** (produkčný build, vymyslené dáta, odpovede API nahradené; „mobil“ je emulácia telefónu, nie iPhone):
+
+- 287: mobil sk a počítač en: karty sa animujú; so „Znížiť pohyb“ len prelínanie.
+- 288: mobil sk a počítač en: zdieľaná karta sa animuje raz.
+- 289: mobil: bez nastavenia panel príde zľava nad stmaveným pozadím; so „Znížiť pohyb“ sa nehýbe a pozadie je priehľadné.
+- 284: mobil a počítač, sk aj en: posun prvého riadka po načítaní 0 px.
+- OW-14: počítač sk aj en: okno hodín sa otvorí vo vyhľadávaní aj v Sledovaniach; mobilné vyhľadávanie funguje ako
+  doteraz (výsledky Sledovaní mobil neukazuje).
+- 283: mobil sk a počítač en: pri zdržanom načítaní sa prázdny stav neukázal.
+- 36: veľká fotka v galérii cudzieho profilu 632 z 664 px (mobil) a 768 z 800 px (počítač); nový príspevok na mobile
+  664 z 664 px; prihlásenie a registrácia bez vodorovného posunu; odstránené triedy len opakovali základné (porovnanie
+  diffu).
+
+**Dopad na E2E:** žiadny očakávaný (špecifikácie som len čítal, beh patrí Codexu): `mobile-settings-*` merajú panel cez
+`[data-mobile-settings-scroll]` a bez „Znížiť pohyb“ sa štruktúra panelu nemení; `sharing-*` čakajú na
+`feed-landed-post`, ktorý ostáva; kostru Správ, hodiny na počítači ani prázdny stav ponúk nekontroluje žiadna.
+
+## 13. 185 – overenie R1 až R10 starej správy (len čítanie kódu)
+
+| Riziko zo správy | Dnešný stav |
+| --- | --- |
+| R1 zápisy bez transakcie | vytvorenie a úprava ponuky, vytvorenie recenzie a žiadosti aj zmeny stavu žiadosti sú v transakcii; mazanie s kaskádou beží v transakcii Djanga; ostatné sú jeden zápis. Úprava profilu robí dva zápisy bez transakcie (profil a príznak ručne zmeneného mena), bez praktického dopadu – nezapisujem |
+| R2 chýbajúci audit zápisov | pre obsah platí → 502 |
+| R3 súbeh pri limite kariet | vyriešené zámkom; rovnaká chyba pri limite fotiek → 501 |
+| R4 `SameSite` session cookie | nastavené výslovne |
+| R5 OAuth bez transakcie | vytvorenie aj úprava účtu je jeden zápis |
+| R6 IDOR pri stavoch žiadostí | dotazy filtrujú na prihláseného používateľa |
+| R7 obnova hesla bez limitu | má `password_reset_rate_limit` |
+| R8 token v logu | prvých 8 znakov neplatného alebo expirovaného overovacieho tokenu; na prístup nepoužiteľné, doplnené do opravy 500 |
+| R9 CSRF cookie čitateľná z JS | zámer (frontend ju potrebuje) |
+| R10 ošetrenie chýb | všeobecné odporúčanie bez konkrétneho miesta |
+
+Mimo správy: auditný log pri úprave profilu zapisuje hodnoty polí (500, PRED NASADENÍM).
+
+## 14. Kontrola po sebe (R103)
+
+1. **Cesta používateľa:** všetky zmeny sú dosiahnuteľné: Obľúbené (srdce na Nástenke), Nastavenia (profil → Menu),
+   kostra Správ (otvorenie Správ), hodiny (`/search` na počítači a výsledky Sledovaní), ponuky v profile, galéria ponuky,
+   portfólia a správ, nový príspevok na mobile, prihlásenie a registrácia. V prehliadači okrem fotky v správe
+   a portfóliu (test a čítanie kódu).
+2. **Texty:** žiadne nové; existujúce preklady videné v Chromiu sk aj en.
+3. **Chromium:** časť 12.
+4. **Manuál (krok 49):** prejdený proti kódu: zdieľanie pod príspevkom otvára okno priamo; hodiny vo výsledkoch len na
+   počítači; novú výšku veľkej fotky majú galéria ponuky, portfólio a správy (prehliadač fotiek na Nástenke má pevný rám).
+5. **Hraničné vstupy a rovnaký vzor:** ponuka bez zapnutého dňa (nič sa neotvorí, test); pomalé načítanie (283, 284);
+   „Znížiť pohyb“ (287, 289). Kostra pri 283 nemôže ostať visieť: obe sekcie načítanie vždy spustia a ukončia aj pri
+   chybe (čítanie kódu). Rovnaký vzor: `90vh` bez `dvh` v 7 spodných oknách → nahlásené (503); počiatočný
+   `isLoading=false` v Žiadostiach → `poznamky.md`, v prehliadači neoverené.
+6. **Vlastný diff:** prečítaný celý aplikačný diff; nič na opravu.
+7. **Ako je overené:** prehliadač: 287, 288, 289, 284, OW-14, 283, 36; test a čítanie kódu: fotka v správe a v portfóliu
+   (36); len čítanie kódu: 185, OW-06 (produkčné nastavenia spustené s vymyslenými hodnotami); skutočný iPhone: nič
+   (krok 49).

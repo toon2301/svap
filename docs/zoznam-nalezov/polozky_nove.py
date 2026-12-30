@@ -176,13 +176,6 @@ NEW_ITEMS = [
               'ju týždenný audit ohlási ako zastaranú a treba ju odstrániť. Doplnok z K14 (8. 11. 2026): audit teraz číta `backend/constraints.txt`, '
               'takže pri povýšení na pytest 9 treba obnoviť aj zámok (postup je v jeho hlavičke).',
          dec='ROZHODNUTIE R8', src='kontrola 26. 10. 2026'),
-    dict(n=185, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         what='`SECURITY_AUDIT_REPORT.md` v koreni repozitára je z roku 2024 (názov Swaply) a vedie R1–R7 ako „neriešené“, '
-              'hoci kód už väčšinou obsahuje riešenia (95× `transaction.atomic`, 75× `select_for_update`, SameSite, rate limity '
-              'pri resete hesla).',
-         note='Prejsť R1–R10 z tej správy voči dnešnému kódu a správu aktualizovať alebo archivovať. Zavádzajúca zastaraná správa '
-              'zhoršuje rozhodovanie aj verejný repozitár (ak je verejný).',
-         dec='ROZHODNUTIE R11', src='kontrola 26. 10. 2026'),
     dict(n=186, bucket=P, imp=S_, eff=EM, pkg='Súkromie a krajina',
          what='Zistenie krajiny volá z prehliadača `https://ipapi.co/json/` (`LanguageContext.tsx`): tretia strana dostane IP '
               'každého používateľa; závislosť od cudzej služby a jej limitov.',
