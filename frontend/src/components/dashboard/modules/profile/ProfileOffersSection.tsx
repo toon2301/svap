@@ -99,7 +99,8 @@ export default function ProfileOffersSection({
   const [helpRequestOffer, setHelpRequestOffer] = useState<Offer | null>(null);
   const highlightedCardRef = useRef<HTMLDivElement | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  // Začína sa v stave načítavania, inak by pred prvým načítaním blikol prázdny stav (nález 283).
+  const [isLoading, setIsLoading] = useState(true);
   const [isUnavailableModalOpen, setIsUnavailableModalOpen] = useState(false);
   const [shareOffer, setShareOffer] = useState<Offer | null>(null);
   const hasLoadedOffersRef = useRef(false);

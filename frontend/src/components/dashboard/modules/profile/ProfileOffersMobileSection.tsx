@@ -95,7 +95,8 @@ export default function ProfileOffersMobileSection({
   const [busyOfferId, setBusyOfferId] = useState<number | null>(null);
   const [busyMessageOfferId, setBusyMessageOfferId] = useState<number | null>(null);
   const [pendingOfferLikeIds, setPendingOfferLikeIds] = useState<Set<number>>(() => new Set());
-  const [isLoading, setIsLoading] = useState(false);
+  // Začína sa v stave načítavania, inak by pred prvým načítaním blikol prázdny stav (nález 283).
+  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
   const [hoursModal, setHoursModal] = useState<OpeningHours | null>(null);
