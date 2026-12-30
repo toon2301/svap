@@ -3,6 +3,7 @@
 import React, { useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { weekdayLabel } from '@/lib/weekdayLabel';
 import { useFeedDialog } from '../feed/useFeedDialog';
 import type { OpeningHours } from '../skills/skillDescriptionModal/types';
 import { HOURS_DAYS } from './profileOffersTypes';
@@ -14,7 +15,7 @@ interface ProfileOpeningHoursMobileModalProps {
 
 /** Okno s otváracími hodinami ponuky; kým sú `hours` prázdne, nič nekreslí. */
 export function ProfileOpeningHoursMobileModal({ hours, onClose }: ProfileOpeningHoursMobileModalProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const titleId = useId();
   // Fokus dnu a späť na spúšťač, Tab len v okne a Escape pre vrchnú vrstvu.
   const dialogRef = useFeedDialog({ open: Boolean(hours), onClose });
@@ -93,7 +94,7 @@ export function ProfileOpeningHoursMobileModal({ hours, onClose }: ProfileOpenin
                     key={day.key}
                     className="flex items-center justify-between text-xs text-gray-700 dark:text-gray-200"
                   >
-                    <span className="font-medium w-10">{day.shortLabel}</span>
+                    <span className="font-medium w-10">{weekdayLabel(day.key, locale)}</span>
                     <span className="tabular-nums">
                       {data.from || '—'} – {data.to || '—'}
                     </span>

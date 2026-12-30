@@ -4,29 +4,22 @@ import React, { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { OpeningHours } from './types';
 import MasterToggle from '../../notifications/MasterToggle';
+import { HOURS_DAYS as DAYS } from '../../profile/profileOffersTypes';
+import { weekdayLabel } from '@/lib/weekdayLabel';
 
 interface OpeningHoursContentProps {
   openingHours: OpeningHours;
   setOpeningHours: React.Dispatch<React.SetStateAction<OpeningHours>>;
 }
 
-const DAYS = [
-  { key: 'monday' as const, labelKey: 'skills.openingHours.monday', defaultLabel: 'Pondelok', shortLabel: 'Po' },
-  { key: 'tuesday' as const, labelKey: 'skills.openingHours.tuesday', defaultLabel: 'Utorok', shortLabel: 'Ut' },
-  { key: 'wednesday' as const, labelKey: 'skills.openingHours.wednesday', defaultLabel: 'Streda', shortLabel: 'St' },
-  { key: 'thursday' as const, labelKey: 'skills.openingHours.thursday', defaultLabel: 'Štvrtok', shortLabel: 'Št' },
-  { key: 'friday' as const, labelKey: 'skills.openingHours.friday', defaultLabel: 'Piatok', shortLabel: 'Pi' },
-  { key: 'saturday' as const, labelKey: 'skills.openingHours.saturday', defaultLabel: 'Sobota', shortLabel: 'So' },
-  { key: 'sunday' as const, labelKey: 'skills.openingHours.sunday', defaultLabel: 'Nedeľa', shortLabel: 'Ne' },
-] as const;
-
 type DayKey = keyof OpeningHours;
 
+/** Mobilný editor otváracích hodín ponuky; hodiny drží volajúci. */
 export default function OpeningHoursContent({
   openingHours,
   setOpeningHours,
 }: OpeningHoursContentProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [masterToggleEnabled, setMasterToggleEnabled] = useState(false);
   const [previousHours, setPreviousHours] = useState<OpeningHours>({});
   const [activePreset, setActivePreset] = useState<'workday_9_17' | 'workday_8_16' | 'nonstop' | 'weekend' | null>(null);
@@ -186,6 +179,7 @@ export default function OpeningHoursContent({
     setOpeningHours(updated);
   };
 
+  /** Zhrnutie zapnutých dní v jazyku aplikácie; dni s rovnakým časom idú do jedného rozsahu. */
   const buildSummary = (hours: OpeningHours): string => {
     const groups: { from: string; to: string; days: string[] }[] = [];
 
@@ -196,9 +190,9 @@ export default function OpeningHoursContent({
       const to = data.to || '23:59';
       const last = groups[groups.length - 1];
       if (last && last.from === from && last.to === to) {
-        last.days.push(day.shortLabel);
+        last.days.push(weekdayLabel(day.key, locale));
       } else {
-        groups.push({ from, to, days: [day.shortLabel] });
+        groups.push({ from, to, days: [weekdayLabel(day.key, locale)] });
       }
     });
 
@@ -337,7 +331,7 @@ export default function OpeningHoursContent({
                           : 'text-gray-500 dark:text-gray-400'
                       } ${masterToggleEnabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
-                      {t(day.labelKey, day.defaultLabel)}
+                      {weekdayLabel(day.key, locale, 'long')}
                     </button>
                   </div>
                   {/* Časové polia - vertikálne na pravej strane */}
@@ -423,7 +417,7 @@ export default function OpeningHoursContent({
                         : 'text-gray-500 dark:text-gray-400'
                     } ${masterToggleEnabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
-                    {t(day.labelKey, day.defaultLabel)}
+                    {weekdayLabel(day.key, locale, 'long')}
                   </button>
                 </div>
                 {/* Časové polia - vertikálne na pravej strane */}
