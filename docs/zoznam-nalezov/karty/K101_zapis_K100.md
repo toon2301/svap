@@ -203,3 +203,25 @@ Skoršie meranie pri mapovaní (časť 4) navyše ukázalo 13 až 16 odpovedí 5
 | 497: pod daphne sa po každej HTTP požiadavke otvára nové spojenie; týka sa len domény WebSocket služby. | nízka |
 
 **Dopad na E2E:** žiadny známy. **Ručný test:** krok 48 manuálu (`rucny-test` pre 489 a 92; 287 a 319 do tejto karty).
+
+## 10. PR #385: pripomienky CodeRabbitu (30. 12. 2026)
+
+Codex na `046c48da` nenašiel nič. CodeRabbit dal štyri riadkové pripomienky (všetky Minor), jeden nepotvrdený bod v súhrne a výhradu k názvu PR.
+
+| Pripomienka | Overenie | Riešenie |
+| --- | --- | --- |
+| Vo vývoji neukladať texty upozornení (`LanguageContext.tsx`) | Platná, reprodukovaná: v `next dev` po ručnom obnovení 4 až 6 načítaní namiesto jedného (vývojové upratovanie zmazalo cache a stránku obnovilo). | `savePushNotificationTexts` vo vývoji nič nezapisuje (`eb6e3354`). |
+| Chýbajúce docstringy v `test_asgi_db_connections.py` | Platná: sedem funkcií. | Doplnené (`028e1042`). |
+| Manuál 319: „voľba sa nesmie prepnúť“ | Platná: pri vypnutí bez odpovede servera sa voľba najprv prepne a po chybe vráti (`updatePreference`). Kód sa správa správne. | Opravený text kroku 48 (`d89e8e34`). |
+| Manuál: `rucny-test --nalezy 489 92` dá obom rovnaký výsledok | Platná: `rucny_test` v `zapis_operacie.py`. | Samostatný príkaz pre každý vykonaný nález (`d89e8e34`). |
+| Nepotvrdený bod: `shareSheets.viewportHeight.test.tsx` pod skutočným `LanguageProvider` | Neuplatnené: test kontroluje len triedy výšky okna, ktoré od jazyka nezávisia; provider by nič nepridal. | Bez zmeny. |
+| Názov PR „K101“ | Úkon majiteľa. | Bez zmeny. |
+
+**Overenie opravy vývojového režimu**
+
+- **Vývoj (Chromium, `next dev`):** pred opravou 4 až 6 načítaní na jedno ručné obnovenie, po oprave vždy 1.
+- **Produkcia (Chromium, `next build` + `next start`):** jedno načítanie na obnovenie; skutočný service worker ukázal upozornenie doručené cez CDP vo všetkých šiestich jazykoch, bez uložených textov text zo servera.
+- **Jest:** 2 nové testy v `ServiceWorkerPush.jazyk` (vývoj a produkcia); tri skúšobné pokazenia podmienky testy zachytili.
+- **Neoverené:** skutočný iPhone (krok 48).
+
+**Dopad na E2E:** žiadny známy.

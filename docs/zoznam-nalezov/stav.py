@@ -152,6 +152,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('30. 12. 2026',
+      'PR #385: overené pripomienky CodeRabbitu a opravené na vetve K101: vo vývoji sa texty push upozornení už neukladajú '
+      '(inak sa stránka v next dev obnovovala dokola), doplnené docstringy v teste spojení a spresnený krok 48 manuálu (voľba '
+      'upozornení pri výpadku, samostatný zápis ručných testov). Produkčný build v Chromiu upozornenia zobrazuje vo všetkých '
+      'šiestich jazykoch. Bod o teste okien zdieľania so skutočným jazykom sa neuplatnil. Podrobnosti v karte K101, časť 10.'),
+    ('30. 12. 2026',
       'Vetva K101 (z `main` `cab2198f`), implementácia podľa R165: 353, 489, 497 a 92 sú hotové a čakajú na zlúčenie (489 a '
       '92 aj na ručný test kroku 48); pokus 287 (Obľúbené bez vstupnej animácie) a ručný test 319 čakajú na majiteľa vo '
       'fronte; 189 a 209 uzavreté po overení; 498 vynechaný. Overenie: celý Jest, tsc, build, pytest na SQLite aj PostgreSQL, '
