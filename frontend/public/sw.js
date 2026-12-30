@@ -6,8 +6,14 @@ const DYNAMIC_CACHE = `svaply-dynamic-${CACHE_VERSION}`;
 
 const DEFAULT_NOTIFICATION_ICON = '/favicon.png';
 const DEFAULT_MESSAGES_URL = '/dashboard/messages';
-const DEFAULT_NOTIFICATION_TITLE = 'Spravy';
-const DEFAULT_NOTIFICATION_BODY = 'Mas novu spravu.';
+const DEFAULT_NOTIFICATION_TITLE = 'Správy';
+const DEFAULT_NOTIFICATION_BODY = 'Máte novú správu.';
+const DEFAULT_OPEN_LABEL = 'Otvoriť';
+const DEFAULT_CLOSE_LABEL = 'Zavrieť';
+// Preložené texty upozornení ukladá aplikácia (`src/lib/pushNotificationTexts.ts`, nález 489).
+const PUSH_TEXTS_CACHE = 'svaply-push-texts';
+const PUSH_TEXTS_URL = '/__svaply/push-texts';
+const PUSH_TEXTS_TIMEOUT_MS = 2000;
 const MAX_TITLE_LENGTH = 120;
 const MAX_BODY_LENGTH = 240;
 const MAX_TAG_LENGTH = 120;
@@ -127,7 +133,43 @@ function parsePushEventPayload(event) {
   }
 }
 
-function buildNotificationOptions(payload) {
+/** Uložené texty v jazyku aplikácie; `null`, keď chýbajú alebo sa nedajú prečítať. */
+async function readPushTexts() {
+  try {
+    const cache = await caches.open(PUSH_TEXTS_CACHE);
+    const response = await cache.match(PUSH_TEXTS_URL);
+    const texts = response ? await response.json() : null;
+    return texts && typeof texts === 'object' ? texts : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Upozornenie sa musí zobraziť vždy, preto na čítanie textov nečakáme donekonečna. */
+function readPushTextsInTime() {
+  return Promise.race([
+    readPushTexts(),
+    new Promise((resolve) => setTimeout(() => resolve(null), PUSH_TEXTS_TIMEOUT_MS)),
+  ]);
+}
+
+async function showPushNotification(payload) {
+  const texts = payload.type === 'message_push' ? await readPushTextsInTime() : null;
+  const localized = texts
+    ? {
+        ...payload,
+        title: normalizeText(texts.title, payload.title, MAX_TITLE_LENGTH),
+        body: normalizeText(texts.body, payload.body, MAX_BODY_LENGTH),
+      }
+    : payload;
+
+  await self.registration.showNotification(
+    localized.title,
+    buildNotificationOptions(localized, texts),
+  );
+}
+
+function buildNotificationOptions(payload, texts) {
   return {
     body: payload.body,
     icon: DEFAULT_NOTIFICATION_ICON,
@@ -144,12 +186,12 @@ function buildNotificationOptions(payload) {
     actions: [
       {
         action: 'open',
-        title: 'Otvorit',
+        title: normalizeText(texts?.open, DEFAULT_OPEN_LABEL, MAX_TITLE_LENGTH),
         icon: DEFAULT_NOTIFICATION_ICON,
       },
       {
         action: 'close',
-        title: 'Zavriet',
+        title: normalizeText(texts?.close, DEFAULT_CLOSE_LABEL, MAX_TITLE_LENGTH),
         icon: DEFAULT_NOTIFICATION_ICON,
       },
     ],
@@ -230,7 +272,8 @@ self.addEventListener('activate', (event) => {
               !cacheName.startsWith('svaply-') ||
               (cacheName !== STATIC_CACHE &&
                 cacheName !== DYNAMIC_CACHE &&
-                cacheName !== CACHE_NAME)
+                cacheName !== CACHE_NAME &&
+                cacheName !== PUSH_TEXTS_CACHE)
             ) {
               console.log('Service Worker: Deleting old cache:', cacheName);
               return caches.delete(cacheName);
@@ -385,10 +428,7 @@ self.addEventListener('sync', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  const payload = parsePushEventPayload(event);
-  const options = buildNotificationOptions(payload);
-
-  event.waitUntil(self.registration.showNotification(payload.title, options));
+  event.waitUntil(showPushNotification(parsePushEventPayload(event)));
 });
 
 self.addEventListener('notificationclick', (event) => {

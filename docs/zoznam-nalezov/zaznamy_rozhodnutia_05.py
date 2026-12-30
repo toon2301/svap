@@ -58,4 +58,17 @@ DECISIONS_ZAZNAMY = [
                 'PyPI, výnimka len pre tento nález s termínom opätovného preverenia a podmienkou odstránenia. Dôkladne testovať vrátane '
                 'regresií prihlásenia; vetvu nahrať bez force a bez PR.',
          datum='28. 12. 2026'),
+    dict(id='R165', tema='K101: upravený rozsah a postupné riešenie starších nálezov',
+         otazka='Schváliť K101 (489, 497, 353, 92, pokus 287, ručný test 319, uzavretie 189 a 209; bez 498) a postup so staršími '
+                'nálezmi: v ďalších kolách 2 až 3 staršie nálezy a jedno čakajúce rozhodnutie?',
+         odporucanie='Uprednostniť staršie nálezy, ktoré sa dajú overiť jedným testom, pri každom kole predložiť jedno čakajúce rozhodnutie '
+                    'a nepridávať procesné pravidlá.',
+         kedy='Od K101.',
+         odpoved='Majiteľ 30. 12. 2026: schvaľuje K101 v upravenom rozsahu: 489 variant A s textami v šiestich jazykoch, 497 variant A, '
+                '353, 92 (zachovať dizajn, opraviť len nesprávne zobrazenie), 287 iba ako pokus na Obľúbených podľa R28 (ostatné moduly '
+                'až po jeho overení a schválení), 319 do ručného testu na iPhone, 189 a 209 uzavrieť po overení. Nález 498 vynechať. 92 '
+                'a 287 sa vyhodnotia až na skutočnom iPhone; iné vzhľadové zmeny bez schválenia nie. Pri ďalších kolách uprednostniť 2 '
+                'až 3 staršie nálezy a predložiť jedno čakajúce rozhodnutie, bez nových procesných pravidiel. Nálezy 225, 265, 207, 223 '
+                'a 295 zatiaľ neuzatvárať ani nepresúvať do PO NASADENÍ.',
+         datum='30. 12. 2026'),
 ]

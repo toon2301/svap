@@ -16,6 +16,7 @@ import csMessages from '../../messages/cs.json';
 import deMessages from '../../messages/de.json';
 import huMessages from '../../messages/hu.json';
 import { setApiErrorTranslator } from '@/lib/apiErrorTranslation';
+import { savePushNotificationTexts } from '@/lib/pushNotificationTexts';
 import {
   normalizeOfferCountryCode,
   type OfferCountryCode,
@@ -237,6 +238,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     },
     [messages]
   );
+
+  /** Service worker nevidí jazyk aplikácie, preto mu preložené texty upozornení ukladáme do cache (nález 489). */
+  useEffect(() => {
+    void savePushNotificationTexts({
+      title: t('notifications.messagePushTitle', 'Nová správa'),
+      body: t('notifications.messagePushBody', 'Máte novú správu v aplikácii Svaply.'),
+      open: t('notifications.messagePushOpen', 'Otvoriť'),
+      close: t('common.close', 'Zavrieť'),
+    });
+  }, [t]);
 
   const value = useMemo<LanguageContextValue>(
     () => ({ locale, setLocale, t, country, searchCountry, setCountry }),

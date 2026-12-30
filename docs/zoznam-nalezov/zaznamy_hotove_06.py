@@ -228,7 +228,7 @@ DONE_SINCE_ZAZNAMY = [
               'na `/dashboard`. Zostáva jeden „prázdny“ krok Späť, ako bolo v schválenom návrhu. Dopad na E2E: žiadny.'
               ' ZLÚČENÉ (PR #383, 28. 12. 2026 o 07:54 UTC, merge `4d8f1295`).'
               ' RUČNÝ TEST MAJITEĽA (28. 12. 2026): prešiel. Krok 46, 3/3 povinné body: správy prichádzajú hneď na počítači aj iPhone; po obnove hesla pôvodné spojenie WebSocket neprijalo novú udalosť, čas spojenia sa zastavil a nové nevzniklo (podľa pozorovaní); po prihlásení novým heslom správy fungovali; Späť po zmazaní konverzácie na iPhone. Bez nových nálezov.'),
-    dict(n=454, vetva='K100', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=454, vetva='K100', pr='#384', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K100, čaká na zlúčenie; commity `75236005` a `83385633`; R164). PRÍČINA: `accounts/authentication.py` pri '
               'zásahu do auth cache nečítala databázu a heslo cez HTTP nekontrolovala, takže po obnove hesla (vždy) a po deaktivácii '
               '(pri súbehu) starý prístupový token až 15 minút čítal aj zapisoval. OPRAVA: `get_user` číta účet z databázy pri každej '
@@ -236,14 +236,64 @@ DONE_SINCE_ZAZNAMY = [
               'používateľ a cache polohy sú zmazané; verejné overenie a opätovné odoslanie e-mailu berú neplatnú cookie ako '
               'neprihlásený stav. OVERENIE: nové testy `accounts/test/test_auth_database_check.py` (na starom kóde padlo 7 z 10 '
               'behov, ktoré sa tam dajú spustiť), skúšobné pokazenia, celý backend na SQLite a PostgreSQL 16, prehliadač so skutočným backendom (na starom kóde '
-              'sa po obnove hesla zariadenie neodhlásilo ani po 15 s, s opravou do 2,4 s). Ručný test: krok 47. Dopad na E2E: žiadny.'),
-    dict(n=496, vetva='K100', pr=None, zlucene=False,
+              'sa po obnove hesla zariadenie neodhlásilo ani po 15 s, s opravou do 2,4 s). Ručný test: krok 47. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #384, 29. 12. 2026 o 09:24 UTC, merge `cab2198f`).'
+              ' RUČNÝ TEST MAJITEĽA (29. 12. 2026): prešiel. Krok 47, 3/3 povinné body: po nasadení ostalo prihlásenie; bežné prihlásenie a aplikácia fungujú na počítači aj iPhone; po obnove hesla sa odhlásili obe zariadenia, staré heslo server odmietol a nové fungovalo. Nepovinné testy deaktivácie účtu a registrácie s overením e-mailu sa nevykonali. Bez nových nálezov.'),
+    dict(n=496, vetva='K100', pr='#384', zlucene=True,
          text='HOTOVÉ (K100, čaká na zlúčenie; commity `ad5dee58` a `3c1c66d1`). PRÍČINA: nové bezpečnostné záznamy pre Django '
               '5.2.18, axios 1.20.0 a Pillow 13.0.0. OPRAVA: Django 5.2.20 a axios 1.22.0; Pillow 13.1.0 z oznámenia '
               'GHSA-rr9w-vmjp-9cg9 ešte nie je na PyPI (28. 12. 2026), preto výnimka len pre tento záznam s preverením najneskôr 11. '
               '1. 2027. OVERENIE: lokálne tie isté kroky auditu ako v CI (porovnanie so zoznamom výnimiek skončilo v poriadku), celé '
               'sady a zostavenie frontendu; samotný workflow beží len podľa plánu alebo ručne, na GitHube neoverený. Dopad na E2E: '
-              'žiadny.'),
+              'žiadny.'
+              ' ZLÚČENÉ (PR #384, 29. 12. 2026 o 09:24 UTC, merge `cab2198f`).'),
+    dict(n=189, vetva='e2e/profilove-adresy', pr='#215', zlucene=True,
+         text='HOTOVÉ (úprava E2E od Codexa, zlúčená v PR #215 30. 10. 2026; uzavreté v K101 30. 12. 2026 po overení, R165). '
+              'HLÁSENIE: `mobile-language-header.spec.ts` vzal pre účet so slugom s bodkami číselné ID, aplikácia adresu prepísala na '
+              'slug a stratila `/language`; aplikácia navyše pridáva `?tab=offers`. PRÍČINA: pomocník `ownProfilePath` púšťal len '
+              '`A-Za-z0-9_-`. OPRAVA: `e2e/support/own-profile-paths.ts` pustí aj bodky a porovnáva cestu bez query, špec ho používa. '
+              'OVERENIE (30. 12.): lokálne Node kontroly pomocníka 14/14; v celom behu 9. 11. (main `5bf32b26`) žiadny nový pád nebol '
+              'na adrese profilu a jeden scenár „profile-section“ vo webkit-mobile padol raz a v troch opakovaniach prešiel. Nový beh '
+              'proti Railway sa v K101 nerobil.'),
+    dict(n=209, vetva='K101', pr=None, zlucene=False,
+         text='HOTOVÉ (K101, čaká na zlúčenie; overené 30. 12. 2026 zo záznamov behov, bez zmeny kódu, R165). HLÁSENIE: 28. 10. sedem '
+              'pádov „Príprava:“: (a) druhý účet bez ponuky s tlačidlom recenzie, (b) chýbala vhodná konverzácia, (c) nenašla sa '
+              'zdieľaná vlastná ponuka. VYRIEŠENIE: po obnovení dát hlavného účtu (9. 11., main `5bf32b26`) (b) aj (c) prešli; (a) v '
+              'celom behu zlyhal raz vo webkit-desktop (opakovania 2 z 3 prešli) a v cielených behoch (K15) tlačidlo recenzie chýbalo '
+              'v 1 zo 40 pokusov, ďalšie 3 pády boli až na otvorení recenzií. Zvyšné občasné pády patria k otvorenému nálezu 223. Pri '
+              'stagingu (N4) pripraviť tieto tri dáta vopred. Medzery, ktoré spôsobujú iba SKIP, ostávajú v '
+              '`docs/playwright-odovzdanie.md`. Nový beh sa v K101 nerobil.'),
+    dict(n=353, vetva='K101', pr=None, zlucene=False,
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `f731e82f`). PRÍČINA: `useFeedCommentsLoader.ts`, `loadMoreReplies`: hláška '
+              '`feed.repliesLoadError` bola len pod `!options?.silent`, poradie dopytu (`seq`) kontrolovalo iba pozastavenie. OPRAVA: '
+              'hláška aj pozastavenie sú pod spoločnou podmienkou `seq === loadSeqRef.current && !options?.silent`, rovnako ako v '
+              '`loadMore`. OVERENIE: nový test `useFeedCommentsLoader.zastaraneOdpovede.test.ts` (3 testy; pred opravou 2 hlášky, po '
+              'nej 1), pokazenie pôvodnou podmienkou aj odstránením pozastavenia testy zachytili; Chromium s lokálnym serverom a '
+              'vymyslenými účtami (mobil aj počítač, sk aj en): po uloženom novom komentári sa hláška neukázala, bez neho áno. Ručný '
+              'test netreba (R130). Dopad na E2E: žiadny známy.'),
+    dict(n=489, vetva='K101', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `1fcb7b02`; variant A, R165). Server posiela typ upozornenia ako doteraz; '
+              'aplikácia uloží preložené texty (6 jazykov) do Cache API (`lib/pushNotificationTexts.ts`, pri zmene jazyka) a `sw.js` '
+              'ich pri `message_push` použije (najviac 2 s čaká na čítanie, inak text zo servera). Náhradný text servera má '
+              'diakritiku. OVERENIE: nový test `ServiceWorkerPush.jazyk.test.tsx` (16 testov; pokazenia zachytené), Chromium s umelo '
+              'doručenou udalosťou push (CDP): všetkých 6 jazykov správne; bez uložených textov príde slovenský text servera. '
+              'NEOVERENÉ: skutočný iPhone (krok 48 manuálu). Ručný test: krok 48. Dopad na E2E: žiadny známy.'),
+    dict(n=497, vetva='K101', pr=None, zlucene=False,
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `64954829`; variant A, R165). Po HTTP požiadavke pod daphne (`request_finished` '
+              'len od `ASGIHandler`, `swaply/asgi.py`) sa zavrú spojenia s databázou okrem spojenia v transakcii; Gunicorn (kam idú '
+              'požiadavky aplikácie, potvrdil majiteľ) `asgi.py` nenačíta. MERANIE (PostgreSQL 16, limit 100 spojení, 400× '
+              '`/api/auth/me/`, 16 súbežne, 2 opakovania): pred opravou 400×200, špička 100, po dávke 48 a 96 otvorených spojení '
+              '(skoršie meranie pri mapovaní aj 13 až 16 odpovedí 503); po oprave 400×200, špička 17, po dávke 1; WebSocket 100 zo '
+              '100. Testy `test_asgi_db_connections.py` (4, pokazenia zachytené). Na Railway neoverené. Ručný test netreba. Dopad na '
+              'E2E: žiadny známy.'),
+    dict(n=92, vetva='K101', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `f5e82e87`, R165). PRÍČINA (z kódu, na zariadení nepotvrdená): tri okná '
+              'zdieľania mali výšku `90vh`, čo na iPhone Safari počíta aj s plochou pod lištami. OPRAVA: `max-h-[90vh] '
+              'supports-[height:100dvh]:max-h-[90dvh]` v `ProfileShareModal`, `OfferShareModal` a `FeedShareDialog`; '
+              '`sm:max-h-[85vh]` a vzhľad bez zmeny. OVERENIE: nový test `shareSheets.viewportHeight.test.tsx` (pred opravou 3 z 3 '
+              'padali), poradie pravidiel v CSS, Chromium: mobil 598 px z 664 (90 %), počítač 680 px z 800 (85 %), sk aj en; Chromium '
+              'lišty iOS nenapodobní. Rovnaký vzor v lightboxoch je nález 36 (nemenený). Ručný test: krok 48 (iPhone Safari). Dopad '
+              'na E2E: žiadny známy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -164,19 +164,6 @@ NEW_ITEMS_ZAZNAMY = [
               'úspešnom nastavení nových cookies ukončiť reláciu z pôvodnej refresh cookie ako pri prihlásení heslom '
               '(`end_replaced_session`), s testom. Odhad: nízky · S.',
          dec='ROZHODNUTIE R157', src='kontrola R136 k 2. kolu PR #381'),
-    dict(n=489, bucket=P, imp=S_, eff=EM, pkg='Upozornenia a push',
-         kratko='Upozornenia na správy chodia vždy po slovensky a bez diakritiky, aj pre používateľa s iným jazykom aplikácie.',
-         what='Server posiela v každom upozornení pevný nadpis „Nova sprava“ a text „Mas novu spravu v aplikacii Svaply.“ '
-              '(`backend/accounts/services/webpush_delivery.py` riadky 27 a 28); `frontend/public/sw.js` má rovnako pevné náhradné '
-              'texty „Spravy“ a „Mas novu spravu.“ (riadky 9 a 10) a tlačidlá „Otvorit“ a „Zavriet“ (riadky 147 a 152). Jazyk '
-              'používateľa server pri účte ani pri odbere neukladá (hľadané v `backend/accounts`), aplikácia pritom podporuje šesť '
-              'jazykov. DÔSLEDOK: anglicky, česky, nemecky, maďarsky alebo poľsky hovoriaci používateľ dostane upozornenie po '
-              'slovensky; slovenský používateľ text bez diakritiky.',
-         note='JASNÉ (čítanie kódu; na skutočnom zariadení neoverené). Zaradenie PRED NASADENÍM: preklady pre spúšťacie jazyky. '
-              'Vzniklo pri mapovaní K98. Návrh na rozhodnutie pred opravou: (A) server pošle len typ upozornenia a service worker '
-              'použije jazyk, ktorý mu uloží aplikácia (bez migrácie); (B) server uloží jazyk k odberu pri registrácii a pošle '
-              'preklad (migrácia); (C) len opraviť diakritiku. Na iPhone treba overiť v nainštalovanej PWA. Odhad: stredný · M.',
-         dec=None, src='mapovanie K98 (27. 12. 2026)'),
     dict(n=490, bucket=A, imp=N, eff=EM, pkg='Údaje a cache',
          kratko='Upozornenie príde medzi rotáciou tokenu a presunom väzby odberu a stratí sa; po zlyhanom presune zariadenie nedostáva '
                 'žiadne',
@@ -244,21 +231,6 @@ NEW_ITEMS_ZAZNAMY = [
               'Oprava: identita relácie v prístupovom tokene a session_is_revoked (accounts/refresh_sessions.py) v tej istej '
               'kontrole. Odhad S.',
          dec=None, src='nezávislá kontrola R136 pri návrhu K99 (27. 12. 2026)'),
-    dict(n=497, bucket=P, imp=S_, eff=ES, pkg='Produkčná odolnosť aplikácie',
-         kratko='Pod daphne sa spojenia s databázou nepoužívajú znova a hromadia sa (CONN_MAX_AGE=300)',
-         what='`swaply/settings_production.py` drží spojenie s databázou 300 s (`DB_CONN_MAX_AGE`) aj v režime daphne '
-              '(`APP_SERVER_MODE=all`, predvolený v `start.sh`). Pod ASGI beží každá požiadavka v novom vlákne, takže spojenie sa '
-              'nepoužije znova a zostane otvorené, kým ho neuprace Python. Meranie K100 (PostgreSQL 16, `max_connections=100`, 16 '
-              'súbežných klientov, 15 s): špička 71 až 72 spojení pred opravou 454 a 81 až 86 po nej, po záťaži zostalo 27 až 44 '
-              'otvorených spojení. S `DB_CONN_MAX_AGE=0` bola špička 11 až 15, po záťaži 0 a časy odozvy rovnaké (striedavé meranie, '
-              'rozdiely do 0,7 ms). Django 5.2 v dokumentácii uvádza, že pod ASGI sa majú trvalé spojenia vypnúť. Po vyčerpaní limitu '
-              'spojení končia prihlásené požiadavky kódom 503.',
-         note='PRED NASADENÍM: spoľahlivosť produkcie pri špičke; kód sa meniť nemusí. Postup: overiť na Railway premennú '
-              '`APP_SERVER_MODE` backendu; ak HTTP obsluhuje daphne (`all`), nastaviť tejto službe `DB_CONN_MAX_AGE=0`. Pri `http` '
-              '(gunicorn) hodnotu 300 ponechať, tam sa spojenia používajú znova. Oprava 454 potrebu spojení mierne zvyšuje: '
-              'požiadavky, ktoré sa predtým obsluhovali z Redisu bez databázy (počet upozornení, moje karty, žiadosti), si teraz '
-              'otvoria spojenie. Súvisí s 454 a N8.',
-         dec=None, src='meranie K100 (28. 12. 2026)'),
     dict(n=498, bucket=P, imp=N, eff=ES, pkg='Profil a identita',
          kratko='Po overení e-mailu stránka nepresmeruje a vyzýva na prihlásenie, hoci používateľ už prihlásený je',
          what='`backend/accounts/views/auth_registration_views.py` (`verify_email_view`, odpoveď úspechu okolo riadka 281) nastaví '
