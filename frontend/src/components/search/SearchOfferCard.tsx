@@ -3,7 +3,8 @@
 import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useIsMobileState } from '@/hooks/useIsMobile';
-import ProfileOfferCard from '@/components/dashboard/modules/profile/ProfileOfferCard';
+import type ProfileOfferCard from '@/components/dashboard/modules/profile/ProfileOfferCard';
+import { ProfileOfferCardWithHours } from '@/components/dashboard/modules/profile/ProfileOfferCardWithHours';
 import { SearchOfferCardMobile } from './SearchOfferCardMobile';
 
 /** Keep desktop search unchanged and reset mobile details when the result query/page changes. */
@@ -13,9 +14,9 @@ export default function SearchOfferCard(props: React.ComponentProps<typeof Profi
 
   // Do not flash a desktop flip card on a mobile viewport before hydration resolves it.
   if (!isResolved) {
-    return <div className="hidden lg:block"><ProfileOfferCard {...props} /></div>;
+    return <div className="hidden lg:block"><ProfileOfferCardWithHours {...props} /></div>;
   }
-  if (!isMobile) return <ProfileOfferCard {...props} />;
+  if (!isMobile) return <ProfileOfferCardWithHours {...props} />;
 
   return (
     <SearchOfferCardMobile
