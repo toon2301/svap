@@ -95,7 +95,7 @@ export default function AccountTypeSelect({ t, value, onChange, onKeyDown, onTou
 
   return (
     <div>
-      <label className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:text-base max-lg:mb-1">
+      <label className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:mb-1">
         {t('auth.accountType')}
       </label>
       <div className="relative w-full">

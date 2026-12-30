@@ -19,7 +19,7 @@ export default function PasswordSection({ t, password, passwordConfirm, errors, 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-        <label htmlFor="password" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:text-base max-lg:mb-1">
+        <label htmlFor="password" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:mb-1">
           {t('auth.password')} *
         </label>
         <div className="relative flex items-center">
@@ -59,7 +59,7 @@ export default function PasswordSection({ t, password, passwordConfirm, errors, 
       </div>
 
       <div>
-        <label htmlFor="password_confirm" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:text-base max-lg:mb-1">
+        <label htmlFor="password_confirm" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:mb-1">
           {t('auth.confirmPassword')} *
         </label>
         <div className="relative flex items-center">
