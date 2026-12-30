@@ -156,6 +156,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('30. 12. 2026',
+      'Vetva K102, kontrola PR #386: štyri pripomienky Codexu a CodeRabbitu sú overené a opravené tromi commitmi (test '
+      'animácie Obľúbených riadi čas; okno otváracích hodín má rolu dialógu, fokus a Escape; názvy dní sú v jazyku appky v '
+      'okne, popoveri aj v oboch editoroch). Rozhodnutia R168 a R169, tri poznámky bez čísla v `poznamky.md`, krok 49 '
+      'doplnený o dni podľa jazyka a klávesnicu; podrobnosti v karte `karty/K102_zapis_K101.md`, časť 15. Čaká na zlúčenie a '
+      'krok 49.'),
+    ('30. 12. 2026',
       'Vetva K102 (z `main` `e0e23bde`), schválená realizácia (R167): 287, 288, 289, 284, 36, 283 (jednorazová výnimka z '
       'limitu 500 riadkov) a OW-14 opravené s testami; 185 uzavretý (správa o bezpečnosti overená a zmazaná). Nové nálezy: '
       '500 (PRED, osobné údaje v auditnom logu), 501, 502 a 503 (PO). Hotové čakajú na zlúčenie a (okrem 185) na ručný test, '

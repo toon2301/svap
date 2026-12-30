@@ -91,4 +91,20 @@ DECISIONS_ZAZNAMY = [
                 'do zoznamu a správu odstrániť. Pri OW-06 pripraviť postup overenia na Railway a riziká, nastavenia zatiaľ nemeniť. '
                 'Redizajn 499 ostáva samostatný, bez implementácie do výslovného schválenia vizuálnych návrhov.',
          datum='30. 12. 2026'),
+    dict(id='R168', tema='K102, PR #386: skratky dní v popoveri na profile (výnimka z limitu 500 riadkov)',
+         otazka='Popover otváracích hodín na profile (počítač) ukazuje rovnaké pevné slovenské skratky ako okno. Je v '
+                '`ProfileOffersSection.tsx`, ktorý má 1109 riadkov (limit 500). Povoľuješ jednorazovú výnimku na zmenu 3 riadkov '
+                '(import, jazyk, skratka dňa)? Možnosti: áno, upraviť; nie, len nahlásiť.',
+         odporucanie='Áno: bez toho by popover ostal po slovensky vo všetkých jazykoch.',
+         kedy='Pred opravou nálezu z kontrol PR #386 o názvoch dní.',
+         odpoved='Majiteľ 30. 12. 2026: áno, upraviť.',
+         datum='30. 12. 2026'),
+    dict(id='R169', tema='K102, PR #386: názvy dní v editoroch otváracích hodín',
+         otazka='Editory, kde sa hodiny nastavujú (počítač aj mobil), majú vlastný zoznam dní mimo `HOURS_DAYS`: názvy sú po slovensky '
+                'vo všetkých 6 jazykoch a prekladové kľúče, na ktoré sa odvolávajú, neexistujú. Opraviť ich tiež teraz? Možnosti: '
+                'opraviť teraz; len zapísať ako nález.',
+         odporucanie='Opraviť teraz: je to rovnaká chyba a ten istý pomocník na názvy dní.',
+         kedy='Pred opravou nálezu z kontrol PR #386 o názvoch dní.',
+         odpoved='Majiteľ 30. 12. 2026: opraviť teraz.',
+         datum='30. 12. 2026'),
 ]

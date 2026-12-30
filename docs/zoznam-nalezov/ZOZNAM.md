@@ -14,7 +14,7 @@ Posledná aktualizácia: **30. 12. 2026**. Stav kódu: `main` `e0e23bde` (po PR 
 - **Pred nasadením** (časť 4): 23 nálezov, 15 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 151 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
 - **Poradie prác** (časť 2): v poradí 5 nálezov v dávkach K60, dopyt po K60, K32, K86, opätovné odoslanie verifikácie, z toho čaká 5; žiadna položka nie je voľná. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
-- **Rozhodnutia** (časť 6): čaká 8 z 167; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
+- **Rozhodnutia** (časť 6): čaká 8 z 169; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
 ## Obsah
@@ -656,6 +656,8 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | R165 | K101: upravený rozsah a postupné riešenie starších nálezov | Majiteľ 30. 12. 2026: schvaľuje K101 v upravenom rozsahu: 489 variant A s textami v šiestich jazykoch, 497 variant A, 353, 92 (zachovať dizajn, opraviť len nesprávne zobrazenie), 287 iba ako pokus na Obľúbených podľa R28 (ostatné moduly až po jeho overení a schválení), 319 do ručného testu na iPhone, 189 a 209 uzavrieť po overení. Nález 498 vynechať. 92 a 287 sa vyhodnotia až na skutočnom iPhone; iné vzhľadové zmeny bez schválenia nie. Pri ďalších kolách uprednostniť 2 až 3 staršie nálezy a predložiť jedno čakajúce rozhodnutie, bez nových procesných pravidiel. Nálezy 225, 265, 207, 223 a 295 zatiaľ neuzatvárať ani nepresúvať do PO NASADENÍ. | 30. 12. 2026 |
 | R166 | Vstupné animácie modulov po pokuse na Obľúbených (287, mení R28) | Majiteľ 30. 12. 2026: Obľúbené bez animácie pôsobia príliš skokovo, Štatistiky s animáciou príjemnejšie a plynulejšie. Vrátiť pôvodnú animáciu do Obľúbených a ponechať animácie v ostatných moduloch, so zohľadnením systémového nastavenia „Znížiť pohyb“. Zjednotenie bez prelínania z R28 sa tým nerobí. | 30. 12. 2026 |
 | R167 | K102: schválený rozsah a varianty (287, 288, 289, 284, 36, OW-14, 283, 185) | Majiteľ 30. 12. 2026 schvaľuje K102: 287 vrátiť pôvodnú animáciu Obľúbených; 288 odstrániť dvojitú animáciu; 289 variant A; 284 variant A podľa schválených obrázkov; 36 drobné opravy vrátane technickej úpravy výšky obrazovky nového príspevku, bez redizajnu; OW-14 variant A (existujúce okno otváracích hodín); 283 s jednorazovou výnimkou z limitu 500 riadkov pre tieto konkrétne úpravy; 185 preveriť starú bezpečnostnú správu, preniesť stále platné a neevidované riziká do zoznamu a správu odstrániť. Pri OW-06 pripraviť postup overenia na Railway a riziká, nastavenia zatiaľ nemeniť. Redizajn 499 ostáva samostatný, bez implementácie do výslovného schválenia vizuálnych návrhov. | 30. 12. 2026 |
+| R168 | K102, PR #386: skratky dní v popoveri na profile (výnimka z limitu 500 riadkov) | Majiteľ 30. 12. 2026: áno, upraviť. | 30. 12. 2026 |
+| R169 | K102, PR #386: názvy dní v editoroch otváracích hodín | Majiteľ 30. 12. 2026: opraviť teraz. | 30. 12. 2026 |
 
 ## 7. Hotové
 
@@ -1227,6 +1229,7 @@ Tento dokument je jediný hlavný zoznam nálezov. Postup pri udržiavaní:
 
 | Dátum | Zmena |
 | --- | --- |
+| 30. 12. 2026 | Vetva K102, kontrola PR #386: štyri pripomienky Codexu a CodeRabbitu sú overené a opravené tromi commitmi (test animácie Obľúbených riadi čas; okno otváracích hodín má rolu dialógu, fokus a Escape; názvy dní sú v jazyku appky v okne, popoveri aj v oboch editoroch). Rozhodnutia R168 a R169, tri poznámky bez čísla v `poznamky.md`, krok 49 doplnený o dni podľa jazyka a klávesnicu; podrobnosti v karte `karty/K102_zapis_K101.md`, časť 15. Čaká na zlúčenie a krok 49. |
 | 30. 12. 2026 | Vetva K102 (z `main` `e0e23bde`), schválená realizácia (R167): 287, 288, 289, 284, 36, 283 (jednorazová výnimka z limitu 500 riadkov) a OW-14 opravené s testami; 185 uzavretý (správa o bezpečnosti overená a zmazaná). Nové nálezy: 500 (PRED, osobné údaje v auditnom logu), 501, 502 a 503 (PO). Hotové čakajú na zlúčenie a (okrem 185) na ručný test, krok 49; OW-14 ostáva v registri do kroku 49. OW-06 má v karte postup na Railway, nastavenia sa nemenili; 499 bez kódu. |
 | 30. 12. 2026 | Vetva K102, návrh v karte `karty/K102_zapis_K101.md` (bez zmeny aplikačného kódu): 287 (vrátiť animáciu Obľúbených podľa R166), 288, 289, 284, 36 a OW-14; voliteľne 185 (R11) a 283 (potrebuje výnimku z pravidla 500 riadkov). Čaká na schválenie majiteľa. |
 | 30. 12. 2026 | Vetva K102 (z `main` `e0e23bde`): zapísané zlúčenie K101 (PR #385) a ručný test kroku 48: 489 a 92 prešli, 319 prešiel a uzavretý; 287: majiteľ chce pôvodnú animáciu Obľúbených späť a v ostatných moduloch ju ponechať (R166, mení R28), vo fronte je ako voľný na K102. Nový nález 499 (redizajn okien zdieľania a okna nového príspevku; najprv vizuálne návrhy, kód až po schválení). Aplikačný kód sa nemenil. |
@@ -1499,7 +1502,7 @@ Generátor pri zostavení overil:
 - nové nálezy majú súvislé čísla 173–503;
 - súčet skupín 284 + 7 + 3 + 15 + 20 + 0 + 23 + 151 = **503**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
-- úlohy N1–N16 a rozhodnutia R1–R167 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
+- úlohy N1–N16 a rozhodnutia R1–R169 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
 ## Príloha B: zdroje, zistenia a obmedzenia
 

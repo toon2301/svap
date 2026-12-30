@@ -283,3 +283,51 @@ Mimo správy: auditný log pri úprave profilu zapisuje hodnoty polí (500, PRED
 7. **Ako je overené:** prehliadač: 287, 288, 289, 284, OW-14, 283, 36; test a čítanie kódu: fotka v správe a v portfóliu
    (36); len čítanie kódu: 185, OW-06 (produkčné nastavenia spustené s vymyslenými hodnotami); skutočný iPhone: nič
    (krok 49).
+
+## 15. Kontrola PR 386 – štyri pripomienky (30. 12. 2026)
+
+Codex a CodeRabbit mali pri [PR #386](https://github.com/toon2301/svap/pull/386) štyri pripomienky. Všetky som overil
+proti zdroju a všetky platia. Nové čísla nálezov nedostávajú (limit piatich nových nálezov dávky K102 je využitý,
+opravené sú v tej istej vetve). Rozhodnutia: R168 (popover na profile, jednorazová výnimka z limitu 500 riadkov na
+3 riadky) a R169 (názvy dní aj v editoroch).
+
+| Pripomienka | Overenie | Commit | Oprava | Nové testy | Skúšobné pokazenia (test padol) |
+| --- | --- | --- | --- | --- | --- |
+| Codex P2: úvodný stav v teste animácie Obľúbených je nestabilný | zopakované: 30 ms po vykreslení je opacita 0,044 namiesto 0 | `cbd98840` | test riadi čas framer-motion sám; overuje úvod, polovicu aj koniec | úprava `FavoritesModule.vstup.test.tsx` | bez vstupu modulu; bez vstupu kariet; nulová dĺžka; ignorované „Znížiť pohyb“ |
+| CodeRabbit: okno hodín neriadi fokus, nemá rolu dialógu ani Escape | čítaním kódu | `01695a80` | existujúci `useFeedDialog` (pasca na fokus a Escape pre vrchnú vrstvu), rola `dialog` s názvom | `ProfileOpeningHoursMobileModal.pristupnost.test.tsx` (9) | bez `ref`; len pasca na fokus; bez roly a názvu |
+| CodeRabbit: dni sú natvrdo po slovensky | platí v okne aj v popoveri na profile; rovnako v oboch editoroch (vlastné zoznamy dní, ich prekladové kľúče neexistujú) | `5d2fc8ed` | nový `lib/weekdayLabel.ts` (`Intl.DateTimeFormat`), editory používajú `HOURS_DAYS`; slovenské texty sú rovnaké ako doteraz | `OpeningHours.jazyky.test.tsx` (12), `ProfileOffersSection.hodiny.jazyky.test.tsx` (6) | pevné skratky; jazyk neodovzdaný; posunutý dátum; ostala poľská bodka; bez veľkého písmena; popover po slovensky a v otočenom poradí; editory po slovensky (3×) |
+| CodeRabbit: chýba test so skutočným `LanguageProvider` | test karty mal vlastný `useLanguage` | `5d2fc8ed` | skutočný provider a `appLocale`, šesť jazykov | `ProfileOfferCardWithHours.jazyky.test.tsx` (12) | pozri vyššie |
+
+**Kontroly:** celé Jest 920 sád a 15 731 testov prešlo; `tsc --noEmit` bez chýb; ESLint má v zmenených súboroch rovnaké
+počty ako pred zmenou (staré: 2 chyby v okne hodín, 1 varovanie v mobilnom editore); `npm run build` prešiel. Test
+animácie prešiel 20× bez záťaže a 10× popri záťaži procesora (commit `cbd98840`).
+
+**Kontrola po sebe (R103):**
+
+1. **Cesta používateľa:** okno hodín: vyhľadávanie a Sledovania na počítači, hodnotenia ponuky na počítači a detail
+   karty v profile na mobile. Popover: vlastný aj cudzí profil firmy na počítači. Editory: úprava firemnej ponuky
+   v „Ponúkam“ (počítač v dialógu, mobil na obrazovke popisu).
+2. **Texty:** nové preklady netreba, názvy dní dáva `Intl`; overené so skutočným `LanguageProvider` a `appLocale` vo
+   všetkých šiestich jazykoch.
+3. **Chromium** (vývojový server, vymyslené dáta, odpovede API nahradené; „mobil“ je emulácia, nie iPhone):
+   - okno (sk, en, pl; počítač aj mobil): fokus na „✕“, Tab ostáva v okne, Escape aj Enter na „✕“ ho zavrú a fokus sa
+     vráti na tlačidlo; pri myši ani dotyku nepribudol viditeľný rámik; v slovenčine je karta okna pixelovo rovnaká
+     ako pred zmenou;
+   - editory (všetkých šesť jazykov; počítač 1280 px, mobil 390 a 320 px): názvy sa zmestia a nič sa neoreže; na mobile
+     majú polia času vo všetkých jazykoch rovnakú šírku;
+   - popover na profile (počítač): skratky podľa jazyka, odstup od časov rovnaký ako po slovensky.
+   - Vidno jedno kozmetické zhoršenie: na počítači so šírkou 1024 až 1440 px posunie dlhší názov polia času v riadku
+     o 2 px (en, de) až 6 px (pl, pondelok). Zarovnanie by menilo šírku stĺpca aj v slovenčine, preto som ho nemenil.
+4. **Manuál (krok 49):** doplnené dni v okne a editore a klávesnica; prejdené proti kódu.
+5. **Hraničné vstupy a rovnaký vzor:** okno bez zapnutého dňa (test); poradie kľúčov od servera (test); iné časové
+   pásma (test spustený v `Pacific/Kiritimati` a `Pacific/Pago_Pago`). Nájdené mimo pripomienok a len nahlásené
+   v `poznamky.md`: hodnotenia na mobile nemajú tlačidlo hodín; `sections/OpeningHoursSection.tsx` nikto nepoužíva.
+6. **Vlastný diff:** prečítaný celý; doplnené docstringy k zmeneným funkciám (v `ProfileOffersSection.tsx` nie, výnimka
+   platí len na 3 riadky).
+7. **Ako je overené:** prehliadač: okno, editory, popover; test so zapojením ako v produkcii: jazyky a prístupnosť;
+   test v jsdom s riadeným časom: animácia; len čítanie kódu: dve poznámky z bodu 5; skutočný iPhone: nič (krok 49).
+
+**Dopad na E2E:** žiadny očakávaný: špecifikácie otváracie hodiny ani dni nekontrolujú (hľadané v `frontend/e2e`, len
+čítanie).
+
+**Ďalšia kontrola: treba** – mení sa správanie okna (klávesnica, fokus) a texty v rozhraní vo viacerých súboroch (R81).
