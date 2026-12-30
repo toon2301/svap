@@ -156,6 +156,10 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('30. 12. 2026',
+      'Vetva K102, návrh v karte `karty/K102_zapis_K101.md` (bez zmeny aplikačného kódu): 287 (vrátiť animáciu Obľúbených '
+      'podľa R166), 288, 289, 284, 36 a OW-14; voliteľne 185 (R11) a 283 (potrebuje výnimku z pravidla 500 riadkov). Čaká na '
+      'schválenie majiteľa.'),
+    ('30. 12. 2026',
       'Vetva K102 (z `main` `e0e23bde`): zapísané zlúčenie K101 (PR #385) a ručný test kroku 48: 489 a 92 prešli, 319 prešiel '
       'a uzavretý; 287: majiteľ chce pôvodnú animáciu Obľúbených späť a v ostatných moduloch ju ponechať (R166, mení R28), vo '
       'fronte je ako voľný na K102. Nový nález 499 (redizajn okien zdieľania a okna nového príspevku; najprv vizuálne návrhy, '
