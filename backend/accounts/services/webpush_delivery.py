@@ -24,8 +24,9 @@ from messaging.services.presence import get_suppressed_message_push_recipient_id
 logger = logging.getLogger(__name__)
 
 MESSAGE_PUSH_TYPE = "message_push"
-MESSAGE_PUSH_TITLE = "Nova sprava"
-MESSAGE_PUSH_BODY = "Mas novu spravu v aplikacii Svaply."
+# Náhradné texty: aplikácia ich service workeru nahradí textami v jazyku používateľa (nález 489).
+MESSAGE_PUSH_TITLE = "Nová správa"
+MESSAGE_PUSH_BODY = "Máte novú správu v aplikácii Svaply."
 MESSAGE_PUSH_TTL_SECONDS = 60
 MESSAGE_PUSH_TAG_PREFIX = "messages-conversation-"
 TEMPORARY_PUSH_STATUS_CODES = {408, 425, 429, 500, 502, 503, 504}
