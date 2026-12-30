@@ -71,4 +71,12 @@ DECISIONS_ZAZNAMY = [
                 'až 3 staršie nálezy a predložiť jedno čakajúce rozhodnutie, bez nových procesných pravidiel. Nálezy 225, 265, 207, 223 '
                 'a 295 zatiaľ neuzatvárať ani nepresúvať do PO NASADENÍ.',
          datum='30. 12. 2026'),
+    dict(id='R166', tema='Vstupné animácie modulov po pokuse na Obľúbených (287, mení R28)',
+         otazka='Po pokuse z K101 (Obľúbené bez vstupnej animácie): rozšíriť úpravu na ďalšie moduly, alebo animáciu vrátiť?',
+         odporucanie='Rozhodnúť až podľa ručného testu na iPhone (krok 48).',
+         kedy='Po ručnom teste K101; pred ďalšou zmenou vstupných animácií (287, 288).',
+         odpoved='Majiteľ 30. 12. 2026: Obľúbené bez animácie pôsobia príliš skokovo, Štatistiky s animáciou príjemnejšie a plynulejšie. '
+                'Vrátiť pôvodnú animáciu do Obľúbených a ponechať animácie v ostatných moduloch, so zohľadnením systémového nastavenia '
+                '„Znížiť pohyb“. Zjednotenie bez prelínania z R28 sa tým nerobí.',
+         datum='30. 12. 2026'),
 ]

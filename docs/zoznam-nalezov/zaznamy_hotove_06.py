@@ -255,45 +255,58 @@ DONE_SINCE_ZAZNAMY = [
               'OVERENIE (30. 12.): lokálne Node kontroly pomocníka 14/14; v celom behu 9. 11. (main `5bf32b26`) žiadny nový pád nebol '
               'na adrese profilu a jeden scenár „profile-section“ vo webkit-mobile padol raz a v troch opakovaniach prešiel. Nový beh '
               'proti Railway sa v K101 nerobil.'),
-    dict(n=209, vetva='K101', pr=None, zlucene=False,
+    dict(n=209, vetva='K101', pr='#385', zlucene=True,
          text='HOTOVÉ (K101, čaká na zlúčenie; overené 30. 12. 2026 zo záznamov behov, bez zmeny kódu, R165). HLÁSENIE: 28. 10. sedem '
               'pádov „Príprava:“: (a) druhý účet bez ponuky s tlačidlom recenzie, (b) chýbala vhodná konverzácia, (c) nenašla sa '
               'zdieľaná vlastná ponuka. VYRIEŠENIE: po obnovení dát hlavného účtu (9. 11., main `5bf32b26`) (b) aj (c) prešli; (a) v '
               'celom behu zlyhal raz vo webkit-desktop (opakovania 2 z 3 prešli) a v cielených behoch (K15) tlačidlo recenzie chýbalo '
               'v 1 zo 40 pokusov, ďalšie 3 pády boli až na otvorení recenzií. Zvyšné občasné pády patria k otvorenému nálezu 223. Pri '
               'stagingu (N4) pripraviť tieto tri dáta vopred. Medzery, ktoré spôsobujú iba SKIP, ostávajú v '
-              '`docs/playwright-odovzdanie.md`. Nový beh sa v K101 nerobil.'),
-    dict(n=353, vetva='K101', pr=None, zlucene=False,
+              '`docs/playwright-odovzdanie.md`. Nový beh sa v K101 nerobil.'
+              ' ZLÚČENÉ (PR #385, 30. 12. 2026 o 11:22 UTC, merge `e0e23bde`).'),
+    dict(n=353, vetva='K101', pr='#385', zlucene=True,
          text='HOTOVÉ (K101, čaká na zlúčenie; commit `f731e82f`). PRÍČINA: `useFeedCommentsLoader.ts`, `loadMoreReplies`: hláška '
               '`feed.repliesLoadError` bola len pod `!options?.silent`, poradie dopytu (`seq`) kontrolovalo iba pozastavenie. OPRAVA: '
               'hláška aj pozastavenie sú pod spoločnou podmienkou `seq === loadSeqRef.current && !options?.silent`, rovnako ako v '
               '`loadMore`. OVERENIE: nový test `useFeedCommentsLoader.zastaraneOdpovede.test.ts` (3 testy; pred opravou 2 hlášky, po '
               'nej 1), pokazenie pôvodnou podmienkou aj odstránením pozastavenia testy zachytili; Chromium s lokálnym serverom a '
               'vymyslenými účtami (mobil aj počítač, sk aj en): po uloženom novom komentári sa hláška neukázala, bez neho áno. Ručný '
-              'test netreba (R130). Dopad na E2E: žiadny známy.'),
-    dict(n=489, vetva='K101', pr=None, zlucene=False, rucny_test='caka',
+              'test netreba (R130). Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #385, 30. 12. 2026 o 11:22 UTC, merge `e0e23bde`).'),
+    dict(n=489, vetva='K101', pr='#385', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K101, čaká na zlúčenie; commit `1fcb7b02`; variant A, R165). Server posiela typ upozornenia ako doteraz; '
               'aplikácia uloží preložené texty (6 jazykov) do Cache API (`lib/pushNotificationTexts.ts`, pri zmene jazyka) a `sw.js` '
               'ich pri `message_push` použije (najviac 2 s čaká na čítanie, inak text zo servera). Náhradný text servera má '
               'diakritiku. OVERENIE: nový test `ServiceWorkerPush.jazyk.test.tsx` (16 testov; pokazenia zachytené), Chromium s umelo '
               'doručenou udalosťou push (CDP): všetkých 6 jazykov správne; bez uložených textov príde slovenský text servera. '
-              'NEOVERENÉ: skutočný iPhone (krok 48 manuálu). Ručný test: krok 48. Dopad na E2E: žiadny známy.'),
-    dict(n=497, vetva='K101', pr=None, zlucene=False,
+              'NEOVERENÉ: skutočný iPhone (krok 48 manuálu). Ručný test: krok 48. Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #385, 30. 12. 2026 o 11:22 UTC, merge `e0e23bde`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 12. 2026): prešiel. krok 48: na iPhone prišli upozornenia v angličtine aj slovenčine vrátane diakritiky'),
+    dict(n=497, vetva='K101', pr='#385', zlucene=True,
          text='HOTOVÉ (K101, čaká na zlúčenie; commit `64954829`; variant A, R165). Po HTTP požiadavke pod daphne (`request_finished` '
               'len od `ASGIHandler`, `swaply/asgi.py`) sa zavrú spojenia s databázou okrem spojenia v transakcii; Gunicorn (kam idú '
               'požiadavky aplikácie, potvrdil majiteľ) `asgi.py` nenačíta. MERANIE (PostgreSQL 16, limit 100 spojení, 400× '
               '`/api/auth/me/`, 16 súbežne, 2 opakovania): pred opravou 400×200, špička 100, po dávke 48 a 96 otvorených spojení '
               '(skoršie meranie pri mapovaní aj 13 až 16 odpovedí 503); po oprave 400×200, špička 17, po dávke 1; WebSocket 100 zo '
               '100. Testy `test_asgi_db_connections.py` (4, pokazenia zachytené). Na Railway neoverené. Ručný test netreba. Dopad na '
-              'E2E: žiadny známy.'),
-    dict(n=92, vetva='K101', pr=None, zlucene=False, rucny_test='caka',
+              'E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #385, 30. 12. 2026 o 11:22 UTC, merge `e0e23bde`).'),
+    dict(n=92, vetva='K101', pr='#385', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K101, čaká na zlúčenie; commit `f5e82e87`, R165). PRÍČINA (z kódu, na zariadení nepotvrdená): tri okná '
               'zdieľania mali výšku `90vh`, čo na iPhone Safari počíta aj s plochou pod lištami. OPRAVA: `max-h-[90vh] '
               'supports-[height:100dvh]:max-h-[90dvh]` v `ProfileShareModal`, `OfferShareModal` a `FeedShareDialog`; '
               '`sm:max-h-[85vh]` a vzhľad bez zmeny. OVERENIE: nový test `shareSheets.viewportHeight.test.tsx` (pred opravou 3 z 3 '
               'padali), poradie pravidiel v CSS, Chromium: mobil 598 px z 664 (90 %), počítač 680 px z 800 (85 %), sk aj en; Chromium '
               'lišty iOS nenapodobní. Rovnaký vzor v lightboxoch je nález 36 (nemenený). Ručný test: krok 48 (iPhone Safari). Dopad '
-              'na E2E: žiadny známy.'),
+              'na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #385, 30. 12. 2026 o 11:22 UTC, merge `e0e23bde`).'
+              ' RUČNÝ TEST MAJITEĽA (30. 12. 2026): prešiel. krok 48: tri okná zdieľania fungujú pri oboch veľkostiach lišty Safari'),
+    dict(n=319, vetva='K20', pr='#258', zlucene=True, rucny_test='prešiel',
+         text='HOTOVÉ (kód K20, PR #258, zlúčené 12. 11. 2026, commit `8525ce0e`; uzavreté 30. 12. 2026 po ručnom teste). HLÁSENIE: '
+              'ručný test po K14 (8. 11. 2026, iPhone): bez internetu sa prepínač Správ prepol bez chybovej hlášky. OPRAVA (K20): pri '
+              '`navigator.onLine === false` sa nič neodošle, hodnota sa nezmení a ukáže sa preložená chyba; pri zlyhaní uloženia sa '
+              'vráti pôvodná hodnota. RUČNÝ TEST (krok 48, K101, 30. 12. 2026, iPhone) PREŠIEL: bez internetu správna chybová hláška '
+              'a pôvodná voľba zostala aj po obnovení internetu a reštarte aplikácie. Dopad na E2E: žiadny.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).

@@ -243,4 +243,12 @@ NEW_ITEMS_ZAZNAMY = [
               'Návrh: stránka presmeruje pri `response.data.verified` s cookie reláciou (rozlíšiť odpoveď `already_verified`, ktorá '
               'cookies nenastavuje) a upraví sa text. Zmena správania a textu – pred opravou rozhodne majiteľ. · S',
          dec=None, src='kontrola v prehliadači pri K100 (28. 12. 2026)'),
+    dict(n=499, bucket=P, imp=S_, eff=EL, pkg='Zdieľanie a obrázky',
+         kratko='redizajn všetkých okien zdieľania a okna nového príspevku: najprv vizuálne návrhy, kód až po schválení',
+         what='Požiadavka majiteľa: kompletne prerobiť vzhľad všetkých okien zdieľania (profil, príspevok, ponuka, portfólio a '
+              'ďalšie) a okna vytvárania nového príspevku.',
+         note='NEJASNÉ: najprv vizuálne návrhy, spoločné prebratie a doladenie; kód súvisiaci s redizajnom sa mení až po výslovnom '
+              'schválení majiteľa (R49, správa majiteľa 30. 12. 2026). Zoznam okien a rozsah sa potvrdí pri návrhoch. Súvisí s 92 '
+              '(hotový), 259 a 261. · L',
+         dec=None, src='požiadavka majiteľa po K101 (30. 12. 2026)'),
 ]
