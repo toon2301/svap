@@ -397,7 +397,10 @@ export function useFeedCommentsLoader({
         );
         return true;
       } catch {
-        if (!options?.silent) {
+        // Ako v `loadMore`: tiché hľadanie (`silent`) ani dopyt, ktorý medzitým zneplatnila mutácia alebo iný
+        // príspevok, nič neohlási ani nepozastaví; ak odpovede ešte treba, sentinel ich vyžiada znova a ohlási až
+        // aktuálne zlyhanie (nález 353, PR #298).
+        if (seq === loadSeqRef.current && !options?.silent) {
           toast.error(
             tRef.current(
               'feed.repliesLoadError',
@@ -405,9 +408,8 @@ export function useFeedCommentsLoader({
             ),
           );
           // Rovnako ako pri komentároch: koniec vlákna je stále vo výhľade a sentinel by hneď zopakoval ten istý
-          // neúspech (nález 351). Tiché hľadanie (`silent`) nič nepozastavuje a zastaraný dopyt tiež nie: ak ešte
-          // treba, sentinel to skúsi znova a pozastaví až aktuálne zlyhanie (PR #298).
-          if (seq === loadSeqRef.current) setRepliesPaused(true);
+          // neúspech (nález 351).
+          setRepliesPaused(true);
         }
         return false;
       } finally {
