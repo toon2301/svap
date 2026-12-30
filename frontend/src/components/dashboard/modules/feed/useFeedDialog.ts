@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Spoločné správanie feed dialógov (nahlásenie, zdieľanie).
+ * Spoločné správanie dialógov (nahlásenie a zdieľanie na Nástenke, okno otváracích hodín).
  *
  * Stavia na existujúcom ``useModalFocusTrap`` (uloží a obnoví predchádzajúci
  * fokus + Tab trap) a dopĺňa dve veci, ktoré ten hook nerieši:
