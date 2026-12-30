@@ -21,12 +21,41 @@ export function ConversationsListSkeleton({
   const containerClassName =
     className || (isCompact ? 'space-y-2' : 'max-w-4xl mx-auto space-y-2');
 
+  const block = 'animate-pulse rounded-2xl bg-gray-200 dark:bg-gray-700/70';
+
   return (
     <div
       className={containerClassName}
       data-testid="conversations-list-skeleton"
       aria-hidden="true"
     >
+      {/* Zástupky záložiek, tlačidla skupiny a vyhľadávania v rozmeroch hlavičky z `ConversationsList`, aby
+          riadky po načítaní neposkočili (nález 284). Bočný panel (`rail`) tlačidlo nemá, je v jeho hlavičke. */}
+      <div
+        className={isCompact ? 'mb-3 px-3' : 'mx-3 mt-4 mb-3 lg:mx-0 lg:mt-0 lg:px-3'}
+        data-testid="conversation-skeleton-tabs"
+      >
+        <div className={`h-11 ${block}`} />
+      </div>
+      {!isRail ? (
+        <div
+          className={
+            isCompact
+              ? 'mb-3 flex justify-end px-3'
+              : 'mx-3 mt-4 mb-1 lg:mx-0 lg:mt-0 lg:mb-3 lg:flex lg:justify-end lg:px-3'
+          }
+          data-testid="conversation-skeleton-group-button"
+        >
+          <div className={`${block} ${isCompact ? 'h-[34px] w-24' : 'h-[42px] w-full lg:h-[34px] lg:w-24'}`} />
+        </div>
+      ) : null}
+      <div
+        className={isCompact ? '' : 'mx-3 pt-1 pb-2 lg:mx-0 lg:pt-0 lg:pb-0'}
+        data-testid="conversation-skeleton-search"
+      >
+        <div className={`h-[42px] ${block}`} />
+      </div>
+
       {Array.from({ length: rows }).map((_, index) => (
         <div
           key={index}
