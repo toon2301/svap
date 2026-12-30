@@ -11,6 +11,9 @@ import os
 import logging
 
 from django.core.asgi import get_asgi_application
+from django.core.handlers.asgi import ASGIHandler
+from django.core.signals import request_finished
+from django.db import connections
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +21,26 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "swaply.settings")
 
 # HTTP aplikácia (Django)
 django_asgi_app = get_asgi_application()
+
+
+def close_db_connections_after_http_request(**kwargs):
+    """Po HTTP požiadavke pod daphne zavrie databázové spojenia jej vlákna (nález 497).
+
+    Django pod ASGI spracuje každú požiadavku vo vlastnom vlákne, takže trvalé spojenie
+    (`DB_CONN_MAX_AGE`) sa nikdy nepoužije znova a ostávalo otvorené, až kým databáza neprestala
+    prijímať ďalšie. Gunicorn (WSGI) tento modul nenačíta a WebSocket tento signál neposiela.
+    """
+    for connection in connections.all(initialized_only=True):
+        # Spojenie v rozrobenej transakcii sa nezatvára (napr. testy Djanga).
+        if not connection.in_atomic_block:
+            connection.close()
+
+
+request_finished.connect(
+    close_db_connections_after_http_request,
+    sender=ASGIHandler,
+    dispatch_uid="swaply.asgi.close_db_connections",
+)
 
 try:
     from channels.routing import ProtocolTypeRouter, URLRouter
