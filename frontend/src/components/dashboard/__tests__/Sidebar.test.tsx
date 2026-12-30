@@ -35,6 +35,7 @@ jest.mock('framer-motion', () => ({
     div: ({ children, ...props }: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) => <div {...props}>{children}</div>,
   },
   AnimatePresence: ({ children }: { children?: ReactNode }) => <>{children}</>,
+  useReducedMotion: () => false,
 }));
 
 describe('Sidebar', () => {
