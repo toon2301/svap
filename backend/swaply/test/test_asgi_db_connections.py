@@ -32,10 +32,12 @@ def sledovanie_spojeni():
     povodne_close = trieda.close
 
     def close(wrapper):
+        """Zapíše, ktoré spojenie a v ktorom vlákne sa zatváralo, a potom ho naozaj zavrie."""
         zavrete.append((wrapper, threading.get_ident()))
         return povodne_close(wrapper)
 
     def nove_spojenie(sender, connection, **kwargs):
+        """Zapíše spojenie otvorené počas sledovania spolu s jeho vláknom."""
         nove.append((connection, threading.get_ident()))
 
     connection_created.connect(nove_spojenie)
@@ -53,6 +55,7 @@ def trvale_spojenia(monkeypatch):
 
 
 def prihlaseny_pouzivatel():
+    """Vytvorí overeného používateľa a vráti jeho platný prístupový token."""
     user = User.objects.create_user(
         username="spojenia",
         email="spojenia@example.com",
@@ -64,6 +67,7 @@ def prihlaseny_pouzivatel():
 
 @async_to_sync
 async def poziadavka_cez_daphne(token):
+    """Pošle `GET` na vlastný účet celou ASGI aplikáciou ako daphne a vráti stavový kód odpovede."""
     communicator = HttpCommunicator(
         application,
         "GET",
@@ -80,6 +84,7 @@ async def poziadavka_cez_daphne(token):
 
 @pytest.mark.django_db(transaction=True)
 def test_http_poziadavka_pod_daphne_zavrie_spojenie_svojho_vlakna(trvale_spojenia):
+    """Každé spojenie, ktoré si požiadavka otvorila, sa zavrie v tom istom vlákne."""
     token = prihlaseny_pouzivatel()
 
     with sledovanie_spojeni() as (nove, zavrete):
@@ -103,6 +108,7 @@ def test_poziadavka_mimo_daphne_si_spojenie_ponecha(client, trvale_spojenia):
 
 @pytest.mark.django_db
 def test_spojenie_v_rozrobenej_transakcii_sa_nezavrie():
+    """Spojenie s rozrobenou transakciou ostane otvorené, aby sa transakcia neprerušila."""
     assert connection.in_atomic_block
 
     with sledovanie_spojeni() as (_nove, zavrete):
@@ -114,6 +120,7 @@ def test_spojenie_v_rozrobenej_transakcii_sa_nezavrie():
 
 @pytest.mark.django_db(transaction=True)
 def test_spojenie_mimo_transakcie_sa_zavrie():
+    """Otvorené spojenie bez transakcie sa zavrie práve raz a vo vlastnom vlákne."""
     User.objects.count()
 
     with sledovanie_spojeni() as (_nove, zavrete):
