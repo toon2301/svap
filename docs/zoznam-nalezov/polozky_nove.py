@@ -207,16 +207,6 @@ NEW_ITEMS = [
               '`context.route` (Playwright pri ňom upozorňuje na to isté ako pri `page.route`; desať testov `google-login-completion` padalo vo '
               'WebKite) a poistka to stráži.',
          dec=None, src='vetva 140'),
-    dict(n=189, bucket=P, imp=N, eff=ES, pkg='Spoľahlivosť CI a testov', kratko='E2E: jazyk z profilu pri slugu s bodkami',
-         what='`e2e/mobile-language-header.spec.ts`: pomocník `ownProfilePath` (riadok 36) pustí len slug zo znakov `A-Za-z0-9_-` (riadok 42), '
-              'no backend generuje slugy s bodkami (medzery sa menia na bodky, napr. `svaplynko.malicky.mlady`). Pre taký účet vezme pomocník '
-              'číselné ID, aplikácia číselnú adresu prepíše na slug a stratí pod-cestu `/language`. Vo webkit-mobile preto padá 12 scenárov '
-              '`profile-section` a 2 scenáre „app Back and browser Back“ (beh 26. 10.).',
-         note='Reprodukované lokálne v Chromiu s iPhone emuláciou na produkčnom builde: so slugom s bodkami rovnaké chyby ako na Railway '
-              '(s workerom aj bez neho), so slugom bez bodiek „app Back“ prejde. Oprava: povoliť bodku v regulárnom výraze. Pozor: aplikácia '
-              'pridáva k adrese profilu sama `?tab=offers` (`profileTabQuery.ts`), takže `profile-section` môže po oprave padnúť ešte na '
-              'poslednej kontrole adresy (riadok 136); tú treba porovnávať bez query. Overiť behom na Railway.',
-         dec=None, src='vetva 141'),
     dict(n=191, bucket=A, imp=N, eff=ES, pkg='Navigácia – drobnosti',
          what='Číselná adresa profilu s pod-cestou, napr. `/dashboard/users/<id>/language`, sa po načítaní prepíše na '
               '`/dashboard/users/<slug>?tab=offers` a pod-cesta sa stratí (`useDashboardUserProfile.tsx`: prepis číselného ID na slug '
@@ -293,49 +283,6 @@ NEW_ITEMS = [
               'zasahuje do kvality a do pravidla 5 MB, treba rozhodnúť), ukázať indikátor odosielania, spracovanie obrazu mimo transakcie so '
               'zámkom konverzácie.',
          dec=None, src='vetva 148'),
-    dict(n=209, bucket=P, imp=N, eff=ES, pkg='Spoľahlivosť CI a testov', kratko='E2E: sedem testov čaká na údaje na Railway',
-         what='Druhý celý beh E2E na Railway (28. 10.) mal sedem pádov s hláškou „Príprava:“, lebo testy potrebujú údaje, ktoré si nevytvárajú '
-              'a ktoré na Railway chýbajú: (a) `offer-reviews-back.spec.ts:185` (3×, všetky tri projekty): druhý testovací účet '
-              '(`E2E_PEER_SLUG`) nemá ponuku s tlačidlom „Pridať recenziu“; (b) `messages-peer-profile.spec.ts:139` a `:157` (2×, webkit-mobile): '
-              'medzi najnovšími konverzáciami v Správach (prvá stránka zoznamu) nie je prijatá priama konverzácia s účtom z `E2E_PEER_SLUG` '
-              'alebo ten účet nemá zobrazované meno; (c) `profile-entry-scroll.spec.ts:218` a `:237` (2×, webkit-mobile): na prvých piatich '
-              'stranách Nástenky nie je zdieľaná vlastná ponuka hlavného testovacieho účtu.',
-         note='Pôvodné vysvetlenie (29. 10. 2026; po analýze Codexu z 7. 11. 2026 nepreukázané, pozri doplnok nižšie): nie je to chyba '
-              'aplikácie ani testov, testy zámerne zlyhajú s hláškou „Príprava:“ (nepreskočia), aby chýbajúce údaje nevyzerali ako '
-              'úspešný beh. Údaje pripravuje používateľ na Railway (jedna ponuka druhého účtu, prijatá konverzácia medzi oboma účtami medzi '
-              'najnovšími a jedna zdieľaná ponuka hlavného účtu na Nástenke); potom sa zopakuje celý beh. Pri stagingu (N4) treba tieto tri '
-              'položky pripraviť v testovacích dátach od začiatku. '
-              'Doplnok (Codex po K8, 7. 11. 2026): vysvetlenie „iba chýbajúce dáta“ sa nepovažuje za preukázané a súvisiace pády nie sú '
-              'nestabilita prostredia. (a) `offer-reviews-back.spec.ts:185`, všetky tri projekty (3 z 3 variantov v zachovanom behu z '
-              '28. 10., jeden pokus na projekt): tlačidlo „Pridať recenziu“ sa nezobrazilo; test nerozlíšil neprítomnú ponuku od '
-              'problému načítania alebo viditeľnosti profilu. (b) `messages-peer-profile.spec.ts:139` a `:157` (webkit-mobile, 2 z 2 '
-              'scenárov): príprava nenašla vyhovujúcu konverzáciu, k otvoreniu profilu nedošlo; podozrivé miesto je '
-              '`requirePeerConversation` (filtruje podľa slugu, príznaku odstránenia a mena; dôkaz neurčuje, ktorá podmienka neprešla). '
-              '(c) `profile-entry-scroll.spec.ts:218` a `:237` (2 z 2 mobilných scenárov): nenašli vlastnú zdieľanú ponuku (vlastný '
-              'obsah, nie priamo neviditeľnosť druhého účtu). Pri týchto pádoch `[E2E-EVIDENCE]` nevznikol. V poslednom uloženom celom '
-              'behu z 1. 11. všetkých sedem scenárov prešlo; E2E však používa jeden prihlásený účet, opačný smer nebol overený. Po K8 '
-              'a K9: účty A a B z manuálneho testu sú účty z E2E testov (`.env.e2e`; majiteľ 7. 11.) a účet A má súkromný profil (275, '
-              'R25), takže ak je A druhý účet (`E2E_PEER_SLUG`), prípady (a) a (b) môže vysvetľovať práve to, že ho hlavný účet nevidí '
-              '(stav dát). Otvorené: ktorý z účtov A a B je hlavný E2E účet a ktorý `E2E_PEER_SLUG`, a od kedy je A súkromný. Re-check Codexu '
-              '(po K8 až K12, 8. 11. 2026): (a) `offer-reviews-back.spec.ts:185`: súkromný `E2E_PEER_SLUG` môže pád vysvetliť (test '
-              'očakáva dostupný cudzí profil), historické nastavenie však nie je potvrdené; (b) `messages-peer-profile.spec.ts:139` a '
-              '`:157`: samotné súkromie pôvodný pád nevysvetľuje (existujúca konverzácia môže ostať dostupná aj so súkromným účtom a '
-              'príprava zlyhala ešte pred otvorením profilu), takže (b) ostáva nevysvetlené; (c) `profile-entry-scroll.spec.ts:218` a '
-              '`:237`: súkromie môže výsledok ovplyvniť, lebo test kontroluje vlastníka ponuky, nie autora príspevku, a ak ju zdieľal '
-              'súkromný druhý účet, príspevok môže byť správne skrytý (historické dôkazy autora neurčujú). Pády sa neoznačujú za '
-              'nestabilitu prostredia a automaticky sa neuzatvárajú. Návrh Codexa: celý beh po potvrdení nasadenia v okne bez zmien '
-              '(osobitne sledovať `mobile-settings-navigation.spec.ts` a `mobile-settings-offer-watch-motion.spec.ts`). Návrh agenta: '
-              'doplniť do `requirePeerConversation` diagnostiku (koľko konverzácií na prvej stránke prešlo každou podmienkou, len '
-              'počty) a bez zmeny testov zistiť (áno alebo nie), či hlavný E2E účet vidí profil `E2E_PEER_SLUG`. '
-              'Dodatok 9. 11. 2026 (Codex, `main` `5bf32b26`, po obnovení dát hlavného účtu majiteľom): oba konverzačné testy (b) '
-              'prešli a `[E2E-PEER]` ukázal `firstPage=1 slugMatches=1 deletedMatches=0 namedMatches=1 nameMatches=1`; hlavný účet '
-              'profil `E2E_PEER_SLUG` vidí (áno); oba návraty z Nástenky (c) prešli. K (a) Codex v tomto behu samostatný záver '
-              'neuviedol. Dátové medzery ostávajú: stránkovanie Sledovaní potrebuje aspoň 11 živých zhôd (strážca '
-              '`no_paginated_watch`), scenár firemných hodín potrebuje firemný profil s hodinami a 55 prechodov PASS→SKIP v celom '
-              'behu vzniklo zo strážcov dát (24 desktopových prekladov recenzií, 7 prekladov Like, 11 stránkovania, 12 upozornení, 1 '
-              'firemné hodiny); ďalšie dáta (návody otáčania, prečítané upozornenia, história) sa dohodnú samostatne. Nevytvárať '
-              'ďalšie účty ani verejný obsah len kvôli SKIP.',
-         dec=None, src='vetva 151 a Codex, 9. 11. 2026'),
     dict(n=211, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra', kratko='tri rôzne záložné texty pre názov otváracích hodín',
          what='Kľúč `skills.openingHours.title` má v kóde tri rôzne záložné texty: „Otváracia doba“ (`OpeningHoursModal.tsx`, '
               '`SkillsDescriptionMobileLayout.tsx`, `SkillsDescriptionMobileModals.tsx`), „Otváracia doba (voliteľné)“ (`OpeningHoursSection.tsx`) a '

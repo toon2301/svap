@@ -247,6 +247,22 @@ DONE_SINCE_ZAZNAMY = [
               'sady a zostavenie frontendu; samotný workflow beží len podľa plánu alebo ručne, na GitHube neoverený. Dopad na E2E: '
               'žiadny.'
               ' ZLÚČENÉ (PR #384, 29. 12. 2026 o 09:24 UTC, merge `cab2198f`).'),
+    dict(n=189, vetva='e2e/profilove-adresy', pr='#215', zlucene=True,
+         text='HOTOVÉ (úprava E2E od Codexa, zlúčená v PR #215 30. 10. 2026; uzavreté v K101 30. 12. 2026 po overení, R165). '
+              'HLÁSENIE: `mobile-language-header.spec.ts` vzal pre účet so slugom s bodkami číselné ID, aplikácia adresu prepísala na '
+              'slug a stratila `/language`; aplikácia navyše pridáva `?tab=offers`. PRÍČINA: pomocník `ownProfilePath` púšťal len '
+              '`A-Za-z0-9_-`. OPRAVA: `e2e/support/own-profile-paths.ts` pustí aj bodky a porovnáva cestu bez query, špec ho používa. '
+              'OVERENIE (30. 12.): lokálne Node kontroly pomocníka 14/14; v celom behu 9. 11. (main `5bf32b26`) žiadny nový pád nebol '
+              'na adrese profilu a jeden scenár „profile-section“ vo webkit-mobile padol raz a v troch opakovaniach prešiel. Nový beh '
+              'proti Railway sa v K101 nerobil.'),
+    dict(n=209, vetva='K101', pr=None, zlucene=False,
+         text='HOTOVÉ (K101, čaká na zlúčenie; overené 30. 12. 2026 zo záznamov behov, bez zmeny kódu, R165). HLÁSENIE: 28. 10. sedem '
+              'pádov „Príprava:“: (a) druhý účet bez ponuky s tlačidlom recenzie, (b) chýbala vhodná konverzácia, (c) nenašla sa '
+              'zdieľaná vlastná ponuka. VYRIEŠENIE: po obnovení dát hlavného účtu (9. 11., main `5bf32b26`) (b) aj (c) prešli; (a) v '
+              'celom behu zlyhal raz vo webkit-desktop (opakovania 2 z 3 prešli) a v cielených behoch (K15) tlačidlo recenzie chýbalo '
+              'v 1 zo 40 pokusov, ďalšie 3 pády boli až na otvorení recenzií. Zvyšné občasné pády patria k otvorenému nálezu 223. Pri '
+              'stagingu (N4) pripraviť tieto tri dáta vopred. Medzery, ktoré spôsobujú iba SKIP, ostávajú v '
+              '`docs/playwright-odovzdanie.md`. Nový beh sa v K101 nerobil.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
