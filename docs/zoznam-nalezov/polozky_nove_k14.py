@@ -146,27 +146,6 @@ NEW_ITEMS_K14 = [
               'ponuky, takže by padol, ak by bol tento účet staff alebo superuser. Odporúčanie: najprv read-only dotaz (znenie v '
               'karte K93, časť 11); ak vyjde 0 účtov s ponukami a oba E2E účty sú bežné, A ako samostatná dávka, inak B.',
          dec='ROZHODNUTIE R140', src='K30 (kolega, 18. 11. 2026) a kontrola agenta čítaním kódu'),
-    dict(n=353, bucket=P, imp=N, eff=ES, pkg='Vzhľad Nástenky',
-         kratko='komentáre: chybová hláška pri donačítaní odpovedí (`feed.repliesLoadError`) sa ukáže aj pre dopyt, '
-                'ktorý zneplatnila mutácia alebo zmena príspevku (zastaraný pokus), na rozdiel od donačítania '
-                'komentárov; jedna zbytočná hláška po pridaní komentára počas donačítavania odpovedí',
-         what='Kolega pri K43 (19. 11. 2026): v `useFeedCommentsLoader.ts`, `loadMoreReplies` (vetva `catch`) sa '
-              '`toast.error` s `feed.repliesLoadError` ukáže aj pre dopyt, ktorý zneplatnila mutácia alebo zmena '
-              'príspevku, kým `loadMore` pri komentároch v takom prípade nehlási (kontrola `seq === '
-              'loadSeqRef.current`). Dôkaz (Jest sonda, `FeedPostComments.repliesPauseStale.test.tsx`, druhý test): '
-              'po pridaní komentára počas dopytu na odpovede a jeho zlyhaní sa ukázali 2 hlášky (zastaraná a '
-              'následný aktuálny pokus) namiesto 1. Dopad: jedna zbytočná hláška po pridaní komentára počas '
-              'donačítavania odpovedí; slučku nespôsobuje. Existovalo pred K43. Agent overil čítaním kódu na `main` '
-              '`bc4391dc`: `loadMore` podmieňuje kontrolou `seq === loadSeqRef.current` aj hlášku, aj pozastavenie, '
-              'kým `loadMoreReplies` len pozastavenie (hláška je len pod `!options?.silent`); sondu agent nespúšťal.',
-         note='Návrh (neoverený): rovnaká kontrola aktuálnosti ako pri `loadMore` aj pri hláške v `loadMoreReplies`; '
-              'malá oprava v `useFeedCommentsLoader.ts` (447 riadkov) a test v novom súbore (R27); existujúce sady '
-              '`repliesPaging`, `scoped` a `repliesPauseStale` musia prejsť bezo zmeny. Skupina (PRED NASADENÍM ako '
-              '342 a 351 v tom istom kóde) a dôležitosť sú predbežný návrh agenta (nízka, jedna hláška). Zaradenie: '
-              'do malej dávky drobných opráv spolu s 352, nie pred redizajnom komentárov; hlavný súbor komentárov a '
-              'hook sa pri redizajne tiež budú meniť, takže oprava môže ísť aj spolu s ním, ak o tom rozhodne '
-              'majiteľ. Odhad: nízky · S.',
-         dec=None, src='K43 (kolega, 19. 11. 2026)'),
     dict(n=354, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
          kratko='v koreni repozitára leží prázdny `package-lock.json` (83 bajtov), pre ktorý Next.js pri každom '
                 'zostavení hlási „inferred your workspace root“',

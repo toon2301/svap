@@ -154,3 +154,52 @@ Railway alebo Codex (ako v karte K100, časť 6) a veľké úlohy 262, 265 a N1 
 2. **497:** variant A (odporúčam), B alebo C.
 3. **498:** variant A (odporúčam), B alebo C.
 4. **Rozsah:** 489, 497, 498 a test 319.
+
+## 9. Schválenie (R165, 30. 12. 2026) a realizácia
+
+Majiteľ upravil rozsah: 489 (variant A), 497 (variant A), 353, 92, 287 len ako pokus na Obľúbených, 319 do ručného testu,
+189 a 209 uzavrieť po overení, 498 vynechať. Časti 5, 7 a 8 vyššie sú pôvodný návrh.
+
+### 9.1 Zmeny (samostatné commity)
+
+| Nález | Commit | Produkčné súbory | Nový test (počet) |
+| --- | --- | --- | --- |
+| 353 | `f731e82f` | `useFeedCommentsLoader.ts` | `useFeedCommentsLoader.zastaraneOdpovede.test.ts` (3) |
+| 489 | `1fcb7b02` | `lib/pushNotificationTexts.ts` (nový), `LanguageContext.tsx`, `public/sw.js`, 6 katalógov, `webpush_delivery.py` | `ServiceWorkerPush.jazyk.test.tsx` (16) |
+| 497 | `64954829` | `backend/swaply/asgi.py` | `test_asgi_db_connections.py` (4) |
+| 92 | `f5e82e87` | `ProfileShareModal.tsx`, `OfferShareModal.tsx`, `FeedShareDialog.tsx` (len jedna trieda v riadku) | `shareSheets.viewportHeight.test.tsx` (3) |
+| 287 (pokus) | `cc446efc` | `FavoritesModule.tsx` | `FavoritesModule.bezVstupu.test.tsx` (1) |
+
+189 a 209 sú uzavreté bez zmeny kódu (commit `d34ab8dd`). Žiadny súbor neprekročil 500 riadkov, migrácie ani nové
+premenné nie sú. R136 sa nepoužil: zložitosť S až M, známe vzory, bez zásahu do bezpečnosti alebo údajov.
+
+### 9.2 Meranie 497 (PostgreSQL 16, limit 100 spojení, 400× `/api/auth/me/`, 16 súbežne, 2 opakovania)
+
+| | Odpovede | Špička spojení | Otvorené po dávke | WebSocket |
+| --- | --- | --- | --- | --- |
+| Pred opravou | 400×200 | 100 | 48 a 96 | 100 zo 100 |
+| Po oprave | 400×200 | 17 | 1 | 100 zo 100 |
+
+Skoršie meranie pri mapovaní (časť 4) navyše ukázalo 13 až 16 odpovedí 503. Na Railway neoverené.
+
+### 9.3 Overenie
+
+- **Testy:** celý Jest 911 sád a 15 666 testov, `tsc` a build prešli, ESLint na zmenených súboroch 0 chýb (1 staršie
+  upozornenie `no-img-element`); kontroly prekladov z CI prešli; pytest SQLite 3 576 (36 preskočených), PostgreSQL 16
+  3 610 (2 preskočené). Skúšobné pokazenia zachytili testy 353, 489, 497; testy 92 a 287 pred opravou padali.
+- **Chromium** s lokálnym serverom a vymyslenými účtami (mobil 390×664 aj počítač, sk aj en): Obľúbené sú od zobrazenia
+  s priehľadnosťou 1,00 (to isté meranie na Štatistikách zachytilo 0,00); tri okná zdieľania majú 598 px z 664 na mobile
+  a 680 px z 800 na počítači, vzhľad bez zmeny; pri 353 sa hláška po uloženom novom komentári neukázala a bez neho áno.
+  Pri 489 (všetkých 6 jazykov) bola udalosť push doručená umelo.
+- **Neoverené:** skutočný iPhone (489, 92, 287, 319), Railway (497), E2E.
+
+### 9.4 Riziká
+
+| Riziko | Závažnosť |
+| --- | --- |
+| 92: príčina je len z kódu; ak okno ostane na iPhone orezané, treba nové mapovanie na zariadení. | stredná |
+| 489: ak iOS zmaže Cache API alebo sa appka po nasadení ešte neotvorila, upozornenie príde po slovensky. | nízka |
+| 489: na zariadení s viacerými účtami platí jazyk, v ktorom bola appka naposledy otvorená. | nízka |
+| 497: pod daphne sa po každej HTTP požiadavke otvára nové spojenie; týka sa len domény WebSocket služby. | nízka |
+
+**Dopad na E2E:** žiadny známy. **Ručný test:** krok 48 manuálu (`rucny-test` pre 489 a 92; 287 a 319 do tejto karty).

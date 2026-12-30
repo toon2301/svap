@@ -20,9 +20,6 @@ ORIG_OPEN = {
          'človeka. Pri verejnom štarte si ľubovoľné meno (napr. „12345“, firma „2024“) vyberie ktokoľvek. '
          'Oprava: zakázať číselné slugy (predpona `u-`) + migrácia existujúcich, alebo uprednostniť slug vo frontende.',
          'ROZHODNUTIE R3'),
-    92: (P, S_, EM, 'Zdieľanie a obrázky',
-         'iPhone: okná zdieľania sa otvárajú orezané hore (hypotéza `90vh` vs `dvh`, neoverené). Je to prvé, '
-         'čo používateľ vidí pri zdieľaní; treba overiť na zariadení. Rovnaký vzor je v 36 (lightboxy).', None),
     107: (A, N, EM, 'Údaje a cache',
           'Zastaraná odpoveď v lete môže prepísať novšie ponuky; nízke riziko, zdieľaný modul PC + mobil.', None),
     141: (A, N, EM, 'Profil a identita',

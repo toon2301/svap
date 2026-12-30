@@ -263,6 +263,37 @@ DONE_SINCE_ZAZNAMY = [
               'v 1 zo 40 pokusov, ďalšie 3 pády boli až na otvorení recenzií. Zvyšné občasné pády patria k otvorenému nálezu 223. Pri '
               'stagingu (N4) pripraviť tieto tri dáta vopred. Medzery, ktoré spôsobujú iba SKIP, ostávajú v '
               '`docs/playwright-odovzdanie.md`. Nový beh sa v K101 nerobil.'),
+    dict(n=353, vetva='K101', pr=None, zlucene=False,
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `f731e82f`). PRÍČINA: `useFeedCommentsLoader.ts`, `loadMoreReplies`: hláška '
+              '`feed.repliesLoadError` bola len pod `!options?.silent`, poradie dopytu (`seq`) kontrolovalo iba pozastavenie. OPRAVA: '
+              'hláška aj pozastavenie sú pod spoločnou podmienkou `seq === loadSeqRef.current && !options?.silent`, rovnako ako v '
+              '`loadMore`. OVERENIE: nový test `useFeedCommentsLoader.zastaraneOdpovede.test.ts` (3 testy; pred opravou 2 hlášky, po '
+              'nej 1), pokazenie pôvodnou podmienkou aj odstránením pozastavenia testy zachytili; Chromium s lokálnym serverom a '
+              'vymyslenými účtami (mobil aj počítač, sk aj en): po uloženom novom komentári sa hláška neukázala, bez neho áno. Ručný '
+              'test netreba (R130). Dopad na E2E: žiadny známy.'),
+    dict(n=489, vetva='K101', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `1fcb7b02`; variant A, R165). Server posiela typ upozornenia ako doteraz; '
+              'aplikácia uloží preložené texty (6 jazykov) do Cache API (`lib/pushNotificationTexts.ts`, pri zmene jazyka) a `sw.js` '
+              'ich pri `message_push` použije (najviac 2 s čaká na čítanie, inak text zo servera). Náhradný text servera má '
+              'diakritiku. OVERENIE: nový test `ServiceWorkerPush.jazyk.test.tsx` (16 testov; pokazenia zachytené), Chromium s umelo '
+              'doručenou udalosťou push (CDP): všetkých 6 jazykov správne; bez uložených textov príde slovenský text servera. '
+              'NEOVERENÉ: skutočný iPhone (krok 48 manuálu). Ručný test: krok 48. Dopad na E2E: žiadny známy.'),
+    dict(n=497, vetva='K101', pr=None, zlucene=False,
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `64954829`; variant A, R165). Po HTTP požiadavke pod daphne (`request_finished` '
+              'len od `ASGIHandler`, `swaply/asgi.py`) sa zavrú spojenia s databázou okrem spojenia v transakcii; Gunicorn (kam idú '
+              'požiadavky aplikácie, potvrdil majiteľ) `asgi.py` nenačíta. MERANIE (PostgreSQL 16, limit 100 spojení, 400× '
+              '`/api/auth/me/`, 16 súbežne, 2 opakovania): pred opravou 400×200, špička 100, po dávke 48 a 96 otvorených spojení '
+              '(skoršie meranie pri mapovaní aj 13 až 16 odpovedí 503); po oprave 400×200, špička 17, po dávke 1; WebSocket 100 zo '
+              '100. Testy `test_asgi_db_connections.py` (4, pokazenia zachytené). Na Railway neoverené. Ručný test netreba. Dopad na '
+              'E2E: žiadny známy.'),
+    dict(n=92, vetva='K101', pr=None, zlucene=False, rucny_test='caka',
+         text='HOTOVÉ (K101, čaká na zlúčenie; commit `f5e82e87`, R165). PRÍČINA (z kódu, na zariadení nepotvrdená): tri okná '
+              'zdieľania mali výšku `90vh`, čo na iPhone Safari počíta aj s plochou pod lištami. OPRAVA: `max-h-[90vh] '
+              'supports-[height:100dvh]:max-h-[90dvh]` v `ProfileShareModal`, `OfferShareModal` a `FeedShareDialog`; '
+              '`sm:max-h-[85vh]` a vzhľad bez zmeny. OVERENIE: nový test `shareSheets.viewportHeight.test.tsx` (pred opravou 3 z 3 '
+              'padali), poradie pravidiel v CSS, Chromium: mobil 598 px z 664 (90 %), počítač 680 px z 800 (85 %), sk aj en; Chromium '
+              'lišty iOS nenapodobní. Rovnaký vzor v lightboxoch je nález 36 (nemenený). Ručný test: krok 48 (iPhone Safari). Dopad '
+              'na E2E: žiadny známy.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
