@@ -6,7 +6,7 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='30. 12. 2026',
+    datum='31. 12. 2026',
     kod='`main` `e0e23bde` (po PR #385: K101; zlúčený 30. 12. 2026 o 11:22 UTC; nasadený na Railway (správa majiteľa 30. 12. '
         '2026); upozornenie na správu chodí v jazyku aplikácie (č. 489), okná zdieľania sa na mobile zmestia do viditeľnej '
         'plochy (č. 92), pod daphne sa po požiadavke zatvoria spojenia s databázou (č. 497) a opravená je hláška o odpovediach '
@@ -155,6 +155,11 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('31. 12. 2026',
+      'Vetva K102, druhá kontrola PR #386: tri pripomienky CodeRabbitu (tvrdenie o E2E testoch hodín, podmienka a príklad v '
+      'kroku 49) sú opravené len v dokumentácii. Potvrdená staršia chyba, že zhrnutie hodín v editore spája aj dni oddelené '
+      'zatvoreným dňom, je bez čísla v `poznamky.md` (limit dávky) s návrhom opravy v karte `karty/K102_zapis_K101.md`, časť '
+      '16; neopravená.'),
     ('30. 12. 2026',
       'Vetva K102, kontrola PR #386: štyri pripomienky Codexu a CodeRabbitu sú overené a opravené tromi commitmi (test '
       'animácie Obľúbených riadi čas; okno otváracích hodín má rolu dialógu, fokus a Escape; názvy dní sú v jazyku appky v '

@@ -155,7 +155,8 @@ Jadro, 185 ani 283 ju nepotrebujú: malé zmeny podľa overených vzorov, bez z�
 - Po nasadení krok 49 na iPhone a počítači: Obľúbené a zoznam Nastavení so „Znížiť pohyb“ aj bez neho, nová karta po
   zdieľaní, Správy pri pomalej sieti, otváracie hodiny vo výsledkoch a v Sledovaniach, fotka vo veľkom zobrazení.
 - **Dopad na E2E:** žiadny očakávaný. 287 vracia stav, na ktorom špecifikácie bežali pred K101,
-  `feed-landed-post` ostáva a na kostru Správ ani na otváracie hodiny špecifikácie nesiahajú.
+  `feed-landed-post` ostáva a na kostru Správ špecifikácie nesiahajú. Okno otváracích hodín na mobile otvára
+  `search-mobile-cards.spec.ts` (spresnené 31. 12., časť 16).
 
 ## 10. Na schválenie (schválené 30. 12. 2026, R167)
 
@@ -327,7 +328,47 @@ animácie prešiel 20× bez záťaže a 10× popri záťaži procesora (commit `
 7. **Ako je overené:** prehliadač: okno, editory, popover; test so zapojením ako v produkcii: jazyky a prístupnosť;
    test v jsdom s riadeným časom: animácia; len čítanie kódu: dve poznámky z bodu 5; skutočný iPhone: nič (krok 49).
 
-**Dopad na E2E:** žiadny očakávaný: špecifikácie otváracie hodiny ani dni nekontrolujú (hľadané v `frontend/e2e`, len
-čítanie).
+**Dopad na E2E:** žiadny očakávaný. `search-mobile-cards.spec.ts` (riadky 179–197) na mobile otvorí a zavrie okno
+otváracích hodín; názvy dní nekontroluje (spresnené 31. 12., časť 16).
 
 **Ďalšia kontrola: treba** – mení sa správanie okna (klávesnica, fokus) a texty v rozhraní vo viacerých súboroch (R81).
+
+## 16. Druhá kontrola PR 386 (31. 12. 2026)
+
+CodeRabbit mal na commite `175ab301` tri menšie pripomienky (dve vlákna), Codex závažné problémy nenašiel. Všetky tri
+platia a týkajú sa len dokumentácie; aplikačný kód sa nemenil.
+
+| Pripomienka | Overenie | Oprava |
+| --- | --- | --- |
+| tvrdenie, že E2E testy otváracie hodiny nekontrolujú, je nesprávne | `search-mobile-cards.spec.ts` okno na mobile otvára a zatvára; moje hľadanie ho prehliadlo | opravené v časti 9 aj 15 |
+| krok 49 nevyžaduje všetkých sedem dní | popover aj okno vypisujú len zapnuté dni | doplnená podmienka |
+| krok 49 má zlý príklad zhrnutia | dni s rovnakým časom idú do jedného rozsahu | „Mon–Sun“, po slovensky „Po–Ne“ |
+
+**Dopad na E2E (spresnený):** kroky uvedeného testu s rovnakými lokátormi prešli v Chromiu (rozmery iPhonu, napodobnené
+API): otvorí sa jedno okno, fokus je na „Zavrieť“, po zavretí ostane detail ponuky. Samotný test (WebKit proti Railway)
+som nespúšťal; patrí Codexu.
+
+### 16.1 Potvrdená chyba bez čísla: zhrnutie hodín spája aj nesúvislé dni
+
+- **Čo sa deje:** `buildSummary` zatvorený deň preskočí a ďalší deň s rovnakým časom pripojí k predošlej skupine.
+- **Reprodukcia (Chromium, počítač aj emulovaný mobil, po slovensky, vymyslené dáta):** pondelok a streda 08:00–16:00,
+  utorok zatvorený → „Po–St: 08:00–16:00“. Po rýchlom nastavení „Po–Pi 8:00–16:00“ a vypnutí utorka ostane
+  „Po–Pi: 08:00–16:00“.
+- **Z kódu (neskúšané):** zapnutý len pondelok a nedeľa s rovnakým časom → „Po–Ne“, teda celý týždeň.
+- **Dotknuté miesta:** `skillDescriptionModal/OpeningHoursModal.tsx` (počítač) a `OpeningHoursContent.tsx` (mobil),
+  dve kópie tej istej logiky. Iné miesto rozsahy netvorí (hľadané vo `frontend/src` a `backend`).
+- **Dopad:** firma pri nastavovaní hodín vidí zatvorený deň ako otvorený, vo všetkých jazykoch. Zákaznícke zobrazenia
+  vypisujú dni po jednom a sú správne; zhrnutie sa neukladá ani neposiela.
+- **Pôvod:** logika je už na `main`; K102 zmenila len názvy dní.
+- **Evidencia:** predtým neevidované (hľadané v dátach zoznamu, poznámkach a kartách). Číslo nedostal: K102 má päť nových
+  nálezov (499–503) a nejde o HNEĎ (`POSTUP.md`, časť 6). Záznam je v `poznamky.md`. Návrh zaradenia: PRED NASADENÍM,
+  dopad stredný, zložitosť S.
+- **Návrh opravy (neimplementovaný):** logiku presunúť do jednej čistej funkcie v novom súbore
+  `skillDescriptionModal/openingHoursSummary.ts` a použiť ju v oboch editoroch; zatvorený deň skupinu ukončí. Výstup
+  „Po: 08:00–16:00, St–Pi: 08:00–16:00“ je doterajší formát, len pravdivý. Spojenie čiarkou („Po, St–Pi“) by bol nový
+  formát a rozhodoval by o ňom majiteľ (R49).
+- **Regresné testy:** funkcia: zatvorený deň v strede; len pondelok a nedeľa; celý týždeň („Po–Ne“); len víkend
+  („So–Ne“); iný čas v strede; žiadny deň; poradie kľúčov od servera. Oba editory so skutočným `LanguageProvider`
+  (sk, en): po vypnutí utorka sa zhrnutie zmení. Skúšobné pokazenie: bez ukončenia skupiny testy padnú.
+
+**Ďalšia kontrola: netreba** – zmena je len v dokumentácii, bez zmeny správania (R81).
