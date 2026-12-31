@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { OpeningHours } from './types';
 import MasterToggle from '../../notifications/MasterToggle';
+import { HOURS_DAYS as DAYS } from '../../profile/profileOffersTypes';
+import { weekdayLabel } from '@/lib/weekdayLabel';
 
 interface OpeningHoursModalProps {
   isOpen: boolean;
@@ -12,19 +14,10 @@ interface OpeningHoursModalProps {
   initialValue?: OpeningHours;
 }
 
-const DAYS = [
-  { key: 'monday' as const, labelKey: 'skills.openingHours.monday', defaultLabel: 'Pondelok', shortLabel: 'Po' },
-  { key: 'tuesday' as const, labelKey: 'skills.openingHours.tuesday', defaultLabel: 'Utorok', shortLabel: 'Ut' },
-  { key: 'wednesday' as const, labelKey: 'skills.openingHours.wednesday', defaultLabel: 'Streda', shortLabel: 'St' },
-  { key: 'thursday' as const, labelKey: 'skills.openingHours.thursday', defaultLabel: 'Štvrtok', shortLabel: 'Št' },
-  { key: 'friday' as const, labelKey: 'skills.openingHours.friday', defaultLabel: 'Piatok', shortLabel: 'Pi' },
-  { key: 'saturday' as const, labelKey: 'skills.openingHours.saturday', defaultLabel: 'Sobota', shortLabel: 'So' },
-  { key: 'sunday' as const, labelKey: 'skills.openingHours.sunday', defaultLabel: 'Nedeľa', shortLabel: 'Ne' },
-] as const;
-
 type DayKey = keyof OpeningHours;
 
-const buildSummary = (hours: OpeningHours): string => {
+/** Zhrnutie zapnutých dní v jazyku aplikácie; dni s rovnakým časom idú do jedného rozsahu. */
+const buildSummary = (hours: OpeningHours, locale: string): string => {
   const groups: { from: string; to: string; days: string[] }[] = [];
 
   DAYS.forEach((day) => {
@@ -34,9 +27,9 @@ const buildSummary = (hours: OpeningHours): string => {
     const to = data.to || '23:59';
     const last = groups[groups.length - 1];
     if (last && last.from === from && last.to === to) {
-      last.days.push(day.shortLabel);
+      last.days.push(weekdayLabel(day.key, locale));
     } else {
-      groups.push({ from, to, days: [day.shortLabel] });
+      groups.push({ from, to, days: [weekdayLabel(day.key, locale)] });
     }
   });
 
@@ -48,13 +41,14 @@ const buildSummary = (hours: OpeningHours): string => {
   return parts.join(', ');
 };
 
+/** Počítačový editor otváracích hodín ponuky. */
 export default function OpeningHoursModal({
   isOpen,
   onClose,
   onSave,
   initialValue,
 }: OpeningHoursModalProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [openingHours, setOpeningHours] = useState<OpeningHours>({});
   const [masterToggleEnabled, setMasterToggleEnabled] = useState(false);
   const [previousHours, setPreviousHours] = useState<OpeningHours>({});
@@ -391,8 +385,8 @@ export default function OpeningHoursModal({
                             : 'text-gray-500 dark:text-gray-400'
                         } ${masterToggleEnabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
-                        <span className="hidden sm:inline">{t(day.labelKey, day.defaultLabel)}</span>
-                        <span className="sm:hidden">{day.shortLabel}</span>
+                        <span className="hidden sm:inline">{weekdayLabel(day.key, locale, 'long')}</span>
+                        <span className="sm:hidden">{weekdayLabel(day.key, locale)}</span>
                       </button>
                     </div>
                     {isEnabled && !masterToggleEnabled && (
@@ -452,7 +446,7 @@ export default function OpeningHoursModal({
                   {t('skills.openingHours.summaryTitle', 'Zhrnutie otváracej doby')}
                 </p>
                 <p>
-                  {buildSummary(openingHours) ||
+                  {buildSummary(openingHours, locale) ||
                     t('skills.openingHours.noDaysSelected', 'Vyber aspoň jeden deň a nastav otváraciu dobu.')}
                 </p>
               </div>

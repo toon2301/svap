@@ -467,7 +467,7 @@ DONE_PR_TABLE = [
 # Zlúčené PR, v ktorých nie je hotový ani jeden celý nález (len časť otvoreného nálezu); pridávajú sa za riadky odvodené z `DONE_SINCE`.
 DONE_PR_TABLE_CASTOCNE = [
     ('#257', 'K19', '321 (etapy 1 a 2: server)'),
-    ('#258', 'K20', '321 (etapa 3a: rozhranie kategórií a hlavný vypínač), 319 (kód; čaká na ručný test)'),
+    ('#258', 'K20', '321 (etapa 3a: rozhranie kategórií a hlavný vypínač), 319 (kód)'),
     ('#266', 'K23', '321 (etapa 3b: výzva na povolenie push pre Správy)'),
     ('#267', 'e2e/lang-a-volby-k22', '321 (etapa 4, časť: API kontrakt siedmich volieb v troch projektoch), 335 (E2E kontrola atribútu `lang`)'),
     ('#271', 'e2e/k23-overenie-a-wsl', '223 (dodatok: živé overenie po K25 a príprava Ubuntu vo WSL; nález ostáva otvorený)'),

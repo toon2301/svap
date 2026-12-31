@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import type { ProfileTab } from './profileTypes';
 import type { Offer } from './profileOffersTypes';
 import { HOURS_DAYS } from './profileOffersTypes';
+import { weekdayLabel } from '@/lib/weekdayLabel';
 import type { OpeningHours } from '../skills/skillDescriptionModal/types';
 import { OfferShareModal } from './OfferShareModal';
 import { HelpRequestModal } from './HelpRequestModal';
@@ -78,7 +79,7 @@ export default function ProfileOffersSection({
   onDeleteOffer,
   onCreateOffer,
 }: ProfileOffersSectionProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, updateUser } = useAuth();
@@ -99,7 +100,8 @@ export default function ProfileOffersSection({
   const [helpRequestOffer, setHelpRequestOffer] = useState<Offer | null>(null);
   const highlightedCardRef = useRef<HTMLDivElement | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  // Začína sa v stave načítavania, inak by pred prvým načítaním blikol prázdny stav (nález 283).
+  const [isLoading, setIsLoading] = useState(true);
   const [isUnavailableModalOpen, setIsUnavailableModalOpen] = useState(false);
   const [shareOffer, setShareOffer] = useState<Offer | null>(null);
   const hasLoadedOffersRef = useRef(false);
@@ -1042,7 +1044,7 @@ export default function ProfileOffersSection({
                       key={day.key}
                       className="flex items-center justify-between text-sm sm:text-xs text-gray-700 dark:text-gray-200 py-0.5 sm:py-0.5"
                     >
-                      <span className="font-medium w-12 sm:w-10">{day.shortLabel}</span>
+                      <span className="font-medium w-12 sm:w-10">{weekdayLabel(day.key, locale)}</span>
                       <span className="tabular-nums text-right">
                         {data.from || '—'} – {data.to || '—'}
                       </span>

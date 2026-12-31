@@ -111,7 +111,7 @@ export function SearchLayout({ children }: SearchLayoutProps) {
 
   /** Open a selected user through the shared profile-origin navigation helper. */
   const handleViewUserProfile = useCallback(
-    (userId: number, slug?: string | null, _summary?: unknown) => {
+    (userId: number, slug?: string | null) => {
       openUserProfileFromSearch(router, profileIdentifierFor(userId, slug));
     },
     [router],

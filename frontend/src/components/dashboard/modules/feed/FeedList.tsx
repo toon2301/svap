@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks';
@@ -290,14 +290,13 @@ export default function FeedList({ onOpenComposerPage }: FeedListProps = {}) {
       >
         {/* Zoznam sa pri každom prepnutí obrazovky pripojí znova. Keby sa pri tom animovali všetky karty od
             priehľadnosti 0, po kostrách by nasledovala prázdna plocha a približne 300 ms vyfadovanie (nález 276).
-            `initial={false}` preto vypne vstupnú animáciu kariet, ktoré tu sú pri prvom zobrazení zoznamu, vrátane
-            animácie článku vo `FeedPostCard` (riadi sa kontextom prítomnosti). Kartám, ktoré pribudnú neskôr,
-            ostáva. */}
+            `initial={false}` preto vypne vstupnú animáciu kariet, ktoré tu sú pri prvom zobrazení zoznamu (animácia
+            článku vo `FeedPostCard` sa riadi kontextom prítomnosti). Kartám, ktoré pribudnú neskôr, ostáva. */}
         <AnimatePresence initial={false}>
           {posts.map((post) => (
-            // Animácia beží pri MOUNTE karty – existujúce karty si React podľa
-            // key zachová, takže „priplávajú" len tie čerstvo vložené na vrch.
-            <motion.div
+            // Obal drží len `key`, miesto pre posun a značku. Vstupnú animáciu má
+            // samotná karta; druhá na obale by sa s ňou sčítala (nález 288).
+            <div
               key={post.id}
               ref={(node: HTMLDivElement | null) => registerPostElement(post.id, node)}
               // Po zdieľaní sa sem doscrolluje – karta sa označí, aby ju mal test
@@ -305,16 +304,13 @@ export default function FeedList({ onOpenComposerPage }: FeedListProps = {}) {
               data-testid={
                 landedPostId === post.id ? 'feed-landed-post' : undefined
               }
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25 }}
             >
               <FeedPostCard
                 post={post}
                 onShared={(created) => prependPosts([created])}
                 onDeleted={removePost}
               />
-            </motion.div>
+            </div>
           ))}
         </AnimatePresence>
 

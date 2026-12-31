@@ -24,7 +24,7 @@ export default function CredentialsSection({ t, username, email, userType, error
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-        <label htmlFor="username" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:text-base max-lg:mb-1">
+        <label htmlFor="username" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:mb-1">
           {usernameLabel} *
         </label>
         <input
@@ -58,7 +58,7 @@ export default function CredentialsSection({ t, username, email, userType, error
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:text-base max-lg:mb-1">
+        <label htmlFor="email" className="block text-base font-normal text-gray-600 dark:text-gray-300 mb-1.5 max-lg:mb-1">
           {t('auth.email')} *
         </label>
         <input

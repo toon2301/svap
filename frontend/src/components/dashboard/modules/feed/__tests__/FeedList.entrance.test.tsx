@@ -6,13 +6,14 @@
  * nasledovala krátka prázdna plocha a približne 300 ms vyfadovanie celého zoznamu (zmerané v prehliadači, mobil).
  * Zoznam, ktorý sa práve zobrazil, sa teraz ukáže hneď; animujú sa len príspevky, ktoré pribudnú neskôr (nový
  * príspevok, donačítanie). Test beží s pravou knižnicou `framer-motion`: globálny mock animácie vypína a vlastnosť
- * `initial` by sa v ňom nedala overiť.
+ * `initial` by sa v ňom nedala overiť. Nová karta má jedinú animáciu (nález 288) a zmazaná zmizne hneď.
  */
 
 import { act, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import FeedList from '../FeedList';
 import { emitFeedPostCreated } from '../feedShareEvents';
+import { emitFeedPostDeleted } from '../feedPostDeletedEvents';
 import { listFeedPosts } from '@/lib/feedApi';
 import type { FeedPost } from '@/lib/feedApi';
 
@@ -119,5 +120,30 @@ describe('vstupná animácia zoznamu Nástenky', () => {
     for (const card of existing) {
       expect(opacityOf(card)).toBe(1);
     }
+  });
+
+  it('nová karta sa vyfaduje len raz, obal v zozname ju neanimuje druhýkrát', async () => {
+    render(<FeedList />);
+    await screen.findAllByTestId('feed-post-card');
+
+    act(() => {
+      emitFeedPostCreated(makePost(3, 'Nový príspevok'));
+    });
+
+    await waitFor(() => expect(screen.getAllByTestId('feed-post-card')).toHaveLength(3));
+    const fresh = screen.getAllByTestId('feed-post-card')[0];
+    expect(ancestorsUpToList(fresh).filter((element) => opacityOf(element) < 1)).toEqual([fresh]);
+  });
+
+  it('zmazaný príspevok zmizne zo zoznamu hneď', async () => {
+    render(<FeedList />);
+    await screen.findAllByTestId('feed-post-card');
+
+    act(() => {
+      emitFeedPostDeleted(1);
+    });
+
+    await waitFor(() => expect(screen.getAllByTestId('feed-post-card')).toHaveLength(1));
+    expect(screen.getByTestId('feed-post-card')).toHaveTextContent('Druhý príspevok');
   });
 });

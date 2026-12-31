@@ -34,6 +34,8 @@ jest.mock('framer-motion', () => ({
   MotionConfig: ({ children }) => children,
   // Mimo `AnimatePresence` je komponent vždy prítomný (rovnako ako v skutočnom framer-motion).
   useIsPresent: () => true,
+  // V testoch je „Znížiť pohyb“ vypnuté.
+  useReducedMotion: () => false,
 }))
 
 // Global LanguageContext mock using real Slovak messages

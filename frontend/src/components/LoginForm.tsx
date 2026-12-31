@@ -216,7 +216,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
         {loginErrors.email_verification && (
           <motion.div 
-            className="bg-amber-100 border border-amber-400 text-amber-800 px-2 py-2 rounded mb-3 max-lg:px-3 max-lg:py-2"
+            className="bg-amber-100 border border-amber-400 text-amber-800 px-2 py-2 rounded mb-3 max-lg:px-3"
             role="alert"
             aria-live="polite"
             aria-describedby="email-verification-help"
@@ -235,8 +235,8 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
               </svg>
               <div className="flex-1">
                 <p className="font-semibold text-sm max-lg:text-base" id="email-verification-help">{t('auth.emailNotVerified')}</p>
-                <p className="text-xs mt-1 max-lg:text-sm max-lg:mt-1">{loginErrors.email_verification}</p>
-                <div className="mt-2 max-lg:mt-2">
+                <p className="text-xs mt-1 max-lg:text-sm">{loginErrors.email_verification}</p>
+                <div className="mt-2">
                   <button
                     onClick={handleResendVerification}
                     disabled={isResending}
@@ -254,7 +254,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
                     {t('auth.resendVerification')}
                   </div>
                   {resendSuccess && (
-                    <p className="text-xs text-green-700 mt-1 max-lg:text-sm max-lg:mt-1" aria-live="polite">
+                    <p className="text-xs text-green-700 mt-1 max-lg:text-sm" aria-live="polite">
                       {t('auth.verificationSent')}
                     </p>
                   )}

@@ -80,7 +80,7 @@ export function MessageImageLightbox({
           src={imageUrl}
           alt={alt}
           decoding="async"
-          className="max-h-[calc(100vh-2rem)] max-w-full rounded-2xl object-contain shadow-2xl"
+          className="max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-full rounded-2xl object-contain shadow-2xl"
           data-testid="message-image-lightbox-image"
         />
       </div>

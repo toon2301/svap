@@ -225,3 +225,15 @@ Codex na `046c48da` nenašiel nič. CodeRabbit dal štyri riadkové pripomienky 
 - **Neoverené:** skutočný iPhone (krok 48).
 
 **Dopad na E2E:** žiadny známy.
+
+## 11. Ručný test kroku 48 a uzavretie K101 (30. 12. 2026)
+
+PR [#385](https://github.com/toon2301/svap/pull/385) zlúčený 30. 12. 2026 o 11:22 UTC (`e0e23bde`), nasadený na
+Railway (správa majiteľa). CI na `main`: `checks` aj `backend-postgres` prešli. Výsledky na iPhone:
+
+| Nález | Výsledok | Ďalej |
+| --- | --- | --- |
+| 489 | **Prešiel**: upozornenia prišli v angličtine aj slovenčine vrátane diakritiky. | uzavretý |
+| 92 | **Prešiel**: tri okná zdieľania fungujú pri oboch veľkostiach lišty Safari. | uzavretý |
+| 319 | **Prešiel**: bez internetu správna chybová hláška, voľba zostala aj po obnovení a reštarte. | hotový |
+| 287 | Otestovaný: Obľúbené bez animácie pôsobia príliš skokovo, Štatistiky s animáciou plynulejšie. Majiteľ chce pôvodnú animáciu Obľúbených späť a v ostatných moduloch ju ponechať, so zohľadnením „Znížiť pohyb“ (R166). | K102 |

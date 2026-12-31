@@ -1,8 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { weekdayLabel } from '@/lib/weekdayLabel';
+import { useFeedDialog } from '../feed/useFeedDialog';
 import type { OpeningHours } from '../skills/skillDescriptionModal/types';
 import { HOURS_DAYS } from './profileOffersTypes';
 
@@ -11,8 +13,12 @@ interface ProfileOpeningHoursMobileModalProps {
   onClose: () => void;
 }
 
+/** Okno s otváracími hodinami ponuky; kým sú `hours` prázdne, nič nekreslí. */
 export function ProfileOpeningHoursMobileModal({ hours, onClose }: ProfileOpeningHoursMobileModalProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const titleId = useId();
+  // Fokus dnu a späť na spúšťač, Tab len v okne a Escape pre vrchnú vrstvu.
+  const dialogRef = useFeedDialog({ open: Boolean(hours), onClose });
 
   if (!hours || typeof document === 'undefined') return null;
 
@@ -32,6 +38,10 @@ export function ProfileOpeningHoursMobileModal({ hours, onClose }: ProfileOpenin
         onClick={onClose}
       >
         <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
           className="w-full max-w-xs rounded-2xl bg-[var(--background)] text-[var(--foreground)] border border-gray-200 dark:border-gray-700 shadow-2xl p-4"
           onClick={(e) => e.stopPropagation()}
         >
@@ -51,7 +61,7 @@ export function ProfileOpeningHoursMobileModal({ hours, onClose }: ProfileOpenin
                   d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <div className="text-sm font-semibold">
+              <div id={titleId} className="text-sm font-semibold">
                 {t('skills.openingHours.title', 'Otváracie hodiny')}
               </div>
             </div>
@@ -84,7 +94,7 @@ export function ProfileOpeningHoursMobileModal({ hours, onClose }: ProfileOpenin
                     key={day.key}
                     className="flex items-center justify-between text-xs text-gray-700 dark:text-gray-200"
                   >
-                    <span className="font-medium w-10">{day.shortLabel}</span>
+                    <span className="font-medium w-10">{weekdayLabel(day.key, locale)}</span>
                     <span className="tabular-nums">
                       {data.from || '—'} – {data.to || '—'}
                     </span>

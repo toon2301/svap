@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { HeartIcon, UserIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 
@@ -124,8 +125,12 @@ export default function FavoritesModule() {
   };
 
   return (
-    // Bez vstupnej animácie: pokus na overenie preblikov na iPhone (nález 287, R28).
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="space-y-6"
+    >
       <div className="mx-auto hidden w-full max-w-4xl space-y-1 lg:block">
         <h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
           {t('navigation.favorites', 'Obľúbené')}
@@ -165,8 +170,10 @@ export default function FavoritesModule() {
             const isRemoving = pendingRemoveId === favoriteUser.id;
 
             return (
-              <div
+              <motion.div
                 key={favoriteUser.id}
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
                 className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-[#202223]"
               >
                 <button
@@ -217,11 +224,11 @@ export default function FavoritesModule() {
                     {t('favorites.removeAction', 'Odobrať')}
                   </button>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

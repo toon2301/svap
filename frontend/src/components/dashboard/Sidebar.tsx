@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { 
   HomeIcon, 
   MagnifyingGlassIcon, 
@@ -27,6 +27,7 @@ import toast from 'react-hot-toast';
 import type { User } from '@/types';
 import DesktopUtilityMenu from './DesktopUtilityMenu';
 import MobileUtilityMenu from './MobileUtilityMenu';
+import MobileSidebarDrawer from './MobileSidebarDrawer';
 import { shareOwnProfileLink } from './modules/profile/shareOwnProfileLink';
 import { requestOfferWatchMobile } from './modules/offer-watch/mobile/offerWatchMobileNavigation';
 import {
@@ -438,27 +439,7 @@ export default function Sidebar({
     return (
       <AnimatePresence>
         {isOpen && (
-          <>
-            {/* Mobile Overlay */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black bg-opacity-50 z-40"
-              onClick={onClose}
-            />
-            
-            {/* Mobile Sidebar - Full Width */}
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed left-0 top-0 h-dvh w-full z-50"
-            >
-              {sidebarContent}
-            </motion.div>
-          </>
+          <MobileSidebarDrawer onClose={onClose}>{sidebarContent}</MobileSidebarDrawer>
         )}
       </AnimatePresence>
     );

@@ -17,7 +17,7 @@ type LightboxPhotoProps = {
 };
 
 /** Rámec náhrady (načítavanie aj zlyhanie): rovnaká plocha, aby sa pri prechode medzi stavmi nič neposúvalo. */
-const PLACEHOLDER_FRAME = 'h-[70vh] max-h-[calc(100vh-2rem)] w-[70vw] max-w-full overflow-hidden rounded-2xl';
+const PLACEHOLDER_FRAME = 'h-[70vh] max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] w-[70vw] max-w-full overflow-hidden rounded-2xl';
 
 /**
  * Jedna fotka vo fullscreen prehliadači (`ImageLightbox`, `OfferImageGalleryLightbox`): sama rieši načítanie chránenej
@@ -53,7 +53,7 @@ export default function LightboxPhoto({ src, alt, testId, fixedFrame = false }: 
       className={
         fixedFrame
           ? 'h-full w-full object-contain'
-          : 'max-h-[calc(100vh-2rem)] max-w-full rounded-2xl object-contain shadow-2xl'
+          : 'max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-w-full rounded-2xl object-contain shadow-2xl'
       }
       onError={() => setImageFailed(true)}
     />

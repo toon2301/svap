@@ -28,7 +28,7 @@ export default function FeedPostCreateScreen({
 
   return (
     <div
-      className="min-h-screen bg-white px-4 pb-10 pt-4 dark:bg-[#0f0f10]"
+      className="min-h-screen supports-[height:100dvh]:min-h-dvh bg-white px-4 pb-10 pt-4 dark:bg-[#0f0f10]"
       data-testid="feed-post-create-screen"
     >
       {/* Rovnaká hlavička ako ostatné mobilné celoobrazovkové obrazovky

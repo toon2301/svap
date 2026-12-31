@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { SearchOfferCardAuthorHeader } from '@/components/search/SearchOfferCardAuthorHeader';
 import { useLanguage } from '@/contexts/LanguageContext';
-import ProfileOfferCard from '../../profile/ProfileOfferCard';
+import { ProfileOfferCardWithHours } from '../../profile/ProfileOfferCardWithHours';
 import { clearFeedReturn } from '../../feed/feedReturnState';
 import { isOfferWatchMatchNew } from '../offerWatchMatchFreshness';
 import type { OfferWatchMatch } from '../types';
@@ -73,7 +73,7 @@ export default function OfferWatchMatchGrid({
                   );
                 }}
               />
-              <ProfileOfferCard
+              <ProfileOfferCardWithHours
                 offer={offer}
                 accountType={offer.owner_user_type === 'company' ? 'business' : 'personal'}
                 t={t}

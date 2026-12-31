@@ -6,28 +6,32 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='30. 12. 2026',
-    kod='`main` `cab2198f` (po PR #384: K100 (agent); zlúčený 29. 12. 2026 o 09:24 UTC; nasadený na Railway (správa majiteľa '
-        '29. 12. 2026); HTTP overenie číta účet priamo z databázy a uplatní rovnaké pravidlo ako WebSocket, auth cache účtu je '
-        'zmazaná (č. 454), audit závislostí opravený (č. 496: Django 5.2.20, axios 1.22.0); ručný test kroku 47 prešiel 29. 12. '
-        '2026 (3/3), dávka K100 uzavretá); predtým `main` `4d8f1295` (po PR #383: K99 (agent); zlúčený 28. 12. 2026 o 07:54 '
-        'UTC; nasadený na Railway (správa majiteľa 28. 12. 2026); WebSocket overí účet a heslo priamo v databáze pri pripojení '
-        'aj pred každou udalosťou (č. 492, 456 a 493, rozhodnutie R163), po zmazaní konverzácie sa na ňu krokom Späť nevráti '
-        '(č. 458); nálezy 456, 458, 492 a 493 HOTOVÉ a zlúčené, ručný test kroku 46 prešiel 28. 12. 2026 (3/3), dávka K99 '
-        'uzavretá); predtým `main` `dfbf86cc` (po PR #382: K98 (agent); zlúčený 27. 12. 2026 o 19:53 UTC; nasadený na Railway '
-        '(správa majiteľa 27. 12. 2026); odber push je naviazaný na reláciu, ktorá ho zaregistrovala, a po jej konci sa naň '
-        'nedoručuje (č. 485 až 487, rozhodnutie R160), stratu prihlásenia potvrdia až dve odpovede 401 a chyba databázy pri '
-        'overení tokenu je 503 (č. 463), nestabilný test č. 31 je opravený; nálezy 31, 463, 485, 486 a 487 HOTOVÉ a zlúčené, '
-        'ručný test kroku 45 prešiel 27. 12. 2026 (6/6), dávka K98 uzavretá); predtým `main` `2ce0032e` (po PR #381: K97 '
-        '(agent); zlúčený 27. 12. 2026 o 08:34 UTC; nasadený na Railway (správa majiteľa 27. 12. 2026); nálezy 466, 469, 471, '
-        '475, 479 a 480 HOTOVÉ a zlúčené, ručný test kroku 44 prešiel 27. 12. 2026 (5/5 povinných bodov), dávka K97 uzavretá); '
-        'predtým `main` `71da48ce` (po PR #380: K96 (agent); zlúčený 23. 12. 2026 o 22:08 UTC; nasadený na Railway (správa '
-        'majiteľa 24. 12. 2026); push upozornenia sa po odhlásení a obnove hesla zrušia a po prihlásení obnovia len so súhlasom '
-        'zariadenia (nález 459, po kontrole PR aj 470 a 472), odhlásenie funguje aj s vypršaným prístupovým tokenom (464), '
-        'deaktivovaný účet push nedostáva (465), obnova hesla zneplatní relácie a zmaže odbery pod zámkom používateľa (467), '
-        'chyba synchronizácie Nástenky nezruší uloženie účtu (468)): nálezy 459, 464, 465, 467, 468, 470 a 472 HOTOVÉ a '
-        'zlúčené; ručný test kroku 43 24. 12. 2026 9/9 (test 470 po zopakovaní bez dotyku riadkov volieb prešiel; prvý '
-        'neúspešný pokus pravdepodobne, no nepotvrdene, spôsobil nález 479), dávka K96 uzavretá; pri mapovaní K97 zapísané '
+    datum='31. 12. 2026',
+    kod='`main` `e0e23bde` (po PR #385: K101; zlúčený 30. 12. 2026 o 11:22 UTC; nasadený na Railway (správa majiteľa 30. 12. '
+        '2026); upozornenie na správu chodí v jazyku aplikácie (č. 489), okná zdieľania sa na mobile zmestia do viditeľnej '
+        'plochy (č. 92), pod daphne sa po požiadavke zatvoria spojenia s databázou (č. 497) a opravená je hláška o odpovediach '
+        'na Nástenke (č. 353); ručný test kroku 48 30. 12. 2026: 489, 92 a 319 prešli, pri 287 majiteľ chce animáciu Obľúbených '
+        'späť (R166)); predtým `main` `cab2198f` (po PR #384: K100 (agent); zlúčený 29. 12. 2026 o 09:24 UTC; nasadený na '
+        'Railway (správa majiteľa 29. 12. 2026); HTTP overenie číta účet priamo z databázy a uplatní rovnaké pravidlo ako '
+        'WebSocket, auth cache účtu je zmazaná (č. 454), audit závislostí opravený (č. 496: Django 5.2.20, axios 1.22.0); ručný '
+        'test kroku 47 prešiel 29. 12. 2026 (3/3), dávka K100 uzavretá); predtým `main` `4d8f1295` (po PR #383: K99 (agent); '
+        'zlúčený 28. 12. 2026 o 07:54 UTC; nasadený na Railway (správa majiteľa 28. 12. 2026); WebSocket overí účet a heslo '
+        'priamo v databáze pri pripojení aj pred každou udalosťou (č. 492, 456 a 493, rozhodnutie R163), po zmazaní konverzácie '
+        'sa na ňu krokom Späť nevráti (č. 458); nálezy 456, 458, 492 a 493 HOTOVÉ a zlúčené, ručný test kroku 46 prešiel 28. '
+        '12. 2026 (3/3), dávka K99 uzavretá); predtým `main` `dfbf86cc` (po PR #382: K98 (agent); zlúčený 27. 12. 2026 o 19:53 '
+        'UTC; nasadený na Railway (správa majiteľa 27. 12. 2026); odber push je naviazaný na reláciu, ktorá ho zaregistrovala, '
+        'a po jej konci sa naň nedoručuje (č. 485 až 487, rozhodnutie R160), stratu prihlásenia potvrdia až dve odpovede 401 a '
+        'chyba databázy pri overení tokenu je 503 (č. 463), nestabilný test č. 31 je opravený; nálezy 31, 463, 485, 486 a 487 '
+        'HOTOVÉ a zlúčené, ručný test kroku 45 prešiel 27. 12. 2026 (6/6), dávka K98 uzavretá); predtým `main` `2ce0032e` (po '
+        'PR #381: K97 (agent); zlúčený 27. 12. 2026 o 08:34 UTC; nasadený na Railway (správa majiteľa 27. 12. 2026); nálezy '
+        '466, 469, 471, 475, 479 a 480 HOTOVÉ a zlúčené, ručný test kroku 44 prešiel 27. 12. 2026 (5/5 povinných bodov), dávka '
+        'K97 uzavretá); predtým `main` `71da48ce` (po PR #380: K96 (agent); zlúčený 23. 12. 2026 o 22:08 UTC; nasadený na '
+        'Railway (správa majiteľa 24. 12. 2026); push upozornenia sa po odhlásení a obnove hesla zrušia a po prihlásení obnovia '
+        'len so súhlasom zariadenia (nález 459, po kontrole PR aj 470 a 472), odhlásenie funguje aj s vypršaným prístupovým '
+        'tokenom (464), deaktivovaný účet push nedostáva (465), obnova hesla zneplatní relácie a zmaže odbery pod zámkom '
+        'používateľa (467), chyba synchronizácie Nástenky nezruší uloženie účtu (468)): nálezy 459, 464, 465, 467, 468, 470 a '
+        '472 HOTOVÉ a zlúčené; ručný test kroku 43 24. 12. 2026 9/9 (test 470 po zopakovaní bez dotyku riadkov volieb prešiel; '
+        'prvý neúspešný pokus pravdepodobne, no nepotvrdene, spôsobil nález 479), dávka K96 uzavretá; pri mapovaní K97 zapísané '
         'nálezy 479 (potiahnutie prstom zmení nastavenie upozornení) a 480 (karta po zmene účtu v inej karte zapisuje do nového '
         'účtu) – podrobnosti v denníku zmien a karte K97; predtým `main` `0f22216d` (po PR #379: K95 (agent); zlúčený 23. 12. '
         '2026 o 05:23 UTC; nasadený na Railway (všetkých päť služieb na `0f22216d`, správa majiteľa 23. 12. 2026); panel '
@@ -151,6 +155,32 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('31. 12. 2026',
+      'Vetva K102, druhá kontrola PR #386: tri pripomienky CodeRabbitu (tvrdenie o E2E testoch hodín, podmienka a príklad v '
+      'kroku 49) sú opravené len v dokumentácii. Potvrdená staršia chyba, že zhrnutie hodín v editore spája aj dni oddelené '
+      'zatvoreným dňom, je bez čísla v `poznamky.md` (limit dávky) s návrhom opravy v karte `karty/K102_zapis_K101.md`, časť '
+      '16; neopravená.'),
+    ('30. 12. 2026',
+      'Vetva K102, kontrola PR #386: štyri pripomienky Codexu a CodeRabbitu sú overené a opravené tromi commitmi (test '
+      'animácie Obľúbených riadi čas; okno otváracích hodín má rolu dialógu, fokus a Escape; názvy dní sú v jazyku appky v '
+      'okne, popoveri aj v oboch editoroch). Rozhodnutia R168 a R169, tri poznámky bez čísla v `poznamky.md`, krok 49 '
+      'doplnený o dni podľa jazyka a klávesnicu; podrobnosti v karte `karty/K102_zapis_K101.md`, časť 15. Čaká na zlúčenie a '
+      'krok 49.'),
+    ('30. 12. 2026',
+      'Vetva K102 (z `main` `e0e23bde`), schválená realizácia (R167): 287, 288, 289, 284, 36, 283 (jednorazová výnimka z '
+      'limitu 500 riadkov) a OW-14 opravené s testami; 185 uzavretý (správa o bezpečnosti overená a zmazaná). Nové nálezy: '
+      '500 (PRED, osobné údaje v auditnom logu), 501, 502 a 503 (PO). Hotové čakajú na zlúčenie a (okrem 185) na ručný test, '
+      'krok 49; OW-14 ostáva v registri do kroku 49. OW-06 má v karte postup na Railway, nastavenia sa nemenili; 499 bez '
+      'kódu.'),
+    ('30. 12. 2026',
+      'Vetva K102, návrh v karte `karty/K102_zapis_K101.md` (bez zmeny aplikačného kódu): 287 (vrátiť animáciu Obľúbených '
+      'podľa R166), 288, 289, 284, 36 a OW-14; voliteľne 185 (R11) a 283 (potrebuje výnimku z pravidla 500 riadkov). Čaká na '
+      'schválenie majiteľa.'),
+    ('30. 12. 2026',
+      'Vetva K102 (z `main` `e0e23bde`): zapísané zlúčenie K101 (PR #385) a ručný test kroku 48: 489 a 92 prešli, 319 prešiel '
+      'a uzavretý; 287: majiteľ chce pôvodnú animáciu Obľúbených späť a v ostatných moduloch ju ponechať (R166, mení R28), vo '
+      'fronte je ako voľný na K102. Nový nález 499 (redizajn okien zdieľania a okna nového príspevku; najprv vizuálne návrhy, '
+      'kód až po schválení). Aplikačný kód sa nemenil.'),
     ('30. 12. 2026',
       'PR #385: overené pripomienky CodeRabbitu a opravené na vetve K101: vo vývoji sa texty push upozornení už neukladajú '
       '(inak sa stránka v next dev obnovovala dokola), doplnené docstringy v teste spojení a spresnený krok 48 manuálu (voľba '
@@ -3481,7 +3511,7 @@ PORADIE = [
             '225, 295; 31 je opravený v K98 (PR #382); 381 (kolízia veľkosti písmen pri súboroch diagnostiky klávesnice na Windows a macOS) je hotová v K65 '
             '(PR #347), 212 je hotová vo vetve 157, 228 v K6, 194 a časť 204 v K12 (zvyšok 204 v K93), 244 v K14, 328 v PR #261)',
          preco='Veľké skoky verzií sú najlacnejšie teraz, kým je kódu najmenej, a hneď po nich treba spustiť celé testy.',
-         polozky=['245', '185', '266', '223', '225', '295']),
+         polozky=['245', '266', '223', '225', '295']),
     dict(vlna='2 – viditeľné chyby a overenia (iPhone a mobil)',
          co='Navigácia a Späť (14 je hotová v K95 (šípka v konverzácii; zvyšné miesta sú v náleze 458); 13 je hotová v oprave A, PR #340; 174 je hotová v K93), plynulosť prechodov na mobile (283 až 285 a 289: zvyšky po 276; 286 je hotová v K14, jej zvyšky 308 až 310 sú hotové v K16 a 311 je zatvorený rozhodnutím R38; 287 a 288 '
             'idú podľa R28 po overení na iPhone), Profil a identita (81; 272 je hotová v K92; 320 je hotová v K15), Zdieľanie a obrázky '
@@ -3493,7 +3523,7 @@ PORADIE = [
             '(259 a 261; redizajn komentárov má schválený vzhľad (R52); delenie veľkých súborov Nástenky je hotové (nález 333: `FeedPostComments.tsx` K28 až K42, `FeedPostCard.tsx` a `FeedPostMobileDetail.tsx` K46 až K55), K40 až K43 a K45 sú hotové, K31 je zlúčená (PR #304) a podľa R59, dohody s majiteľom (20. a 21. 11. 2026) a R65 (a) sa redizajn začal až po opravách 355 a 356 v K56 (delenie `FeedPostCard.tsx` a mobilného detailu je hotové): okno na počítači (344 a 363) je od 23. 11. 2026 hotové v K57 (PR #323), text príspevku a okno detailu (357 a 364 až 367: jednotné „Viac“ a „Menej“, ponuka, portfólio a repost bez posúvania, okno len s textom v dvoch stĺpcoch) sú od 24. 11. 2026 hotové v K58 (PR #326; kód písal kolega podľa karty, R67, zmena R64) a ručný test majiteľa prešiel s jednou výhradou, počtami riadkov „Viac“ (R77, nález 373; opravené vo vetve 204, PR #328, zlúčené 25. 11. 2026); redizajn komentárov (261, K44) má schválený vzhľad (R52) aj pole na komentár a odpoveď na mobile (R75; 24. 11. 2026) a kód píše sám agent (R76; spolu s nálezmi 369 a 370 a úchytkou panela nad fotkou 343, R78) v dvoch kolách (R79): kolo 3a (plochý vzhľad podľa R52 a nálezy 343 a 369) je hotové (PR #329, 25. 11. 2026; ručný test majiteľa prešiel), kolo 3b (pole na mobile podľa R75 a nález 370) je zlúčené (vetva 206, PR #330) a jeho ručný test majiteľa neprešiel na 100 %: v paneli komentárov nad fotkou boli tri chyby (375 až 377), ktoré opravilo kolo 3c agenta (vetva 208, PR #333, zlúčené 25. 11. 2026; ručný test majiteľa prešiel, 370 a 375 až 377 sú hotové; R80); kolega urobil K59 (PR #332; ručný test prešiel okrem zvyšku 362, prekliku na profil pôvodného autora v obrazovke detailu na iPhone, ktorý opravila vetva 210, PR #335, a ručný test prešiel) a mapovanie K60 (360, 13, 70, 371 a 358; PR #336, zlúčené 26. 11. 2026; rozhodnutia majiteľa R82 a R83 sú hotové a opravy išli po jednej, R84: oprava B (K61: 371, 91 a 378; kolega, PR #338) je zlúčená a jej ručný test prešiel na 100 %, oprava A (360, 13 a 70; agent, PR #339 a #340) je zlúčená a jej ručný test prešiel bez nálezov a úpravu špecov E2E urobil Codex (PR #341); z ručného testu opravy A vznikol nález 380, panel upozornení na stránke výsledkov vyhľadávania, ktorý opravila K62 (PR #343, zlúčené 26. 11. 2026) a jej ručný test majiteľa prešiel); nové nálezy z ručného testu K58: 371 (hotový v K61) a 372 (označení používatelia v detaile na mobile a pri fotke nad fotkou; hotový v K68, zlúčený v PR #352, ručný test prešiel); 338 zaseknuté načítavanie komentárov je hotové v K41, 342 zmiznutý príspevok pri odpovedi, úprave a zmazaní a 351 slučka chybových hlásení pri donačítaní komentárov a odpovedí bez internetu sú hotové v K43; 353 drobná hláška pri zastaranom zlyhaní odpovedí; 355 okno zdieľania po úprave a 356 starý lajk v detaile po obnove feedu počas lajku (z mapovania K46) sú hotové v K56; 357 (ručný test K51: repost bez „Viac“) je hotová v K58 a 358 (ručný test K51: text pri zdieľanej ponuke a portfóliu) ide po redizajne, 359 (označenia ako obyčajný text) je hotový v K68 (zlúčený v PR #352, ručný test prešiel) a 360 (starý spôsob zobrazenia príspevku na mobile) je hotová v oprave A (PR #339 a #340); zoznam lajkujúcich pri ponukách, portfóliu a profile 262, R20: backend je hotový v K27, vzhľad je schválený (R51 a R56) a frontend ide po etapách; úchytka panela nad fotkou 343 je hotová vo vetve 205 (R78, PR #329); okno detailu na počítači 344 a oprava komentárov v ňom 363 sú hotové v K57 (PR #323; 364 rozbalený text pod 800 px je hotový v K58); 345 a 350 sú hotové v K39 a 346 viditeľnosť nového komentára na iPhone v K40) a drobnosti zo 36, živé '
             'overenie N16, RET-01..03 a ručný test VoiceOverom (294)',
          preco='To uvidí každý nový používateľ hneď prvý deň. Overenia (N16, RET-01..03, 294) sa dajú robiť už teraz na Railway a na iPhone.',
-         polozky=['283', '284', '285', '287', '288', '289', '81', '207', '319', '262', '358', '74', 'OW-14', 'OW-05', '259', '261', '36', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
+         polozky=['285', '81', '207', '262', '358', '74', 'OW-14', 'OW-05', '259', '261', '294', 'N16', 'RET-01', 'RET-02', 'RET-03']),
     dict(vlna='3 – texty a súkromie',
          co='176 a 186 (R2: všetkých šesť jazykov pred štartom; APP-03 (záložky a tlačidlá vyhľadávania) je zatvorené v K95, opravené už v K66; 175 je hotová v K66; 204 je hotová v K93; 332 je hotová v K21, 335 (atribút `lang` na `<html>`) v K22; 120 a 177 sú hotové v K6; 297 v K13; 306 surový „Network Error“ v toastoch v K15) a súkromie: 347 (ponuky účtov staff a superuser cez priame id; najprv rozhodnúť, či je to zámer, R140) '
             'a zvyšok po náleze 349 (454: zastaraná cache autentifikácie po deaktivácii účtu cez HTTP; spojenie WebSocket vrátane 456 a 493 je hotové v K99 (R163); 455 je od 27. 12. 2026 po nasadení (R162); 349 je hotová v K94); 339 je hotová v K30 a 348 (osirotená recenzia neaktívneho hodnoteného používateľa) v K93; '
@@ -3554,7 +3584,9 @@ DECISIONS = [
          otazka='Čo s nefunkčným tlačidlom Otváracie hodiny pri firemnej ponuke vo výsledkoch?',
          odporucanie='Doplniť popover (API údaje posiela, vzor je v profile). Ak by to bolo príliš veľké, dočasne tlačidlo skryť, aby tam nebolo '
                      'mŕtve.',
-         kedy='Pred prácou na OW-14.'),
+         kedy='Pred prácou na OW-14.',
+         odpoved='Majiteľ 30. 12. 2026 (R167): variant A – otvoriť existujúce okno otváracích hodín (nahrádza odporúčanie s bublinou).',
+         datum='30. 12. 2026'),
     dict(id='R6', tema='Mobilné výsledky Sledovaní v iOS PWA (OW-05)',
          otazka='Majú byť hotové pred štartom?',
          odporucanie='Až po štarte, ak Sledovania nie sú hlavná funkcia pri štarte. Je to rozšírenie (plán mobilných výsledkov), nie oprava. '
@@ -3590,7 +3622,10 @@ DECISIONS = [
          otazka='Čo so zastaranou správou `SECURITY_AUDIT_REPORT.md` z roku 2024?',
          odporucanie='Archivovať mimo repozitára (alebo prepísať podľa dnešného stavu) a overiť, či je repozitár verejný: interné audity a poznámky '
                      'o rizikách tam nepatria.',
-         kedy='Pred prácou na 185.'),
+         kedy='Pred prácou na 185.',
+         odpoved='Majiteľ 30. 12. 2026 (R167): preveriť starú správu, preniesť všetky stále platné a neevidované riziká do zoznamu a '
+                'následne ju odstrániť.',
+         datum='30. 12. 2026'),
     dict(id='R12', tema='Dvojfázové overenie – 2FA (235)',
          otazka='Dokončiť 2FA (zapnutie, QR kód, záložné kódy, zadanie kódu pri prihlásení) pred štartom, alebo až po ňom?',
          odporucanie='Až po nasadení. Cez aplikáciu si ho dnes nemôže zapnúť nikto (zapnúť sa dá len ručne v databáze), takže jeho chýbanie bežným používateľom '

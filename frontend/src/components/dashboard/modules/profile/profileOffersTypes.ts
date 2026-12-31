@@ -57,14 +57,15 @@ export interface Offer {
   owner_avatar_url?: string | null;
 }
 
+/** Dni otváracích hodín od pondelka; názvy v jazyku aplikácie dáva `weekdayLabel`. */
 export const HOURS_DAYS = [
-  { key: 'monday' as const, shortLabel: 'Po' },
-  { key: 'tuesday' as const, shortLabel: 'Ut' },
-  { key: 'wednesday' as const, shortLabel: 'St' },
-  { key: 'thursday' as const, shortLabel: 'Št' },
-  { key: 'friday' as const, shortLabel: 'Pi' },
-  { key: 'saturday' as const, shortLabel: 'So' },
-  { key: 'sunday' as const, shortLabel: 'Ne' },
+  { key: 'monday' as const },
+  { key: 'tuesday' as const },
+  { key: 'wednesday' as const },
+  { key: 'thursday' as const },
+  { key: 'friday' as const },
+  { key: 'saturday' as const },
+  { key: 'sunday' as const },
 ] as const;
 
 export function slugifyLabel(label: string): string {

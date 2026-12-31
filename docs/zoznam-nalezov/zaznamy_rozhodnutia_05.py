@@ -71,4 +71,40 @@ DECISIONS_ZAZNAMY = [
                 'až 3 staršie nálezy a predložiť jedno čakajúce rozhodnutie, bez nových procesných pravidiel. Nálezy 225, 265, 207, 223 '
                 'a 295 zatiaľ neuzatvárať ani nepresúvať do PO NASADENÍ.',
          datum='30. 12. 2026'),
+    dict(id='R166', tema='Vstupné animácie modulov po pokuse na Obľúbených (287, mení R28)',
+         otazka='Po pokuse z K101 (Obľúbené bez vstupnej animácie): rozšíriť úpravu na ďalšie moduly, alebo animáciu vrátiť?',
+         odporucanie='Rozhodnúť až podľa ručného testu na iPhone (krok 48).',
+         kedy='Po ručnom teste K101; pred ďalšou zmenou vstupných animácií (287, 288).',
+         odpoved='Majiteľ 30. 12. 2026: Obľúbené bez animácie pôsobia príliš skokovo, Štatistiky s animáciou príjemnejšie a plynulejšie. '
+                'Vrátiť pôvodnú animáciu do Obľúbených a ponechať animácie v ostatných moduloch, so zohľadnením systémového nastavenia '
+                '„Znížiť pohyb“. Zjednotenie bez prelínania z R28 sa tým nerobí.',
+         datum='30. 12. 2026'),
+    dict(id='R167', tema='K102: schválený rozsah a varianty (287, 288, 289, 284, 36, OW-14, 283, 185)',
+         otazka='Schváliť K102 (287, 288, 289 variant A, 284 variant A, 36, OW-14 variant A) a prídavky 185 a 283 (283 s výnimkou z '
+                'pravidla 500 riadkov)?',
+         odporucanie='Jadro s variantmi A a oba prídavky.',
+         kedy='Pred implementáciou K102.',
+         odpoved='Majiteľ 30. 12. 2026 schvaľuje K102: 287 vrátiť pôvodnú animáciu Obľúbených; 288 odstrániť dvojitú animáciu; 289 '
+                'variant A; 284 variant A podľa schválených obrázkov; 36 drobné opravy vrátane technickej úpravy výšky obrazovky nového '
+                'príspevku, bez redizajnu; OW-14 variant A (existujúce okno otváracích hodín); 283 s jednorazovou výnimkou z limitu 500 '
+                'riadkov pre tieto konkrétne úpravy; 185 preveriť starú bezpečnostnú správu, preniesť stále platné a neevidované riziká '
+                'do zoznamu a správu odstrániť. Pri OW-06 pripraviť postup overenia na Railway a riziká, nastavenia zatiaľ nemeniť. '
+                'Redizajn 499 ostáva samostatný, bez implementácie do výslovného schválenia vizuálnych návrhov.',
+         datum='30. 12. 2026'),
+    dict(id='R168', tema='K102, PR #386: skratky dní v popoveri na profile (výnimka z limitu 500 riadkov)',
+         otazka='Popover otváracích hodín na profile (počítač) ukazuje rovnaké pevné slovenské skratky ako okno. Je v '
+                '`ProfileOffersSection.tsx`, ktorý má 1109 riadkov (limit 500). Povoľuješ jednorazovú výnimku na zmenu 3 riadkov '
+                '(import, jazyk, skratka dňa)? Možnosti: áno, upraviť; nie, len nahlásiť.',
+         odporucanie='Áno: bez toho by popover ostal po slovensky vo všetkých jazykoch.',
+         kedy='Pred opravou nálezu z kontrol PR #386 o názvoch dní.',
+         odpoved='Majiteľ 30. 12. 2026: áno, upraviť.',
+         datum='30. 12. 2026'),
+    dict(id='R169', tema='K102, PR #386: názvy dní v editoroch otváracích hodín',
+         otazka='Editory, kde sa hodiny nastavujú (počítač aj mobil), majú vlastný zoznam dní mimo `HOURS_DAYS`: názvy sú po slovensky '
+                'vo všetkých 6 jazykoch a prekladové kľúče, na ktoré sa odvolávajú, neexistujú. Opraviť ich tiež teraz? Možnosti: '
+                'opraviť teraz; len zapísať ako nález.',
+         odporucanie='Opraviť teraz: je to rovnaká chyba a ten istý pomocník na názvy dní.',
+         kedy='Pred opravou nálezu z kontrol PR #386 o názvoch dní.',
+         odpoved='Majiteľ 30. 12. 2026: opraviť teraz.',
+         datum='30. 12. 2026'),
 ]
