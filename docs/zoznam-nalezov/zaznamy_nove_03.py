@@ -333,4 +333,17 @@ NEW_ITEMS_ZAZNAMY = [
               'IP a prehliadačom (bez tokenu a hesla) po uložení. Pri tej istej oprave zvážiť zámok riadku účtu, aby dve súbežné '
               'potvrdenia jedným odkazom neprešli obe (neoverené pokusom).',
          dec=None, src='K104, nezávislá kontrola 1. 1. 2027'),
+    dict(n=514, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='ladiace trasovanie OAuth v produkcii ukladá do prehliadača celé adresy aj s tokenom z e-mailového odkazu',
+         what='Na Frontende je `NEXT_PUBLIC_OAUTH_TRACE=true` (potvrdil majiteľ 1. 1. 2027). `frontend/src/lib/api.ts` (riadky 55 až '
+              '96) vtedy pri každom načítaní stránky zapíše do `localStorage` (`__oauth_trace_v1__`, najviac 400 záznamov) celú '
+              'adresu stránky: pri odkazoch na overenie e-mailu, obnovu hesla a zmazanie účtu aj s tokenom. Overené 1. 1. 2027 v '
+              'Chromiu proti miestnemu buildu: token je v `trace_bootstrap.href` pri všetkých štyroch tvaroch odkazu vrátane '
+              'fragmentu a ostáva aj po prechode na inú stránku; podľa kódu ho nemaže ani odhlásenie.',
+         note='JASNÉ. Riziko: token si prečíta každý skript na tej istej doméne (XSS), rozšírenie prehliadača alebo ten, kto má '
+              'zariadenie; obnova hesla platí 24 hodín, overenie a zmazanie účtu 48 hodín. F1 ani F2 nálezu 508 to nerieši. Oprava: '
+              '(1) majiteľ hneď premennú zmaže a Frontend nasadí nanovo (hodnota sa vkladá pri builde); (2) v kóde diagnostiku '
+              'odstrániť, alebo neukladať parametre, fragment ani tokeny a pri vypnutí zmazať starý kľúč. `api.ts` má 899 riadkov, '
+              'úprava potrebuje výnimku majiteľa z pravidla 500 riadkov. Odhad S.',
+         dec=None, src='kontrola nastavení majiteľom a pokus agenta v K104 (1. 1. 2027)'),
 ]

@@ -180,4 +180,11 @@ DECISIONS_ZAZNAMY = [
                 'opravou, ak je to technicky možné, porovnanie výsledku so schváleným návrhom). Plugin neinštalovať, duplicity '
                 'odstrániť, zmeny pravidiel v samostatnom commite.',
          datum='1. 1. 2027'),
+    dict(id='R177', tema='Nález 512: zaradenie',
+         otazka='Nález 512 (overovací odkaz prihlási toho, kto ho otvorí, do cudzieho neovereného účtu): ponechať v kategórii PRED '
+                'NASADENÍM?',
+         odporucanie='Ponechať v PRED NASADENÍM: zneužitie vyžaduje podvod a neoverený účet útočníka.',
+         kedy='pri K104 F1, pred otvorením PR',
+         odpoved='Majiteľ 1. 1. 2027: schvaľuje ponechanie v kategórii PRED NASADENÍM.',
+         datum='1. 1. 2027'),
 ]

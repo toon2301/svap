@@ -166,6 +166,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Vetva K104, vyhodnotenie po kontrole nastavení majiteľom (Railway, Resend, Sentry): majiteľ potvrdil PRED NASADENÍM '
+      'pre nález 512 (R177). Pokusom zistené, že transakcie a chyby Sentry pred F1 niesli token v `request.headers.Referer` a '
+      'pri obnove hesla aj v `request.url`; po F1 žiadny. Zapnuté ladiace trasovanie `NEXT_PUBLIC_OAUTH_TRACE=true` ukladá do '
+      'prehliadača adresu s tokenom: nový nález 514 (PRED), odporúčanie premennú vypnúť. Staré záznamy sa nemažú a tokeny '
+      'nezneplatňujú. Kód aplikácie sa nemenil.'),
+    ('1. 1. 2027',
       'Vetva K104, fáza F1 nálezu 508 (508 ostáva otvorený, nasledujú F2 a F3): stránky overenia, obnovy hesla a zmazania '
       'účtu čítajú token z fragmentu aj zo starých tvarov a posielajú ho v tele POST (nové `password-reset/check/` a '
       '`confirm/`), Sentry tokeny z odkazov maskuje, `Referrer-Policy: strict-origin`, overený účet sa zo starého '

@@ -1,7 +1,7 @@
 # K104 – uzavretie K103, Matt Pocock Skills a návrh ďalšej dávky (1. 1. 2027)
 
-Vetva `K104` z `main` `cf059e21` (po PR #387). Aplikačný kód, migrácie, pravidlá ani nastavenia sa nemenili a nič sa neinštalovalo:
-vo vetve je zoznam a táto karta.
+Vetva `K104` z `main` `cf059e21` (po PR #387). Časti 1 až 12 sú uzavretie a návrh pred realizáciou (vtedy sa aplikačný kód ani
+pravidlá nemenili). Realizácia fázy F1 nálezu 508 je v časti 13. Produkčné nastavenia sa nemenili a nič sa neinštalovalo.
 
 ## 1. Uzavretie K103
 
@@ -308,7 +308,7 @@ starším odkazom stredná.
 | WebKit (iPhone) sa pri fragmente a `hashchange` správa ako Chromium | **neoverené** | WebKit tu nie je; ručný test na iPhone |
 | E-mailový klient zachová fragment odkazu | **neoverené** | týka sa až F2; teraz sa e-maily nemenia |
 | Okraj Railway nezapisuje cestu ani parametre požiadaviek | **neoverené** | logy Railway sa odtiaľto nedajú pozrieť |
-| Resend pri tvojej doméne nesleduje kliknutia (prepisoval by odkazy) | **neoverené** | nastavenie účtu; verejná dokumentácia uvádza vypnuté ako predvolené |
+| Resend pri tvojej doméne nesleduje kliknutia (prepisoval by odkazy) | **overené** | tvoja kontrola 1. 1. 2027: sledovanie kliknutí ani otvorení nie je nastavené |
 | Railway nasadí backend skôr alebo naraz s frontendom | **neoverené** | frontend sa zostavuje pri štarte; poradie neurčujem |
 
 ### 13.3 Nastavenia Railway, Resend a Sentry
@@ -328,6 +328,19 @@ Od teba potrebujem (len áno/nie a čísla, nič tajné neposielaj):
 6. Sentry: počet issues, ktorých adresa obsahuje `verify-email`, `password-reset`, `reset-password` alebo `delete-account` (len počet).
 7. Railway: ako dlho drží logy tvoja tarifa, ak to panel ukazuje.
 8. Frontend: nie je nastavená `NEXT_PUBLIC_OAUTH_TRACE` (očakávam, že nie)?
+
+**Tvoje odpovede (1. 1. 2027):**
+
+| Bod | Zistenie | Čo z toho plynie |
+| --- | --- | --- |
+| 1 | `PASSWORD_RESET_TIMEOUT` nie je nastavená | odkaz obnovy platí 24 hodín |
+| 2 | štartovací log Backend-http: HTTP cez Gunicorn (priama hodnota premennej nedostupná) | rovnaké zapojenie, v akom som F1 skúšal |
+| 3 | `SENTRY_DSN` na Backend-http, Backend-ws a Worker; `NEXT_PUBLIC_SENTRY_DSN` nie je | serverové udalosti maskuje F1; Sentry frontendu nebeží (nález 511, úloha N11) |
+| 4 | sledovanie kliknutí ani otvorení nie je nastavené | Resend odkazy neprepisuje (dôležité aj pre F2) |
+| 5 | prístup máš len ty | základ odporúčania v 13.9 |
+| 6 | Errors 14 dní: 0; Traces: 79 spanov; názov transakcie so zástupkami; Logs prázdne | ktoré polia token niesli, je v 13.12 |
+| 7 | Railway Hobby, logy 7 dní | záznamy logov do týždňa zaniknú |
+| 8 | `NEXT_PUBLIC_OAUTH_TRACE=true` | 13.12 a nález 514 |
 
 ### 13.4 Čo sa zmenilo
 
@@ -411,33 +424,35 @@ ukáže „Neplatný odkaz“ (stačí potom stránku obnoviť). Backend nevraca
 | --- | --- | --- |
 | Token ostáva v odkaze z e-mailu do F2 (adresa stránky: prípadný log okraja Railway, história prehliadača, rozšírenia, archív Resend) | stredná | F2 hneď po tvojom ručnom teste |
 | Staré cesty API a `GET /api/auth/verify-email/` ostávajú (otvorené staré karty) | nízka | F3 po lehote obnovy hesla |
-| Už zapísané záznamy môžu obsahovať platné tokeny | stredná | časť 13.9, nastavenia 13.3 |
-| Okraj Railway a nastavenia Resend sú neoverené | neznáma | tvoja kontrola (13.3) |
+| Už zapísané logy a transakcie Sentry obsahujú tokeny | nízka (prístup máš len ty, tokeny vypršia do 48 hodín) | časť 13.9 |
+| Či okraj Railway zapisuje cesty a parametre, ostáva neoverené | nízka (logy 7 dní, prístup máš len ty) | F2 |
 | Safari na iPhone: fragment a `hashchange` | nízka | ručný test, krok 51 |
 | Mimo rozsahu: tri verejné koncové body padajú na 500 pri tele, ktoré nie je objekt | nízka | nález 510 |
-| Overovací odkaz prihlási toho, kto ho otvorí, do cudzieho neovereného účtu | vysoká (treba podvod) | nález 512; o zaradení rozhodneš |
-| Serverový a edge Sentry frontendu vôbec nebeží | stredná (chyby servera nikto neuvidí) | nález 511 |
+| Overovací odkaz prihlási toho, kto ho otvorí, do cudzieho neovereného účtu | vysoká (treba podvod) | nález 512, PRED NASADENÍM (R177) |
+| Sentry frontendu nebeží vôbec (chýba `NEXT_PUBLIC_SENTRY_DSN`, server a edge sa nenačítajú) | stredná (chyby frontendu nikto neuvidí) | nález 511, úloha N11 |
 | Obnova hesla nemá auditný záznam | stredná | nález 513 |
-| `NEXT_PUBLIC_OAUTH_TRACE=true` by ukladal adresu s tokenom do `localStorage` | nízka (predvolene vypnuté) | tvoja kontrola (13.3, bod 8) |
+| Ladiace trasovanie je v produkcii **zapnuté** a ukladá do prehliadača adresu s tokenom | stredná | vypnúť premennú (13.12); nález 514 |
 
 ### 13.9 Už existujúce záznamy: riziko a opatrenia
 
-Pred F1 sa tokeny mohli zapísať do prístupového logu Backend-http (cesta obnovy hesla, `?token=` pri overení e-mailu cez
-`GET`, ktoré posielala doterajšia stránka, a hlavička `Referer`), do konzoly
-`django.request`, do Sentry (ak je nastavené), prípadne do logu okraja Railway a do archívu e-mailov v Resend. Zápis starých
-záznamov F1 nemaže.
+Pred F1 sa tokeny zapisovali do prístupového logu Backend-http (cesta obnovy hesla, `?token=` pri overení e-mailu cez `GET`,
+hlavička `Referer`), do konzoly `django.request` a do Sentry, prípadne do logu okraja Railway a do archívu e-mailov v Resend.
+V Sentry ich niesli transakcie (a niesla by ich aj chyba pri obnove hesla; za 14 dní si žiadnu nenašiel), hoci názov
+transakcie ukazoval zástupné hodnoty (13.12). Heslá ani e-maily sa v pokuse do Sentry nedostali (telo požiadavky ani lokálne
+premenné sa neposielajú). Záznamy F1 nemaže.
 
-- **Ako dlho sa dajú zneužiť:** token obnovy hesla 24 hodín (podľa bodu 1 vyššie) a zanikne aj zmenou hesla; overovací 48 hodín a
-  iba pre neoverený účet (F1: overený účet už neprihlási ani nevráti údaje); zmazávací 48 hodín, len účty cez Google.
+- **Ako dlho sa dajú zneužiť:** token obnovy hesla 24 hodín a zanikne aj zmenou hesla; overovací 48 hodín a iba pre neoverený
+  účet (F1: overený účet už neprihlási ani nevráti údaje); zmazávací 48 hodín, len účty cez Google, po použití zanikne.
 - **Logy backendu** prestávajú dostávať nové tokeny nasadením F1. **Okraj Railway** (ak cesty zapisuje) ich dostáva pri otvorení
   odkazu až do F2, lebo e-maily majú zatiaľ starý tvar.
-- **Keď prístup k logom, Sentry a Resend máš len ty:** netreba nič mazať; tokeny zapísané do logov backendu pred nasadením F1
-  zaniknú najneskôr do 48 hodín po ňom (čo zapisuje okraj Railway, platí do F2).
-- **Keď prístup mal niekto cudzí:** incident hneď: odobrať prístup, zmeniť heslá k službám a skontrolovať nezvyčajné obnovy hesla a
-  zmazania účtov. Nepoužité overovacie a zmazávacie tokeny sa dajú zneplatniť zápisom do databázy (urobím len po tvojom
+- **Odporúčanie: nič nemazať a žiadne tokeny nezneplatňovať.** Prístup k Railway, Resend a Sentry máš len ty, tokeny z obdobia
+  pred nasadením F1 vypršia najneskôr 48 hodín po ňom a Railway drží logy 7 dní. Zneplatnenie by ľuďom pokazilo platné odkazy
+  bez merateľného zisku.
+- **Keby prístup dostal niekto cudzí:** incident hneď: odobrať prístup, zmeniť heslá k službám a skontrolovať nezvyčajné obnovy
+  hesla a zmazania účtov. Nepoužité overovacie a zmazávacie tokeny sa dajú zneplatniť zápisom do databázy (urobím len po tvojom
   schválení); obnovu hesla stačí nechať vypršať. Meniť `SECRET_KEY` neodporúčam, odhlásilo by všetkých.
-- **Voliteľné, mení produkčné nastavenie, bez schválenia nerobím:** v Sentry zmazať staré issues s týmito adresami alebo zapnúť
-  pravidlo na čistenie `token` na strane servera. Nové udalosti už maskuje kód.
+- **Voliteľné, mení záznamy alebo nastavenie, bez schválenia nerobím:** v Sentry čistiť staré udalosti alebo zapnúť pravidlo na
+  čistenie `token` na strane servera. Nové udalosti už maskuje kód.
 
 ### 13.10 Ručný test
 
@@ -455,3 +470,38 @@ Krok 51 v `sablony/dymovy_test.md` (po zlúčení a nasadení F1). F2 nezačína
 6. Vlastný diff porovnaný so schváleným návrhom (13.7).
 7. Spôsob overenia je v tabuľkách 13.2 a 13.5.
 
+### 13.12 Vyhodnotenie po tvojej kontrole nastavení (1. 1. 2027)
+
+**Ktoré polia Sentry niesli token.** Pokus: backend z `main` a z vetvy K104 pod gunicornom, vzorkovanie stôp vynútené na 100 %,
+miestny zberač namiesto Sentry, vymyslené účty, volania s `Referer` ako z prehliadača (na vetve aj dve nové cesty). Vypisovali
+sa iba názvy polí a počty.
+
+| | `main` (dnešná produkcia) | K104 |
+| --- | --- | --- |
+| transakcie s tokenom | 5 zo 7 | 0 z 9 |
+| chybové udalosti s tokenom | 1 zo 4 (zlyhaná obnova hesla) | 0 z 5 |
+| polia s tokenom | `request.headers.Referer` (všetky štyri toky), `request.url` (obnova hesla) | žiadne |
+| heslo alebo e-mail účtu v obálke | 0 z 11 obálok | 0 z 15 obálok |
+
+Názov transakcie so zástupkami teda neznamená, že udalosť token neniesla. V tvojom Sentry som to neoveril: vidno to v detaile
+transakcie (Request: URL a hlavička `Referer`); či ich Sentry sám nezamaskoval, odtiaľto neviem.
+
+**Diagnostika `NEXT_PUBLIC_OAUTH_TRACE`.**
+
+- **Čo zapisuje** (`frontend/src/lib/api.ts`, čítaním kódu): pri každom načítaní stránky celú adresu; ďalej metódu, adresu API
+  a stavový kód pri volaniach prihlásenia, obnovy relácie a opakovaní po chybe CSRF a kroky Google prihlásenia. Heslá, telá
+  požiadaviek ani cookies nezapisuje.
+- **Kam:** `localStorage` zariadenia (`__oauth_trace_v1__`, najviac 400 záznamov); na server sa neposiela. Prečíta ho skript na
+  tej istej doméne, rozšírenie prehliadača alebo ten, kto má zariadenie.
+- **Token** (prehliadač, miestny build so zapnutou premennou): je v uloženej adrese pri všetkých štyroch tvaroch odkazu vrátane
+  nového s fragmentom a ostáva po prechode na inú stránku. F1 ani F2 to nemenia.
+- **Odporúčanie: vypnúť.** Railway → Frontend → Variables → zmazať `NEXT_PUBLIC_OAUTH_TRACE` a Frontend nasadiť nanovo
+  (hodnota sa vkladá pri builde). Mimo behu Playwrightu; najlepšie pred zlúčením K104. Kontrola: v súkromnom okne otvor
+  prihlasovaciu stránku a `window.__OAUTH_TRACE__` v konzole vráti `undefined`. E2E testy premennú nepoužívajú.
+- **Čo ostane:** záznamy, ktoré už v prehliadačoch sú; tokeny v nich vypršia do 48 hodín. Ich zmazanie a úpravu kódu rieši
+  nález 514.
+- Serverová premenná `OAUTH_TRACE` na Backende je samostatná; podľa kódu tokeny z e-mailov nezapisuje.
+
+**Pripravenosť F1:** kód ani testy sa po tvojej kontrole nemenili a nič nové, čo by F1 zastavovalo, sa nenašlo. PR sa dá
+otvoriť; CI sa spustí až s ním (na samotnej vetve nebeží). Po nasadení nasleduje ručný test, krok 51; Safari na iPhone a
+správanie okraja Railway ostávajú neoverené.
