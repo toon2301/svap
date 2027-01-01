@@ -12,8 +12,8 @@ test nevyžadoval (R130). Zápis: commit `aeb5b165`.
 ## 2. Stav zoznamu po zápise
 
 Po uzavretí K103: 508 nálezov, otvorené HNEĎ 0, PRED 22, PO 151, hotové 300. Po mapovaní v tomto kole pribudol nález 509 (PRED 23)
-a štyri otvorené otázky R173 až R176 (časť 10). Na ručný test stále čakajú **424, 425 a 427** (dávka K84). Ďalšie voľné: nález 510,
-rozhodnutie R177, dávka K105.
+a štyri otvorené otázky R173 až R176 (časť 10). Na ručný test stále čakajú **424, 425 a 427** (dávka K84). Ďalšie voľné po
+mapovaní: nález 510, rozhodnutie R177, dávka K105 (stav po realizácii je v časti 13).
 
 ## 3. Matt Pocock Skills (Grill Me)
 
@@ -75,7 +75,7 @@ pokusmi našli tri cesty úniku, ktoré v texte nálezu neboli (časť 4), a na 
 | 2. Prevzatie princípov do pravidiel | rovnaké pre Claude aj Codex (`AGENTS.md` obaja načítajú), žiadna cudzia závislosť ani oprávnenia, text máme pod kontrolou | píšeme a udržiavame ho sami – **odporúčam** |
 | 3. Kombinácia | `/grill-me` na vyžiadanie pri veľkých funkciách | v cloude sa inštaluje celý plugin na účet; to isté zabezpečí vlastná veta „kolo otázok“ – **netreba** |
 
-### 3.5 Návrh začlenenia (nezapísaný, čaká na schválenie)
+### 3.5 Začlenenie (schválené R176, zapísané v commite „Pravidlá: R176“)
 
 Do `AGENTS.md` (krátko, načítajú ho obaja):
 
@@ -258,15 +258,15 @@ Kontrolór navrhol nechať 81 číslo K104 a 508 dať ďalšie číslo. Keďže 
 | **R175** starší overovací odkaz | **A** overený účet sa ním neprihlási: zriedkavý klik ukáže „už overené“. **B** bez zmeny: preposlaný alebo uniknutý starý e-mail vie až 48 hodín niekoho prihlásiť. | A |
 | **R176** plugin | **A** prevziať princípy (texty v 3.5): platia pre Claude aj Codex, text udržiavame sami. **B** inštalovať: cudzie inštrukcie, ktoré sa samy aktualizujú, a rozpory s naším postupom. **C** oboje: plugin na účte pre všetky projekty, prínos malý. | A |
 
-Po odpovediach ich zapíšem (`zapis.py rozhodnutie`), upravím frontu a skupinu 508 a až potom začnem meniť kód či pravidlá.
+**Zodpovedané 1. 1. 2027: vo všetkých štyroch A** (podrobnosti v časti 13.1). Zapísal som ich (`zapis.py rozhodnutie`), upravil som frontu a skupinu 508 a až potom som začal meniť pravidlá a kód.
 
 Od teba ešte potrebujem (nie sú to rozhodnutia):
 
 - ručný test 424, 425 a 427 (K84),
-- pred opravou 508: pozrieť na Railway hodnotu `PASSWORD_RESET_TIMEOUT`, v Resend sledovanie kliknutí a kto má prístup k logom a Sentry,
+- nastavenia Railway, Resend a Sentry k 508 (zoznam v časti 13.3),
 - OW-06 podľa postupu z K102.
 
-## 11. Kontrola po sebe (R103)
+## 11. Kontrola po sebe (R103) – príprava
 
 1. Cesta používateľa pred kódom: odkaz z e-mailu až po logy (časť 4), slug až po stránku (časť 5).
 2. Texty aplikácie sa nemenili, test so skutočným jazykom netreba.
@@ -282,6 +282,176 @@ starším odkazom stredná.
 
 ## 12. Stav
 
-- `build.py --check` prešiel; testy zoznamu 767 prešlo, 1 preskočený.
-- Testy aplikácie som nespúšťal, aplikačný kód sa nemenil.
-- Vetva `K104` je nahraná bez PR; čaká na R173 až R176.
+- Príprava (mapovanie a návrh): `build.py --check` prešiel, testy zoznamu 767 prešlo, 1 preskočený; aplikačný kód sa vtedy nemenil.
+- Realizácia F1 (časť 13): R173 až R176 zodpovedané, F1 hotová; vetva `K104` nahraná bez PR, F1 čaká na tvoj PR, nasadenie a
+  ručný test (krok 51).
+
+## 13. Realizácia F1 (1. 1. 2027)
+
+### 13.1 Rozhodnutia
+
+- **R173 A:** 508 je HNEĎ s vysokým dopadom; K104 rieši iba 508, 81 je v K105, 509 ostáva v zozname.
+- **R174 A:** F1 a F2 dvoma samostatnými PR, po každom nasadení ručný test; F3 (zmazanie starých ciest) neskôr. F2 nezačínam, kým
+  F1 nebude zlúčená, nasadená, ručne overená a neschváliš pokračovanie.
+- **R175 A:** starší overovací odkaz už neprihlási overený účet, ukáže, že účet je overený.
+- **R176 A:** princípy z Grill Me sú v `AGENTS.md` a `POSTUP.md` (commit „Pravidlá: R176“), plugin sa neinštaluje.
+
+### 13.2 Predpoklady
+
+| Predpoklad | Stav | Ako |
+| --- | --- | --- |
+| Staré tvary odkazov (`?token=`, `/reset-password/<uid>/<token>`) fungujú aj po F1 | **overené** | Jest; skutočný backend pod gunicornom a Chromium |
+| POST s tokenom v tele prejde s vynúteným CSRF (ako v produkcii) | **overené** | test s `CSRF_ENFORCE_API=True`; beh s `DEBUG=False` v Chromiu |
+| Po F1 token nejde do adresy volaní API ani do `Referer` | **overené** | logy gunicornu a servera Next: 0 výskytov; obálky Sentry: 0, bez maskovania 11 |
+| Stránky z odkazov posielajú `Referrer-Policy: strict-origin` | **overené** | `curl` proti `next start`; Jest nad `next.config.js` |
+| Použitý starý overovací token už nevráti e-mail účtu (overený účet) | **overené** | test: odpoveď bez `user` aj cez `GET` |
+| WebKit (iPhone) sa pri fragmente a `hashchange` správa ako Chromium | **neoverené** | WebKit tu nie je; ručný test na iPhone |
+| E-mailový klient zachová fragment odkazu | **neoverené** | týka sa až F2; teraz sa e-maily nemenia |
+| Okraj Railway nezapisuje cestu ani parametre požiadaviek | **neoverené** | logy Railway sa odtiaľto nedajú pozrieť |
+| Resend pri tvojej doméne nesleduje kliknutia (prepisoval by odkazy) | **neoverené** | nastavenie účtu; verejná dokumentácia uvádza vypnuté ako predvolené |
+| Railway nasadí backend skôr alebo naraz s frontendom | **neoverené** | frontend sa zostavuje pri štarte; poradie neurčujem |
+
+### 13.3 Nastavenia Railway, Resend a Sentry
+
+Z kódu je overené: `PASSWORD_RESET_TIMEOUT` je predvolene 24 hodín (dá sa prepísať premennou), overovací a zmazávací token
+platia 48 hodín, e-maily idú cez Resend (anymail), Sentry beží len s nastaveným DSN. Z verejne dostupných informácií (nie je to
+overenie tvojho účtu): Resend má sledovanie kliknutí predvolene vypnuté a v paneli ukazuje obsah e-mailov približne 30 dní; o
+uchovávaní logov Railway sa zdroje rozchádzajú a či zapisujú parametre adresy, sa nedalo zistiť.
+
+Od teba potrebujem (len áno/nie a čísla, nič tajné neposielaj):
+
+1. Backend-http: je nastavená `PASSWORD_RESET_TIMEOUT`? Ak áno, koľko sekúnd.
+2. Backend-http: hodnota `APP_SERVER_MODE` (očakávam `http`).
+3. Je nastavená `SENTRY_DSN` (Backend-http, Backend-ws, Worker) a `NEXT_PUBLIC_SENTRY_DSN` (Frontend)? Len áno/nie.
+4. Resend → Domains → tvoja doména: je vypnuté „Click tracking“ aj „Open tracking“?
+5. Má prístup k Resend, Railway alebo Sentry niekto okrem teba?
+6. Sentry: počet issues, ktorých adresa obsahuje `verify-email`, `password-reset`, `reset-password` alebo `delete-account` (len počet).
+7. Railway: ako dlho drží logy tvoja tarifa, ak to panel ukazuje.
+8. Frontend: nie je nastavená `NEXT_PUBLIC_OAUTH_TRACE` (očakávam, že nie)?
+
+### 13.4 Čo sa zmenilo
+
+- **Server:** nové `POST /api/auth/password-reset/check/` a `/confirm/` s `{uid, token}` (rovnaké limity ako staré cesty, zlé telo 400);
+  overenie e-mailu pri overenom účte nevracia `user` ani cookies a na telo, ktoré nie je objekt, neodpovie 500; tokeny z odkazov sa
+  maskujú v celej udalosti Sentry (nový `swaply/sentry_scrubbing.py`) a `Referer` patrí medzi citlivé hlavičky.
+- **Stránky:** overenie, obnova hesla a zmazanie účtu čítajú token z fragmentu aj zo starých tvarov, nová stránka `/reset-password`, po
+  zmene fragmentu sa načítajú znova, `Referrer-Policy: strict-origin`; texty „Účet už je overený“ v šiestich jazykoch.
+- **Navyše oproti návrhu:** na stránkach overenia a obnovy nahradil `console.error` s celou chybou (niesla adresu s tokenom) bezpečný
+  `logClientError`. V produkcii nevypíše nič, takže sa token nedostane ani do konzoly, ani do drobkov Sentry.
+- **Po nezávislej kontrole (13.6):** maskovanie Sentry zahadzuje strom smerovača Next (hlavičku aj atribút) a nemení názvy súborov
+  Next; osamotený surogát v tokene obnovy vráti 400 namiesto 500; test logu sleduje všetky loggery.
+- **E2E:** `reset-password-colors.spec.ts` napodobňuje `POST .../check/` namiesto `GET` (jednorazová výnimka pre tento súbor).
+- Staré cesty API a odkazy v e-mailoch sa nemenili (F2 a F3).
+
+### 13.5 Kontroly
+
+| Kontrola | Výsledok | Spôsob overenia |
+| --- | --- | --- |
+| Testy pred opravou | chyby preukázané: nové cesty 404, zlé telo 500 a token v logu, starší odkaz prihlásil overený účet, token v udalostiach Sentry a v adrese volaní | test so zapojením ako v produkcii |
+| Celá sada backendu (SQLite, prostredie ako v CI) | 3617 prešlo, 36 preskočených | test so zapojením ako v produkcii |
+| Celá sada backendu na PostgreSQL 16 (CI používa 17) | 3651 prešlo, 2 preskočené | test so zapojením ako v produkcii |
+| Celá sada Jest | 930 sád, 15834 testov, všetko prešlo | test so zapojením ako v produkcii |
+| `tsc`, preklady, produkčný build | bez chýb | test so zapojením ako v produkcii |
+| ESLint zmenených súborov | žiadne nové hlásenia; tri upravené súbory majú rovnaké hlásenia ako na `main` | porovnanie s `main` |
+| Skúšobné pokazenia | 29 pri implementácii (server 14, stránky 15) a 1 po kontrole (token v logu), všetky odhalené; opravy po kontrole najprv zlyhali v teste; súbory obnovené zhodne | test so zapojením ako v produkcii |
+| Skutočný backend (gunicorn, `DEBUG=False`) + `next start` + Chromium (počítač, emulovaný iPhone 13) | 23 z 23 kontrol; staré aj nové tvary odkazov, zmena fragmentu, obnova, zmazanie | prehliadač |
+| Logy gunicornu a Next, obálky Sentry (server aj frontend), konečný kód | tokeny 0 (64 obálok servera, 26 z prehliadača); `Referer` v obálkach 0; pri prvom behu bez maskovania 11 z 23 obálok s tokenom | prehliadač |
+| Snímky (sk mobil, en počítač) | stav „Účet už je overený“ a formulár obnovy sú zarovnané, vodorovné pretečenie 0 px | prehliadač |
+| E2E `reset-password-colors.spec.ts` | 2 z 2 v Chromiu (nie WebKit) | prehliadač |
+| Fragment a `hashchange` v Safari na iPhone | **neoverené** | ručný test |
+
+Celé sady, build aj beh v prehliadači bežali na konečnom kóde (po úpravách z nezávislej kontroly). Dokumenty, ktoré prehliadač
+načítal zo starého tvaru odkazu, token v adrese majú (to mení až F2); volania API a `Referer` nie.
+
+### 13.6 Nezávislá kontrola opravy
+
+Čistý subagent dostal hotovú opravu, schválený návrh a pravidlá; v repozitári nič nemenil. Kritickú ani vysokú chybu nenašiel.
+Každú pripomienku som overil sám:
+
+| Pripomienka | Overenie | Záver |
+| --- | --- | --- |
+| Starý odkaz obnovy a klik na tlačidlo na stránke pošle serveru Next hlavičku `next-router-state-tree` s tokenom; serverový Sentry by ju uložil (stredná) | prehliadač: token v hlavičke pri 40 zo 40 navigácií; dnes ju Sentry neukladá, lebo serverový Sentry frontendu nebeží (nález 511); so skutočným serverovým SDK mimo aplikácie bol token v `request.headers` aj v atribúte trace | opravené: maskovanie ju zahodí (test najprv zlyhal) |
+| Osamotený surogát v tokene vráti na nových cestách 500 (nízka) | test: 500 | opravené: 400 `reset_link_invalid` |
+| Nový frontend so starým backendom: obnova hesla 404 (nízka) | na `main` nové cesty nie sú (čítaním kódu) | postup nasadenia v 13.8 |
+| Maskovanie prepisovalo aj názov súboru stránky (`%5Btoken%5D`), čo kazí zdrojové mapy v Sentry (kozmetická) | test: prepísal | opravené |
+| Test logu nevedel zlyhať, chýbali dva prípady (nízka) | čítaním; po pokazení kódu pôvodný test prešiel by | nahradený testom nad všetkými loggermi (pokazením overený), prípady doplnené |
+| Prihlásený účet A otvorí odkaz účtu B: stránka sa znovu načíta a ukáže „Účet už je overený“ (kozmetická) | čítaním kódu: len pri prepnutí účtu, overenie neprihláseného sa nenačítava | ponechané, hlásenie je pravdivé |
+
+Veci, ktoré boli v kóde už pred F1: odkazy v starom tvare v logoch (F2), staré cesty API (F3), 500 pri tele, ktoré nie je objekt
+(nález 510), prihlásenie cez cudzí overovací odkaz (nález 512), obnova hesla bez auditného záznamu (nález 513), surogát v hesle a
+ladiace trasovanie OAuth (`poznamky.md`).
+
+### 13.7 Porovnanie so schváleným návrhom (časť 7)
+
+| Bod návrhu F1 | Stav |
+| --- | --- |
+| 1. token z fragmentu aj zo starých tvarov, stránka `/reset-password` | splnené |
+| 2. POST s tokenom v tele, CSRF, rovnaké limity, zlé telo a typy 400 | splnené; chýbajúce alebo nie textové heslo vracia `password_required` |
+| 3. nové načítanie pri `hashchange`, fragment sa neodstraňuje | splnené |
+| 4. „už overené“ bez `user`, overený účet sa neprihlási (R175) | splnené |
+| 5. maskovanie v celej udalosti Sentry na serveri aj frontende | splnené |
+| 6. `Referrer-Policy: strict-origin`, formát logov bez zmeny | splnené |
+| Navyše | `logClientError` namiesto `console.error`; úprava E2E testu (výnimka) |
+
+Jedna oprava môjho tvrdenia z R174: „bez výpadku“ platí pre odkazy, nie pre každú sekundu nasadenia. Ak sa nový frontend spustí skôr
+ako nový backend, stránka obnovy hesla krátko ukáže „Neplatný odkaz“ a po dobehnutí backendu stačí stránku obnoviť. Záložnú cestu cez
+staré volania som nepridal, token by sa znova posielal v adrese.
+
+### 13.8 Bezpečnostný audit a zostávajúce riziká
+
+Nové cesty sú verejné ako staré (bez prihlásenia); oprávnením je token z e-mailu viazaný na jeden účet (cudzie `uid` s cudzím tokenom
+neprejde). Vstupy sa overujú na typ, dotazy idú cez ORM, limity sú spoločné so starými cestami a CSRF je v produkcii vynútený. Zmena
+hesla sa do auditného logu nezapisuje (ani predtým, nález 513); aplikačný log zapíše len vetu o úspechu (e-mail iba pri `DEBUG`),
+token nikdy.
+
+**Nasadenie:** po zlúčení počkaj, kým na Railway nabehne backend aj frontend. Kým beží starý backend s novým frontendom, obnova hesla
+ukáže „Neplatný odkaz“ (stačí potom stránku obnoviť). Backend nevracaj samostatne na staršiu verziu; vracajú sa obe služby spolu.
+
+| Riziko | Závažnosť | Opatrenie |
+| --- | --- | --- |
+| Token ostáva v odkaze z e-mailu do F2 (adresa stránky: prípadný log okraja Railway, história prehliadača, rozšírenia, archív Resend) | stredná | F2 hneď po tvojom ručnom teste |
+| Staré cesty API a `GET /api/auth/verify-email/` ostávajú (otvorené staré karty) | nízka | F3 po lehote obnovy hesla |
+| Už zapísané záznamy môžu obsahovať platné tokeny | stredná | časť 13.9, nastavenia 13.3 |
+| Okraj Railway a nastavenia Resend sú neoverené | neznáma | tvoja kontrola (13.3) |
+| Safari na iPhone: fragment a `hashchange` | nízka | ručný test, krok 51 |
+| Mimo rozsahu: tri verejné koncové body padajú na 500 pri tele, ktoré nie je objekt | nízka | nález 510 |
+| Overovací odkaz prihlási toho, kto ho otvorí, do cudzieho neovereného účtu | vysoká (treba podvod) | nález 512; o zaradení rozhodneš |
+| Serverový a edge Sentry frontendu vôbec nebeží | stredná (chyby servera nikto neuvidí) | nález 511 |
+| Obnova hesla nemá auditný záznam | stredná | nález 513 |
+| `NEXT_PUBLIC_OAUTH_TRACE=true` by ukladal adresu s tokenom do `localStorage` | nízka (predvolene vypnuté) | tvoja kontrola (13.3, bod 8) |
+
+### 13.9 Už existujúce záznamy: riziko a opatrenia
+
+Pred F1 sa tokeny mohli zapísať do prístupového logu Backend-http (cesta obnovy hesla, `?token=` pri overení e-mailu cez
+`GET`, ktoré posielala doterajšia stránka, a hlavička `Referer`), do konzoly
+`django.request`, do Sentry (ak je nastavené), prípadne do logu okraja Railway a do archívu e-mailov v Resend. Zápis starých
+záznamov F1 nemaže.
+
+- **Ako dlho sa dajú zneužiť:** token obnovy hesla 24 hodín (podľa bodu 1 vyššie) a zanikne aj zmenou hesla; overovací 48 hodín a
+  iba pre neoverený účet (F1: overený účet už neprihlási ani nevráti údaje); zmazávací 48 hodín, len účty cez Google.
+- **Logy backendu** prestávajú dostávať nové tokeny nasadením F1. **Okraj Railway** (ak cesty zapisuje) ich dostáva pri otvorení
+  odkazu až do F2, lebo e-maily majú zatiaľ starý tvar.
+- **Keď prístup k logom, Sentry a Resend máš len ty:** netreba nič mazať; tokeny zapísané do logov backendu pred nasadením F1
+  zaniknú najneskôr do 48 hodín po ňom (čo zapisuje okraj Railway, platí do F2).
+- **Keď prístup mal niekto cudzí:** incident hneď: odobrať prístup, zmeniť heslá k službám a skontrolovať nezvyčajné obnovy hesla a
+  zmazania účtov. Nepoužité overovacie a zmazávacie tokeny sa dajú zneplatniť zápisom do databázy (urobím len po tvojom
+  schválení); obnovu hesla stačí nechať vypršať. Meniť `SECRET_KEY` neodporúčam, odhlásilo by všetkých.
+- **Voliteľné, mení produkčné nastavenie, bez schválenia nerobím:** v Sentry zmazať staré issues s týmito adresami alebo zapnúť
+  pravidlo na čistenie `token` na strane servera. Nové udalosti už maskuje kód.
+
+### 13.10 Ručný test
+
+Krok 51 v `sablony/dymovy_test.md` (po zlúčení a nasadení F1). F2 nezačínam, kým ho neuvidím prejsť a neschváliš pokračovanie.
+
+### 13.11 Kontrola po sebe (R103)
+
+1. Cesta používateľa pred kódom: odkaz z e-mailu, stránka, volanie, log a Sentry (časti 4 a 7).
+2. Nové texty „Účet už je overený“ sú testované so skutočným `LanguageProvider` a uloženým jazykom vo všetkých šiestich jazykoch.
+3. Prehliadač: Chromium, počítač aj emulovaný iPhone, slovenčina a angličtina, skutočný backend lokálne. Nenahrádza skutočný iPhone.
+4. Kroky ručného testu (krok 51) som prešiel proti kódu a textom.
+5. Hraničné vstupy: prázdne, medzery, zlé typy, telo, ktoré nie je objekt, oba tvary naraz, deaktivovaný účet, limit, zmena fragmentu.
+   Rovnaký vzor: token v adrese inde na frontende nenájdený (po kontrole: strom smerovača Next ho niesol v hlavičke, maskovanie ho
+   zahodí); telo, ktoré nie je objekt: nájdené aj inde (nález 510, neopravované).
+6. Vlastný diff porovnaný so schváleným návrhom (13.7).
+7. Spôsob overenia je v tabuľkách 13.2 a 13.5.
+

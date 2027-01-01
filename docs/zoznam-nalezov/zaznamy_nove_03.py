@@ -295,4 +295,42 @@ NEW_ITEMS_ZAZNAMY = [
               'logy, má e-maily zadané v registrácii. Návrh: `POST` s e-mailom v tele, rovnaké limity; upraviť '
               '`test_email_check_view.py` a `test_api_error_codes_auth.py`. Samostatná malá oprava po 508. Odhad S.',
          dec=None, src='nezávislá kontrola R136 nálezu 508 (K104, 1. 1. 2027)'),
+    dict(n=510, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='Prihlásenie a dva odkazové koncové body padajú na 500 pri tele, ktoré nie je objekt',
+         what='`POST /api/auth/login/`, `/api/auth/password-reset/` a `/api/auth/account/confirm-deletion/` s telom `[]`, textom '
+              'alebo číslom vrátia 500 (overené testovacím klientom 1. 1. 2027); ostatné verejné koncové body prihlásenia vracajú '
+              '400, 200 alebo 401. Token v logu ani v Sentry z toho nevzniká.',
+         note='Dopad: anonymný klient vie vyrábať chyby 500 v logoch a Sentry (obmedzené limitmi). Oprava: rovnaká kontrola typu tela '
+              'ako pri nových cestách obnovy hesla, 400 a test. Nájdené pri K104 (R103, rovnaký vzor); mimo rozsahu 508.',
+         dec=None, src='K104, pokus 1. 1. 2027'),
+    dict(n=511, bucket=P, imp=S_, eff=ES, pkg='Produkčná odolnosť aplikácie',
+         kratko='Serverový a edge Sentry frontendu sa v produkčnom builde nenačíta',
+         what='`frontend/instrumentation.ts` je v koreni frontendu, ale aplikácia je v `src/app`, takže Next 16 hľadá '
+              '`instrumentation` v `src/` a súbor preskočí: build nemá `.next/server/instrumentation.js`, `sentry.server.config.ts` a '
+              '`sentry.edge.config.ts` sa nikdy nespustia a vyvolaná chyba 500 na frontend serveri neposlala do Sentry nič (lokálny '
+              'produkčný build a skúšobný Sentry, 1. 1. 2027; na Railway neoverené).',
+         note='Riziko: chyby vykreslenia na serveri nikto neuvidí (súvisí s úlohou N11). Oprava: presunúť `instrumentation.ts` do '
+              '`src/`, overiť buildom a vyvolanou chybou. Serverové udalosti potom ponesú aj hlavičky Next; strom smerovača s tokenom '
+              'K104 maskuje (overené so skutočným serverovým SDK).',
+         dec=None, src='K104, overenie nezávislej kontroly 1. 1. 2027'),
+    dict(n=512, bucket=P, imp=V, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Overovací odkaz prihlási toho, kto ho otvorí, do cudzieho neovereného účtu',
+         what='Prvé overenie e-mailu nastaví prihlasovacie cookies účtu, ktorému odkaz patrí '
+              '(`accounts/views/auth_registration_views.py`, vetva úspešného overenia; test `test_email_link_tokens.py` to '
+              'potvrdzuje). Kto si zaregistruje účet, odkaz neotvorí a pošle ho niekomu inému, prihlási ho do svojho účtu; údaje, '
+              'ktoré tam ten človek zadá, uvidí odosielateľ.',
+         note='Bezpečnosť (podstrčené prihlásenie): treba, aby druhý človek odkaz otvoril a nevšimol si cudzie meno. Bolo tak aj pred '
+              'K104, K104 to zúžila (už overený účet sa z odkazu neprihlasuje). Zaradené PRED, je na hrane s HNEĎ (POSTUP, časť 5) – '
+              'o zaradení rozhoduje majiteľ. Možnosti: po overení neprihlasovať automaticky, alebo prihlásiť len v prehliadači, ktorý '
+              'účet registroval.',
+         dec=None, src='K104, nezávislá kontrola 1. 1. 2027'),
+    dict(n=513, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Obnova hesla cez odkaz nezapisuje auditný záznam',
+         what='Úspešná zmena hesla cez odkaz (`accounts/views/password_reset.py`, `_confirm_reset`) zapíše len riadok aplikačného '
+              'logu, do auditného logu (`swaply/audit_logger.py`) nič: po prevzatí účtu sa nedá zistiť, kedy a odkiaľ sa heslo '
+              'zmenilo (overené čítaním kódu).',
+         note='`AGENT_SECURITY_RULES.md` žiada, aby bol každý zápis auditovateľný; súvisí s 502. Riešenie: auditný záznam s ID účtu, '
+              'IP a prehliadačom (bez tokenu a hesla) po uložení. Pri tej istej oprave zvážiť zámok riadku účtu, aby dve súbežné '
+              'potvrdenia jedným odkazom neprešli obe (neoverené pokusom).',
+         dec=None, src='K104, nezávislá kontrola 1. 1. 2027'),
 ]

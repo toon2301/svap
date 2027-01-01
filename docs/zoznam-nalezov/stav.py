@@ -166,6 +166,15 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Vetva K104, fáza F1 nálezu 508 (508 ostáva otvorený, nasledujú F2 a F3): stránky overenia, obnovy hesla a zmazania '
+      'účtu čítajú token z fragmentu aj zo starých tvarov a posielajú ho v tele POST (nové `password-reset/check/` a '
+      '`confirm/`), Sentry tokeny z odkazov maskuje, `Referrer-Policy: strict-origin`, overený účet sa zo starého '
+      'overovacieho odkazu neprihlási (R175). Kontroly: celý Jest 15 834 testov, backend na SQLite 3617 a na PostgreSQL 16 '
+      '3651 prešlo, skutočný backend lokálne s Chromiom 23 z 23 bez tokenov v logoch a Sentry, nezávislá kontrola opravy '
+      '(R136). Nové nálezy 510 (500 pri tele, ktoré nie je objekt), 511 (serverový Sentry frontendu sa nenačíta), 512 '
+      '(overovací odkaz prihlási do cudzieho účtu) a 513 (obnova hesla bez auditu). Čaká na majiteľa: PR, nasadenie, ručný '
+      'test kroku 51 a nastavenia Railway, Resend a Sentry (karta K104, časť 13.3).'),
+    ('1. 1. 2027',
       'Majiteľ schválil R173 až R176 vo variante A. Nález 508 preradený do HNEĎ s vysokým dopadom (balík „Produkčná odolnosť '
       'aplikácie“) a zaradený na čelo fronty ako K104 (najprv fáza F1); 81 presunutý do K105; 509 ostáva v evidencii.'),
     ('1. 1. 2027',
