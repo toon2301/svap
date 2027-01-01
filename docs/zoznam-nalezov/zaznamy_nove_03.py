@@ -291,4 +291,50 @@ NEW_ITEMS_ZAZNAMY = [
               '`shareSheets.viewportHeight.test.tsx`; vzhľad sa inak nemení. Na zariadení neoverené, ktoré z okien je dosť vysoké, '
               'aby sa to prejavilo. · S',
          dec=None, src='hľadanie rovnakého vzoru po náleze 36 (K102)'),
+    dict(n=504, bucket=P, imp=S_, eff=EM, pkg='Vzhľad Nástenky',
+         kratko='Pri prezdieľaní s textom nie je jasné, ktorý text je nový a ktorý pôvodný',
+         what='Pri prezdieľaní vlastného príspevku s novým textom majú nový aj pôvodný text rovnaký štýl a delí ich len medzera. '
+              'Pôvodný príspevok je zámerne bez rámu (`dashboard/modules/feed/SharedContentPreviewCard.tsx`) a riadok pôvodného '
+              'autora sa pri vlastnom zdieľaní vynecháva (`hideOwner={isSelfShare}` vo `FeedPostSharedBlock.tsx` a '
+              '`FeedPostMobileDetailContent.tsx`). Pri cudzom príspevku texty delí len riadok autora. Na mobilnej obrazovke príspevku '
+              'navyše chýba nápis „Znovu zdieľané“ (je len vo `FeedPostCard.tsx`). Overené v prehliadači na počítači (Nástenka, okno '
+              'príspevku) a v mobilnom zobrazení.',
+         note='JASNÉ: čitateľ nevie, čo napísal ten, kto zdieľa. Vzhľad rozhodne majiteľ (R49, R170); návrhy v '
+              '`navrhy/*-zdielanie-texty*.png` (úpravy len v prehliadači, kód sa nemenil). Vo dvojstĺpcovom okne s fotkou treba pri A '
+              'a B ošetriť rozloženie zvlášť (R53, R68; len čítanie kódu). Súvisí s 258, 261, 262 (R123), 358 a 499, duplicita nie '
+              'je. Odhad S (C) až M (A, B).',
+         dec='ROZHODNUTIE R170', src='ručný test majiteľa po K102 (zapísané 1. 1. 2027)'),
+    dict(n=505, bucket=P, imp=N, eff=ES, pkg='Vzhľad Nástenky',
+         kratko='Prepínač Správy/Žiadosti v pravom paneli na počítači je užší ako vyhľadávanie',
+         what='Na počítači je v pravom paneli Správ prepínač Správy/Žiadosti z každej strany o 12 px užší ako pole vyhľadávania pod '
+              'ním (Chromium, 1440 px: 223 oproti 247 px), rovnako v načítavacej kostre. Príčina: '
+              '`dashboard/modules/messages/ConversationsList.tsx` (riadky 603 a 684) obaľuje prepínač triedou `px-3`, vyhľadávanie '
+              'odsadenie nemá; `ConversationsListSkeleton.tsx` to kopíruje.',
+         note='JASNÉ: cieľový stav určil majiteľ (rovnaká šírka, zarovnané okraje, 50/50, bez posunu po načítaní). Riešenie: pri '
+              'variante `rail` (jediný počítačový zoznam) odstrániť `px-3` v oboch súboroch; mobil sa nemení. Skúšobne v prehliadači: '
+              '247 px a rovnaké okraje. `ConversationsList.tsx` má 864 riadkov, treba jednorazovú výnimku (počet riadkov sa nezmení). '
+              'Odhad S.',
+         dec=None, src='ručný test majiteľa po K102 (zapísané 1. 1. 2027)'),
+    dict(n=506, bucket=P, imp=S_, eff=ES, pkg='Profil a identita',
+         kratko='Tlačidlo „Otváracia doba“ sa ukazuje aj firme bez nastavených hodín',
+         what='Zadná strana karty ponuky ukazuje pri firemnom účte tlačidlo „Otváracia doba“ aj bez jediného zapnutého dňa '
+              '(`dashboard/modules/profile/offerCard/OfferCardBack.tsx`, podmienkou je len firemný účet; profil, Vyhľadávanie, '
+              'výsledky Sledovaní). Overené v prehliadači s vymyslenými účtami: na počítači je aktívne a po kliknutí sa nič nestane, '
+              'na mobile (`ProfileOfferDetailMobileContent.tsx`) je vypnuté. S hodinami sa okno otvorí správne.',
+         note='JASNÉ: požiadavka majiteľa – bez hodín tlačidlo vôbec nezobrazovať. Má hodiny = aspoň jeden deň `enabled === true`; '
+              'chýbajúce údaje (`{}` aj `null`) a vypnuté dni (editor ich z údajov maže) sú bez hodín. Rovnaká podmienka je dnes na '
+              'štyroch miestach: spoločná funkcia v novom súbore pre `OfferCardBack.tsx`, `ProfileOfferDetailMobileContent.tsx` a '
+              '`ProfileOfferCardWithHours.tsx`. Stránka hodnotení ponuky sa nemení. Odhad S.',
+         dec=None, src='požiadavka majiteľa po K102 (zapísané 1. 1. 2027)'),
+    dict(n=507, bucket=P, imp=S_, eff=ES, pkg='Profil a identita',
+         kratko='Zhrnutie v editore otváracích hodín spája aj dni oddelené zatvoreným dňom',
+         what='Editor otváracích hodín (`skills/skillDescriptionModal/OpeningHoursModal.tsx` na počítači a `OpeningHoursContent.tsx` '
+              'na mobile, dve kópie `buildSummary`) zatvorený deň preskočí a ďalší deň s rovnakým časom pripojí k predošlej skupine: '
+              'po „Po–Pi 8:00–16:00“ a vypnutí utorka ostane „Po–Pi“. Reprodukované v Chromiu (počítač aj emulovaný mobil); z kódu: '
+              'len pondelok a nedeľa dá „Po–Ne“.',
+         note='JASNÉ: firma pri nastavovaní vidí zatvorený deň ako otvorený; zákaznícke zobrazenia a uložené údaje sú správne. '
+              'Oprava: jedna čistá funkcia v novom `openingHoursSummary.ts` pre oba editory, zatvorený deň skupinu ukončí (formát '
+              'ostáva). Testy: zatvorený deň v strede, len pondelok a nedeľa, celý týždeň, víkend, iný čas, žiadny deň, poradie '
+              'kľúčov; oba editory so skutočným jazykom (sk, en). Odhad S.',
+         dec=None, src='agent, druhá kontrola PR 386 (31. 12. 2026); číslo schválil majiteľ 1. 1. 2027'),
 ]

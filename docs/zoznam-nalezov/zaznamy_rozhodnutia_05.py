@@ -107,4 +107,11 @@ DECISIONS_ZAZNAMY = [
          kedy='Pred opravou nálezu z kontrol PR #386 o názvoch dní.',
          odpoved='Majiteľ 30. 12. 2026: opraviť teraz.',
          datum='30. 12. 2026'),
+    dict(id='R170', tema='K103: ako oddeliť nový text od pôvodného pri prezdieľaní príspevku',
+         otazka='Nález 504: nový aj pôvodný text majú rovnaký vzhľad. Variant A: rámček s riadkom pôvodného autora (ako zdieľaná '
+                'ponuka), B: farebná linka vľavo s riadkom autora, alebo C: deliaca čiara s nápisom „Pôvodný príspevok“ a riadkom '
+                'autora (nový text v 6 jazykoch)? Obrázky: `navrhy/*-zdielanie-texty*.png`.',
+         odporucanie='A: hranica je najjasnejšia a vzhľad sa zhoduje so zdieľanou ponukou a portfóliom (R126). Vo dvojstĺpcovom okne s '
+                    'fotkou treba rozloženie ošetriť zvlášť (C by tam bolo technicky najjednoduchšie).',
+         kedy='Pred implementáciou nálezu 504.'),
 ]

@@ -161,6 +161,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Vetva K103 po ručnom teste K102: nové nálezy 504 (pri prezdieľaní nerozlíšiteľný nový a pôvodný text, R170), 505 '
+      '(šírka prepínača Správy/Žiadosti na počítači), 506 (tlačidlo „Otváracia doba“ bez nastavených hodín, požiadavka '
+      'majiteľa) a 507 (zhrnutie hodín spája nesúvislé dni; doteraz v poznámkach). Mapovanie, priority a návrh dávky (500, '
+      '503 až 507) sú v karte `karty/K103_zapis_K102.md`, návrhové obrázky v `navrhy/`. Aplikačný kód sa nemenil; čaká sa na '
+      'schválenie majiteľa.'),
+    ('1. 1. 2027',
       'K103 (z `main` `00f4e76b`), uzavretie K102: PR #386 zlúčený 31. 12. 2026 o 09:01 UTC a nasadený na Railway (správa '
       'majiteľa). Ručný test kroku 49 prešiel vo všetkých 13 bodoch: Obľúbené s bežnou animáciou aj so „Znížiť pohyb“, bočný '
       'panel v oboch režimoch, animácia prezdieľaného príspevku, načítavanie Správ (iPhone a počítač), otváracie hodiny vo '
