@@ -79,7 +79,7 @@ describe('pôvodný text reposta v okne len s textom', () => {
     expect(await screen.findByTestId('feed-shared-caption-toggle')).toHaveTextContent('Viac');
   });
 
-  it('nie je pružný: bez `fillParent`, rám ostáva `space-y-2` a obal karty bez tried', () => {
+  it('nie je pružný: bez `fillParent`, rám je obyčajný stĺpec a obal karty bez tried', () => {
     render(
       <FeedDetailTextOnlyProvider value>
         <SharedContentPreviewCard data={REPOST_TEXTU} fillHeight />
@@ -89,7 +89,8 @@ describe('pôvodný text reposta v okne len s textom', () => {
     const text = screen.getByTestId('feed-shared-caption');
     expect(text).not.toHaveClass('flex-1');
     expect(text.parentElement).not.toHaveAttribute('class');
-    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('space-y-2');
+    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('flex', 'flex-col', 'gap-2');
+    expect(screen.getByTestId('feed-shared-post-preview')).not.toHaveClass('flex-auto');
     expect(screen.getByTestId('feed-shared-card')).not.toHaveAttribute('class');
   });
 

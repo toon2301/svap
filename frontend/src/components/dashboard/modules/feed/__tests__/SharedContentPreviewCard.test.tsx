@@ -329,7 +329,7 @@ describe('pôvodný vlastník nad kartou', () => {
     expect(screen.getAllByText(sharer.display_name)).toHaveLength(1);
   });
 
-  it('leans on the existing "Znovu zdieľané" header for a reshared own post', () => {
+  it('pri zdieľaní vlastného príspevku je meno autora v ráme pod nadpisom „Znovu zdieľané“ (R170)', () => {
     render(
       <FeedPostCard
         post={offerPost(
@@ -349,8 +349,10 @@ describe('pôvodný vlastník nad kartou', () => {
       />,
     );
 
-    expect(screen.queryByTestId('feed-shared-card-owner')).toBeNull();
     expect(screen.getByText('Znovu zdieľané')).toBeInTheDocument();
+    expect(screen.getByTestId('feed-shared-post-preview')).toContainElement(
+      screen.getByTestId('feed-shared-card-owner'),
+    );
   });
 });
 
@@ -500,33 +502,31 @@ describe('repost obycajneho prispevku', () => {
     );
   }
 
-  it('drops the label and the inner frame', () => {
+  it('nemá nadpis „Pôvodný príspevok“, ale má rám ako zdieľaná ponuka (R170)', () => {
     render(<FeedPostCard post={repost()} />);
 
     const preview = screen.getByTestId('feed-shared-post-preview');
     // Ziadny nadpis nad obsahom…
     expect(screen.queryByText('Pôvodný príspevok')).toBeNull();
-    // …a ziadna bublina v bubline: repost sa cita ako pokracovanie karty.
-    expect(preview.className).not.toContain('rounded-2xl');
-    expect(preview.className).not.toContain('border');
-    expect(preview.className).not.toContain('shadow-sm');
+    // …a pôvodný príspevok je jasne oddelený rámom od textu zdieľajúceho.
+    expect(preview).toHaveClass('rounded-2xl', 'border', 'shadow-sm');
   });
 
-  it('still names the original author above it', () => {
+  it('menuje pôvodného autora v ráme, nad jeho textom (R170)', () => {
     render(<FeedPostCard post={repost()} />);
 
     const owner = screen.getByTestId('feed-shared-card-owner');
     expect(owner).toHaveTextContent('Peter Malý');
-    // Meno stoji NAD obsahom, nie v ramceku okolo neho.
+    // Meno stoji V ráme pred textom pôvodného príspevku.
     const preview = screen.getByTestId('feed-shared-post-preview');
-    expect(preview.contains(owner)).toBe(false);
-    expect(owner.compareDocumentPosition(preview)).toBe(
+    expect(preview.contains(owner)).toBe(true);
+    expect(owner.compareDocumentPosition(screen.getByTestId('feed-shared-caption'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(preview).toHaveTextContent('Pôvodný text príspevku');
   });
 
-  it('keeps the offer tile framed – only the post loses its frame', () => {
+  it('dlaždica ponuky má rám ako doteraz', () => {
     render(<FeedPostCard post={offerPost()} />);
 
     // Ponuka JE samostatna vec, na ktoru sa preklikava, takze dlazdicu
@@ -557,18 +557,15 @@ describe('nedostupny repost obycajneho prispevku', () => {
     );
   }
 
-  it('stays frameless, just muted', () => {
+  it('ostáva v ráme, len stlmený (R170)', () => {
     render(<FeedPostCard post={goneRepost()} />);
 
     const gone = screen.getByTestId('feed-shared-unavailable');
     // Stlmenie je JEDINY rozdiel oproti dostupnemu repostu…
     expect(gone.className).toContain('opacity-60');
     expect(gone.className).toContain('saturate-50');
-    // …ram sa nepridava. Repost je pokracovanie karty, nie bublina v bubline,
-    // a to sa zmiznutim zdroja nemeni.
-    expect(gone.className).not.toContain('rounded-2xl');
-    expect(gone.className).not.toContain('border');
-    expect(gone.className).not.toContain('shadow-sm');
+    // …rám ostáva ako pri nedostupnej ponuke.
+    expect(gone).toHaveClass('rounded-2xl', 'border', 'shadow-sm');
     expect(gone).toHaveTextContent('Tento príspevok už nie je dostupný');
   });
 

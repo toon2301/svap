@@ -1,11 +1,10 @@
 /**
  * Repost s fotkou v ľavom stĺpci dvojstĺpcového okna (`fillHeight`): K58, krok 2, nález 366.
  *
- * Pružné zmenšovanie funguje len medzi priamymi súrodencami jedného flex stĺpca. Obal karty a rám zdieľaného
- * príspevku sú vnorené kontajnery, ktorých minimum je celý obsah, takže pri reposte s fotkou sa rozpustia
- * (`display: contents`): text zdieľajúceho (v bloku), meno pôvodného autora, pôvodný text a plocha fotky sú súrodenci
- * v bloku a plocha fotky (najmenej 128 px) aj texty ustupujú. Bez fotky, so zlyhaným náhľadom a bez `fillHeight` je
- * všetko ako predtým; ponuka a portfólio majú vnorenú kartu ako v K57.
+ * Pružné zmenšovanie funguje medzi priamymi deťmi flex stĺpca. Pri reposte s fotkou sa obal karty rozpustí
+ * (`display: contents`), takže rám pôvodného príspevku (R170, nález 504) je dieťaťom bloku a vyplní jeho zvyšok; meno
+ * pôvodného autora, pôvodný text a plocha fotky sú deti rámu, plocha fotky (najmenej 128 px) aj text ustupujú. Bez fotky,
+ * so zlyhaným náhľadom a bez `fillHeight` je rám obyčajný stĺpec; ponuka a portfólio majú vnorenú kartu ako v K57.
  *
  * jsdom nelayoutuje, takže sa kontrolujú triedy, ktoré o rozložení rozhodujú; výšky v pixeloch ukazuje prehliadač.
  */
@@ -82,14 +81,16 @@ afterEach(() => {
 });
 
 describe('repost s fotkou a fillHeight', () => {
-  it('obal karty aj rám príspevku sú `contents`', () => {
+  it('obal karty je `contents` a rám príspevku je pružný stĺpec bloku s podlahou pre rozbalený text', () => {
     render(<SharedContentPreviewCard data={REPOST} fillHeight />);
 
     expect(screen.getByTestId('feed-shared-card')).toHaveClass('contents');
     expect(screen.getByTestId('feed-shared-card')).not.toHaveClass('flex-col');
     const ram = screen.getByTestId('feed-shared-post-preview');
-    expect(ram).toHaveClass('contents');
-    expect(ram).not.toHaveClass('space-y-2');
+    expect(ram).toHaveClass('flex', 'flex-col', 'gap-2', 'flex-auto', 'p-3');
+    expect(ram).not.toHaveClass('contents');
+    // Pri rozbalenom texte má rám podlahu, aby text v rámci neho ostal čitateľný (inak by ho fotka vytlačila).
+    expect(ram.className).toContain('has-[[aria-expanded=true]]:min-h-');
   });
 
   it('plocha fotky je pružná a nezmenší sa pod 128 px, obsah vypĺňa rám absolútne', () => {
@@ -101,19 +102,19 @@ describe('repost s fotkou a fillHeight', () => {
     expect(plocha.firstElementChild).toHaveClass('absolute', 'inset-0');
   });
 
-  it('riadok s menom pôvodného autora nemá `mb-2` (medzeru dáva `gap-3` bloku)', () => {
+  it('riadok s menom pôvodného autora nemá `mb-2` (medzeru dáva `gap-2` rámu) a nestlačí sa', () => {
     render(<SharedContentPreviewCard data={REPOST} fillHeight />);
 
     const meno = screen.getByTestId('feed-shared-card-owner');
-    expect(meno).toHaveClass('flex', 'items-center', 'gap-2');
+    expect(meno).toHaveClass('flex', 'items-center', 'gap-2', 'shrink-0');
     expect(meno).not.toHaveClass('mb-2');
     expect(meno).toHaveTextContent('Peter');
   });
 
-  it('meno, pôvodný text a plocha fotky idú v obale karty v tomto poradí', () => {
+  it('meno, pôvodný text a plocha fotky idú v ráme príspevku v tomto poradí', () => {
     render(<SharedContentPreviewCard data={REPOST} fillHeight />);
 
-    const obal = screen.getByTestId('feed-shared-card');
+    const obal = screen.getByTestId('feed-shared-post-preview');
     const meno = screen.getByTestId('feed-shared-card-owner');
     const text = screen.getByTestId('feed-shared-caption');
     const plocha = screen.getByTestId('feed-shared-card-media');
@@ -140,6 +141,7 @@ describe('repost s fotkou a fillHeight', () => {
     expect(text).toHaveAttribute('role', 'region');
     expect(text.className).not.toMatch(/max-h-/);
     expect(text.parentElement).toHaveClass('flex', 'flex-col', 'min-h-[8.6rem]');
+    expect(text.parentElement?.parentElement).toBe(screen.getByTestId('feed-shared-post-preview'));
     expect(screen.getByTestId('feed-shared-caption-toggle')).toHaveClass('shrink-0', 'self-start');
   });
 
@@ -156,15 +158,15 @@ describe('repost s fotkou a fillHeight', () => {
 });
 
 describe('repost bez fotky, so zlyhaným náhľadom a bez fillHeight', () => {
-  it('bez fotky nie je plocha, obal karty je bez tried a rám je `space-y-2`', () => {
+  it('bez fotky nie je plocha, obal karty je bez tried a rám je obyčajný stĺpec', () => {
     render(<SharedContentPreviewCard data={{ ...REPOST, thumbnailUrl: null }} fillHeight />);
 
     expect(screen.queryByTestId('feed-shared-card-media')).toBeNull();
     expect(screen.getByTestId('feed-shared-card')).not.toHaveAttribute('class');
     const ram = screen.getByTestId('feed-shared-post-preview');
-    expect(ram).toHaveClass('space-y-2');
-    expect(ram).not.toHaveClass('contents');
-    expect(screen.getByTestId('feed-shared-card-owner')).toHaveClass('mb-2');
+    expect(ram).toHaveClass('flex', 'flex-col', 'gap-2');
+    expect(ram).not.toHaveClass('flex-auto');
+    expect(screen.getByTestId('feed-shared-card-owner')).not.toHaveClass('mb-2');
   });
 
   it('bez fotky je pôvodný text po rozbalení bez `fillParent`', async () => {
@@ -180,7 +182,7 @@ describe('repost bez fotky, so zlyhaným náhľadom a bez fillHeight', () => {
     expect(text.parentElement).not.toHaveAttribute('class');
   });
 
-  it('keď sa fotka nenačíta, plocha zmizne a obal sa vráti do `space-y-2`', () => {
+  it('keď sa fotka nenačíta, plocha zmizne a rám prestane byť pružný', () => {
     const { container } = render(<SharedContentPreviewCard data={REPOST} fillHeight />);
     expect(screen.getByTestId('feed-shared-card')).toHaveClass('contents');
 
@@ -188,11 +190,11 @@ describe('repost bez fotky, so zlyhaným náhľadom a bez fillHeight', () => {
 
     expect(screen.queryByTestId('feed-shared-card-media')).toBeNull();
     expect(screen.getByTestId('feed-shared-card')).not.toHaveAttribute('class');
-    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('space-y-2');
-    expect(screen.getByTestId('feed-shared-card-owner')).toHaveClass('mb-2');
+    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('flex-col', 'gap-2');
+    expect(screen.getByTestId('feed-shared-post-preview')).not.toHaveClass('flex-auto');
   });
 
-  it('bez fillHeight má plocha 256 px, obal karty je bez tried a rám je `space-y-2`', () => {
+  it('bez fillHeight má plocha 256 px, obal karty je bez tried a rám je obyčajný stĺpec', () => {
     render(<SharedContentPreviewCard data={REPOST} />);
 
     const plocha = screen.getByTestId('feed-shared-card-media');
@@ -200,8 +202,8 @@ describe('repost bez fotky, so zlyhaným náhľadom a bez fillHeight', () => {
     expect(plocha).not.toHaveClass('flex-1');
     expect(plocha.firstElementChild).not.toHaveClass('absolute');
     expect(screen.getByTestId('feed-shared-card')).not.toHaveAttribute('class');
-    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('space-y-2');
-    expect(screen.getByTestId('feed-shared-card-owner')).toHaveClass('mb-2');
+    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('flex-col', 'gap-2');
+    expect(screen.getByTestId('feed-shared-post-preview')).not.toHaveClass('flex-auto');
   });
 
   it('bez fillHeight je pôvodný text po rozbalení bez `fillParent`', async () => {
@@ -226,8 +228,8 @@ describe('repost bez fotky, so zlyhaným náhľadom a bez fillHeight', () => {
 
     expect(screen.getByTestId('feed-shared-card')).not.toHaveAttribute('class');
     const ram = screen.getByTestId('feed-shared-unavailable');
-    expect(ram).toHaveClass('space-y-2', 'opacity-60');
-    expect(ram).not.toHaveClass('contents');
+    expect(ram).toHaveClass('flex-col', 'opacity-60', 'rounded-2xl', 'border');
+    expect(ram).not.toHaveClass('flex-auto');
   });
 });
 

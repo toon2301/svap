@@ -29,6 +29,7 @@ import FeedPostCaption, {
 } from './FeedPostCaption';
 import FeedPostImageCarousel from './FeedPostImageCarousel';
 import FeedPostTagsLine from './FeedPostTagsLine';
+import FeedSharedLabel from './FeedSharedLabel';
 import SharedContentPreviewCard from './SharedContentPreviewCard';
 import { sharedContentCardFromPost } from './sharedContentCard';
 import ShareIcon from './ShareIcon';
@@ -139,6 +140,11 @@ export default function FeedPostMobileDetailContent({
 
   return (
     <div data-testid="feed-mobile-detail-header-content" className="pb-1">
+      {/* Vlastný príspevok zdieľaný znova: rovnaký riadok ako na karte (R170, nález 504). */}
+      {isSelfShare && currentPost.post_type === 'shared_feed_post' ? (
+        <FeedSharedLabel className="pb-3" text={t('feed.resharedOwn', 'Znovu zdieľané')} />
+      ) : null}
+
       {caption ? (
         <div className="pb-3">
           <FeedPostCaption

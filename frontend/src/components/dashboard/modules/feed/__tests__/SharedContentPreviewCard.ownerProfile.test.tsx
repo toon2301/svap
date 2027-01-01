@@ -7,8 +7,9 @@
  *  - vlastník má id alebo adresu profilu (dáta z feed API; v dialógu zdieľania ich karta nedostane),
  *  - zdroj nie je nedostupný (vtedy backend vlastníka neposiela).
  * Inak ostáva obyčajný `div` ako doteraz. Riadok stojí MIMO tlačidla náhľadu (tlačidlo v tlačidle je neplatné HTML), takže
- * klik naň neotvorí zdroj ani náhľad príspevku. Vzhľad sa nemení: rovnaký riadok (`flex items-center gap-2`, `mb-2`),
- * bez podčiarkovania a s triedou `min-h-0`, lebo globálne pravidlo `button` by riadok natiahlo na 36 px.
+ * klik naň neotvorí zdroj ani náhľad príspevku. Riadok je `flex items-center gap-2` bez podčiarkovania a s triedou
+ * `min-h-0`, lebo globálne pravidlo `button` by ho natiahlo na 36 px. Pri ponuke a portfóliu stojí nad dlaždicou (`mb-2`),
+ * pri príspevku prvý v ráme pôvodného príspevku (`shrink-0`, medzeru dáva rám; R170, nález 504).
  *
  * jsdom nemá štýly Tailwindu ani rozloženie, takže sa kontrolujú značky, triedy, atribúty a volania.
  */
@@ -124,14 +125,30 @@ describe('riadok pôvodného autora je tlačidlo, keď sa dá otvoriť profil', 
     );
 
     const riadok = screen.getByTestId('feed-shared-card-owner');
-    const nahlad = screen.queryByTestId('feed-shared-compact-preview') ?? screen.getByTestId('feed-shared-post-preview');
-    expect(nahlad.contains(riadok)).toBe(false);
+    expect(riadok.parentElement?.closest('button')).toBeNull();
     expect(riadok.querySelector('button')).toBeNull();
-    // Stojí NAD náhľadom, rovnako ako doteraz.
-    expect(riadok.compareDocumentPosition(nahlad)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it('riadok nemá žiadnu triedu s podčiarkovaním (ani vnútri) a drží výšku pôvodného riadka', () => {
+  it('repost príspevku: riadok je prvý v ráme pôvodného príspevku, pred jeho textom (R170)', () => {
+    render(<SharedContentPreviewCard data={karta('feed_post')} onOpenOwner={jest.fn()} onOpenPostPreview={jest.fn()} />);
+
+    const riadok = screen.getByTestId('feed-shared-card-owner');
+    expect(screen.getByTestId('feed-shared-post-preview').firstElementChild).toBe(riadok);
+    expect(riadok.compareDocumentPosition(screen.getByTestId('feed-shared-caption'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it.each(KARTY.filter(([, typ]) => typ !== 'feed_post'))('%s: riadok stojí NAD dlaždicou, mimo nej', (_popis, typ) => {
+    render(<SharedContentPreviewCard data={karta(typ)} onOpenOwner={jest.fn()} onOpenSource={jest.fn()} />);
+
+    const riadok = screen.getByTestId('feed-shared-card-owner');
+    const dlazdica = screen.getByTestId('feed-shared-compact-preview');
+    expect(dlazdica.contains(riadok)).toBe(false);
+    expect(riadok.compareDocumentPosition(dlazdica)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('riadok nemá žiadnu triedu s podčiarkovaním (ani vnútri), drží výšku avatara a nestlačí sa', () => {
     render(<SharedContentPreviewCard data={karta('feed_post')} onOpenOwner={jest.fn()} />);
 
     const riadok = screen.getByTestId('feed-shared-card-owner');
@@ -140,7 +157,8 @@ describe('riadok pôvodného autora je tlačidlo, keď sa dá otvoriť profil', 
       .filter(Boolean);
     expect(triedy.filter((trieda) => trieda.includes('underline'))).toEqual([]);
     // Globálne pravidlo `button { min-height: 36px }` by riadok natiahlo: `min-h-0` ho vráti na výšku avatara.
-    expect(riadok).toHaveClass('min-h-0', 'flex', 'items-center', 'gap-2', 'mb-2', 'text-left');
+    // V ráme sa nesmie stlačiť (`shrink-0`; inak meno prekryje text) ani roztiahnuť na jeho šírku (`self-start`).
+    expect(riadok).toHaveClass('min-h-0', 'flex', 'items-center', 'gap-2', 'shrink-0', 'self-start', 'text-left');
   });
 
   it('obsah riadka ostáva ako doteraz: avatar a meno s orezaním dlhého mena', () => {
@@ -212,7 +230,7 @@ describe('riadok pôvodného autora ostáva obyčajný `div` bez prekliku', () =
     expect(riadok.tagName).toBe('DIV');
     expect(riadok.querySelector('button')).toBeNull();
     expect(riadok).toHaveTextContent('Peter Malý');
-    expect(riadok).toHaveClass('flex', 'items-center', 'gap-2', 'mb-2');
+    expect(riadok).toHaveClass('flex', 'items-center', 'gap-2', typ === 'feed_post' ? 'shrink-0' : 'mb-2');
     expect(riadok).not.toHaveClass('min-h-0');
 
     await userEvent.click(screen.getByText('Peter Malý'));
@@ -248,10 +266,16 @@ describe('riadok pôvodného autora ostáva obyčajný `div` bez prekliku', () =
     expect(otvorVlastnika).not.toHaveBeenCalled();
   });
 
-  it.each(KARTY)('%s: pri `hideOwner` sa riadok nekreslí vôbec', (_popis, typ) => {
+  it.each(KARTY.filter(([, typ]) => typ !== 'feed_post'))('%s: pri `hideOwner` sa riadok nekreslí vôbec', (_popis, typ) => {
     render(<SharedContentPreviewCard data={karta(typ)} onOpenOwner={jest.fn()} hideOwner />);
 
     expect(screen.queryByTestId('feed-shared-card-owner')).toBeNull();
+  });
+
+  it('repost príspevku: pri `hideOwner` riadok v ráme ostáva, lebo delí text zdieľajúceho od pôvodného (R170)', () => {
+    render(<SharedContentPreviewCard data={karta('feed_post')} onOpenOwner={jest.fn()} hideOwner />);
+
+    expect(screen.getByTestId('feed-shared-post-preview')).toContainElement(screen.getByTestId('feed-shared-card-owner'));
   });
 
   it('bez vlastníka v dátach sa riadok nekreslí', () => {

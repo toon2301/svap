@@ -12,10 +12,10 @@
  * DVA TVARY, nie dva komponenty:
  *  - ponuka/portfólio = dlaždica s náhľadom a rámom (samostatná vec, na ktorú
  *    sa preklikáva),
- *  - zdieľaný PRÍSPEVOK = holý obsah bez rámu. Pôvodného autora už nesie
- *    riadok nad ním, takže rám by do karty pridal len druhé orámovanie.
+ *  - zdieľaný PRÍSPEVOK = ten istý rám s riadkom pôvodného autora VNÚTRI (aj pri zdieľaní seba samého), aby sa text
+ *    zdieľajúceho nedal zameniť s pôvodným (R170, nález 504).
  *
- * RIADOK PÔVODNÉHO AUTORA (avatar a meno nad kartou) je tlačidlo, ktoré otvorí jeho profil (`onOpenOwner`, nález 362), keď
+ * RIADOK PÔVODNÉHO AUTORA (avatar a meno nad obsahom) je tlačidlo, ktoré otvorí jeho profil (`onOpenOwner`, nález 362), keď
  * volajúci vlastnosť zadá, zdroj je dostupný a vlastník má id alebo adresu profilu; inak ostáva obyčajný `div` ako predtým
  * (náhľad v dialógu zdieľania, nedostupný zdroj). Stojí MIMO tlačidla náhľadu, lebo tlačidlo v tlačidle je neplatné HTML.
  *
@@ -29,9 +29,9 @@
  * (fotka, náhrada aj ikona nedostupného zdroja) pružná: vyplní zvyšok stĺpca a nezmenší sa pod 8 rem (128 px),
  * rovnako ako médiová plocha príspevku s fotkou (R53, R68). Platí aj pre zdieľaný príspevok, ale len keď má fotku;
  * bez nej alebo so zlyhaným náhľadom ju `fillHeight` neovplyvní (nie je čo naťahovať). Repost s fotkou rozpúšťa obal
- * karty aj rám (`display: contents`), aby text zdieľajúceho, meno pôvodného autora, pôvodný text a plocha fotky boli
- * súrodenci jedného flex stĺpca bloku: pružné zmenšovanie funguje len medzi priamymi súrodencami, takže len tak texty
- * ustúpia a blok sa neposúva. Všade inde (feed, dialóg zdieľania, jednostĺpcové okno) ostáva výška 256 px.
+ * karty (`display: contents`) a rám je flex stĺpec priamo v bloku: v ňom autor, pôvodný text a plocha fotky, takže texty
+ * ustúpia a blok sa neposúva (rozbalený text drží v ráme podlahu, viď `POST_FRAME_EXPANDED_MIN`). Všade inde (feed,
+ * dialóg zdieľania, jednostĺpcové okno) ostáva výška 256 px.
  */
 
 import { useState, type ReactNode } from 'react';
@@ -49,6 +49,20 @@ const PHOTO_FRAME = 'h-64';
 
 /** Pružná plocha náhľadu v dvojstĺpcovom okne: vyplní zvyšok stĺpca, najmenej však 8 rem (128 px). */
 const PHOTO_FRAME_FILL = 'min-h-32 flex-1';
+
+/** Rám zdieľaného obsahu: ponuka, portfólio aj pôvodný príspevok vyzerajú rovnako (R126, R170). */
+const SHARED_FRAME =
+  'rounded-2xl border border-purple-200/70 bg-white/80 shadow-sm dark:border-purple-800/40 dark:bg-black/20';
+
+/** Fotka pôvodného príspevku ruší odsadenie rámu a siaha po jeho okraje (zaoblenie o 1 px menšie kvôli orámovaniu). */
+const POST_PHOTO_BLEED = '-mx-3 -mb-3 overflow-hidden rounded-b-[15px]';
+
+/**
+ * Najmenšia výška rámu v dvojstĺpcovom okne pri rozbalenom pôvodnom texte: podlaha textu (8,6 rem, `FeedPostCaption`) +
+ * podlaha fotky (8 rem) + odsadenie, riadok autora, medzery a orámovanie (58 px). Bez nej by rám nesmel byť nižší než celý
+ * rozbalený text (automatické minimum flex položky) a namiesto textu by sa posúval celý blok.
+ */
+const POST_FRAME_EXPANDED_MIN = 'has-[[aria-expanded=true]]:min-h-[calc(8.6rem+8rem+58px)]';
 
 /**
  * Pôvodný text reposta v okne príspevku len s textom (R73, R77): nič tu nesúperí o miesto, preto päť riadkov a „Viac" od
@@ -135,7 +149,10 @@ export default function SharedContentPreviewCard({
   fillHeight = false,
 }: {
   data: SharedContentCard | null;
-  /** Zdieľa sám seba: meno by sa zopakovalo hneď pod hlavičkou karty. */
+  /**
+   * Zdieľa sám seba: meno by sa zopakovalo hneď pod hlavičkou karty. Pri zdieľanom príspevku sa neuplatní (R170): meno
+   * pôvodného autora stojí v ráme pri pôvodnom texte.
+   */
   hideOwner?: boolean;
   /**
    * Klik na avatar alebo meno pôvodného autora (riadok nad kartou): otvorí jeho profil. Riadok je tlačidlo len keď je
@@ -229,7 +246,7 @@ export default function SharedContentPreviewCard({
     photo = (
       <div
         data-testid="feed-shared-card-media"
-        className={`relative w-full ${photoFrame}`}
+        className={`relative ${isPost ? POST_PHOTO_BLEED : 'w-full'} ${photoFrame}`}
       >
         {fillContent(onOpenPostPhoto ? (
           <button
@@ -328,8 +345,8 @@ export default function SharedContentPreviewCard({
     ) : null;
 
   const body = (
-    // Zdieľaný príspevok nemá rám, takže ani vnútorné odsadenie – text má
-    // začínať tam, kde text karty, nie o kúsok vpravo.
+    // Zdieľaný príspevok má odsadenie už z rámu, ktorý ho obaluje, preto tu
+    // žiadne ďalšie nepridáva.
     <div className={`space-y-1 text-left ${isPost ? '' : 'p-3'}${stretch ? ' shrink-0' : ''}`}>
       {unavailable ? (
         <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
@@ -362,23 +379,61 @@ export default function SharedContentPreviewCard({
 
   // Stlmenie je JEDINÝ rozdiel nedostupného zdroja – layout ostáva ten istý,
   // takže sa karta pod rukami nepremení na iný blok. Platí to pre KAŽDÝ typ:
-  // zdieľaný príspevok teda ostáva bez rámu aj keď zdroj zmizol, len stlmený.
+  // aj zdieľaný príspevok ostáva v ráme, keď zdroj zmizol, len stlmený.
   const mutedClass = unavailable ? 'opacity-60 saturate-50' : '';
-  const frameClass = `overflow-hidden rounded-2xl border border-purple-200/70 bg-white/80 shadow-sm dark:border-purple-800/40 dark:bg-black/20 ${mutedClass}`;
+  const frameClass = `overflow-hidden ${SHARED_FRAME} ${mutedClass}`;
+
+  // Riadok vlastníka: ten istý obsah aj rozmery ako doteraz, len ako tlačidlo (`min-h-0`: globálne pravidlo `button` by riadok
+  // natiahlo na 36 px; `max-w-full`: dlhé meno sa orezáva v tlačidle) bez podčiarkovania. Prístupný názov nesie aj meno, aby
+  // obsahoval viditeľný text. Pri príspevku stojí v ráme a nesmie sa stlačiť (`shrink-0`), inak by meno prekryl text; ani sa
+  // neroztiahne na šírku rámu (`self-start`), aby klik ostal na avatare a mene.
+  const ownerRowClass = `${isPost ? 'shrink-0 self-start' : 'mb-2'} flex items-center gap-2`;
+  const ownerContent = data.owner ? (
+    <>
+      <InitialsAvatar
+        name={data.owner.displayName}
+        avatarUrl={data.owner.avatarUrl}
+        size="xs"
+      />
+      <span className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+        {data.owner.displayName}
+      </span>
+    </>
+  ) : null;
+  // Pri zdieľaní seba samého sa pri ponuke a portfóliu vynecháva (meno už nesie hlavička karty), pri príspevku nie (R170).
+  let ownerRow = null;
+  if (data.owner && (isPost || !hideOwner)) {
+    ownerRow = ownerOpensProfile ? (
+      <button
+        type="button"
+        onClick={onOpenOwner}
+        data-testid="feed-shared-card-owner"
+        aria-label={`${t('feed.openProfile', 'Otvoriť profil')}: ${data.owner.displayName}`}
+        className={`${ownerRowClass} min-h-0 max-w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60`}
+      >
+        {ownerContent}
+      </button>
+    ) : (
+      <div data-testid="feed-shared-card-owner" className={ownerRowClass}>
+        {ownerContent}
+      </div>
+    );
+  }
 
   let frame;
   if (isPost) {
-    // BEZ rámu: pôvodný príspevok je pokračovanie karty, nie bublina v bubline.
-    // Text a fotka ostávajú DVA samostatné ciele kliku (tlačidlo v tlačidle je
-    // neplatné HTML), preto obal `div`.
-    //
-    // Poradie „text nad fotkou" je rovnaké pravidlo, aké platí pre voľný
-    // príspevok – repost sa tak číta ako pôvodný príspevok.
+    // Rám s autorom, textom a fotkou pôvodného príspevku (R170, nález 504). Text a fotka ostávajú DVA samostatné ciele
+    // kliku (tlačidlo v tlačidle je neplatné HTML), preto obal `div`. Poradie „text nad fotkou" je rovnaké pravidlo, aké
+    // platí pre voľný príspevok. V dvojstĺpcovom okne (`flatten`) rám vyplní zvyšok bloku. Stĺpec je flex s `gap`, nie
+    // `space-y`: to by prepísalo záporný dolný okraj fotky a ostal by pod ňou pás.
     frame = (
       <div
         data-testid={unavailable ? 'feed-shared-unavailable' : 'feed-shared-post-preview'}
-        className={flatten ? `contents ${mutedClass}` : `space-y-2 ${mutedClass}`}
+        className={`${SHARED_FRAME} flex flex-col gap-2 p-3 ${
+          flatten ? `flex-auto ${POST_FRAME_EXPANDED_MIN}` : ''
+        } ${mutedClass}`}
       >
+        {ownerRow}
         {/* Telo (nedostupný zdroj, názov, meta, cena) zdieľaný príspevok zvyčajne nemá. Zmiznutý zdroj nie je cieľ
             kliku – nie je kam ísť, preto sa v ňom text neobaľuje (viď `wrapText` v `captionNode`). */}
         {unavailable || title || meta || priceBadge ? body : null}
@@ -427,49 +482,15 @@ export default function SharedContentPreviewCard({
     );
   }
 
-  // Riadok vlastníka: ten istý obsah aj rozmery ako doteraz, len ako tlačidlo (`min-h-0`: globálne pravidlo `button` by riadok
-  // natiahlo na 36 px; `max-w-full`: dlhé meno sa orezáva v tlačidle) bez podčiarkovania. Prístupný názov nesie aj meno, aby
-  // obsahoval viditeľný text.
-  const ownerRowClass = `${flatten ? '' : 'mb-2 '}flex items-center gap-2`;
-  const ownerContent = data.owner ? (
-    <>
-      <InitialsAvatar
-        name={data.owner.displayName}
-        avatarUrl={data.owner.avatarUrl}
-        size="xs"
-      />
-      <span className="truncate text-sm font-semibold text-gray-900 dark:text-white">
-        {data.owner.displayName}
-      </span>
-    </>
-  ) : null;
-
   return (
     <div
       data-testid="feed-shared-card"
       data-shared-type={data.type}
       className={stretch ? (flatten ? 'contents' : 'flex flex-1 flex-col') : undefined}
     >
-      {/* Pôvodný vlastník stojí NAD kartou – obsah patrí jemu, nie tomu, kto
-          ho zdieľa. Pri zdieľaní seba samého sa vynecháva: meno už nesie
-          hlavička karty ("Znovu zdieľané"), druhýkrát by mýlilo. */}
-      {data.owner && !hideOwner ? (
-        ownerOpensProfile ? (
-          <button
-            type="button"
-            onClick={onOpenOwner}
-            data-testid="feed-shared-card-owner"
-            aria-label={`${t('feed.openProfile', 'Otvoriť profil')}: ${data.owner.displayName}`}
-            className={`${ownerRowClass} min-h-0 max-w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60`}
-          >
-            {ownerContent}
-          </button>
-        ) : (
-          <div data-testid="feed-shared-card-owner" className={ownerRowClass}>
-            {ownerContent}
-          </div>
-        )
-      ) : null}
+      {/* Pri ponuke a portfóliu stojí pôvodný vlastník NAD dlaždicou – obsah patrí jemu, nie tomu, kto ho zdieľa; pri
+          príspevku je v ráme (viď vyššie). */}
+      {isPost ? null : ownerRow}
       {frame}
     </div>
   );

@@ -242,8 +242,8 @@ describe('mobilná obrazovka detailu: avatar a meno pôvodného autora otvoria j
   });
 });
 
-describe('mobilná obrazovka detailu: kedy riadok pôvodného autora nepreklikáva', () => {
-  it('pri zdieľaní vlastného príspevku sa riadok pôvodného autora nekreslí', async () => {
+describe('mobilná obrazovka detailu: zdieľanie vlastného príspevku (R170)', () => {
+  it('riadok pôvodného autora stojí v ráme pod nápisom „Znovu zdieľané“ a ťuk naň otvorí profil', async () => {
     await vykresli(
       prispevok({
         post_type: 'shared_feed_post',
@@ -251,11 +251,17 @@ describe('mobilná obrazovka detailu: kedy riadok pôvodného autora neprekliká
       }),
     );
 
-    expect(screen.getByTestId('feed-shared-card')).toBeInTheDocument();
-    expect(screen.queryByTestId('feed-shared-card-owner')).not.toBeInTheDocument();
+    const riadok = screen.getByTestId('feed-shared-card-owner');
+    expect(screen.getByTestId('feed-shared-post-preview')).toContainElement(riadok);
+    expect(screen.getByTestId('feed-shared-label')).toHaveTextContent('Znovu zdieľané');
     expect(udalosti).toEqual([]);
-  });
 
+    await userEvent.click(within(riadok).getByText('Jana Nováková'));
+    expect(udalosti).toEqual(['zatvorenie', 'profil:jana']);
+  });
+});
+
+describe('mobilná obrazovka detailu: kedy riadok pôvodného autora nepreklikáva', () => {
   it('pri nedostupnom zdroji ostáva meno bez prekliku a ťuk naň nič nespraví', async () => {
     const { onClose } = await vykresli(
       prispevok({
