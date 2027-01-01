@@ -14,7 +14,7 @@ Posledná aktualizácia: **1. 1. 2027**. Stav kódu: `main` `00f4e76b` (po PR #3
 - **Pred nasadením** (časť 4): 22 nálezov, 14 ID z registra a 16 úloh na prípravu nasadenia. Odporúčané poradie je v časti 2.
 - **Po nasadení** (časť 5): 151 nálezov a 19 ID z registra (upratovanie, mikrovýkon, kozmetika, väčšie funkcie).
 - **Poradie prác** (časť 2): v poradí 6 nálezov v dávkach K104, K60, dopyt po K60, K32, K86, opätovné odoslanie verifikácie, z toho čaká 5; prvý voľný v poradí: č. 81. Stav riešenia sa nesleduje: v kóde pracuje vždy len jeden a zoznam sa aktualizuje po každej práci.
-- **Rozhodnutia** (časť 6): čaká 7 z 171; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
+- **Rozhodnutia** (časť 6): čaká 7 z 172; každé má v stĺpci „Kedy“ uvedené, od akej práce je potrebné.
 - **Hosting** nového servera sa rieši až keď bude aplikácia hotová (Railway ostáva na testy); odporúčanie je v prílohe C.
 
 ## Obsah
@@ -659,6 +659,7 @@ Rozhodnutia sa robia pri nálezoch, ktoré sa práve riešia (R93, 30. 11. 2026)
 | R169 | K102, PR #386: názvy dní v editoroch otváracích hodín | Majiteľ 30. 12. 2026: opraviť teraz. | 30. 12. 2026 |
 | R170 | K103: ako oddeliť nový text od pôvodného pri prezdieľaní príspevku | Majiteľ 1. 1. 2027: variant A – rámček s menom pôvodného autora podľa predložených návrhov, vrátane označenia „Znovu zdieľané“ v mobilnom detaile. Zachovať rovnaký vzhľad na počítači, mobile a v oboch farebných režimoch. | 1. 1. 2027 |
 | R171 | K103: rozsah dávky a výnimka z limitu 500 riadkov pre ConversationsList.tsx | Majiteľ 1. 1. 2027: schvaľuje rozsah aj poradie (500, 507, 506, 504, 503, 505). Výnimka platí výhradne na zarovnanie prepínača Správy/Žiadosti vrátane načítavacej kostry, bez navýšenia počtu riadkov; mobil bez zmeny. Pri 500 kontrola R136 pred implementáciou. Do ručného testu zaradiť aj 507 a 503 (skutočný iPhone). Nahrať vetvu K103 bez force, PR otvorí majiteľ. Nové rozhodnutie alebo rozšírenie rozsahu najprv predložiť. | 1. 1. 2027 |
+| R172 | K103: fotka pôvodného príspevku v ráme pri prezdieľaní (504) | Majiteľ 1. 1. 2027: fotografiu vnútri rámu definitívne schvaľuje; pri oprave dlhého mena zachovať schválený vzhľad variantu A. | 1. 1. 2027 |
 
 ## 7. Hotové
 
@@ -1238,6 +1239,7 @@ Tento dokument je jediný hlavný zoznam nálezov. Postup pri udržiavaní:
 
 | Dátum | Zmena |
 | --- | --- |
+| 1. 1. 2027 | Vetva K103, kontrola PR #387: Codex bez závažných problémov, CodeRabbit 4 pripomienky (Minor), všetky platné a opravené: docstringy v testoch auditného logu, dve nepresnosti v kroku 50 manuálu a dlhé meno autora v náhľade prezdieľaného príspevku (neklikateľný riadok vytekal z rámu; chybu zaviedla táto vetva pri 504, reprodukovaná v Chromiu, opravená s 2 novými testami). Majiteľ definitívne schválil fotku v ráme (R172). Kontroly: celý Jest 15 798 testov, `tsc`, ESLint, `black`, `ruff`. Nové nálezy žiadne. Čaká na zlúčenie a ručný test. |
 | 1. 1. 2027 | Vetva `K103` (z `main` `00f4e76b`): po schválení majiteľa (R170 variant A, R171, R3 variant A pre K104) opravené 500, 507, 506, 504, 503 a 505, každý v samostatnom commite (500 po kontrole R136). Kontroly: celý Jest 15 796 testov, backend na SQLite 3581 prešlo, `tsc`, ESLint (0 chýb), produkčný build, skúšobné pokazenia, Chromium. Nový nález 508 (PRED, neopravený). Pribudol krok 50 manuálu. PR otvorí majiteľ; čaká na zlúčenie a ručný test 504 až 507 a 503. |
 | 1. 1. 2027 | Vetva K103 po ručnom teste K102: nové nálezy 504 (pri prezdieľaní nerozlíšiteľný nový a pôvodný text, R170), 505 (šírka prepínača Správy/Žiadosti na počítači), 506 (tlačidlo „Otváracia doba“ bez nastavených hodín, požiadavka majiteľa) a 507 (zhrnutie hodín spája nesúvislé dni; doteraz v poznámkach). Mapovanie, priority a návrh dávky (500, 503 až 507) sú v karte `karty/K103_zapis_K102.md`, návrhové obrázky v `navrhy/`. Aplikačný kód sa nemenil; čaká sa na schválenie majiteľa. |
 | 1. 1. 2027 | K103 (z `main` `00f4e76b`), uzavretie K102: PR #386 zlúčený 31. 12. 2026 o 09:01 UTC a nasadený na Railway (správa majiteľa). Ručný test kroku 49 prešiel vo všetkých 13 bodoch: Obľúbené s bežnou animáciou aj so „Znížiť pohyb“, bočný panel v oboch režimoch, animácia prezdieľaného príspevku, načítavanie Správ (iPhone a počítač), otváracie hodiny vo vyhľadávaní (počítač), dni podľa jazyka (počítač a iPhone), načítavanie ponúk na profile (počítač), veľké fotografie a nový príspevok (iPhone Safari); dátum testu neuvedený. Výsledok zapísaný k nálezom 287, 288, 289, 284, 283 a 36; OW-14 je v registri uzavretá; dni podľa jazyka (R169) nemajú číslo nálezu. Na ručný test ďalej čakajú len 424, 425 a 427 (K84). |
@@ -1515,7 +1517,7 @@ Generátor pri zostavení overil:
 - nové nálezy majú súvislé čísla 173–508;
 - súčet skupín 291 + 6 + 3 + 15 + 20 + 0 + 22 + 151 = **508**;
 - všetkých 68 ID z registra je zaradených práve v jednej skupine (otvorené / čaká živé overenie / zatvorené / pokryté nálezom); žiadne nechýba a žiadne nie je dvakrát;
-- úlohy N1–N16 a rozhodnutia R1–R171 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
+- úlohy N1–N16 a rozhodnutia R1–R172 majú súvislé čísla; vlny v časti 2 spomínajú len otvorené položky.
 
 ## Príloha B: zdroje, zistenia a obmedzenia
 

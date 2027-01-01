@@ -127,4 +127,12 @@ DECISIONS_ZAZNAMY = [
                 'R136 pred implementáciou. Do ručného testu zaradiť aj 507 a 503 (skutočný iPhone). Nahrať vetvu K103 bez force, PR '
                 'otvorí majiteľ. Nové rozhodnutie alebo rozšírenie rozsahu najprv predložiť.',
          datum='1. 1. 2027'),
+    dict(id='R172', tema='K103: fotka pôvodného príspevku v ráme pri prezdieľaní (504)',
+         otazka='Schválené návrhy variantu A fotku neukazovali. Po oprave 504 je fotka pôvodného príspevku vnútri rámu s menom autora, '
+                'ako pri zdieľanej ponuke. Ponechať ju v ráme (A), alebo ju vrátiť mimo rámu ako predtým (B)?',
+         odporucanie='A: rám potom ohraničuje celý pôvodný obsah (text aj fotku) a vzhľad sa zhoduje so zdieľanou ponukou a portfóliom.',
+         kedy='Pred zlúčením PR #387.',
+         odpoved='Majiteľ 1. 1. 2027: fotografiu vnútri rámu definitívne schvaľuje; pri oprave dlhého mena zachovať schválený vzhľad '
+                'variantu A.',
+         datum='1. 1. 2027'),
 ]

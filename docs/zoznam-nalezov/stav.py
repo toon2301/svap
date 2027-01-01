@@ -161,6 +161,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Vetva K103, kontrola PR #387: Codex bez závažných problémov, CodeRabbit 4 pripomienky (Minor), všetky platné a '
+      'opravené: docstringy v testoch auditného logu, dve nepresnosti v kroku 50 manuálu a dlhé meno autora v náhľade '
+      'prezdieľaného príspevku (neklikateľný riadok vytekal z rámu; chybu zaviedla táto vetva pri 504, reprodukovaná v '
+      'Chromiu, opravená s 2 novými testami). Majiteľ definitívne schválil fotku v ráme (R172). Kontroly: celý Jest 15 798 '
+      'testov, `tsc`, ESLint, `black`, `ruff`. Nové nálezy žiadne. Čaká na zlúčenie a ručný test.'),
+    ('1. 1. 2027',
       'Vetva `K103` (z `main` `00f4e76b`): po schválení majiteľa (R170 variant A, R171, R3 variant A pre K104) opravené 500, '
       '507, 506, 504, 503 a 505, každý v samostatnom commite (500 po kontrole R136). Kontroly: celý Jest 15 796 testov, '
       'backend na SQLite 3581 prešlo, `tsc`, ESLint (0 chýb), produkčný build, skúšobné pokazenia, Chromium. Nový nález 508 '

@@ -153,9 +153,9 @@ Jeden nález = jeden commit. Vzhľad menia len 504 (R170), 505 (R171) a 506 (skr
 | 503 | `80851500` | Sedem spodných okien má v podporovaných prehliadačoch výšku `90dvh`; na počítači ostáva `85vh`. | Test tried, pokazenie, poradie pravidiel v skompilovanom CSS, jedno okno v Chromiu. |
 | 505 | `2f8d5198` | Prepínač Správy/Žiadosti je na počítači rovnako široký ako vyhľadávanie, aj v kostre; mobil bez zmeny. | Testy, 3 pokazenia, meranie v Chromiu: 1440 px a 1024 px rovnaké okraje, mobil 366 px ako predtým. |
 
-**Pri 504 na potvrdenie pri ručnom teste:** fotka pôvodného príspevku je teraz vnútri rámu; rám má aj stav „pôvodný príspevok nie je
-dostupný“ (tlmený). Pri tom som opravil staršie stlačenie mena autora v dvojstĺpcovom okne (pri 1280 × 660 mu ostal 1 px). Pri veľmi
-nízkom okne s rozbalenými oboma textami treba okno posunúť o 33 px.
+**Pri 504:** fotka pôvodného príspevku je vnútri rámu; majiteľ to 1. 1. 2027 definitívne schválil (R172). Rám má aj stav „pôvodný
+príspevok nie je dostupný“ (tlmený). Pri tom som opravil staršie stlačenie mena autora v dvojstĺpcovom okne (pri 1280 × 660 mu
+ostal 1 px). Pri veľmi nízkom okne s rozbalenými oboma textami treba okno posunúť o 33 px.
 
 **Pri 503:** Chromium má `vh` a `dvh` rovnaké, skutočný účinok ukáže len iPhone Safari.
 
@@ -197,3 +197,35 @@ Verdikt kontrolóra: „upraviť A“. Pripomienky som overil proti kódu a zapr
 - Po zápise: 508 nálezov, otvorené HNEĎ 0, PRED 22, PO 151; hotové 300 (z toho 6 čaká na zlúčenie). Na ručný test čakajú
   424, 425, 427 a po zlúčení 503 až 507.
 - Fronta: nález 81 je na prvom mieste ako K104.
+
+## 13. Kontrola PR #387 (CodeRabbit a Codex, 1. 1. 2027)
+
+Codex na `243d107a` nenašiel závažné problémy. CodeRabbit mal štyri riadkové pripomienky, všetky označil ako Minor. Každú som overil
+proti kódu; všetky boli platné a žiadna sa nebije s logikou Svaply.
+
+| Pripomienka | Oprava | Commit | Overené |
+| --- | --- | --- | --- |
+| Chýbajúci docstring `test_audit_convenience_functions` | Doplnený; v tom istom súbore aj dvom ďalším funkciám a tri texty presunuté na začiatok funkcie (docstring má 11 z 11, predtým 5). | `0077decb` | `black`, `ruff`, 9 testov prešlo. |
+| Manuál 507: zhrnutie hodín nie je hore, ale pod zoznamom dní | Krok 50 hovorí, že zhrnutie je pod zoznamom dní (až pod nedeľou) na počítači aj na telefóne. | `6d227493` | Čítanie kódu oboch editorov. |
+| Manuál 503: pri dlhom obsahu nemusia byť nadpis, „✕“ a tlačidlá vidno naraz | Krok 50 hovorí, že sa posúvajú vnútri okna spolu s obsahom; okno nesmie zasahovať pod lišty Safari. | `6d227493` | Čítanie kódu troch okien. |
+| Dlhé meno autora vyteká z náhľadu zdieľaného príspevku | `max-w-full` v spoločnej triede riadka, takže ho má tlačidlo aj neklikateľný riadok. | `5599f9cd` | Chromium (nižšie), 2 nové testy. |
+
+**Dlhé meno (reprodukované pred opravou).** Neklikateľný riadok autora v ráme príspevku (dialóg zdieľania, nedostupný zdroj) nemal
+obmedzenú šírku. Chybu zaviedla táto vetva pri 504: `self-start` riadok nenechá roztiahnuť na šírku rámu; na `main` tam nie je
+(overené čítaním kódu `main`). Klikateľný riadok a riadky ponuky a portfólia meno skracovali správne.
+
+- Meranie v Chromiu: počítač 1440 px a mobil 390 px, slovenčina, svetlý režim; mená s 3 a 35 znakmi, názov firmy so 100 znakmi a
+  mená s približne 300 znakmi (bez medzier aj s medzerami); karta na Nástenke, dialóg zdieľania, dvojstĺpcové okno, mobilný detail.
+- Pred opravou presah za rám: firma 114 px (nedostupný zdroj na počítači), 354 px (dialóg na počítači), 396 px (dialóg na mobile);
+  mená s približne 300 znakmi 1552 až 1922 px.
+- Po oprave 0 px vo všetkých podobách; dlhé mená končia tromi bodkami, krátke a 35-znakové sú celé; stránka sa do strán neposúva.
+- Vzhľad variantu A sa nemení, fotka ostáva v ráme.
+- Testy: `SharedContentPreviewCard.ownerProfile.test.tsx` (náhľad v dialógu zdieľania a nedostupný zdroj). Skúšobné pokazenie:
+  s pôvodným kódom padnú 2 testy, bez `max-w-full` úplne 3.
+
+**Kontroly po opravách:** celý Jest 924 sád a 15 798 testov prešlo; `tsc` bez chýb; ESLint oboch zmenených súborov bez chýb.
+Backendový kód sa nemenil (len texty v testoch). Lokálne nebežal produkčný build (rieši ho CI).
+
+**Neoverené:** skutočný iPhone a Safari, tmavý režim pri dlhom mene (ide len o šírku), ostatné jazyky pri tomto meraní.
+
+Nové nálezy: žiadne. **Dopad na E2E:** žiadny známy.
