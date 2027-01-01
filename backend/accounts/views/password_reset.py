@@ -1,6 +1,7 @@
 """Verejné API endpointy pre bezpečný reset hesla."""
 
 import logging
+from collections.abc import Mapping
 
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
@@ -139,11 +140,48 @@ def _revoke_sessions_and_push(user_id):
             )
 
 
-@api_view(["POST"])
-@authentication_classes([])
-@permission_classes([AllowAny])
-@password_reset_confirm_rate_limit
-def password_reset_confirm_view(request, uidb64, token):
+def _invalid_link_response(**extra) -> JsonResponse:
+    """Odpoveď na odkaz, ktorý nemá platný tvar alebo nepatrí aktívnemu účtu."""
+    return json_error_response(
+        "Neplatný odkaz na reset hesla",
+        "reset_link_invalid",
+        status.HTTP_400_BAD_REQUEST,
+        **extra,
+    )
+
+
+def _expired_link_response(**extra) -> JsonResponse:
+    """Odpoveď na odkaz, ktorého token už neplatí."""
+    return json_error_response(
+        "Odkaz na reset hesla vypršal alebo je neplatný",
+        "reset_link_expired",
+        status.HTTP_400_BAD_REQUEST,
+        **extra,
+    )
+
+
+def _link_from_body(data) -> tuple[str, str] | None:
+    """uid a token z tela požiadavky; `None`, ak telo nemá očakávaný tvar (nie objekt alebo nie texty)."""
+    if not isinstance(data, Mapping):
+        return None
+    uidb64, token = data.get("uid"), data.get("token")
+    if not isinstance(uidb64, str) or not isinstance(token, str):
+        return None
+    uidb64, token = uidb64.strip(), token.strip()
+    # Token Django je ASCII; iný (napr. osamotený surogát z JSON) by pri porovnaní skončil chybou 500.
+    return (uidb64, token) if uidb64 and token and token.isascii() else None
+
+
+def _active_user_for_uid(uidb64: str):
+    """Aktívny používateľ zo zakódovaného uid; `None`, ak uid nejde prečítať alebo účet nevyhovuje."""
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        return User.objects.get(pk=uid, is_active=True)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        return None
+
+
+def _confirm_reset(data, uidb64: str, token: str) -> JsonResponse:
     """
     Nastaví nové heslo iba aktívnemu používateľovi s platným tokenom.
 
@@ -155,31 +193,20 @@ def password_reset_confirm_view(request, uidb64, token):
     ho porovnajú s heslom v databáze (nálezy 454 a 492). Otvorené spojenie
     nedostane udalosť overenú až po zápise nového hesla (nález 456).
     """
-    new_password = request.data.get("password")
+    new_password = data.get("password")
 
-    if not new_password:
+    if not isinstance(new_password, str) or not new_password:
         return json_error_response(
             "Heslo je povinné", "password_required", status.HTTP_400_BAD_REQUEST
         )
 
-    try:
-        # Dekóduj uid
-        uid = force_str(urlsafe_base64_decode(uidb64))
-        user = User.objects.get(pk=uid, is_active=True)
-    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-        return json_error_response(
-            "Neplatný odkaz na reset hesla",
-            "reset_link_invalid",
-            status.HTTP_400_BAD_REQUEST,
-        )
+    user = _active_user_for_uid(uidb64)
+    if user is None:
+        return _invalid_link_response()
 
     # Skontroluj token
     if not default_token_generator.check_token(user, token):
-        return json_error_response(
-            "Odkaz na reset hesla vypršal alebo je neplatný",
-            "reset_link_expired",
-            status.HTTP_400_BAD_REQUEST,
-        )
+        return _expired_link_response()
 
     try:
         validate_password(new_password, user=user)
@@ -223,31 +250,57 @@ def password_reset_confirm_view(request, uidb64, token):
     )
 
 
+def _check_reset_link(uidb64: str, token: str) -> JsonResponse:
+    """Overí token len pre účet, ktorý je v čase kontroly stále aktívny."""
+    user = _active_user_for_uid(uidb64)
+    if user is None:
+        return _invalid_link_response(valid=False)
+
+    # Skontroluj token
+    if not default_token_generator.check_token(user, token):
+        return _expired_link_response(valid=False)
+
+    return JsonResponse({"valid": True}, status=status.HTTP_200_OK)
+
+
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
 @password_reset_verify_rate_limit
 def password_reset_verify_token_view(request, uidb64, token):
-    """Overí token len pre účet, ktorý je v čase kontroly stále aktívny."""
-    try:
-        # Dekóduj uid
-        uid = force_str(urlsafe_base64_decode(uidb64))
-        user = User.objects.get(pk=uid, is_active=True)
-    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-        return json_error_response(
-            "Neplatný odkaz na reset hesla",
-            "reset_link_invalid",
-            status.HTTP_400_BAD_REQUEST,
-            valid=False,
-        )
+    """Staršia cesta s tokenom v adrese; ostáva pre otvorené karty a staršiu verziu frontendu (F3 ju odstráni)."""
+    return _check_reset_link(uidb64, token)
 
-    # Skontroluj token
-    if not default_token_generator.check_token(user, token):
-        return json_error_response(
-            "Odkaz na reset hesla vypršal alebo je neplatný",
-            "reset_link_expired",
-            status.HTTP_400_BAD_REQUEST,
-            valid=False,
-        )
 
-    return JsonResponse({"valid": True}, status=status.HTTP_200_OK)
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@password_reset_verify_rate_limit
+def password_reset_check_view(request):
+    """Overí odkaz s uid a tokenom v tele požiadavky, aby sa token nedostal do logov (nález 508)."""
+    link = _link_from_body(request.data)
+    if link is None:
+        return _invalid_link_response(valid=False)
+    return _check_reset_link(*link)
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@password_reset_confirm_rate_limit
+def password_reset_confirm_view(request, uidb64, token):
+    """Staršia cesta s tokenom v adrese; ostáva pre otvorené karty a staršiu verziu frontendu (F3 ju odstráni)."""
+    data = request.data if isinstance(request.data, Mapping) else {}
+    return _confirm_reset(data, uidb64, token)
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@password_reset_confirm_rate_limit
+def password_reset_confirm_by_body_view(request):
+    """Nastaví heslo s uid a tokenom v tele požiadavky, aby sa token nedostal do logov (nález 508)."""
+    link = _link_from_body(request.data)
+    if link is None:
+        return _invalid_link_response()
+    return _confirm_reset(request.data, *link)

@@ -1,3 +1,5 @@
+import { scrubSentryStrings } from './sentryEmailLinkScrubbing';
+
 const MAX_TRACES_SAMPLE_RATE = 0.2;
 const DEFAULT_BROWSER_TRACES_SAMPLE_RATE = 0.05;
 const DEFAULT_SERVER_TRACES_SAMPLE_RATE = 0.1;
@@ -11,10 +13,13 @@ const SENSITIVE_HEADERS = new Set([
   'set-cookie',
   'x-csrftoken',
   'x-csrf-token',
+  // Adresa predošlej stránky môže niesť token z e-mailového odkazu (nález 508).
+  'referer',
 ]);
 
 type SentryLikeEvent = {
   transaction?: unknown;
+  message?: unknown;
   request?: {
     url?: unknown;
     query_string?: unknown;
@@ -121,6 +126,8 @@ export function sanitizeSentryEvent<T extends SentryLikeEvent>(event: T): T {
     }
   }
 
+  // Posledný krok: tokeny z e-mailových odkazov vo všetkých ostatných reťazcoch (breadcrumbs, dáta spanov, správy).
+  scrubSentryStrings(event);
   return event;
 }
 

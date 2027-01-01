@@ -54,6 +54,17 @@ urlpatterns = [
         password_reset.password_reset_request_view,
         name="password_reset_request",
     ),
+    # Token v tele požiadavky, aby sa nedostal do logov (nález 508). Staršie cesty s tokenom v adrese ostávajú.
+    path(
+        "password-reset/check/",
+        password_reset.password_reset_check_view,
+        name="password_reset_check",
+    ),
+    path(
+        "password-reset/confirm/",
+        password_reset.password_reset_confirm_by_body_view,
+        name="password_reset_confirm_by_body",
+    ),
     path(
         "password-reset/<str:uidb64>/<str:token>/",
         password_reset.password_reset_confirm_view,

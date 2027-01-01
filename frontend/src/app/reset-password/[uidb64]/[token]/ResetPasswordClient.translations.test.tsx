@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import { api } from '@/lib/api';
 import cs from '../../../../../messages/cs.json';
 import de from '../../../../../messages/de.json';
 import en from '../../../../../messages/en.json';
@@ -29,9 +28,14 @@ jest.mock('@/contexts/LanguageContext', () => ({
   useLanguage: () => ({ locale: mockLocale, searchCountry: 'SK', t: mockTranslate }),
 }));
 
+/** Kontrola odkazu aj zmena hesla idú cez `api.post`; rozlíšia sa podľa cesty. */
+const mockKontrola = jest.fn();
+const mockZmena = jest.fn();
 jest.mock('@/lib/api', () => ({
-  api: { get: jest.fn(), post: jest.fn() },
+  api: { post: (url: string, body: unknown) => (url.endsWith('/check/') ? mockKontrola(url, body) : mockZmena(url, body)) },
 }));
+
+jest.mock('@/utils/csrf', () => ({ hasCsrfToken: () => true, fetchCsrfToken: jest.fn() }));
 
 /** Zobrazenie častíc sa v teste dá „zaseknúť“ (hodí sľub), aby sa ukázal záložný text zobrazenia Suspense. */
 let mockSuspendParticles = false;
@@ -54,8 +58,6 @@ jest.mock('next/navigation', () => ({
   useParams: () => mockParams,
 }));
 
-const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
-const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
 
 /**
  * Stránka Zmena hesla v šiestich jazykoch (nález 176): všetky texty boli pevne po slovensky. Očakávané texty sú zapísané
@@ -262,7 +264,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockParams = { uidb64: 'MQ', token: 'tajny-token' };
   mockSuspendParticles = false;
-  mockApiGet.mockResolvedValue({ data: { valid: true } } as never);
+  mockKontrola.mockResolvedValue({ data: { valid: true } } as never);
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
@@ -279,7 +281,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('počas overovania odkazu ukáže text overovania v jazyku rozhrania', () => {
-    mockApiGet.mockReturnValue(new Promise(() => undefined) as never);
+    mockKontrola.mockReturnValue(new Promise(() => undefined) as never);
 
     render(<ResetPasswordClient />);
 
@@ -305,7 +307,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
 
     expect(screen.getByText(texts.required)).toBeInTheDocument();
     expect(screen.getByText(texts.confirmRequired)).toBeInTheDocument();
-    expect(mockApiPost).not.toHaveBeenCalled();
+    expect(mockZmena).not.toHaveBeenCalled();
   });
 
   it('krátke heslo ukáže hlášku o minimálnej dĺžke', async () => {
@@ -315,7 +317,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
     submitForm(texts, 'Abc1', 'Abc1');
 
     expect(screen.getByText(texts.minLength)).toBeInTheDocument();
-    expect(mockApiPost).not.toHaveBeenCalled();
+    expect(mockZmena).not.toHaveBeenCalled();
   });
 
   it('heslo bez veľkého písmena a čísla ukáže hlášku o zložitosti hesla', async () => {
@@ -325,7 +327,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
     submitForm(texts, 'abcdefgh', 'abcdefgh');
 
     expect(screen.getByText(texts.complexity)).toBeInTheDocument();
-    expect(mockApiPost).not.toHaveBeenCalled();
+    expect(mockZmena).not.toHaveBeenCalled();
   });
 
   it('rozdielne heslá ukážu hlášku o nezhode', async () => {
@@ -335,11 +337,11 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
     submitForm(texts, 'Abcdefg1', 'Abcdefg2');
 
     expect(screen.getByText(texts.mismatch)).toBeInTheDocument();
-    expect(mockApiPost).not.toHaveBeenCalled();
+    expect(mockZmena).not.toHaveBeenCalled();
   });
 
   it('pri zlyhaní bez odpovede servera ukáže všeobecnú hlášku v jazyku rozhrania', async () => {
-    mockApiPost.mockRejectedValue(new Error('sieť'));
+    mockZmena.mockRejectedValue(new Error('sieť'));
     render(<ResetPasswordClient />);
     await screen.findByRole('heading', { name: texts.title });
 
@@ -349,7 +351,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('pri odpovedi servera bez textu chyby ukáže hlášku v jazyku rozhrania', async () => {
-    mockApiPost.mockRejectedValue({ response: { data: { errors: {} } } });
+    mockZmena.mockRejectedValue({ response: { data: { errors: {} } } });
     render(<ResetPasswordClient />);
     await screen.findByRole('heading', { name: texts.title });
 
@@ -359,7 +361,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('text chyby zo servera sa ukáže bez zmeny', async () => {
-    mockApiPost.mockRejectedValue({
+    mockZmena.mockRejectedValue({
       response: {
         data: {
           errors: {
@@ -382,7 +384,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('po úspešnej zmene ukáže nadpis a text úspechu v jazyku rozhrania', async () => {
-    mockApiPost.mockResolvedValue({ status: 200 } as never);
+    mockZmena.mockResolvedValue({ status: 200 } as never);
     render(<ResetPasswordClient />);
     await screen.findByRole('heading', { name: texts.title });
 
@@ -393,7 +395,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('neplatný token ukáže nadpis, dôvod a tlačidlo nového odkazu v jazyku rozhrania', async () => {
-    mockApiGet.mockResolvedValue({ data: { valid: false } } as never);
+    mockKontrola.mockResolvedValue({ data: { valid: false } } as never);
 
     render(<ResetPasswordClient />);
 
@@ -403,7 +405,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('zlyhanie overenia tokenu ukáže hlášku o chybe overenia v jazyku rozhrania', async () => {
-    mockApiGet.mockRejectedValue(new Error('sieť'));
+    mockKontrola.mockRejectedValue(new Error('sieť'));
 
     render(<ResetPasswordClient />);
 
@@ -418,7 +420,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
 
     expect(await screen.findByRole('heading', { name: texts.invalidLink })).toBeInTheDocument();
     expect(screen.getAllByText(texts.invalidLink)).toHaveLength(2);
-    expect(mockApiGet).not.toHaveBeenCalled();
+    expect(mockKontrola).not.toHaveBeenCalled();
   });
 
   it('záložný text počas načítania zobrazenia častíc je v jazyku rozhrania', async () => {
@@ -430,7 +432,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('počas zmeny hesla ukáže tlačidlo text zmeny v jazyku rozhrania', async () => {
-    mockApiPost.mockReturnValue(new Promise(() => undefined) as never);
+    mockZmena.mockReturnValue(new Promise(() => undefined) as never);
     render(<ResetPasswordClient />);
     await screen.findByRole('heading', { name: texts.title });
 
@@ -440,7 +442,7 @@ describe.each(LOCALES)('stránka Zmena hesla, jazyk %s (nález 176)', (locale) =
   });
 
   it('záložný text počas načítania zobrazenia častíc po úspešnej zmene je v jazyku rozhrania', async () => {
-    mockApiPost.mockResolvedValue({ status: 200 } as never);
+    mockZmena.mockResolvedValue({ status: 200 } as never);
     render(<ResetPasswordClient />);
     await screen.findByRole('heading', { name: texts.title });
     mockSuspendParticles = true;
@@ -463,12 +465,12 @@ describe('zmena jazyka na otvorenej stránke Zmena hesla (nález 176)', () => {
 
     expect(screen.getByRole('heading', { name: TEXTS.de.title })).toBeInTheDocument();
     expect(screen.queryByText(TEXTS.sk.subtitle)).not.toBeInTheDocument();
-    expect(mockApiGet).toHaveBeenCalledTimes(1);
+    expect(mockKontrola).toHaveBeenCalledTimes(1);
   });
 
   it('dôvod neplatného odkazu sa po zmene jazyka preloží, lebo v stave je kód a nie text', async () => {
     mockLocale = 'sk';
-    mockApiGet.mockResolvedValue({ data: { valid: false } } as never);
+    mockKontrola.mockResolvedValue({ data: { valid: false } } as never);
     const { rerender } = render(<ResetPasswordClient />);
     expect(await screen.findByText(TEXTS.sk.tokenInvalid)).toBeInTheDocument();
 
@@ -478,6 +480,6 @@ describe('zmena jazyka na otvorenej stránke Zmena hesla (nález 176)', () => {
     const heading = screen.getByRole('heading', { name: TEXTS.pl.invalidLink });
     expect(within(heading.parentElement as HTMLElement).getByText(TEXTS.pl.tokenInvalid)).toBeInTheDocument();
     expect(screen.queryByText(TEXTS.sk.tokenInvalid)).not.toBeInTheDocument();
-    await waitFor(() => expect(mockApiGet).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockKontrola).toHaveBeenCalledTimes(1));
   });
 });

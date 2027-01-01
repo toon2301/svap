@@ -18,10 +18,11 @@ jest.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ refreshUser: jest.fn().mockResolvedValue(undefined) }),
 }));
 
-// Mock API
+// Mock API (overenie ide cez POST, nález 508) a CSRF token
+jest.mock('@/utils/csrf', () => ({ hasCsrfToken: () => true, fetchCsrfToken: jest.fn() }));
 jest.mock('@/lib/api', () => ({
   api: {
-    get: jest.fn(),
+    post: jest.fn(),
   },
   endpoints: {
     auth: {
@@ -31,11 +32,11 @@ jest.mock('@/lib/api', () => ({
 }));
 
 const mockUseSearchParams = useSearchParams as jest.MockedFunction<typeof useSearchParams>;
-const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
+const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
 
 describe('VerifyEmailPage', () => {
   beforeEach(() => {
-    mockApiGet.mockClear();
+    mockApiPost.mockClear();
   });
 
   it('renders loading state initially', () => {
@@ -54,7 +55,7 @@ describe('VerifyEmailPage', () => {
       get: jest.fn().mockReturnValue('test-token'),
     } as any);
 
-    mockApiGet.mockResolvedValueOnce({
+    mockApiPost.mockResolvedValueOnce({
       data: {
         verified: true,
         message: 'Email bol úspešne overený'
@@ -76,7 +77,7 @@ describe('VerifyEmailPage', () => {
       get: jest.fn().mockReturnValue('test-token'),
     } as any);
 
-    mockApiGet.mockRejectedValueOnce({
+    mockApiPost.mockRejectedValueOnce({
       response: {
         data: {
           error: 'Token expiroval'
@@ -114,7 +115,7 @@ describe('VerifyEmailPage', () => {
       get: jest.fn().mockReturnValue('test-token'),
     } as any);
 
-    mockApiGet.mockRejectedValueOnce({
+    mockApiPost.mockRejectedValueOnce({
       response: {
         data: {
           details: {
@@ -138,7 +139,7 @@ describe('VerifyEmailPage', () => {
       get: jest.fn().mockReturnValue('test-token'),
     } as any);
 
-    mockApiGet.mockRejectedValueOnce(new Error('Network error'));
+    mockApiPost.mockRejectedValueOnce(new Error('Network error'));
 
     render(<VerifyEmailPage />);
     
@@ -155,7 +156,7 @@ describe('VerifyEmailPage', () => {
       get: jest.fn().mockReturnValue(testToken),
     } as any);
 
-    mockApiGet.mockResolvedValueOnce({
+    mockApiPost.mockResolvedValueOnce({
       data: {
         verified: true
       }
@@ -164,9 +165,7 @@ describe('VerifyEmailPage', () => {
     render(<VerifyEmailPage />);
     
     await waitFor(() => {
-      expect(mockApiGet).toHaveBeenCalledWith('/auth/verify-email/', {
-        params: { token: testToken },
-      });
+      expect(mockApiPost).toHaveBeenCalledWith('/auth/verify-email/', { token: testToken });
     });
   });
 });

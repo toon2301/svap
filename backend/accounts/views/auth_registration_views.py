@@ -7,6 +7,7 @@ zachováva `from .auth import register_view` v views/__init__.
 """
 
 import logging
+from collections.abc import Mapping
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -212,24 +213,24 @@ def register_view(request):
 @email_verification_rate_limit
 def verify_email_view(request):
     """Overenie email adresy pomocou tokenu"""
-    # Podpora GET linku z emailu bez potreby CSRF (token v query stringu).
+    # Frontend posiela token v tele POST, aby sa nedostal do logov (nález 508); GET s tokenom v adrese ostáva pre
+    # otvorené karty a staršiu verziu frontendu.
     # Token strip-ujeme: email klienty pri zalomení dlhého linku vedia do URL
     # vniesť whitespace/nový riadok → UUID lookup by inak skončil "Neplatný token".
     if request.method == "GET":
         token = (request.query_params.get("token") or request.GET.get("token") or "").strip()
         data = {"token": token} if token else {}
     else:
-        data = request.data
-        raw_token = data.get("token") if hasattr(data, "get") else None
+        # Telo, ktoré nie je objekt (zoznam, text, číslo), sa posúdi ako prázdne, nie chybou 500.
+        data = request.data if isinstance(request.data, Mapping) else {}
+        raw_token = data.get("token")
         if isinstance(raw_token, str) and raw_token != raw_token.strip():
             data = {**data, "token": raw_token.strip()}
 
-    # Idempotencia: jednorazový token často spotrebuje PRVÝ request, ktorý nie je
-    # reálny klik používateľa – email klienty linky prefetchujú (Outlook SafeLinks,
-    # Gmail proxy) a React StrictMode v deve spúšťa verify efekt dvakrát. Ak token
-    # už bol úspešne použitý a účet JE overený, vráť success namiesto chyby
-    # „token už bol použitý" (bez opätovného vydania auth cookies – tie patria
-    # len prvému použitiu).
+    # Overený účet sa z odkazu neprihlasuje (R175), ani zo staršieho nepoužitého. Jednorazový token často spotrebuje
+    # PRVÝ request, ktorý nie je klik používateľa (email klienty linky prefetchujú: Outlook SafeLinks, Gmail proxy;
+    # React StrictMode v deve spúšťa verify efekt dvakrát), preto sa namiesto chyby vráti úspech, no bez údajov účtu
+    # a bez prihlasovacích cookies – tie patria len prvému overeniu.
     token_value = data.get("token")
     if token_value:
         from ..models import EmailVerification
@@ -240,19 +241,9 @@ def verify_email_view(request):
             )
         except Exception:
             existing = None
-        if existing is not None and existing.is_used and existing.user.is_verified:
+        if existing is not None and existing.user.is_verified:
             return Response(
-                {
-                    "message": "Email bol úspešne overený",
-                    "verified": True,
-                    "already_verified": True,
-                    "user": {
-                        "id": existing.user.id,
-                        "email": existing.user.email,
-                        "username": existing.user.username,
-                        "is_verified": existing.user.is_verified,
-                    },
-                },
+                {"message": "Účet už bol overený", "verified": True, "already_verified": True},
                 status=status.HTTP_200_OK,
             )
 

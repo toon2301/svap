@@ -231,6 +231,12 @@ const nextConfig = {
       });
     }
 
+    // Stránky z e-mailových odkazov majú token v adrese (starší tvar) alebo vo fragmente (nález 508): ako Referer
+    // pošlú iba pôvod, nie celú adresu. `:path*` zahŕňa aj samotné `/reset-password`.
+    for (const source of ['/verify-email', '/delete-account/confirm', '/reset-password/:path*']) {
+      headers.push({ source, headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }] });
+    }
+
     return headers;
   },
 

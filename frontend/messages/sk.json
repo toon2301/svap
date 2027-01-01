@@ -1170,6 +1170,8 @@
     "verifyRegisterAgain": "Registrovať sa znovu",
     "verifyBackHome": "Späť na hlavnú stránku",
     "verifyWaiting": "Prosím počkajte, overujem váš email...",
+    "verifyAlreadyTitle": "Účet už je overený",
+    "verifyAlreadyBody": "Tento účet už bol overený. Môžete sa prihlásiť.",
     "redirecting": "Presmerovávam...",
     "logoutDeferred": "Odhlásenie sa na serveri dokončí po obnovení pripojenia."
   },

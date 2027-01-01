@@ -5,10 +5,13 @@ export const dynamic = 'force-dynamic';
 import { useEffect, useRef, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { api, endpoints } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { responseData, translatedErrorText, translatedFieldMessages } from '@/lib/apiFieldErrors';
+import { readLinkToken } from '@/lib/emailLink';
+import { postEmailVerification } from '@/lib/emailLinkApi';
+import { useReloadOnHashChange } from '@/hooks/useReloadOnHashChange';
+import { logClientError } from '@/utils/clientLogging';
 
 /**
  * Stav overenia. Texty stránky sa neukladajú do stavu, ale sa prekladajú pri vykresľovaní: overenie beží raz (token je jednorazový)
@@ -18,7 +21,7 @@ import { responseData, translatedErrorText, translatedFieldMessages } from '@/li
  */
 type VerificationStatus =
   | { status: 'loading' }
-  | { status: 'success'; redirecting: boolean }
+  | { status: 'success'; redirecting: boolean; alreadyVerified?: boolean }
   | { status: 'error'; reason: 'missingToken' | 'failed' | 'tooManyRequests'; serverMessage?: string };
 
 function VerifyEmailContent() {
@@ -28,6 +31,7 @@ function VerifyEmailContent() {
   const { t } = useLanguage();
   const verifyStartedRef = useRef(false);
   const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>({ status: 'loading' });
+  useReloadOnHashChange();
 
   useEffect(() => {
     // Jednorazový token: React StrictMode spúšťa efekt v deve 2× – druhý request
@@ -36,19 +40,17 @@ function VerifyEmailContent() {
     verifyStartedRef.current = true;
 
     const verifyEmail = async () => {
-      // Trim: email klienty vedia pri zalomení linku pridať do tokenu whitespace.
-      const token = (searchParams?.get('token') ?? '').trim() || null;
-      
+      // Token z fragmentu alebo zo staršieho parametra; orezaný od medzier z e-mailových klientov.
+      const token = readLinkToken(searchParams);
+
       if (!token) {
         setVerificationStatus({ status: 'error', reason: 'missingToken' });
         return;
       }
 
       try {
-        // GET je podporované (linky z emailu) a nevyžaduje CSRF
-        const response = await api.get(endpoints.auth.verifyEmail, {
-          params: { token },
-        });
+        // Token ide v tele POST, aby sa nedostal do logov (nález 508).
+        const response = await postEmailVerification(token);
 
         if (response.data.verified) {
           // Obnov user dáta v AuthContexte, aby sa verifikačný badge zobrazil
@@ -56,7 +58,9 @@ function VerifyEmailContent() {
           void refreshUser({ force: true }).catch(() => undefined);
 
           // Automatické prihlásenie po úspešnej verifikácii
-          if (response.data.tokens) {
+          if (response.data.already_verified) {
+            setVerificationStatus({ status: 'success', redirecting: false, alreadyVerified: true });
+          } else if (response.data.tokens) {
             setVerificationStatus({ status: 'success', redirecting: true });
             
             // Presmerovanie na dashboard po 2 sekundách
@@ -74,7 +78,7 @@ function VerifyEmailContent() {
           });
         }
       } catch (error: unknown) {
-        console.error('Verification error:', error);
+        logClientError('Verification error', error);
 
         if ((error as { response?: { status?: number } })?.response?.status === 429) {
           setVerificationStatus({ status: 'error', reason: 'tooManyRequests' });
@@ -99,6 +103,7 @@ function VerifyEmailContent() {
       case 'loading':
         return t('auth.verifyLoading', 'Overujem email...');
       case 'success':
+        if (verificationStatus.alreadyVerified) return t('auth.verifyAlreadyTitle', 'Účet už je overený');
         return verificationStatus.redirecting
           ? t('auth.verifySuccessRedirect', 'Email bol úspešne overený! Presmerovávam na dashboard...')
           : t('auth.verifySuccess', 'Email bol úspešne overený!');
@@ -192,7 +197,9 @@ function VerifyEmailContent() {
             transition={{ duration: 0.5, delay: 0.6 }}
           >
             <p className="text-gray-600 mb-6">
-              {t('auth.verifySuccessBody', 'Váš email bol úspešne overený. Teraz sa môžete prihlásiť do svojho účtu.')}
+              {verificationStatus.alreadyVerified
+                ? t('auth.verifyAlreadyBody', 'Tento účet už bol overený. Môžete sa prihlásiť.')
+                : t('auth.verifySuccessBody', 'Váš email bol úspešne overený. Teraz sa môžete prihlásiť do svojho účtu.')}
             </p>
             <a
               href="/"

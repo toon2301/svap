@@ -14,12 +14,15 @@ for (const theme of ['light', 'dark'] as const) {
       await page.route(url => url.pathname.startsWith('/api/'), async route => {
         const request = route.request();
         const path = new URL(request.url()).pathname;
-        if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
-          writes += 1;
-          await route.abort('blockedbyclient');
-        } else if (request.method() === 'GET' && path === '/api/auth/password-reset-verify/e2e-uid/e2e-token/') {
+        // Kontrola odkazu posiela uid a token v tele POST (nález 508). Nič nemení, preto sa nepočíta ako zápis.
+        const check = request.method() === 'POST' && path === '/api/auth/password-reset/check/';
+        const body = check ? (request.postDataJSON() as { uid?: string; token?: string } | null) : null;
+        if (check && body?.uid === 'e2e-uid' && body.token === 'e2e-token') {
           verified += 1;
           await route.fulfill({ status: 200, json: { valid: true } });
+        } else if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
+          writes += 1;
+          await route.abort('blockedbyclient');
         } else {
           await route.continue();
         }

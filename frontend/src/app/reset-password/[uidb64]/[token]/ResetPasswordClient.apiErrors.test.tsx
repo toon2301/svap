@@ -1,14 +1,20 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import { api } from '@/lib/api';
 import { setApiErrorTranslator } from '@/lib/apiErrorTranslation';
 import en from '../../../../../messages/en.json';
 import ResetPasswordClient from './ResetPasswordClient';
 
+/** Kontrola odkazu prejde; zmenu hesla (druhá cesta toho istého `api.post`) nastaví každý test. */
+const mockZmena = jest.fn();
 jest.mock('@/lib/api', () => ({
-  api: { get: jest.fn(), post: jest.fn() },
+  api: {
+    post: (url: string, body: unknown) =>
+      url.endsWith('/check/') ? Promise.resolve({ data: { valid: true } }) : mockZmena(url, body),
+  },
 }));
+
+jest.mock('@/utils/csrf', () => ({ hasCsrfToken: () => true, fetchCsrfToken: jest.fn() }));
 
 jest.mock('@/components/ParticlesBackground', () => ({
   __esModule: true,
@@ -20,8 +26,6 @@ jest.mock('next/navigation', () => ({
   useParams: () => ({ uidb64: 'MQ', token: 'tajny-token' }),
 }));
 
-const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
-const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
 
 /**
  * Chyby servera na stránke Zmena hesla (nálezy 385 a 393). Stránka čítala `data.errors`, ktoré server neposiela,
@@ -47,9 +51,7 @@ async function odosliHeslo() {
 
 describe('ResetPasswordClient: chyby servera (nálezy 385 a 393)', () => {
   beforeEach(() => {
-    mockApiGet.mockReset();
-    mockApiPost.mockReset();
-    mockApiGet.mockResolvedValue({ data: { valid: true } } as never);
+    mockZmena.mockReset();
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
@@ -59,7 +61,7 @@ describe('ResetPasswordClient: chyby servera (nálezy 385 a 393)', () => {
   });
 
   it('zamietnuté heslo ukáže celkovú hlášku aj dôvod zo servera (nie všeobecnú chybu)', async () => {
-    mockApiPost.mockRejectedValueOnce(axiosChyba(400, ZAMIETNUTE));
+    mockZmena.mockRejectedValueOnce(axiosChyba(400, ZAMIETNUTE));
     await odosliHeslo();
 
     await waitFor(() => expect(screen.getByText('Heslo nespĺňa bezpečnostné požiadavky')).toBeInTheDocument());
@@ -84,7 +86,7 @@ describe('ResetPasswordClient: chyby servera (nálezy 385 a 393)', () => {
 
   it('v anglickom rozhraní ukáže celkovú hlášku aj dôvod v angličtine podľa kódu', async () => {
     setApiErrorTranslator((kod) => (en.apiErrors as Record<string, string>)[kod]);
-    mockApiPost.mockRejectedValueOnce(axiosChyba(400, ZAMIETNUTE));
+    mockZmena.mockRejectedValueOnce(axiosChyba(400, ZAMIETNUTE));
     await odosliHeslo();
 
     await waitFor(() => expect(screen.getByText('The password does not meet the security requirements')).toBeInTheDocument());
@@ -92,7 +94,7 @@ describe('ResetPasswordClient: chyby servera (nálezy 385 a 393)', () => {
   });
 
   it('vypršaný odkaz ukáže dôvod odkazu, nie všeobecnú chybu', async () => {
-    mockApiPost.mockRejectedValueOnce(
+    mockZmena.mockRejectedValueOnce(
       axiosChyba(400, { error: 'Odkaz na reset hesla vypršal alebo je neplatný', error_code: 'reset_link_expired' }),
     );
     await odosliHeslo();
@@ -102,7 +104,7 @@ describe('ResetPasswordClient: chyby servera (nálezy 385 a 393)', () => {
   });
 
   it('pri obmedzení počtu pokusov (429) ukáže text rozhrania, nie text servera', async () => {
-    mockApiPost.mockRejectedValueOnce(
+    mockZmena.mockRejectedValueOnce(
       axiosChyba(429, { error: 'Príliš veľa pokusov. Skúste to znovu neskôr.', code: 'RATE_LIMITED' }),
     );
     await odosliHeslo();
@@ -115,14 +117,14 @@ describe('ResetPasswordClient: chyby servera (nálezy 385 a 393)', () => {
     ['výpadok siete bez odpovede', { isAxiosError: true, message: 'Network Error' }],
     ['odpoveď bez textu chyby', axiosChyba(500, {})],
   ])('%s ukáže všeobecnú chybu stránky', async (_nazov, chyba) => {
-    mockApiPost.mockRejectedValueOnce(chyba);
+    mockZmena.mockRejectedValueOnce(chyba);
     await odosliHeslo();
 
     await waitFor(() => expect(screen.getByText('Chyba pri zmene hesla. Skúste to znovu.')).toBeInTheDocument());
   });
 
   it('starší tvar chýb `errors` zo servera sa číta ako doteraz', async () => {
-    mockApiPost.mockRejectedValueOnce(axiosChyba(400, { errors: { password: ['Heslo je príliš slabé.'] } }));
+    mockZmena.mockRejectedValueOnce(axiosChyba(400, { errors: { password: ['Heslo je príliš slabé.'] } }));
     await odosliHeslo();
 
     await waitFor(() => expect(screen.getByText('Heslo je príliš slabé.')).toBeInTheDocument());
