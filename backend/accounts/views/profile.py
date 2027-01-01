@@ -77,11 +77,12 @@ def update_profile_view(request):
             # Bez zablokovania requestu – logovanie by išlo sem, ak by sme ho chceli
             pass
 
-        # Log zmeny profilu
-        changes = {}
-        for field, new_value in serializer.validated_data.items():
-            if field in original_data and original_data[field] != new_value:
-                changes[field] = {"old": original_data[field], "new": new_value}
+        # Log zmeny profilu: len názvy zmenených polí, hodnoty sú osobné údaje (nález 500)
+        changes = [
+            field
+            for field, new_value in serializer.validated_data.items()
+            if field in original_data and original_data[field] != new_value
+        ]
 
         # Ak používateľ manuálne upravil meno alebo priezvisko, nastav flag
         # Toto zabezpečí, že OAuth prihlásenie neprepíše manuálne zmenené meno

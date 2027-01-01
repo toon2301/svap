@@ -135,10 +135,9 @@ class TestAuditLogger(TestCase):
     def test_log_email_verification_failed(self, mock_settings, mock_audit_logger):
         """Test logovania neúspešnej email verifikácie"""
         mock_settings.DEBUG = False
-        token = "test-token-123"
         reason = "invalid_or_expired"
 
-        log_email_verification_failed(token, self.ip_address, self.user_agent, reason)
+        log_email_verification_failed(self.ip_address, self.user_agent, reason)
 
         # Kontrola, že sa zavolal audit_logger.warning
         mock_audit_logger.warning.assert_called_once()
@@ -152,8 +151,7 @@ class TestAuditLogger(TestCase):
         self.assertIsNone(record["user_email"])
         self.assertEqual(record["ip_address"], self.ip_address)
         self.assertEqual(record["user_agent"], self.user_agent)
-        self.assertIn("token", record["details"])
-        self.assertEqual(record["details"]["reason"], reason)
+        self.assertEqual(record["details"], {"reason": reason})
 
     @patch("swaply.audit_logger.audit_logger")
     @patch("swaply.audit_logger.settings")
@@ -244,4 +242,4 @@ def test_audit_convenience_functions(db):
     log_login_failed("u2@example.com", "127.0.0.1", "ua")
     log_registration_success(user, "127.0.0.1", "ua")
     log_email_verification_success(user, "127.0.0.1", "ua")
-    log_email_verification_failed("token", "127.0.0.1", "ua", reason="invalid")
+    log_email_verification_failed("127.0.0.1", "ua", reason="invalid")

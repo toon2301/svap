@@ -306,11 +306,10 @@ def verify_email_view(request):
                 return resp
             else:
                 # Log neúspešnú verifikáciu
-                token = request.data.get("token", "unknown")
                 ip_address = request.META.get("REMOTE_ADDR")
                 user_agent = request.META.get("HTTP_USER_AGENT")
                 log_email_verification_failed(
-                    token, ip_address, user_agent, "invalid_or_expired"
+                    ip_address, user_agent, "invalid_or_expired"
                 )
 
                 return error_response(
