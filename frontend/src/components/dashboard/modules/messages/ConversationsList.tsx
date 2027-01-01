@@ -600,7 +600,7 @@ export function ConversationsList({
       <div className={className || (isCompact ? '' : 'max-w-4xl mx-auto')}>
         <div
           data-onboarding={messagesTabsOnboardingTarget}
-          className={isMobile && !isCompact ? 'mx-3 mt-4 mb-3' : 'mb-3 px-3'}
+          className={isMobile && !isCompact ? 'mx-3 mt-4 mb-3' : 'mb-3'}
         >
           <MessageConversationTabs
             activeTab={activeTab}
@@ -681,7 +681,7 @@ export function ConversationsList({
     <div className={wrapperClassName}>
       <div
         data-onboarding={messagesTabsOnboardingTarget}
-        className={isMobile && !isCompact ? 'mx-3 mt-4 mb-3' : 'mb-3 px-3'}
+        className={isMobile && !isCompact ? 'mx-3 mt-4 mb-3' : 'mb-3'}
       >
         <MessageConversationTabs
           activeTab={activeTab}

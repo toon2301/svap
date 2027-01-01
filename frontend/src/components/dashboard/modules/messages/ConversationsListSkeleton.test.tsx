@@ -34,6 +34,13 @@ describe('Kostra zoznamu správ', () => {
     expect(tlacidlo()).not.toBeInTheDocument();
   });
 
+  it('zástupka prepínača má na počítači rovnaké odsadenie ako zástupka vyhľadávania (nález 505)', () => {
+    render(<ConversationsListSkeleton variant="rail" />);
+
+    expect(tabs()?.className).not.toMatch(/(^|\s)(px|mx|pl|pr|ml|mr)-[1-9]/);
+    expect(hladanie()?.className).not.toMatch(/(^|\s)(px|mx|pl|pr|ml|mr)-[1-9]/);
+  });
+
   it('zástupky stoja pred riadkami v rovnakom poradí ako hlavička zoznamu', () => {
     render(<ConversationsListSkeleton />);
 

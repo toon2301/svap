@@ -144,3 +144,33 @@ describe('ostatné rozloženia ostávajú bez prilepeného vyhľadávania', () =
     expect(container.querySelectorAll('.sticky')).toHaveLength(0);
   });
 });
+
+const prepinac = () => document.querySelector('[data-onboarding="messages-tabs"]') as HTMLElement;
+const VODOROVNE_ODSADENIE = /(^|\s)(px|mx|pl|pr|ml|mr)-[1-9]/;
+
+describe('prepínač Správy | Žiadosti je rovnako široký ako pole vyhľadávania (nález 505)', () => {
+  it('v pravom paneli na počítači nemá vodorovné odsadenie, rovnako ako vyhľadávanie', async () => {
+    mockIsMobile = false;
+    await renderList('rail');
+
+    expect(prepinac().className).not.toMatch(VODOROVNE_ODSADENIE);
+    expect((screen.getByRole('textbox').parentElement as HTMLElement).className).not.toMatch(VODOROVNE_ODSADENIE);
+  });
+
+  it('v pravom paneli bez konverzácií má rovnakú šírku ako v zozname', async () => {
+    mockIsMobile = false;
+    (listConversations as jest.Mock).mockResolvedValue([]);
+    render(<ConversationsList currentUserId={1} variant="rail" />);
+
+    await waitFor(() => expect(screen.queryByTestId('conversations-list-skeleton')).not.toBeInTheDocument());
+
+    expect(prepinac().className).not.toMatch(VODOROVNE_ODSADENIE);
+  });
+
+  it('na mobile ostáva odsadený rovnako ako vyhľadávanie', async () => {
+    await renderList();
+
+    expect(prepinac()).toHaveClass('mx-3');
+    expect(screen.getByRole('textbox').parentElement).toHaveClass('mx-3');
+  });
+});
