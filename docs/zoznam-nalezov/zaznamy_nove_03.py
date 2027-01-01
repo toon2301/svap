@@ -282,8 +282,9 @@ NEW_ITEMS_ZAZNAMY = [
               'Sentry ho maskuje a hlavičku `Referer` zahadzuje; stránky majú `Referrer-Policy: strict-origin`, takže prehliadač v '
               '`Referer` (aj do logu gunicornu) posiela len pôvod; overený účet sa zo starého odkazu neprihlási ani nevráti '
               'údaje. OSTÁVA: F2 – e-maily stále posielajú starý tvar odkazu, '
-              'takže token je v adrese načítanej stránky (história prehliadača, prípadne log okraja Railway); F3 – staré cesty API '
-              'a `GET /api/auth/verify-email/` s tokenom v adrese stále prijíma server (otvorené staré karty).',
+              'takže token ide na server už pri načítaní stránky (prípadný log okraja Railway); v histórii prehliadača a v archíve '
+              'e-mailov ostane aj po F2 (stránka fragment z adresy neodstraňuje), tam ho obmedzuje len platnosť; F3 – staré cesty '
+              'API a `GET /api/auth/verify-email/` s tokenom v adrese stále prijíma server (otvorené staré karty).',
          note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy alebo Sentry so záznamom spred F1 alebo adresu '
               'odkazu, môže nepoužitým platným tokenom vstúpiť do neovereného účtu (48 hodín), nastaviť nové heslo '
               '(`PASSWORD_RESET_TIMEOUT`, predvolene 24 hodín) alebo zmazať účet (48 hodín). F2 až po ručnom teste F1 a schválení '

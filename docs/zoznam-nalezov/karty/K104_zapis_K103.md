@@ -422,7 +422,8 @@ ukáže „Neplatný odkaz“ (stačí potom stránku obnoviť). Backend nevraca
 
 | Riziko | Závažnosť | Opatrenie |
 | --- | --- | --- |
-| Token ostáva v odkaze z e-mailu do F2 (adresa stránky: prípadný log okraja Railway, história prehliadača, rozšírenia, archív Resend) | stredná | F2 hneď po tvojom ručnom teste |
+| Do F2 ide token z odkazu na server už pri načítaní stránky (prípadný log okraja Railway) | stredná | F2 hneď po tvojom ručnom teste |
+| Token je v histórii prehliadača, vidia ho rozšírenia a ostáva v archíve Resend, a to aj po F2 (fragment sa z adresy neodstraňuje) | nízka (platí krátko) | obmedzuje ho platnosť tokenu |
 | Staré cesty API a `GET /api/auth/verify-email/` ostávajú (otvorené staré karty) | nízka | F3 po lehote obnovy hesla |
 | Už zapísané logy a transakcie Sentry obsahujú tokeny | nízka (prístup máš len ty; tokeny dnes platia najviac 48 hodín) | časť 13.9 |
 | Či okraj Railway zapisuje cesty a parametre, ostáva neoverené | nízka (logy 7 dní, prístup máš len ty) | F2 |
