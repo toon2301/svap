@@ -166,6 +166,12 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Vetva `K104` (z `main` `cf059e21`): analýza pluginu Matt Pocock Skills, mapovanie nálezov 508 a 81 s pokusmi a '
+      'nezávislou kontrolou R136 a návrh v karte `karty/K104_zapis_K103.md`; aplikačný kód ani pravidlá sa nemenili. Nález '
+      '508 doplnený o ďalšie miesta úniku tokenov a o staré overovacie odkazy; nový nález 509 (e-mail v adrese pri '
+      'registrácii, PRED NASADENÍM). Čaká na majiteľa: R173 (poradie a skupina 508), R174 (riešenie 508), R175 (starší '
+      'overovací odkaz), R176 (plugin).'),
+    ('1. 1. 2027',
       'Vetva K104 (z `main` `cf059e21`): uzavretie K103 – PR #387 zlúčený (1. 1. 2027 15:12 UTC), nasadenie overené '
       'majiteľom, CI zlučovacieho commitu zelené (checks, backend-postgres), ručný test kroku 50 prešiel pre 504, 507, 506, '
       '503 a 505 (PC aj iPhone) bez nových nálezov; 500 sa ručne netestuje (R130). Ďalej nasleduje analýza pluginu Matt '

@@ -135,4 +135,32 @@ DECISIONS_ZAZNAMY = [
          odpoved='Majiteľ 1. 1. 2027: fotografiu vnútri rámu definitívne schvaľuje; pri oprave dlhého mena zachovať schválený vzhľad '
                 'variantu A.',
          datum='1. 1. 2027'),
+    dict(id='R173', tema='K104: poradie nálezov 508 a 81 a skupina 508',
+         otazka='Mapovanie ukázalo, že 508 (overovacie tokeny v logoch a Sentry) umožňuje prevziať alebo zmazať účet; R3 pritom určuje, '
+                'že 81 ide v dávke K104. Možnosti: (A) K104 = 508, K105 = 81 (mení sa len číslo dávky, R3 variant A ostáva) a 508 '
+                'preradiť do HNEĎ s vysokým dopadom; (B) K104 = 81 podľa R3, 508 v K105; (C) obe v K104.',
+         odporucanie='A: 508 je bezpečnostná chyba, 81 zriedkavý prípad po nasadení. B predĺži riziko o dávku, C mieša dve rizikové zmeny '
+                    '(údaje v databáze a overovanie tokenov) a sťaží návrat.',
+         kedy='Pred implementáciou K104.'),
+    dict(id='R174', tema='Riešenie nálezu 508 (tokeny v logoch a Sentry)',
+         otazka='Návrh je v karte K104, časť 7. Možnosti: (A) token mimo adresy (odkazy s fragmentom, token v tele POST, čistenie '
+                'Sentry, `Referrer-Policy`) v dvoch nasadeniach: najprv čítačka, potom formát odkazov; (B) to isté v jednom PR; (C) len '
+                'filtrovať logy a Sentry.',
+         odporucanie='A: pri B pár minút po nasadení nefunguje overenie alebo obnova hesla a vrátenie zmeny rozbije už odoslané odkazy; C '
+                    'nerieši log okraja Railway ani odkaz z e-mailu.',
+         kedy='Pred implementáciou K104.'),
+    dict(id='R175', tema='Starší overovací odkaz už overeného účtu (508)',
+         otazka='Opätovné odoslanie overovacieho e-mailu nezruší staršie odkazy: nepoužitý starší odkaz prihlási aj už overený účet '
+                '(overené pokusom). Možnosti: (A) overený účet sa z overovacieho odkazu neprihlási, ukáže sa „už overené“; (B) nechať '
+                'ako dnes.',
+         odporucanie='A: mení len zriedkavý klik na starý odkaz a zavrie zbytočnú cestu k prihláseniu. Pri B môže preposlaný alebo uniknutý '
+                    'starý e-mail až 48 hodín prihlásiť cudzieho človeka.',
+         kedy='Pred implementáciou K104.'),
+    dict(id='R176', tema='Matt Pocock Skills (Grill Me): inštalovať alebo prevziať princípy',
+         otazka='Analýza je v karte K104, časť 3. Možnosti: (A) plugin neinštalovať a do AGENTS.md a POSTUP.md doplniť vybrané princípy '
+                '(fakty dohľadá agent; zoznam predpokladov; poradie otázok; najprv ukáž chybu; kolo otázok pri veľkej funkcii; '
+                'porovnanie diffu s návrhom); (B) nainštalovať plugin; (C) kombinácia.',
+         odporucanie='A: rovnaké pre Claude aj Codex, bez cudzej závislosti a nových oprávnení. Plugin koliduje s limitom 3 otázok, dubluje '
+                    'zoznam nálezov a R136 a sám sa aktualizuje.',
+         kedy='Pred zmenou pravidiel; kým nie je odpoveď, pravidlá sa nemenia.'),
 ]

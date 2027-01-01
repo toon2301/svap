@@ -270,18 +270,28 @@ NEW_ITEMS_ZAZNAMY = [
               'volaný po uložení transakcie. Súvisí s nálezom o hodnotách profilu v logu. Odhad M.',
          dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
     dict(n=508, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Overovací token a token na obnovu hesla sú v adrese požiadavky na backend, takže sa ukladajú do prístupových logov.',
-         what='Overenie e-mailu sa volá `GET /api/auth/verify-email/?token=…` (`frontend/src/app/verify-email/page.tsx`) a kontrola '
-              'aj potvrdenie obnovy hesla majú token v ceste (`/api/auth/password-reset-verify/<uid>/<token>/`, '
-              '`/api/auth/password-reset/<uid>/<token>/`). Produkčný backend (gunicorn, `backend/start-http.sh` s `--access-logfile '
-              '-` a predvoleným formátom) zapisuje celú adresu aj s parametrami. Sentry pri chybe na takej požiadavke posiela adresu '
-              'a parametre bez čistenia (`_sentry_before_send` odstraňuje len hlavičky). Nepoužitý overovací token (platí 48 hodín) '
-              'po overení zároveň prihlási do účtu a použitý vráti e-mail, meno a ID používateľa '
-              '(`accounts/views/auth_registration_views.py`). Overené čítaním kódu projektu a knižníc gunicorn a Sentry; na '
-              'produkčných logoch sa neoverovalo.',
-         note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy, môže nepoužitým overovacím tokenom vstúpiť do '
-              'účtu, nepoužitým tokenom na obnovu hesla (predvolene 24 hodín) nastaviť nové heslo a použitým overovacím tokenom '
-              'zistiť e-mail účtu. Pravidlo projektu zakazuje tokeny v logoch. Návrh: token posielať v tele požiadavky POST (vzor už '
-              'je pri potvrdení zmazania účtu) alebo ho v prístupovom logu a v Sentry skryť; spôsob rozhodnúť pri mapovaní. Odhad M.',
-         dec=None, src='nezávislá kontrola R136 nálezu 500 (K103, 1. 1. 2027)'),
+         kratko='Tokeny na overenie e-mailu, obnovu hesla a zmazanie účtu sú v adresách, takže sa ukladajú do logov a do Sentry.',
+         what='Overenie e-mailu sa volá `GET /api/auth/verify-email/?token=…` (`frontend/src/app/verify-email/page.tsx`), obnova '
+              'hesla má token v ceste (`/api/auth/password-reset-verify/<uid>/<token>/`, `/api/auth/password-reset/<uid>/<token>/`) '
+              'a odkazy v e-mailoch (aj na zmazanie účtu) nesú token v adrese. Dostáva sa do prístupového logu gunicornu (adresa aj '
+              '`Referer`) a daphne, do `django.request`, do Sentry backendu (adresa, parametre, `Referer`, tag `http.route`) aj '
+              'frontendu (drobčeky). Starší nepoužitý overovací token prihlási aj už overený účet a použitý vráti e-mail, '
+              'používateľské meno a ID bez časového limitu (`accounts/views/auth_registration_views.py`). Overené pokusmi s '
+              'vymyslenými tokenmi (`karty/K104_zapis_K103.md`); na produkčných logoch sa neoverovalo.',
+         note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy alebo Sentry, môže nepoužitým tokenom vstúpiť '
+              'do neovereného účtu, nastaviť nové heslo (predvolene 24 hodín) alebo účet zmazať (48 hodín). Pravidlo projektu '
+              'zakazuje tokeny v logoch. Návrh po mapovaní a R136: token mimo adresy (fragment a telo `POST`), čistenie Sentry, '
+              'dve nasadenia (karta K104, časť 7). Odhad M.',
+         dec='ROZHODNUTIE R174', src='nezávislá kontrola R136 nálezu 500 (K103, 1. 1. 2027)'),
+    dict(n=509, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Kontrola dostupnosti e-mailu pri registrácii posiela e-mail v adrese, takže sa ukladá do logov.',
+         what='Po opustení poľa e-mail volá registračný formulár `GET /api/auth/check-email/<email>/` '
+              '(`frontend/src/components/register/useRegisterForm.ts:238`, `backend/accounts/urls.py:46`, '
+              '`backend/accounts/views/email_check.py:24`). E-mail je v ceste: gunicorn zapisuje celý riadok požiadavky (overené '
+              'pokusom pri mapovaní 508), backendová Sentry cestu s e-mailom nemaskuje (`backend/swaply/settings.py` skrýva len čísla '
+              'a UUID) a frontendová Sentry nečistí drobčeky volaní (čítaním kódu).',
+         note='JASNÉ. Zistené pri nezávislej kontrole R136 k nálezu 508. Pravidlo projektu zakazuje osobné údaje v logoch: kto vidí '
+              'logy, má e-maily zadané v registrácii. Návrh: `POST` s e-mailom v tele, rovnaké limity; upraviť '
+              '`test_email_check_view.py` a `test_api_error_codes_auth.py`. Samostatná malá oprava po 508. Odhad S.',
+         dec=None, src='nezávislá kontrola R136 nálezu 508 (K104, 1. 1. 2027)'),
 ]
