@@ -14,7 +14,7 @@ Tento súbor platí pre každého agenta, ktorý v repozitári pracuje. Kód, ko
 - Nič nevypisuj z odpovedí servera ani z textov stránky. Z výpisov chýb môžu ísť len cesty bez ID a slugov, názvy parametrov, počty a časy.
 - PR otvára a zlučuje len majiteľ. Agent vetvu nahrá (push) a napíše, čo je v nej. Odpovede a uzatváranie vlákien na GitHube robí tiež majiteľ.
 - Nikdy nezmäkčuj test, aby prešiel: nezvyšuj timeouty ani tolerancie, nepreskakuj ani nevypínaj testy a nepridávaj automatické opakovania bez dôkazu o príčine.
-- Pred odovzdaním urob kontrolu po sebe podľa `docs/zoznam-nalezov/POSTUP.md`, časť 12 (cesta používateľa pred kódom, test so skutočným jazykom, vlastná kontrola v prehliadači, manuál prejdený proti kódu, hraničné vstupy, vlastný diff a pri každom tvrdení uvedené, ako je overené); platí pre oboch agentov (rozhodnutie majiteľa R103, 3. 12. 2026). Mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone.
+- Pred odovzdaním urob kontrolu po sebe podľa `docs/zoznam-nalezov/POSTUP.md`, časť 12 (cesta používateľa pred kódom, test so skutočným jazykom, vlastná kontrola v prehliadači, manuál prejdený proti kódu, hraničné vstupy, vlastný diff porovnaný so schváleným návrhom a pri každom tvrdení uvedené, ako je overené); platí pre oboch agentov (rozhodnutie majiteľa R103, 3. 12. 2026). Mobilné zobrazenie v Chromiu nenahrádza test na skutočnom iPhone.
 
 ## Dvaja agenti, dve oblasti
 
@@ -37,6 +37,7 @@ Tento súbor platí pre každého agenta, ktorý v repozitári pracuje. Kód, ko
 
 - Majiteľ robí rozhodnutia pri probléme, ktorý sa práve rieši. Keď pri mapovaní alebo oprave nálezu treba jeho rozhodnutie, agent sa opýta hneď a **pred opravou toho nálezu**: v čom je problém, 2 až 3 možnosti, odporúčanie a súvisiace nálezy. Kód nálezu sa nemení, kým majiteľ neodpovie. Odpoveď sa hneď zapíše do zoznamu (`zapis.py rozhodnutie`) a nález sa opraví v tej istej vetve. Otázky „do zásoby“ sa nepridávajú. Čo sa týka viacerých nálezov naraz (napr. hosting, chybové kódy), agent sa opýta pri prvom takom nálezu a odpoveď platí pre ostatné.
 - **Samostatnosť:** agent sa nemusí pýtať na bežné technické rozhodnutia, ktoré nemenia schválené správanie aplikácie; rozhodne sám a stručne ich uvedie v popise vetvy. Vzhľad (R49), výnimka z pravidla 500 riadkov a zatvorenie nálezu bez opravy sa pýtajú vždy.
+- **Fakty dohľadá agent, rozhoduje majiteľ (R176, 1. 1. 2027):** pred otázkou agent sám overí všetko, čo sa dá zistiť z kódu, testov, dokumentácie alebo pokusom; v otázke uvedie, čo overil a čo sa overiť nedalo a prečo.
 - **Blokovanie:** ak agent preskočí nález čakajúci na rozhodnutie (majiteľ neodpovedal), nesmie začať riešiť nález, ktorý je od neho závislý. Závislosť zapíše do fronty (`zapis.py fronta po`) ešte pred preskočením a skontroluje aj texty nálezov („súvisí“, „ide spolu s“).
 - **Evidencia:** staré neodpovedané rozhodnutia v zozname (časť 6) sa nesmú vymazať bez zachovania ich obsahu a prepojenia na príslušné nálezy. Ostávajú v zozname a agent sa na ne opýta, keď príde rad na ich nález.
 - Podrobnosti sú v `docs/zoznam-nalezov/POSTUP.md`, časť 9.

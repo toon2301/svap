@@ -8,6 +8,8 @@
 > **Doplnenie z 30. 11. 2026 (R93):** rozhodnutia majiteľa sa robia pri nálezoch, ktoré sa práve riešia, nie do zásoby (časť 9).
 >
 > **Doplnenie z 3. 12. 2026 (R103):** každá dávka, ktorá mení kód alebo testy, sa končí kontrolou po sebe (časť 12); dodržiavajú ju obaja agenti.
+>
+> **Doplnenie z 1. 1. 2027 (R176):** návrh má zoznam predpokladov a chyba sa pred opravou najprv ukáže (časť 3), pribudli dve pravidlá o otázkach (časť 9) a porovnanie výsledku so schváleným návrhom (časť 12).
 
 Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami). Cieľ: obaja agenti (**agent** a **kolega**) vedia sami,
 čo je ďalší krok, bez toho, aby všetko išlo cez jedného z nich, a zoznam nálezov zostáva jediným miestom, kde je vidieť stav práce.
@@ -59,8 +61,10 @@ Postup vznikol z odpovede majiteľa z 26. 11. 2026 (body 1 až 5 s doplneniami).
 2. **Mapovanie.** JASNÉ položka: pred opravou over čítaním kódu, že nález ešte platí (nie z textu zoznamu). NEJASNÉ položka: najprv len
    zmapuj a vráť zistenie majiteľovi, kód nemeň, kým majiteľ nepovie. Nález, ktorý už neplatí, sa nezatvára sám: odporúčanie ide
    majiteľovi (`rozhodnutie`), až po odpovedi `zatvor`. Ak mapovanie ukáže, že treba rozhodnutie majiteľa, spýtaj sa hneď, pred opravou
-   tohto nálezu (časť 9).
-3. **Oprava.** Malé logické commity (prvý riadok najviac 72 znakov, po slovensky), jeden nález = jeden commit. Nový test v novom súbore
+   tohto nálezu (časť 9). Návrh dávky má zoznam predpokladov, na ktorých stojí, s označením **overené** (ako) alebo **neoverené**;
+   neoverený predpoklad, od ktorého závisí riešenie, sa pred implementáciou overí, alebo sa z neho stane otázka (R176).
+3. **Oprava.** Malé logické commity (prvý riadok najviac 72 znakov, po slovensky), jeden nález = jeden commit. Pri oprave chyby najprv
+   priprav test alebo pokus, ktorý ju spoľahlivo ukáže a pred opravou zlyhá; ak to technicky nejde, napíš prečo (R176). Nový test v novom súbore
    s názvami po slovensky; `tsc`, ESLint a celý Jest; zámerné zásahy do kódu (mutácie) dokazujú, že testy chybu zachytia. Súbory nad
    500 riadkov sa nemenia (len sa nahlásia). Čo je mimo úlohy, len nahlás. Pred zápisom do zoznamu urob **kontrolu po sebe** (časť 12).
 4. **Zápis do zoznamu** (časť 4): každý hotový nález `hotove`, nové nálezy `novy`, poradie `fronta …`, hlavička a denník `zmena`.
@@ -184,6 +188,10 @@ pre ostatné.
 3. **Evidencia.** Neodpovedané rozhodnutie sa nesmie vymazať bez zachovania jeho obsahu (téma, otázka, možnosti, odporúčanie) a prepojenia na
    príslušné nálezy (pole `dec` nálezu a stĺpec „Kedy“ rozhodnutia). Ostáva v zozname do odpovede majiteľa a agent sa naň opýta, keď príde rad
    na jeho nález. Staré neodpovedané rozhodnutia (časť 6 zoznamu) sa preto nemažú ani neprepisujú.
+4. **Poradie otázok (R176).** Pýtaj sa len na rozhodnutia, ktorých predpoklady sú vyriešené; ak od odpovede závisí ďalšie
+   rozhodnutie, napíš to v otázke.
+5. **Kolo otázok pri veľkej funkcii (R176).** Pri redesigne alebo funkcii so zložitosťou L, ktorá je práve na rade, môže majiteľ požiadať
+   o kolo otázok: agent prejde rozhodnutia po kolách (v medziach limitu otvorených otázok) a návrh napíše až po nich.
 
 Okrem toho zastav, napíš majiteľovi jednu správu s odporúčaním a nepokračuj v tom, čo od odpovede závisí, keď:
 
@@ -235,7 +243,7 @@ rozostupy, rovnaké rozmery rovnakých prvkov, zarovnanie, zaoblenie, kontrast a
 5. **Hraničné vstupy a rovnaký vzor inde.** Vyskúšaj prázdne a príliš dlhé hodnoty, adresu s ďalšími parametrami, iný jazyk a výpadok
    siete. Po oprave vyhľadaj rovnaký vzor inde v kóde (`grep`) a uveď výsledok: nájdené a opravené, nájdené a len nahlásené, nenájdené.
 6. **Vlastný diff ako cudzí.** Pred pushom prečítaj celý diff, akoby ho písal niekto iný: čo chýba, čo sa môže rozbiť, kde kód robí
-   niečo iné, než hovorí popis alebo karta.
+   niečo iné, než hovorí popis alebo karta. Porovnaj výsledok so schváleným návrhom a uveď, čo z neho chýba a čo je navyše (R176).
 7. **Označ, ako je to overené.** Pri každom tvrdení v karte a v správe majiteľovi uveď jeden zo spôsobov: **prehliadač** (Chromium,
    mobilné zobrazenie alebo počítač), **skutočný iPhone** (len ručný test majiteľa), **test so zapojením ako v produkcii** alebo **len
    čítanie kódu**. Slovo „hotové“ sa bez tohto označenia nepoužíva; čo nie je overené, sa tak aj nazve.
