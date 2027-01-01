@@ -131,3 +131,69 @@ kontrolu prekladov a veľké (74, 261, 262, 265, 499) idú zvlášť.
 2. **Rozsah K103** (500, 503 až 507) a jednorazová výnimka z limitu 500 riadkov pre `ConversationsList.tsx`? Odporúčam áno.
 3. **R3 (81), číselné slugy:** A – zakázať ich pri tvorbe (predpona `u-`) a existujúce migrovať, alebo B – uprednostniť slug pred ID
    len vo frontende? Odporúčam A: B nerieši, že meno účtu a číslo účtu majú rovnaký tvar.
+
+## 8. Schválenie majiteľa (1. 1. 2027)
+
+- **R170:** variant A pri 504, vrátane „Znovu zdieľané“ v mobilnom detaile; rovnaký vzhľad na počítači, mobile a v oboch režimoch.
+- **R171:** rozsah a poradie 500, 507, 506, 504, 503, 505; výnimka pre `ConversationsList.tsx` len na zarovnanie prepínača bez
+  navýšenia riadkov; do ručného testu aj 507 a 503.
+- **R3:** variant A pri 81, samostatná dávka K104. Pred realizáciou preveriť konflikty existujúcich adries, spätnú kompatibilitu
+  odkazov a bezpečnosť migrácie údajov. V K103 sa nerobí.
+
+## 9. Realizácia
+
+Jeden nález = jeden commit. Vzhľad menia len 504 (R170), 505 (R171) a 506 (skryté tlačidlo); 503 upravuje iba výšku okien.
+
+| Nález | Commit | Čo sa zmenilo | Ako overené |
+| --- | --- | --- | --- |
+| 500 | `6e39a46e` | Auditný log nesie len názvy zmenených polí (aj pri `DEBUG`) a pri neúspešnom overení e-mailu už ani časť tokenu. | Nový test nad skutočnými riadkami loggera, 4 skúšobné pokazenia, celý backend na SQLite. |
+| 507 | `b087069a` | Oba editory hodín používajú jednu funkciu `openingHoursSummary.ts`; zatvorený deň ukončí skupinu. | Testy so skutočným jazykom, 3 pokazenia, Chromium (počítač aj mobilné zobrazenie). |
+| 506 | `2349e6cf` | Bez zapnutého dňa sa tlačidlo „Otváracia doba“ neukáže (`activeOpeningHours.ts`, tri miesta). | Nové testy, 4 pokazenia, Chromium: firma bez hodín aj s hodinami, počítač aj mobil. |
+| 504 | `7da56796` | Prezdieľaný obsah je v ráme s menom pôvodného autora; nápis „Znovu zdieľané“ je aj v mobilnom detaile. | Testy (nové aj upravené), 7 pokazení, Chromium: počítač aj mobil, svetlá aj tmavá téma. |
+| 503 | `80851500` | Sedem spodných okien má v podporovaných prehliadačoch výšku `90dvh`; na počítači ostáva `85vh`. | Test tried, pokazenie, poradie pravidiel v skompilovanom CSS, jedno okno v Chromiu. |
+| 505 | `2f8d5198` | Prepínač Správy/Žiadosti je na počítači rovnako široký ako vyhľadávanie, aj v kostre; mobil bez zmeny. | Testy, 3 pokazenia, meranie v Chromiu: 1440 px a 1024 px rovnaké okraje, mobil 366 px ako predtým. |
+
+**Pri 504 na potvrdenie pri ručnom teste:** fotka pôvodného príspevku je teraz vnútri rámu; rám má aj stav „pôvodný príspevok nie je
+dostupný“ (tlmený). Pri tom som opravil staršie stlačenie mena autora v dvojstĺpcovom okne (pri 1280 × 660 mu ostal 1 px). Pri veľmi
+nízkom okne s rozbalenými oboma textami treba okno posunúť o 33 px.
+
+**Pri 503:** Chromium má `vh` a `dvh` rovnaké, skutočný účinok ukáže len iPhone Safari.
+
+## 10. Nezávislá kontrola R136 k 500
+
+Verdikt kontrolóra: „upraviť A“. Pripomienky som overil proti kódu a zapracoval:
+
+- zoznam namiesto slovníka by v `log_profile_update` zhodil úpravu profilu (odpoveď 500 po uložení) – opravené na `list(changes)`;
+- test tokenu musí ísť cez cestu, ktorá zápis naozaj volá (POST, overenie vráti `False`), inak prejde naprázdno;
+- testy musia čítať skutočné riadky loggera `audit` (`assertLogs`), lebo logger má vypnuté `propagate`.
+
+**Vedľajšie pozorovania mimo 500** (len zapísané, nič sa nemenilo; overené čítaním kódu):
+
+- celý overovací token a tokeny obnovy hesla sa dostávajú do prístupových logov a Sentry – zapísané ako nález 508;
+- `_sentry_before_send` (chybové udalosti) odstraňuje len citlivé hlavičky, `query_string` odstraňuje len variant pre transakcie
+  (súvisí s 508);
+- `PATCH …/dashboard/profile/` mení profil bez auditu; zmeny `username`, `contact_email`, `ico`, `district`, `company_name` a
+  `is_public` sa neauditujú vôbec (súvisí s 502);
+- `test_dashboard_views.py` pri teste auditu mockuje miesto, ktoré daný pohľad nevolá, takže audit neoveruje;
+- pri `DEBUG=True` ostáva v auditnom zázname a v jednom logu prihlasovací e-mail (len vývoj).
+
+## 11. Vlastná kontrola bezpečnosti a riziká
+
+- Dávka nemení prihlasovanie, oprávnenia, koncové body ani databázu; nemá migráciu ani nové premenné.
+- **Nízke:** kto číta auditný log zvonku, už v `changes` nedostane hodnoty; kód v repozitári ich nečíta.
+- **Stredné, otvorené:** 508 (tokeny v prístupových logoch). Odporúčam zaradiť medzi priority ďalšej dávky po K104.
+- **Neoverené:** skutočný iPhone a Safari, Railway, CI s PostgreSQL (spustí sa s PR), E2E.
+
+**Dopad na E2E:** žiadny známy.
+
+## 12. Kontroly celej dávky a stav po zápise
+
+- Frontend: Jest 924 sád a 15 796 testov prešlo; `tsc` bez chýb; ESLint zmenených súborov 0 chýb a 2 staršie upozornenia;
+  produkčný build prešiel.
+- Backend: celá sada na SQLite 3581 prešlo, 36 preskočených. Návratový kód 1 spôsobil len prah pokrytia v `.coveragerc`
+  (87,83 % oproti 94,8 %); CI beží bez merania pokrytia. PostgreSQL lokálne nebežal.
+- Zoznam: `build.py --check` prešiel; testy zoznamu 761 prešlo, 1 preskočený. Je ich o 3 menej ako na `main`, lebo
+  sa generujú pre každý otvorený nález a nezodpovedané rozhodnutie (zanikli 500, 503 a R3, pribudol 508).
+- Po zápise: 508 nálezov, otvorené HNEĎ 0, PRED 22, PO 151; hotové 300 (z toho 6 čaká na zlúčenie). Na ručný test čakajú
+  424, 425, 427 a po zlúčení 503 až 507.
+- Fronta: nález 81 je na prvom mieste ako K104.

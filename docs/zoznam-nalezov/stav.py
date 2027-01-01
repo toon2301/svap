@@ -161,6 +161,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Vetva `K103` (z `main` `00f4e76b`): po schválení majiteľa (R170 variant A, R171, R3 variant A pre K104) opravené 500, '
+      '507, 506, 504, 503 a 505, každý v samostatnom commite (500 po kontrole R136). Kontroly: celý Jest 15 796 testov, '
+      'backend na SQLite 3581 prešlo, `tsc`, ESLint (0 chýb), produkčný build, skúšobné pokazenia, Chromium. Nový nález 508 '
+      '(PRED, neopravený). Pribudol krok 50 manuálu. PR otvorí majiteľ; čaká na zlúčenie a ručný test 504 až 507 a 503.'),
+    ('1. 1. 2027',
       'Vetva K103 po ručnom teste K102: nové nálezy 504 (pri prezdieľaní nerozlíšiteľný nový a pôvodný text, R170), 505 '
       '(šírka prepínača Správy/Žiadosti na počítači), 506 (tlačidlo „Otváracia doba“ bez nastavených hodín, požiadavka '
       'majiteľa) a 507 (zhrnutie hodín spája nesúvislé dni; doteraz v poznámkach). Mapovanie, priority a návrh dávky (500, '
