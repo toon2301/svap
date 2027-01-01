@@ -62,11 +62,10 @@ describe('karta s otváracími hodinami', () => {
   it.each([
     ['ponuka nemá hodiny', undefined],
     ['nie je zapnutý žiadny deň', hodiny(false)],
-  ])('keď %s, neotvorí sa nič', (_pripad, hours) => {
+  ])('keď %s, karta tlačidlo neukáže', (_pripad, hours) => {
     render(<ProfileOfferCardWithHours {...vlastnosti(ponuka(hours))} />);
 
-    fireEvent.click(tlacidlo());
-
+    expect(screen.queryByRole('button', { name: 'Otváracie hodiny' })).not.toBeInTheDocument();
     expect(okno()).not.toBeInTheDocument();
   });
 

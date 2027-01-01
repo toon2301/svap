@@ -98,7 +98,8 @@ describe('OfferCardBack always-visible read-only Like summary', () => {
     const onOpenHoursClick = jest.fn();
     const onParentClick = jest.fn();
     const cardProps = props({ accountType: 'business', onOpenHoursClick, reviewsHref: '/dashboard/offers/7/reviews', compactTop: true });
-    cardProps.offer = { ...cardProps.offer, reviews_count: 8, average_rating: 4.5, tags: ['maliar', 'interiér'] };
+    cardProps.offer = { ...cardProps.offer, reviews_count: 8, average_rating: 4.5, tags: ['maliar', 'interiér'],
+      opening_hours: { monday: { enabled: true, from: '08:00', to: '16:00' } } };
     const { container } = render(<div onClick={onParentClick}><OfferCardBack {...cardProps} /></div>);
 
     expect(screen.getByText('Hodnotenia')).toBeInTheDocument();

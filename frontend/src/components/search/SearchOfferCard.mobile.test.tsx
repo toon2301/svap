@@ -183,12 +183,10 @@ describe('real mobile search result card and profile detail sheet', () => {
     expect(screen.queryByText('09:00 – 17:00')).not.toBeInTheDocument();
   });
 
-  it('does not open a business hours modal when all opening hours are disabled', () => {
+  it('does not offer business opening hours when all opening hours are disabled', () => {
     const { card } = renderResult({ accountType: 'business', cardOffer: { ...offer, opening_hours: { monday: { enabled: false, from: '', to: '' } } } });
     openDetail(card);
-    const hours = screen.getByRole('button', { name: sk.skills.openingHours.title });
-    expect(hours).toBeDisabled();
-    fireEvent.click(hours);
+    expect(screen.queryByRole('button', { name: sk.skills.openingHours.title })).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: sk.common.close })).toHaveLength(1);
   });
 
