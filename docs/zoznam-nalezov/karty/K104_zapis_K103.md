@@ -122,7 +122,7 @@ Nad rámec textu nálezu:
 - Sentry sa týka len vtedy, keď sú nastavené `SENTRY_DSN` a `NEXT_PUBLIC_SENTRY_DSN`.
 
 **Kto z toho môže škodiť:** každý, kto vidí logy Railway alebo projekt v Sentry (aj po úniku takého prístupu). Nepoužitým tokenom
-nastaví nové heslo (do 24 hodín), vstúpi do neovereného účtu alebo účet zmaže (do 48 hodín).
+nastaví nové heslo (do `PASSWORD_RESET_TIMEOUT`, predvolene 24 hodín), vstúpi do neovereného účtu alebo účet zmaže (do 48 hodín).
 
 **Existujúce záznamy:** token obnovy hesla platí predvolene 24 hodín (podľa `PASSWORD_RESET_TIMEOUT` na Railway – over túto
 premennú), overovací a zmazávací 48 hodín. Zalogované tokeny zaniknú po týchto lehotách od **posledného odkazu v starom formáte**,
@@ -424,14 +424,14 @@ ukáže „Neplatný odkaz“ (stačí potom stránku obnoviť). Backend nevraca
 | --- | --- | --- |
 | Token ostáva v odkaze z e-mailu do F2 (adresa stránky: prípadný log okraja Railway, história prehliadača, rozšírenia, archív Resend) | stredná | F2 hneď po tvojom ručnom teste |
 | Staré cesty API a `GET /api/auth/verify-email/` ostávajú (otvorené staré karty) | nízka | F3 po lehote obnovy hesla |
-| Už zapísané logy a transakcie Sentry obsahujú tokeny | nízka (prístup máš len ty, tokeny vypršia do 48 hodín) | časť 13.9 |
+| Už zapísané logy a transakcie Sentry obsahujú tokeny | nízka (prístup máš len ty; tokeny dnes platia najviac 48 hodín) | časť 13.9 |
 | Či okraj Railway zapisuje cesty a parametre, ostáva neoverené | nízka (logy 7 dní, prístup máš len ty) | F2 |
 | Safari na iPhone: fragment a `hashchange` | nízka | ručný test, krok 51 |
 | Mimo rozsahu: tri verejné koncové body padajú na 500 pri tele, ktoré nie je objekt | nízka | nález 510 |
 | Overovací odkaz prihlási toho, kto ho otvorí, do cudzieho neovereného účtu | vysoká (treba podvod) | nález 512, PRED NASADENÍM (R177) |
 | Sentry frontendu nebeží vôbec (chýba `NEXT_PUBLIC_SENTRY_DSN`, server a edge sa nenačítajú) | stredná (chyby frontendu nikto neuvidí) | nález 511, úloha N11 |
 | Obnova hesla nemá auditný záznam | stredná | nález 513 |
-| Ladiace trasovanie je v produkcii **zapnuté** a ukladá do prehliadača adresu s tokenom | stredná | vypnúť premennú (13.12); nález 514 |
+| Ladiace trasovanie bolo v produkcii zapnuté a ukladá do prehliadača adresu s tokenom | stredná, kým sa nevypne; uložené záznamy ostanú | vypneš ho pred zlúčením (13.12); kód a záznamy: nález 514 (R178) |
 
 ### 13.9 Už existujúce záznamy: riziko a opatrenia
 
@@ -441,13 +441,19 @@ V Sentry ich niesli transakcie (a niesla by ich aj chyba pri obnove hesla; za 14
 transakcie ukazoval zástupné hodnoty (13.12). Heslá ani e-maily sa v pokuse do Sentry nedostali (telo požiadavky ani lokálne
 premenné sa neposielajú). Záznamy F1 nemaže.
 
-- **Ako dlho sa dajú zneužiť:** token obnovy hesla 24 hodín a zanikne aj zmenou hesla; overovací 48 hodín a iba pre neoverený
-  účet (F1: overený účet už neprihlási ani nevráti údaje); zmazávací 48 hodín, len účty cez Google, po použití zanikne.
-- **Logy backendu** prestávajú dostávať nové tokeny nasadením F1. **Okraj Railway** (ak cesty zapisuje) ich dostáva pri otvorení
-  odkazu až do F2, lebo e-maily majú zatiaľ starý tvar.
-- **Odporúčanie: nič nemazať a žiadne tokeny nezneplatňovať.** Prístup k Railway, Resend a Sentry máš len ty, tokeny z obdobia
-  pred nasadením F1 vypršia najneskôr 48 hodín po ňom a Railway drží logy 7 dní. Zneplatnenie by ľuďom pokazilo platné odkazy
-  bez merateľného zisku.
+- **Platnosť tokenov** (kedy sa dajú zneužiť): overovací a zmazávací 48 hodín od vydania (overovací len pre neoverený účet;
+  F1: overený účet už neprihlási ani nevráti údaje; zmazávací len účty cez Google, po použití zanikne). Odkaz na obnovu hesla
+  platí `PASSWORD_RESET_TIMEOUT` od vydania a zanikne aj zmenou hesla; Django pri overení použije aktuálnu hodnotu premennej,
+  takže jej zmena sa týka aj už vydaných odkazov. Najdlhšia platnosť je dlhšia z hodnôt 48 hodín a `PASSWORD_RESET_TIMEOUT`.
+  Premenná nie je nastavená (24 hodín, tvoja kontrola), takže dnes je to 48 hodín.
+- **Uchovávanie záznamov** je iná lehota a s platnosťou nesúvisí: Railway drží logy 7 dní (Hobby, tvoja kontrola); Sentry podľa
+  plánu (chyby 30 alebo 90 dní) a Resend obsah e-mailov približne 30 dní (verejná dokumentácia, na tvojich účtoch neoverené).
+  Záznam teda môže byť vidieť aj po tom, čo token prestal platiť.
+- **Logy backendu** prestávajú dostávať nové tokeny nasadením F1, okrem otvorených starých kariet na starých cestách (F3).
+  **Okraj Railway** (ak cesty zapisuje) ich dostáva pri otvorení odkazu až do F2, lebo e-maily majú zatiaľ starý tvar.
+- **Nič nemazať a žiadne tokeny hromadne nezneplatňovať** (R178). Prístup k Railway, Resend a Sentry máš len ty a tokeny vydané
+  pred nasadením F1 prestanú platiť najneskôr 48 hodín po ňom (pri dnešnej hodnote `PASSWORD_RESET_TIMEOUT`). Zneplatnenie by
+  ľuďom pokazilo platné odkazy bez merateľného zisku.
 - **Keby prístup dostal niekto cudzí:** incident hneď: odobrať prístup, zmeniť heslá k službám a skontrolovať nezvyčajné obnovy
   hesla a zmazania účtov. Nepoužité overovacie a zmazávacie tokeny sa dajú zneplatniť zápisom do databázy (urobím len po tvojom
   schválení); obnovu hesla stačí nechať vypršať. Meniť `SECRET_KEY` neodporúčam, odhlásilo by všetkých.
@@ -498,10 +504,12 @@ transakcie (Request: URL a hlavička `Referer`); či ich Sentry sám nezamaskova
 - **Odporúčanie: vypnúť.** Railway → Frontend → Variables → zmazať `NEXT_PUBLIC_OAUTH_TRACE` a Frontend nasadiť nanovo
   (hodnota sa vkladá pri builde). Mimo behu Playwrightu; najlepšie pred zlúčením K104. Kontrola: v súkromnom okne otvor
   prihlasovaciu stránku a `window.__OAUTH_TRACE__` v konzole vráti `undefined`. E2E testy premennú nepoužívajú.
-- **Čo ostane:** záznamy, ktoré už v prehliadačoch sú; tokeny v nich vypršia do 48 hodín. Ich zmazanie a úpravu kódu rieši
-  nález 514.
+- **Čo ostane:** záznamy, ktoré už v prehliadačoch sú; tokeny v nich prestanú platiť po lehotách z 13.9. Ich zmazanie
+  (`localStorage.removeItem` pri načítaní aplikácie, aj po odstránení diagnostiky) a úpravu kódu rieši nález 514.
+- **Rozhodnutie (R178):** premennú vypneš na Railway pred zlúčením; kód a uložené záznamy pôjdu do samostatnej dávky.
 - Serverová premenná `OAUTH_TRACE` na Backende je samostatná; podľa kódu tokeny z e-mailov nezapisuje.
 
-**Pripravenosť F1:** kód ani testy sa po tvojej kontrole nemenili a nič nové, čo by F1 zastavovalo, sa nenašlo. PR sa dá
-otvoriť; CI sa spustí až s ním (na samotnej vetve nebeží). Po nasadení nasleduje ručný test, krok 51; Safari na iPhone a
-správanie okraja Railway ostávajú neoverené.
+**Pripravenosť F1:** kód ani testy sa po tvojej kontrole nemenili. PR #388 je otvorené; dve pripomienky CodeRabbitu
+k dokumentácii (platnosť tokenov podľa `PASSWORD_RESET_TIMEOUT`, popis nálezu 508) sú opravené vo vetve. Pred zlúčením vypni
+`NEXT_PUBLIC_OAUTH_TRACE`; po nasadení nasleduje ručný test, krok 51. Safari na iPhone a správanie okraja Railway ostávajú
+neoverené.

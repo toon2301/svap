@@ -166,6 +166,11 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Vetva K104, kontrola PR #388: CodeRabbit dve pripomienky k dokumentácii (Minor), obe platné a opravené: platnosť '
+      'tokenov v karte podľa `PASSWORD_RESET_TIMEOUT` oddelene od uchovávania logov a popis nálezu 508 (pôvodný stav, F1, '
+      'zostávajúce F2 a F3; ostáva otvorený). Nález 514 doplnený o zmazanie uložených záznamov a zapísané R178. Aplikačný kód '
+      'ani nastavenia sa nemenili. Čaká na zlúčenie.'),
+    ('1. 1. 2027',
       'Vetva K104, vyhodnotenie po kontrole nastavení majiteľom (Railway, Resend, Sentry): majiteľ potvrdil PRED NASADENÍM '
       'pre nález 512 (R177). Pokusom zistené, že transakcie a chyby Sentry pred F1 niesli token v `request.headers.Referer` a '
       'pri obnove hesla aj v `request.url`; po F1 žiadny. Zapnuté ladiace trasovanie `NEXT_PUBLIC_OAUTH_TRACE=true` ukladá do '

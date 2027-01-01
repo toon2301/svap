@@ -187,4 +187,14 @@ DECISIONS_ZAZNAMY = [
          kedy='pri K104 F1, pred otvorením PR',
          odpoved='Majiteľ 1. 1. 2027: schvaľuje ponechanie v kategórii PRED NASADENÍM.',
          datum='1. 1. 2027'),
+    dict(id='R178', tema='Nález 514 a staré záznamy po K104 F1',
+         otazka='Po kontrole nastavení: kedy a ako riešiť diagnostiku OAuth (nález 514), staré záznamy v logoch a Sentry a nepoužité '
+                'tokeny?',
+         odporucanie='514 ponechať v PRED NASADENÍM a opraviť v samostatnej dávke, premennú NEXT_PUBLIC_OAUTH_TRACE vypnúť na Railway, staré '
+                    'záznamy nemazať a tokeny hromadne nezneplatňovať.',
+         kedy='pred zlúčením K104 F1',
+         odpoved='Majiteľ 1. 1. 2027: súhlasí s odporúčaniami. 514 ostáva v PRED NASADENÍM, oprava v kóde ide do samostatnej dávky a '
+                'rieši aj už uložené záznamy v localStorage; premennú vypne na Railway pred zlúčením; staré záznamy sa zatiaľ nemažú a '
+                'tokeny sa hromadne nezneplatňujú; F2 sa zatiaľ nezačína.',
+         datum='1. 1. 2027'),
 ]
