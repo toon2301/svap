@@ -113,5 +113,18 @@ DECISIONS_ZAZNAMY = [
                 'autora (nový text v 6 jazykoch)? Obrázky: `navrhy/*-zdielanie-texty*.png`.',
          odporucanie='A: hranica je najjasnejšia a vzhľad sa zhoduje so zdieľanou ponukou a portfóliom (R126). Vo dvojstĺpcovom okne s '
                     'fotkou treba rozloženie ošetriť zvlášť (C by tam bolo technicky najjednoduchšie).',
-         kedy='Pred implementáciou nálezu 504.'),
+         kedy='Pred implementáciou nálezu 504.',
+         odpoved='Majiteľ 1. 1. 2027: variant A – rámček s menom pôvodného autora podľa predložených návrhov, vrátane označenia „Znovu '
+                'zdieľané“ v mobilnom detaile. Zachovať rovnaký vzhľad na počítači, mobile a v oboch farebných režimoch.',
+         datum='1. 1. 2027'),
+    dict(id='R171', tema='K103: rozsah dávky a výnimka z limitu 500 riadkov pre ConversationsList.tsx',
+         otazka='Schváliť K103 (nálezy 500, 507, 506, 504, 503, 505) a jednorazovú výnimku pre '
+                '`dashboard/modules/messages/ConversationsList.tsx` (864 riadkov) na opravu 505?',
+         odporucanie='Áno: každý nález v samostatnom commite; súbor sa upraví bez zmeny počtu riadkov.',
+         kedy='Pred implementáciou K103.',
+         odpoved='Majiteľ 1. 1. 2027: schvaľuje rozsah aj poradie (500, 507, 506, 504, 503, 505). Výnimka platí výhradne na zarovnanie '
+                'prepínača Správy/Žiadosti vrátane načítavacej kostry, bez navýšenia počtu riadkov; mobil bez zmeny. Pri 500 kontrola '
+                'R136 pred implementáciou. Do ručného testu zaradiť aj 507 a 503 (skutočný iPhone). Nahrať vetvu K103 bez force, PR '
+                'otvorí majiteľ. Nové rozhodnutie alebo rozšírenie rozsahu najprv predložiť.',
+         datum='1. 1. 2027'),
 ]

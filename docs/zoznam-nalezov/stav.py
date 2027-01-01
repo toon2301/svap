@@ -3593,7 +3593,11 @@ DECISIONS = [
          otazka='Zakázať slug zložený len z číslic, alebo ho vo frontende uprednostniť pred ID?',
          odporucanie='Zakázať pri generovaní (predpona `u-`) a doplniť migráciu existujúcich. Frontendová záplata nerieši, že dve rôzne veci majú '
                      'rovnaký tvar.',
-         kedy='Pred prácou na 81.'),
+         kedy='Pred prácou na 81.',
+         odpoved='Majiteľ 1. 1. 2027: variant A (zakázať slug zložený len z číslic predponou `u-` a existujúce migrovať) v samostatnej '
+                'dávke K104. Pred realizáciou preveriť konflikty existujúcich adries, spätnú kompatibilitu odkazov a bezpečnosť '
+                'migrácie údajov. V K103 sa nerealizuje.',
+         datum='1. 1. 2027'),
     dict(id='R4', tema='Zmazaný komentár v upozornení (74)',
          otazka='Čo má urobiť klik na upozornenie, ktorého komentár už neexistuje?',
          odporucanie='Otvoriť príspevok a ukázať krátku hlášku „komentár už nie je“, aby používateľ nezostal na slepej ceste. Pri zmazanom '
