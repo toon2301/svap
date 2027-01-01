@@ -307,40 +307,50 @@ DONE_SINCE_ZAZNAMY = [
               '`navigator.onLine === false` sa nič neodošle, hodnota sa nezmení a ukáže sa preložená chyba; pri zlyhaní uloženia sa '
               'vráti pôvodná hodnota. RUČNÝ TEST (krok 48, K101, 30. 12. 2026, iPhone) PREŠIEL: bez internetu správna chybová hláška '
               'a pôvodná voľba zostala aj po obnovení internetu a reštarte aplikácie. Dopad na E2E: žiadny.'),
-    dict(n=287, vetva='K102', pr=None, zlucene=False, rucny_test='caka',
+    dict(n=287, vetva='K102', pr='#386', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K102, čaká na zlúčenie; commit `4f7a0169`; R166). HLÁSENIE (ručný test K101): Obľúbené bez vstupnej animácie '
               'pôsobia skokovo; vrátiť pôvodnú animáciu a v ostatných moduloch ju ponechať. OPRAVA: `FavoritesModule.tsx` má späť '
               'vstup modulu (prelínanie s posunom) a kariet (prelínanie s mierkou); so „Znížiť pohyb“ ostane len prelínanie (globálne '
               '`MotionConfig`). OVERENIE: nový test `FavoritesModule.vstup.test.tsx` (nahradil test „bez vstupu“ z K101), dve '
               'skúšobné pokazenia zachytené; Chromium (mobil a počítač): animácia sa prehrá, so „Znížiť pohyb“ len prelínanie. '
-              'NEOVERENÉ: skutočný iPhone. Ručný test: krok 49. Dopad na E2E: žiadny.'),
-    dict(n=288, vetva='K102', pr=None, zlucene=False, rucny_test='caka',
+              'NEOVERENÉ: skutočný iPhone. Ručný test: krok 49. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #386, 31. 12. 2026 o 09:01 UTC, merge `00f4e76b`).'
+              ' RUČNÝ TEST MAJITEĽA (dátum testu neuvedený, správa majiteľa 1. 1. 2027): prešiel. krok 49, iPhone: vstupná animácia Obľúbených s bežnou animáciou aj so „Znížiť pohyb“ prešla.'),
+    dict(n=288, vetva='K102', pr='#386', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K102, čaká na zlúčenie; commit `9eb95cc5`; R167). PRÍČINA: obal novej karty vo `FeedList.tsx` mal vlastnú '
               'vstupnú animáciu navyše k animácii karty. OPRAVA: obal je obyčajný `div` (`key`, `ref`, `data-testid` a '
               '`AnimatePresence initial={false}` ostávajú); `FeedPostCard.tsx` sa nemenil. OVERENIE: 2 nové testy vo '
               '`FeedList.entrance.test.tsx` (s pôvodným súborom a bez `initial={false}` padajú), Chromium mobil sk a počítač en: '
-              'zdieľaná karta sa animuje raz. Ručný test: krok 49. Dopad na E2E: žiadny (`feed-landed-post` ostáva).'),
-    dict(n=289, vetva='K102', pr=None, zlucene=False, rucny_test='caka',
+              'zdieľaná karta sa animuje raz. Ručný test: krok 49. Dopad na E2E: žiadny (`feed-landed-post` ostáva).'
+              ' ZLÚČENÉ (PR #386, 31. 12. 2026 o 09:01 UTC, merge `00f4e76b`).'
+              ' RUČNÝ TEST MAJITEĽA (dátum testu neuvedený, správa majiteľa 1. 1. 2027): prešiel. krok 49, iPhone: animácia novej karty po zdieľaní príspevku prešla.'),
+    dict(n=289, vetva='K102', pr='#386', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K102, čaká na zlúčenie; commit `44524a29`; variant A, R167). PRÍČINA: so „Znížiť pohyb“ sa posun panela '
               'Nastavení vypínal, panel zmizol naraz a stmavené pozadie dohasínalo nad novou obrazovkou. OPRAVA: nový '
               '`MobileSidebarDrawer.tsx`: vtedy sa panel len prelína a pozadie sa nestmavuje; bez nastavenia sa nemení nič. OVERENIE: '
               'nový test `MobileSidebarDrawer.test.tsx` (tri skúšobné pokazenia zachytené), Chromium mobil: bez nastavenia panel '
               'príde zľava nad stmaveným pozadím, so „Znížiť pohyb“ sa nehýbe a pozadie je priehľadné. NEOVERENÉ: skutočný iPhone '
               'vrátane jednosnímkového záblesku z pôvodnej nahrávky (v Chromiu sa nereprodukuje). Ručný test: krok 49. Dopad na E2E: '
-              'žiadny.'),
-    dict(n=284, vetva='K102', pr=None, zlucene=False, rucny_test='caka',
+              'žiadny.'
+              ' ZLÚČENÉ (PR #386, 31. 12. 2026 o 09:01 UTC, merge `00f4e76b`).'
+              ' RUČNÝ TEST MAJITEĽA (dátum testu neuvedený, správa majiteľa 1. 1. 2027): prešiel. krok 49, iPhone: bočný panel Nastavení so „Znížiť pohyb“ aj s bežnou animáciou prešiel.'),
+    dict(n=284, vetva='K102', pr='#386', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K102, čaká na zlúčenie; commit `654a0271`; variant A, R167). HLÁSENIE: kostra Správ nemala hlavičku zoznamu a '
               'po načítaní riadky skočili (mobil o 184 px, počítač o 106 px). OPRAVA: `ConversationsListSkeleton.tsx` kreslí sivé '
               'zástupky záložiek, tlačidla skupiny (nie v bočnom paneli) a vyhľadávania. OVERENIE: nový test '
               '`ConversationsListSkeleton.test.tsx` (tri skúšobné pokazenia zachytené), Chromium mobil a počítač, sk aj en: posun '
-              'prvého riadka po načítaní 0 px. NEOVERENÉ: skutočný iPhone. Ručný test: krok 49. Dopad na E2E: žiadny.'),
-    dict(n=283, vetva='K102', pr=None, zlucene=False, rucny_test='caka',
+              'prvého riadka po načítaní 0 px. NEOVERENÉ: skutočný iPhone. Ručný test: krok 49. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #386, 31. 12. 2026 o 09:01 UTC, merge `00f4e76b`).'
+              ' RUČNÝ TEST MAJITEĽA (dátum testu neuvedený, správa majiteľa 1. 1. 2027): prešiel. krok 49, iPhone aj počítač: načítavanie Správ prešlo.'),
+    dict(n=283, vetva='K102', pr='#386', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K102, čaká na zlúčenie; commit `1b4289f9`; R167, jednorazová výnimka z limitu 500 riadkov). PRÍČINA: '
               '`ProfileOffersSection.tsx` a `ProfileOffersMobileSection.tsx` začínali s `isLoading=false`, takže prvý obraz ukázal '
               '„žiadne ponuky“. OPRAVA: začínajú v stave načítavania (po jednom riadku s komentárom). OVERENIE: nový test '
               '`ProfileOffers.prveVykreslenie.test.tsx` (pred opravou padal), Chromium mobil sk a počítač en: pri zdržanom načítaní '
-              'sa prázdny stav neukázal. Ručný test: krok 49. Dopad na E2E: žiadny známy.'),
-    dict(n=36, vetva='K102', pr=None, zlucene=False, rucny_test='caka',
+              'sa prázdny stav neukázal. Ručný test: krok 49. Dopad na E2E: žiadny známy.'
+              ' ZLÚČENÉ (PR #386, 31. 12. 2026 o 09:01 UTC, merge `00f4e76b`).'
+              ' RUČNÝ TEST MAJITEĽA (dátum testu neuvedený, správa majiteľa 1. 1. 2027): prešiel. krok 49, počítač: načítavanie ponúk na profile prešlo.'),
+    dict(n=36, vetva='K102', pr='#386', zlucene=True, rucny_test='prešiel',
          text='HOTOVÉ (K102, čaká na zlúčenie; commit `30f82277`; R167). OPRAVA: veľké fotky (`LightboxPhoto.tsx`, '
               '`MessageImageLightbox.tsx`) majú výšku podľa `dvh` so zálohou `vh` a obrazovka nového príspevku '
               '(`FeedPostCreateScreen.tsx`) `min-h-dvh` so zálohou; odstránených 15 tried `max-lg:` rovnakých ako základná trieda v '
@@ -348,7 +358,9 @@ DONE_SINCE_ZAZNAMY = [
               '`fullscreen.viewportHeight.test.tsx` (odstránenie `dvh` na každom z troch miest ho zhodí), Chromium: galéria cudzieho '
               'profilu 632 z 664 px (mobil) a 768 z 800 px (počítač), nový príspevok na mobile 664 z 664 px, prihlásenie a '
               'registrácia sa zobrazia bez vodorovného posunu. NEOVERENÉ: skutočný iPhone so zmenšujúcou sa lištou; fotka v správe '
-              'len test. Ručný test: krok 49. Dopad na E2E: žiadny.'),
+              'len test. Ručný test: krok 49. Dopad na E2E: žiadny.'
+              ' ZLÚČENÉ (PR #386, 31. 12. 2026 o 09:01 UTC, merge `00f4e76b`).'
+              ' RUČNÝ TEST MAJITEĽA (dátum testu neuvedený, správa majiteľa 1. 1. 2027): prešiel. krok 49, iPhone Safari: veľké fotografie aj obrazovka nového príspevku prešli.'),
 ]
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
