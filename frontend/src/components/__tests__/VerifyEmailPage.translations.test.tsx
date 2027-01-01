@@ -39,13 +39,14 @@ jest.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ refreshUser: jest.fn().mockResolvedValue(undefined) }),
 }));
 
+jest.mock('@/utils/csrf', () => ({ hasCsrfToken: () => true, fetchCsrfToken: jest.fn() }));
 jest.mock('@/lib/api', () => ({
-  api: { get: jest.fn() },
+  api: { post: jest.fn() },
   endpoints: { auth: { verifyEmail: '/auth/verify-email/' } },
 }));
 
 const mockUseSearchParams = useSearchParams as jest.MockedFunction<typeof useSearchParams>;
-const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
+const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
 
 /**
  * Stránka Overenie emailu v šiestich jazykoch (nález 176): nadpisy, texty aj tlačidlá boli pevne po slovensky a stav
@@ -189,7 +190,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
   });
 
   it('počas overovania ukáže nadpis a text čakania v jazyku rozhrania', () => {
-    mockApiGet.mockReturnValue(new Promise(() => undefined) as never);
+    mockApiPost.mockReturnValue(new Promise(() => undefined) as never);
 
     render(<VerifyEmailPage />);
 
@@ -198,7 +199,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
   });
 
   it('po úspešnom overení ukáže nadpis, text a odkaz na prihlásenie v jazyku rozhrania', async () => {
-    mockApiGet.mockResolvedValue({ data: { verified: true } } as never);
+    mockApiPost.mockResolvedValue({ data: { verified: true } } as never);
 
     render(<VerifyEmailPage />);
 
@@ -208,7 +209,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
   });
 
   it('po overení s automatickým prihlásením ukáže nadpis s presmerovaním v jazyku rozhrania', async () => {
-    mockApiGet.mockResolvedValue({ data: { verified: true, tokens: { access: 'a', refresh: 'b' } } } as never);
+    mockApiPost.mockResolvedValue({ data: { verified: true, tokens: { access: 'a', refresh: 'b' } } } as never);
 
     render(<VerifyEmailPage />);
 
@@ -225,11 +226,11 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
     expect(screen.getByText(texts.missingToken)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: texts.registerAgain })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: texts.backHome })).toBeInTheDocument();
-    expect(mockApiGet).not.toHaveBeenCalled();
+    expect(mockApiPost).not.toHaveBeenCalled();
   });
 
   it('neúspešné overenie bez textu zo servera ukáže nadpis a text v jazyku rozhrania', async () => {
-    mockApiGet.mockResolvedValue({ data: { verified: false } } as never);
+    mockApiPost.mockResolvedValue({ data: { verified: false } } as never);
 
     render(<VerifyEmailPage />);
 
@@ -240,7 +241,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
   });
 
   it('text chyby zo servera pri neúspešnom overení sa ukáže bez zmeny', async () => {
-    mockApiGet.mockResolvedValue({ data: { verified: false, error: 'Text zo servera A' } } as never);
+    mockApiPost.mockResolvedValue({ data: { verified: false, error: 'Text zo servera A' } } as never);
 
     render(<VerifyEmailPage />);
 
@@ -250,7 +251,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
   });
 
   it('chyba tokenu zo servera má prednosť pred všeobecnou chybou a ukáže sa bez zmeny', async () => {
-    mockApiGet.mockRejectedValue({
+    mockApiPost.mockRejectedValue({
       response: { data: { error: 'Všeobecný text zo servera', validation_errors: { token: ['Text tokenu zo servera'] } } },
     });
 
@@ -262,7 +263,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
   });
 
   it('všeobecný text chyby zo servera sa ukáže bez zmeny', async () => {
-    mockApiGet.mockRejectedValue({ response: { data: { error: 'Všeobecný text zo servera' } } });
+    mockApiPost.mockRejectedValue({ response: { data: { error: 'Všeobecný text zo servera' } } });
 
     render(<VerifyEmailPage />);
 
@@ -270,7 +271,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
   });
 
   it('zlyhanie bez odpovede servera ukáže nadpis a text v jazyku rozhrania', async () => {
-    mockApiGet.mockRejectedValue(new Error('sieť'));
+    mockApiPost.mockRejectedValue(new Error('sieť'));
 
     render(<VerifyEmailPage />);
 
@@ -292,7 +293,7 @@ describe.each(LOCALES)('stránka Overenie emailu, jazyk %s (nález 176)', (local
 describe('zmena jazyka na otvorenej stránke Overenie emailu (nález 176)', () => {
   it('výsledok overenia sa po zmene jazyka preloží a jednorazový token sa nepošle znova', async () => {
     mockLocale = 'sk';
-    mockApiGet.mockResolvedValue({ data: { verified: true } } as never);
+    mockApiPost.mockResolvedValue({ data: { verified: true } } as never);
     const { rerender } = render(<VerifyEmailPage />);
     expect(await screen.findByRole('heading', { name: TEXTS.sk.success })).toBeInTheDocument();
 
@@ -302,12 +303,12 @@ describe('zmena jazyka na otvorenej stránke Overenie emailu (nález 176)', () =
     expect(screen.getByRole('heading', { name: TEXTS.cs.success })).toBeInTheDocument();
     expect(screen.getByText(TEXTS.cs.successBody)).toBeInTheDocument();
     expect(screen.queryByText(TEXTS.sk.successBody)).not.toBeInTheDocument();
-    expect(mockApiGet).toHaveBeenCalledTimes(1);
+    expect(mockApiPost).toHaveBeenCalledTimes(1);
   });
 
   it('chyba overenia sa po zmene jazyka preloží', async () => {
     mockLocale = 'sk';
-    mockApiGet.mockResolvedValue({ data: { verified: false } } as never);
+    mockApiPost.mockResolvedValue({ data: { verified: false } } as never);
     const { rerender } = render(<VerifyEmailPage />);
     expect(await screen.findByText(TEXTS.sk.failed)).toBeInTheDocument();
 
@@ -316,6 +317,6 @@ describe('zmena jazyka na otvorenej stránke Overenie emailu (nález 176)', () =
 
     expect(screen.getByText(TEXTS.de.failed)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: TEXTS.de.failedTitle })).toBeInTheDocument();
-    expect(mockApiGet).toHaveBeenCalledTimes(1);
+    expect(mockApiPost).toHaveBeenCalledTimes(1);
   });
 });

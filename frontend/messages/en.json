@@ -1170,6 +1170,8 @@
     "verifyRegisterAgain": "Register again",
     "verifyBackHome": "Back to the home page",
     "verifyWaiting": "Please wait, verifying your email...",
+    "verifyAlreadyTitle": "Account already verified",
+    "verifyAlreadyBody": "This account has already been verified. You can log in.",
     "redirecting": "Redirecting...",
     "logoutDeferred": "Sign-out will finish on the server once you're back online."
   },

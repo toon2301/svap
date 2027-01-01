@@ -6,8 +6,9 @@ import en from '../../../messages/en.json';
 
 import VerifyEmailPage from './page';
 
+jest.mock('@/utils/csrf', () => ({ hasCsrfToken: () => true, fetchCsrfToken: jest.fn() }));
 jest.mock('@/lib/api', () => ({
-  api: { get: jest.fn() },
+  api: { post: jest.fn() },
   endpoints: { auth: { verifyEmail: '/auth/verify-email/' } },
 }));
 
@@ -20,7 +21,7 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));
 
-const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
+const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
 
 /** Chyby servera pri overení emailu (nález 385, 2. oblasť): text tokenu a obálky podľa kódu, 429 hláškou rozhrania. */
 const axiosChyba = (status: number, data: unknown) => ({ isAxiosError: true, message: 'Request failed', response: { status, data } });
@@ -35,7 +36,7 @@ const OBALKA_TOKEN_POUZITY = {
 
 describe('VerifyEmailPage: chyby servera (nález 385)', () => {
   beforeEach(() => {
-    mockApiGet.mockReset();
+    mockApiPost.mockReset();
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
@@ -45,7 +46,7 @@ describe('VerifyEmailPage: chyby servera (nález 385)', () => {
   });
 
   it('prednosť má špecifická chyba tokenu pred obalom „Neplatné údaje“, v slovenčine zo servera', async () => {
-    mockApiGet.mockRejectedValueOnce(axiosChyba(400, OBALKA_TOKEN_POUZITY));
+    mockApiPost.mockRejectedValueOnce(axiosChyba(400, OBALKA_TOKEN_POUZITY));
     render(<VerifyEmailPage />);
 
     await waitFor(() => expect(screen.getByText('Token už bol použitý.')).toBeInTheDocument());
@@ -54,7 +55,7 @@ describe('VerifyEmailPage: chyby servera (nález 385)', () => {
 
   it('v anglickom rozhraní ukáže chybu tokenu preloženú podľa kódu', async () => {
     setApiErrorTranslator((kod) => (en.apiErrors as Record<string, string>)[kod]);
-    mockApiGet.mockRejectedValueOnce(axiosChyba(400, OBALKA_TOKEN_POUZITY));
+    mockApiPost.mockRejectedValueOnce(axiosChyba(400, OBALKA_TOKEN_POUZITY));
     render(<VerifyEmailPage />);
 
     await waitFor(() => expect(screen.getByText('This token has already been used.')).toBeInTheDocument());
@@ -62,7 +63,7 @@ describe('VerifyEmailPage: chyby servera (nález 385)', () => {
 
   it('text celkovej chyby bez chyby tokenu sa preloží podľa kódu', async () => {
     setApiErrorTranslator((kod) => (en.apiErrors as Record<string, string>)[kod]);
-    mockApiGet.mockRejectedValueOnce(
+    mockApiPost.mockRejectedValueOnce(
       axiosChyba(400, { error: 'Token je neplatný alebo expiroval', error_code: 'verify_token_invalid_or_expired', verified: false }),
     );
     render(<VerifyEmailPage />);
@@ -72,7 +73,7 @@ describe('VerifyEmailPage: chyby servera (nález 385)', () => {
 
   it('odpoveď 200 bez overenia ukáže text chyby preložený podľa kódu', async () => {
     setApiErrorTranslator((kod) => (en.apiErrors as Record<string, string>)[kod]);
-    mockApiGet.mockResolvedValueOnce({
+    mockApiPost.mockResolvedValueOnce({
       data: { verified: false, error: 'Token je neplatný alebo expiroval', error_code: 'verify_token_invalid_or_expired' },
     } as never);
     render(<VerifyEmailPage />);
@@ -81,7 +82,7 @@ describe('VerifyEmailPage: chyby servera (nález 385)', () => {
   });
 
   it('pri obmedzení počtu pokusov (429) ukáže text rozhrania, nie text servera', async () => {
-    mockApiGet.mockRejectedValueOnce(
+    mockApiPost.mockRejectedValueOnce(
       axiosChyba(429, { error: 'Príliš veľa pokusov. Skúste to znovu neskôr.', code: 'RATE_LIMITED' }),
     );
     render(<VerifyEmailPage />);
@@ -91,7 +92,7 @@ describe('VerifyEmailPage: chyby servera (nález 385)', () => {
   });
 
   it('výpadok siete bez odpovede ukáže všeobecnú chybu rozhrania', async () => {
-    mockApiGet.mockRejectedValueOnce({ isAxiosError: true, message: 'Network Error' });
+    mockApiPost.mockRejectedValueOnce({ isAxiosError: true, message: 'Network Error' });
     render(<VerifyEmailPage />);
 
     await waitFor(() => expect(screen.getByText('Nepodarilo sa overiť email')).toBeInTheDocument());

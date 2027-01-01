@@ -1170,6 +1170,8 @@
     "verifyRegisterAgain": "Erneut registrieren",
     "verifyBackHome": "Zurück zur Startseite",
     "verifyWaiting": "Bitte warten, Ihre E-Mail wird bestätigt...",
+    "verifyAlreadyTitle": "Konto bereits bestätigt",
+    "verifyAlreadyBody": "Dieses Konto wurde bereits bestätigt. Sie können sich einloggen.",
     "redirecting": "Weiterleitung...",
     "logoutDeferred": "Die Abmeldung wird auf dem Server abgeschlossen, sobald die Verbindung wiederhergestellt ist."
   },

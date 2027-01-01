@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import { api } from '@/lib/api';
 import de from '../../../../../messages/de.json';
 import en from '../../../../../messages/en.json';
 import sk from '../../../../../messages/sk.json';
@@ -26,9 +25,16 @@ jest.mock('@/contexts/LanguageContext', () => ({
   useLanguage: () => ({ locale: mockLocale, searchCountry: 'SK', t: mockTranslate }),
 }));
 
+/** Kontrola odkazu prejde; zmenu hesla (druhá cesta toho istého `api.post`) nastaví každý test. */
+const mockZmena = jest.fn();
 jest.mock('@/lib/api', () => ({
-  api: { get: jest.fn(), post: jest.fn() },
+  api: {
+    post: (url: string, body: unknown) =>
+      url.endsWith('/check/') ? Promise.resolve({ data: { valid: true } }) : mockZmena(url, body),
+  },
 }));
+
+jest.mock('@/utils/csrf', () => ({ hasCsrfToken: () => true, fetchCsrfToken: jest.fn() }));
 
 jest.mock('@/components/ParticlesBackground', () => ({
   __esModule: true,
@@ -40,8 +46,6 @@ jest.mock('next/navigation', () => ({
   useParams: () => ({ uidb64: 'MQ', token: 'tajny-token' }),
 }));
 
-const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
-const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
 
 /**
  * Chyby formulára Zmena hesla po zmene jazyka (pripomienka CodeRabbitu k PR #350): vlastné chyby sa ukladali ako už preložený text, takže po
@@ -94,7 +98,6 @@ async function zobrazFormular() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockLocale = 'sk';
-  mockApiGet.mockResolvedValue({ data: { valid: true } } as never);
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
@@ -163,7 +166,7 @@ describe('Zmena hesla: chyby formulára po zmene jazyka (pripomienka CodeRabbitu
   });
 
   it('chyba bez odpovede servera sa po zmene jazyka preloží', async () => {
-    mockApiPost.mockRejectedValue(new Error('sieť'));
+    mockZmena.mockRejectedValue(new Error('sieť'));
     const { rerender } = await zobrazFormular();
     vyplnAOdosli('Abcdefg1', 'Abcdefg1');
     expect(await screen.findByText(SK.failedTryAgain)).toBeInTheDocument();
@@ -176,7 +179,7 @@ describe('Zmena hesla: chyby formulára po zmene jazyka (pripomienka CodeRabbitu
   });
 
   it('odpoveď servera bez textu chyby sa po zmene jazyka preloží', async () => {
-    mockApiPost.mockRejectedValue({ response: { data: { errors: {} } } });
+    mockZmena.mockRejectedValue({ response: { data: { errors: {} } } });
     const { rerender } = await zobrazFormular();
     vyplnAOdosli('Abcdefg1', 'Abcdefg1');
     expect(await screen.findByText(SK.failed)).toBeInTheDocument();
@@ -189,7 +192,7 @@ describe('Zmena hesla: chyby formulára po zmene jazyka (pripomienka CodeRabbitu
   });
 
   it('hlášky zo servera ostanú po zmene jazyka bez zmeny', async () => {
-    mockApiPost.mockRejectedValue({
+    mockZmena.mockRejectedValue({
       response: {
         data: {
           errors: {
@@ -214,7 +217,7 @@ describe('Zmena hesla: chyby formulára po zmene jazyka (pripomienka CodeRabbitu
   });
 
   it('prázdna alebo netextová hláška zo servera sa nepokladá za text chyby', async () => {
-    mockApiPost.mockRejectedValue({
+    mockZmena.mockRejectedValue({
       response: { data: { errors: { non_field_errors: [''], password: [{ nie: 'text' }], confirm_password: [] } } },
     });
     await zobrazFormular();

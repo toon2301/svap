@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter, useParams } from 'next/navigation';
-import { api } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { resetPasswordServerErrors } from '@/lib/resetPasswordErrors';
+import { readResetLink } from '@/lib/emailLink';
+import { postPasswordReset, postResetLinkCheck } from '@/lib/emailLinkApi';
+import { useReloadOnHashChange } from '@/hooks/useReloadOnHashChange';
+import { logClientError } from '@/utils/clientLogging';
 
 // Lazy load particle efekt
 const ParticlesBackground = lazy(() => import('../../../../components/ParticlesBackground'));
@@ -60,9 +63,12 @@ export default function ResetPasswordClient() {
     return '';
   };
 
-  const uidb64 = pickParam((params as Record<string, unknown> | null)?.uidb64);
-  const token = pickParam((params as Record<string, unknown> | null)?.token);
-  
+  // Starší tvar odkazu má uid a token v ceste; nový (`/reset-password#uid=…&token=…`) vo fragmente (nález 508).
+  const pathUid = pickParam((params as Record<string, unknown> | null)?.uidb64);
+  const pathToken = pickParam((params as Record<string, unknown> | null)?.token);
+  const linkRef = useRef({ uid: '', token: '' });
+  useReloadOnHashChange();
+
   const [formData, setFormData] = useState<ResetPasswordData>({
     password: '',
     confirmPassword: ''
@@ -75,9 +81,12 @@ export default function ResetPasswordClient() {
   const [validationError, setValidationError] = useState<LinkErrorCode | null>(null);
 
   useEffect(() => {
+    const { uid, token } = readResetLink(pathUid, pathToken);
+    linkRef.current = { uid, token };
+
     const validateToken = async () => {
       try {
-        const response = await api.get(`/auth/password-reset-verify/${uidb64}/${token}/`);
+        const response = await postResetLinkCheck(uid, token);
         if (response.data.valid) {
           setIsValidating(false);
         } else {
@@ -90,13 +99,13 @@ export default function ResetPasswordClient() {
       }
     };
 
-    if (uidb64 && token) {
+    if (uid && token) {
       validateToken();
     } else {
       setValidationError('invalidLink');
       setIsValidating(false);
     }
-  }, [uidb64, token]);
+  }, [pathUid, pathToken]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -146,10 +155,8 @@ export default function ResetPasswordClient() {
     setErrors({});
 
     try {
-      const response = await api.post(`/auth/password-reset/${uidb64}/${token}/`, {
-        password: formData.password,
-        confirm_password: formData.confirmPassword
-      });
+      const { uid, token } = linkRef.current;
+      const response = await postPasswordReset(uid, token, formData.password, formData.confirmPassword);
 
       if (response.status === 200) {
         setIsSuccess(true);
@@ -158,7 +165,7 @@ export default function ResetPasswordClient() {
         }, 2000);
       }
     } catch (error: any) {
-      console.error('Reset password error:', error);
+      logClientError('Reset password error', error);
       
       if (error.response?.data?.errors) {
         const apiErrors = error.response.data.errors;

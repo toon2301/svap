@@ -269,19 +269,93 @@ NEW_ITEMS_ZAZNAMY = [
               'Riešenie: jeden spoločný pomocník s `AuditLog.log_data_change` (len model, ID a akcia, bez obsahu a osobných údajov) '
               'volaný po uložení transakcie. Súvisí s nálezom o hodnotách profilu v logu. Odhad M.',
          dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
-    dict(n=508, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Overovací token a token na obnovu hesla sú v adrese požiadavky na backend, takže sa ukladajú do prístupových logov.',
-         what='Overenie e-mailu sa volá `GET /api/auth/verify-email/?token=…` (`frontend/src/app/verify-email/page.tsx`) a kontrola '
-              'aj potvrdenie obnovy hesla majú token v ceste (`/api/auth/password-reset-verify/<uid>/<token>/`, '
-              '`/api/auth/password-reset/<uid>/<token>/`). Produkčný backend (gunicorn, `backend/start-http.sh` s `--access-logfile '
-              '-` a predvoleným formátom) zapisuje celú adresu aj s parametrami. Sentry pri chybe na takej požiadavke posiela adresu '
-              'a parametre bez čistenia (`_sentry_before_send` odstraňuje len hlavičky). Nepoužitý overovací token (platí 48 hodín) '
-              'po overení zároveň prihlási do účtu a použitý vráti e-mail, meno a ID používateľa '
-              '(`accounts/views/auth_registration_views.py`). Overené čítaním kódu projektu a knižníc gunicorn a Sentry; na '
-              'produkčných logoch sa neoverovalo.',
-         note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy, môže nepoužitým overovacím tokenom vstúpiť do '
-              'účtu, nepoužitým tokenom na obnovu hesla (predvolene 24 hodín) nastaviť nové heslo a použitým overovacím tokenom '
-              'zistiť e-mail účtu. Pravidlo projektu zakazuje tokeny v logoch. Návrh: token posielať v tele požiadavky POST (vzor už '
-              'je pri potvrdení zmazania účtu) alebo ho v prístupovom logu a v Sentry skryť; spôsob rozhodnúť pri mapovaní. Odhad M.',
-         dec=None, src='nezávislá kontrola R136 nálezu 500 (K103, 1. 1. 2027)'),
+    dict(n=508, bucket=H, imp=V, eff=EM, pkg='Produkčná odolnosť aplikácie',
+         kratko='Tokeny z e-mailových odkazov sa dostávajú do adries a odtiaľ do logov a Sentry; F1 ich vybrala z volaní API a zo '
+                'Sentry, ostávajú tvar odkazov v e-mailoch (F2) a staré cesty API (F3).',
+         what='PÔVODNÝ STAV (pred F1; na `main` platí, kým F1 nie je zlúčená a nasadená): overenie e-mailu sa volalo '
+              '`GET /api/auth/verify-email/?token=…`, obnova hesla mala token v ceste API a odkazy v e-mailoch (aj na zmazanie '
+              'účtu) ho nesú v adrese. Dostával sa do prístupového logu gunicornu (adresa aj `Referer`), do `django.request` a do '
+              'Sentry backendu; drobčeky Sentry frontendu ho vedeli niesť tiež (v produkcii nebeží). Starší nepoužitý overovací '
+              'token prihlásil aj už overený účet a použitý vrátil e-mail, používateľské meno a ID bez časového limitu. '
+              'HOTOVÉ VO F1 (vetva K104, PR #388, commit `9268c5e3`; čaká na zlúčenie, nasadenie a ručný test, krok 51): stránky '
+              'z odkazov čítajú token aj z fragmentu a posielajú ho v tele `POST` (nové `password-reset/check/` a `confirm/`), '
+              'Sentry ho maskuje a hlavičku `Referer` zahadzuje; stránky majú `Referrer-Policy: strict-origin`, takže prehliadač v '
+              '`Referer` (aj do logu gunicornu) posiela len pôvod; overený účet sa zo starého odkazu neprihlási ani nevráti '
+              'údaje. OSTÁVA: F2 – e-maily stále posielajú starý tvar odkazu, '
+              'takže token ide na server už pri načítaní stránky (prípadný log okraja Railway); v histórii prehliadača a v archíve '
+              'e-mailov ostane aj po F2 (stránka fragment z adresy neodstraňuje), tam ho obmedzuje len platnosť; F3 – staré cesty '
+              'API a `GET /api/auth/verify-email/` s tokenom v adrese stále prijíma server (otvorené staré karty).',
+         note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy alebo Sentry so záznamom spred F1 alebo adresu '
+              'odkazu, môže nepoužitým platným tokenom vstúpiť do neovereného účtu (48 hodín), nastaviť nové heslo '
+              '(`PASSWORD_RESET_TIMEOUT`, predvolene 24 hodín) alebo zmazať účet (48 hodín). F2 až po ručnom teste F1 a schválení '
+              'majiteľom; F3 najskôr po `PASSWORD_RESET_TIMEOUT` od nasadenia F2, zmaže potom aj starú stránku '
+              '`reset-password/[uidb64]/[token]` (karta K104, časti 7 a 13). Ladiace trasovanie, '
+              'ktoré ukladá adresu s tokenom do prehliadača, je samostatný nález 514. Podľa R173 je HNEĎ s vysokým dopadom. Odhad M.',
+         dec='ROZHODNUTIE R174', src='nezávislá kontrola R136 nálezu 500 (K103, 1. 1. 2027)'),
+    dict(n=509, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Kontrola dostupnosti e-mailu pri registrácii posiela e-mail v adrese, takže sa ukladá do logov.',
+         what='Po opustení poľa e-mail volá registračný formulár `GET /api/auth/check-email/<email>/` '
+              '(`frontend/src/components/register/useRegisterForm.ts:238`, `backend/accounts/urls.py:46`, '
+              '`backend/accounts/views/email_check.py:24`). E-mail je v ceste: gunicorn zapisuje celý riadok požiadavky (overené '
+              'pokusom pri mapovaní 508), backendová Sentry cestu s e-mailom nemaskuje (`backend/swaply/settings.py` skrýva len čísla '
+              'a UUID) a frontendová Sentry nečistí drobčeky volaní (čítaním kódu).',
+         note='JASNÉ. Zistené pri nezávislej kontrole R136 k nálezu 508. Pravidlo projektu zakazuje osobné údaje v logoch: kto vidí '
+              'logy, má e-maily zadané v registrácii. Návrh: `POST` s e-mailom v tele, rovnaké limity; upraviť '
+              '`test_email_check_view.py` a `test_api_error_codes_auth.py`. Samostatná malá oprava po 508. Odhad S.',
+         dec=None, src='nezávislá kontrola R136 nálezu 508 (K104, 1. 1. 2027)'),
+    dict(n=510, bucket=A, imp=N, eff=ES, pkg='Upratovanie a architektúra',
+         kratko='Prihlásenie a dva odkazové koncové body padajú na 500 pri tele, ktoré nie je objekt',
+         what='`POST /api/auth/login/`, `/api/auth/password-reset/` a `/api/auth/account/confirm-deletion/` s telom `[]`, textom '
+              'alebo číslom vrátia 500 (overené testovacím klientom 1. 1. 2027); ostatné verejné koncové body prihlásenia vracajú '
+              '400, 200 alebo 401. Token v logu ani v Sentry z toho nevzniká.',
+         note='Dopad: anonymný klient vie vyrábať chyby 500 v logoch a Sentry (obmedzené limitmi). Oprava: rovnaká kontrola typu tela '
+              'ako pri nových cestách obnovy hesla, 400 a test. Nájdené pri K104 (R103, rovnaký vzor); mimo rozsahu 508.',
+         dec=None, src='K104, pokus 1. 1. 2027'),
+    dict(n=511, bucket=P, imp=S_, eff=ES, pkg='Produkčná odolnosť aplikácie',
+         kratko='Serverový a edge Sentry frontendu sa v produkčnom builde nenačíta',
+         what='`frontend/instrumentation.ts` je v koreni frontendu, ale aplikácia je v `src/app`, takže Next 16 hľadá '
+              '`instrumentation` v `src/` a súbor preskočí: build nemá `.next/server/instrumentation.js`, `sentry.server.config.ts` a '
+              '`sentry.edge.config.ts` sa nikdy nespustia a vyvolaná chyba 500 na frontend serveri neposlala do Sentry nič (lokálny '
+              'produkčný build a skúšobný Sentry, 1. 1. 2027; na Railway neoverené).',
+         note='Riziko: chyby vykreslenia na serveri nikto neuvidí (súvisí s úlohou N11). Oprava: presunúť `instrumentation.ts` do '
+              '`src/`, overiť buildom a vyvolanou chybou. Serverové udalosti potom ponesú aj hlavičky Next; strom smerovača s tokenom '
+              'K104 maskuje (overené so skutočným serverovým SDK).',
+         dec=None, src='K104, overenie nezávislej kontroly 1. 1. 2027'),
+    dict(n=512, bucket=P, imp=V, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Overovací odkaz prihlási toho, kto ho otvorí, do cudzieho neovereného účtu',
+         what='Prvé overenie e-mailu nastaví prihlasovacie cookies účtu, ktorému odkaz patrí '
+              '(`accounts/views/auth_registration_views.py`, vetva úspešného overenia; test `test_email_link_tokens.py` to '
+              'potvrdzuje). Kto si zaregistruje účet, odkaz neotvorí a pošle ho niekomu inému, prihlási ho do svojho účtu; údaje, '
+              'ktoré tam ten človek zadá, uvidí odosielateľ.',
+         note='Bezpečnosť (podstrčené prihlásenie): treba, aby druhý človek odkaz otvoril a nevšimol si cudzie meno. Bolo tak aj pred '
+              'K104, K104 to zúžila (už overený účet sa z odkazu neprihlasuje). Zaradené PRED, je na hrane s HNEĎ (POSTUP, časť 5) – '
+              'o zaradení rozhoduje majiteľ. Možnosti: po overení neprihlasovať automaticky, alebo prihlásiť len v prehliadači, ktorý '
+              'účet registroval.',
+         dec=None, src='K104, nezávislá kontrola 1. 1. 2027'),
+    dict(n=513, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Obnova hesla cez odkaz nezapisuje auditný záznam',
+         what='Úspešná zmena hesla cez odkaz (`accounts/views/password_reset.py`, `_confirm_reset`) zapíše len riadok aplikačného '
+              'logu, do auditného logu (`swaply/audit_logger.py`) nič: po prevzatí účtu sa nedá zistiť, kedy a odkiaľ sa heslo '
+              'zmenilo (overené čítaním kódu).',
+         note='`AGENT_SECURITY_RULES.md` žiada, aby bol každý zápis auditovateľný; súvisí s 502. Riešenie: auditný záznam s ID účtu, '
+              'IP a prehliadačom (bez tokenu a hesla) po uložení. Pri tej istej oprave zvážiť zámok riadku účtu, aby dve súbežné '
+              'potvrdenia jedným odkazom neprešli obe (neoverené pokusom).',
+         dec=None, src='K104, nezávislá kontrola 1. 1. 2027'),
+    dict(n=514, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Ladiace trasovanie OAuth ukladá do prehliadača celé adresy aj s tokenom z e-mailového odkazu',
+         what='Na Frontende bolo `NEXT_PUBLIC_OAUTH_TRACE=true` (potvrdil majiteľ 1. 1. 2027; vypne ho pred zlúčením K104). '
+              '`frontend/src/lib/api.ts` (riadky 55 až 96) vtedy pri každom načítaní stránky zapíše do `localStorage` '
+              '(`__oauth_trace_v1__`, najviac 400 záznamov) celú adresu stránky: pri odkazoch na overenie e-mailu, obnovu hesla a '
+              'zmazanie účtu aj s tokenom. Overené 1. 1. 2027 v Chromiu proti miestnemu buildu: token je v `trace_bootstrap.href` '
+              'pri všetkých štyroch tvaroch odkazu vrátane fragmentu a ostáva aj po prechode na inú stránku; podľa kódu ho nemaže '
+              'ani odhlásenie.',
+         note='JASNÉ. Riziko: token si prečíta každý skript na tej istej doméne (XSS), rozšírenie prehliadača alebo ten, kto má '
+              'zariadenie; obnova hesla platí podľa `PASSWORD_RESET_TIMEOUT` (predvolene 24 hodín), overenie a zmazanie účtu 48 '
+              'hodín. F1 ani F2 nálezu 508 to nerieši. Vypnutie premennej (a nový build Frontendu) zastaví nové zápisy, staré '
+              'záznamy v prehliadačoch ostanú. Oprava v samostatnej dávke (R178): (1) diagnostiku odstrániť, alebo neukladať '
+              'parametre, fragment ani tokeny; (2) uložené záznamy zmazať: pri načítaní aplikácie `localStorage.removeItem('
+              "'__oauth_trace_v1__')` v `try`, aj keď je diagnostika vypnutá, a tento riadok nechať aj po odstránení diagnostiky; "
+              'zmaže sa až pri ďalšej návšteve z daného zariadenia, na tých, ktoré sa nevrátia, ostane (tokeny v ňom medzitým '
+              'vypršia). `api.ts` má 899 riadkov, úprava potrebuje výnimku majiteľa z pravidla 500 riadkov. Odhad S.',
+         dec='ROZHODNUTIE R178', src='kontrola nastavení majiteľom a pokus agenta v K104 (1. 1. 2027)'),
 ]

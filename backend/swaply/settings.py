@@ -14,6 +14,8 @@ import sys
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 
+from swaply.sentry_scrubbing import scrub_sentry_event
+
 _SENTRY_MAX_TRACES_SAMPLE_RATE = 0.2
 _SENSITIVE_SENTRY_HEADERS = {
     "authorization",
@@ -21,6 +23,8 @@ _SENSITIVE_SENTRY_HEADERS = {
     "set-cookie",
     "x-csrftoken",
     "x-csrf-token",
+    # Adresa predošlej stránky môže niesť token z e-mailového odkazu (nález 508).
+    "referer",
 }
 _SENSITIVE_SENTRY_CACHE_REDIS_SPAN_DATA_KEYS = {
     "cache.key",
@@ -205,6 +209,7 @@ def _sanitize_sentry_cache_or_redis_span(span: dict) -> None:
 
 
 def _sentry_before_send_transaction(event, hint):
+    """Pred odoslaním transakcie očistí názov, požiadavku a spany a zamaskuje tokeny z e-mailových odkazov."""
     transaction = event.get("transaction")
     if isinstance(transaction, str):
         event["transaction"] = _normalize_sentry_path(transaction)
@@ -221,7 +226,7 @@ def _sentry_before_send_transaction(event, hint):
         elif isinstance(description, str) and op.startswith("http"):
             span["description"] = _normalize_sentry_path(description)
 
-    return event
+    return scrub_sentry_event(event)
 
 
 def _sentry_event_exception_types(event):
@@ -278,11 +283,11 @@ def _is_safesearch_validation_event(event) -> bool:
 
 
 def _sentry_before_send(event, hint):
-    """Chybové udalosti: bez šumu z odmietnutých obrázkov a bez citlivých hlavičiek požiadavky."""
+    """Chybové udalosti: bez šumu z odmietnutých obrázkov, bez citlivých hlavičiek a tokenov z e-mailových odkazov."""
     if _is_safesearch_validation_event(event):
         return None
     _remove_sensitive_sentry_headers(event.get("request"))
-    return event
+    return scrub_sentry_event(event)
 
 
 def _safe_sentry_traces_sample_rate() -> float:

@@ -7,19 +7,23 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, endpoints } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { readLinkToken } from '@/lib/emailLink';
+import { useReloadOnHashChange } from '@/hooks/useReloadOnHashChange';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
 function ConfirmDeletionContent() {
   const { t } = useLanguage();
   const searchParams = useSearchParams();
-  const token = searchParams?.get('token') ?? null;
+  useReloadOnHashChange();
 
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleConfirm = async () => {
     if (status === 'loading' || status === 'success') return; // dvojklik / opakovanie
+    // Token z fragmentu (nový tvar odkazu, nález 508) alebo zo staršieho parametra.
+    const token = readLinkToken(searchParams);
     if (!token) {
       setStatus('error');
       setErrorMessage(

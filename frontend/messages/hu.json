@@ -1170,6 +1170,8 @@
     "verifyRegisterAgain": "Regisztráció újra",
     "verifyBackHome": "Vissza a főoldalra",
     "verifyWaiting": "Kérjük, várjon, ellenőrizzük az e-mailjét...",
+    "verifyAlreadyTitle": "A fiók már meg van erősítve",
+    "verifyAlreadyBody": "Ezt a fiókot már megerősítették. Most bejelentkezhet.",
     "redirecting": "Átirányítás...",
     "logoutDeferred": "A kijelentkezés a kiszolgálón a kapcsolat helyreállása után fejeződik be."
   },

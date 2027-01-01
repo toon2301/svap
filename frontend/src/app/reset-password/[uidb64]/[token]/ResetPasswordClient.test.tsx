@@ -6,8 +6,10 @@ import { api } from '@/lib/api';
 import ResetPasswordClient from './ResetPasswordClient';
 
 jest.mock('@/lib/api', () => ({
-  api: { get: jest.fn(), post: jest.fn() },
+  api: { post: jest.fn() },
 }));
+
+jest.mock('@/utils/csrf', () => ({ hasCsrfToken: () => true, fetchCsrfToken: jest.fn() }));
 
 jest.mock('@/components/ParticlesBackground', () => ({
   __esModule: true,
@@ -19,7 +21,7 @@ jest.mock('next/navigation', () => ({
   useParams: () => ({ uidb64: 'MQ', token: 'tajny-token' }),
 }));
 
-const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
+const mockApiPost = api.post as jest.MockedFunction<typeof api.post>;
 
 /**
  * Polia stránky Zmena hesla (nález 320). Stránka je navrhnutá len ako svetlá (biela karta, tmavý text), no polia nemali
@@ -28,8 +30,9 @@ const mockApiGet = api.get as jest.MockedFunction<typeof api.get>;
  */
 describe('ResetPasswordClient: farby polí (nález 320)', () => {
   beforeEach(() => {
-    mockApiGet.mockReset();
-    mockApiGet.mockResolvedValue({ data: { valid: true } } as never);
+    mockApiPost.mockReset();
+    // Kontrola odkazu ide cez POST (nález 508).
+    mockApiPost.mockResolvedValue({ data: { valid: true } } as never);
   });
 
   /** Počká na overenie odkazu, po ktorom sa formulár zobrazí. */

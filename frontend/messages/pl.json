@@ -1170,6 +1170,8 @@
     "verifyRegisterAgain": "Zarejestruj się ponownie",
     "verifyBackHome": "Wróć na stronę główną",
     "verifyWaiting": "Proszę czekać, weryfikuję Twój e-mail...",
+    "verifyAlreadyTitle": "Konto jest już zweryfikowane",
+    "verifyAlreadyBody": "To konto zostało już zweryfikowane. Możesz się zalogować.",
     "redirecting": "Przekierowuję...",
     "logoutDeferred": "Wylogowanie na serwerze zakończy się po przywróceniu połączenia."
   },
