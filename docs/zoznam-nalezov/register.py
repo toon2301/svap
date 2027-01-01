@@ -12,7 +12,6 @@ REG_ITEMS = [
     # otvorené, PRED
     dict(id='OW-05', bucket=P, imp=S_, eff=EM, pkg='Vyhľadávanie a Sledovania', what='Vstup do výsledkov Sledovaní v iOS PWA chýba (v Safari prešlo).', note='Súvisí s plánom mobilných výsledkov.', dec='ROZHODNUTIE R6'),
     dict(id='OW-06', bucket=P, imp=V, eff=ES, pkg='Produkčná odolnosť aplikácie', what='Overiť produkčné CORS domény (varovanie o záložných doménach).', note='Rieši sa pri nasadení (N5); potvrdený bezpečnostný problém = okamžitá oprava.', dec=None),
-    dict(id='OW-14', bucket=P, imp=S_, eff=ES, pkg='Vyhľadávanie a Sledovania', what='Otváracie hodiny pri firemnej ponuke vo výsledkoch sú nefunkčné (tlačidlo bez obsluhy).', note='Buď doplniť popover, alebo ovládač nezobraziť.', dec='ROZHODNUTIE R5'),
     dict(id='RET-01', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='iPhone: zapamätaný text nad systémovou lištou pri „Cena od“ (M13).', note='Odložené manuálne overenie.', dec=None),
     dict(id='RET-02', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='To isté pri „Cena do“ (M14).', note='Spolu s RET-01.', dec=None),
     dict(id='RET-03', bucket=P, imp=N, eff=ES, pkg='iPhone overenia', what='Porovnanie Cena od / do a systémovej lišty v Safari a v nainštalovanej PWA (M33).', note='Spolu s RET-01.', dec=None),
@@ -59,6 +58,9 @@ REG_CLOSED = {
     'OW-11': 'PR #343 (K62, nález 380); ručný test majiteľa prešiel (správa majiteľa 28. 11. 2026); dátum testu neuvedený',
     'OW-12': 'PR #172; manuálne a review uzavreté',
     'OW-13': 'PR #172; manuálne a review uzavreté',
+    'OW-14': 'PR #386 (K102, commit `0d2be0c0`), zlúčené 31. 12. 2026 (`00f4e76b`): karta vo vyhľadávaní a vo výsledkoch '
+             'Sledovaní otvorí okno otváracích hodín (R5, variant A). Ručný test majiteľa (krok 49, počítač) prešiel (správa '
+             'majiteľa 1. 1. 2027; dátum testu neuvedený); nepovinné overenie vo výsledkoch Sledovaní neuviedol.',
     'OW-15': 'PR #175; manuálne a review uzavreté (15. 10.)',
     'OW-21': 'PR #184; potvrdené používateľom (18. 10.)',
     'OW-22': 'PR #184; potvrdené používateľom',

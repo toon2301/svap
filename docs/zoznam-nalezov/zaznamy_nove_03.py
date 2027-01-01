@@ -251,17 +251,6 @@ NEW_ITEMS_ZAZNAMY = [
               'schválení majiteľa (R49, správa majiteľa 30. 12. 2026). Zoznam okien a rozsah sa potvrdí pri návrhoch. Súvisí s 92 '
               '(hotový), 259 a 261. · L',
          dec=None, src='požiadavka majiteľa po K101 (30. 12. 2026)'),
-    dict(n=500, bucket=P, imp=V, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
-         kratko='Auditný log pri úprave profilu zapisuje meno, biografiu, lokalitu a odkazy (staré aj nové hodnoty).',
-         what='`accounts/views/profile.py:84` skladá pre každé zmenené pole profilu dvojicu staré/nové a `:109` ju posiela do '
-              '`log_profile_update` (`swaply/audit_logger.py:308`). Filter `_PII_DETAIL_KEYS` (`audit_logger.py:15`) vyraďuje len '
-              'niekoľko kľúčov (napr. e-mail a telefón), takže mená, biografia, lokalita a odkazy na siete idú do produkčného logu '
-              '(`settings_production.py:375`, logger `audit`, INFO, konzola). Overené sondou s vymyslenými údajmi pri `DEBUG=False`.',
-         note='JASNÉ. Zistené pri overovaní starej bezpečnostnej správy (nález 185, K102); v nej toto riziko nie je. Odporúčané '
-              'riešenie: logovať len názvy zmenených polí (druhý záznam `profile_update` to už robí), hodnoty do logu nedávať; test '
-              'nad zachyteným logom. Pri oprave odstrániť aj predponu overovacieho tokenu (8 znakov), ktorú pri neúspešnom '
-              'overení loguje `swaply/audit_logger.py:302`. Pravidlo projektu zakazuje osobné údaje a tokeny v logoch. Odhad S.',
-         dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
     dict(n=501, bucket=A, imp=N, eff=ES, pkg='Údaje a cache',
          kratko='Súbežné nahratie fotiek môže prekročiť limit 6 fotiek na ponuku.',
          what='Potvrdenie nahratej fotky (`accounts/views/skills_upload.py:145`) najprv spočíta fotky a až `:209` vytvorí záznam, bez '
@@ -280,15 +269,19 @@ NEW_ITEMS_ZAZNAMY = [
               'Riešenie: jeden spoločný pomocník s `AuditLog.log_data_change` (len model, ID a akcia, bez obsahu a osobných údajov) '
               'volaný po uložení transakcie. Súvisí s nálezom o hodnotách profilu v logu. Odhad M.',
          dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
-    dict(n=503, bucket=P, imp=N, eff=ES, pkg='Zdieľanie a obrázky',
-         kratko='spodné okná nahlásení, recenzií a ukončenia výmeny môžu mať na iPhone Safari hlavičku pod lištou',
-         what='`max-h-[90vh]` bez `dvh` majú `shared/ReportPhotoModal.tsx:171`, `profile/ReportUserModal.tsx:134`, '
-              '`reviews/ReportReviewModal.tsx:130`, `reviews/AddReviewModalMobile.tsx:172`, `reviews/OwnerResponseModal.tsx:116`, '
-              '`requests/TerminateExchangeModal.tsx:62` a `feed/FeedPostReportModal.tsx:99` (všetko v `dashboard/modules`). Na iPhone '
-              'Safari `vh` počíta aj s plochou pod lištami, takže pri vysokom obsahu môže byť horný okraj okna s nadpisom a „✕“ pod '
-              'lištou. Rovnaká príčina ako pri 92 (opravený a potvrdený na iPhone). Overené len čítaním kódu.',
-         note='JASNÉ. Riešenie: doplniť `supports-[height:100dvh]:max-h-[90dvh]` ako v oknách zdieľania a test ako '
-              '`shareSheets.viewportHeight.test.tsx`; vzhľad sa inak nemení. Na zariadení neoverené, ktoré z okien je dosť vysoké, '
-              'aby sa to prejavilo. · S',
-         dec=None, src='hľadanie rovnakého vzoru po náleze 36 (K102)'),
+    dict(n=508, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
+         kratko='Overovací token a token na obnovu hesla sú v adrese požiadavky na backend, takže sa ukladajú do prístupových logov.',
+         what='Overenie e-mailu sa volá `GET /api/auth/verify-email/?token=…` (`frontend/src/app/verify-email/page.tsx`) a kontrola '
+              'aj potvrdenie obnovy hesla majú token v ceste (`/api/auth/password-reset-verify/<uid>/<token>/`, '
+              '`/api/auth/password-reset/<uid>/<token>/`). Produkčný backend (gunicorn, `backend/start-http.sh` s `--access-logfile '
+              '-` a predvoleným formátom) zapisuje celú adresu aj s parametrami. Sentry pri chybe na takej požiadavke posiela adresu '
+              'a parametre bez čistenia (`_sentry_before_send` odstraňuje len hlavičky). Nepoužitý overovací token (platí 48 hodín) '
+              'po overení zároveň prihlási do účtu a použitý vráti e-mail, meno a ID používateľa '
+              '(`accounts/views/auth_registration_views.py`). Overené čítaním kódu projektu a knižníc gunicorn a Sentry; na '
+              'produkčných logoch sa neoverovalo.',
+         note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy, môže nepoužitým overovacím tokenom vstúpiť do '
+              'účtu, nepoužitým tokenom na obnovu hesla (predvolene 24 hodín) nastaviť nové heslo a použitým overovacím tokenom '
+              'zistiť e-mail účtu. Pravidlo projektu zakazuje tokeny v logoch. Návrh: token posielať v tele požiadavky POST (vzor už '
+              'je pri potvrdení zmazania účtu) alebo ho v prístupovom logu a v Sentry skryť; spôsob rozhodnúť pri mapovaní. Odhad M.',
+         dec=None, src='nezávislá kontrola R136 nálezu 500 (K103, 1. 1. 2027)'),
 ]

@@ -4,7 +4,7 @@ import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LikersBubble } from '../likers/LikersBubble';
 import type { Offer } from './profileOffersTypes';
-import { HOURS_DAYS } from './profileOffersTypes';
+import { activeOpeningHours } from './activeOpeningHours';
 import type { OpeningHours } from '../skills/skillDescriptionModal/types';
 
 type ProfileOfferDetailMobileContentProps = {
@@ -23,12 +23,7 @@ export function ProfileOfferDetailMobileContent({
   const reviewsCount = Number(offer.reviews_count ?? 0);
   const averageRating = Number(offer.average_rating ?? 0);
 
-  const hasAnyOpeningHours =
-    offer.opening_hours &&
-    HOURS_DAYS.some((d) => {
-      const data = offer.opening_hours?.[d.key];
-      return data && (data as { enabled?: boolean }).enabled;
-    });
+  const openingHours = activeOpeningHours(offer.opening_hours);
 
   return (
     <div className="px-4 pb-5 pt-3 space-y-4">
@@ -49,18 +44,9 @@ export function ProfileOfferDetailMobileContent({
         )}
       </div>
 
-      {accountType === 'business' && offer.opening_hours && (
+      {accountType === 'business' && openingHours && (
         <div className="space-y-1">
-          <button
-            type="button"
-            disabled={!hasAnyOpeningHours}
-            onClick={() => {
-              if (hasAnyOpeningHours && offer.opening_hours) {
-                onShowHours(offer.opening_hours);
-              }
-            }}
-            className="flex items-center gap-2 disabled:opacity-50"
-          >
+          <button type="button" onClick={() => onShowHours(openingHours)} className="flex items-center gap-2">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"

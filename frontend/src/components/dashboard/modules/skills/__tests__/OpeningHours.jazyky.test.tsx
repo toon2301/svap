@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -51,8 +51,8 @@ function vJazyku(locale: Locale, obsah: React.ReactElement) {
 }
 
 /** Mobilný editor drží hodiny u volajúceho rovnako ako `SkillsDescriptionMobileModals`. */
-function MobilnyEditor() {
-  const [hodiny, setHodiny] = useState<OpeningHours>(HODINY);
+function MobilnyEditor({ pociatocne = HODINY }: { pociatocne?: OpeningHours }) {
+  const [hodiny, setHodiny] = useState<OpeningHours>(pociatocne);
   return <OpeningHoursContent openingHours={hodiny} setOpeningHours={setHodiny} />;
 }
 
@@ -80,5 +80,42 @@ describe('editory otváracích hodín v jazyku aplikácie', () => {
       expect(screen.getAllByRole('button', { name: den }).length).toBeGreaterThan(0);
     }
     expect(screen.getByText(zhrnutie(DNI[locale].skratky))).toBeInTheDocument();
+  });
+});
+
+/** Pondelok až piatok s jedným časom – používateľ potom v editore vypne utorok. */
+const PRACOVNE_DNI = Object.fromEntries(
+  ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map((den) => [den, { enabled: true, from: '08:00', to: '16:00' }]),
+) as OpeningHours;
+
+describe('zhrnutie po vypnutí dňa v editore', () => {
+  const OCAKAVANE: Record<'sk' | 'en', { utorok: string; pred: string; po: string }> = {
+    sk: { utorok: 'Utorok', pred: 'Po–Pi: 08:00–16:00', po: 'Po: 08:00–16:00, St–Pi: 08:00–16:00' },
+    en: { utorok: 'Tuesday', pred: 'Mon–Fri: 08:00–16:00', po: 'Mon: 08:00–16:00, Wed–Fri: 08:00–16:00' },
+  };
+
+  /** Klikne na názov dňa (prepína ho rovnako ako prepínač vedľa neho). */
+  const vypniDen = (nazov: string) => fireEvent.click(screen.getByText(nazov).closest('button') as HTMLButtonElement);
+
+  it.each(['sk', 'en'] as const)('jazyk %s: počítačový editor ukáže medzeru', (locale) => {
+    const { utorok, pred, po } = OCAKAVANE[locale];
+    vJazyku(locale, <OpeningHoursModal isOpen onClose={jest.fn()} onSave={jest.fn()} initialValue={PRACOVNE_DNI} />);
+    expect(screen.getByText(pred)).toBeInTheDocument();
+
+    vypniDen(utorok);
+
+    expect(screen.getByText(po)).toBeInTheDocument();
+    expect(screen.queryByText(pred)).not.toBeInTheDocument();
+  });
+
+  it.each(['sk', 'en'] as const)('jazyk %s: mobilný editor ukáže medzeru', (locale) => {
+    const { utorok, pred, po } = OCAKAVANE[locale];
+    vJazyku(locale, <MobilnyEditor pociatocne={PRACOVNE_DNI} />);
+    expect(screen.getByText(pred)).toBeInTheDocument();
+
+    vypniDen(utorok);
+
+    expect(screen.getByText(po)).toBeInTheDocument();
+    expect(screen.queryByText(pred)).not.toBeInTheDocument();
   });
 });

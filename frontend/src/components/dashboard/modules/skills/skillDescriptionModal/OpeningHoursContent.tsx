@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { OpeningHours } from './types';
+import { openingHoursSummary } from './openingHoursSummary';
 import MasterToggle from '../../notifications/MasterToggle';
 import { HOURS_DAYS as DAYS } from '../../profile/profileOffersTypes';
 import { weekdayLabel } from '@/lib/weekdayLabel';
@@ -177,31 +178,6 @@ export default function OpeningHoursContent({
       };
     });
     setOpeningHours(updated);
-  };
-
-  /** Zhrnutie zapnutých dní v jazyku aplikácie; dni s rovnakým časom idú do jedného rozsahu. */
-  const buildSummary = (hours: OpeningHours): string => {
-    const groups: { from: string; to: string; days: string[] }[] = [];
-
-    DAYS.forEach((day) => {
-      const data = hours[day.key];
-      if (!data?.enabled) return;
-      const from = data.from || '00:00';
-      const to = data.to || '23:59';
-      const last = groups[groups.length - 1];
-      if (last && last.from === from && last.to === to) {
-        last.days.push(weekdayLabel(day.key, locale));
-      } else {
-        groups.push({ from, to, days: [weekdayLabel(day.key, locale)] });
-      }
-    });
-
-    const parts = groups.map((g) => {
-      if (g.days.length === 1) return `${g.days[0]}: ${g.from}–${g.to}`;
-      return `${g.days[0]}–${g.days[g.days.length - 1]}: ${g.from}–${g.to}`;
-    });
-
-    return parts.join(', ');
   };
 
   const hasAnyEnabled = Object.values(openingHours).some(
@@ -469,7 +445,7 @@ export default function OpeningHoursContent({
             {t('skills.openingHours.summaryTitle', 'Zhrnutie otváracej doby')}
           </p>
           <p>
-            {buildSummary(openingHours) ||
+            {openingHoursSummary(openingHours, locale) ||
               t('skills.openingHours.noDaysSelected', 'Vyber aspoň jeden deň a nastav otváraciu dobu.')}
           </p>
         </div>

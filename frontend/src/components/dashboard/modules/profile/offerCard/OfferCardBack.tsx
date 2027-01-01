@@ -6,6 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { markOfferReviewsPending, opensReviewsInThisTab } from '../../reviews/offerReviewsOrigin';
 import { LikersBubble } from '../../likers/LikersBubble';
 import type { Offer } from '../profileOffersTypes';
+import { activeOpeningHours } from '../activeOpeningHours';
 import { FlipButton } from './FlipButton';
 
 export type OfferCardBackProps = {
@@ -99,7 +100,7 @@ export function OfferCardBack({
                 )}
               </div>
 
-              {accountType === 'business' && (
+              {accountType === 'business' && activeOpeningHours(offer.opening_hours) && (
                 <button
                   type="button"
                   onClick={onOpenHoursClick}

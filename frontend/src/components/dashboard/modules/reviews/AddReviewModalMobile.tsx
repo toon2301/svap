@@ -169,7 +169,7 @@ export function AddReviewModalMobile({
       onClick={handleBackdropClick}
     >
       <div
-        className="relative w-full max-w-lg max-h-[90vh] sm:max-h-[85vh] rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#0f0f10] border border-gray-200 dark:border-gray-800 shadow-xl overflow-hidden flex flex-col"
+        className="relative w-full max-w-lg max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] sm:max-h-[85vh] rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#0f0f10] border border-gray-200 dark:border-gray-800 shadow-xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 sm:p-6 overflow-y-auto flex-1">

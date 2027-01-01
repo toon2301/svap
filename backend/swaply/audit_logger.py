@@ -156,13 +156,19 @@ class AuditLog:
         model_name, object_id, action, user=None, changes=None, ip_address=None
     ):
         """
-        Loguje zmeny dát
+        Loguje zmeny dát.
+
+        Do záznamu idú len názvy zmenených polí. Hodnoty (meno, telefón, adresa profilu a podobne) sú osobné údaje
+        (nález 500), preto sa zahodia aj vtedy, keď ich volajúci pošle v slovníku, aj pri ``DEBUG``.
         """
         record = _build_audit_record(
-            user=user, details={"changes": changes or {}}, ip_address=ip_address, user_agent=None
+            user=user,
+            details={"changes": list(changes or [])},
+            ip_address=ip_address,
+            user_agent=None,
         )
         # keep backwards compatible "changes" key
-        record["changes"] = record["details"].get("changes", {})
+        record["changes"] = record["details"].get("changes", [])
         record.update(
             {
                 "model_name": model_name,
@@ -293,20 +299,18 @@ def log_email_verification_success(user, ip_address, user_agent):
     )
 
 
-def log_email_verification_failed(
-    token, ip_address, user_agent, reason="invalid_token"
-):
-    """Loguje neúspešnú email verifikáciu"""
+def log_email_verification_failed(ip_address, user_agent, reason="invalid_token"):
+    """Loguje neúspešnú email verifikáciu. Overovací token ani jeho časť do záznamu nejde (nález 500)."""
     AuditLog.log_security_event(
         event_type="email_verification_failed",
-        details={"token": str(token)[:8] + "...", "reason": reason},
+        details={"reason": reason},
         ip_address=ip_address,
         user_agent=user_agent,
     )
 
 
 def log_profile_update(user, changes, ip_address, user_agent):
-    """Loguje aktualizáciu profilu"""
+    """Loguje aktualizáciu profilu; ``changes`` sú názvy zmenených polí (hodnoty do záznamu nejdú)."""
     AuditLog.log_data_change(
         model_name="UserProfile",
         object_id=user.id,
@@ -318,7 +322,7 @@ def log_profile_update(user, changes, ip_address, user_agent):
     AuditLog.log_user_action(
         user=user,
         action="profile_update",
-        details={"changes": list(changes.keys())},
+        details={"changes": list(changes)},
         ip_address=ip_address,
         user_agent=user_agent,
     )

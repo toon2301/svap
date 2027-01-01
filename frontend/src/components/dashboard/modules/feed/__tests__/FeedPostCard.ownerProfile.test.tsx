@@ -236,6 +236,22 @@ describe('karta vo feede: klik na pôvodného autora otvorí jeho profil', () =>
     expect(screen.queryByTestId('feed-mobile-detail')).not.toBeInTheDocument();
   });
 
+  it('pri zdieľaní vlastného príspevku je riadok autora v ráme pôvodného príspevku a otvorí jeho profil (R170)', async () => {
+    render(
+      <FeedPostCard
+        post={prispevok('shared_feed_post', { ...repost, owner: zdielajuci, owner_display_name: 'Jana' })}
+      />,
+    );
+
+    const riadok = screen.getByTestId('feed-shared-card-owner');
+    expect(screen.getByTestId('feed-shared-post-preview')).toContainElement(riadok);
+
+    await userEvent.click(within(riadok).getByText('Jana'));
+
+    expect(profileEvent).toHaveBeenCalledTimes(1);
+    expect(profileEvent).toHaveBeenLastCalledWith('jana');
+  });
+
   it('klik na kartu zdieľanej ponuky mimo riadka autora naďalej otvára zdroj ponuky, nie profil autora', async () => {
     render(<FeedPostCard post={prispevok('shared_offer', ponuka)} />);
 
@@ -319,16 +335,6 @@ describe('riadok pôvodného autora ostáva bez prekliku', () => {
     await userEvent.click(screen.getByText('Peter Malý'));
     expect(profileEvent).not.toHaveBeenCalled();
     expect(sourceEvent).not.toHaveBeenCalled();
-  });
-
-  it('keď zdieľajúci je pôvodný autor, riadok sa nekreslí vôbec', () => {
-    render(
-      <FeedPostCard
-        post={prispevok('shared_feed_post', { ...repost, owner: zdielajuci, owner_display_name: 'Jana' })}
-      />,
-    );
-
-    expect(screen.queryByTestId('feed-shared-card-owner')).not.toBeInTheDocument();
   });
 
   it('voľný príspevok nemá riadok pôvodného autora', () => {

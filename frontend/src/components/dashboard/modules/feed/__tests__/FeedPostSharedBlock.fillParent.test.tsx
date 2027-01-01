@@ -248,12 +248,12 @@ describe('mimo ľavého stĺpca ostáva všetko ako predtým', () => {
     expect(rozbaleny.parentElement).not.toHaveAttribute('class');
   });
 
-  it('repost s fotkou mimo ľavého stĺpca: plocha 256 px, obal karty bez tried, rám `space-y-2`', () => {
+  it('repost s fotkou mimo ľavého stĺpca: plocha 256 px, obal karty bez tried, rám je obyčajný stĺpec', () => {
     blok({ fillHeight: true, vStlpci: false, post: REPOST_S_FOTKOU });
 
     expect(screen.getByTestId('feed-shared-card-media')).toHaveClass('h-64');
     expect(screen.getByTestId('feed-shared-card')).not.toHaveAttribute('class');
-    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('space-y-2');
-    expect(screen.getByTestId('feed-shared-post-preview')).not.toHaveClass('contents');
+    expect(screen.getByTestId('feed-shared-post-preview')).toHaveClass('flex', 'flex-col', 'gap-2');
+    expect(screen.getByTestId('feed-shared-post-preview')).not.toHaveClass('flex-auto');
   });
 });

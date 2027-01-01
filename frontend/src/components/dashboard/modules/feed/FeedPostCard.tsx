@@ -6,8 +6,8 @@
  * - free_post: neutrálna biela karta, fialové akcenty (avatar, tagy, lajk).
  * - shared_*: TEN ISTÝ podklad ako voľný príspevok – zdieľanie hlási hlavička
  *   „zdieľa ďalej" a vnorená karta obsahu (`SharedContentPreviewCard`), nie
- *   odlišná farba dlaždice. Zdieľaný VOĽNÝ príspevok sa v nej kreslí bez rámu,
- *   ponuka a portfólio ako dlaždica s náhľadom.
+ *   odlišná farba dlaždice. Zdieľaný VOĽNÝ príspevok sa v nej kreslí v ráme s
+ *   menom pôvodného autora (R170), ponuka a portfólio ako dlaždica s náhľadom.
  *
  * Akcie (lajk, komentáre, zdieľanie, nahlásenie) sú živé; lajk beží
  * optimisticky a pri zlyhaní sa vráti do pôvodného stavu.
@@ -22,7 +22,7 @@ import FeedPostComments from './FeedPostComments';
 import FeedPostImageCarousel from './FeedPostImageCarousel';
 import { useFeedPostOverlay } from '../../contexts/FeedPostOverlayContext';
 import FeedPostCardText from './FeedPostCardText';
-import ExchangeIcon from './FeedExchangeIcon';
+import FeedSharedLabel from './FeedSharedLabel';
 import { buildSharedSourceHandler } from './feedSharedContentNavigation';
 import { usePendingFeedImages } from './usePendingFeedImages';
 import { useViewerPost } from './useViewerPost';
@@ -319,18 +319,14 @@ export default function FeedPostCard({
       ].join(' ')}
     >
       {isShared ? (
-        <div
-          className={`flex items-center gap-2 px-4 pt-3 text-xs font-medium text-purple-700 dark:text-purple-200 ${fixedBlock}`}
-        >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-200/80 text-purple-700 dark:bg-purple-900/60 dark:text-purple-200">
-            <ExchangeIcon />
-          </span>
-          <span className="truncate">
-            {isOwnReshare
+        <FeedSharedLabel
+          className={`px-4 pt-3 ${fixedBlock}`}
+          text={
+            isOwnReshare
               ? t('feed.resharedOwn', 'Znovu zdieľané')
-              : sharedHeadline.replace('{name}', authorName)}
-          </span>
-        </div>
+              : sharedHeadline.replace('{name}', authorName)
+          }
+        />
       ) : null}
 
       <FeedPostCardHeader

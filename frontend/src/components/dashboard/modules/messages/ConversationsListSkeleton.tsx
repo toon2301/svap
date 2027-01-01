@@ -32,7 +32,7 @@ export function ConversationsListSkeleton({
       {/* Zástupky záložiek, tlačidla skupiny a vyhľadávania v rozmeroch hlavičky z `ConversationsList`, aby
           riadky po načítaní neposkočili (nález 284). Bočný panel (`rail`) tlačidlo nemá, je v jeho hlavičke. */}
       <div
-        className={isCompact ? 'mb-3 px-3' : 'mx-3 mt-4 mb-3 lg:mx-0 lg:mt-0 lg:px-3'}
+        className={isCompact ? 'mb-3' : 'mx-3 mt-4 mb-3 lg:mx-0 lg:mt-0'}
         data-testid="conversation-skeleton-tabs"
       >
         <div className={`h-11 ${block}`} />

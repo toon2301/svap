@@ -283,16 +283,21 @@ describe('fotka v reposte na mobilnej obrazovke detailu', () => {
 });
 
 describe('meno pôvodného autora v zdieľanom príspevku na mobilnej obrazovke detailu', () => {
-  it('pri cudzom príspevku ukáže meno pôvodného autora nad náhľadom, pri zdieľaní vlastného príspevku ho vynechá', async () => {
+  it('meno pôvodného autora je v ráme pri cudzom aj vlastnom zdieľaní; „Znovu zdieľané“ len pri vlastnom (R170)', async () => {
     const foreign = await renderDetail(repost());
-    expect(screen.getByTestId('feed-shared-card-owner')).toHaveTextContent('Peter Kováč');
+    const cudzi = screen.getByTestId('feed-shared-card-owner');
+    expect(cudzi).toHaveTextContent('Peter Kováč');
+    expect(screen.getByTestId('feed-shared-post-preview')).toContainElement(cudzi);
+    expect(screen.queryByTestId('feed-shared-label')).not.toBeInTheDocument();
     foreign.unmount();
 
     await renderDetail(
       repost({ owner: author, owner_display_name: 'Jana Nováková' }),
     );
 
-    expect(screen.getByTestId('feed-shared-card')).toBeInTheDocument();
-    expect(screen.queryByTestId('feed-shared-card-owner')).not.toBeInTheDocument();
+    const vlastny = screen.getByTestId('feed-shared-card-owner');
+    expect(vlastny).toHaveTextContent('Jana Nováková');
+    expect(screen.getByTestId('feed-shared-post-preview')).toContainElement(vlastny);
+    expect(screen.getByTestId('feed-shared-label')).toHaveTextContent('Znovu zdieľané');
   });
 });

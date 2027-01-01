@@ -32,6 +32,7 @@ class TestAuditLogger(TestCase):
     """Testy pre audit logger funkcionalitu"""
 
     def setUp(self):
+        """Vytvorí používateľa a údaje požiadavky (IP adresa a prehliadač), ktoré testy zapisujú."""
         self.user = User.objects.create_user(
             username="testuser", email="test@example.com", password="testpass123"
         )
@@ -111,10 +112,10 @@ class TestAuditLogger(TestCase):
     @patch("swaply.audit_logger.audit_logger")
     @patch("swaply.audit_logger.settings")
     def test_log_email_verification_success(self, mock_settings, mock_audit_logger):
+        """Test logovania úspešnej email verifikácie"""
         # Povoliť audit logging pre test
         mock_settings.AUDIT_LOGGING_ENABLED = True
         mock_settings.DEBUG = False
-        """Test logovania úspešnej email verifikácie"""
         log_email_verification_success(self.user, self.ip_address, self.user_agent)
 
         # Kontrola, že sa zavolal audit_logger.info
@@ -135,10 +136,9 @@ class TestAuditLogger(TestCase):
     def test_log_email_verification_failed(self, mock_settings, mock_audit_logger):
         """Test logovania neúspešnej email verifikácie"""
         mock_settings.DEBUG = False
-        token = "test-token-123"
         reason = "invalid_or_expired"
 
-        log_email_verification_failed(token, self.ip_address, self.user_agent, reason)
+        log_email_verification_failed(self.ip_address, self.user_agent, reason)
 
         # Kontrola, že sa zavolal audit_logger.warning
         mock_audit_logger.warning.assert_called_once()
@@ -152,16 +152,15 @@ class TestAuditLogger(TestCase):
         self.assertIsNone(record["user_email"])
         self.assertEqual(record["ip_address"], self.ip_address)
         self.assertEqual(record["user_agent"], self.user_agent)
-        self.assertIn("token", record["details"])
-        self.assertEqual(record["details"]["reason"], reason)
+        self.assertEqual(record["details"], {"reason": reason})
 
     @patch("swaply.audit_logger.audit_logger")
     @patch("swaply.audit_logger.settings")
     def test_log_profile_update(self, mock_settings, mock_audit_logger):
+        """Test logovania aktualizácie profilu"""
         # Povoliť audit logging pre test
         mock_settings.AUDIT_LOGGING_ENABLED = True
         mock_settings.DEBUG = False
-        """Test logovania aktualizácie profilu"""
         changes = {
             "first_name": {"old": "John", "new": "Jane"},
             "bio": {"old": "Old bio", "new": "New bio"},
@@ -189,10 +188,10 @@ class TestAuditLogger(TestCase):
     @patch("swaply.audit_logger.audit_logger")
     @patch("swaply.audit_logger.settings")
     def test_log_entry_structure(self, mock_settings, mock_audit_logger):
+        """Test štruktúry log záznamu"""
         # Povoliť audit logging pre test
         mock_settings.AUDIT_LOGGING_ENABLED = True
         mock_settings.DEBUG = False
-        """Test štruktúry log záznamu"""
         log_login_success(self.user, self.ip_address, self.user_agent)
 
         call_args = mock_audit_logger.info.call_args
@@ -221,6 +220,7 @@ class TestAuditLogger(TestCase):
 
 
 def test_audit_log_user_and_security_events(db):
+    """Zápis akcie používateľa a bezpečnostnej udalosti nesmie vyhodiť výnimku."""
     user = User.objects.create_user(
         username="u", email="u@example.com", password="StrongPass123", is_verified=True
     )
@@ -234,6 +234,7 @@ def test_audit_log_user_and_security_events(db):
 
 
 def test_audit_convenience_functions(db):
+    """Pomocné funkcie auditu (prihlásenie, registrácia, overenie e-mailu) sa dajú zavolať bez výnimky."""
     user = User.objects.create_user(
         username="u2",
         email="u2@example.com",
@@ -244,4 +245,4 @@ def test_audit_convenience_functions(db):
     log_login_failed("u2@example.com", "127.0.0.1", "ua")
     log_registration_success(user, "127.0.0.1", "ua")
     log_email_verification_success(user, "127.0.0.1", "ua")
-    log_email_verification_failed("token", "127.0.0.1", "ua", reason="invalid")
+    log_email_verification_failed("127.0.0.1", "ua", reason="invalid")

@@ -544,7 +544,7 @@ describe('FeedPostCard – kompaktný náhľad ponuky', () => {
 });
 
 describe('FeedPostCard – self-share', () => {
-  it('shows a single neutral header instead of repeating the author', () => {
+  it('ukáže jeden nadpis „Znovu zdieľané“ a meno autora aj v ráme pôvodného príspevku (R170)', () => {
     const selfShared = makePost({
       id: 8,
       post_type: 'shared_feed_post',
@@ -563,8 +563,11 @@ describe('FeedPostCard – self-share', () => {
     render(<FeedPostCard post={selfShared} />);
 
     expect(screen.getByText('Znovu zdieľané')).toBeInTheDocument();
-    // Meno sa objaví raz (hlavička karty), nie druhýkrát vo vnorenom náhľade.
-    expect(screen.getAllByText(author.display_name)).toHaveLength(1);
+    // Meno je v hlavičke karty a v ráme pôvodného príspevku, ktorý ho delí od textu zdieľajúceho.
+    expect(screen.getAllByText(author.display_name)).toHaveLength(2);
+    expect(
+      within(screen.getByTestId('feed-shared-post-preview')).getByText(author.display_name),
+    ).toBeInTheDocument();
   });
 });
 
