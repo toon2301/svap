@@ -141,26 +141,43 @@ DECISIONS_ZAZNAMY = [
                 'preradiť do HNEĎ s vysokým dopadom; (B) K104 = 81 podľa R3, 508 v K105; (C) obe v K104.',
          odporucanie='A: 508 je bezpečnostná chyba, 81 zriedkavý prípad po nasadení. B predĺži riziko o dávku, C mieša dve rizikové zmeny '
                     '(údaje v databáze a overovanie tokenov) a sťaží návrat.',
-         kedy='Pred implementáciou K104.'),
+         kedy='Pred implementáciou K104.',
+         odpoved='Majiteľ 1. 1. 2027: variant A. Nález 508 do HNEĎ s vysokým dopadom, K104 rieši výhradne 508, 81 ide v samostatnej '
+                'dávke K105 (R3 variant A ostáva), 509 ostáva v evidencii.',
+         datum='1. 1. 2027'),
     dict(id='R174', tema='Riešenie nálezu 508 (tokeny v logoch a Sentry)',
          otazka='Návrh je v karte K104, časť 7. Možnosti: (A) token mimo adresy (odkazy s fragmentom, token v tele POST, čistenie '
                 'Sentry, `Referrer-Policy`) v dvoch nasadeniach: najprv čítačka, potom formát odkazov; (B) to isté v jednom PR; (C) len '
                 'filtrovať logy a Sentry.',
          odporucanie='A: pri B pár minút po nasadení nefunguje overenie alebo obnova hesla a vrátenie zmeny rozbije už odoslané odkazy; C '
                     'nerieši log okraja Railway ani odkaz z e-mailu.',
-         kedy='Pred implementáciou K104.'),
+         kedy='Pred implementáciou K104.',
+         odpoved='Majiteľ 1. 1. 2027: variant A. Postupné nasadenie F1 a F2 s dvoma samostatnými PR a ručným testom po každom; F3 '
+                'neskôr, po splnení podmienok bezpečného odstránenia. F2 sa nezačne, kým F1 nie je zlúčená, nasadená, ručne overená a '
+                'pokračovanie schválené. Vo F1 agent upraví aj E2E test `reset-password-colors.spec.ts` (jednorazová výnimka z oblasti '
+                'Codexu) a pred dokončením je nezávislá kontrola. Bez samostatného schválenia sa nemažú logy a nemenia produkčné '
+                'nastavenia.',
+         datum='1. 1. 2027'),
     dict(id='R175', tema='Starší overovací odkaz už overeného účtu (508)',
          otazka='Opätovné odoslanie overovacieho e-mailu nezruší staršie odkazy: nepoužitý starší odkaz prihlási aj už overený účet '
                 '(overené pokusom). Možnosti: (A) overený účet sa z overovacieho odkazu neprihlási, ukáže sa „už overené“; (B) nechať '
                 'ako dnes.',
          odporucanie='A: mení len zriedkavý klik na starý odkaz a zavrie zbytočnú cestu k prihláseniu. Pri B môže preposlaný alebo uniknutý '
                     'starý e-mail až 48 hodín prihlásiť cudzieho človeka.',
-         kedy='Pred implementáciou K104.'),
+         kedy='Pred implementáciou K104.',
+         odpoved='Majiteľ 1. 1. 2027: variant A. Starší overovací odkaz už neprihlási overený účet; používateľ sa dozvie, že účet už bol '
+                'overený.',
+         datum='1. 1. 2027'),
     dict(id='R176', tema='Matt Pocock Skills (Grill Me): inštalovať alebo prevziať princípy',
          otazka='Analýza je v karte K104, časť 3. Možnosti: (A) plugin neinštalovať a do AGENTS.md a POSTUP.md doplniť vybrané princípy '
                 '(fakty dohľadá agent; zoznam predpokladov; poradie otázok; najprv ukáž chybu; kolo otázok pri veľkej funkcii; '
                 'porovnanie diffu s návrhom); (B) nainštalovať plugin; (C) kombinácia.',
          odporucanie='A: rovnaké pre Claude aj Codex, bez cudzej závislosti a nových oprávnení. Plugin koliduje s limitom 3 otázok, dubluje '
                     'zoznam nálezov a R136 a sám sa aktualizuje.',
-         kedy='Pred zmenou pravidiel; kým nie je odpoveď, pravidlá sa nemenia.'),
+         kedy='Pred zmenou pravidiel; kým nie je odpoveď, pravidlá sa nemenia.',
+         odpoved='Majiteľ 1. 1. 2027: variant A. Prevziať princípy podľa karty K104, časť 3.5, do existujúcich pravidiel pre Codex aj '
+                'Claude (samostatné dohľadávanie faktov, evidencia overených a neoverených predpokladov, chyba zlyhávajúcim testom pred '
+                'opravou, ak je to technicky možné, porovnanie výsledku so schváleným návrhom). Plugin neinštalovať, duplicity '
+                'odstrániť, zmeny pravidiel v samostatnom commite.',
+         datum='1. 1. 2027'),
 ]

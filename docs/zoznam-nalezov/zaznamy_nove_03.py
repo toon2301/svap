@@ -269,7 +269,7 @@ NEW_ITEMS_ZAZNAMY = [
               'Riešenie: jeden spoločný pomocník s `AuditLog.log_data_change` (len model, ID a akcia, bez obsahu a osobných údajov) '
               'volaný po uložení transakcie. Súvisí s nálezom o hodnotách profilu v logu. Odhad M.',
          dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
-    dict(n=508, bucket=P, imp=S_, eff=EM, pkg='Bezpečnosť a produkčná odolnosť',
+    dict(n=508, bucket=H, imp=V, eff=EM, pkg='Produkčná odolnosť aplikácie',
          kratko='Tokeny na overenie e-mailu, obnovu hesla a zmazanie účtu sú v adresách, takže sa ukladajú do logov a do Sentry.',
          what='Overenie e-mailu sa volá `GET /api/auth/verify-email/?token=…` (`frontend/src/app/verify-email/page.tsx`), obnova '
               'hesla má token v ceste (`/api/auth/password-reset-verify/<uid>/<token>/`, `/api/auth/password-reset/<uid>/<token>/`) '
@@ -281,7 +281,8 @@ NEW_ITEMS_ZAZNAMY = [
          note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy alebo Sentry, môže nepoužitým tokenom vstúpiť '
               'do neovereného účtu, nastaviť nové heslo (predvolene 24 hodín) alebo účet zmazať (48 hodín). Pravidlo projektu '
               'zakazuje tokeny v logoch. Návrh po mapovaní a R136: token mimo adresy (fragment a telo `POST`), čistenie Sentry, '
-              'dve nasadenia (karta K104, časť 7). Odhad M.',
+              'dve nasadenia (karta K104, časť 7). Podľa R173 preradený do HNEĎ s vysokým dopadom (bezpečnosť: prevzatie alebo zmazanie '
+              'účtu). Odhad M.',
          dec='ROZHODNUTIE R174', src='nezávislá kontrola R136 nálezu 500 (K103, 1. 1. 2027)'),
     dict(n=509, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='Kontrola dostupnosti e-mailu pri registrácii posiela e-mail v adrese, takže sa ukladá do logov.',

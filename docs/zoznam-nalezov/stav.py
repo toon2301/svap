@@ -166,6 +166,9 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('1. 1. 2027',
+      'Majiteľ schválil R173 až R176 vo variante A. Nález 508 preradený do HNEĎ s vysokým dopadom (balík „Produkčná odolnosť '
+      'aplikácie“) a zaradený na čelo fronty ako K104 (najprv fáza F1); 81 presunutý do K105; 509 ostáva v evidencii.'),
+    ('1. 1. 2027',
       'Vetva `K104` (z `main` `cf059e21`): analýza pluginu Matt Pocock Skills, mapovanie nálezov 508 a 81 s pokusmi a '
       'nezávislou kontrolou R136 a návrh v karte `karty/K104_zapis_K103.md`; aplikačný kód ani pravidlá sa nemenili. Nález '
       '508 doplnený o ďalšie miesta úniku tokenov a o staré overovacie odkazy; nový nález 509 (e-mail v adrese pri '
