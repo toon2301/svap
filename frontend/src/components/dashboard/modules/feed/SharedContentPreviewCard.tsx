@@ -384,10 +384,10 @@ export default function SharedContentPreviewCard({
   const frameClass = `overflow-hidden ${SHARED_FRAME} ${mutedClass}`;
 
   // Riadok vlastníka: ten istý obsah aj rozmery ako doteraz, len ako tlačidlo (`min-h-0`: globálne pravidlo `button` by riadok
-  // natiahlo na 36 px; `max-w-full`: dlhé meno sa orezáva v tlačidle) bez podčiarkovania. Prístupný názov nesie aj meno, aby
-  // obsahoval viditeľný text. Pri príspevku stojí v ráme a nesmie sa stlačiť (`shrink-0`), inak by meno prekryl text; ani sa
-  // neroztiahne na šírku rámu (`self-start`), aby klik ostal na avatare a mene.
-  const ownerRowClass = `${isPost ? 'shrink-0 self-start' : 'mb-2'} flex items-center gap-2`;
+  // natiahlo na 36 px) bez podčiarkovania. Prístupný názov nesie aj meno, aby obsahoval viditeľný text. Pri príspevku stojí
+  // v ráme a nesmie sa stlačiť (`shrink-0`), inak by meno prekryl text; ani sa neroztiahne na šírku rámu (`self-start`), aby
+  // klik ostal na avatare a mene. `max-w-full` patrí obom podobám: bez neho dlhé meno vytlačí neklikateľný riadok za rám.
+  const ownerRowClass = `${isPost ? 'shrink-0 self-start' : 'mb-2'} flex max-w-full items-center gap-2`;
   const ownerContent = data.owner ? (
     <>
       <InitialsAvatar
@@ -409,7 +409,7 @@ export default function SharedContentPreviewCard({
         onClick={onOpenOwner}
         data-testid="feed-shared-card-owner"
         aria-label={`${t('feed.openProfile', 'Otvoriť profil')}: ${data.owner.displayName}`}
-        className={`${ownerRowClass} min-h-0 max-w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60`}
+        className={`${ownerRowClass} min-h-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60`}
       >
         {ownerContent}
       </button>

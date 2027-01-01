@@ -10,6 +10,7 @@
  * klik naň neotvorí zdroj ani náhľad príspevku. Riadok je `flex items-center gap-2` bez podčiarkovania a s triedou
  * `min-h-0`, lebo globálne pravidlo `button` by ho natiahlo na 36 px. Pri ponuke a portfóliu stojí nad dlaždicou (`mb-2`),
  * pri príspevku prvý v ráme pôvodného príspevku (`shrink-0`, medzeru dáva rám; R170, nález 504).
+ * Obe podoby riadka majú `max-w-full`, aby sa dlhé meno orezalo v karte a nevytieklo za rám.
  *
  * jsdom nemá štýly Tailwindu ani rozloženie, takže sa kontrolujú značky, triedy, atribúty a volania.
  */
@@ -264,6 +265,20 @@ describe('riadok pôvodného autora ostáva obyčajný `div` bez prekliku', () =
 
     await userEvent.click(screen.getByText('Peter Malý'));
     expect(otvorVlastnika).not.toHaveBeenCalled();
+  });
+
+  // Bez `max-w-full` sa riadok v ráme príspevku (`self-start`) roztiahne na celé meno a to vytečie za rám. jsdom nemá
+  // rozloženie, preto sa stráži trieda; v Chromiu to bolo odmerané v dialógu zdieľania a pri nedostupnom zdroji.
+  it.each([
+    ['repost v dialógu zdieľania', karta('feed_post')],
+    ['repost s nedostupným zdrojom', karta('feed_post', { unavailable: true })],
+  ])('%s: dlhé meno sa orezáva aj v neklikateľnom riadku', (_popis, data) => {
+    render(<SharedContentPreviewCard data={data} />);
+
+    const riadok = screen.getByTestId('feed-shared-card-owner');
+    expect(riadok.tagName).toBe('DIV');
+    expect(riadok).toHaveClass('max-w-full');
+    expect(within(riadok).getByText('Peter Malý')).toHaveClass('truncate');
   });
 
   it.each(KARTY.filter(([, typ]) => typ !== 'feed_post'))('%s: pri `hideOwner` sa riadok nekreslí vôbec', (_popis, typ) => {
