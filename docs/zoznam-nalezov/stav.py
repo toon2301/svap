@@ -169,6 +169,13 @@ from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
     ('2. 1. 2027',
+      'Vetva K106, fáza F2 nálezu 508 (508 ostáva otvorený): e-maily o overení, zmazaní účtu a obnove hesla posielajú token '
+      'vo fragmente adresy, HTML telo o obnove hesla ho escapuje a maskovanie Sentry (server aj frontend) zachytí aj '
+      '`&amp;token=` (medzera z F1). Kontroly: backend na SQLite 3623 a na PostgreSQL 3657 prešlo, Jest 15834 testov, '
+      'skúšobné pokazenia 8 z 8, miestny beh so skutočným workerom a Chromiom 37 z 37, v logoch a obálkach Sentry 0 tokenov; '
+      'nezávislá kontrola (R136) bez blokujúcich pripomienok. Spresnené: F3 najskôr po dlhšej z hodnôt 48 hodín a '
+      '`PASSWORD_RESET_TIMEOUT`. Fronta: 508 čaká na ručný test F2 (krok 52, jeho prvý bod pred zlúčením). Čaká na zlúčenie.'),
+    ('2. 1. 2027',
       'Vetva K106 (z `main` `b271e901`): uzavretie F1 – PR #388 zlúčený 1. 1. 2027 o 22:23 UTC a nasadený, CI zlučovacieho '
       'commitu zelené, ručný test kroku 51 prešiel (karta K104, časť 13.13; nepovinné zmazanie cez Google nevykonané). Nález '
       '514: majiteľ vypol `NEXT_PUBLIC_OAUTH_TRACE`, nález ostáva otvorený. R179: výnimka zo striedania, F2 robí agent vo '

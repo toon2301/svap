@@ -187,8 +187,9 @@ Po F1 token nejde do adresy volaní API ani do `Referer`; v odkaze z e-mailu ost
 **F2 (druhý PR, po tvojom ručnom teste F1):** tri riadky s tvarom odkazu (`verification.py`, `password_reset_email.py`; v HTML tele
 adresu escapovať). Overiť, že e-mail obnovy z workera má nový tvar. Kým platia fragmentové odkazy, stránky s ich čítaním sa nevracajú.
 
-**F3 (neskôr, najskôr po `PASSWORD_RESET_TIMEOUT` od F2):** zmazať staré API cesty a `GET /api/auth/verify-email/` (token v adrese,
-cez `GET` vydáva cookies), potom aj starú stránku `[uidb64]/[token]`.
+**F3 (neskôr, najskôr po dlhšej z hodnôt 48 hodín a `PASSWORD_RESET_TIMEOUT` od F2):** zmazať staré API cesty a
+`GET /api/auth/verify-email/` (token v adrese, cez `GET` vydáva cookies), potom aj starú stránku `[uidb64]/[token]`.
+(Spresnené v K106: odkazy na overenie a zmazanie platia 48 hodín.)
 
 Menia sa len backendové súbory a frontendové pod 500 riadkov; `lib/api.ts` (899 riadkov) sa nemení, nové cesty budú v novom module.
 

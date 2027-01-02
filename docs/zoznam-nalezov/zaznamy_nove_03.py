@@ -270,29 +270,31 @@ NEW_ITEMS_ZAZNAMY = [
               'volaný po uložení transakcie. Súvisí s nálezom o hodnotách profilu v logu. Odhad M.',
          dec=None, src='overenie správy SECURITY_AUDIT_REPORT.md (nález 185, K102)'),
     dict(n=508, bucket=H, imp=V, eff=EM, pkg='Produkčná odolnosť aplikácie',
-         kratko='Tokeny z e-mailových odkazov sa dostávajú do adries a odtiaľ do logov a Sentry; F1 ich vybrala z volaní API a zo '
-                'Sentry, ostávajú tvar odkazov v e-mailoch (F2) a staré cesty API (F3).',
+         kratko='Tokeny z e-mailových odkazov sa dostávajú do adries a odtiaľ do logov a Sentry; F1 je nasadená, F2 (nový tvar '
+                'odkazov) čaká na zlúčenie a ručný test, potom ostávajú staré cesty API (F3).',
          what='PÔVODNÝ STAV (pred F1): overenie e-mailu sa volalo '
               '`GET /api/auth/verify-email/?token=…`, obnova hesla mala token v ceste API a odkazy v e-mailoch (aj na zmazanie '
-              'účtu) ho nesú v adrese. Dostával sa do prístupového logu gunicornu (adresa aj `Referer`), do `django.request` a do '
+              'účtu) ho niesli v adrese. Dostával sa do prístupového logu gunicornu (adresa aj `Referer`), do `django.request` a do '
               'Sentry backendu; drobčeky Sentry frontendu ho vedeli niesť tiež (v produkcii nebeží). Starší nepoužitý overovací '
               'token prihlásil aj už overený účet a použitý vrátil e-mail, používateľské meno a ID bez časového limitu. '
               'HOTOVÉ VO F1 (PR #388, commit `9268c5e3`, merge `b271e901`; zlúčené 1. 1. 2027 o 22:23 UTC, nasadené na Railway; '
               'ručný test kroku 51 prešiel, správa majiteľa 2. 1. 2027, nepovinné zmazanie účtu cez Google sa nerobilo; karta '
-              'K104, časť 13.13): stránky '
-              'z odkazov čítajú token aj z fragmentu a posielajú ho v tele `POST` (nové `password-reset/check/` a `confirm/`), '
-              'Sentry ho maskuje a hlavičku `Referer` zahadzuje; stránky majú `Referrer-Policy: strict-origin`, takže prehliadač v '
-              '`Referer` (aj do logu gunicornu) posiela len pôvod; overený účet sa zo starého odkazu neprihlási ani nevráti '
-              'údaje. OSTÁVA: F2 (schválená, R179; vetva K106) – e-maily stále posielajú starý tvar odkazu, '
-              'takže token ide na server už pri načítaní stránky (prípadný log okraja Railway); v histórii prehliadača a v archíve '
-              'e-mailov ostane aj po F2 (stránka fragment z adresy neodstraňuje), tam ho obmedzuje len platnosť; F3 – staré cesty '
-              'API a `GET /api/auth/verify-email/` s tokenom v adrese stále prijíma server (otvorené staré karty).',
-         note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy alebo Sentry so záznamom spred F1 alebo adresu '
-              'odkazu, môže nepoužitým platným tokenom vstúpiť do neovereného účtu (48 hodín), nastaviť nové heslo '
-              '(`PASSWORD_RESET_TIMEOUT`, predvolene 24 hodín) alebo zmazať účet (48 hodín). F2 schválená po úspešnom ručnom '
-              'teste F1 (R179); F3 najskôr po `PASSWORD_RESET_TIMEOUT` od nasadenia F2, zmaže potom aj starú stránku '
-              '`reset-password/[uidb64]/[token]` (karta K104, časti 7 a 13). Ladiace trasovanie, '
-              'ktoré ukladá adresu s tokenom do prehliadača, je samostatný nález 514. Podľa R173 je HNEĎ s vysokým dopadom. Odhad M.',
+              'K104, časť 13.13): stránky z odkazov čítajú token aj z fragmentu a posielajú ho v tele `POST` (nové '
+              '`password-reset/check/` a `confirm/`), Sentry ho maskuje a hlavičku `Referer` zahadzuje; stránky majú '
+              '`Referrer-Policy: strict-origin`, takže prehliadač v `Referer` (aj do logu gunicornu) posiela len pôvod; overený '
+              'účet sa zo starého odkazu neprihlási ani nevráti údaje. F2 (R179; vetva K106, čaká na zlúčenie a ručný test '
+              'krok 52; karta K106): e-maily posielajú token vo fragmente (`#token=…`, pri obnove `#uid=…&token=…`), ktorý sa na '
+              'server neposiela, a maskovanie Sentry zachytí aj `&amp;token=` v HTML. OSTÁVA: F3 – staré cesty API a '
+              '`GET /api/auth/verify-email/` s tokenom v adrese server stále prijíma (otvorené staré karty a odkazy poslané '
+              'pred F2). V histórii prehliadača a v archíve e-mailov ostane odkaz s tokenom aj po F2 (stránka fragment z adresy '
+              'neodstraňuje), tam ho obmedzuje len platnosť.',
+         note='JASNÉ. Zistené pri nezávislej kontrole R136 nálezu 500. Kto vidí logy alebo Sentry so záznamom spred F1 (pri '
+              'načítaní stránky spred F2) alebo samotný odkaz, môže nepoužitým platným tokenom vstúpiť do neovereného účtu '
+              '(48 hodín), nastaviť nové heslo (`PASSWORD_RESET_TIMEOUT`, predvolene 24 hodín) alebo zmazať účet (48 hodín). '
+              'F2 schválená po úspešnom ručnom teste F1 (R179); F3 najskôr po dlhšej z hodnôt 48 hodín a '
+              '`PASSWORD_RESET_TIMEOUT` od nasadenia F2 (Backend-http aj Worker), zmaže potom aj starú stránku '
+              '`reset-password/[uidb64]/[token]` (karta K104, časti 7 a 13; karta K106). Ladiace trasovanie, ktoré ukladá '
+              'adresu s tokenom do prehliadača, je samostatný nález 514. Podľa R173 je HNEĎ s vysokým dopadom. Odhad M.',
          dec='ROZHODNUTIE R174', src='nezávislá kontrola R136 nálezu 500 (K103, 1. 1. 2027)'),
     dict(n=509, bucket=P, imp=S_, eff=ES, pkg='Bezpečnosť a produkčná odolnosť',
          kratko='Kontrola dostupnosti e-mailu pri registrácii posiela e-mail v adrese, takže sa ukladá do logov.',
