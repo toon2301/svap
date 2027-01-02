@@ -107,7 +107,8 @@ class TestPasswordResetEmailService(APITestCase):
         mock_send_mail.assert_called_once()
         kwargs = mock_send_mail.call_args.kwargs
         assert kwargs["recipient_list"] == [self.user.email]
-        assert "/reset-password/" in kwargs["message"]
+        assert "/reset-password#uid=" in kwargs["message"]
+        assert "&token=" in kwargs["message"]
 
     @patch(SERVICE_SEND_MAIL)
     def test_sends_nothing_when_the_account_was_deactivated_meanwhile(

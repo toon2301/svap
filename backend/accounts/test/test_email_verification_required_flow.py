@@ -41,6 +41,7 @@ class EmailVerificationRequiredFlowTests(APITestCase):
         return data
 
     def test_registration_creates_unverified_user_and_sends_email(self):
+        """Registrácia vytvorí neoverený účet a pošle overovací e-mail s tokenom vo fragmente (nález 508)."""
         with patch("threading.Thread") as thread_mock:
             # Thread mock: e-mail pošleme synchrónne, aby bol test deterministický.
             thread_mock.side_effect = lambda target, args, daemon: type(
@@ -58,7 +59,8 @@ class EmailVerificationRequiredFlowTests(APITestCase):
         self.assertFalse(user.is_verified)
         self.assertTrue(EmailVerification.objects.filter(user=user).exists())
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("verify-email?token=", mail.outbox[0].body)
+        self.assertIn("verify-email#token=", mail.outbox[0].body)
+        self.assertNotIn("?token=", mail.outbox[0].body)
 
     def test_login_is_blocked_until_email_is_verified(self):
         user = User.objects.create_user(
@@ -123,10 +125,9 @@ class EmailVerificationRequiredFlowTests(APITestCase):
         self.assertTrue(second.data.get("already_verified"))
 
     def test_full_email_link_flow_verifies_user(self):
-        """Repro celého linku: URL z emailu → token z query → GET → overený.
+        """Celá cesta odkazu: adresa z e-mailu → token z fragmentu → POST, ako to robí stránka → overený účet.
 
-        Presne kopíruje, čo robí klik na link (get_verification_url →
-        /verify-email?token=… → FE GET na verify endpoint).
+        Fragment prehliadač na server neposiela (nález 508); stránka `/verify-email` ho prečíta a pošle v tele.
         """
         from urllib.parse import parse_qs, urlparse
 
@@ -139,11 +140,11 @@ class EmailVerificationRequiredFlowTests(APITestCase):
         verification = EmailVerification.objects.create(user=user)
 
         link = verification.get_verification_url()
-        token_from_link = parse_qs(urlparse(link).query)["token"][0]
+        token_from_link = parse_qs(urlparse(link).fragment)["token"][0]
         self.assertEqual(token_from_link, str(verification.token))
 
-        response = self.client.get(
-            reverse("accounts:verify_email"), {"token": token_from_link}
+        response = self.client.post(
+            reverse("accounts:verify_email"), {"token": token_from_link}, format="json"
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -184,7 +185,7 @@ class EmailVerificationRequiredFlowTests(APITestCase):
         with override_settings(FRONTEND_URL="https://svaply.com"):
             link = verification.get_verification_url()
 
-        self.assertTrue(link.startswith("https://svaply.com/verify-email?token="))
+        self.assertTrue(link.startswith("https://svaply.com/verify-email#token="))
 
     def test_invalid_token_still_returns_error(self):
         response = self.client.get(
