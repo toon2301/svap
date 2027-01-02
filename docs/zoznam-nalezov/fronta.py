@@ -125,10 +125,10 @@ STAVY = (STAV_ROZROBENE, STAV_CAKA)
 # kto='kolega', stav=STAV_ROZROBENE, od='3. 11. 2026' (od 5. 11. 2026 sa nepoužíva). ID je reťazec (číslo nálezu alebo ID z
 # registra, napr. 'APP-05').
 FRONTA = [
-    dict(n='508', davka='K104',
-         co='Tokeny na overenie, obnovu hesla a zmazanie účtu mimo adries a logov (R174): F1 čítačka odkazov, POST a čistenie '
-            'Sentry; po ručnom teste F2 nový tvar odkazov v e-mailoch; F3 neskôr zmazať staré cesty.',
-         preco='JASNÉ (mapované, navrhnuté v karte K104, časť 7, a schválené R174).'),
+    dict(n='508', davka='K106',
+         co='Tokeny na overenie, obnovu hesla a zmazanie účtu mimo adries a logov (R174): F1 zlúčená, nasadená a ručne overená '
+            '(K104); F2 nový tvar odkazov v e-mailoch (K106); F3 neskôr zmazať staré cesty.',
+         preco='JASNÉ (mapované a navrhnuté v karte K104, časť 7; F2 schválená, R179).'),
     dict(n='81', davka='K105',
          co='Číselné slugy: nové zakázať (predpona `u-`) a existujúce migrovať (R3 variant A). Pred realizáciou preveriť konflikty '
             'adries, spätnú kompatibilitu odkazov a bezpečnosť migrácie údajov; kontrola R136, lebo sa menia údaje.',

@@ -66,4 +66,8 @@ DONE_SINCE_ZAZNAMY = [
 
 # Zlúčené PR, v ktorých nález nie je hotový celý (len časť otvoreného nálezu): (PR, vetva, text).
 DONE_PR_TABLE_CASTOCNE_ZAZNAMY = [
+    ('#388', 'K104',
+     '508 (časť: fáza F1 – stránky z e-mailových odkazov čítajú token aj z fragmentu a posielajú ho v tele `POST`, '
+     'Sentry ho maskuje a `Referer` zahadzuje, stránky majú `Referrer-Policy: strict-origin`, starší overovací '
+     'odkaz overený účet neprihlási; ručný test kroku 51 prešiel; ostávajú F2 a F3)'),
 ]
