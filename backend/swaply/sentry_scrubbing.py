@@ -10,7 +10,8 @@ Rovnaké vzory používa `frontend/src/lib/sentryEmailLinkScrubbing.ts`.
 
 import re
 
-_TOKEN_PARAM_RE = re.compile(r"((?:^|[?&#])token=)[^&#\s\"']+")
+# `&amp;` je `&` v HTML tele e-mailu; bez neho by token z fragmentovej adresy v takom reťazci ostal.
+_TOKEN_PARAM_RE = re.compile(r"((?:^|[?&#]|&amp;)token=)[^&#\s\"']+")
 # Šablóny ciest (`{token}`, `[token]`, `<str:token>`) ostávajú čitateľné.
 _RESET_PATH_RE = re.compile(r"(/(?:reset-password|password-reset(?:-verify)?)/[^/\s?#]+/)[^/\s?#\"'{\[<]+")
 

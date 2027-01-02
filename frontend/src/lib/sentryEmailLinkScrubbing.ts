@@ -6,7 +6,8 @@
  * Rovnaké vzory používa `backend/swaply/sentry_scrubbing.py` (bez výnimky pre názvy súborov Next).
  */
 
-const TOKEN_PARAM = /((?:^|[?&#])token=)[^&#\s"']+/g;
+// `&amp;` je `&` v HTML tele e-mailu; bez neho by token z fragmentovej adresy v takom reťazci ostal.
+const TOKEN_PARAM = /((?:^|[?&#]|&amp;)token=)[^&#\s"']+/g;
 // Šablóny ciest (`{token}`, `[token]`, `<str:token>`, aj zakódované `%5Btoken%5D`) ostávajú čitateľné.
 const RESET_PATH = /(\/(?:reset-password|password-reset(?:-verify)?)\/[^/\s?#]+\/)(?!%5[Bb])[^/\s?#"'{[<]+/g;
 // Strom smerovača Next.js (hlavička aj atribút trace) nesie hodnoty parametrov cesty, teda aj token, v zakódovanom

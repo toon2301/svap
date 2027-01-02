@@ -6,14 +6,17 @@ Tento súbor sa upravuje pri každej zmene stavu (nový nález, oprava, odpoveď
 
 # Hlavička dokumentu: kedy sa naposledy menil a z akého stavu `main` sa vychádzalo.
 STAV = dict(
-    datum='1. 1. 2027',
-    kod='`main` `cf059e21` (po PR #387: K103; zlúčený 1. 1. 2027 o 15:12 UTC; nasadený na Railway (správa majiteľa 1. 1. 2027); '
-        'auditný log nenesie hodnoty ani časť tokenu (č. 500), zhrnutie otváracích hodín nespája nesúvislé dni (č. 507), bez '
-        'zapnutého dňa nie je tlačidlo „Otváracia doba“ (č. 506), prezdieľaný príspevok je v ráme s menom pôvodného autora (č. '
-        '504), spodné okná sa zmestia do Safari (č. 503) a prepínač Správ lícuje s vyhľadávaním (č. 505); ručný test kroku 50 '
-        'prešiel, dátum testu neuvedený); predtým `main` `00f4e76b` (po PR #386: K102; zlúčený 31. 12. 2026 o 09:01 UTC; '
-        'nasadený na Railway (správa majiteľa 1. 1. 2027); Obľúbené majú vstupnú animáciu späť (č. 287, R166), nová karta na '
-        'Nástenke sa animuje raz (č. 288), Nastavenia so „Znížiť pohyb“ sa len prelnú (č. 289), kostra Správ má hlavičku '
+    datum='2. 1. 2027',
+    kod='`main` `b271e901` (po PR #388: K104, fáza F1 nálezu 508; zlúčený 1. 1. 2027 o 22:23 UTC; nasadený na Railway (správa '
+        'majiteľa 2. 1. 2027); stránky z e-mailových odkazov posielajú token v tele požiadavky a Sentry ho maskuje, starší '
+        'overovací odkaz overený účet neprihlási; ručný test kroku 51 prešiel, nepovinné zmazanie cez Google sa nerobilo); '
+        'predtým `main` `cf059e21` (po PR #387: K103; zlúčený 1. 1. 2027 o 15:12 UTC; nasadený na Railway (správa majiteľa 1. '
+        '1. 2027); auditný log nenesie hodnoty ani časť tokenu (č. 500), zhrnutie otváracích hodín nespája nesúvislé dni (č. '
+        '507), bez zapnutého dňa nie je tlačidlo „Otváracia doba“ (č. 506), prezdieľaný príspevok je v ráme s menom pôvodného '
+        'autora (č. 504), spodné okná sa zmestia do Safari (č. 503) a prepínač Správ lícuje s vyhľadávaním (č. 505); ručný test '
+        'kroku 50 prešiel, dátum testu neuvedený); predtým `main` `00f4e76b` (po PR #386: K102; zlúčený 31. 12. 2026 o 09:01 '
+        'UTC; nasadený na Railway (správa majiteľa 1. 1. 2027); Obľúbené majú vstupnú animáciu späť (č. 287, R166), nová karta '
+        'na Nástenke sa animuje raz (č. 288), Nastavenia so „Znížiť pohyb“ sa len prelnú (č. 289), kostra Správ má hlavičku '
         'zoznamu (č. 284), prázdny stav ponúk v profile neblikne (č. 283), veľké fotky a nový príspevok sa zmestia do '
         'viditeľnej plochy (č. 36), okno otváracích hodín funguje aj vo výsledkoch (OW-14) a zastaraná bezpečnostná správa je '
         'zmazaná (č. 185); ručný test kroku 49 prešiel 13/13, dátum testu neuvedený); predtým `main` `e0e23bde` (po PR #385: '
@@ -165,6 +168,19 @@ from zmeny_starsie_2 import ZMENY_STARSIE_2  # noqa: E402
 from zmeny_starsie_3 import ZMENY_STARSIE_3  # noqa: E402
 
 ZMENY = [
+    ('2. 1. 2027',
+      'Vetva K106, fáza F2 nálezu 508 (508 ostáva otvorený): e-maily o overení, zmazaní účtu a obnove hesla posielajú token '
+      'vo fragmente adresy, HTML telo o obnove hesla ho escapuje a maskovanie Sentry (server aj frontend) zachytí aj '
+      '`&amp;token=` (medzera z F1). Kontroly: backend na SQLite 3623 a na PostgreSQL 3657 prešlo, Jest 15834 testov, '
+      'skúšobné pokazenia 8 z 8, miestny beh so skutočným workerom a Chromiom 37 z 37, v logoch a obálkach Sentry 0 tokenov; '
+      'nezávislá kontrola (R136) bez blokujúcich pripomienok. Spresnené: F3 najskôr po dlhšej z hodnôt 48 hodín a '
+      '`PASSWORD_RESET_TIMEOUT`. Fronta: 508 čaká na ručný test F2 (krok 52, jeho prvý bod pred zlúčením). Čaká na zlúčenie.'),
+    ('2. 1. 2027',
+      'Vetva K106 (z `main` `b271e901`): uzavretie F1 – PR #388 zlúčený 1. 1. 2027 o 22:23 UTC a nasadený, CI zlučovacieho '
+      'commitu zelené, ručný test kroku 51 prešiel (karta K104, časť 13.13; nepovinné zmazanie cez Google nevykonané). Nález '
+      '514: majiteľ vypol `NEXT_PUBLIC_OAUTH_TRACE`, nález ostáva otvorený. R179: výnimka zo striedania, F2 robí agent vo '
+      'vetve K106 (K105 ostáva pre nález 81). Fronta: 508 má namiesto K104 dávku K106, poradie sa nemení. Pozorovanie hlásení '
+      '503, 401 a COOP pri prihlasovaní: dôkaz chyby aplikácie sa nenašiel, zapísané v `poznamky.md`.'),
     ('1. 1. 2027',
       'Vetva K104, kontrola PR #388: CodeRabbit dve pripomienky k dokumentácii (Minor), obe platné a opravené: platnosť '
       'tokenov v karte podľa `PASSWORD_RESET_TIMEOUT` oddelene od uchovávania logov a popis nálezu 508 (pôvodný stav, F1, '

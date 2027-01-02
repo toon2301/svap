@@ -197,4 +197,12 @@ DECISIONS_ZAZNAMY = [
                 'rieši aj už uložené záznamy v localStorage; premennú vypne na Railway pred zlúčením; staré záznamy sa zatiaľ nemažú a '
                 'tokeny sa hromadne nezneplatňujú; F2 sa zatiaľ nezačína.',
          datum='1. 1. 2027'),
+    dict(id='R179', tema='K106: F2 nálezu 508 mimo striedania agentov',
+         otazka='Po zlúčení F1 mal podľa striedania nasledovať kolega. Kto urobí F2 a smie sa začať?',
+         odporucanie='Bez odporúčania agenta: výnimku zo striedania aj začatie F2 zadal majiteľ priamo.',
+         kedy='Pred začatím F2.',
+         odpoved='Majiteľ 2. 1. 2027: pre toto kolo robí výnimku zo striedania, F2 robí agent, lebo priamo nadväzuje na jeho zmeny; '
+                'schvaľuje začatie F2 podľa schváleného návrhu s nezávislou kontrolou a princípmi R176. F3 zatiaľ nie, 508 ostáva '
+                'otvorený, 81, 512 a 514 sú mimo implementácie; PR neotvárať, nezlučovať, produkčné nastavenia nemeniť.',
+         datum='2. 1. 2027'),
 ]

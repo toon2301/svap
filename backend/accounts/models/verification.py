@@ -113,9 +113,9 @@ Tím Svaply
             return False
 
     def get_verification_url(self, request=None):
-        """Generovanie verifikačného URL"""
+        """Adresa overenia; token je vo fragmente, ktorý prehliadač neposiela na server (nález 508)."""
         base_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-        return f"{base_url}/verify-email?token={self.token}"
+        return f"{base_url}/verify-email#token={self.token}"
 
     def verify(self):
         """Označenie tokenu ako použitý a overenie používateľa"""
@@ -163,8 +163,9 @@ class AccountDeletionRequest(models.Model):
         return timezone.now() > self.created_at + timezone.timedelta(hours=48)
 
     def get_confirm_url(self):
+        """Adresa potvrdenia zmazania účtu; token je vo fragmente, ktorý sa neposiela na server (nález 508)."""
         base_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-        return f"{base_url}/delete-account/confirm?token={self.token}"
+        return f"{base_url}/delete-account/confirm#token={self.token}"
 
     def send_deletion_email(self):
         """Pošle email s jednorazovým odkazom na potvrdenie zmazania účtu."""

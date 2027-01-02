@@ -10,6 +10,7 @@ priezvisko, u firmy o aktuálny názov firmy (nie o prípadne zastarané ``first
 """
 
 import html
+import re
 from html.parser import HTMLParser
 
 from django.conf import settings
@@ -142,10 +143,10 @@ class ResetEmailMenoTests(TestCase):
         """Escapovanie mena sa odkazu nedotkne: začína adresou frontendu a mení sa len uid a token."""
         sprava = self._posli(ZNACKA_S_ODKAZOM)
 
-        zaciatok = f"{settings.FRONTEND_URL}/reset-password/"
+        tvar = re.escape(settings.FRONTEND_URL) + r"/reset-password#uid=[A-Za-z0-9_-]+&token=[0-9a-z]+-[0-9a-f]+"
         odkazy = _rozober(self._html_telo(sprava)).odkazy
         self.assertEqual(len(odkazy), 1)
-        self.assertTrue(odkazy[0].startswith(zaciatok) and odkazy[0].endswith("/"))
+        self.assertRegex(odkazy[0], rf"^{tvar}$")
         self.assertIn(odkazy[0], sprava.body)
         self.assertEqual(html.unescape(odkazy[0]), odkazy[0])
 

@@ -187,8 +187,9 @@ Po F1 token nejde do adresy volaní API ani do `Referer`; v odkaze z e-mailu ost
 **F2 (druhý PR, po tvojom ručnom teste F1):** tri riadky s tvarom odkazu (`verification.py`, `password_reset_email.py`; v HTML tele
 adresu escapovať). Overiť, že e-mail obnovy z workera má nový tvar. Kým platia fragmentové odkazy, stránky s ich čítaním sa nevracajú.
 
-**F3 (neskôr, najskôr po `PASSWORD_RESET_TIMEOUT` od F2):** zmazať staré API cesty a `GET /api/auth/verify-email/` (token v adrese,
-cez `GET` vydáva cookies), potom aj starú stránku `[uidb64]/[token]`.
+**F3 (neskôr, najskôr po dlhšej z hodnôt 48 hodín a `PASSWORD_RESET_TIMEOUT` od F2):** zmazať staré API cesty a
+`GET /api/auth/verify-email/` (token v adrese, cez `GET` vydáva cookies), potom aj starú stránku `[uidb64]/[token]`.
+(Spresnené v K106: odkazy na overenie a zmazanie platia 48 hodín.)
 
 Menia sa len backendové súbory a frontendové pod 500 riadkov; `lib/api.ts` (899 riadkov) sa nemení, nové cesty budú v novom module.
 
@@ -283,8 +284,7 @@ starším odkazom stredná.
 ## 12. Stav
 
 - Príprava (mapovanie a návrh): `build.py --check` prešiel, testy zoznamu 767 prešlo, 1 preskočený; aplikačný kód sa vtedy nemenil.
-- Realizácia F1 (časť 13): R173 až R176 zodpovedané, F1 hotová; vetva `K104` nahraná bez PR, F1 čaká na tvoj PR, nasadenie a
-  ručný test (krok 51).
+- Realizácia F1 (časť 13): R173 až R176 zodpovedané, F1 hotová; zlúčená, nasadená a ručne overená (krok 51, časť 13.13).
 
 ## 13. Realizácia F1 (1. 1. 2027)
 
@@ -514,3 +514,30 @@ transakcie (Request: URL a hlavička `Referer`); či ich Sentry sám nezamaskova
 k dokumentácii (platnosť tokenov podľa `PASSWORD_RESET_TIMEOUT`, popis nálezu 508) sú opravené vo vetve. Pred zlúčením vypni
 `NEXT_PUBLIC_OAUTH_TRACE`; po nasadení nasleduje ručný test, krok 51. Safari na iPhone a správanie okraja Railway ostávajú
 neoverené.
+
+### 13.13 Zlúčenie, nasadenie a ručný test F1 (2. 1. 2027)
+
+PR [#388](https://github.com/toon2301/svap/pull/388) zlúčený 1. 1. 2027 o 22:23 UTC (merge `b271e901`); CI na zlučovacom commite
+zelené (`checks`, `backend-postgres`). Majiteľ hlási úspešné nasadenie.
+
+Ručný test, krok 51 (správa majiteľa 2. 1. 2027):
+
+| Časť | Výsledok |
+| --- | --- |
+| nasadenie backendu a frontendu | prešlo |
+| registrácia a overenie účtu na skutočnom iPhone vrátane opakovaného použitia odkazu | prešlo |
+| starší nepoužitý overovací odkaz po overení novším (počítač) | prešlo |
+| obnova hesla na počítači vrátane opakovaného použitia odkazu | prešlo |
+| obnova hesla na iPhone vrátane opakovaného použitia odkazu | prešlo |
+| nový tvar odkazu na obnovu hesla s fragmentom (počítač) | prešlo; začiatočný problém s prihlásením bol zámenou testovacích účtov |
+| zmazanie testovacieho účtu B | prešlo |
+| logy Backend-http na Railway | prešlo: kontrolované požiadavky bez tokenov, `Referer` očistený, `?token=` ani `password-reset-verify/` sa nenašli |
+| zmazanie účtu cez Google (nepovinné) | nevykonané |
+
+Nález 508 ostáva otvorený (F2, F3).
+
+Diagnostika (nález 514), vykonané opatrenie: majiteľ odstránil z Railway premennú `NEXT_PUBLIC_OAUTH_TRACE`, Frontend úspešne
+nasadil a v konzole prihlasovacej stránky aj nástenky overil, že `window.__OAUTH_TRACE__` je `undefined`. Trvalá oprava a uložené
+záznamy ostávajú v náleze 514.
+
+Pozorovanie pri prihlasovaní (503, 401, COOP) je rozobraté v `poznamky.md`; dôkaz samostatnej chyby sa nenašiel.

@@ -32,9 +32,11 @@ def _html_body(*, greeting_name: str, reset_url: str) -> str:
     """HTML verzia správy s odkazom na reset.
 
     Meno zadáva používateľ pri registrácii (znaky ``first_name`` sa tam neobmedzujú), preto sa do HTML vkladá
-    escapované: značky v mene sa v e-maile ukážu ako text, nie ako odkaz alebo obsah (nález 410).
+    escapované: značky v mene sa v e-maile ukážu ako text, nie ako odkaz alebo obsah (nález 410). Adresa sa
+    escapuje tiež, lebo fragment oddeľuje parametre znakom ``&``.
     """
     escaped_name = html.escape(greeting_name)
+    escaped_url = html.escape(reset_url)
     return f"""
         <html>
         <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
@@ -50,7 +52,7 @@ def _html_body(*, greeting_name: str, reset_url: str) -> str:
                 <p>Pre nastavenie nového hesla kliknite na tlačidlo nižšie:</p>
 
                 <div style="text-align: center; margin: 30px 0;">
-                    <a href="{reset_url}"
+                    <a href="{escaped_url}"
                        style="background-color: #7C3AED; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
                         Resetovať heslo
                     </a>
@@ -58,7 +60,7 @@ def _html_body(*, greeting_name: str, reset_url: str) -> str:
 
                 <p>Alebo skopírujte tento odkaz do prehliadača:</p>
                 <p style="word-break: break-all; background-color: #f5f5f5; padding: 10px; border-radius: 4px;">
-                    {reset_url}
+                    {escaped_url}
                 </p>
 
                 <p><strong>Dôležité:</strong> Tento odkaz platí len 24 hodín.</p>
@@ -114,7 +116,8 @@ def send_password_reset_email(*, user_id: int) -> bool:
 
     token = default_token_generator.make_token(user)
     uid = urlsafe_base64_encode(force_bytes(user.pk))
-    reset_url = f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
+    # Fragment prehliadač neposiela na server, token tak nie je v logoch ani v `Referer` (nález 508).
+    reset_url = f"{settings.FRONTEND_URL}/reset-password#uid={uid}&token={token}"
     # username sa zámerne neposiela: bez mena má ostať pozdrav "používateľ", nie username (nález 448-A).
     greeting_name = (
         get_canonical_display_name(
