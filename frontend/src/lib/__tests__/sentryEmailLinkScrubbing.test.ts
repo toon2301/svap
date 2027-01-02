@@ -28,7 +28,11 @@ const udalost = () => ({
   ],
   exception: { values: [{ type: 'Error', value: `zlá adresa /delete-account/confirm?token=${TAJNE}` }] },
   tags: { 'http.route': `/reset-password/MQ/${TAJNE}/` },
-  extra: { url: `https://example.com/reset-password#uid=MQ&token=${TAJNE}` },
+  extra: {
+    url: `https://example.com/reset-password#uid=MQ&token=${TAJNE}`,
+    // Tá istá adresa v HTML tele e-mailu, kde je `&` zapísaný ako entita.
+    html: `<a href="https://example.com/reset-password#uid=MQ&amp;token=${TAJNE}">Resetovať heslo</a>`,
+  },
 });
 
 /** Udalosti Sentry nesmú niesť tokeny z e-mailových odkazov (nález 508). */

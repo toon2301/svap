@@ -110,6 +110,8 @@ def test_transakcia_nenesie_token(nastavenia):
         "token={t}",
         "https://x/verify-email#token={t}",
         "https://x/reset-password#uid=MQ&token={t}",
+        # HTML telo e-mailu o obnove hesla má v adrese `&` zapísaný ako entitu.
+        '<a href="https://x/reset-password#uid=MQ&amp;token={t}">Resetovať heslo</a>',
         "https://x/reset-password/MQ/{t}/",
         "/api/auth/password-reset/MQ/{t}/",
         "Internal Server Error: /api/auth/password-reset-verify/MQ/{t}/",
